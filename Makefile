@@ -1,6 +1,6 @@
 # Root tasks. Recipes avoid shell-specific syntax so they run under sh and cmd.exe.
 
-.PHONY: weekly-v4-a weekly-v4-b weekly-v4-c weekly-v4-systems weekly-m43-a1 weekly-m43-a2 weekly-m43-b1 weekly-m43-b2 weekly-m43-c1 weekly-m43-c2 weekly-m43-d1 weekly-m43-d2 weekly-m43-d3 weekly-m43-d4 weekly-m43-t6 weekly-v6-strategies weekly-v6-s1-4 weekly-v6-s5-8 weekly-v6-s9-12 weekly-v6-s13-16 weekly-v6-s17-20 weekly-v1 weekly-v5 weekly-v6 weekly-v3-shocks weekly-v3-integration weekly-v3-long weekly-v6-integrator weekly-m37 weekly-m45 weekly-m52 weekly-m52-2100 weekly-m27b check-timing check check-fast playtest quickstart-saves check-ci-1 check-ci-2 check-ci-3 check-ci-4 balance nightly nightly-ci check-durations-ci test-durations check-backend check-backend-fast check-frontend check-api dev gen-api golden fmt e2e e2e-shard record-fixture weekly-v2-table m46-lift m46-board-trace
+.PHONY: weekly-v4-a weekly-v4-b weekly-v4-c weekly-v4-systems weekly-m43-a1 weekly-m43-a2 weekly-m43-b1 weekly-m43-b2 weekly-m43-c1 weekly-m43-c2 weekly-m43-d1 weekly-m43-d2 weekly-m43-d3 weekly-m43-d4 weekly-m43-t6 weekly-v6-strategies weekly-v6-s1-4 weekly-v6-s5-8 weekly-v6-s9-12 weekly-v6-s13-16 weekly-v6-s17-20 weekly-v1 weekly-v5 weekly-v6 weekly-v3-shocks weekly-v3-integration weekly-v3-long weekly-v6-integrator weekly-m37 weekly-m45 weekly-m52 weekly-m52-2100 weekly-m27b check-timing timing-saves timing-save-2069 timing-save-2100 check check-fast playtest quickstart-saves check-ci-1 check-ci-2 check-ci-3 check-ci-4 balance nightly nightly-ci check-durations-ci test-durations check-backend check-backend-fast check-frontend check-api dev gen-api golden fmt e2e e2e-shard record-fixture weekly-v2-table m46-lift m46-board-trace
 
 check: check-backend check-api check-frontend check-timing
 
@@ -26,8 +26,25 @@ check-ci-4:
 # The turn-time budgets (marker `timing`, 1.0 s a turn): alone, without xdist, after the parallel
 # suite, so they measure on an otherwise idle machine (M14, product manager 2026-11-06). CI runs
 # this alone on its own runner, as the job `check (timing)` (M59).
+# M60: with the late v6 saves when `make timing-saves` (CI: the timing-saves workflow's cache)
+# has built them in TIMING_SAVE_DIR; without them their two guards skip.
+TIMING_SAVE_DIR ?= /tmp/tst-timing
+TIMING_2069 = $(wildcard $(TIMING_SAVE_DIR)/m60_2069.tst.sqlite)
+TIMING_2100 = $(wildcard $(TIMING_SAVE_DIR)/m60_2100.tst.sqlite)
 check-timing:
-	cd backend && uv run pytest -q -n 0 -m "timing and not weekly"
+	cd backend && $(if $(TIMING_2069),TST_M60_2069_SAVE=$(abspath $(TIMING_2069))) $(if $(TIMING_2100),TST_M60_2100_SAVE=$(abspath $(TIMING_2100))) uv run pytest -q -n 0 -m "timing and not weekly"
+
+# M60: the two late saves check-timing's guards time (an hour each to build): January 2069, M37's
+# dynasty game whose player also runs the v6 industries, and December 2100, M52's sandbox
+# continuation (seed 1).
+timing-saves: timing-save-2069 timing-save-2100
+timing-save-2069:
+	uv run --project backend python tools/v6_save.py $(TIMING_SAVE_DIR) m60_2069_base --strategy full_integrator --turns 708 --length dynasty --children 2,5
+	uv run --project backend python tools/profile_m60_v6_arm.py $(TIMING_SAVE_DIR)/m60_2069_base.tst.sqlite $(TIMING_SAVE_DIR)/m60_2069.tst.sqlite
+	rm -f $(TIMING_SAVE_DIR)/m60_2069_base.tst.sqlite*
+timing-save-2100:
+	uv run --project backend python tools/m52_save.py $(TIMING_SAVE_DIR) m60_2100 --seeds 1
+	uv run --project backend python -c "import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute('PRAGMA wal_checkpoint(TRUNCATE)')" $(TIMING_SAVE_DIR)/m60_2100.tst.sqlite
 
 # The balance runner (docs/balance-targets.md): 4 strategies x 10 seeds x 120 turns plus steady on
 # easy and hard, one table of targets. Exits 1 if a pass/fail target (T1-T3) fails.
@@ -64,7 +81,7 @@ weekly-v5:
 	uv run --project backend python tools/v2_targets.py --long --runs
 weekly-v6:
 	uv run --project backend python tools/v6_save.py $(V6_SAVE_DIR) v6
-	cd backend && TST_V6_SAVE=$(V6_SAVE_DIR)/v6.tst.sqlite TST_M30_MEDIAN_MS=400 uv run pytest -q -n 0 -s -m weekly tests/integration/test_v6_perf.py tests/integration/test_m30_perf.py  # M30: 400 ms on this save's runner-adjusted median (M35a's ratio), restored by M45; the 1,000 ms raw budget stays
+	cd backend && TST_V6_SAVE=$(V6_SAVE_DIR)/v6.tst.sqlite uv run pytest -q -n 0 -s -m weekly tests/integration/test_v6_perf.py tests/integration/test_m30_perf.py  # M60: every month under 1,000 ms runner-adjusted (Reece's rule)
 
 # M23b's v3 targets (tst.balance.v3; CI: weekly.yml): the chain's shocks, 20 years of the v2
 # and v3 founder-played strategies (integration pays), the v3 scripts to December 2039, and V6
@@ -79,7 +96,7 @@ weekly-m27b:
 	cd backend && uv run pytest -q -n 0 -s -m weekly tests/balance/test_m27b_balance.py
 weekly-v6-integrator:
 	uv run --project backend python tools/v6_save.py $(V6_SAVE_DIR) v6i --strategy full_integrator
-	cd backend && TST_V6_SAVE=$(V6_SAVE_DIR)/v6i.tst.sqlite TST_M30_MEDIAN_MS=400 uv run pytest -q -n 0 -s -m weekly tests/integration/test_v6_perf.py tests/integration/test_m30_perf.py  # M30: 400 ms on this save's runner-adjusted median (M35a's ratio), reached in M45; the 1,000 ms raw budget stays
+	cd backend && TST_V6_SAVE=$(V6_SAVE_DIR)/v6i.tst.sqlite uv run pytest -q -n 0 -s -m weekly tests/integration/test_v6_perf.py tests/integration/test_m30_perf.py  # M60: every month under 1,000 ms runner-adjusted (Reece's rule)
 
 # M46: re-record a long state fixture on CI and print it to the log (tools/record_state_fixtures.py;
 # FIXTURE m30, m32, m37 or m45). Dispatch weekly.yml with parts ["record-fixture FIXTURE=m30", ...].
@@ -99,14 +116,14 @@ weekly-m45:
 	cd backend && uv run pytest -q -n 3 -s -m weekly tests/balance/test_m45_state_cache.py
 
 # M37 (52.5 target 5): a full_integrator dynasty save with a family to January 2069 (708
-# months), then its 2069 months against a 500 ms runner-adjusted median (M45) and the save under 400 MB.
+# months), then its 2069 months under 1,000 ms runner-adjusted each (M60) and the save under 400 MB.
 weekly-m37:
 	uv run --project backend python tools/v6_save.py $(V6_SAVE_DIR) m37 --strategy full_integrator --turns 708 --length dynasty --children 2,5
 	cd backend && TST_M37_SAVE=$(V6_SAVE_DIR)/m37.tst.sqlite uv run pytest -q -n 0 -s -m weekly tests/integration/test_m37_perf.py
 
 # M52 (66.4 target 4): M45's dynasty game continued in sandbox to December 2100 on seeds 1-3 (no
 # error, every integer within int64, the 2100 economy 1,000x below it), then seed 1's save's 2101
-# months against the 550 ms runner-adjusted dynasty guard.
+# months under 1,000 ms runner-adjusted each (M60).
 # M57r-B (review 10 item 27): the tool exits 1 on an error, an integer past int64 or a miss
 # beyond its known-miss bound, and weekly-m52-2100 asserts target 4 itself (pytest).
 weekly-m52:

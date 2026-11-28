@@ -19,13 +19,12 @@ def _ai(gap: float) -> Row:
 
 def test_the_list_after_m46() -> None:
     """M46 sub-task 3: no entry is owned by a finished milestone; every one M43 owned (and the
-    "v6 balance" pass's) moves to M57; M37's 2069 month stays with v6's performance pass."""
+    "v6 balance" pass's) moves to M57. M60 closed M37's 2069 month and M52's 2100 month (Reece's
+    rule, PM ruling 2026-11-28: every month under 1,000 ms runner-adjusted)."""
     assert [m.target for m in KNOWN_MISSES][:4] == ["V3.ai", "V5.cells", "V5.cats", "I1"]
     owners = {m.target: m.owner for m in KNOWN_MISSES}
-    # M57 (its brief, sub-task 7): every row is v7's but the two turn-time rows, which M60
-    # (v6 performance, running alongside) owns
-    assert set(owners.values()) == {"v7", "M60"}
-    assert {t for t, o in owners.items() if o == "M60"} == {"M37.2069_month", "M52.2100_month"}
+    # M57 (its brief, sub-task 7): every row is carried to v7
+    assert set(owners.values()) == {"v7"}
     for closed in (
         "T2",
         "M10.T3",
@@ -34,6 +33,8 @@ def test_the_list_after_m46() -> None:
         "V4.T1.2",
         "V3.ai.survival",
         "M9.spread.africa",
+        "M37.2069_month",
+        "M52.2100_month",
     ):
         assert known_miss(closed) is None
 
