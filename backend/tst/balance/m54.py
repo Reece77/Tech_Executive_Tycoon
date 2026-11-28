@@ -259,7 +259,8 @@ COST_SHARE: Final = 0.7  # costs in US dollars, of the first month's revenue
 def target5_profits(seed: int, hedge_share: float) -> list[int]:
     """64.6 target 5's yearly operating profit after currency results, 2026-2035, for a player
     with 60% of its revenue abroad (FOREIGN_MIX, prices set in January 2026), costs in dollars,
-    with a layered rolling hedge of `hedge_share` (0: none) 24 months ahead (M57: the ADR-0025 amendment)."""
+    with a layered rolling hedge of `hedge_share` (0: none) 24 months ahead (M57: the ADR-0025
+    amendment)."""
     from dataclasses import replace
 
     from tst.sim.calendar import turn_to_ym, ym_to_turn
