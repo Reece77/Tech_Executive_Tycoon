@@ -125,14 +125,6 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "(full_integrator plus its own lithography) already tops founder value on main",
     ),
     KnownMiss(
-        target="M37.2069_month",  # tests/integration/test_m37_perf.py: 500 ms runner-adjusted
-        owner=NEXT,  # PM ruling 2026-11-21: v6 performance; M57r-B: named M57, a milestone id
-        # score: the adjusted median in seconds; known up to 550 ms (PM ruling 2026-11-21)
-        worse_than=0.550,
-        reason="535 ms adjusted on M46 (main 467 ms the same day; 172 staff against 136): "
-        "the listings leave a larger 2069 group, so the existing phases do more",
-    ),
-    KnownMiss(
         target="M54.T5",  # formulas 64.6 T5: an 80% hedge cuts yearly profit's spread >= 15%
         owner=NEXT,  # M54: carried, PM ruling 2026-11-26 (M54 decision 13)
         # score: the shortfall, 15% less the median cut; known while the median cut is >= 5%
@@ -141,15 +133,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "a year's total already averages a year of rates; M57 decides on 24-month forwards or "
         "the band for a 12-month hedge",
     ),
-    # M52 (Reece, 2026-11-26): both of 66.4 target 4's misses are known misses
-    KnownMiss(
-        target="M52.2100_month",  # tests/integration/test_m52_perf.py: 550 ms runner-adjusted
-        owner=NEXT,  # as M37.2069_month: the same cause (M57r-B: M57, a milestone id)
-        # score: the adjusted median in seconds; known up to 650 ms
-        worse_than=0.650,
-        reason="610 ms adjusted on CI (544 ms locally) after rule 6's telecom fix (700 ms "
-        "before): 365 companies by 2100 against about 170 in 2069, every phase does more",
-    ),
+    # M52 (Reece, 2026-11-26): 66.4 target 4's economy miss (its 2100 month closed by M60)
     KnownMiss(
         target="M52.economy_2100",  # tests/balance/test_m52_balance.py: 1,000x below int64
         owner=NEXT,  # v6 balance and polish: mines' sales compounding after 2069 (no M52 key)
