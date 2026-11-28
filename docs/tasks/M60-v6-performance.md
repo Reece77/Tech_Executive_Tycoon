@@ -34,6 +34,9 @@
 
 ## Acceptance criteria
 
+The timing criterion is now Reece's rule (PM ruling 2026-11-28; decision 6): every month under 1,000 ms runner-adjusted, 2010 to 2100.
+
+
 - [ ] Identical results everywhere (state cache, golden snapshots, fixtures, digests).
 - [ ] 2039 ≤ 400 ms, 2069 ≤ 500 ms, 2100 ≤ 550 ms a month (runner-adjusted, alone).
 - [ ] `make check`, `make check-timing`, `determinism` and CI `e2e` green; merged with `Milestone-Tag: m60-done`.
@@ -121,13 +124,35 @@
 3. **Smaller proportional steps (sub-tasks 2-3):** rivals' served customers per segment and region, regulators' largest shares and owners' regional revenue, and the finance and telecom growth rates are each built once per state, view or draws tuple, the same values summed in the same order (Python 3.12's `sum` is compensated, so lists are summed, never a running `+=`); `sync_finserv` encodes only the kinds whose tuples changed; `_write` reads a changed row's values from the row's dict; `from_inputs` keeps 512 input tuples (64): the v6 world's indexes evicted each other within a month (main with 512 is unchanged; the branch is about 10% faster at 2039 with it).
 4. **Identical results: how it was checked.** `tools/profile_m60_digests.py` prints, month by month, M30's state digest and a digest of every row of every table. Main and the branch match on the 2039 `full_integrator` save (4 months), the 2069 save (4 months) and the 2069 v6-arm save (3 months, the player's bank, network and lines), after every change; the goldens, M30's state cache and the memo recompute tests pass.
 5. **check-timing's late saves (sub-task 4).** A 2069 or 2100 save takes about an hour to build, longer than `check (timing)`'s 30 minutes, so `timing-saves.yml` builds them (`make timing-save-2069`, `make timing-save-2100`) after each push to main and keeps each in the Actions cache; `check (timing)` restores the newest its branch can read, and `tests/integration/test_m60_perf.py` times ten months of each (500 and 550 ms runner-adjusted). Without a save a guard skips. docs/ci.md has the details.
-6. **CI readings and where this stands (rule 6: still over; stopped for a decision).**
-   - **Main today** (M57's weekly dispatch at main's `0767452`, run 46154343112): V6 `full_integrator` 2039 **760 ms** adjusted (1,052 raw, x1.38) against 400; M37's 2069 month **1,541 ms** adjusted (2,180 raw, x1.42) against 500; `weekly-v6` and `weekly-m52` failed too. The brief's premise that the 2039 saves are at 400 ms no longer holds: M45 read 398 ms, and v6's world (M53-M55's rival telecoms, banks, insurers and media lines; 315 companies at 2039) has made every general phase do more since.
-   - **This branch** (`check (timing)` on `e6258df`, run 46163971291, saves from `timing-saves` run 46160603099): 2069 v6 arm **720 ms** adjusted (1,324 raw, x1.84) against 500; 2100 **700 ms** (1,314 raw, x1.88) against 550. The other seven budgets pass; the job took 11 of its 30 minutes.
-   - Locally the media fix takes a 2069 month from 1,860-2,290 ms to about 1,060-1,260 and a 2100 month from 3,650-3,740 ms to about 1,000-1,100; at 2039 the branch is about 10% faster than main (interleaved A/B, the container's speed drifts by ±10%).
-   - What is left is spread over the general engine, none of it v6-specific and none above 12% of a month: `run_markets` (~110 ms locally at every date), the save's `sync_state` (~200-240 ms: rows that really changed, every company's, product's, segment's and market's, written each month), rivals' decisions (~80-95), the event director with candidate pools and regulators (~75-110), people (~50-65), financing (~35-50). Reaching 400 / 500 / 550 ms needs roughly a 45% / 30% / 20% cut across those, which is a restructuring of the turn and the save (an incremental write path, markets kept by input key), beyond a proportional-step milestone done in one session.
+6. **The turn-time rule (PM ruling 2026-11-28, Reece's decision).** Every month, 2010 to 2100, takes under 1,000 ms runner-adjusted, measured alone; the 400 / 500 / 550 ms bands are retired and there is no M60b. `tests/calibration.py` holds it (`MONTH_S`, `adjusted()`), and every late-save guard checks its median **and its worst month** against it, so each still fails if a month passes a second: M30's 2039 guard (both V6 saves; the Makefile's `TST_M30_MEDIAN_MS=400` removed), V6's 2039 blocks (raw 1.0 s before), M37's 2069 month (its raw 1.0 s worst month now adjusted), M52's 2100 month and `test_m60_perf.py`'s two. M30's Holiday year, 6 s raw before, is now 12 months x 1,000 ms adjusted. The early-game budgets in `check-timing` (`test_product_perf` and the tests sharing its `LIMIT_S`) keep their raw 1.0 s, under the rule already on every runner they run on. `M37.2069_month` and `M52.2100_month` leave `known_misses.py` (this ruling's authority), and `test_known_misses` checks they are closed.
+7. **Readings on CI, this branch** (adjusted median / worst month; runner ratio):
+
+   | Save | Guard | Main before (adjusted median) | Branch | Job |
+   |---|---|---:|---:|---|
+   | 2039 `research_heavy` (V6) | M30, V6 blocks | failed (weekly 46154343112) | 576 / 650 ms (x1.86); blocks 587 ms; Holiday 7.3 s | weekly 46171211314 |
+   | 2039 `full_integrator` (V6i) | M30, V6 blocks | 760 ms (x1.38) | 625 / 698 ms (x1.82); blocks 635 ms; Holiday 8.1 s | weekly 46171211314 |
+   | 2069 dynasty (M37) | M37 | 1,541 ms (x1.42) | 701 / 836 ms (x1.84); save 269 MB | weekly 46171211314 |
+   | 2069 dynasty, v6 arm | M60 | - | 699 / 876 ms (x1.90) | check 46171205549 |
+   | 2100 sandbox (M52) | M52 | ~3.7 s locally | 681 / 869 ms (x1.19) | weekly 46171211314 |
+   | 2100 sandbox, cached | M60 | - | 710 / 875 ms (x1.91) | check 46171205549 |
+
+   Every reading is under 1,000 ms. The weekly M52 job's three seeds played to December 2100 matched M45's fixture to 2069 (`identical`), and `determinism` is green on the branch. `check (timing)` with the two late saves takes 11 of its 30 minutes. One earlier `check` run (4c01587) had shard 3 cut off at its 30-minute limit at 99% on an x1.9 runner (main ran it in 16 minutes the same day); the next run's shards all passed, so it is recorded here, not rebalanced.
+8. **Before 1,000 ms became the rule** this session stopped at 720 / 700 ms adjusted against 500 / 550 (decision 6 of the first report, superseded).
 
 ## Follow-ups
 
-- **Before merging:** remove `timing-saves.yml`'s temporary `m60-perf` trigger (the branch and the `[timing-saves]` commit tag).
-- **The remaining general costs** (decision 6): `run_markets` per segment kept by an input key (M45's follow-up), the save's write path without ORM objects for changed rows, rivals' cost lines kept across the month's states, candidate pools.
+For reference only (PM ruling 2026-11-28): what a late month still costs, by phase, locally on the branch (ms; 2039 `full_integrator` / 2069 v6 arm / 2100):
+
+| Phase or step | 2039 | 2069 v6 | 2100 |
+|---|---:|---:|---:|
+| the month (`run_turn`) | 929 | 1,058 | 1,050 |
+| the save's write (`apply_turn_result`; `sync_state` inside) | 257 (205) | 290 (233) | 312 (240) |
+| `run_markets` (inside sales, revenue and churn) | 112 | 134 | 116 |
+| sales, revenue and churn (whole phase) | 186 | 235 | 240 |
+| event director (candidate pools, regulators) | 75 | 89 | 102 |
+| rival decisions | 83 | 99 | 94 |
+| people | 68 | 51 | 54 |
+| financing (world month inside) | 35 | 44 | 52 |
+| market and macro | 43 | 52 | 55 |
+
+Leads, none needed under the rule: `run_markets` per segment kept by an input key (M45's follow-up), the save's write path without ORM objects for changed rows, rivals' cost lines kept across the month's states, candidate pools.
