@@ -82,4 +82,9 @@ The three v6 strategies are `tst/balance/strategies_v6.py` (`V6`); each grows ou
 
 ## Follow-ups
 
-(filled in by the session)
+- **Sub-task 5's polish:** taken: telecom networks' own operations line (M53 decision 14), the hedging programme as far ahead as a forward runs (screen and CFO). Left for v7 (more than half a day, or a design call): the editor's add/remove lines on screen (M52), an out-licence screen (M47), a negotiation history on counterparts' pages (M47), a rival's approach offer as a band on M5's screen (M49, the PM's call). Playtest 6 has no notes yet.
+- **v7 balance:** V1/V2.wins (research_heavy's founder-value lead does not come from research speed: `rnd.rate` 0.25 left it at 6 wins), V4 and V4.T1.1 past their bounds, V4.T1.3 on seeds 1-10, V5.T1 ev_integrator and space_and_defence, M31 target 3, M50 target 2's failure clause, M51.T2.no_acquisitions past its bound: each moved by M57r or the v6 lanes on `main`.
+- **V3.ai:** GPU data centres' capex against spot (own GPU CU costs about spot at full use), so an AI integrator can gain from its own compute.
+- **bank_group:** a chartered bank's interest income stays in the bank while its line's account costs fall on the group (5 of 20 seeds end at 0); M54's system.
+- **Fixed broadband:** an entrant's fibre (4.5-6M homes passed) sells to few customers against incumbents; M53's system.
+- **M52.economy_2100:** commodity sales compounding after 2069 (no M52 key).
