@@ -102,7 +102,7 @@ All of v5 is built and merged: family and succession (M36), dynasty mode to 2069
 | M53, telecom | C |
 | M54, financial services (banking, payments, insurance, currencies) | C |
 | M55, media and entertainment | C |
-| M56, the shared core (deferred unless the law firm game outgrows a fork) | engineering |
+| M56, the shared core (moved to v7, between rounds 1 and 2; Reece 2026-11-29) | engineering |
 | M58, a real executable with automatic updates | engineering, early |
 | M59, CI at scale: parallel `check` and `e2e`, cached fixtures (after M55, before the rest) | engineering |
 | M57r-A and M57r-B, review 10's fixes (done; v6.0.1 released) | engineering |
@@ -129,6 +129,7 @@ All of v6 is built and merged: the first balance pass (M46), negotiations, meeti
 | --- | --- | --- |
 | M61, v7 balance pass one | A | 1 |
 | M64, interface audit and information architecture | B | 1 |
+| M56, the shared core (TST onto sim-core; engine changes after `m61-done`) | engineering | between 1 and 2 |
 | M62, rivals with strategies | A | 2 |
 | M63, people depth | A | 2 |
 | M65, onboarding and the tutorial campaign | B | 2 |

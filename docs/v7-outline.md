@@ -12,7 +12,8 @@ Six versions added systems faster than balance and interface kept up. On `main` 
 ## Reece's decisions (2026-11-29)
 
 1. **A then B.**
-2. Defaults for the rest (below), to be confirmed brief by brief.
+2. **M56 (the shared core) now** (2026-11-29), between rounds 1 and 2, so M62 and M63 add their state in sim-core's shape.
+3. Defaults for the rest (below), to be confirmed brief by brief.
 
 ## Defaults (product manager)
 
@@ -33,8 +34,9 @@ Six versions added systems faster than balance and interface kept up. On `main` 
 | --- | --- | --- | --- | --- |
 | **M61** | **v7 balance pass one:** every nightly and weekly check green on `main`; every known miss met or re-owned with a v7 milestone id | A | 1 | owns balance keys and scripts |
 | **M64** | **Interface audit and information architecture:** a screen-by-screen audit, a new navigation map, the shared table and layout components, global search | B | 1 | front end and docs; no engine change |
-| **M62** | **Rivals with strategies:** archetypes, yearly reviews, reactions, memory, the Rival Intelligence screen | A | 2 | after M61 |
-| **M63** | **People depth:** ambitions, promises, mentoring, chemistry, contract talks, poaching, morale reasons | A | 2 | after M61, beside M62 |
+| **M56** | **The shared core:** TST onto sim-core (streams, money, dmath, errors, books, persistence, LLM packages, the state as sub-states) with identical results, proved by the state cache under PT-M19b's mapping | engineering | between 1 and 2 | Reece, 2026-11-29: "56 now"; engine changes only after `m61-done` |
+| **M62** | **Rivals with strategies:** archetypes, yearly reviews, reactions, memory, the Rival Intelligence screen | A | 2 | after M56 |
+| **M63** | **People depth:** ambitions, promises, mentoring, chemistry, contract talks, poaching, morale reasons | A | 2 | after M56, beside M62 |
 | **M65** | **Onboarding and the tutorial campaign** | B | 2 | after M64 |
 | **M66** | **Screen consolidation:** apply M64's map to every screen | B | 3 | after M64, M62 and M63 (new screens land first) |
 | **M67** | **v7 balance and polish; closes v7;** release v7.0.0 | — | 3 | last |
