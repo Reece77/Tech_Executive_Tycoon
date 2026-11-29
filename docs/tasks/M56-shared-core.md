@@ -67,6 +67,28 @@ TST's people, hiring, org, actions, automation, events, founder and family (SC-4
    4. sim-core 0.4 needs `times_over`, `ceil_div` and `SaveTooNewError`. They are raised on sim-core, not copied there; TST's thin modules stand until 0.4 ships.
    5. This ruling is recorded here. The merge carries `Milestone-Tag: m56-done`.
 
+4. **Sub-task 0, first baseline** (`main` at `14d9565`, this container; it is retaken at `m61-done`, and that reading is the one the exit test uses). Collected tests: 3,377 in all; 3,217 not nightly, timing or weekly; 135 nightly; 13 timing; 19 weekly. `make check-timing` alone: 7 passed and 2 skipped (the 2069 and 2100 guards need `make timing-saves`, about an hour each; they are built at `m61-done`), 8 min 25 s:
+
+   | guard | reading |
+   | --- | --- |
+   | T8: a 2039 turn with the full world | 569 ms (540 ms without the world) |
+   | after buying Apple (kept as a brand) | median 544 ms, blocks 522 / 548 / 544 |
+   | after buying Facebook (integrated) | median 760 ms, blocks 760 / 749 / 774 |
+   | 120 product turns | median 596 ms, blocks 607 / 566 / 596 |
+
+5. **Sub-task 1, the currency spike: the currencies map, through the approved recorded form.** `tools/m56_currency_spike.py` played M30's nine runs (three strategies × seeds 1–3) for 120 months on today's engine. After every month it hashed the state and balances three ways: today's digest; the same values carried in sim-core 0.3's types (balances keyed `(company, account, "USD")`, personal-book lines as sim-core's `LedgerLine` with `division_id` in `dims`); and those sim-core values read through decision 3's recorded form. It also posted every captured posting through both `apply_entries`, TST's and sim-core's on TST's two-book `Chart`.
+
+   | reading | result |
+   | --- | --- |
+   | today's digest against the fixture | equal, every month of every run (1,000 months; `research_heavy/2` ends its game at month 31, as recorded) |
+   | sim-core's types, no mapping | differ from month 0 in all nine runs (the cut the brief predicted) |
+   | sim-core's types, recorded form | equal to the fixture in every month of every run |
+   | balances after every posting, TST's against sim-core's | equal, every posting |
+   | a EUR line, an extra dimension, a non-division dimension, a EUR balance | each raises |
+   | `apply_entries` time, 120 months, a run | TST 84–98 ms, sim-core 199–367 ms: about 1–2 ms a month more (the `Chart` check on every line), small against the 1,000 ms rule; sub-task 4 measures it in `check-timing` |
+
+   **Decision:** sim-core's balances keyed by currency are adopted (scope item 4 in full), with every line in `"USD"`. M54's translation stays TST's: the rate indexes and translated prices and costs of ADR-0025 are unchanged. TST does not import `simcore.kernel.currency`, which is for currencies actually held (SC-0013 decision 5); nothing is cut. **Gap:** no month of these runs had a personal-book line or a line with a division (M30's scripts found no founder wealth entries and no divisions), so those two paths of the recorded form were tested only with constructed values. Decision 3's three saves (a 2069 dynasty game has a founder's personal book) and unit tests on each path close that before merging.
+
 ## For sim-core 0.4 (filled in as found)
 
 Raised on sim-core as [Reece77/Sim-core#2](https://github.com/Reece77/Sim-core/issues/2) (decision 3, item 4):
