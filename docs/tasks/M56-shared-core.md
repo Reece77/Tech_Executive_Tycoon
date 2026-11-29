@@ -93,6 +93,16 @@ TST's people, hiring, org, actions, automation, events, founder and family (SC-4
 
 7. **One line of an applied migration changed (Reece, 2026-11-29).** Sub-task 3's first CI run failed every save-upgrade test: `migrations/versions/0023_geo.py` imports `BP_DENOMINATOR` from the deleted `tst.sim.money` (a function-local import used when an old save is upgraded). Reece approved changing that one line to `from simcore.kernel.money import BP_DENOMINATOR`: the same constant (10,000), so neither the schema nor the data the migration writes changes. The same run found three tools (`e2e_m38_save.py`, `m8_targets.py`, `m9_targets.py`) and one test with imports the codemod missed. `test_m56_kernel.py::test_nothing_imports_a_deleted_kernel_copy` now scans the engine, tests, migrations and tools. Migration `0009_finance.py` builds a `GameState(...)` by keyword, so sub-task 5 keeps that constructor.
 
+8. **The PM ruling's proof, after sub-task 4.** The saves were built from `main` at `14d9565` in their own worktree, under `/home/user/m56-saves` (not committed): seed 42 at January 2015 (`tools/v6_save.py --strategy full_integrator --turns 60 --seed 42`); the integrator at January 2039 (`--strategy integrator --turns 348 --seed 1`; at December 2039 a standard campaign has ended and cannot play on); M60's 2069 dynasty save (`make timing-save-2069`). `tools/m56_proof.py` copies a save, plays three months through the save path, and prints the digest of the state and balances read back from it before each month and after each:
+
+   | save | digests (4 each) | `main` vs branch |
+   | --- | --- | --- |
+   | 2015, seed 42 | `b174f5c1…`, `ed23c763…`, `e21861a8…`, `1baa7dc3…` | identical |
+   | 2039 integrator | `f8575fe2…`, `92a92542…`, `056b6cdb…`, `4bf94067…` | identical |
+   | 2069 dynasty | `9623e4c2…`, `7ca1b2ca…`, `c29fb4c8…`, `0881a859…` | identical |
+
+   None of the three holds a personal-book entry. `tools/m56_personal_proof.py` credits a founder's personal book, as M26's scripts do, and digests twelve months of `research_heavy` on seed 1: identical on `main` and the branch, with the two-line personal entry present every month. The proof is repeated at the close, on the final branch.
+
 ## For sim-core 0.4 (filled in as found)
 
 Raised on sim-core as [Reece77/Sim-core#2](https://github.com/Reece77/Sim-core/issues/2) (decision 3, item 4):
