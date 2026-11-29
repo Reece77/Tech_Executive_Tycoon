@@ -1,0 +1,67 @@
+# M56: the shared core (engineering, single lane; SC-3)
+
+**Goal:** Tech Startup Tycoon runs on sim-core's kernel and registries (`Reece77/Sim-core`, tag `v0.3.0`) with **no change to any result**: every draw, every ledger entry, every golden snapshot and every state-cache digest is what it is on `main` today.
+
+**Plan:** step 5 (SC-3) of `docs/sim-core-plan.md` in `Reece77/LawGame` (read-only), plan decisions 6 and 8 · **Adoption notes:** sim-core `docs/adoption.md`, "Both games" and "Tech Startup Tycoon (SC-3)", and its 0.2 and 0.3 sections · **ADRs:** sim-core SC-0001 to SC-0013; TST ADR-0002, 0003, 0006, 0012, 0013, 0024, 0025 · **Depends on:** `m57-done` and v6.1.0 (`main` at `14d9565`) · **Lane:** single; TST's other lanes are frozen while it runs (plan risk 4) · **Merges with:** `Milestone-Tag: m56-done`
+
+## Rules
+
+- **Identical results (the exit test).** Golden snapshots (`tests/golden/snapshots/`), M30's state cache (`tests/fixtures/m30_state_hashes.json`), the other digest fixtures (`m37_pre_2040_hashes.json`, `m45_dynasty_hashes.json`, `m50b_identity_hashes.json`, the M28, M32 and M50b histories, M55's consumer apps) and the `determinism` workflow's digests stay **byte-identical, never re-recorded**. A move that cannot pass is cut, and the cut is recorded below with its evidence.
+- **Every existing test passes unweakened.** A changed test may only swap an import, a fixture path or a constructor's field name (`company_id` → `entity_id`); anything more is listed under "Tests changed" with the reason, and anything that loosens an assertion is a stop.
+- **`make check-timing` within budget** (Reece's rule, M60 decision 6: every month under 1,000 ms runner-adjusted; the early-game budgets at their raw 1.0 s), measured alone, before and after, in a table.
+- **sim-core is read-only.** No commit, branch, pull request or workflow there. What TST needs from it goes into "For sim-core 0.4" below, for Reece.
+- **Scope is the kernel and registries only** (plan decision 6). TST's people, hiring, org, automation, events, founder and family stay TST's (SC-4, deferred); so do its products, markets, finance and every industry.
+- CLAUDE.md §9's decision rules apply.
+
+## Scope
+
+1. **The pin.** `simcore[db,llm] @ git+https://github.com/Reece77/sim-core@v0.3.0` in `backend/pyproject.toml`, locked in `uv.lock`; CI's `uv sync --locked` fetches it (the repository is public: no secret, as PT-M19a found). A test fails on any pin that is not a tag.
+2. **Streams.** `tst/sim/rng.py` keeps only TST's own rows and builds `TABLE = StreamTable.build(OWN_ROWS, aliases={"board": "governance"}, legacy_reserved=True)`; every `RngFactory` is sim-core's on that table. Ids 4, 5, 15, 16 and 18 stay TST's through `legacy_reserved`. `text_key` stays TST's (a key helper, not part of the derivation). ADR-0013's table names the core rows as sim-core's.
+3. **Money and dmath** from `simcore.kernel.money` and `simcore.kernel.dmath`; TST's copies are deleted and a test fails on a shadow copy (plan guard 15). Errors subclass `simcore.kernel.errors.SimError` (or its generic subclasses) with the same `code` strings, so the API's mapping is unchanged.
+4. **The ledger** on `simcore.kernel.ledger`: TST's chart as a `Chart` (the company book `""` and the personal book `9`, owner `person`); `LedgerEntry.company_id` → `entity_id`; `LedgerLine.division_id` → `dims` (`("division_id", n)`); the mappers write the same columns, so the schema and every persisted value are unchanged. Balances keyed by `(entity, account, currency)` only if sub-task 1 shows they leave the state cache unchanged.
+5. **State and turn.** `GameState`'s fields registered as sub-states in groups on a `CoreState` (SC-0003); the phase calls inside `turn.py`'s twelve phases registered into sim-core's twelve slots (SC-0005), the frozen order reproducing today's call order exactly; `TurnContext`'s extra fields and `TurnResult`'s extra outputs as `scratch` keys or a TST subclass of the context.
+6. **Persistence and LLM.** `simcore_db` (TST's save suffix, sync variable and `backend/migrations` folder) replaces `tst/db/session.py`, `backup.py` and `migrate.py`; `simcore_llm` (TST's story text kinds and the mock's text hooks) replaces `tst/llm/`. TST keeps its tables, mappers, Alembic chain, inbox queries and history pruning.
+7. **Guards** from `simcore_testing`: the purity scanner, the stream call-site check, the float-money guard and the golden `--update-golden` plugin, called with TST's roots and banned packages. Every fixture case of today's guard tests is kept.
+
+## Out of scope
+
+TST's people, hiring, org, actions, automation, events, founder and family (SC-4); `KpiProvider` snapshots and `LogItem.entity_id` unless they fall out of sub-task 4 unchanged; hidden-field markers beyond what an adopted type requires; `simcore.kernel.currency` (sub-task 1 decides only whether balances take the currency key); the UI shell (`frontend/src/core/`); any balance, data or design change.
+
+## Sub-tasks (commit after each)
+
+0. **Baseline.** On `main` at `14d9565`: the collected test count by marker; `make check-timing` alone (each guard's median and worst month); the stream table's ids and the corpus draws. Record them below.
+1. **Spike: currencies.** Show whether M54's currencies map onto sim-core 0.3's currency-keyed balances without changing the state cache. Facts so far: M54 translates and never converts (ADR-0025 point 1), so every TST line is US cents and would carry `"USD"`; but M30's digester hashes `game.balances`, keyed `(company, account)` today, and `PersonalEntry.lines` hold `tst.sim.ledger.LedgerLine` (with `division_id`) inside the state, so a three-part key or sim-core's line class changes the digest unless the digest is read through a recorded form (question 1 below). Deliverable: a throwaway branch run of seeds 1–3 × three strategies for 24 months with each candidate (balances three-keyed in memory; balances two-keyed in memory with `"USD"` added only at sim-core's boundary; sim-core's `LedgerLine` in `PersonalEntry`), and the first differing month of each. If none passes, TST keeps its own currency layer (ADR-0025's indexes, unchanged) and two-keyed balances, and the cut is recorded.
+2. **Pin and streams** (scope 1–2). Exit: the corpus draws for TST's rows equal sim-core's `tests/determinism/game_streams.json` (54 rows recorded at `3da2f5b`) plus `media` 76 (M55, since), and the golden tests pass.
+3. **Money, dmath, errors** (scope 3). sim-core 0.3's `money` lacks `times_over` and `ceil_div` (M57r-A item 8, added after sim-core's lift): they stay in a TST module that imports everything else from sim-core and redefines nothing sim-core has (the shadow-copy test checks names, not just files), and they go to "For sim-core 0.4".
+4. **The ledger** (scope 4), on sub-task 1's result.
+5. **State as sub-states** (scope 5, first half). Group GameState's 224 fields (226 with `save_meta` and `turn`, which become `CoreState.meta` and `.turn`) by system, one frozen dataclass per group, registered with `SubStateSpec`. Every read (`state.products`) and every write (`replace(state, ...)`, 622 call sites) keeps working through a TST `GameState` built on `CoreState`; a codemod, not hand edits, rewrites the write sites, and the diff is checked to be only that rewrite. Exit: golden, state cache (question 1) and turn time. If the digest or turn time cannot hold, the move is cut whole (no half-registered state).
+6. **Phases into slots** (scope 5, second half). Recount the calls inside the twelve phases (the plan counted 92 at `3da2f5b`); register each as `(slot, name, fn, after=..., before=...)`; a test asserts the frozen order equals today's call order name for name, and `describe()`'s output is committed as a fixture. Exit: golden, state cache, turn time.
+7. **simcore_db and simcore_llm** (scope 6). sim-core 0.3's `Migrator` lacks M57r-B's `SaveTooNewError` (review 10 item 34): TST's binding subclasses it to keep the check; listed for 0.4. Exit: integration and e2e tests unchanged.
+8. **Guards** (scope 7).
+9. **Close-out.** `make check`, `make e2e`, `make check-timing` alone, the `determinism` workflow and the nightly state-cache job dispatched on the branch (`gh workflow run nightly.yml --ref claude/m56-shared-core-y12ahy`, rule 7); the before-and-after tables; CHANGELOG; ADR-0013's table; `docs/data-dictionary.md` only if a column's meaning moved (none should); README index row; "For sim-core 0.4"; merge with `Milestone-Tag: m56-done` and confirm the tag.
+
+## Acceptance criteria
+
+- [ ] TST depends on `simcore[db,llm]` at tag `v0.3.0`, locked; a test fails on a non-tag pin.
+- [ ] TST's stream table is built by `StreamTable.build` with alias `board` → `governance` and `legacy_reserved=True`; ids 4, 5, 15, 16, 18 unchanged; every draw identical (corpus).
+- [ ] `tst/sim/money.py` and `tst/sim/dmath.py` are gone; a test fails on a shadow copy.
+- [ ] The ledger is sim-core's with TST's two-book `Chart` and `division_id` in `dims`, or each part that cannot be is cut and recorded (sub-task 1).
+- [ ] GameState's fields are registered sub-states and the phase calls are registered in the twelve slots in today's order, or each is cut and recorded with its evidence.
+- [ ] `simcore_db`, `simcore_llm` and `simcore_testing` replace TST's copies and guards.
+- [ ] Golden snapshots, every digest fixture and the `determinism` digests byte-identical, never re-recorded.
+- [ ] Every existing test passes unweakened; `make check` and `make e2e` pass; `make check-timing` within budget alone (table).
+- [ ] "For sim-core 0.4" lists what TST needs; merged through a pull request with `Milestone-Tag: m56-done`; tag confirmed.
+
+## Questions for Reece (before sub-task 1)
+
+1. **May the state-cache digester read the new types in their recorded form?** M30's `Digester` labels each dataclass by `module.qualname` and hashes its compared fields in order, and hashes `game.balances` as a map. Registering sub-states replaces the root `tst.sim.state.GameState` by a `CoreState` with a `subs` map; sim-core's `LedgerLine` replaces TST's inside `PersonalEntry`; three-part balance keys replace two-part ones. Each changes every digest although no value moves, which is why PT-M19a cut the same moves (its decision 2). PT-M19b then had your approval (2026-11-28) for a `LIFTED` map: a moved class is digested under its recorded name. **Proposed default:** the same approach in `tst/balance/m30.py`, widened to structure: a `CoreState` digests as the recorded `GameState` (its sub-states' fields' digests in the recorded field order), sim-core's `LedgerLine` as the recorded TST line when its currency is `USD` and its only dimension is `division_id`, and a `(company, account, "USD")` key as `(company, account)`. Any other value (a second currency, another dimension) raises instead of digesting, so no two states can collide; a test proves the mapping sees every field change and that a fresh digest equals the memoised one. The fixture files are untouched. This changes how M30's target is *computed* though not what it measures, so it needs your decision (CLAUDE.md §9). **If no:** scope items 4 (in-memory part) and 5 are cut to SC-4, as in PT; streams, money, dmath, errors, the chart, `simcore_db`, `simcore_llm` and the guards still land.
+
+## Decisions made
+
+1. **Numbers have moved since sim-core recorded TST at `3da2f5b`** (143 commits ago). TST now has **55** own stream rows (sim-core's corpus records 54; M55 added `media` 76, which `StreamTable.build` accepts: outside 1–19, 99 and 200–299); GameState has 226 fields (224 sub-state fields plus `save_meta` and `turn`). The 54 recorded rows draw as recorded; `media` gets a seeded test of its own.
+2. **sim-core 0.3 lacks three things TST added after the lift:** `money.times_over` and `money.ceil_div` (M57r-A, exact money), and `SaveTooNewError` in the migrator (M57r-B, item 34). TST keeps them in thin modules beside sim-core's (sub-tasks 3 and 7), not as copies, and reports them for 0.4.
+
+## For sim-core 0.4 (filled in as found)
+
+- `money.times_over(amount, divisor, *rates)` and `money.ceil_div` (TST M57r-A).
+- `Migrator.ensure_current` refusing a save from a newer build (`SaveTooNewError`, TST M57r-B item 34).
