@@ -24,7 +24,10 @@ class KnownMiss:
 # M46 (v6 balance pass one): every entry M43 owned was traced on M46's code and moved to M57
 # (v6 balance and polish), the next balance pass, with its reading; bounds tightened where the
 # reading allows (docs/tasks/M46-v6-balance-pass-one.md, decision 10). V3.margin closed.
-NEXT: Final = "M57"
+# M57: every row re-read on M57's code and carried to v7 with its reading (bounds unchanged or
+# tightened, never widened); M60 (v6 performance) closed the two turn-time rows.
+# V3.ai.survival, M9.spread.africa and V4.T1.2 closed (docs/tasks/M57-...md).
+NEXT: Final = "v7"
 KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="V3.ai",  # docs/formulas.md 30.7 V3's AI arm: integrator_ai +3 to +10 points
@@ -32,9 +35,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: minus the margin gap (larger is worse); known while the AI integrator is no
         # more than 2 points below ai_regions (product manager, 2026-11-07)
         worse_than=0.02,
-        reason="unmeasurable on M46 and main (f4642ee8): ai_regions and integrator_ai go "
-        "bankrupt on all 10 seeds (months 27-88), so there are no margins; M57r-B: an "
-        "unmeasurable row now fails (it was skipped) and V3.ai.survival carries the cause",
+        reason="M57: +0.0 pts (47.2% each, seeds 1-10), measurable now the AI-first scripts "
+        "survive (V3.ai.survival met); own GPU capacity costs about spot at full use, so "
+        "integrator_ai builds none, and compute is about 10% of its year-10 revenue",
     ),
     KnownMiss(
         target="V5.cells",  # 30.7 V5: >= 75% of (run, category, decade after 2020) cells
@@ -58,18 +61,11 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         target="I1",  # docs/formulas.md 43 I1: full_integrator margin - devices_regions, +3 to +10
         owner=NEXT,  # M46: from M43 (earlier M28)
         # score: minus the margin gap at year 30; known while the gap is at least -1.5 points
-        # (M46: was -2.0)
-        worse_than=0.015,
-        reason="-1.1 pts at year 30 on M46 (weekly 45234561769): cost of goods is a small "
-        "share of a 2039 group's revenue, so an own fab cannot move the margin",
-    ),
-    KnownMiss(
-        target="V4.T1.2",  # formulas 51 T1: power_hyperscaler ARR / cloud_steady, 0.90-1.40x
-        owner=NEXT,  # M46: from M43 (M35b)
-        # score: |ratio - 1.15|; known down to 0.80x (score 0.35)
-        worse_than=0.35,
-        reason="0.82-0.93x by seed shard (M35b): the hyperscaler's ARR is its consumer app's, "
-        "cloud earns little in every run, so power's edge shows mostly in capacity",
+        # (M46: was -2.0; M57: -1.5 -> -1.0)
+        worse_than=0.01,
+        reason="-0.3 pts at year 30 on main after M57r (weekly 46154343112; -1.1 on M46): "
+        "cost of goods is a small share of a 2039 group's revenue, so an own fab cannot move "
+        "the margin",
     ),
     KnownMiss(
         target="V4.T4",  # formulas 51 T4: the 2032 capacity live >= 12 months earlier
@@ -128,39 +124,18 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         target="M54.T5",  # formulas 64.6 T5: an 80% hedge cuts yearly profit's spread >= 15%
         owner=NEXT,  # M54: carried, PM ruling 2026-11-26 (M54 decision 13)
         # score: the shortfall, 15% less the median cut; known while the median cut is >= 5%
-        worse_than=0.10,
-        reason="6.9% median (0.0-12.9%) on M54: forwards run at most 12 months (ADR-0025) and "
-        "a year's total already averages a year of rates; M57 decides on 24-month forwards or "
-        "the band for a 12-month hedge",
+        worse_than=0.01,
+        reason="M57: 14.3% median on seeds 1-10 with 24-month forwards (ADR-0025 amendment; 3.3% "
+        "with 12), 17.8% on seeds 11-40: a year's total already averages a year of rates",
     ),
     # M52 (Reece, 2026-11-26): 66.4 target 4's economy miss (its 2100 month closed by M60)
     KnownMiss(
         target="M52.economy_2100",  # tests/balance/test_m52_balance.py: 1,000x below int64
         owner=NEXT,  # v6 balance and polish: mines' sales compounding after 2069 (no M52 key)
         # score: 2100 revenue x 1,000 / int64 (1 is the target); known up to 4 (250x below)
-        worse_than=4.0,
-        reason="2100 revenue 359-442x below int64 on seeds 1-3 (2069: 3,786x); commodity "
-        "sales dominate; every value stays within int64 (59-79x below)",
-    ),
-    # M57r-B (review 10 items 24, 25 and 36; ruling 6): misses that guarded nothing until now
-    KnownMiss(
-        target="M9.spread.africa",  # formulas 19.8 target 5: a live rival in every cell, month 120
-        owner=NEXT,  # ruling 6: M57 adds a fixed-broadband rival in Africa or retires the cell
-        # score: the seeds whose Africa fixed-broadband cell is empty; known up to 10 of 10
-        worse_than=10.0,
-        reason="('africa', 'fixed_broadband') empty on seeds 1-10 since M53 (no fixed-broadband "
-        "rival in Africa; M51 decision 13, M54 decision 24, M59 decision 9); every other cell "
-        "is covered",
-    ),
-    KnownMiss(
-        target="V3.ai.survival",  # M57r-B: the AI-first scripts survive the 10 years
-        owner=NEXT,  # with V3.ai: AI models' D0 x0.19 (M43a)
-        # score: the most seeds, of 10, on which ai_regions or integrator_ai goes bankrupt;
-        # the target is at most 5 (a median margin exists); known up to 10 of 10
-        worse_than=10.0,
-        reason="ai_regions and integrator_ai go bankrupt on all 10 seeds (months 27-88) on M46 "
-        "and main: AI models' D0 x0.19 (M43a) leaves an AI-first company too few customers; "
-        "V3.ai is unmeasurable while they do",
+        worse_than=3.0,
+        reason="2100 revenue 352-461x below int64 on seeds 1-3 on main after M57r (score 2.85); "
+        "commodity sales dominate; every value stays within int64",
     ),
     # M51 decision 9 (Reece, 2026-11-25): three of 63.4 target 2's rules carried; their
     # readings on M51 bound them. score: 10% less the rule's drop of the median score

@@ -672,6 +672,7 @@ operators:
     region: africa
     # M50b R: MTN Group (South Africa; Nigeria from Aug 2001; Investcom from Jul 2006)
     mobile: { 2000: [3.6, R], 2002: [9.2, R], 2004: [17.4, R], 2006: [39.0, R], 2008: [90, R], 2010: [140, R], 2015: [230, R], 2020: [280, R], 2025: [245, D] } # MTN: over 300M customers (Oct 2025, S) less Iran's 55.1M (S)
+    fixed: { 2000: [0.01, A], 2008: [0.05, A], 2010: [0.1, A], 2015: [0.3, A], 2020: [1.0, A], 2025: [2.0, A] } # M57: MTN's home broadband (fixed wireless and fibre, South Africa and Nigeria, R: MTN results); A, about 3-7% of the region's fixed lines (2000: A, MTN was mobile only)
     wholesale: { 2000: [0.25, A], 2008: [0.25, A], 2010: [0.25, A], 2025: [0.25, A] }
     supplier: huawei
   - company: Telstra

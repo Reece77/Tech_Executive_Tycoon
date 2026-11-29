@@ -366,11 +366,22 @@ def startup_categories(data: GameData) -> tuple[list[str], list[str]]:
     """(open, scheduled): the categories rival startups may be founded in, as
     tst.sim.rivals.startups.found_startups skips them (15.4), and the rest (entrants.yaml or a
     system's own rivals only). M46: medical (M41) and space (M40) are scheduled only; before,
-    V5 counted their six cells a run as open, empty in every run."""
+    V5 counted their six cells a run as open, empty in every run. M57: telecom (M53), finance
+    (M54) and media (M55) likewise: their 20 cells a run were counted open and were empty in
+    every run, V5.cells 76% -> 28%."""
     open_ = [
         c.key
         for c in data.categories
-        if not (c.capacity_market or c.sells_units or c.assembly_market or c.medical or c.space)
+        if not (
+            c.capacity_market
+            or c.sells_units
+            or c.assembly_market
+            or c.medical
+            or c.space
+            or c.telecom
+            or c.finance
+            or c.media
+        )
     ]
     return open_, [c.key for c in data.categories if c.key not in open_]
 

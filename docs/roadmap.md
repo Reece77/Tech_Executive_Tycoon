@@ -110,6 +110,10 @@ All of v5 is built and merged: family and succession (M36), dynasty mode to 2069
 | M50b, the 2000 start (M50c: 1995 later) | B |
 | M57, v6 balance and polish; closes v6 and releases v6.1.0 | — |
 
+### v6 status (M57, 2026-11-28): closed
+
+All of v6 is built and merged: the first balance pass (M46), negotiations, meetings and talks (M47-M49), the 2008 start (M50), scenarios and challenges (M51), the editor and sandbox (M52), telecom (M53), financial services and currencies (M54), media and entertainment (M55), the real executable (M58), CI at scale (M59), review 10's fixes (M57r-A, M57r-B; v6.0.1), performance (M60) and the balance and polish pass (M57, `m57-done`; v6.1.0). The three v6 strategies (a telecom operator, a bank-owning group, a media studio) are viable over 30 years and none dominates (seeds 1-20, printed weekly). Every known miss is closed or carried to v7 with its reading, no bound widened; the guards that also miss on `main` after M57r are listed in `docs/tasks/M57-v6-balance-and-polish.md`'s "Decisions made" (7 and 9), and what is left in its "Follow-ups".
+
 ## Process
 
 - **Codex review every 5–6 milestones**, with findings folded into the next balance or integration milestone rather than a separate fix milestone.
