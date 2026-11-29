@@ -1,4 +1,4 @@
-"""Derived, seeded random streams (ADR-0002).
+"""Derived, seeded random streams (ADR-0002); since M56 (SC-3) sim-core's, on TST's table.
 
 Each save stores one 64-bit master seed. A generator for a given turn and subsystem is
 derived from it on demand, so no generator state is ever persisted, and adding a stream
@@ -11,34 +11,20 @@ import hashlib
 from types import MappingProxyType
 from typing import Final
 
-import numpy as np
+from simcore.kernel import rng as _core
+from simcore.kernel.rng import StreamTable
 
-from tst.sim.errors import InvalidSeedError, UnknownStreamError
-
-# Append-only. Never renumber or reuse an id: that would change every save's outcomes.
-STREAM_IDS: Final = MappingProxyType(
+# TST's own rows (M56, SC-3; sim-core SC-0002). Append-only. Never renumber or reuse an id: that
+# would change every save's outcomes. Ids 1-19 and 99 are sim-core's core streams, with TST's
+# names and meanings (people_gen 1 ... poach 19, misc 99; TST's `board` is the alias of core
+# `governance` 17); 4, 5, 15, 16 and 18 stay TST's through `legacy_reserved`.
+OWN_ROWS: Final = MappingProxyType(
     {
-        "people_gen": 1,
-        "hiring": 2,
-        "morale": 3,
         "market": 4,
         "rivals": 5,
-        "events": 6,
-        "founder": 7,  # no key: founder build at game start (M1a)
-        "growth": 8,  # key (person_id,): monthly skill growth noise (M1a)
-        "reveal": 9,  # key (observer_company_id, person_id): range centre offsets (M1a)
-        "tags": 10,  # key (person_id,): monthly tag reveal rolls (M1b)
-        "resign": 11,  # key (person_id,): monthly resignation roll (M1b)
-        "retire": 12,  # key (person_id,): monthly retirement roll (M1b)
-        "actions": 13,  # key (action_seq,): randomness inside a player action (M1b)
-        "delegate": 14,  # key (person_id, n): randomness inside a delegate's action (M2a)
         "product_dev": 15,  # key (product_id,): monthly development noise (M3, ADR-0017)
         "finance": 16,  # key (safe_id,) or (round_id, firm_index): investors' answers (M4)
-        "board": 17,  # key (seat_id,): generating a director (M4)
         "rival_spawn": 18,  # key (category_index,): founding rival startups (M5, 15.4)
-        # key (approach_id,): an employee's answer to a rival approach (M5, 15.6);
-        # (approach_id, 1): whom a new approach targets (M10d, product manager 2026-11-02)
-        "poach": 19,
         "entrants": 20,  # key (entrant_index,): a scheduled entrant's people (M8, 18.7)
         "macro": 21,  # key (indicator_index,), (99,) for downturns: indicators after 2025 (M10)
         "rival_region": 22,  # key (startup_id,): a rival startup's founding region (M9, 19.6)
@@ -178,16 +164,41 @@ STREAM_IDS: Final = MappingProxyType(
         # yearly growth; (4, year, n) the n-th creative lead on offer that year (the person, then
         # creative, vision and the hidden ego and loyalty)
         "media": 76,
-        "misc": 99,
     }
 )
 
-MAX_SEED: Final = 2**64 - 1
-# ADR-0024: a turn before January 2010 (a 2008 start's -24..-1) enters the seed sequence as
-# NEGATIVE_TURN_BASE + |turn|. Turns from 0 enter as themselves, so a 2010 game's draws are
-# unchanged, and no reachable turn (a dynasty game ends at 719) can meet a negative one.
-NEGATIVE_TURN_BASE: Final = 2**32  # tunable-exempt: derivation constant, never change it
+# The table TST's every generator uses: sim-core's core rows, TST's own, and `board` for core 17.
+TABLE: Final = StreamTable.build(OWN_ROWS, aliases={"board": "governance"}, legacy_reserved=True)
+# The names TST draws on and their ids (ADR-0013's table): the core names TST uses, under its
+# own name for 17, and its own rows. sim-core's `governance` is the same id as `board` and is
+# not a TST name.
+CORE_NAMES: Final = (
+    "people_gen",
+    "hiring",
+    "morale",
+    "events",
+    "founder",
+    "growth",
+    "reveal",
+    "tags",
+    "resign",
+    "retire",
+    "actions",
+    "delegate",
+    "board",
+    "poach",
+    "misc",
+)
+STREAM_IDS: Final = MappingProxyType(
+    {name: TABLE.id_of(name) for name in sorted((*CORE_NAMES, *OWN_ROWS), key=TABLE.id_of)}
+)
 
+# The derivation is sim-core's (`simcore.kernel.rng`, TST's own to the bit; its determinism corpus
+# records TST's rows): SeedSequence(master seed, (turn_key(turn), stream id, *key)), with
+# ADR-0024's negative-turn mapping. Re-exported for TST's callers.
+MAX_SEED: Final = _core.MAX_SEED
+NEGATIVE_TURN_BASE: Final = _core.NEGATIVE_TURN_BASE
+turn_key = _core.turn_key
 
 TEXT_KEY_BYTES: Final = 6  # tunable-exempt: derivation constant (48 bits), never change it
 
@@ -200,49 +211,14 @@ def text_key(text: str) -> int:
     return int.from_bytes(digest, "big")
 
 
-def turn_key(turn: int) -> int:
-    """The seed sequence's first spawn-key part for `turn` (ADR-0024): itself from 0, and
-    NEGATIVE_TURN_BASE + |turn| before January 2010."""
-    return turn if turn >= 0 else NEGATIVE_TURN_BASE - turn
-
-
-class RngFactory:
-    """Hands out independent generators keyed by (turn, stream name, *entity keys).
+class RngFactory(_core.RngFactory):
+    """sim-core's factory on TST's table: generators keyed by (turn, stream name, *entity keys).
 
     ADR-0013: every call site uses its own stream name, and draws that belong to one entity
     pass that entity's id as a key, so they do not depend on iteration order.
     """
 
-    __slots__ = ("_master_seed",)
+    __slots__ = ()
 
-    def __init__(self, master_seed: int) -> None:
-        if isinstance(master_seed, bool) or not isinstance(master_seed, int):
-            raise InvalidSeedError(f"master seed must be an int, got {type(master_seed).__name__}")
-        if not 0 <= master_seed <= MAX_SEED:
-            raise InvalidSeedError(f"master seed must be in 0..2**64-1, got {master_seed}")
-        self._master_seed = master_seed
-
-    @property
-    def master_seed(self) -> int:
-        return self._master_seed
-
-    def stream(self, turn: int, name: str, *key: int) -> np.random.Generator:
-        if name not in STREAM_IDS:
-            raise UnknownStreamError(f"unknown RNG stream {name!r}; add it to STREAM_IDS")
-        if isinstance(turn, bool) or not isinstance(turn, int):
-            raise InvalidSeedError(f"turn must be an int, got {type(turn).__name__}")
-        if not -NEGATIVE_TURN_BASE < turn < NEGATIVE_TURN_BASE:
-            raise InvalidSeedError(f"turn out of range for an RNG stream: {turn}")
-        for part in key:
-            if isinstance(part, bool) or not isinstance(part, int):
-                raise InvalidSeedError(f"stream keys must be ints, got {key!r}")
-            if part <= -NEGATIVE_TURN_BASE:
-                raise InvalidSeedError(f"stream key out of range: {key!r}")
-        # ADR-0024: a key part may be a month (an approach's, a contract's), negative before
-        # 2010; it enters as a turn does, so every key from 0 is unchanged
-        if turn >= 0 and (not key or min(key) >= 0):  # every draw from 2010: no mapping
-            spawn_key = (turn, STREAM_IDS[name], *key)
-        else:
-            spawn_key = (turn_key(turn), STREAM_IDS[name], *(turn_key(p) for p in key))
-        seq = np.random.SeedSequence(entropy=self._master_seed, spawn_key=spawn_key)
-        return np.random.Generator(np.random.PCG64(seq))
+    def __init__(self, master_seed: int, table: StreamTable = TABLE) -> None:
+        super().__init__(master_seed, table)
