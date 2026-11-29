@@ -120,3 +120,18 @@ All of v6 is built and merged: the first balance pass (M46), negotiations, meeti
 - **Every second playtest on a played save,** not only constructed ones.
 - **Before scheduling anything, ask whether something can be removed or automated instead.**
 - **Lanes:** up to three at once, with CLAUDE.md §9's decision rules; one named session merges each milestone.
+
+## Phase 6: v7, depth and the player's experience
+
+**Reece's decision (2026-11-29):** A then B: a balance pass that turns every suite green, deeper rivals and people, then onboarding, a tutorial campaign and an interface that fits the game's size. Outline: `docs/v7-outline.md`.
+
+| Milestone | Direction | Round |
+| --- | --- | --- |
+| M61, v7 balance pass one | A | 1 |
+| M64, interface audit and information architecture | B | 1 |
+| M62, rivals with strategies | A | 2 |
+| M63, people depth | A | 2 |
+| M65, onboarding and the tutorial campaign | B | 2 |
+| M66, screen consolidation | B | 3 |
+| M67, v7 balance and polish; releases v7.0.0 | — | 3 |
+
