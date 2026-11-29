@@ -18,7 +18,7 @@ from tests.helpers import (
 )
 from tst.loader import LoadedData
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, COMPUTE, MARKETING, REVENUE_SUBSCRIPTIONS
+from tst.sim.ledger import CASH, COMPUTE, MARKETING, REVENUE_SUBSCRIPTIONS, USD
 from tst.sim.products import formulas as f
 from tst.sim.products.phases import (
     brand_and_demand,
@@ -40,7 +40,7 @@ def turn(state: GameState, loaded: LoadedData, seed: int = 4) -> TurnResult:
         RngFactory(seed),
         loaded.balance,
         loaded.game_data,
-        {(1, CASH): CASH_START},
+        {(1, CASH, USD): CASH_START},
     )
 
 

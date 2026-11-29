@@ -305,11 +305,11 @@ def sell(
     if price > 0:
         entries = [
             LedgerEntry.transfer(
-                turn=state.turn, company_id=o.company_id, memo=f"Ordered sale of {o.unit_label}",
+                turn=state.turn, entity_id=o.company_id, memo=f"Ordered sale of {o.unit_label}",
                 debit=CASH, credit=DISPOSAL, amount=price,
             ),
             LedgerEntry.transfer(
-                turn=state.turn, company_id=buyer, memo=f"Purchase of {o.unit_label}",
+                turn=state.turn, entity_id=buyer, memo=f"Purchase of {o.unit_label}",
                 debit=GOODWILL, credit=CASH, amount=price,
             ),
         ]  # fmt: skip
@@ -417,7 +417,7 @@ def orders_month(
             if cents > 0:
                 entries.append(
                     LedgerEntry.transfer(
-                        turn=state.turn, company_id=o.company_id,
+                        turn=state.turn, entity_id=o.company_id,
                         memo=f"Periodic penalty: {o.unit_label}", debit=FINES, credit=CASH,
                         amount=cents,
                     )

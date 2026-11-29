@@ -188,7 +188,7 @@ def _listed_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo=f"Dividend: ${public.dividend_cents / pf.PCT:,.2f} a share",
                     debit=COMMON_EQUITY,
                     credit=CASH,
@@ -488,7 +488,7 @@ def _pending(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=cid,
+                        entity_id=cid,
                         memo="Proxy fight: advisers and solicitation",
                         debit=GENERAL_ADMIN,
                         credit=CASH,

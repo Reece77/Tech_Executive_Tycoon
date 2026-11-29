@@ -19,7 +19,7 @@ from dataclasses import replace
 from simcore.kernel.money import Cents
 
 from tst.sim.data_models import Balance, GameData
-from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.power import disclosure, outages, paths, plants, ppa, queues, settle
 from tst.sim.rng import RngFactory
@@ -67,7 +67,7 @@ def power_end(
     state: GameState,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[LogItem]]:
     """The settlement, then (in December, from power.start) the year's disclosure (46.4)."""
     if data.power is None:

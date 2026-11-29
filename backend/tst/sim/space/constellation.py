@@ -147,7 +147,7 @@ def _shell_for(c: Constellation, ahead: int, balance: Balance) -> int:
 
 def _entry(turn: int, company: int, memo: str, debit: str, credit: str, cents: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company, memo=memo, debit=debit, credit=credit, amount=cents
+        turn=turn, entity_id=company, memo=memo, debit=debit, credit=credit, amount=cents
     )
 
 

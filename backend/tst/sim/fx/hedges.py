@@ -31,7 +31,7 @@ from tst.sim.errors import FinservRuleError
 from tst.sim.fx.config import MONTHS
 from tst.sim.fx.models import FxHedge, FxMonth
 from tst.sim.fx.rates import index_at, policy_rate
-from tst.sim.ledger import CASH, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, LedgerEntry, ledger_line
 from tst.sim.state import GameState
 
 FX_GAINS = "4940_fx_gains"
@@ -125,16 +125,16 @@ def mark_and_settle(
             hedges.append(replace(h, value_cents=value))
     for company_id in sorted(set(gains) | set(losses)):
         gain, loss = gains.get(company_id, 0), losses.get(company_id, 0)
-        lines = [LedgerLine(CASH, gain + loss)] if gain + loss else []
+        lines = [ledger_line(CASH, gain + loss)] if gain + loss else []
         if gain:
-            lines.append(LedgerLine(FX_GAINS, -gain))
+            lines.append(ledger_line(FX_GAINS, -gain))
         if loss:
-            lines.append(LedgerLine(FX_LOSSES, -loss))
+            lines.append(ledger_line(FX_LOSSES, -loss))
         if gain or loss:
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=company_id,
+                    entity_id=company_id,
                     memo="Currency forwards settled",
                     lines=tuple(lines),
                 )

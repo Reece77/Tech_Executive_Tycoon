@@ -49,9 +49,10 @@ from tst.sim.ledger import (
     INTEREST,
     PPE,
     AccountCode,
+    CurrencyCode,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.state import GameState, with_company
 from tst.sim.world import data as wd
@@ -138,7 +139,7 @@ def operate(
     state: GameState,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[Item]]:
     wb = balance.world
     turn = state.turn
@@ -366,7 +367,7 @@ def _books(
     state: GameState,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     revenue: Mapping[int, Fraction],
     cogs: Mapping[int, Fraction],
     fixed: Mapping[int, float],
@@ -394,13 +395,13 @@ def _books(
         dep = depreciation.get(cid, 0)
         net = rev - cost - fix - interest
         lines = [
-            LedgerLine(CASH, net),
-            LedgerLine(FOUNDRY_SALES if foundry else COMMODITY_REVENUE, -rev),
-            LedgerLine(COGS, cost),
-            LedgerLine(GENERAL_ADMIN, fix),
-            LedgerLine(INTEREST, interest),
-            LedgerLine(DEPRECIATION, dep),
-            LedgerLine(ACCUMULATED_DEPRECIATION, -dep),
+            ledger_line(CASH, net),
+            ledger_line(FOUNDRY_SALES if foundry else COMMODITY_REVENUE, -rev),
+            ledger_line(COGS, cost),
+            ledger_line(GENERAL_ADMIN, fix),
+            ledger_line(INTEREST, interest),
+            ledger_line(DEPRECIATION, dep),
+            ledger_line(ACCUMULATED_DEPRECIATION, -dep),
         ]
         kept = tuple(x for x in lines if x.amount)
         if len(kept) >= 2:
@@ -451,4 +452,4 @@ def _books(
 def _borrow(turn: int, cid: int, name: str, amount: int) -> LedgerEntry:
     """Draw (positive) or repay (negative) debt."""
     memo = f"{name}: {'borrows' if amount > 0 else 'repays debt'} (41.1)"
-    return LedgerEntry(turn, cid, memo, (LedgerLine(CASH, amount), LedgerLine(DEBT, -amount)))
+    return LedgerEntry(turn, cid, memo, (ledger_line(CASH, amount), ledger_line(DEBT, -amount)))

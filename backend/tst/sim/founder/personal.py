@@ -20,7 +20,7 @@ from tst.sim.founder.models import (
     PERSONAL_SPENDING,
     PersonalEntry,
 )
-from tst.sim.ledger import LedgerLine
+from tst.sim.ledger import ledger_line
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.capital import listed
@@ -36,7 +36,7 @@ def _entry(
         person_id=person_id,
         memo=memo,
         source=source,
-        lines=(LedgerLine(debit, cents), LedgerLine(credit, -cents)),
+        lines=(ledger_line(debit, cents), ledger_line(credit, -cents)),
     )
 
 

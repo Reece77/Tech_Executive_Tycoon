@@ -59,7 +59,7 @@ def test_the_world_starts_at_december_2025_capacity(loaded: LoadedData) -> None:
     assert not any(c.is_chain for c in state.ledger_companies())
     for rec in state.chain_companies:
         assert rec.executives and rec.executives[0][0] == "CEO"
-        assert sum(v for (cid, _), v in balances.items() if cid == rec.company_id) == 0
+        assert sum(v for (cid, _, _), v in balances.items() if cid == rec.company_id) == 0
 
 
 def test_balance_factor_clamps() -> None:

@@ -16,7 +16,7 @@ from collections.abc import Mapping
 from simcore.kernel.money import Cents
 
 from tst.sim.data_models import Balance, GameData
-from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
@@ -29,7 +29,7 @@ def world_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[LogItem]]:
     wb = balance.world
     if state.turn < wb.start_turn or not wd.has_world(data):

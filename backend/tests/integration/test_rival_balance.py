@@ -180,7 +180,7 @@ def test_5_speed(tmp_path: Path, loaded: LoadedData) -> None:
             entry_to_row(
                 LedgerEntry.transfer(
                     turn=0,
-                    company_id=1,
+                    entity_id=1,
                     memo="Test cash",
                     debit=CASH,
                     credit=COMMON_EQUITY,

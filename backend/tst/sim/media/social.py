@@ -265,7 +265,7 @@ def month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"Moderation: {p.name}",
                     debit=OPERATIONS,
                     credit=CASH,
@@ -293,7 +293,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=state.turn,
-                            company_id=p.company_id,
+                            entity_id=p.company_id,
                             memo=f"Digital Services Act fine: {p.name}",
                             debit=FINES,
                             credit=CASH,
@@ -461,7 +461,7 @@ def divest(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company_id,
+                entity_id=company_id,
                 memo=f"Divested {product.name} in {data.region(law.region).label}",
                 debit=CASH,
                 credit=GAIN,

@@ -16,6 +16,7 @@ from tst.sim.ledger import (
     ACCUMULATED_DEPRECIATION,
     CASH,
     PPE,
+    USD,
     LedgerEntry,
     LedgerLine,
     apply_entries,
@@ -48,7 +49,7 @@ def test_chain_ledgers_balance(costs: list[float], drain: list[int], months: int
     state = replace(state, world_facilities=facilities)
     extra: list[LedgerEntry] = []
     for i, rec in enumerate(state.chain_companies):
-        cash = balances.get((rec.company_id, CASH), 0)
+        cash = balances.get((rec.company_id, CASH, USD), 0)
         take = cash * drain[i % len(drain)] // 3
         if take:
             extra.append(
@@ -73,8 +74,8 @@ def test_chain_ledgers_balance(costs: list[float], drain: list[int], months: int
         state = replace(state, turn=state.turn + 1)
     for rec in state.chain_companies:
         cid = rec.company_id
-        assert sum(v for (c, _), v in balances.items() if c == cid) == 0
-        plant = balances.get((cid, PPE), 0)
-        assert plant >= -balances.get((cid, ACCUMULATED_DEPRECIATION), 0) >= 0
+        assert sum(v for (c, _, _), v in balances.items() if c == cid) == 0
+        plant = balances.get((cid, PPE, USD), 0)
+        assert plant >= -balances.get((cid, ACCUMULATED_DEPRECIATION, USD), 0) >= 0
         if not state.company(cid).alive:
             assert all(f.status == "closed" for f in state.world_facilities if f.company_id == cid)

@@ -145,7 +145,7 @@ def _pay_capex(
 
 def _capex(turn: int, company: int, memo: str, amount: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company, memo=memo, debit=PPE, credit=CASH, amount=amount
+        turn=turn, entity_id=company, memo=memo, debit=PPE, credit=CASH, amount=amount
     )
 
 
@@ -382,7 +382,7 @@ def settle_fabs(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Depreciation: {name}",
                     debit=DEPRECIATION,
                     credit=ACCUMULATED_DEPRECIATION,
@@ -417,7 +417,7 @@ def settle_fabs(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Fab operations: {name}",
                     debit=COGS,
                     credit=CASH,
@@ -428,7 +428,7 @@ def settle_fabs(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Foundry slots: {name}",
                     debit=CASH,
                     credit=FOUNDRY_SALES,
@@ -521,7 +521,7 @@ def _group_supply(
             entries += [
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo=f"Fab starts from {state.company(seller).name}: {name}",
                     debit=INTERCOMPANY_PURCHASES,
                     credit=CASH,
@@ -529,7 +529,7 @@ def _group_supply(
                 ),
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=seller,
+                    entity_id=seller,
                     memo=f"Fab starts for {buyer}: {name}",
                     debit=CASH,
                     credit=INTERCOMPANY_SALES,
@@ -568,7 +568,7 @@ def border_tariff(
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=buyer,
+            entity_id=buyer,
             memo=f"Tariffs: fab starts from {name}",
             debit=TARIFFS,
             credit=CASH,

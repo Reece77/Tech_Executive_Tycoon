@@ -52,7 +52,7 @@ from tst.sim.ledger import (
     GENERAL_ADMIN,
     REVENUE_SUBSCRIPTIONS,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.rng import RngFactory
@@ -370,7 +370,9 @@ def breakeven_rides(c: CityDef, balance: Balance, car_cents: float) -> float:
 
 
 def _post(turn: int, company: int, memo: str, debit: str, amount: int) -> LedgerEntry:
-    return LedgerEntry(turn, company, memo, (LedgerLine(debit, amount), LedgerLine(CASH, -amount)))
+    return LedgerEntry(
+        turn, company, memo, (ledger_line(debit, amount), ledger_line(CASH, -amount))
+    )
 
 
 def zones_month(
@@ -444,7 +446,7 @@ def zones_month(
                     turn,
                     company,
                     f"Rides: {name}",
-                    (LedgerLine(CASH, revenue), LedgerLine(REVENUE_SUBSCRIPTIONS, -revenue)),
+                    (ledger_line(CASH, revenue), ledger_line(REVENUE_SUBSCRIPTIONS, -revenue)),
                 )
             )
         for memo, cents in (
@@ -459,7 +461,7 @@ def zones_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Depreciation: robotaxis in {c.label}",
                     debit=DEPRECIATION,
                     credit=ACCUMULATED_DEPRECIATION,

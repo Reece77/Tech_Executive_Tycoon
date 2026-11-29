@@ -17,6 +17,7 @@ from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.finserv import insurance, phase
 from tst.sim.finserv.models import Insurer, Licence
+from tst.sim.ledger import USD
 from tst.sim.rng import RngFactory
 
 PLAYER = 1
@@ -76,7 +77,7 @@ def test_insurer_books_balance(
                     net[x.account] += x.amount
                 if x.account == insurance.INVESTMENT_INCOME:
                     income -= x.amount
-                if x.account in ("5520_interchange_fees", "5530_fraud_losses"):
+                if x.account in ("5520_interchange_fees", "5530_fraud_losses", USD):
                     assert x.amount >= 0
         ins = state.finserv.insurers[0]
         assert net[insurance.INVESTMENTS] == ins.investments_cents

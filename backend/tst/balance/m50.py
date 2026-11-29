@@ -35,7 +35,7 @@ from tst.loader import LoadedData
 from tst.sim.calendar import format_turn, ym_to_turn
 from tst.sim.finance import formulas as ff
 from tst.sim.finance.fundraising import climate
-from tst.sim.ledger import CASH, apply_entries
+from tst.sim.ledger import CASH, USD, apply_entries
 from tst.sim.setup import DEFAULT_FOUNDER, new_game
 from tst.sim.state import GameState
 
@@ -106,13 +106,13 @@ class WorldRun:
     revenue: dict[str, int] = field(default_factory=dict)  # Jan 2010 MRR, by named incumbent
 
 
-def _runway_short(state: GameState, balances: dict[tuple[int, str], int]) -> list[int]:
+def _runway_short(state: GameState, balances: dict[tuple[int, str, str], int]) -> list[int]:
     out = []
     for c in state.companies:
         if not c.is_startup or not c.alive or not c.op_history:
             continue
         loss = -c.op_history[-1]
-        cash = balances.get((c.id, CASH), 0)
+        cash = balances.get((c.id, CASH, USD), 0)
         if loss > 0 and cash < SHORT_RUNWAY * loss:
             out.append(c.id)
     return out

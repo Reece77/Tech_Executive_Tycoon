@@ -40,7 +40,13 @@ from tst.sim.government.models import (
     Tender,
 )
 from tst.sim.government.sourcing import cleared_facility, cleared_staff
-from tst.sim.ledger import CASH, CONTRACT_COSTS, GOVERNMENT_REVENUE, LedgerEntry, LedgerLine
+from tst.sim.ledger import (
+    CASH,
+    CONTRACT_COSTS,
+    GOVERNMENT_REVENUE,
+    LedgerEntry,
+    ledger_line,
+)
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
@@ -196,11 +202,11 @@ def month(
             entries.append(
                 LedgerEntry(
                     turn=turn,
-                    company_id=c.company_id,
+                    entity_id=c.company_id,
                     memo=f"Government contract {c.id}",
                     lines=(
-                        LedgerLine(CASH, rev_c, div),
-                        LedgerLine(GOVERNMENT_REVENUE, -rev_c, div),
+                        ledger_line(CASH, rev_c, div),
+                        ledger_line(GOVERNMENT_REVENUE, -rev_c, div),
                     ),
                 )
             )
@@ -208,9 +214,12 @@ def month(
             entries.append(
                 LedgerEntry(
                     turn=turn,
-                    company_id=c.company_id,
+                    entity_id=c.company_id,
                     memo=f"Government contract {c.id} delivery",
-                    lines=(LedgerLine(CONTRACT_COSTS, cost_c, div), LedgerLine(CASH, -cost_c, div)),
+                    lines=(
+                        ledger_line(CONTRACT_COSTS, cost_c, div),
+                        ledger_line(CASH, -cost_c, div),
+                    ),
                 )
             )
         out.append(

@@ -48,7 +48,7 @@ from tst.sim.ledger import (
     INTERCOMPANY_SALES,
     MATERIALS_SALES,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.refining import formulas as rf
@@ -164,13 +164,13 @@ def power_index(state: GameState, region: str, balance: Balance, data: GameData)
 
 def _pay(turn: int, company: int, memo: str, account: str, amount: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company, memo=memo, debit=account, credit=CASH, amount=amount
+        turn=turn, entity_id=company, memo=memo, debit=account, credit=CASH, amount=amount
     )
 
 
 def _sale(turn: int, company: int, memo: str, amount: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company, memo=memo, debit=CASH, credit=MATERIALS_SALES, amount=amount
+        turn=turn, entity_id=company, memo=memo, debit=CASH, credit=MATERIALS_SALES, amount=amount
     )
 
 
@@ -181,7 +181,7 @@ def intercompany(turn: int, seller: int, buyer: int, memo: str, amount: int) -> 
     return [
         LedgerEntry.transfer(
             turn=turn,
-            company_id=buyer,
+            entity_id=buyer,
             memo=memo,
             debit=INTERCOMPANY_PURCHASES,
             credit=CASH,
@@ -189,7 +189,7 @@ def intercompany(turn: int, seller: int, buyer: int, memo: str, amount: int) -> 
         ),
         LedgerEntry.transfer(
             turn=turn,
-            company_id=seller,
+            entity_id=seller,
             memo=memo,
             debit=CASH,
             credit=INTERCOMPANY_SALES,
@@ -654,7 +654,7 @@ def settle_supply(
                             turn,
                             lot.buyer_id,
                             memo,
-                            (LedgerLine(CASH, amount), LedgerLine(COGS, -amount)),
+                            (ledger_line(CASH, amount), ledger_line(COGS, -amount)),
                         )
                     )
                 else:
@@ -664,8 +664,8 @@ def settle_supply(
                             lot.buyer_id,
                             memo,
                             (
-                                LedgerLine(INTERCOMPANY_PURCHASES, amount),
-                                LedgerLine(COGS, -amount),
+                                ledger_line(INTERCOMPANY_PURCHASES, amount),
+                                ledger_line(COGS, -amount),
                             ),
                         )
                     )
@@ -674,7 +674,7 @@ def settle_supply(
                             turn,
                             lot.seller_id,
                             memo,
-                            (LedgerLine(CASH, amount), LedgerLine(INTERCOMPANY_SALES, -amount)),
+                            (ledger_line(CASH, amount), ledger_line(INTERCOMPANY_SALES, -amount)),
                         )
                     )
         elif lot.fab_id is not None:  # M23a: substrate wafers for a group fab's starts
@@ -693,7 +693,7 @@ def settle_supply(
                         turn,
                         lot.buyer_id,
                         "Own-group wafers in fab starts",
-                        (LedgerLine(CASH, at_market), LedgerLine(COGS, -at_market)),
+                        (ledger_line(CASH, at_market), ledger_line(COGS, -at_market)),
                     )
                 )
             entries += intercompany(
@@ -716,7 +716,7 @@ def settle_supply(
                         turn,
                         lot.buyer_id,
                         "Own-group materials in products",
-                        (LedgerLine(CASH, at_market), LedgerLine(COGS, -at_market)),
+                        (ledger_line(CASH, at_market), ledger_line(COGS, -at_market)),
                     )
                 )
             entries += intercompany(

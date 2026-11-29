@@ -210,7 +210,7 @@ def month(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=cid,
+                entity_id=cid,
                 memo="Drug sales",
                 debit=CASH,
                 credit=DRUG_SALES,
@@ -224,7 +224,7 @@ def month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=cid,
+                        entity_id=cid,
                         memo="Pharmaceutical costs",
                         debit=account,
                         credit=CASH,
@@ -301,7 +301,7 @@ def opening_cash(state: GameState, balance: Balance, data: GameData) -> tuple[Le
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo="Opening capital of the drug business",
                     debit=CASH,
                     credit=COMMON_EQUITY,

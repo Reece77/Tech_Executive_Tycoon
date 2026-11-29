@@ -9,6 +9,8 @@ Usage: uv run --project backend python tools/m35b_play_diff.py [seed]
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from collections import Counter
 from dataclasses import replace
@@ -71,7 +73,7 @@ def main() -> None:
         t: Counter[int] = Counter()
         for _turn, cid, _memo, lines in entries:
             for acct, x in lines:
-                if acct in (REVENUE_SUBSCRIPTIONS, PLATFORM_FEES):
+                if acct in (REVENUE_SUBSCRIPTIONS, PLATFORM_FEES, USD):
                     t[cid] -= x
         return t
 

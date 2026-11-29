@@ -13,7 +13,7 @@ from hypothesis import strategies as st
 from tst.loader import load_all
 from tst.sim.facilities import lifecycle
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import ACCUMULATED_DEPRECIATION, PPE, apply_entries
+from tst.sim.ledger import ACCUMULATED_DEPRECIATION, PPE, USD, apply_entries
 from tst.sim.setup import DEFAULT_FOUNDER, new_game
 from tst.sim.state import with_facility
 
@@ -86,11 +86,13 @@ def test_ledger_balances_and_book_value_bounded(
         assert 0 <= f.depreciated_cents <= f.capex_paid_cents <= f.capex_cents
         assert f.book_value_cents >= 0
         if f.status != "closed":
-            ppe = balances.get((1, PPE), 0) + balances.get((1, ACCUMULATED_DEPRECIATION), 0)
+            ppe = balances.get((1, PPE, USD), 0) + balances.get(
+                (1, ACCUMULATED_DEPRECIATION, USD), 0
+            )
             assert ppe == f.book_value_cents
         else:
-            assert balances.get((1, PPE), 0) == 0
-            assert balances.get((1, ACCUMULATED_DEPRECIATION), 0) == 0
+            assert balances.get((1, PPE, USD), 0) == 0
+            assert balances.get((1, ACCUMULATED_DEPRECIATION, USD), 0) == 0
             break
     assert sum(balances.values()) == 0
     if state.facility(1) is not None and state.facility(1).status == "live":  # type: ignore[union-attr]

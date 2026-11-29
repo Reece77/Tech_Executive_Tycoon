@@ -24,7 +24,7 @@ from simcore.kernel.money import exact
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
-from tst.sim.ledger import CASH, PLATFORM_FEES, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, PLATFORM_FEES, LedgerEntry, ledger_line
 from tst.sim.products.models import SELLING, Product
 from tst.sim.robotics.data import MONTHS, TINY, era_turn, file, is_humanoid, year_at
 from tst.sim.state import GameState, player_companies
@@ -162,7 +162,7 @@ def licence_entries(state: GameState, balance: Balance) -> list[LedgerEntry]:
                     state.turn,
                     product.company_id,
                     f"AI model licence: {product.name}",
-                    (LedgerLine(PLATFORM_FEES, cents), LedgerLine(CASH, -cents)),
+                    (ledger_line(PLATFORM_FEES, cents), ledger_line(CASH, -cents)),
                 )
             )
     return out

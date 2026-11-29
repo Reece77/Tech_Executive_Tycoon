@@ -85,7 +85,7 @@ def booked_revenue(entries: Iterable[LedgerEntry], data: GameData) -> dict[int, 
         for line in e.lines:
             code = line.account
             if code in revenue and code < OPERATING_END and code != INTERCOMPANY_SALES:
-                out[e.company_id] = out.get(e.company_id, 0) - line.amount
+                out[e.entity_id] = out.get(e.entity_id, 0) - line.amount
     return out
 
 

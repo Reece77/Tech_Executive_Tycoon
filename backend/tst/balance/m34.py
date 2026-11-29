@@ -38,7 +38,7 @@ from tst.sim.actions.founder import SetLobbying
 from tst.sim.calendar import ym_to_turn
 from tst.sim.geo.models import RegionalSegment
 from tst.sim.hardware.models import ProductionContract
-from tst.sim.ledger import FINES, LedgerEntry
+from tst.sim.ledger import FINES, USD, LedgerEntry
 from tst.sim.platforms.actions import on_launch
 from tst.sim.platforms.models import DeviceRun
 from tst.sim.platforms.phase import addressable_in, home_of
@@ -212,7 +212,7 @@ def play(seed: int, strategy: str, until: int) -> Run:
     made = any(x.company_id in rivals and x.source != "designation" for x in s.duties)
     rival_model = (
         made
-        or any(e.company_id in rivals for e, _ in fines)
+        or any(e.entity_id in rivals for e, _ in fines)
         or any(g.company_id in rivals for g in s.designations)
     )
     rival_any = rival_model or any(
@@ -221,7 +221,7 @@ def play(seed: int, strategy: str, until: int) -> Run:
     return Run(
         duties=sum(1 for x in s.duties if x.company_id == me and x.from_turn <= s.turn),
         fines_eu=fines_eu,
-        fines=game.balances.get((me, FINES), 0),
+        fines=game.balances.get((me, FINES, USD), 0),
         orders=len(orders),
         order_lead=lead,
         rival_model=rival_model,

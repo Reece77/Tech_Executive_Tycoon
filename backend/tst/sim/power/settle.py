@@ -30,7 +30,7 @@ from fractions import Fraction
 from typing import Final
 
 from tst.sim.data_models import Balance, GameData
-from tst.sim.ledger import CASH, ENERGY, ENERGY_SALES, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, ENERGY, ENERGY_SALES, LedgerEntry, ledger_line
 from tst.sim.power import demand, grid, plants
 from tst.sim.power.models import Plant, PlantMonth, PowerMonth, Ppa
 from tst.sim.state import GameState, with_plant, with_ppa
@@ -223,17 +223,17 @@ def settle(
         sales = round(b.sales)
         lines = []
         if net_energy:
-            lines.append(LedgerLine(ENERGY, net_energy))
+            lines.append(ledger_line(ENERGY, net_energy))
         if sales:
-            lines.append(LedgerLine(ENERGY_SALES, -sales))
+            lines.append(ledger_line(ENERGY_SALES, -sales))
         cash = -(net_energy - sales)
         if cash:
-            lines.append(LedgerLine(CASH, cash))
+            lines.append(ledger_line(CASH, cash))
         if len(lines) >= 2:
             entries.append(
                 LedgerEntry(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Power settlement: {data.region(region).label}",
                     lines=tuple(lines),
                 )

@@ -232,7 +232,7 @@ def plants_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=f.company_id,
+                    entity_id=f.company_id,
                     memo=f"Capex: {name}",
                     debit=PPE,
                     credit=CASH,
@@ -259,7 +259,7 @@ def plants_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=f.company_id,
+                        entity_id=f.company_id,
                         memo=f"Depreciation: {name}",
                         debit=DEPRECIATION,
                         credit=ACCUMULATED_DEPRECIATION,

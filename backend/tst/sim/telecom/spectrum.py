@@ -349,7 +349,7 @@ def run_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=player,
+                        entity_id=player,
                         memo=f"Spectrum: {a.label}",
                         debit=SPECTRUM,
                         credit=CASH,
@@ -405,7 +405,7 @@ def licences_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=lic.company_id,
+                    entity_id=lic.company_id,
                     memo="Spectrum amortization",
                     debit=AMORTIZATION,
                     credit=SPECTRUM,
@@ -421,7 +421,7 @@ def licences_month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=state.turn,
-                            company_id=lic.company_id,
+                            entity_id=lic.company_id,
                             memo="Spectrum renewal",
                             debit=SPECTRUM,
                             credit=CASH,

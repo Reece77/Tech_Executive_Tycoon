@@ -356,7 +356,7 @@ def _spend(state: GameState, p: Programme) -> tuple[Programme, list[LedgerEntry]
     entries = [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=p.company_id,
+            entity_id=p.company_id,
             memo=f"{p.name}: {p.stage}",
             debit=RESEARCH,
             credit=CASH,
@@ -368,7 +368,7 @@ def _spend(state: GameState, p: Programme) -> tuple[Programme, list[LedgerEntry]
         entries += [
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=p.partner_id,
+                entity_id=p.partner_id,
                 memo=f"Co-development: {p.name}",
                 debit=RESEARCH,
                 credit=CASH,
@@ -376,7 +376,7 @@ def _spend(state: GameState, p: Programme) -> tuple[Programme, list[LedgerEntry]
             ),
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=p.company_id,
+                entity_id=p.company_id,
                 memo=f"Partner's share: {p.name}",
                 debit=CASH,
                 credit=LICENSE_REVENUE,

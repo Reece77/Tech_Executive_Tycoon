@@ -15,6 +15,7 @@ from tst.balance.game import Game, start_game
 from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.geopolitics import sales
+from tst.sim.ledger import USD
 
 
 @cache
@@ -116,7 +117,7 @@ def test_a_chinese_supplier_signs_no_gallium_offtake_into_a_ban() -> None:
     founder = state.founder_of(state.player.id)
     assert founder is not None
     state = with_person_state(state, replace(state.person_state(founder.id), energy=100))
-    cash = {(state.player.id, "1000_cash"): 10**12}
+    cash = {(state.player.id, "1000_cash", USD): 10**12}
 
     def sign(supplier: str) -> bool:
         try:

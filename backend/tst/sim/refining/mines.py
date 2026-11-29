@@ -21,7 +21,7 @@ from simcore.kernel.money import exact, times
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.group import formulas as gf
-from tst.sim.ledger import CASH, COGS, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, LedgerEntry, ledger_line
 from tst.sim.refining import goods as rg
 from tst.sim.refining.plants import intercompany, live_refineries, recipe_of
 from tst.sim.state import GameState, with_refinery
@@ -80,7 +80,7 @@ def feed_from_mine(
                     turn,
                     facility.company_id,
                     f"{name}: concentrate to the group's plant",
-                    (LedgerLine(CASH, spot_cents), LedgerLine(COGS, -spot_cents)),
+                    (ledger_line(CASH, spot_cents), ledger_line(COGS, -spot_cents)),
                 )
             )
         entries += intercompany(turn, mine_company, facility.company_id, f"{name}: in-group", paid)

@@ -35,7 +35,7 @@ from tst.sim.ledger import (
     INTERCOMPANY_PURCHASES,
     INTERCOMPANY_SALES,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.state import (
@@ -157,9 +157,9 @@ def transfer_month(
                     flow.buyer_id,
                     f"{flow.good.capitalize()} supplied by {seller}",
                     (
-                        LedgerLine(CASH, market - price),
-                        LedgerLine(account, -market),
-                        LedgerLine(INTERCOMPANY_PURCHASES, price),
+                        ledger_line(CASH, market - price),
+                        ledger_line(account, -market),
+                        ledger_line(INTERCOMPANY_PURCHASES, price),
                     ),
                 ),
                 LedgerEntry(
@@ -167,9 +167,9 @@ def transfer_month(
                     flow.seller_id,
                     f"{flow.good.capitalize()} supplied to {buyer}",
                     (
-                        LedgerLine(CASH, price - cost),
-                        LedgerLine(INTERCOMPANY_SALES, -price),
-                        LedgerLine(COGS, cost),
+                        ledger_line(CASH, price - cost),
+                        ledger_line(INTERCOMPANY_SALES, -price),
+                        ledger_line(COGS, cost),
                     ),
                 ),
             ]
@@ -214,7 +214,7 @@ def transfer_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=held,
+                        entity_id=held,
                         memo="Legal costs: a minority complaint",
                         debit=GENERAL_ADMIN,
                         credit=CASH,

@@ -31,7 +31,7 @@ from tst.sim.ledger import (
     GENERAL_ADMIN,
     PPE,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.people.models import Employment
@@ -243,7 +243,7 @@ def facility_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Capex: {name}",
                     debit=PPE,
                     credit=CASH,
@@ -284,7 +284,7 @@ def facility_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Depreciation: {name}",
                     debit=DEPRECIATION,
                     credit=ACCUMULATED_DEPRECIATION,
@@ -355,7 +355,7 @@ def settle_contracts(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=c.company_id,
+                    entity_id=c.company_id,
                     memo=f"Take-or-pay: {c.remaining:,} unused units of a {c.good} contract",
                     debit=GENERAL_ADMIN,
                     credit=CASH,
@@ -392,17 +392,17 @@ def sell(
     proceeds = round(exact(facility.book_value_cents) * exact(balance.facility.sale_share))
     loss = facility.book_value_cents - proceeds
     lines = [
-        LedgerLine(CASH, proceeds),
-        LedgerLine(ACCUMULATED_DEPRECIATION, facility.depreciated_cents),
-        LedgerLine(DEPRECIATION, loss),
-        LedgerLine(PPE, -facility.capex_paid_cents),
+        ledger_line(CASH, proceeds),
+        ledger_line(ACCUMULATED_DEPRECIATION, facility.depreciated_cents),
+        ledger_line(DEPRECIATION, loss),
+        ledger_line(PPE, -facility.capex_paid_cents),
     ]
     lines = [line for line in lines if line.amount]
     entry = None
     if lines:
         entry = LedgerEntry(
             turn=state.turn,
-            company_id=facility.company_id,
+            entity_id=facility.company_id,
             memo=f"Sale: {facility_name(facility, balance, data)}",
             lines=tuple(lines),
         )

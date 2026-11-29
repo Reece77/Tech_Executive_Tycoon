@@ -14,7 +14,7 @@ from hypothesis import strategies as st
 from tests.unit.test_m13_public import CID, LOADED, MRR, OP, _report, ipo_history, listed
 from tst.sim.actions import apply_action
 from tst.sim.errors import MeetingRuleError
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.meetings import agenda, engine
 from tst.sim.meetings.actions import MeetingOutcome, outcome_action
 from tst.sim.meetings.config import ALL_MOVES, MOVES, TOPICS
@@ -27,7 +27,7 @@ from tst.sim.state import GameState, guidance_for, public_of, with_company
 B = LOADED.balance
 MB = B.meetings
 CASH_CENTS = 10**10
-RICH = {(CID, CASH): 10**14}
+RICH = {(CID, CASH, USD): 10**14}
 
 
 def after_report() -> GameState:

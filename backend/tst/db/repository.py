@@ -96,7 +96,7 @@ from tst.sim.errors import (
 from tst.sim.events.effects import check_read_only
 from tst.sim.family.setup import FamilySpec
 from tst.sim.finance.statements import cash_before_financing, profit_and_loss, projected_runway
-from tst.sim.ledger import AccountCode, apply_entries
+from tst.sim.ledger import USD, AccountCode, CurrencyCode, apply_entries
 from tst.sim.modes.continue_until import MAX_MONTHS, StopReason, needs_player
 from tst.sim.modes.custom_config import CustomScenario
 from tst.sim.modes.models import CampaignLength, GameMode
@@ -259,7 +259,7 @@ def _stamp(path: Path) -> tuple[int, int, int, int]:
     return (main.st_size, main.st_mtime_ns, w.st_size, w.st_mtime_ns)
 
 
-Balances = dict[tuple[int, AccountCode], Cents]
+Balances = dict[tuple[int, AccountCode, CurrencyCode], Cents]
 _LAST: dict[str, tuple[tuple[int, int, int, int], GameState, Balances | None]] = {}
 CACHED_STATE = "tst_cached_state"
 CACHED_BALANCES = "tst_cached_balances"
@@ -581,7 +581,7 @@ def create_save(
 
 def ledger_balances(
     session: Session, through_turn: int | None = None
-) -> dict[tuple[int, AccountCode], Cents]:
+) -> dict[tuple[int, AccountCode, CurrencyCode], Cents]:
     """Balance per (company, account) over entries with turn <= through_turn (all if None).
 
     At the start of turn T no entries for T exist yet except turn-0 starting cash, so
@@ -601,8 +601,8 @@ def ledger_balances(
     if through_turn is not None:
         stmt = stmt.where(LedgerEntryRow.turn <= through_turn)
 
-    def compute() -> dict[tuple[int, AccountCode], Cents]:
-        return {(cid, acc): int(total) for cid, acc, total in session.execute(stmt)}
+    def compute() -> dict[tuple[int, AccountCode, CurrencyCode], Cents]:
+        return {(cid, acc, USD): int(total) for cid, acc, total in session.execute(stmt)}
 
     # M30: a screen's reads sum the ledger once per commit, not once per request
     return dict(read_memo(session, ("ledger_balances", through_turn), compute))

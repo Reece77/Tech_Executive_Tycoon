@@ -33,7 +33,7 @@ from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv.data import MONTHS, file, team_skill
 from tst.sim.finserv.demand import network_volume_dollars, rails_share
 from tst.sim.finserv.models import PaymentsMonth
-from tst.sim.ledger import CASH, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, LedgerEntry, ledger_line
 from tst.sim.money_ext import times_over
 from tst.sim.products.models import SELLING, Product
 from tst.sim.state import GameState
@@ -129,16 +129,16 @@ def acquiring_entries(
     entries = []
     for cid in sorted(set(fees) | set(fraud)):
         lines = [
-            LedgerLine(INTERCHANGE_FEES, fees.get(cid, 0)),
-            LedgerLine(FRAUD, fraud.get(cid, 0)),
-            LedgerLine(CASH, -(fees.get(cid, 0) + fraud.get(cid, 0))),
+            ledger_line(INTERCHANGE_FEES, fees.get(cid, 0)),
+            ledger_line(FRAUD, fraud.get(cid, 0)),
+            ledger_line(CASH, -(fees.get(cid, 0) + fraud.get(cid, 0))),
         ]
         rows = tuple(x for x in lines if x.amount)
         if rows:
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo="Interchange, network fees and fraud",
                     lines=rows,
                 )

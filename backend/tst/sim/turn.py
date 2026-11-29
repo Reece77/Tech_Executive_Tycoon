@@ -57,6 +57,7 @@ from tst.sim.ledger import (
     CASH,
     PREFERRED_EQUITY,
     AccountCode,
+    CurrencyCode,
     LedgerBalances,
     LedgerEntry,
     account_balance,
@@ -153,7 +154,9 @@ class TurnContext:
     balance: Balance
     data: GameData
     opening_balances: LedgerBalances
-    balances: Mapping[tuple[int, AccountCode], Cents]  # running: opening + entries so far
+    balances: Mapping[
+        tuple[int, AccountCode, CurrencyCode], Cents
+    ]  # running: opening + entries so far
     entries: tuple[LedgerEntry, ...] = ()
     log_items: tuple[LogItem, ...] = ()
     snapshot: TurnSnapshot | None = None
@@ -490,7 +493,7 @@ def financing(ctx: TurnContext) -> TurnContext:
         spend: dict[tuple[int, str], int] = {}
         for e in ctx.entries:
             for line in e.lines:
-                key = (e.company_id, line.account)
+                key = (e.entity_id, line.account)
                 spend[key] = spend.get(key, 0) + line.amount
         year = {c.id: sum(c.mrr_history[-MONTHS_PER_YEAR:]) for c in ctx.state.companies}
         state, flow_entries, flow_logs = transfer_month(
@@ -701,7 +704,7 @@ def _company_lines(ctx: TurnContext, company_id: int) -> list[tuple[int, Account
     def index() -> dict[int, tuple[tuple[int, AccountCode, Cents], ...]]:
         out: dict[int, list[tuple[int, AccountCode, Cents]]] = {}
         for e in entries:
-            mine = out.setdefault(e.company_id, [])
+            mine = out.setdefault(e.entity_id, [])
             mine.extend((e.turn, line.account, line.amount) for line in e.lines)
         return {k: tuple(v) for k, v in out.items()}
 

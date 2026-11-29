@@ -29,7 +29,7 @@ from tst.sim.automation.config import AREA_SEAT_RULE, FOUNDER_ACTIONS, NEVER_ACT
 from tst.sim.automation.models import AreaDecision, AreaOwner, DecisionKind
 from tst.sim.data_models import AUTHORITY_SEATS, Balance, GameData
 from tst.sim.errors import SimError
-from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.org.delegates import DelegateAction, DelegateRun, delegate_draws
 from tst.sim.org.formulas import decision_quality
@@ -328,7 +328,7 @@ def automation_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:
     """Phase 2 for every owned area of the player's company and then of each subsidiary of
     its group (M27b), owner by owner (40.3). Each company's decisions act in its own books."""

@@ -44,7 +44,7 @@ from tst.sim.founder.models import (
     PERSONAL_ACCOUNTS,
     PUBLIC_SHARES,
 )
-from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerEntry
 from tst.sim.mna.models import Deal, TargetFile
 from tst.sim.mna.valuation import is_listed
 from tst.sim.rng import RngFactory
@@ -64,7 +64,7 @@ LOADED = load_all(DATA_DIR)
 B, D = LOADED.balance, LOADED.game_data
 CID = 1
 MILLION = 100_000_000  # cents
-BIG = {(CID, CASH): 10**13}
+BIG = {(CID, CASH, USD): 10**13}
 
 
 def _fid(state: GameState) -> int:
@@ -579,7 +579,7 @@ def test_rounds_are_recorded_from_the_months_entries() -> None:
     state, cid = _startup(fresh_game(LOADED))
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=cid,
+        entity_id=cid,
         memo="Funding round",
         debit=CASH,
         credit=COMMON_EQUITY,

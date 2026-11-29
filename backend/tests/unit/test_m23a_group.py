@@ -14,7 +14,7 @@ from tst.balance import m20, m21
 from tst.balance.game import Game
 from tst.sim.fabs import market as fm
 from tst.sim.facilities import lifecycle
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.mining.actions import FoundSubsidiary, TransferAsset
 from tst.sim.refining.plants import refinery_of
 from tst.sim.research.models import ResearchLead
@@ -83,9 +83,9 @@ def test_a_transferred_fab_belongs_to_its_new_owner_in_every_record() -> None:
     player = game.state.player.id
 
     def moved(cid: int, account: str) -> int:
-        return game.balances.get((cid, account), 0) - before.get((cid, account), 0)
+        return game.balances.get((cid, account, USD), 0) - before.get((cid, account, USD), 0)
 
-    for account in ("6700_depreciation", "4420_foundry_sales"):
+    for account in ("6700_depreciation", "4420_foundry_sales", USD):
         assert moved(sub, account) != 0 and moved(player, account) == 0, account
     assert moved(sub, "5000_cogs") > 0
 
@@ -105,8 +105,8 @@ def test_a_transferred_refinery_charges_its_new_owner() -> None:
     assert ref is not None and ref.month is not None and ref.month.output > 0
     cogs = {
         cid
-        for (cid, acc), v in game.balances.items()
-        if acc == "5000_cogs" and v != before.get((cid, acc), 0)
+        for (cid, acc, _), v in game.balances.items()
+        if acc == "5000_cogs" and v != before.get((cid, acc, USD), 0)
     }
     assert sub in cogs and game.state.player.id not in cogs
 
@@ -124,7 +124,7 @@ def test_a_transfer_survives_a_cold_reload(tmp_path) -> None:  # type: ignore[no
         game = Game(
             lg, replace(before, turn=m21.ym_to_turn(2016, 1)), dict(ledger_balances(session))
         )
-        game.balances[(1, CASH)] = game.balances.get((1, CASH), 0) + m21.RICH
+        game.balances[(1, CASH, USD)] = game.balances.get((1, CASH, USD), 0) + m21.RICH
         domain = lg.balance.refining.domain
         game.state = with_research_lead(game.state, ResearchLead(1, domain, m21.LEAD))
         fid = m21.build(game, "n28", "east_asia", 10_000)
@@ -151,11 +151,14 @@ def test_cash_moves_at_book_value_between_the_two() -> None:
     assert f is not None
     book = f.book_value_cents
     player = game.state.player.id
-    before_p, before_s = game.balances.get((player, CASH), 0), game.balances.get((sub, CASH), 0)
+    before_p, before_s = (
+        game.balances.get((player, CASH, USD), 0),
+        game.balances.get((sub, CASH, USD), 0),
+    )
     _energy(game)
     assert game.act(TransferAsset(game.founder_id, sub, facility_id=fid))
-    assert game.balances.get((player, CASH), 0) - before_p == book
-    assert game.balances.get((sub, CASH), 0) - before_s == -book
+    assert game.balances.get((player, CASH, USD), 0) - before_p == book
+    assert game.balances.get((sub, CASH, USD), 0) - before_s == -book
 
 
 # --- Finding 4: a subsidiary's critical events reach the player -------------------------------
@@ -211,8 +214,8 @@ def test_a_subsidiarys_refinery_incident_reaches_the_player_and_closes() -> None
             capex_paid_cents=f.capex_cents,
         ),
     )
-    game.balances[(sub, CASH)] = game.balances.get((sub, CASH), 0) - f.capex_cents
-    game.balances[(sub, m20.PPE)] = game.balances.get((sub, m20.PPE), 0) + f.capex_cents
+    game.balances[(sub, CASH, USD)] = game.balances.get((sub, CASH, USD), 0) - f.capex_cents
+    game.balances[(sub, m20.PPE, USD)] = game.balances.get((sub, m20.PPE, USD), 0) + f.capex_cents
     player = game.state.player.id
     event = None
     for _ in range(4):
@@ -230,11 +233,13 @@ def test_a_subsidiarys_refinery_incident_reaches_the_player_and_closes() -> None
     assert event is not None and event.severity == "critical"
     ref = refinery_of(game.state, fid)
     assert ref is not None and ref.incident_turn == event.turn
-    sub_cash, player_cash = game.balances.get((sub, CASH), 0), game.cash
+    sub_cash, player_cash = game.balances.get((sub, CASH, USD), 0), game.cash
     assert game.act(ChooseEvent(game.founder_id, event.id, "A"))  # stop and investigate
     ref = refinery_of(game.state, fid)
     assert ref is not None and ref.incident_turn is None and ref.stop_until is not None
-    assert sub_cash - game.balances.get((sub, CASH), 0) == round(ib.fine_cents * ib.stop_fine_share)
+    assert sub_cash - game.balances.get((sub, CASH, USD), 0) == round(
+        ib.fine_cents * ib.stop_fine_share
+    )
     assert game.cash == player_cash  # the fine is the subsidiary's
 
 
@@ -399,8 +404,8 @@ def _ready_for(game: Game, fid: int, cid: int, uid: int) -> None:
         )
     game.state = with_facility(game.state, replace(f, unit_id=uid))
     _crew_to(game, uid, cid)
-    game.balances[(cid, CASH)] = game.balances.get((cid, CASH), 0) - f.capex_cents
-    game.balances[(cid, m20.PPE)] = game.balances.get((cid, m20.PPE), 0) + f.capex_cents
+    game.balances[(cid, CASH, USD)] = game.balances.get((cid, CASH, USD), 0) - f.capex_cents
+    game.balances[(cid, m20.PPE, USD)] = game.balances.get((cid, m20.PPE, USD), 0) + f.capex_cents
 
 
 def chain(
@@ -437,7 +442,7 @@ def chain(
 
 
 def _delta(game: Game, before: dict[tuple[int, str], int], cid: int, account: str) -> int:
-    return game.balances.get((cid, account), 0) - before.get((cid, account), 0)
+    return game.balances.get((cid, account, USD), 0) - before.get((cid, account, USD), 0)
 
 
 def test_a_group_chain_supplies_at_transfer_price_on_the_right_entities() -> None:

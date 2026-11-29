@@ -22,7 +22,7 @@ from tst.sim.equipment import programme as ep
 from tst.sim.equipment import stock
 from tst.sim.equipment.models import Delivery, OwnTools
 from tst.sim.equipment.queue import DECEMBER, PLAYER
-from tst.sim.ledger import CASH, TOOL_COST, TOOL_SALES, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, TOOL_COST, TOOL_SALES, LedgerEntry, ledger_line
 from tst.sim.state import GameState
 
 RIVALS = "rivals"  # tunable-exempt: a sale's buyer in the deliveries history
@@ -70,10 +70,10 @@ def december(
                 x.company_id,
                 f"Own lithography tools sold to rival foundries: {n}",
                 (
-                    LedgerLine(CASH, revenue),
-                    LedgerLine(TOOL_SALES, -revenue),
-                    LedgerLine(TOOL_COST, value),
-                    LedgerLine(stock.TOOLS_ACCOUNT, -value),
+                    ledger_line(CASH, revenue),
+                    ledger_line(TOOL_SALES, -revenue),
+                    ledger_line(TOOL_COST, value),
+                    ledger_line(stock.TOOLS_ACCOUNT, -value),
                 ),
             )
         )

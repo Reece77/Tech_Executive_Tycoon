@@ -42,7 +42,7 @@ from tst.balance.game import PLAYER, Game, start_game
 from tst.loader import LoadedData, load_all
 from tst.sim.calendar import turn_to_ym, ym_to_turn
 from tst.sim.geo.models import ProductRegion, RegionalSegment
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.media import social, streaming, talent, titles
 from tst.sim.media.actions import GreenlightTitle, OverruleLead, SetMediaLine, SignLead
 from tst.sim.products.models import Product, ProductSegment
@@ -77,7 +77,7 @@ def loaded() -> LoadedData:
 @cache
 def _world_bytes(seed: int, until: int) -> bytes:
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < until:
         g.turn()
     return pickle.dumps((g.state, g.balances))

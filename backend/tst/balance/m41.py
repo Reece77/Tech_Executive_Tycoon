@@ -259,7 +259,7 @@ def _entrant(seed: int, data: LoadedData) -> float:
     del b
     units = recurring = 0
     for e in kept:
-        if e.company_id != game.state.player.id or md.year_of(e.turn) != YEAR_8:
+        if e.entity_id != game.state.player.id or md.year_of(e.turn) != YEAR_8:
             continue
         for line in e.lines:
             if line.account == MEDICAL_RECURRING:
@@ -431,7 +431,7 @@ def history_without_medical(seed: int) -> dict[str, dict[str, str]]:
         assert result is not None
         kept = replace(
             result,
-            ledger_entries=tuple(e for e in result.ledger_entries if e.company_id not in mine),
+            ledger_entries=tuple(e for e in result.ledger_entries if e.entity_id not in mine),
             log_items=tuple(i for i in result.log_items if i.company_id not in mine),
             event_requests=tuple(r for r in result.event_requests if r.company_id not in mine),
         )

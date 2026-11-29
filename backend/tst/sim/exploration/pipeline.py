@@ -243,7 +243,7 @@ def _pay(
     return (
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=company_id,
+            entity_id=company_id,
             memo=memo,
             debit=EXPLORATION,
             credit=CASH,
@@ -682,7 +682,7 @@ def sell_project(
     state = _energy(state, action.actor_id, action.kind, balance, balance.exploration.sale.energy)
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=project.company_id,
+        entity_id=project.company_id,
         memo=f"Exploration project sold to {buyer[1]}: {label_of(project)}",
         debit=CASH,
         credit=DISPOSAL,

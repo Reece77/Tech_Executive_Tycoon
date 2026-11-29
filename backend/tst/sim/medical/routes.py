@@ -155,7 +155,7 @@ def submit(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=product.company_id,
+                entity_id=product.company_id,
                 memo=f"{route.label} fee: {product.name}",
                 debit=QUALITY_REGULATORY,
                 credit=CASH,

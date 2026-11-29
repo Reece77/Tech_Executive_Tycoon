@@ -48,9 +48,11 @@ from tst.sim.ledger import (
     DEBT,
     INVESTMENT_SUBSIDIARIES,
     AccountCode,
+    CurrencyCode,
+    LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.mna import antitrust, valuation
 from tst.sim.mna import formulas as mf
@@ -122,7 +124,7 @@ def deal_kind(
 
 
 def chain_value_cents(
-    state: GameState, company_id: int, balances: Mapping[tuple[int, AccountCode], Cents],
+    state: GameState, company_id: int, balances: LedgerBalances,
     balance: Balance,
 ) -> int:  # fmt: skip
     """A chain company's value: `ev_multiple` x a year's EBITDA less net debt, at least 0."""
@@ -139,7 +141,7 @@ def chain_value_cents(
 def value_cents(
     state: GameState,
     company_id: int,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     balance: Balance,
     data: GameData,
 ) -> int:
@@ -200,7 +202,7 @@ def groups_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[Item]]:
     entries: list[LedgerEntry] = []
     news: list[Item] = []
@@ -227,7 +229,7 @@ def _new_deals(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[Item]]:
     wb = balance.world
     gb = wb.groups
@@ -338,7 +340,9 @@ def _aggregate(state: GameState, company_id: int) -> bool:
 
 
 def _reviews_end(
-    state: GameState, balance: Balance, balances: Mapping[tuple[int, AccountCode], Cents]
+    state: GameState,
+    balance: Balance,
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[Item]]:
     entries: list[LedgerEntry] = []
     news: list[Item] = []
@@ -377,7 +381,7 @@ def _close(
     state: GameState,
     deal: RivalDeal,
     balance: Balance,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[Item]]:
     buyer, target = state.company(deal.buyer_id), state.company(deal.target_id)
     entries = [
@@ -386,13 +390,13 @@ def _close(
             buyer.id,
             f"{buyer.name}: buys {target.name} (41.3)",
             (
-                LedgerLine(INVESTMENT_SUBSIDIARIES, deal.price_cents),
-                LedgerLine(CASH, -deal.price_cents),
+                ledger_line(INVESTMENT_SUBSIDIARIES, deal.price_cents),
+                ledger_line(CASH, -deal.price_cents),
             ),
         )
     ]
     equity = sum(
-        v for (cid, acc), v in balances.items() if cid == target.id and acc.startswith("3")
+        v for (cid, acc, _), v in balances.items() if cid == target.id and acc.startswith("3")
     )
     oid = max((o.id for o in state.ownerships), default=0) + 1
     state = with_ownership(
@@ -441,7 +445,7 @@ def _spinoffs(
     state: GameState,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[Item]]:
     entries: list[LedgerEntry] = []
     news: list[Item] = []
@@ -473,7 +477,7 @@ def _spinoffs(
                     state.turn,
                     owner_id,
                     f"{owner.name}: spins off {sub.name} (41.3)",
-                    (LedgerLine(COMMON_EQUITY, part), LedgerLine(INVESTMENT_SUBSIDIARIES, -part)),
+                    (ledger_line(COMMON_EQUITY, part), ledger_line(INVESTMENT_SUBSIDIARIES, -part)),
                 )
             )
         news.append(

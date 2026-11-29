@@ -174,7 +174,7 @@ def _settle(
     reg = settled.regulator.replace("_", " ")
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=settled.company_id,
+        entity_id=settled.company_id,
         memo=f"Settlement as negotiated: {reg} case {settled.id}",
         debit=FINES if diff > 0 else CASH,
         credit=CASH if diff > 0 else FINES,

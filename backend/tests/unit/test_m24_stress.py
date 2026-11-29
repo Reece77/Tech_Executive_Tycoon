@@ -16,7 +16,7 @@ from tst.sim.decisions import Decisions
 from tst.sim.events.effects import apply_choice
 from tst.sim.founder import stress
 from tst.sim.founder.phase import BURNOUT_TEMPLATE, founder_step
-from tst.sim.ledger import apply_entries
+from tst.sim.ledger import USD, apply_entries
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, life_of, with_life, with_person_state
 from tst.sim.turn import advance_turn
@@ -24,7 +24,7 @@ from tst.sim.turn import advance_turn
 LOADED = load_all(DATA_DIR)
 B, D = LOADED.balance, LOADED.game_data
 SB = B.stress
-CASH = {(1, "1000_cash"): 10_000_000_000}
+CASH = {(1, "1000_cash", USD): 10_000_000_000}
 
 
 def _months(used: float, n: int) -> list[float]:

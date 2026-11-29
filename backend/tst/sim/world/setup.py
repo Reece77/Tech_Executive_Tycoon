@@ -20,7 +20,7 @@ from simcore.kernel.money import exact
 from tst.sim.data_models import Balance, GameData
 from tst.sim.fabs import market
 from tst.sim.fabs import nodes as nd
-from tst.sim.ledger import CASH, COMMON_EQUITY, DEBT, PPE, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COMMON_EQUITY, DEBT, PPE, LedgerEntry, ledger_line
 from tst.sim.rivals.models import CHAIN_KEY
 from tst.sim.rng import RngFactory
 from tst.sim.state import CompanyState, GameState
@@ -145,13 +145,13 @@ def materialise(
         entries.append(
             LedgerEntry(
                 turn=turn,
-                company_id=cid,
+                entity_id=cid,
                 memo=f"{spec.name}: opening books (41.1)",
                 lines=(
-                    LedgerLine(CASH, cash),
-                    LedgerLine(PPE, plant),
-                    LedgerLine(DEBT, -debt),
-                    LedgerLine(COMMON_EQUITY, -equity),
+                    ledger_line(CASH, cash),
+                    ledger_line(PPE, plant),
+                    ledger_line(DEBT, -debt),
+                    ledger_line(COMMON_EQUITY, -equity),
                 ),
             )
         )

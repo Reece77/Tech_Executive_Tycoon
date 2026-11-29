@@ -49,7 +49,7 @@ def new_game(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Opening capital of the finance business",
                     debit=CASH,
                     credit=COMMON_EQUITY,
@@ -164,7 +164,7 @@ def rival_interest(state: GameState, balance: Balance, data: GameData) -> list[L
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=cid,
+            entity_id=cid,
             memo="Net interest income",
             debit=CASH,
             credit=banks.INTEREST_INCOME,

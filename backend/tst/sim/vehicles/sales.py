@@ -28,7 +28,13 @@ from simcore.kernel.money import exact
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
-from tst.sim.ledger import CASH, PLATFORM_FEES, REVENUE_SUBSCRIPTIONS, LedgerEntry, LedgerLine
+from tst.sim.ledger import (
+    CASH,
+    PLATFORM_FEES,
+    REVENUE_SUBSCRIPTIONS,
+    LedgerEntry,
+    ledger_line,
+)
 from tst.sim.platforms.phase import Effects
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState, player_companies
@@ -216,8 +222,8 @@ def software_month(
                     product.company_id,
                     f"Car software: {product.name}",
                     (
-                        LedgerLine(CASH, software, product.division_id),
-                        LedgerLine(REVENUE_SUBSCRIPTIONS, -software, product.division_id),
+                        ledger_line(CASH, software, product.division_id),
+                        ledger_line(REVENUE_SUBSCRIPTIONS, -software, product.division_id),
                     ),
                 )
             )
@@ -228,8 +234,8 @@ def software_month(
                     product.company_id,
                     f"Android Automotive licences: {product.name}",
                     (
-                        LedgerLine(PLATFORM_FEES, licence, product.division_id),
-                        LedgerLine(CASH, -licence, product.division_id),
+                        ledger_line(PLATFORM_FEES, licence, product.division_id),
+                        ledger_line(CASH, -licence, product.division_id),
                     ),
                 )
             )

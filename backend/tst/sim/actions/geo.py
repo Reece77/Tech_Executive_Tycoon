@@ -21,8 +21,8 @@ from tst.sim.ledger import (
     RESEARCH,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import inbox_item
 from tst.sim.state import (
@@ -100,7 +100,7 @@ def lease_office(
     state = with_office(replace(state, next_ids=ids), office)
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company,
+        entity_id=company,
         memo=f"Office fit-out: {city.label}",
         debit=RENT,
         credit=CASH,
@@ -144,7 +144,7 @@ def close_office(
     city = data.city(office.city)
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company,
+        entity_id=company,
         memo=f"Office lease ended early: {city.label}",
         debit=RENT,
         credit=CASH,
@@ -270,9 +270,9 @@ def launch_in_region(
     label = data.region(action.region).label
     entry = LedgerEntry(
         turn=state.turn,
-        company_id=company,
+        entity_id=company,
         memo=f"Localization: {product.name} for {label}",
-        lines=(LedgerLine(RESEARCH, cost, product.division_id), LedgerLine(CASH, -cost)),
+        lines=(ledger_line(RESEARCH, cost, product.division_id), ledger_line(CASH, -cost)),
     )
     log = inbox_item(
         state.turn,

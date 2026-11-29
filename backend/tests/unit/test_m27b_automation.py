@@ -22,7 +22,7 @@ from tst.sim.automation.models import AreaOwner
 from tst.sim.automation.run import AutoRun, automation_month
 from tst.sim.errors import OrgRuleError
 from tst.sim.exploration.pipeline import StartDeskStudy
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.mining.actions import FoundSubsidiary
 from tst.sim.rng import RngFactory
 from tst.sim.state import with_area_owner, with_person_state
@@ -50,7 +50,7 @@ def _group(seed: int = 1) -> tuple[Game, int, int]:
     """A stage-3 game with a subsidiary whose CEO (its leader) and a geologist are on staff:
     (game, subsidiary id, CEO id)."""
     game = start_game(LOADED, seed)
-    game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) + 2 * SUB_CENTS
+    game.balances[(PLAYER, CASH, USD)] = game.balances.get((PLAYER, CASH, USD), 0) + 2 * SUB_CENTS
     _stage3(game)
     _energy(game)
     before = {c.id for c in game.state.companies}
@@ -166,8 +166,8 @@ def test_a_subsidiary_s_area_decisions_post_to_its_own_ledger() -> None:
     assert run.attempt(sub, action)
     assert run.entries
     assert {entry.company_id for entry in run.entries} == {sub}
-    assert run.balances[(sub, CASH)] < game.balances[(sub, CASH)]
-    assert run.balances.get((PLAYER, CASH)) == game.balances.get((PLAYER, CASH))
+    assert run.balances[(sub, CASH, USD)] < game.balances[(sub, CASH, USD)]
+    assert run.balances.get((PLAYER, CASH, USD)) == game.balances.get((PLAYER, CASH, USD))
     # carried out in the founder's name (the group's exploration), at the owner's workload
     assert run.state.person_state(game.founder_id).energy == founder_energy
 
@@ -453,7 +453,7 @@ def test_corporate_development_screens_then_pitches_a_bid_as_a_proposal() -> Non
         }
     )
     state = with_product(state, category=categories[0], prices={}, root=False)
-    game.balances[(PLAYER, CASH)] = game.balances[(PLAYER, CASH)] + 10**15
+    game.balances[(PLAYER, CASH, USD)] = game.balances[(PLAYER, CASH, USD)] + 10**15
     ranked = chain.corp_targets(state, PLAYER, game.balances, B, LOADED.game_data)
     assert ranked
     owner = AreaOwner(PLAYER, "corp_dev", lead, 10**15, 0, 0, budget_cents=10**10)

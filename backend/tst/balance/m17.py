@@ -146,7 +146,7 @@ def _margin_2022(seed: int, hedge: bool) -> tuple[float, int]:
             )
             assert signed, f"the {good} offtake was refused"
     year = (m12b.YEARS - 1) * m12b.MONTHS_PER_YEAR  # 2022, as M12b's device_run
-    before: dict[tuple[int, str], int] = {}
+    before: dict[tuple[int, str, str], int] = {}
     for t in range(1, m12b.YEARS * m12b.MONTHS_PER_YEAR):
         if t == year:
             before = dict(g.balances)

@@ -23,7 +23,7 @@ from tst.sim.automation.run import automation_draws
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.effects import apply_choice
 from tst.sim.events.models import EventChoice, GameEvent
-from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem
 from tst.sim.org.formulas import decision_quality
 from tst.sim.rng import RngFactory
@@ -110,7 +110,7 @@ def answer_routine(
     rng: RngFactory,
     b: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     """Phase 1, before the first-choice rule: owners answer their areas' open events."""
     company = state.player.id

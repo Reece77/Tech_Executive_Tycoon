@@ -29,7 +29,7 @@ from tst.sim.hardware import production
 from tst.sim.hardware.models import ProductionContract
 from tst.sim.hardware.phase import plant_yields
 from tst.sim.hardware.supply import delivered_share
-from tst.sim.ledger import CASH, COGS, GENERAL_ADMIN, REVENUE_SUBSCRIPTIONS, LedgerBalances
+from tst.sim.ledger import CASH, COGS, GENERAL_ADMIN, REVENUE_SUBSCRIPTIONS, USD, LedgerBalances
 from tst.sim.people.generator import generate_person
 from tst.sim.products import phases
 from tst.sim.products.models import Product
@@ -37,7 +37,7 @@ from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_employment, with_facility, with_production_contract
 from tst.sim.turn import advance_turn
 
-RICH: LedgerBalances = {(1, CASH): 10**13}
+RICH: LedgerBalances = {(1, CASH, USD): 10**13}
 SHENZHEN = "shenzhen"
 
 

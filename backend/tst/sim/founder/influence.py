@@ -125,7 +125,7 @@ def lobbying_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=cid,
+                        entity_id=cid,
                         memo=f"Lobbying: {data.region(region).label}",
                         debit=LOBBYING,
                         credit=CASH,
@@ -174,7 +174,7 @@ def break_scandal(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=cid,
+                entity_id=cid,
                 memo=f"Fine after the lobbying scandal in {data.region(region).label}",
                 debit=GENERAL_ADMIN,
                 credit=CASH,

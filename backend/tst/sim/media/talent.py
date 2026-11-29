@@ -219,7 +219,7 @@ def sign(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company_id,
+                entity_id=company_id,
                 memo=f"Overall deal (up front): {person.first_name} {person.last_name}",
                 debit=SALARIES,
                 credit=CASH,

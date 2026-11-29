@@ -251,7 +251,7 @@ def _lobby(
     record = influence_of(state, company_id, region) or Influence(company_id, region)
     state = with_influence(state, replace(record, value=min(100.0, record.value + lb.influence)))
     entry = LedgerEntry.transfer(
-        turn=state.turn, company_id=company_id, memo=why, debit=LOBBYING, credit=CASH, amount=cents
+        turn=state.turn, entity_id=company_id, memo=why, debit=LOBBYING, credit=CASH, amount=cents
     )
     return state, [entry] if cents > 0 else []
 
@@ -276,7 +276,7 @@ def geopolitics_step(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company,
+                    entity_id=company,
                     memo="Entity-list appeal",
                     debit=LOBBYING,
                     credit=CASH,

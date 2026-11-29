@@ -21,6 +21,8 @@ Usage: uv run --project backend python tools/e2e_m27b_save.py <mode> <save dir> 
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from collections.abc import Mapping
 from dataclasses import replace
@@ -130,7 +132,7 @@ def build(data: LoadedData, *, corp: bool) -> Game:
         ),
     )
     game.state = with_company(game.state, reach_stage(game.state.player, 3, START))
-    game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) + RICH
+    game.balances[(PLAYER, CASH, USD)] = game.balances.get((PLAYER, CASH, USD), 0) + RICH
     # A handset on a contract well short of its demand (M12b's device company).
     game.state = m12b.hire(game.state, "hardware_engineer", m12b.STAFF, SEED)
     ref = data.game_data.category("devices").market("consumer").reference_price_cents
@@ -196,12 +198,12 @@ def _write(path: Path, game: Game, start: Mapping[tuple[int, str], int]) -> None
         sync_state(session, before, game.state)
         read_meta(session).current_turn = game.state.turn
         by_company: dict[int, list[LedgerLine]] = {}
-        for (cid, account), amount in game.balances.items():
-            diff = amount - start.get((cid, account), 0)
+        for (cid, account, cur), amount in game.balances.items():
+            diff = amount - start.get((cid, account, cur), 0)
             if diff:
                 by_company.setdefault(cid, []).append(LedgerLine(account, diff))
-        for (cid, account), amount in start.items():
-            if (cid, account) not in game.balances and amount:
+        for (cid, account, cur), amount in start.items():
+            if (cid, account, cur) not in game.balances and amount:
                 by_company.setdefault(cid, []).append(LedgerLine(account, -amount))
         for cid, lines in sorted(by_company.items()):
             gap = sum(x.amount for x in lines)  # funding set directly: equity

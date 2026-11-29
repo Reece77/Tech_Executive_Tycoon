@@ -28,7 +28,16 @@ from typing import Final
 from simcore.kernel.money import Cents, exact
 
 from tst.sim.data_models import Balance, GameData
-from tst.sim.ledger import CASH, DEBT, PPE, AccountCode, LedgerEntry, LedgerLine, account_balance
+from tst.sim.ledger import (
+    CASH,
+    DEBT,
+    PPE,
+    AccountCode,
+    CurrencyCode,
+    LedgerEntry,
+    account_balance,
+    ledger_line,
+)
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 from tst.sim.world import data as wd
@@ -58,7 +67,7 @@ def decide(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[Item]]:
     if not is_december(state.turn):
         return state, [], []
@@ -140,7 +149,7 @@ def decide(
                         turn,
                         cid,
                         f"{company.name}: borrows for an expansion (41.2)",
-                        (LedgerLine(CASH, borrow), LedgerLine(DEBT, -borrow)),
+                        (ledger_line(CASH, borrow), ledger_line(DEBT, -borrow)),
                     )
                 )
                 debt += borrow
@@ -150,7 +159,7 @@ def decide(
                     turn,
                     cid,
                     f"{company.name}: expansion capex (41.2)",
-                    (LedgerLine(PPE, capex), LedgerLine(CASH, -capex)),
+                    (ledger_line(PPE, capex), ledger_line(CASH, -capex)),
                 )
             )
             cash -= capex

@@ -10,7 +10,7 @@ from tests.unit.test_hiring_phases import Game
 from tests.unit.test_m13_public import listed
 from tst.loader import LoadedData
 from tst.sim.finance.captable import fd_shares, person_shares
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.markets_public.public import TAKEOVER_OFFER, apply_public_step
 from tst.sim.mna import exit as mna_exit
 from tst.sim.mna.rivals import rival_deals
@@ -27,7 +27,7 @@ def test_talks_queue_the_offer_and_accepting_is_an_exit(loaded: LoadedData) -> N
     assert public is not None
     buyer = mna_exit.buyer_of(talks)
     assert buyer is not None
-    rich = {(buyer, CASH): 10**15}
+    rich = {(buyer, CASH, USD): 10**15}
     sold, entries, logs = apply_public_step(talks, 1, "takeover_accept", b, loaded.game_data, rich)
     assert sold.ended and sold.save_meta.game_state == "exit"
     assert sold.save_meta.ended_turn == sold.turn

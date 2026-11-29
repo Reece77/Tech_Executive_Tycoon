@@ -11,7 +11,7 @@ from tests.helpers import DEFAULT_FOUNDER
 from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.finance.models import FundingRound
-from tst.sim.ledger import CASH, apply_entries
+from tst.sim.ledger import CASH, USD, apply_entries
 from tst.sim.modes import scenarios as sc
 from tst.sim.modes.world import start_mode
 from tst.sim.research.models import EraArrival
@@ -63,7 +63,7 @@ def test_each_scenario_loads_on_its_years_world(loaded: LoadedData, starts, key:
     assert staff == sum(s.count for s in h.staff)
     assert len(world.company_products(world.player.id)) == len(h.products)
     debt = sum(x.principal_dollars for x in h.loans) * 100
-    assert balances[(world.player.id, CASH)] == h.cash_dollars * 100 + debt
+    assert balances[(world.player.id, CASH, USD)] == h.cash_dollars * 100 + debt
     from tst.sim.research.levels import historical_turn
 
     due = {e.key for e in loaded.game_data.eras.eras if historical_turn(e) < world.turn}
@@ -172,7 +172,7 @@ def test_a_down_round_fails_the_turnaround(loaded: LoadedData, starts) -> None: 
 def test_insolvent_survivor_fails(loaded: LoadedData, starts) -> None:  # type: ignore[no-untyped-def]
     world, balances = starts["survive_2022"]
     won = _succeed(world, "survive_2022", loaded)
-    broke = {**balances, (world.player.id, CASH): -1}
+    broke = {**balances, (world.player.id, CASH, USD): -1}
     out = sc.judge(
         _at_deadline(won, "survive_2022", loaded), broke, loaded.balance, loaded.game_data
     )

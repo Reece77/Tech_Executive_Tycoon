@@ -22,7 +22,7 @@ from simcore.kernel.money import Cents, exact
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.captable import fd_shares
-from tst.sim.ledger import CASH, AccountCode, account_balance
+from tst.sim.ledger import CASH, AccountCode, CurrencyCode, account_balance
 from tst.sim.markets_public import ipo
 from tst.sim.markets_public.public import TAKEOVER
 from tst.sim.rng import RngFactory
@@ -58,7 +58,7 @@ def bids_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[Item]]:
     wb = balance.world
     turn = state.turn

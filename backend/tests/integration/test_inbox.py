@@ -47,7 +47,7 @@ from tst.sim.actions import (
 from tst.sim.actions.geo import CloseOffice, LaunchInRegion, LeaseOffice
 from tst.sim.data_models import INBOX_TEMPLATE_KEYS
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.state import GameState, reach_stage, with_company, with_employment, with_event
 
@@ -124,7 +124,7 @@ def finance_games(loaded: LoadedData) -> FinanceGames:
     bridged.turn()
     unbridged = broke_game(loaded, "funded_spinout")
     unbridged.turn()
-    unbridged.balances = {**unbridged.balances, (1, CASH): 100_000_000}
+    unbridged.balances = {**unbridged.balances, (1, CASH, USD): 100_000_000}
     for _ in range(3):
         unbridged.turn()
     spinout = move_directors(fresh_game(loaded, scenario="funded_spinout"))
@@ -156,7 +156,7 @@ def finance_games(loaded: LoadedData) -> FinanceGames:
     nominee.act(Fire(1, 2))
     # M5: rivals with no cash fail after three month ends (15.1).
     starved = Game(loaded, fresh_game(loaded, 9), 400_000_000)
-    starved.balances = {(1, CASH): 400_000_000}
+    starved.balances = {(1, CASH, USD): 400_000_000}
     for _ in range(3):
         starved.turn()
     # M5: a rival approaches; one person stays, another (offered a fortune) goes.
@@ -348,7 +348,7 @@ def _m12a_items(loaded: LoadedData) -> list[LogItem]:
 
     b, d = loaded.balance, loaded.game_data
     state = with_product(fresh_game(loaded), customers={"smb": 30_000.0})
-    rich = {(1, CASH): 10**13}
+    rich = {(1, CASH, USD): 10**13}
     items: list[LogItem] = []
     for action in (
         SignContract(1, "server", 12, 500),
@@ -429,8 +429,8 @@ def _m10b_items(loaded: LoadedData) -> list[LogItem]:
         rng=RngFactory(1),
         balance=loaded.balance,
         data=loaded.game_data,
-        opening_balances={(1, "1000_cash"): 10**9},
-        balances={(1, "1000_cash"): 10**9},
+        opening_balances={(1, "1000_cash", USD): 10**9},
+        balances={(1, "1000_cash", USD): 10**9},
     )
     out = snapshot_and_month_end_report(ctx)
     return [*logs, *out.log_items]
@@ -510,7 +510,7 @@ def _m14b_items(loaded: LoadedData) -> list[LogItem]:
     from tst.sim.state import with_promise
 
     b, d = loaded.balance, loaded.game_data
-    cash = {(1, CASH): 10**12}
+    cash = {(1, CASH, USD): 10**12}
     state = _answered(scaleup())
     founder = state.founder_of(1)
     assert founder is not None

@@ -537,7 +537,7 @@ def _fine(state: GameState, case: Case, cents: int, what: str) -> LedgerEntry:
     reg = case.regulator.replace("_", " ")
     return LedgerEntry.transfer(
         turn=state.turn,
-        company_id=case.company_id,
+        entity_id=case.company_id,
         memo=f"{what}: {reg} case {case.id}",
         debit=FINES,
         credit=CASH,
@@ -548,7 +548,7 @@ def _fine(state: GameState, case: Case, cents: int, what: str) -> LedgerEntry:
 def _refund(state: GameState, case: Case) -> LedgerEntry:
     return LedgerEntry.transfer(
         turn=state.turn,
-        company_id=case.company_id,
+        entity_id=case.company_id,
         memo=f"Fine annulled on appeal: case {case.id}",
         debit=CASH,
         credit=FINES,
@@ -607,7 +607,7 @@ def lobby(state: GameState, case: Case, balance: Balance) -> tuple[GameState, li
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=case.company_id,
+        entity_id=case.company_id,
         memo=f"Lobbying on case {case.id}",
         debit=LOBBYING,
         credit=CASH,

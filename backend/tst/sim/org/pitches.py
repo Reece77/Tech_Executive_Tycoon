@@ -815,7 +815,7 @@ type Draws = Callable[[int], Callable[[], np.random.Generator]]
 @dataclass(slots=True)
 class Applied:
     state: GameState
-    balances: dict[tuple[int, str], Cents]
+    balances: dict[tuple[int, str, str], Cents]
     entries: list[LedgerEntry]
     logs: list[LogItem]
     actions: list[Action]
@@ -983,7 +983,7 @@ def _campaign(out: Applied, pitch: Pitch, b: Balance) -> None:
         raise InsufficientCashError(f"the campaign costs {format_money(cents)}")
     entry = LedgerEntry.transfer(
         turn=out.state.turn,
-        company_id=pitch.company_id,
+        entity_id=pitch.company_id,
         memo=f"Campaign: {product.name}",
         debit=MARKETING,
         credit=CASH,

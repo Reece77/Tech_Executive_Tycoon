@@ -33,7 +33,7 @@ from tst.sim.commodities import commodity, costs
 from tst.sim.commodities.models import CommodityDeal
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import CommodityRuleError
-from tst.sim.ledger import CASH, COGS, GENERAL_ADMIN, PREPAID, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, GENERAL_ADMIN, PREPAID, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.negotiation.models import BP
 from tst.sim.rng import RngFactory
@@ -213,9 +213,9 @@ def _entry(
 ) -> LedgerEntry:
     return LedgerEntry(
         turn=turn,
-        company_id=company,
+        entity_id=company,
         memo=memo,
-        lines=(LedgerLine(debit, amount), LedgerLine(credit, -amount)),
+        lines=(ledger_line(debit, amount), ledger_line(credit, -amount)),
     )
 
 

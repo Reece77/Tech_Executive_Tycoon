@@ -142,7 +142,7 @@ def cost_entries(state: GameState, balance: Balance, data: GameData) -> list[Led
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=company_id,
+                        entity_id=company_id,
                         memo=f"Quality system ({mf.quality.levels[level].label}): plant {fid}",
                         debit=QUALITY_REGULATORY,
                         credit=CASH,
@@ -156,7 +156,7 @@ def cost_entries(state: GameState, balance: Balance, data: GameData) -> list[Led
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=product.company_id,
+                    entity_id=product.company_id,
                     memo=f"Post-market surveillance: {product.name}",
                     debit=QUALITY_REGULATORY,
                     credit=CASH,
@@ -227,7 +227,7 @@ def inspect(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company_id,
+                entity_id=company_id,
                 memo=f"Consent decree: {md.regulator(data, regulator).name}",
                 debit=FINES,
                 credit=CASH,
@@ -336,7 +336,7 @@ def recall(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=product.company_id,
+                entity_id=product.company_id,
                 memo=f"Class {klass} recall: {product.name}",
                 debit=RECALLS,
                 credit=CASH,

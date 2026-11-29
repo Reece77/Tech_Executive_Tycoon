@@ -90,7 +90,7 @@ def obligations_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=lic.company_id,
+                        entity_id=lic.company_id,
                         memo="Spectrum licence revoked",
                         debit=SPECTRUM_AMORTIZATION,
                         credit=SPECTRUM,
@@ -122,7 +122,7 @@ def obligations_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=lic.company_id,
+                    entity_id=lic.company_id,
                     memo=f"Coverage obligation fine: {name}",
                     debit=FINES,
                     credit=CASH,

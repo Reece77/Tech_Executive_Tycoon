@@ -98,7 +98,7 @@ def robotics_step(
         [
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=zone.company_id,
+                entity_id=zone.company_id,
                 memo=f"Robotaxi incident ({step})",
                 debit=GENERAL_ADMIN,
                 credit=CASH,

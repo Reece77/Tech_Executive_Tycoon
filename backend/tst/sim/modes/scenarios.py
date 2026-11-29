@@ -20,7 +20,14 @@ from tst.sim.fabs.models import Fab
 from tst.sim.family.setup import FamilySpec
 from tst.sim.finance.models import Loan
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, LedgerLine, account_balance
+from tst.sim.ledger import (
+    CASH,
+    USD,
+    LedgerBalances,
+    LedgerEntry,
+    account_balance,
+    ledger_line,
+)
 from tst.sim.modes.config import ContractSpec, FabSpec, GoalSpec, HistoricalScenario
 from tst.sim.modes.world import ModeSpec
 from tst.sim.people.founder import FounderSpec
@@ -239,7 +246,7 @@ def apply_start(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo=f"Loan from {lender.name}",
                 debit=CASH,
                 credit=DEBT,
@@ -295,7 +302,7 @@ def _running_fab(
         BuildFab(founder.id, spec.node, spec.region, spec.capacity, country=spec.country),
         balance,
         data,
-        {(company, CASH): DEBT_FREE_CASH},
+        {(company, CASH, USD): DEBT_FREE_CASH},
     )
     state = with_person_state(out.state, energy)  # the start costs no energy
     facility = state.facility(fid)
@@ -325,12 +332,12 @@ def _running_fab(
     from tst.sim.state import with_fab, with_facility
 
     state = with_fab(with_facility(state, facility), fab)
-    lines = [LedgerLine(PPE, facility.capex_cents)]
+    lines = [ledger_line(PPE, facility.capex_cents)]
     if depreciated:
-        lines.append(LedgerLine(ACCUMULATED_DEPRECIATION, -depreciated))
-    lines.append(LedgerLine(equity, -(facility.capex_cents - depreciated)))
+        lines.append(ledger_line(ACCUMULATED_DEPRECIATION, -depreciated))
+    lines.append(ledger_line(equity, -(facility.capex_cents - depreciated)))
     entry = LedgerEntry(
-        turn=state.turn, company_id=company, memo="Fab brought forward", lines=tuple(lines)
+        turn=state.turn, entity_id=company, memo="Fab brought forward", lines=tuple(lines)
     )
     return state, entry
 

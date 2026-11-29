@@ -46,7 +46,7 @@ from tst.loader import LoadedData, load_all
 from tst.sim.actions.facilities import StaffFacility
 from tst.sim.calendar import ym_to_turn
 from tst.sim.hardware.models import ProductionContract
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.refining.actions import BuildRefinery
 from tst.sim.research.models import ResearchLead
@@ -91,7 +91,7 @@ def loaded() -> LoadedData:
 def _world_bytes(seed: int) -> bytes:
     """The seed's world to December 2025, the player doing nothing (history holds)."""
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < START:
         g.turn()
     return pickle.dumps((g.state, g.balances))
@@ -119,9 +119,9 @@ def _live(g: Game, fid: int) -> None:
             capex_paid_cents=f.capex_cents,
         ),
     )
-    g.balances[(PLAYER, CASH)] -= f.capex_cents - f.capex_paid_cents
-    g.balances[(PLAYER, "1500_ppe")] = (
-        g.balances.get((PLAYER, "1500_ppe"), 0) + f.capex_cents - f.capex_paid_cents
+    g.balances[(PLAYER, CASH, USD)] -= f.capex_cents - f.capex_paid_cents
+    g.balances[(PLAYER, "1500_ppe", USD)] = (
+        g.balances.get((PLAYER, "1500_ppe", USD), 0) + f.capex_cents - f.capex_paid_cents
     )
 
 
@@ -249,8 +249,10 @@ def own_cells(g: Game) -> None:
     _staff(g, fid, "process_engineer", -(-CELL_MWH // int(kind.staff_per)), 2)
 
 
-def _delta(g: Game, before: dict[tuple[int, str], int], accounts: Sequence[str]) -> int:
-    return sum(g.balances.get((PLAYER, a), 0) - before.get((PLAYER, a), 0) for a in accounts)
+def _delta(g: Game, before: dict[tuple[int, str, str], int], accounts: Sequence[str]) -> int:
+    return sum(
+        g.balances.get((PLAYER, a, USD), 0) - before.get((PLAYER, a, USD), 0) for a in accounts
+    )
 
 
 def _car_margin(g: Game, since: int) -> float:

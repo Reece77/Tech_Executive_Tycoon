@@ -20,7 +20,7 @@ from tst.sim.decisions import Decisions
 from tst.sim.hiring import phases
 from tst.sim.hiring.formulas import acceptance_probability, offer_score
 from tst.sim.hiring.models import Offer, PersonState
-from tst.sim.ledger import CASH, apply_entries
+from tst.sim.ledger import CASH, USD, apply_entries
 from tst.sim.log import LogItem
 from tst.sim.people.models import PA_KEY
 from tst.sim.rng import RngFactory
@@ -36,7 +36,10 @@ class Game:
     def __init__(self, loaded: LoadedData, state: GameState, cash: int = START_CASH) -> None:
         self.loaded = loaded
         self.state = state
-        self.balances: dict[tuple[int, str], int] = {**rival_cash(state, loaded), (1, CASH): cash}
+        self.balances: dict[tuple[int, str], int] = {
+            **rival_cash(state, loaded),
+            (1, CASH, USD): cash,
+        }
         self.seq = 0
         self.results: list[TurnResult] = []
         self.action_logs: list[LogItem] = []
@@ -77,7 +80,7 @@ class Game:
 
     @property
     def cash(self) -> int:
-        return self.balances.get((1, CASH), 0)
+        return self.balances.get((1, CASH, USD), 0)
 
 
 def live(state: GameState) -> GameState:
@@ -285,7 +288,7 @@ def test_acceptance_gap_over_1000_seeded_offers(loaded: LoadedData) -> None:
                 RngFactory(1000 + i),
                 loaded.balance,
                 loaded.game_data,
-                {(1, CASH): START_CASH},
+                {(1, CASH, USD): START_CASH},
             )
             accepted += any(e.person_id == 2 for e in result.new_state.employments)
         rates[ratio] = accepted / 1000
@@ -483,7 +486,7 @@ def test_runway_term_uses_cash_this_month(loaded: LoadedData) -> None:
     """Out of cash: every employee's target drops by 20 (cash <= 0 counts as critical)."""
     rich = _staff_game(loaded, 5, 1.0, True, count=3)
     broke = _staff_game(loaded, 5, 1.0, True, count=3)
-    broke.balances = {(1, CASH): 0}
+    broke.balances = {(1, CASH, USD): 0}
     rich.turn()
     broke.turn()
     for pid in (20, 21, 22):

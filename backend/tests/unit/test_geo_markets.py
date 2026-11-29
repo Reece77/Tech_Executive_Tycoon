@@ -13,7 +13,7 @@ from tst.sim.actions.geo import LaunchInRegion, LeaseOffice, SetRegionalPrice, l
 from tst.sim.errors import GeoRuleError, InsufficientCashError
 from tst.sim.geo.markets import reach_context
 from tst.sim.geo.models import ProductRegion, RegionalSegment
-from tst.sim.ledger import CASH, RESEARCH
+from tst.sim.ledger import CASH, RESEARCH, USD
 from tst.sim.org.rules import org_view
 from tst.sim.products.phases import develop, run_markets
 from tst.sim.products.team import product_team
@@ -31,7 +31,13 @@ def _act(
     loaded: LoadedData, state: GameState, action: Action, cash: int = CASH_START
 ) -> ActionResult:
     return apply_action(
-        state, action, RngFactory(1), loaded.balance, loaded.game_data, {(1, CASH): cash}, seq=1
+        state,
+        action,
+        RngFactory(1),
+        loaded.balance,
+        loaded.game_data,
+        {(1, CASH, USD): cash},
+        seq=1,
     )
 
 
@@ -196,7 +202,7 @@ def test_rivals_enter_empty_regions(loaded: LoadedData) -> None:
     state = fresh_game(loaded)
     salesforce = next(c for c in state.companies if c.name == "Salesforce")
     product = state.company_products(salesforce.id)[0]
-    rich = {(salesforce.id, CASH): 10**13}
+    rich = {(salesforce.id, CASH, USD): 10**13}
     found = region_candidates(state, salesforce, 100.0, b, data)
     regions = [c.segment for c in found]
     assert "europe" not in regions and "north_america" not in regions

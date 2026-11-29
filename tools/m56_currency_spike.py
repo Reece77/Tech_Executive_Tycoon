@@ -16,6 +16,9 @@ It also times TST's `apply_entries` against sim-core's (with TST's two-book char
 month's posted entries. Throwaway: the real mapping lands in tst/balance/m30.py.
 
     cd backend && uv run python ../tools/m56_currency_spike.py --turns 24
+
+It reads TST's pre-M56 ledger types, so it runs on `main` at 14d9565 (the reading recorded in
+the brief), not after sub-task 4.
 """
 
 from __future__ import annotations
@@ -35,7 +38,6 @@ from tst.balance import m30
 from tst.balance.game import start_game
 from tst.balance.report import SCENARIO
 from tst.sim import ledger as tst_ledger
-from tst.sim.founder.models import PersonalEntry
 
 CHART = sc.Chart(books=(sc.Book("company", ""), sc.Book("personal", "9", "person")))
 LINE_LABEL = b"dc:tst.sim.ledger.LedgerLine"

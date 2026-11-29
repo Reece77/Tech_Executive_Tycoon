@@ -20,7 +20,7 @@ from tests.unit.test_research import FOUNDER, _lab_game
 from tst.loader import LoadedData
 from tst.sim.actions.research import LicenseIn, LicenseOut
 from tst.sim.errors import SimError
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.research import estimates, licensing
 from tst.sim.research.models import License, ResearchLead
 from tst.sim.research.projects import add_lead
@@ -33,7 +33,7 @@ PLANTED = 23.4567
 def _game(loaded: LoadedData, lead: float, cash: int = 0) -> Game:
     game = _lab_game(loaded, staff=1)
     game.state = add_lead(game.state, IBM, "devices", lead)
-    game.balances = {**game.balances, (1, CASH): cash}
+    game.balances = {**game.balances, (1, CASH, USD): cash}
     return game
 
 

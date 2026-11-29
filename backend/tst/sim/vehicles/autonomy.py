@@ -23,7 +23,7 @@ from simcore.kernel.money import exact
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
-from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, player_companies, with_product
@@ -117,7 +117,7 @@ def incidents_month(
                         state.turn,
                         product.company_id,
                         f"Recall: {product.name} ({vb.levels[level].label})",
-                        (LedgerLine(GENERAL_ADMIN, cost), LedgerLine(CASH, -cost)),
+                        (ledger_line(GENERAL_ADMIN, cost), ledger_line(CASH, -cost)),
                     )
                 )
             current = state.product(product.id)

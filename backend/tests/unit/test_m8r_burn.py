@@ -8,7 +8,7 @@ from __future__ import annotations
 from tests.helpers import fresh_game
 from tst.loader import LoadedData
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry, apply_entries
+from tst.sim.ledger import CASH, GENERAL_ADMIN, USD, LedgerEntry, apply_entries
 from tst.sim.rng import RngFactory
 from tst.sim.turn import TurnContext, snapshot_and_month_end_report
 
@@ -18,7 +18,7 @@ SAFES = "2600_safes"
 
 def _burn(loaded: LoadedData, entries: tuple[LedgerEntry, ...], **prior: int) -> int:
     state = fresh_game(loaded)
-    opening = {(1, CASH): 50_000_000}
+    opening = {(1, CASH, USD): 50_000_000}
     extra = {"prior_flow": {1: prior["prior"]}} if prior else {}
     ctx = TurnContext(
         state=state,
@@ -37,7 +37,7 @@ def _burn(loaded: LoadedData, entries: tuple[LedgerEntry, ...], **prior: int) ->
 
 def _entry(debit: str, credit: str, amount: int, memo: str) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=0, company_id=1, memo=memo, debit=debit, credit=credit, amount=amount
+        turn=0, entity_id=1, memo=memo, debit=debit, credit=credit, amount=amount
     )
 
 
@@ -61,5 +61,5 @@ def test_money_spent_before_continue_counts(loaded: LoadedData) -> None:
 
 
 def test_apply_entries_still_moves_cash(loaded: LoadedData) -> None:
-    balances = apply_entries({(1, CASH): 0}, (_entry(CASH, SAFES, SAFE, "SAFE"),))
-    assert balances[(1, CASH)] == SAFE
+    balances = apply_entries({(1, CASH, USD): 0}, (_entry(CASH, SAFES, SAFE, "SAFE"),))
+    assert balances[(1, CASH, USD)] == SAFE

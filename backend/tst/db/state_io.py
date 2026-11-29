@@ -222,7 +222,7 @@ from tst.sim.geo.models import (
 )
 from tst.sim.hardware.models import ProductionContract, ProductionMonth
 from tst.sim.hiring.models import NextIds
-from tst.sim.ledger import LedgerEntry
+from tst.sim.ledger import LedgerEntry, division_of
 from tst.sim.markets_public.models import (
     Analyst,
     Ceo,
@@ -2029,7 +2029,7 @@ def insert_entries(session: Session, entries: Iterable[LedgerEntry]) -> None:
         session,
         LedgerEntryRow,
         [
-            {"id": first + i, "turn": e.turn, "company_id": e.company_id, "memo": e.memo}
+            {"id": first + i, "turn": e.turn, "company_id": e.entity_id, "memo": e.memo}
             for i, e in enumerate(entries)
         ],
         cast(Table, LedgerEntryRow.__table__),
@@ -2039,7 +2039,7 @@ def insert_entries(session: Session, entries: Iterable[LedgerEntry]) -> None:
         for i, e in enumerate(entries)
         for ln in e.lines
     ]
-    divisions = [ln.division_id for e in entries for ln in e.lines]
+    divisions = [division_of(ln) for e in entries for ln in e.lines]
     if any(d is not None for d in divisions):  # M8 (18.1); absent keeps pre-0020 saves working
         for line, division in zip(lines, divisions, strict=True):
             line["division_id"] = division

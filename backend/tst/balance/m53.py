@@ -43,7 +43,7 @@ from tst.loader import LoadedData, load_all
 from tst.sim.calendar import ym_to_turn
 from tst.sim.geo.models import ProductRegion, RegionalSegment
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_company, with_product, with_product_region, with_segments
@@ -80,7 +80,7 @@ def loaded() -> LoadedData:
 @cache
 def _world_bytes(seed: int, until: int) -> bytes:
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < until:
         g.turn()
     return pickle.dumps((g.state, g.balances))
@@ -158,7 +158,7 @@ def _reserve_price(band: str, mhz: float) -> int:
 
 
 def _pay(g: Game, cents: int, memo: str) -> None:
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) - cents
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) - cents
 
 
 def _build(g: Game, sites: int, gen: str, vendor: str, overlay: bool = False) -> None:

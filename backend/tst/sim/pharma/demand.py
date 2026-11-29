@@ -242,7 +242,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=cid,
+                            entity_id=cid,
                             memo=f"{p.name}: drug sales",
                             debit=CASH,
                             credit=DRUG_SALES,
@@ -255,7 +255,7 @@ def month(
                         entries.append(
                             LedgerEntry.transfer(
                                 turn=turn,
-                                company_id=cid,
+                                entity_id=cid,
                                 memo=f"{p.name}: cost of goods",
                                 debit=COGS,
                                 credit=CASH,
@@ -267,7 +267,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=cid,
+                            entity_id=cid,
                             memo=f"{p.name}: medical affairs and sales",
                             debit=MARKETING,
                             credit=CASH,

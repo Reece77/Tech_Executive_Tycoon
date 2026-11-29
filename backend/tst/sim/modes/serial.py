@@ -246,7 +246,7 @@ def found_again(
     state = replace(state, save_meta=replace(state.save_meta, game_state="active", ended_turn=None))
     entry = LedgerEntry.transfer(
         turn=turn,
-        company_id=cid,
+        entity_id=cid,
         memo="Starting cash from your exit",
         debit=CASH,
         credit=background.starting_equity_account,

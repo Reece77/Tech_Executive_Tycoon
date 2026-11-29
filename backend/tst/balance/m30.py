@@ -29,6 +29,8 @@ from functools import cache
 from pathlib import Path
 from typing import Final
 
+from simcore.kernel.ledger import DEFAULT_CURRENCY, LedgerLine
+
 from tst.balance.game import Game, start_game
 from tst.balance.report import SCENARIO
 from tst.loader import LoadedData, load_all
@@ -55,6 +57,43 @@ def loaded() -> LoadedData:
 
 
 _FIELDS: dict[type, tuple[str, ...]] = {}
+
+# --- The recorded form (M56; PM ruling 2026-11-29, docs/tasks/M56-shared-core.md decision 3) ---
+# M56 moved TST onto sim-core's types without changing a value. The fixture was recorded with
+# TST's own types, so the digest reads sim-core's in the form they had when it was recorded:
+# - a sim-core `LedgerLine` (in a founder's personal book) as TST's old line, (account, amount,
+#   division_id), when its currency is USD and its only dimension is `division_id`;
+# - the balances' (company, account, "USD") keys as (company, account) (`balances_form`).
+# Anything else (a second currency, another dimension) raises, so two different states never
+# digest alike, and a change to any value still changes the digest.
+RECORDED_LINE: Final = b"dc:tst.sim.ledger.LedgerLine"
+
+
+class RecordedFormError(TypeError):
+    """A value has no form in the recorded fixture (M56): it cannot be digested."""
+
+
+def _line_division(line: LedgerLine) -> int | None:
+    if line.currency != DEFAULT_CURRENCY:
+        raise RecordedFormError(f"no recorded form for a {line.currency} line: {line!r}")
+    if not line.dims:
+        return None
+    if len(line.dims) != 1 or line.dims[0][0] != "division_id":
+        raise RecordedFormError(f"no recorded form for the dimensions {line.dims!r}")
+    division = line.dims[0][1]
+    if not isinstance(division, int) or isinstance(division, bool):
+        raise RecordedFormError(f"no recorded form for the division {division!r}")
+    return division
+
+
+def balances_form(balances: Mapping[tuple[int, str, str], int]) -> dict[tuple[int, str], int]:
+    """The balances as the fixture recorded them: keyed (company, account), every one USD."""
+    out: dict[tuple[int, str], int] = {}
+    for (company, account, currency), amount in balances.items():
+        if currency != DEFAULT_CURRENCY:
+            raise RecordedFormError(f"no recorded form for a {currency} balance")
+        out[(company, account)] = amount
+    return out
 
 
 def _fields(cls: type) -> tuple[str, ...]:
@@ -101,6 +140,10 @@ class Digester:
             return f"float:{value!r}".encode()
         if isinstance(value, enum.Enum):
             return f"enum:{type(value).__name__}.{value.name}".encode()
+        if type(value) is LedgerLine:  # M56: the recorded form of sim-core's line
+            division = _line_division(value)
+            fields = (self.digest(value.account), self.digest(value.amount), self.digest(division))
+            return b"|".join((RECORDED_LINE, *fields))
         if dataclasses.is_dataclass(value) and not isinstance(value, type):
             cls = type(value)
             parts = [f"dc:{cls.__module__}.{cls.__qualname__}".encode()]
@@ -122,7 +165,7 @@ class Digester:
 def month_digest(digester: Digester, game: Game) -> str:
     """The digest of the game's full state and ledger balances after a month."""
     state = digester.digest(game.state)
-    balances = digester.digest(game.balances)
+    balances = digester.digest(balances_form(game.balances))
     digester.next_month()
     return hashlib.sha256(state + balances).hexdigest()[:HEX]
 

@@ -192,7 +192,7 @@ def run_projects(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo=f"Research: {levels.domain_def(data, project.domain).label}",
                     debit=RESEARCH,
                     credit=CASH,

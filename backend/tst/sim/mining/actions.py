@@ -42,7 +42,7 @@ from tst.sim.ledger import (
     PPE,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import inbox_item
 from tst.sim.mining import formulas as mf
@@ -243,7 +243,7 @@ def mine_name(mine: Mine, data: GameData) -> str:
 
 def _pay(company_id: int, turn: int, memo: str, debit: str, cents: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company_id, memo=memo, debit=debit, credit=CASH, amount=cents
+        turn=turn, entity_id=company_id, memo=memo, debit=debit, credit=CASH, amount=cents
     )
 
 
@@ -315,7 +315,7 @@ def found_subsidiary(
     entries = (
         LedgerEntry.transfer(
             turn=turn,
-            company_id=parent,
+            entity_id=parent,
             memo=f"Founded {name}",
             debit=INVESTMENT_SUBSIDIARIES,
             credit=CASH,
@@ -323,7 +323,7 @@ def found_subsidiary(
         ),
         LedgerEntry.transfer(
             turn=turn,
-            company_id=cid,
+            entity_id=cid,
             memo=f"Share capital from {state.company(parent).name}",
             debit=CASH,
             credit=COMMON_EQUITY,
@@ -392,26 +392,26 @@ def transfer_asset(
         book = mine.book_cents
         owed = mine.aro_cents - mine.aro_paid_cents
         cash = book - owed
-        lines_out = [LedgerLine(MINERAL_PROPERTIES, -book), LedgerLine(ARO, owed)]
-        lines_in = [LedgerLine(MINERAL_PROPERTIES, book), LedgerLine(ARO, -owed)]
+        lines_out = [ledger_line(MINERAL_PROPERTIES, -book), ledger_line(ARO, owed)]
+        lines_in = [ledger_line(MINERAL_PROPERTIES, book), ledger_line(ARO, -owed)]
         name = mine_name(mine, data)
     else:
         book = facility.book_value_cents
         cash = book
         lines_out = [
-            LedgerLine(PPE, -facility.capex_paid_cents),
-            LedgerLine(ACCUMULATED_DEPRECIATION, facility.depreciated_cents),
+            ledger_line(PPE, -facility.capex_paid_cents),
+            ledger_line(ACCUMULATED_DEPRECIATION, facility.depreciated_cents),
         ]
         lines_in = [
-            LedgerLine(PPE, facility.capex_paid_cents),
-            LedgerLine(ACCUMULATED_DEPRECIATION, -facility.depreciated_cents),
+            ledger_line(PPE, facility.capex_paid_cents),
+            ledger_line(ACCUMULATED_DEPRECIATION, -facility.depreciated_cents),
         ]
         name = f"facility #{facility.id}"
     if cash > 0 and company_cash(balances, to) < cash:
         raise InsufficientCashError(f"{receiver} needs {format_money(cash)} to pay book value")
     memo = f"Transfer at book value: {name}"
-    out = [line for line in [*lines_out, LedgerLine(CASH, cash)] if line.amount]
-    inn = [line for line in [*lines_in, LedgerLine(CASH, -cash)] if line.amount]
+    out = [line for line in [*lines_out, ledger_line(CASH, cash)] if line.amount]
+    inn = [line for line in [*lines_in, ledger_line(CASH, -cash)] if line.amount]
     if out:
         entries.append(LedgerEntry(turn, seller, f"{memo}, to {receiver}", tuple(out)))
     if inn:
@@ -617,7 +617,7 @@ def build_mine(
         entries = (
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Capitalized exploration: {xp.label_of(project)}",
                 debit=MINERAL_PROPERTIES,
                 credit=EXPLORATION,
@@ -788,7 +788,7 @@ def close_entries(state: GameState, mine: Mine, data: GameData) -> list[LedgerEn
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=mine.company_id,
+            entity_id=mine.company_id,
             memo=f"Closure write-off: {mine_name(mine, data)}",
             debit=DEPLETION,
             credit=MINERAL_PROPERTIES,
@@ -865,7 +865,7 @@ def answer_rival_bid(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=bid.company_id,
+                entity_id=bid.company_id,
                 memo=f"Project sold: {xp.label_of(project)}",
                 debit=CASH,
                 credit=DISPOSAL,
@@ -891,10 +891,10 @@ def answer_rival_bid(
         owed = mine.aro_cents - mine.aro_paid_cents
         gain = bid.cents - (mine.book_cents - owed)
         lines = [
-            LedgerLine(CASH, bid.cents),
-            LedgerLine(ARO, owed),
-            LedgerLine(MINERAL_PROPERTIES, -mine.book_cents),
-            LedgerLine(DISPOSAL, -gain),
+            ledger_line(CASH, bid.cents),
+            ledger_line(ARO, owed),
+            ledger_line(MINERAL_PROPERTIES, -mine.book_cents),
+            ledger_line(DISPOSAL, -gain),
         ]
         entries.append(
             LedgerEntry(

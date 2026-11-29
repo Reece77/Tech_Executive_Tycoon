@@ -466,7 +466,7 @@ def dividends_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=h.company_id,
+                entity_id=h.company_id,
                 memo="Dividend on the shares a rival's founder holds",
                 debit=COMMON_EQUITY,
                 credit=CASH,

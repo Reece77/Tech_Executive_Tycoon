@@ -34,7 +34,7 @@ from simcore.kernel.money import times
 from tst.sim.calendar import ym_to_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidModeError
-from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerBalances, LedgerEntry
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerBalances, LedgerEntry
 from tst.sim.modes.config import GoalSpec, HistoricalScenario
 from tst.sim.modes.custom_config import (
     CUSTOM_PREFIX,
@@ -388,7 +388,7 @@ def apply_overrides(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-) -> tuple[GameState, dict[tuple[int, str], int], tuple[LedgerEntry, ...]]:
+) -> tuple[GameState, dict[tuple[int, str, str], int], tuple[LedgerEntry, ...]]:
     """The overrides block in the start month: rivals, markets and world (module docstring).
     Returns the state, the balances to bring forward and the added rivals' founding entries."""
     from tst.sim.finance.insolvency import fail_rival
@@ -410,10 +410,10 @@ def apply_overrides(
             )
             continue
         if r.cash_mult != 1:
-            cash = out.get((cid, CASH), 0)
+            cash = out.get((cid, CASH, USD), 0)
             delta = times(cash, r.cash_mult) - cash  # exact, half-even once (M57r-A)
-            out[(cid, CASH)] = cash + delta
-            out[(cid, COMMON_EQUITY)] = out.get((cid, COMMON_EQUITY), 0) - delta
+            out[(cid, CASH, USD)] = cash + delta
+            out[(cid, COMMON_EQUITY, USD)] = out.get((cid, COMMON_EQUITY, USD), 0) - delta
         if r.quality_delta:
             for p in state.company_products(cid):
                 q = min(MAX_QUALITY, max(0.0, p.quality + r.quality_delta))

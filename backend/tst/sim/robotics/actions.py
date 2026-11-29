@@ -38,8 +38,8 @@ from tst.sim.ledger import (
     PPE,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import inbox_item
 from tst.sim.robotics import automation, humanoids
@@ -141,7 +141,7 @@ def _energy(state: GameState, action: RoboticsAction, key: str, balance: Balance
 
 
 def _capex(turn: int, company: int, memo: str, cents: int) -> LedgerEntry:
-    return LedgerEntry(turn, company, memo, (LedgerLine(PPE, cents), LedgerLine(CASH, -cents)))
+    return LedgerEntry(turn, company, memo, (ledger_line(PPE, cents), ledger_line(CASH, -cents)))
 
 
 def _cash(balances: LedgerBalances, company: int, cents: int) -> None:
@@ -472,10 +472,10 @@ def close_zone(state: GameState, action: CloseZone, balance: Balance, data: Game
                 company,
                 f"Robotaxis sold: {_zone_name(state, zone, data)}",
                 (
-                    LedgerLine(CASH, sale),
-                    LedgerLine(DEPRECIATION, book - sale),
-                    LedgerLine(ACCUMULATED_DEPRECIATION, zone.depreciated_cents),
-                    LedgerLine(PPE, -zone.capex_cents),
+                    ledger_line(CASH, sale),
+                    ledger_line(DEPRECIATION, book - sale),
+                    ledger_line(ACCUMULATED_DEPRECIATION, zone.depreciated_cents),
+                    ledger_line(PPE, -zone.capex_cents),
                 ),
             )
         )

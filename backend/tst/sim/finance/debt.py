@@ -28,7 +28,15 @@ from tst.sim.events.models import QueuedEvent
 from tst.sim.finance.captable import fd_shares, last_round
 from tst.sim.finance.macro import base_rate
 from tst.sim.finance.models import CapEntry, FundingRound, Loan
-from tst.sim.ledger import CASH, DEBT, INTEREST, AccountCode, LedgerEntry, account_balance
+from tst.sim.ledger import (
+    CASH,
+    DEBT,
+    INTEREST,
+    AccountCode,
+    CurrencyCode,
+    LedgerEntry,
+    account_balance,
+)
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.state import GameState, with_cap_entry, with_loan, with_queued
 
@@ -257,7 +265,7 @@ def sign(
         )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"{INSTRUMENT_LABELS[instrument]}: {t.lender.name}",
         debit=CASH,
         credit=DEBT,
@@ -284,7 +292,7 @@ def repay(
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=loan.company_id,
+        entity_id=loan.company_id,
         memo=memo,
         debit=DEBT,
         credit=CASH,
@@ -364,7 +372,7 @@ def lender_name(loan: Loan, data: GameData) -> str:
 
 def debt_month(
     state: GameState,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     balance: Balance,
     data: GameData,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
@@ -383,7 +391,7 @@ def debt_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=loan.company_id,
+                    entity_id=loan.company_id,
                     memo=f"Interest: {name}",
                     debit=INTEREST,
                     credit=CASH,

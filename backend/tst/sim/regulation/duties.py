@@ -228,7 +228,7 @@ def compliance_entries(state: GameState, balance: Balance) -> list[LedgerEntry]:
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=cid,
+            entity_id=cid,
             memo=f"Regulatory compliance ({n} duties)",
             debit=GENERAL_ADMIN,
             credit=CASH,

@@ -19,6 +19,8 @@ Usage: uv run --project backend python tools/e2e_m28_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from collections.abc import Mapping
 from dataclasses import replace
@@ -82,7 +84,7 @@ def _integrator(game: Game) -> None:
     """A lithium converter in Latin America (past its ramp) and an offtake with Albemarle."""
     from tst.sim.state import with_person_state
 
-    cash = (1, "1000_cash")
+    cash = (1, "1000_cash", USD)
     game.balances = {**game.balances, cash: game.balances.get(cash, 0) + EXTRA_CASH}
     fid = m20.build(game, "li_converter", "latin_america", CONVERTER_T)
     plant = game.state.facility(fid)
@@ -140,12 +142,12 @@ def _write(path: Path, game: Game, start: Mapping[tuple[int, str], int]) -> None
         sync_state(session, before, game.state)
         read_meta(session).current_turn = game.state.turn
         by_company: dict[int, list[LedgerLine]] = {}
-        for (cid, account), amount in game.balances.items():
-            diff = amount - start.get((cid, account), 0)
+        for (cid, account, cur), amount in game.balances.items():
+            diff = amount - start.get((cid, account, cur), 0)
             if diff:
                 by_company.setdefault(cid, []).append(LedgerLine(account, diff))
-        for (cid, account), amount in start.items():
-            if (cid, account) not in game.balances and amount:
+        for (cid, account, cur), amount in start.items():
+            if (cid, account, cur) not in game.balances and amount:
                 by_company.setdefault(cid, []).append(LedgerLine(account, -amount))
         for cid, lines in sorted(by_company.items()):
             gap = sum(x.amount for x in lines)  # the scale-up's cash set directly (M13's helper)

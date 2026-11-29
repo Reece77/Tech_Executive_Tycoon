@@ -37,7 +37,7 @@ from tst.sim.geopolitics import rules as gr
 from tst.sim.geopolitics import supply, tariffs, tension
 from tst.sim.geopolitics.actions import approval_chance
 from tst.sim.geopolitics.models import Licence, Variant
-from tst.sim.ledger import REVENUE_SUBSCRIPTIONS
+from tst.sim.ledger import REVENUE_SUBSCRIPTIONS, USD
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
@@ -124,7 +124,9 @@ def world_history(d: GameData) -> tuple[tuple[str, float], ...]:
 def accelerator_company(seed: int, data: LoadedData, start: int) -> tuple[Game, int]:
     """An AI-accelerator seller from `start` (`accelerator_state` on a new game)."""
     g = start_game(data, seed, "funded_spinout")
-    g.balances[(PLAYER, "1000_cash")] = g.balances.get((PLAYER, "1000_cash"), 0) + m12b.RICH
+    g.balances[(PLAYER, "1000_cash", USD)] = (
+        g.balances.get((PLAYER, "1000_cash", USD), 0) + m12b.RICH
+    )
     g.state, pid = accelerator_state(replace(g.state, turn=start), data, seed)
     return g, pid
 
@@ -171,10 +173,10 @@ def accelerator_state(state: GameState, data: LoadedData, seed: int) -> tuple[Ga
 
 
 def _revenue_12(g: Game) -> int:
-    before = g.balances.get((PLAYER, REVENUE_SUBSCRIPTIONS), 0)
+    before = g.balances.get((PLAYER, REVENUE_SUBSCRIPTIONS, USD), 0)
     for _ in range(MONTHS):
         g.turn()
-    return -(g.balances.get((PLAYER, REVENUE_SUBSCRIPTIONS), 0) - before)
+    return -(g.balances.get((PLAYER, REVENUE_SUBSCRIPTIONS, USD), 0) - before)
 
 
 @dataclass(frozen=True, slots=True)
@@ -324,7 +326,7 @@ def target_7(seed: int = 1, turns: int = 60, start: int = ym_to_turn(2018, 1)) -
     for data in (loaded(), without_geopolitics()):
         g = start_game(data, seed, "funded_spinout")
         g.state = replace(g.state, turn=start)
-        before: dict[tuple[int, str], int] = {}
+        before: dict[tuple[int, str, str], int] = {}
         for _ in range(turns):
             if g.state.turn == CONTROLS_FROM:
                 before = dict(g.balances)

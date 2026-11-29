@@ -52,7 +52,7 @@ FAIR_MONTHS = 8
 def _fund(game: Game, cents: int) -> None:
     entry = LedgerEntry.transfer(
         turn=game.state.turn,
-        company_id=PLAYER,
+        entity_id=PLAYER,
         memo="Target funding",
         debit=CASH,
         credit=COMMON_EQUITY,

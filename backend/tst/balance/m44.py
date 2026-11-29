@@ -46,7 +46,7 @@ from tst.sim.government import reputation
 from tst.sim.government.actions import PlaceBid
 from tst.sim.government.data import announced, area_of, file, is_large
 from tst.sim.government.models import Clearance, Contract, FacilityClearance
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_company, with_facility, with_person_state, with_product
@@ -82,7 +82,7 @@ def loaded() -> LoadedData:
 def _world_bytes(seed: int) -> bytes:
     """The seed's world to December 2025, the player doing nothing (history holds)."""
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < START:
         g.turn()
     return pickle.dumps((g.state, g.balances))

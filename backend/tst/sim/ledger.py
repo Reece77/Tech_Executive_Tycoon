@@ -1,19 +1,34 @@
-"""Double-entry ledger (ADR-0003). Debits are positive, credits negative; every entry sums to 0."""
+"""Double-entry ledger (ADR-0003). Debits are positive, credits negative; every entry sums to 0.
+
+Since M56 (SC-3) the entry, line, balances and chart are sim-core's (`simcore.kernel.ledger`,
+SC-0004); this module keeps TST's account codes, its two-book chart, its company-book rule and
+the `division_id` dimension's helpers."""
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Final
 
+from simcore.kernel import ledger as _core
+from simcore.kernel.ledger import (
+    DEFAULT_CURRENCY,
+    AccountCode,
+    Book,
+    Chart,
+    CurrencyCode,
+    LedgerBalances,
+    LedgerLine,
+)
 from simcore.kernel.money import Cents
 
 from tst.sim.errors import UnbalancedEntryError
 
-type AccountCode = str
-# (company_id, account) -> balance (ADR-0012).
-type LedgerBalances = Mapping[tuple[int, AccountCode], Cents]
+# (company_id, account, currency) -> balance (ADR-0012; keyed by currency since M56, SC-0004).
+# AccountCode, CurrencyCode, LedgerBalances and LedgerLine are sim-core's, re-exported.
+__all__ = ["AccountCode", "CurrencyCode", "LedgerBalances", "LedgerLine"]  # and the names below
 
+USD: Final = DEFAULT_CURRENCY  # every TST line's currency (ADR-0025 point 1)
 PERSONAL_DIGIT: Final = "9"  # M24 (32.2): personal-book codes; never in a company entry
 
 # Account codes the engine posts to. All must exist in data/accounts.yaml (checked by tests).
@@ -141,69 +156,75 @@ ENGINE_ACCOUNTS: Final = (
 )
 
 
-@dataclass(frozen=True, slots=True)
-class LedgerLine:
-    account: AccountCode
-    amount: Cents  # debit positive, credit negative
-    division_id: int | None = None  # reporting dimension: None = corporate (M8, 18.1)
+# --- The ledger is sim-core's (M56, SC-3; SC-0004) -----------------------------------------
+# TST's chart: the company book (every code but 9xxx, the default) and the founder's personal
+# book (9xxx, M24 32.2). Every line is US cents (ADR-0003, ADR-0025 point 1: currencies are
+# translated, never held), so every line's currency is sim-core's default, "USD".
+CHART: Final = Chart(books=(Book("company", ""), Book("personal", PERSONAL_DIGIT, "person")))
+DIVISION: Final = "division_id"  # the reporting dimension of M8 (18.1); None = corporate
+
+
+def ledger_line(account: AccountCode, amount: Cents, division_id: int | None = None) -> LedgerLine:
+    """A line in US cents with its division as the `division_id` dimension (none: corporate)."""
+    if division_id is None:
+        return LedgerLine(account, amount)
+    return LedgerLine(account, amount, dims=((DIVISION, division_id),))
+
+
+def division_of(line: LedgerLine) -> int | None:
+    """The line's division (M8, 18.1), or None for a corporate line."""
+    for name, value in line.dims:
+        if name == DIVISION:
+            return int(value)
+    return None
 
 
 @dataclass(frozen=True, slots=True)
-class LedgerEntry:
-    turn: int
-    company_id: int
-    memo: str
-    lines: tuple[LedgerLine, ...]
+class LedgerEntry(_core.LedgerEntry):
+    """sim-core's entry, in the company book: a 9xxx (personal) line is refused when the entry
+    is made, not only when it is posted (M24, 32.2: the founder's book is apart)."""
 
     def __post_init__(self) -> None:
-        if len(self.lines) < 2:
-            raise UnbalancedEntryError(f"entry {self.memo!r} needs at least two lines")
+        _core.LedgerEntry.__post_init__(self)
         for line in self.lines:
-            if isinstance(line.amount, bool) or not isinstance(line.amount, int):
-                raise UnbalancedEntryError(
-                    f"entry {self.memo!r}: amount for {line.account} must be int cents"
-                )
-            if line.account[0] == PERSONAL_DIGIT:  # M24 (32.2): the founder's book is apart
+            if line.account[0] == PERSONAL_DIGIT:
                 raise UnbalancedEntryError(
                     f"entry {self.memo!r}: {line.account} is a personal account, not a company's"
                 )
-        total = sum(line.amount for line in self.lines)
-        if total != 0:
-            raise UnbalancedEntryError(
-                f"entry {self.memo!r} does not balance: lines sum to {total}"
-            )
 
     @classmethod
     def transfer(
         cls,
         *,
         turn: int,
-        company_id: int,
+        entity_id: int,
         memo: str,
         debit: AccountCode,
         credit: AccountCode,
         amount: Cents,
+        book: str = "",
+        currency: CurrencyCode = USD,
     ) -> LedgerEntry:
-        """A two-line entry moving `amount` from the credit account to the debit account."""
+        """A two-line entry moving `amount` from the credit account to the debit account
+        (sim-core's, typed as TST's entry)."""
         return cls(
             turn=turn,
-            company_id=company_id,
+            entity_id=entity_id,
             memo=memo,
-            lines=(LedgerLine(debit, amount), LedgerLine(credit, -amount)),
+            lines=(LedgerLine(debit, amount, currency), LedgerLine(credit, -amount, currency)),
+            book=book,
         )
 
 
 def apply_entries(
-    balances: LedgerBalances, entries: Iterable[LedgerEntry]
-) -> dict[tuple[int, AccountCode], Cents]:
-    """Return a new balance mapping with the entries posted. The input is not modified."""
-    result = dict(balances)
-    for entry in entries:
-        for line in entry.lines:
-            key = (entry.company_id, line.account)
-            result[key] = result.get(key, 0) + line.amount
-    return result
+    balances: LedgerBalances, entries: Iterable[_core.LedgerEntry]
+) -> dict[tuple[int, AccountCode, CurrencyCode], Cents]:
+    """Return a new balance mapping with the entries posted, each checked against TST's chart.
+    The input is not modified."""
+    return _core.apply_entries(balances, entries, CHART)
 
 
-def account_balance(balances: LedgerBalances, company_id: int, account: AccountCode) -> Cents:
-    return balances.get((company_id, account), 0)
+def account_balance(
+    balances: LedgerBalances, company_id: int, account: AccountCode, currency: CurrencyCode = USD
+) -> Cents:
+    return balances.get((company_id, account, currency), 0)

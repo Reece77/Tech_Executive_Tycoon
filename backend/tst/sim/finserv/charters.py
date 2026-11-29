@@ -19,7 +19,7 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv import banks, insurance
 from tst.sim.finserv.models import Bank, Insurer, Licence
-from tst.sim.ledger import DISPOSAL, LedgerEntry, LedgerLine
+from tst.sim.ledger import DISPOSAL, LedgerEntry, ledger_line
 from tst.sim.products.models import SELLING, Product
 from tst.sim.state import GameState
 
@@ -90,11 +90,11 @@ def on_sale(
                 continue
             if b.status == "chartered" or b.assets_cents or b.deposits_cents:
                 lines = [
-                    LedgerLine(banks.DEPOSITS, b.deposits_cents),
-                    LedgerLine(banks.RESERVES, -b.reserves_cents),
-                    LedgerLine(banks.LOANS, -b.loans_cents),
-                    LedgerLine(banks.SECURITIES, -b.securities_cents),
-                    LedgerLine(DISPOSAL, b.assets_cents - b.deposits_cents),
+                    ledger_line(banks.DEPOSITS, b.deposits_cents),
+                    ledger_line(banks.RESERVES, -b.reserves_cents),
+                    ledger_line(banks.LOANS, -b.loans_cents),
+                    ledger_line(banks.SECURITIES, -b.securities_cents),
+                    ledger_line(DISPOSAL, b.assets_cents - b.deposits_cents),
                 ]
                 rows = tuple(x for x in lines if x.amount)
                 if rows:
@@ -107,9 +107,9 @@ def on_sale(
         and not _left(state, seller, fb.insurance_category)
     ):
         lines = [
-            LedgerLine(insurance.RESERVES, ins.reserves_cents),
-            LedgerLine(insurance.INVESTMENTS, -ins.investments_cents),
-            LedgerLine(DISPOSAL, ins.investments_cents - ins.reserves_cents),
+            ledger_line(insurance.RESERVES, ins.reserves_cents),
+            ledger_line(insurance.INVESTMENTS, -ins.investments_cents),
+            ledger_line(DISPOSAL, ins.investments_cents - ins.reserves_cents),
         ]
         rows = tuple(x for x in lines if x.amount)
         if rows:

@@ -112,7 +112,7 @@ def _loan_effect(
         return state, []
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=event.company_id,
+        entity_id=event.company_id,
         memo=memo,
         debit=INTEREST,
         credit=CASH,
@@ -214,7 +214,7 @@ def apply_choice(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo=f"Event: {event.title or event.template_id}",
                     debit=GENERAL_ADMIN if cents < 0 else CASH,
                     credit=CASH if cents < 0 else OTHER_INCOME,

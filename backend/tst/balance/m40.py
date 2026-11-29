@@ -40,7 +40,7 @@ from tst.loader import LoadedData, load_all
 from tst.sim.calendar import format_turn, ym_to_turn
 from tst.sim.facilities.models import Facility
 from tst.sim.geo.models import ProductRegion, RegionalSegment
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.research.models import ResearchLead
 from tst.sim.space import launch
@@ -85,7 +85,7 @@ def _world_bytes(seed: int) -> bytes:
     if cached is not None and cached.exists():
         return cached.read_bytes()
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < START:
         g.turn()
     out = pickle.dumps((g.state, g.balances))

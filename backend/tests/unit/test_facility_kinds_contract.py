@@ -21,6 +21,7 @@ from tst.sim.ledger import (
     CASH,
     DEPRECIATION,
     PPE,
+    USD,
     apply_entries,
 )
 from tst.sim.rng import RngFactory
@@ -94,7 +95,10 @@ def test_a_non_compute_kind_runs_the_shared_lifecycle(works: LoadedData) -> None
     assert live is not None and live.status == "live"
     assert live.capex_paid_cents == q.capex_cents
     assert live.depreciated_cents == round(q.capex_cents * 5 / 24)  # live turns 3-7
-    assert balances[(1, PPE)] + balances[(1, ACCUMULATED_DEPRECIATION)] == live.book_value_cents
+    assert (
+        balances[(1, PPE, USD)] + balances[(1, ACCUMULATED_DEPRECIATION, USD)]
+        == live.book_value_cents
+    )
     lines = lifecycle.operating_lines(state, 1, b)
     assert [(memo, amount) for memo, _, amount, _ in lines] == [
         ("Assembly plant operations", 50_000)
@@ -103,9 +107,12 @@ def test_a_non_compute_kind_runs_the_shared_lifecycle(works: LoadedData) -> None
     assert entry is not None and sum(line.amount for line in entry.lines) == 0
     assert proceeds == round(live.book_value_cents * b.facility.sale_share)
     balances = dict(apply_entries(balances, [entry]))
-    assert balances.get((1, PPE), 0) == 0 and balances.get((1, ACCUMULATED_DEPRECIATION), 0) == 0
+    assert (
+        balances.get((1, PPE, USD), 0) == 0
+        and balances.get((1, ACCUMULATED_DEPRECIATION, USD), 0) == 0
+    )
     spent = q.capex_cents - proceeds  # capex less the sale's cash: all of it depreciation or loss
-    assert balances[(1, CASH)] == -spent and balances[(1, DEPRECIATION)] == spent
+    assert balances[(1, CASH, USD)] == -spent and balances[(1, DEPRECIATION, USD)] == spent
 
 
 def test_it_adds_no_cloud_capacity_quality_or_outages(works: LoadedData) -> None:

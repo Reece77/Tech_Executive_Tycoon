@@ -16,7 +16,7 @@ from tst.sim.calendar import ym_to_turn
 from tst.sim.errors import SpaceRuleError
 from tst.sim.events.models import GameEvent
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import LedgerBalances
+from tst.sim.ledger import USD, LedgerBalances
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.research.models import ResearchLead
 from tst.sim.rng import RngFactory
@@ -34,7 +34,7 @@ from tst.sim.space.models import Cohort, Constellation, LaunchSpec, Licence
 from tst.sim.state import GameState, with_facility, with_product, with_research_lead, with_segments
 
 PLAYER = 1
-RICH: LedgerBalances = {(PLAYER, "1000_cash"): 10**14}
+RICH: LedgerBalances = {(PLAYER, "1000_cash", USD): 10**14}
 T2026 = ym_to_turn(2026, 1)
 
 

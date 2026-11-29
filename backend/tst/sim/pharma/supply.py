@@ -70,7 +70,7 @@ def build(
     state = replace(state, pharma_plants=(*state.pharma_plants, plant))
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"{spec.label} ({region})",
         debit=PPE,
         credit=CASH,
@@ -121,7 +121,7 @@ def plant_entries(state: GameState, balance: Balance, data: GameData) -> list[Le
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=p.company_id,
+                entity_id=p.company_id,
                 memo=f"{spec.label}: running",
                 debit=COGS,
                 credit=CASH,
@@ -132,7 +132,7 @@ def plant_entries(state: GameState, balance: Balance, data: GameData) -> list[Le
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"{spec.label}: quality",
                     debit=QUALITY_REGULATORY,
                     credit=CASH,
@@ -144,7 +144,7 @@ def plant_entries(state: GameState, balance: Balance, data: GameData) -> list[Le
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"{spec.label}: depreciation",
                     debit=DEPRECIATION,
                     credit=ACCUMULATED_DEPRECIATION,
@@ -215,7 +215,7 @@ def month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=cid,
+                        entity_id=cid,
                         memo=f"Consent decree: {reg.name}",
                         debit=FINES,
                         credit=CASH,
@@ -259,7 +259,7 @@ def month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"Recall: {p.name}",
                     debit=RECALLS,
                     credit=CASH,

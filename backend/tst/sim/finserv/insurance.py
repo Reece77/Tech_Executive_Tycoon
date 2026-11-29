@@ -43,7 +43,7 @@ from tst.sim.finserv.config import series_at
 from tst.sim.finserv.data import MONTHS, PCT, file, team_skill, year_at
 from tst.sim.finserv.models import Catastrophe, InsuranceMonth, Insurer
 from tst.sim.fx.rates import policy_rate
-from tst.sim.ledger import CASH, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.money_ext import ceil_div, times_over
 from tst.sim.products.models import SELLING, Product
@@ -232,24 +232,24 @@ def insurer_month(
     rate = (policy_rate(state, region, balance, data) + ib.float_spread) / PCT
     income = times_over(insurer.investments_cents, MONTHS, max(0.0, rate))
     lines = [
-        LedgerLine(CLAIMS, incurred),
-        LedgerLine(RESERVES, -incurred),
-        LedgerLine(RESERVES, paid),
-        LedgerLine(INVESTMENTS, -paid),
-        LedgerLine(INVESTMENTS, invest),
-        LedgerLine(CASH, -invest),
-        LedgerLine(INVESTMENTS, income),
-        LedgerLine(INVESTMENT_INCOME, -income),
+        ledger_line(CLAIMS, incurred),
+        ledger_line(RESERVES, -incurred),
+        ledger_line(RESERVES, paid),
+        ledger_line(INVESTMENTS, -paid),
+        ledger_line(INVESTMENTS, invest),
+        ledger_line(CASH, -invest),
+        ledger_line(INVESTMENTS, income),
+        ledger_line(INVESTMENT_INCOME, -income),
     ]
     merged: dict[str, int] = {}
     for x in lines:
         merged[x.account] = merged.get(x.account, 0) + x.amount
-    rows = tuple(LedgerLine(a, v) for a, v in merged.items() if v)
+    rows = tuple(ledger_line(a, v) for a, v in merged.items() if v)
     entries = (
         [
             LedgerEntry(
                 turn=state.turn,
-                company_id=insurer.company_id,
+                entity_id=insurer.company_id,
                 memo="Insurer: claims, float and investment income",
                 lines=rows,
             )
@@ -314,7 +314,7 @@ def rival_claims(state: GameState, balance: Balance, data: GameData) -> list[Led
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=cid,
+            entity_id=cid,
             memo="Insurance claims",
             debit=CLAIMS,
             credit=CASH,

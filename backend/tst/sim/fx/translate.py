@@ -29,7 +29,7 @@ from tst.sim.fx.rates import enabled, index_at
 from tst.sim.geo.formulas import lease_rent_cents
 from tst.sim.geo.offices import office_of
 from tst.sim.hiring.formulas import benefits_cents, monthly_salary_cents
-from tst.sim.ledger import CASH, RENT, SALARIES, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, RENT, SALARIES, LedgerEntry, ledger_line
 from tst.sim.products.models import SELLING
 from tst.sim.state import CompanyState, GameState
 
@@ -218,13 +218,13 @@ def cost_entries(state: GameState, balance: Balance, data: GameData) -> list[Led
         rent = sum(c.rent_delta_cents for c in costs)
         if not staff and not rent:
             continue
-        lines = [LedgerLine(a, v) for a, v in ((SALARIES, staff), (RENT, rent)) if v]
+        lines = [ledger_line(a, v) for a, v in ((SALARIES, staff), (RENT, rent)) if v]
         entries.append(
             LedgerEntry(
                 turn=state.turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo="Currency translation: local salaries and rent",
-                lines=(*lines, LedgerLine(CASH, -(staff + rent))),
+                lines=(*lines, ledger_line(CASH, -(staff + rent))),
             )
         )
     return entries

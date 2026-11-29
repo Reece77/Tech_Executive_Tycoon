@@ -19,7 +19,7 @@ from tst.loader import LoadedData, load_all
 from tst.sim.actions.facilities import StaffFacility
 from tst.sim.calendar import ym_to_turn
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH, PPE
+from tst.sim.ledger import CASH, PPE, USD
 from tst.sim.org.models import OrgUnit
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
@@ -50,7 +50,7 @@ def loaded() -> LoadedData:
 
 def game_at(seed: int, turn: int, scenario: str = "funded_spinout") -> Game:
     g = start_game(loaded(), seed, scenario)
-    g.balances[(PLAYER, "1000_cash")] = g.balances.get((PLAYER, "1000_cash"), 0) + RICH
+    g.balances[(PLAYER, "1000_cash", USD)] = g.balances.get((PLAYER, "1000_cash", USD), 0) + RICH
     g.state = replace(g.state, turn=turn)
     return g
 
@@ -150,8 +150,10 @@ def build(
                 capex_paid_cents=f.capex_cents,
             ),
         )
-        game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) - f.capex_cents
-        game.balances[(PLAYER, PPE)] = game.balances.get((PLAYER, PPE), 0) + f.capex_cents
+        game.balances[(PLAYER, CASH, USD)] = (
+            game.balances.get((PLAYER, CASH, USD), 0) - f.capex_cents
+        )
+        game.balances[(PLAYER, PPE, USD)] = game.balances.get((PLAYER, PPE, USD), 0) + f.capex_cents
     game.notes[f"staff:{fid}"] = uid
     return fid
 

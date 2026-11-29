@@ -15,7 +15,7 @@ from tests.helpers import fresh_game
 from tests.unit.test_mna_deals import _energy, _founder, _game, _id, _reservation
 from tst.loader import LoadedData
 from tst.sim.finance.insolvency import insolvency
-from tst.sim.ledger import CASH, COMMON_EQUITY, INVESTMENT_SUBSIDIARIES
+from tst.sim.ledger import CASH, COMMON_EQUITY, INVESTMENT_SUBSIDIARIES, USD
 from tst.sim.mna import integration
 from tst.sim.mna.deals import BidForCompany, monthly_costs_cents
 from tst.sim.state import with_company
@@ -37,18 +37,22 @@ def test_the_parent_funds_a_shortfall_up_to_a_month(
     loaded: LoadedData, short: float, parent_cash: int, paid: float
 ) -> None:
     game, zoho, costs = _bought(loaded)
-    balances = {**game.balances, (zoho, CASH): -round(short * costs), (1, CASH): parent_cash}
+    balances = {
+        **game.balances,
+        (zoho, CASH, USD): -round(short * costs),
+        (1, CASH, USD): parent_cash,
+    }
     entries = integration._fund_brands(game.state, balances, loaded.balance, loaded.game_data)
     amount = round(paid * costs)
     lines = {(e.company_id, line.account): line.amount for e in entries for line in e.lines}
-    assert lines[(zoho, CASH)] == amount and lines[(zoho, COMMON_EQUITY)] == -amount
-    assert lines[(1, INVESTMENT_SUBSIDIARIES)] == amount and lines[(1, CASH)] == -amount
+    assert lines[(zoho, CASH, USD)] == amount and lines[(zoho, COMMON_EQUITY, USD)] == -amount
+    assert lines[(1, INVESTMENT_SUBSIDIARIES, USD)] == amount and lines[(1, CASH, USD)] == -amount
     assert all(sum(line.amount for line in e.lines) == 0 for e in entries)
 
 
 def test_a_parent_without_cash_funds_nothing(loaded: LoadedData) -> None:
     game, zoho, costs = _bought(loaded)
-    balances = {**game.balances, (zoho, CASH): -costs, (1, CASH): 0}
+    balances = {**game.balances, (zoho, CASH, USD): -costs, (1, CASH, USD): 0}
     assert not integration._fund_brands(game.state, balances, loaded.balance, loaded.game_data)
 
 
@@ -56,21 +60,21 @@ def test_a_brand_never_fails_while_its_parent_can_pay(loaded: LoadedData) -> Non
     game, zoho, costs = _bought(loaded)
     b, d = loaded.balance, loaded.game_data
     state = with_company(game.state, replace(game.state.company(zoho), insolvent_months=9))
-    covered = {**game.balances, (zoho, CASH): -5 * costs}
+    covered = {**game.balances, (zoho, CASH, USD): -5 * costs}
     out, _ = insolvency(state, covered, b, d)
     assert out.company(zoho).alive and out.company(zoho).insolvent_months == 0
-    broke = {**covered, (1, CASH): 0}
+    broke = {**covered, (1, CASH, USD): 0}
     out, _ = insolvency(state, broke, b, d)
     assert not out.company(zoho).alive  # the parent cannot pay: it fails as any rival
 
 
 def test_a_short_brand_survives_turn_after_turn(loaded: LoadedData) -> None:
     game, zoho, costs = _bought(loaded)
-    game.balances[(zoho, CASH)] = -5 * costs  # deep in the red
+    game.balances[(zoho, CASH, USD)] = -5 * costs  # deep in the red
     for _ in range(loaded.balance.bankruptcy.months + 2):
         game.turn()
     assert game.state.company(zoho).alive
-    assert game.balances[(zoho, CASH)] > -5 * costs  # the parent has been paying in
+    assert game.balances[(zoho, CASH, USD)] > -5 * costs  # the parent has been paying in
 
 
 def test_three_losing_months_raise_one_warning(loaded: LoadedData) -> None:
@@ -97,14 +101,14 @@ def test_funding_always_balances_and_never_overdraws(
     loaded: LoadedData, short: int, parent: int
 ) -> None:
     game, zoho, costs = _FIXED.setdefault("bought", _bought(loaded))
-    balances = {**game.balances, (zoho, CASH): -short, (1, CASH): parent}
+    balances = {**game.balances, (zoho, CASH, USD): -short, (1, CASH, USD): parent}
     entries = integration._fund_brands(game.state, balances, loaded.balance, loaded.game_data)
     assert all(sum(line.amount for line in e.lines) == 0 for e in entries)
     paid = sum(
         line.amount
         for e in entries
         for line in e.lines
-        if (e.company_id, line.account) == (zoho, CASH)
+        if (e.entity_id, line.account) == (zoho, CASH)
     )
     assert 0 <= paid <= min(short, costs, max(parent, 0))
 

@@ -184,7 +184,7 @@ def month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=product.company_id,
+                        entity_id=product.company_id,
                         memo=f"Clinical education: {product.name} ({region.replace('_', ' ')})",
                         debit=MARKETING,
                         credit=CASH,

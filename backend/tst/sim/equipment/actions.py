@@ -139,7 +139,7 @@ def order_tools(
         entries = (
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Tool prepayment: {g.label}",
                 debit=stock.TOOLS_ACCOUNT,
                 credit=CASH,
@@ -241,7 +241,7 @@ def prepay_order(
         entries = (
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=payer,
+                entity_id=payer,
                 memo=f"Tool prepayment: {_label(data, order.generation)}",
                 debit=stock.TOOLS_ACCOUNT,
                 credit=CASH,

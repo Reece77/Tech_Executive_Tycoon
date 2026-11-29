@@ -188,7 +188,7 @@ def play_lab(seed: int) -> tuple[int, int | None, int | None]:
         game.turn()
     entry = LedgerEntry.transfer(
         turn=game.state.turn,
-        company_id=PLAYER,
+        entity_id=PLAYER,
         memo="Target 3a funding",
         debit=CASH,
         credit=COMMON_EQUITY,

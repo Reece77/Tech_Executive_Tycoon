@@ -23,7 +23,7 @@ from simcore.kernel.money import exact
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.lifecycle import facility_name
-from tst.sim.ledger import CASH, COGS, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.refining import plants as refinery
 from tst.sim.state import GameState
@@ -118,7 +118,7 @@ def networks_month(
                     state.turn,
                     n.company_id,
                     f"Charging sales: {name}",
-                    (LedgerLine(CASH, revenue), LedgerLine(CHARGING_SALES, -revenue)),
+                    (ledger_line(CASH, revenue), ledger_line(CHARGING_SALES, -revenue)),
                 )
             )
         if energy > 0:
@@ -127,7 +127,7 @@ def networks_month(
                     state.turn,
                     n.company_id,
                     f"Charging energy: {name}",
-                    (LedgerLine(COGS, energy), LedgerLine(CASH, -energy)),
+                    (ledger_line(COGS, energy), ledger_line(CASH, -energy)),
                 )
             )
         month = ChargingMonth(state.turn, kwh, revenue, energy, use)

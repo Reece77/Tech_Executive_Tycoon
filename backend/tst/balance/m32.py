@@ -148,7 +148,7 @@ def settlement_cents(game: Game) -> int:
     assert res is not None
     out = 0
     for e in res.ledger_entries:
-        if e.company_id != PLAYER:
+        if e.entity_id != PLAYER:
             continue
         for line in e.lines:
             if line.account == ENERGY or line.account == ENERGY_SALES:

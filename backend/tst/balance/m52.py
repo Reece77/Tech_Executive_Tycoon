@@ -116,7 +116,7 @@ def month_digests(game: Game, months: int, key: str | None = None) -> list[str]:
 
     def digest() -> str:
         state = digester.digest(as_original(game.state, key) if key is not None else game.state)
-        balances = digester.digest(game.balances)
+        balances = digester.digest(m30.balances_form(game.balances))
         digester.next_month()
         return hashlib.sha256(state + balances).hexdigest()
 
@@ -248,7 +248,7 @@ def _largest_int(value: object) -> int:
 def _revenue(game: Game) -> int:
     """Every company's revenue so far (credits on revenue accounts), cents."""
     kinds = {a.code: a.type for a in game.loaded.game_data.accounts}
-    return -sum(v for (_, a), v in game.balances.items() if kinds.get(a) == "revenue")
+    return -sum(v for (_, a, _), v in game.balances.items() if kinds.get(a) == "revenue")
 
 
 def sandbox_2100(seed: int, until: int = SANDBOX_END) -> LongPlay:

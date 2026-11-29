@@ -34,9 +34,9 @@ from tst.sim.ledger import (
     INVESTMENT_SUBSIDIARIES,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
     apply_entries,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.products.phases import projected_revenue
@@ -135,7 +135,7 @@ def form(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=player.id,
+                entity_id=player.id,
                 memo="Legal fees: forming the holding company",
                 debit=GENERAL_ADMIN,
                 credit=CASH,
@@ -166,10 +166,10 @@ def form(
             turn,
             hid,
             f"Formed over {player.name}",
-            (LedgerLine(INVESTMENT_SUBSIDIARIES, book), LedgerLine(COMMON_EQUITY, -book)),
+            (ledger_line(INVESTMENT_SUBSIDIARIES, book), ledger_line(COMMON_EQUITY, -book)),
         )
         if book
-        else LedgerEntry(turn, hid, f"Formed over {player.name}", (LedgerLine(CASH, 0),) * 2)
+        else LedgerEntry(turn, hid, f"Formed over {player.name}", (ledger_line(CASH, 0),) * 2)
     )
     state = with_ownership(
         state,
@@ -201,9 +201,9 @@ def form(
                     tuple(
                         x
                         for x in (
-                            LedgerLine(COMMON_EQUITY, moved),
-                            LedgerLine(INVESTMENT_SUBSIDIARIES, -carrying),
-                            LedgerLine(GOODWILL, -goodwill),
+                            ledger_line(COMMON_EQUITY, moved),
+                            ledger_line(INVESTMENT_SUBSIDIARIES, -carrying),
+                            ledger_line(GOODWILL, -goodwill),
                         )
                         if x.amount
                     ),
@@ -217,12 +217,12 @@ def form(
                     tuple(
                         x
                         for x in (
-                            LedgerLine(INVESTMENT_SUBSIDIARIES, carrying - moved),
-                            LedgerLine(GOODWILL, goodwill),
+                            ledger_line(INVESTMENT_SUBSIDIARIES, carrying - moved),
+                            ledger_line(GOODWILL, goodwill),
                         )
                         if x.amount
                     )
-                    or (LedgerLine(GOODWILL, 0),) * 2,
+                    or (ledger_line(GOODWILL, 0),) * 2,
                 )
             )
         if held.id:
@@ -312,7 +312,7 @@ def holding_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=hid,
+                entity_id=hid,
                 memo="Group office",
                 debit=GENERAL_ADMIN,
                 credit=CASH,
@@ -346,7 +346,7 @@ def _mirror(
     return [
         LedgerEntry.transfer(
             turn=turn,
-            company_id=payer,
+            entity_id=payer,
             memo=out_memo,
             debit=payer_lines[0],
             credit=payer_lines[1],
@@ -354,7 +354,7 @@ def _mirror(
         ),
         LedgerEntry.transfer(
             turn=turn,
-            company_id=payee,
+            entity_id=payee,
             memo=in_memo,
             debit=payee_lines[0],
             credit=payee_lines[1],

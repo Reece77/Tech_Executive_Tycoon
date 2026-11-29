@@ -11,7 +11,7 @@ from hypothesis import strategies as st
 
 from tests.unit.test_mna_deals import _listed_with_target
 from tst.loader import LoadedData
-from tst.sim.ledger import CASH, COMMON_EQUITY
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD
 from tst.sim.mna import closing, deals
 from tst.sim.mna import formulas as mf
 from tst.sim.mna.models import Deal
@@ -56,7 +56,7 @@ def test_a_closing_with_exactly_the_cash_part_on_hand_closes(loaded: LoadedData)
     100 cents (a float said 55 and abandoned the deal)."""
     state, target = _listed_with_target(loaded)
     deal = Deal(1, 1, target, 100, 0.545, state.turn, status="accepted", mode="brand")
-    balances = {(1, CASH): 54}
+    balances = {(1, CASH, USD): 54}
     after, posted, _ = closing.close_deal(
         state, deal, RngFactory(1), balances, loaded.balance, loaded.game_data
     )

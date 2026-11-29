@@ -14,7 +14,7 @@ from tst.sim.errors import FinservRuleError
 from tst.sim.finserv import banks, phase
 from tst.sim.finserv.actions import ApplyCharter, PartnerBank, SetBank, apply_finserv
 from tst.sim.finserv.models import Bank, SecurityLot
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_product, with_segments
@@ -58,7 +58,7 @@ def test_a_charter_needs_a_fintech_or_banking_line_and_takes_its_months(
     b, d = loaded.balance, loaded.game_data
     state = replace(fresh_game(loaded), turn=ym_to_turn(2019, 1))
     founder = state.founder_of(PLAYER).id  # type: ignore[union-attr]
-    cash = {(PLAYER, CASH): 10**12}
+    cash = {(PLAYER, CASH, USD): 10**12}
     with pytest.raises(FinservRuleError):
         apply_finserv(state, ApplyCharter(founder, NA), cash, b, d)
     state = banking_line(state, 0.0, 0.0)

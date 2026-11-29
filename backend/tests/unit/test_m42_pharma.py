@@ -91,7 +91,7 @@ def test_a_company_without_pharma_draws_and_posts_nothing_of_its_own(loaded: Loa
     player = state.player.id
     for _ in range(13):
         state, entries, revenue = sales_month(state, b, d)
-        assert all(e.company_id != player for e in entries)
+        assert all(e.entity_id != player for e in entries)
         assert player not in revenue
         state, entries, logs = events_month(state, rng, b, d)
         assert not entries and not logs
@@ -362,7 +362,7 @@ def test_out_licensing_moves_the_programme_and_pays_the_player(loaded: LoadedDat
     lilly = next(c for c in state.rivals() if c.name == "Eli Lilly")
     state, entries, _ = licensing.out_license(state, p, lilly.id, False, b, d)
     assert state.pharma_programmes[0].company_id == lilly.id
-    received = [e for e in entries if e.company_id == p.company_id]
+    received = [e for e in entries if e.entity_id == p.company_id]
     assert received and received[0].lines[0].account == CASH
 
 

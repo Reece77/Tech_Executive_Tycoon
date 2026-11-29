@@ -43,7 +43,7 @@ def _create(save_dir: Path, name: str, data: LoadedData, turn: int, seed: int = 
     )
     entry = LedgerEntry.transfer(
         turn=0,
-        company_id=1,
+        entity_id=1,
         memo="E2E funding",
         debit=CASH,
         credit=COMMON_EQUITY,

@@ -33,7 +33,7 @@ from tst.sim.geo.markets import ReachContext, reach_context
 from tst.sim.geo.models import RegionalSegment
 from tst.sim.geopolitics import sales as geo_sales
 from tst.sim.hardware import cm_market, production
-from tst.sim.ledger import CASH, COGS, REVENUE_SUBSCRIPTIONS, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, REVENUE_SUBSCRIPTIONS, LedgerEntry, ledger_line
 from tst.sim.log import LinkKind, LogItem, inbox_item
 from tst.sim.markets import saturation
 from tst.sim.medical import gate as medical_gate
@@ -814,7 +814,7 @@ def _revenue(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=product.company_id,
+                            entity_id=product.company_id,
                             memo=f"Cost of goods: {product.name}",
                             debit=COGS,
                             credit=CASH,
@@ -826,11 +826,11 @@ def _revenue(
                 entries.append(
                     LedgerEntry(
                         turn=turn,
-                        company_id=product.company_id,
+                        entity_id=product.company_id,
                         memo=f"Revenue: {product.name}",
                         lines=(
-                            LedgerLine(CASH, booked, d),
-                            LedgerLine(REVENUE_SUBSCRIPTIONS, -booked, d),
+                            ledger_line(CASH, booked, d),
+                            ledger_line(REVENUE_SUBSCRIPTIONS, -booked, d),
                         ),
                     )
                 )

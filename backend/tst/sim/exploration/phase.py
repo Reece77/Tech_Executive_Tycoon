@@ -178,7 +178,7 @@ def _drill(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=project.company_id,
+                entity_id=project.company_id,
                 memo=f"Drilling: {len(new)} holes, {label}",
                 debit=EXPLORATION,
                 credit=CASH,
@@ -202,7 +202,7 @@ def _drill(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=project.company_id,
+                entity_id=project.company_id,
                 memo=f"Drilling accident: a fine, {label}",
                 debit=EXPLORATION,
                 credit=CASH,
@@ -341,7 +341,7 @@ def exploration_step(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=project.company_id,
+                entity_id=project.company_id,
                 memo=f"Community and permits ({step.replace('_', ' ')}): {xp.label_of(project)}",
                 debit=EXPLORATION,
                 credit=CASH,

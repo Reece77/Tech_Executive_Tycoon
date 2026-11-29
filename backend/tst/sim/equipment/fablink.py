@@ -202,7 +202,7 @@ def commit(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company_id,
+                    entity_id=company_id,
                     memo="Tools from stock into a fab",
                     debit=PPE,
                     credit=stock.TOOLS_ACCOUNT,
@@ -216,7 +216,7 @@ def commit(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company_id,
+                    entity_id=company_id,
                     memo="Own lithography tools into a fab",
                     debit=PPE,
                     credit=stock.TOOLS_ACCOUNT,

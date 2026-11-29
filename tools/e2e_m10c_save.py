@@ -94,7 +94,7 @@ def cfo(save_dir: Path, name: str, data: LoadedData) -> Path:
             entry_to_row(
                 LedgerEntry.transfer(
                     turn=0,
-                    company_id=FOUNDER,
+                    entity_id=FOUNDER,
                     memo="Fixture funding",
                     debit=CASH,
                     credit=COMMON_EQUITY,

@@ -26,7 +26,7 @@ from tst import scenario_files as sf
 from tst.balance.game import Game
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.modes.custom import custom_key
 from tst.sim.modes.custom_config import CustomScenario
 from tst.sim.products.models import SELLING
@@ -132,8 +132,8 @@ def summary(game: Game, spec: CustomScenario) -> Preview:
     return Preview(
         label=spec.label,
         start_label=format_turn(s.turn),
-        cash_cents=game.balances.get((pid, CASH), 0),
-        debt_cents=-game.balances.get((pid, DEBT), 0),
+        cash_cents=game.balances.get((pid, CASH, USD), 0),
+        debt_cents=-game.balances.get((pid, DEBT, USD), 0),
         staff=dict(sorted(staff.items())),
         products=products,
         research=dict(sorted(research.items())),

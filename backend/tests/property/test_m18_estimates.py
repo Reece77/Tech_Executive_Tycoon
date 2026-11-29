@@ -17,7 +17,7 @@ from tst.sim.exploration import pipeline as xp
 from tst.sim.exploration.models import Project
 from tst.sim.exploration.phase import exploration_month
 from tst.sim.exploration.pipeline import OrderDrilling, StartDeskStudy, StartStage, TakeLicence
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
@@ -110,7 +110,7 @@ def test_exploration_ledger_balances(
     """Any sequence of exploration actions and months: every entry balances, and cash falls by
     exactly what was spent on exploration less what projects sold for."""
     run = m18.Run(loaded, *m18.explorer(loaded, seed, 11.0, geologists=2))
-    cash0 = run.balances[(1, CASH)]
+    cash0 = run.balances[(1, CASH, USD)]
     regions = loaded.game_data.region_keys
     stages = ("survey", "sampling", "estimate", "scoping", "definitive", "permitting")
     sold = 0
@@ -142,7 +142,7 @@ def test_exploration_ledger_balances(
             run.month()
     for e in run.state.projects:
         assert e.spent_cents >= 0
-    assert cash0 - run.balances[(1, CASH)] == run.spent - sold
+    assert cash0 - run.balances[(1, CASH, USD)] == run.spent - sold
 
 
 def test_entries_balance_through_a_month(loaded: LoadedData) -> None:

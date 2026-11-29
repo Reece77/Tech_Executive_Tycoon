@@ -34,7 +34,7 @@ from tst.sim.exploration.pipeline import (
     TakeLicence,
 )
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry, apply_entries
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerEntry, apply_entries
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
 from tst.sim.people.reveal import new_reveal_state
@@ -80,15 +80,15 @@ STUDY_MEMOS: Final = (
 
 def explorer(
     loaded: LoadedData, seed: int, skill: float, geologists: int = 4, cash: int = CASH_CENTS
-) -> tuple[GameState, dict[tuple[int, str], int]]:
+) -> tuple[GameState, dict[tuple[int, str, str], int]]:
     """A new game's player at stage 3 with `geologists` geologists whose geology and data
     skills are `skill`, and `cash` more in the bank."""
     game = start_game(loaded, seed)
     state = with_company(game.state, reach_stage(game.state.player, 3, 0))
     state = add_geologists(state, loaded, skill, geologists)
     balances = dict(game.balances)
-    balances[(PLAYER, CASH)] = balances.get((PLAYER, CASH), 0) + cash
-    balances[(PLAYER, COMMON_EQUITY)] = balances.get((PLAYER, COMMON_EQUITY), 0) - cash
+    balances[(PLAYER, CASH, USD)] = balances.get((PLAYER, CASH, USD), 0) + cash
+    balances[(PLAYER, COMMON_EQUITY, USD)] = balances.get((PLAYER, COMMON_EQUITY, USD), 0) - cash
     return state, balances
 
 
@@ -139,7 +139,7 @@ def add_geologists(state: GameState, loaded: LoadedData, skill: float, n: int) -
 class Run:
     loaded: LoadedData
     state: GameState
-    balances: dict[tuple[int, str], int]
+    balances: dict[tuple[int, str, str], int]
     seq: int = 0
     spent: int = 0
     study_spent: int = 0  # feasibility studies and permits: development, not discovery
@@ -176,7 +176,7 @@ class Run:
         self.balances = apply_entries(self.balances, entries)
         self.posted += entries
         for e in entries:
-            if e.company_id != PLAYER:
+            if e.entity_id != PLAYER:
                 continue
             cents = sum(x.amount for x in e.lines if x.account == "6600_exploration")
             self.spent += cents

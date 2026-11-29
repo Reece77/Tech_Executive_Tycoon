@@ -368,7 +368,7 @@ def _release(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=title.company_id,
+                    entity_id=title.company_id,
                     memo=f"Content write-down: {title.name}",
                     debit=AMORTIZATION,
                     credit=CONTENT,
@@ -438,7 +438,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=state.turn,
-                            company_id=title.company_id,
+                            entity_id=title.company_id,
                             memo=f"Content in production: {title.name}",
                             debit=CONTENT,
                             credit=CASH,
@@ -479,7 +479,7 @@ def _fee_entries(title: Title, fees: Fees, state: GameState, entries: list[Ledge
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=title.company_id,
+                entity_id=title.company_id,
                 memo=f"Store fees{' (group store)' if inner else ''}: {title.name}",
                 debit=INTERCOMPANY_PURCHASES if inner else STORE_FEES,
                 credit=CASH,
@@ -490,7 +490,7 @@ def _fee_entries(title: Title, fees: Fees, state: GameState, entries: list[Ledge
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=owner,
+                    entity_id=owner,
                     memo=f"Store fees earned: {title.name}",
                     debit=CASH,
                     credit=INTERCOMPANY_SALES if inner else PLATFORM_FEE_REVENUE,
@@ -525,7 +525,7 @@ def _released_month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=state.turn,
-                            company_id=title.company_id,
+                            entity_id=title.company_id,
                             memo=f"Live-service updates: {title.name}",
                             debit=OPERATIONS,
                             credit=CASH,
@@ -544,7 +544,7 @@ def _released_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=title.company_id,
+                entity_id=title.company_id,
                 memo=f"Content revenue: {title.name}",
                 debit=CASH,
                 credit=CONTENT_REVENUE,
@@ -560,7 +560,7 @@ def _released_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=title.company_id,
+                entity_id=title.company_id,
                 memo=f"Content amortization: {title.name}",
                 debit=AMORTIZATION,
                 credit=CONTENT,
@@ -585,7 +585,7 @@ def cancel(title: Title, state: GameState) -> tuple[Title, list[LedgerEntry]]:
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=title.company_id,
+                entity_id=title.company_id,
                 memo=f"Content write-off: {title.name}",
                 debit=AMORTIZATION,
                 credit=CONTENT,

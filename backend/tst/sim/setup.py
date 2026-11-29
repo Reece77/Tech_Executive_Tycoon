@@ -219,7 +219,7 @@ def new_game(
         entries = (
             LedgerEntry.transfer(
                 turn=start_turn,
-                company_id=PLAYER_COMPANY_ID,
+                entity_id=PLAYER_COMPANY_ID,
                 memo="Starting cash",
                 debit=CASH,
                 credit=scenario.starting_equity_account,

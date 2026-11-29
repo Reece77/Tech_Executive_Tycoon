@@ -100,9 +100,9 @@ def history_run(key: tuple[str, int]) -> Run:
             totals[k] += v
         h = books.setdefault(year, hashlib.sha256())
         for e in game.last_result.ledger_entries:
-            if e.company_id in space:
+            if e.entity_id in space:
                 continue
-            cid = e.company_id - len(space) if space and e.company_id >= first else e.company_id
+            cid = e.entity_id - len(space) if space and e.entity_id >= first else e.entity_id
             line = f"{cid}|{e.memo}|" + ",".join(f"{x.account}:{x.amount}" for x in e.lines)
             h.update(line.encode())
             h.update(b"\n")

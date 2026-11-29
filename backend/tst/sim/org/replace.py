@@ -12,7 +12,7 @@ from simcore.kernel.money import Cents
 from tst.sim.actions import Interview, MakeOffer
 from tst.sim.data_models import Balance, GameData
 from tst.sim.hiring.recruit import skip_months
-from tst.sim.ledger import AccountCode, LedgerEntry
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry
 from tst.sim.log import LogItem
 from tst.sim.org.delegates import DelegateRun, plan_offer_salary, ranked_candidates, still_needed
 from tst.sim.rng import RngFactory
@@ -24,7 +24,7 @@ def replace_offers(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     plans = [p for p in state.plans if p.replace_of is not None and p.status == "active"]
     if not plans or skip_months(balance) < 1:

@@ -64,7 +64,7 @@ def buyback(
     state = with_cap_entry(state, replace(entry, shares=entry.shares - shares))
     posted = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"Buyback: {shares:,} shares at ${price / pf.PCT:,.2f}",
         debit=COMMON_EQUITY,
         credit=CASH,
@@ -115,7 +115,7 @@ def secondary(
         )
     posted = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"Secondary offering: {shares:,} shares at ${price / pf.PCT:,.2f}, net of fees",
         debit=CASH,
         credit=COMMON_EQUITY,

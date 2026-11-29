@@ -48,9 +48,10 @@ from tst.sim.ledger import (
     RENT,
     SALARIES,
     AccountCode,
+    CurrencyCode,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.modes.rankings import hiring_bonus
@@ -267,9 +268,9 @@ def _hire(
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo=f"Recruiter fee: {_name(person)}",
-                    lines=(LedgerLine(RECRUITING, fee, d), LedgerLine(CASH, -fee, d)),
+                    lines=(ledger_line(RECRUITING, fee, d), ledger_line(CASH, -fee, d)),
                 )
             )
     state, moved = _relocate(state, hire, balance, data)
@@ -329,9 +330,9 @@ def _relocate(
     d = division_of_unit(units, hire.unit_id)
     entry = LedgerEntry(
         turn=state.turn,
-        company_id=company.id,
+        entity_id=company.id,
         memo=f"Relocation: {_name(person)} to {data.city(city).label}",
-        lines=(LedgerLine(RECRUITING, fee, d), LedgerLine(CASH, -fee, d)),
+        lines=(ledger_line(RECRUITING, fee, d), ledger_line(CASH, -fee, d)),
     )
     return state, [entry]
 
@@ -483,7 +484,7 @@ def payroll(
             amount for _, account, amount in costs if account in (SALARIES, BENEFITS)
         )
         lines = [
-            LedgerLine(account, amount, division)
+            ledger_line(account, amount, division)
             for _, account, amount, division in monthly_cost_lines(state, company.id, balance, data)
             if amount
         ]
@@ -492,9 +493,9 @@ def payroll(
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Monthly costs: " + ", ".join(memo for memo, _, amount in costs if amount),
-                    lines=(*lines, LedgerLine(CASH, -total)),
+                    lines=(*lines, ledger_line(CASH, -total)),
                 )
             )
     return tuple(entries), payroll_by_company
@@ -508,8 +509,8 @@ def morale_and_departures(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    opening: Mapping[tuple[int, AccountCode], Cents],
-    current: Mapping[tuple[int, AccountCode], Cents],
+    opening: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
+    current: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, tuple[LogItem, ...]]:
     """Morale update (stream morale), then resignation (resign) or retirement (retire) rolls
     for active employees, by person id. The founder is excluded (formulas.md sections 9-10).

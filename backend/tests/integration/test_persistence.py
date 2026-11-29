@@ -146,7 +146,7 @@ def test_cash_equals_ledger_every_turn(save: Path, loaded: LoadedData) -> None:
             events = event_cash_cents(save, 1, played)
             assert snap.cash_cents == GARAGE_CASH - OVERHEAD * expected_turn + events
             # Double entry: every company's balances sum to zero at every turn.
-            assert sum(v for (cid, _), v in balances.items() if cid == 1) == 0
+            assert sum(v for (cid, _, _), v in balances.items() if cid == 1) == 0
     with open_session(save) as session:
         assert load_state(session).turn == 24
 

@@ -122,7 +122,7 @@ def record_month_rounds(
     for e in entries:
         if e.memo not in (FOUNDING_MEMO, ROUND_MEMO):
             continue
-        company = state.company(e.company_id)
+        company = state.company(e.entity_id)
         if not company.is_startup or company.is_player:
             continue
         raised = sum(line.amount for line in e.lines if line.account == CASH)
@@ -214,7 +214,7 @@ def join_round(
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo="Funding round: the founder of a rival, personally",
         debit=CASH,
         credit=COMMON_EQUITY,
@@ -409,7 +409,7 @@ def back_startup(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo=FOUNDING_MEMO,
                 debit=CASH,
                 credit=COMMON_EQUITY,

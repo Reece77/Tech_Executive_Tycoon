@@ -51,7 +51,7 @@ def new_game(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Opening capital of the media business",
                     debit=CASH,
                     credit=COMMON_EQUITY,

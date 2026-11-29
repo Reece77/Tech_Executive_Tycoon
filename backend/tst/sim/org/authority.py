@@ -45,7 +45,7 @@ from tst.sim.finance import debt
 from tst.sim.finance.fundraising import next_series, series_problem
 from tst.sim.finance.statements import projected_net_burn
 from tst.sim.geo.offices import office_members
-from tst.sim.ledger import CASH, AccountCode, LedgerEntry, account_balance
+from tst.sim.ledger import CASH, AccountCode, CurrencyCode, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.org.delegates import DelegateAction, DelegateRun, delegate_draws
 from tst.sim.org.divisions import support_pools
@@ -440,7 +440,7 @@ def run_executives(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     *,
     at_controls: bool = False,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:

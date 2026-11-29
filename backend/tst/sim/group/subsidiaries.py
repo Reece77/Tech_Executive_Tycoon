@@ -188,7 +188,7 @@ def answer_pitch(state: GameState, action: AnswerGroupPitch, balances: LedgerBal
     entries = (
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=owner,
+            entity_id=owner,
             memo=f"Capital for {name}",
             debit=INVESTMENT_SUBSIDIARIES,
             credit=CASH,
@@ -196,7 +196,7 @@ def answer_pitch(state: GameState, action: AnswerGroupPitch, balances: LedgerBal
         ),
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=pitch.company_id,
+            entity_id=pitch.company_id,
             memo=f"Capital from {state.company(owner).name}",
             debit=CASH,
             credit=COMMON_EQUITY,

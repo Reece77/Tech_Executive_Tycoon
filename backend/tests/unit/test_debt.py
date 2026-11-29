@@ -12,7 +12,7 @@ from tst.loader import LoadedData
 from tst.sim.actions import ChooseEvent, RepayLoan, TakeLoan
 from tst.sim.finance import debt
 from tst.sim.finance.captable import fd_shares
-from tst.sim.ledger import CASH, COMMON_EQUITY, DEBT, INTEREST, LedgerEntry, apply_entries
+from tst.sim.ledger import CASH, COMMON_EQUITY, DEBT, INTEREST, USD, LedgerEntry, apply_entries
 from tst.sim.state import with_company
 
 
@@ -35,7 +35,7 @@ def test_venture_debt_after_the_seed_signs_with_warrants(loaded: LoadedData) -> 
     assert game.act(TakeLoan(game.founder_id, "venture_debt", t.max_cents))
     loan = game.state.company_loans(PLAYER)[0]
     assert game.cash == cash + t.max_cents
-    assert game.balances[(PLAYER, DEBT)] == -t.max_cents
+    assert game.balances[(PLAYER, DEBT, USD)] == -t.max_cents
     after = fd_shares(game.state, PLAYER)
     assert after - fd == loan.warrant_shares
     assert loan.warrant_shares / after == pytest.approx(0.0025, abs=1e-7)
@@ -53,7 +53,7 @@ def _solvent(loaded: LoadedData) -> Game:
     game = _game(loaded)
     entry = LedgerEntry.transfer(
         turn=game.state.turn,
-        company_id=PLAYER,
+        entity_id=PLAYER,
         memo="Test reserve",
         debit=CASH,
         credit=COMMON_EQUITY,
@@ -75,9 +75,9 @@ def test_schedule_interest_then_equal_principal_to_zero(loaded: LoadedData) -> N
     assert plan[-1].balance_after_cents == 0
     interest = 0
     for month in range(36):
-        before = game.balances.get((PLAYER, INTEREST), 0)
+        before = game.balances.get((PLAYER, INTEREST, USD), 0)
         game.turn()
-        interest += game.balances.get((PLAYER, INTEREST), 0) - before
+        interest += game.balances.get((PLAYER, INTEREST, USD), 0) - before
         _ledger_ok(game)
         assert not game.state.ended, f"the game ended in month {month + 1}"
         now = game.state.loan(loan.id)
@@ -86,7 +86,7 @@ def test_schedule_interest_then_equal_principal_to_zero(loaded: LoadedData) -> N
     loan = game.state.loan(loan.id)
     assert loan is not None and loan.status == "repaid"
     assert loan.principal_paid_cents == amount
-    assert game.balances.get((PLAYER, DEBT), 0) == 0
+    assert game.balances.get((PLAYER, DEBT, USD), 0) == 0
     assert loan.interest_paid_cents == interest > 0
 
 
@@ -161,12 +161,12 @@ def test_rate_and_fee_choices(loaded: LoadedData) -> None:
         event = next(e for e in game.state.events if e.loan_id == loan_id)
         loan = game.state.loan(loan_id)
         assert loan is not None
-        interest = game.balances.get((PLAYER, INTEREST), 0)
+        interest = game.balances.get((PLAYER, INTEREST, USD), 0)
         assert game.act(ChooseEvent(game.founder_id, event.id, key))
         after = game.state.loan(loan_id)
         assert after is not None
         if key == "A":
-            fee = game.balances.get((PLAYER, INTEREST), 0) - interest
+            fee = game.balances.get((PLAYER, INTEREST, USD), 0) - interest
             assert 0 < fee <= loan.balance_cents // 100
             assert after.rate_bp == loan.rate_bp
         else:
@@ -188,7 +188,7 @@ def test_cure_then_second_breach_calls_the_loan(loaded: LoadedData) -> None:
     loan = game.state.loan(loan_id)
     assert loan is not None and loan.status == "called" and loan.balance_cents == 0
     assert game.state.turn - 1 - (first or 0) <= loaded.balance.debt.breach.call_window_months
-    assert game.balances.get((PLAYER, DEBT), 0) == 0
+    assert game.balances.get((PLAYER, DEBT, USD), 0) == 0
     assert any(e.template_id == debt.CALLED_TEMPLATE for e in game.state.events)
     _ledger_ok(game)
-    assert game.balances[(PLAYER, CASH)] == game.cash
+    assert game.balances[(PLAYER, CASH, USD)] == game.cash

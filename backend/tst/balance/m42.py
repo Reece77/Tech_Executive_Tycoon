@@ -144,7 +144,7 @@ def _play(
     end = state.turn + months
     while state.turn < end:
         state, entries, _ = pipeline.month(state, rng, b, gd)
-        spent += sum(e.lines[0].amount for e in entries if e.company_id == PLAYER)
+        spent += sum(e.lines[0].amount for e in entries if e.entity_id == PLAYER)
         state, _, _ = approval.month(state, rng, b, gd)
         for p in list(state.pharma_programmes):
             p = next(q for q in state.pharma_programmes if q.id == p.id)
@@ -349,7 +349,7 @@ def history_without_pharma(seed: int) -> dict[str, dict[str, str]]:
         assert result is not None
         kept = replace(
             result,
-            ledger_entries=tuple(e for e in result.ledger_entries if e.company_id not in mine),
+            ledger_entries=tuple(e for e in result.ledger_entries if e.entity_id not in mine),
             log_items=tuple(i for i in result.log_items if i.company_id not in mine),
             event_requests=tuple(r for r in result.event_requests if r.company_id not in mine),
         )

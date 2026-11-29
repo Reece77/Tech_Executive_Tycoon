@@ -42,6 +42,7 @@ from tst.sim.ledger import (
     PLATFORM_FEE_REVENUE,
     PLATFORM_FEES,
     REVENUE_SUBSCRIPTIONS,
+    USD,
     LedgerEntry,
 )
 from tst.sim.platforms import data as pdata
@@ -90,7 +91,7 @@ class SeedResult:
 def moved(seed: int, turn: int, data: LoadedData | None = None) -> Game:
     """A new game moved to `turn` with $50B (its platforms brought into being)."""
     game = start_game(data or loaded(), seed)
-    game.balances = {**game.balances, (1, CASH): game.cash + CASH_CENTS}
+    game.balances = {**game.balances, (1, CASH, USD): game.cash + CASH_CENTS}
     d = game.loaded
     game.state = pdata.materialise(replace(game.state, turn=turn), d.balance, d.game_data)
     return game
@@ -102,7 +103,7 @@ def played(seed: int) -> Game:
     game = start_game(loaded(), seed)
     while game.state.turn < START:
         game.turn()
-    game.balances = {**game.balances, (1, CASH): game.cash + CASH_CENTS}
+    game.balances = {**game.balances, (1, CASH, USD): game.cash + CASH_CENTS}
     return game
 
 
@@ -132,7 +133,7 @@ def _year(entries: Sequence[LedgerEntry], year: int, account: str, company: int)
     return sum(
         line.amount
         for e in entries
-        if e.company_id == company and pdata.year_of(e.turn) == year
+        if e.entity_id == company and pdata.year_of(e.turn) == year
         for line in e.lines
         if line.account == account
     )
@@ -317,7 +318,7 @@ def software(seed: int) -> int:
             {
                 (e.turn, e.memo): tuple((x.account, x.amount) for x in e.lines)
                 for e in kept
-                if e.company_id == me
+                if e.entity_id == me
                 and PLATFORM_FEES not in {x.account for x in e.lines}
                 and not e.memo.startswith(CALIBRATION_MEMO)
             }

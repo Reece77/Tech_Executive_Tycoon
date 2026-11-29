@@ -29,6 +29,7 @@ from tst.sim.actions import AppointCeo, SetGuidance
 from tst.sim.calendar import turn_to_ym
 from tst.sim.finance.macro import history_month
 from tst.sim.hiring.models import PersonState
+from tst.sim.ledger import USD
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.public import consensus
 from tst.sim.org.models import PitchPolicy
@@ -158,7 +159,7 @@ def scaleup(game: Game, stage: int = 3) -> None:
     )
     state = with_company(state, company)
     game.state = state
-    game.balances = {**game.balances, (PLAYER, "1000_cash"): 100_000_000_00}
+    game.balances = {**game.balances, (PLAYER, "1000_cash", USD): 100_000_000_00}
     del loaded
 
 

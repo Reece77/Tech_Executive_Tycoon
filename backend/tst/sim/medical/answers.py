@@ -57,7 +57,7 @@ def medical_step(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=r.company_id,
+                entity_id=r.company_id,
                 memo=f"Recall cost avoided ({step}): {product.name}",
                 debit=CASH,
                 credit=RECALLS,

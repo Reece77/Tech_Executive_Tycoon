@@ -26,7 +26,15 @@ from simcore.kernel.money import Cents, exact
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import month_to_turn
-from tst.sim.ledger import CASH, PPE, AccountCode, LedgerEntry, LedgerLine, account_balance
+from tst.sim.ledger import (
+    CASH,
+    PPE,
+    AccountCode,
+    CurrencyCode,
+    LedgerEntry,
+    account_balance,
+    ledger_line,
+)
 from tst.sim.power import draws
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
@@ -58,7 +66,7 @@ def rivals_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[Item]]:
     if data.power is None or not state.chain_companies:
         return state, [], []
@@ -132,7 +140,7 @@ def rivals_month(
                 turn,
                 rec.company_id,
                 f"{company.name}: power plant capex (46.7)",
-                (LedgerLine(PPE, capex), LedgerLine(CASH, -capex)),
+                (ledger_line(PPE, capex), ledger_line(CASH, -capex)),
             )
         )
         ready = turn + wd.build_months(data, good)

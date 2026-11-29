@@ -278,7 +278,7 @@ def startup_funding(
     amount = times(monthly_cost, sb.raise_months)
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company.id,
+        entity_id=company.id,
         memo="Funding round",
         debit=CASH,
         credit=COMMON_EQUITY,
@@ -389,7 +389,7 @@ def found_company(
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo="Founders' and angels' money",
         debit=CASH,
         credit=COMMON_EQUITY,

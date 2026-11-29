@@ -28,7 +28,7 @@ from tst.sim.commodities.offtake import spot_price
 from tst.sim.contracts.termination import TerminateContract
 from tst.sim.data_models import Balance
 from tst.sim.geopolitics.actions import SetGreyRoute
-from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerBalances, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerBalances, LedgerEntry, LedgerLine
 from tst.sim.mining.actions import FoundSubsidiary
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_commodity_deal, with_company, with_person_state
@@ -53,7 +53,7 @@ def _subsidiary_group(seed: int = 1) -> tuple[Game, int, int, int, int]:
     data = m22.loaded()
     game, pid = m22.accelerator_company(seed, data, ym_to_turn(2022, 10))
     game.state = with_company(game.state, replace(game.state.player, stage=3))
-    game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) + 2 * SUB_CENTS
+    game.balances[(PLAYER, CASH, USD)] = game.balances.get((PLAYER, CASH, USD), 0) + 2 * SUB_CENTS
     _energy(game)
     before = {c.id for c in game.state.companies}
     assert game.act(FoundSubsidiary(game.founder_id, "Minerals", "north_america", SUB_CENTS)), dict(
@@ -298,7 +298,7 @@ def _supply_game() -> tuple[Game, int]:
     data = m22.loaded()
     game = start_game(data, 1, "funded_spinout")
     game.state = replace(game.state, turn=JAN_2026)
-    game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) + 10**15
+    game.balances[(PLAYER, CASH, USD)] = game.balances.get((PLAYER, CASH, USD), 0) + 10**15
     (lead,) = add_staff_at(game, PLAYER, "procurement_manager", "senior", 1, skill=14.0)
     _energy(game)
     return game, lead

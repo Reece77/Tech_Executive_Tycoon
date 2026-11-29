@@ -26,7 +26,7 @@ def _check(run: m19.Miner) -> None:
         assert m.book_cents >= 0, m.id
         assert m.hidden_ore_left_mt >= 0 and m.ore_mined_mt >= 0
         assert m.product_t >= 0 and 0 <= m.aro_paid_cents <= m.aro_cents
-    for (cid, account), v in run.balances.items():
+    for (cid, account, _), v in run.balances.items():
         if account == MINERAL_PROPERTIES:
             assert v >= 0, cid  # 1520 is the open mines' book values
             assert v == sum(m.book_cents for m in run.state.mines if m.company_id == cid)

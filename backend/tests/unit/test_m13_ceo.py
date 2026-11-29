@@ -16,7 +16,7 @@ from tests.unit.test_m13_public import LISTED
 from tst.sim.actions import AppointCeo, OverrideCeo, RepayLoan, apply_action
 from tst.sim.errors import SimError
 from tst.sim.hiring.phases import reset_energy
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.markets_public.public import apply_public_step
 from tst.sim.org.ceo import CEO_ACTIONS, CHAIR_ONLY, _CeoSeat, run_ceo
 from tst.sim.org.ceo_rules import appoint
@@ -64,7 +64,7 @@ def test_appoint_rules() -> None:
     with pytest.raises(SimError):
         appoint(state, CID, 901, b, d)  # mid level is not executive level
     out = apply_action(
-        state, AppointCeo(founder.id, CEO), RngFactory(1), b, d, {(CID, CASH): 10**12}, seq=0
+        state, AppointCeo(founder.id, CEO), RngFactory(1), b, d, {(CID, CASH, USD): 10**12}, seq=0
     )
     ceo = ceo_of(out.new_state, CID)
     assert ceo is not None and ceo.person_id == CEO and ceo.active
@@ -86,7 +86,9 @@ def test_chair_energy() -> None:
 
 def test_ceo_refuses_chair_only_actions() -> None:
     state = with_ceo_appointed(staffed())
-    run = DelegateRun(state, {(CID, CASH): 10**12}, RngFactory(1), LOADED.balance, LOADED.game_data)
+    run = DelegateRun(
+        state, {(CID, CASH, USD): 10**12}, RngFactory(1), LOADED.balance, LOADED.game_data
+    )
     seat = _CeoSeat(run, Authority(CID, "cfo", True, (), 0), CEO, True)
     assert not seat.act(RepayLoan(CEO, 1, 100_000_00), "repaid a loan")
     assert not run.taken
@@ -100,7 +102,7 @@ def _ceo_actions(seed: int, price: int, cash: int) -> tuple[GameState, list[obje
         RngFactory(seed),
         LOADED.balance,
         LOADED.game_data,
-        {(CID, CASH): cash},
+        {(CID, CASH, USD): cash},
         at_controls=True,
     )
     return out_state, [a for cid, a in taken if a.actor_id == CEO]  # type: ignore[attr-defined]
@@ -150,7 +152,7 @@ def test_override_costs_energy_and_reverts() -> None:
         RngFactory(1),
         LOADED.balance,
         LOADED.game_data,
-        {(CID, CASH): 10**12},
+        {(CID, CASH, USD): 10**12},
         seq=0,
     )
     assert out.new_state.person_state(founder.id).energy == 30 - 6
@@ -167,7 +169,7 @@ def test_override_costs_energy_and_reverts() -> None:
             RngFactory(1),
             LOADED.balance,
             LOADED.game_data,
-            {(CID, CASH): 10**12},
+            {(CID, CASH, USD): 10**12},
             seq=1,
         )
 

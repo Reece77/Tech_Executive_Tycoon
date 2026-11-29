@@ -147,7 +147,7 @@ def month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=s.company_id,
+                    entity_id=s.company_id,
                     memo=f"Clinical study {s.id}: {product.name if product else s.product_id}",
                     debit=RESEARCH,
                     credit=CASH,
@@ -166,7 +166,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=s.company_id,
+                            entity_id=s.company_id,
                             memo=f"Redesign after study {s.id}: {product.name}",
                             debit=RESEARCH,
                             credit=CASH,

@@ -14,7 +14,7 @@ from tst.sim.actions import StartRound, apply_action
 from tst.sim.finance import formulas as f
 from tst.sim.finance.fundraising import deliver_term_sheets
 from tst.sim.hiring.formulas import energy_cost
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.rng import RngFactory
 from tst.sim.state import with_company
 
@@ -59,7 +59,7 @@ def series_a_sheets(loaded: LoadedData, seed: int, arr_cents: int) -> int:
         RngFactory(seed),
         loaded.balance,
         loaded.game_data,
-        {(1, CASH): 150_000_000},
+        {(1, CASH, USD): 150_000_000},
         seq=1,
     )
     after, _ = deliver_term_sheets(

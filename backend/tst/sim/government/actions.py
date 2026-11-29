@@ -100,7 +100,7 @@ def _cash(balances: LedgerBalances, company: int, cents: int) -> None:
 
 def _cost(turn: int, company: int, memo: str, cents: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company, memo=memo, debit=BIDS_CLEARANCES, credit=CASH, amount=cents
+        turn=turn, entity_id=company, memo=memo, debit=BIDS_CLEARANCES, credit=CASH, amount=cents
     )
 
 

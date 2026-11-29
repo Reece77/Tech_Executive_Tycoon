@@ -280,7 +280,7 @@ def integrate(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=acquirer,
+                entity_id=acquirer,
                 memo=f"Severance: {let_go} people let go after acquiring {company.name}",
                 debit=SALARIES,
                 credit=CASH,
@@ -533,7 +533,7 @@ def _sweeps(
         out.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo=f"Cash swept to {state.company(company.parent_id).name}",
                 debit=COMMON_EQUITY,
                 credit=CASH,
@@ -543,7 +543,7 @@ def _sweeps(
         out.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company.parent_id,
+                entity_id=company.parent_id,
                 memo=f"Cash swept from {company.name}",
                 debit=CASH,
                 credit=INVESTMENT_SUBSIDIARIES,
@@ -564,7 +564,7 @@ def _dividend(
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=company_id,
+            entity_id=company_id,
             memo=f"Dividend to shareholders ({parent} {float(stake):.0%})",
             debit=COMMON_EQUITY,
             credit=CASH,
@@ -572,7 +572,7 @@ def _dividend(
         ),
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=parent_id,
+            entity_id=parent_id,
             memo=f"Dividend from {name}",
             debit=CASH,
             credit=INVESTMENT_SUBSIDIARIES,
@@ -611,7 +611,7 @@ def _fund_brands(
         out.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=parent,
+                entity_id=parent,
                 memo=f"Funding for {company.name}",
                 debit=INVESTMENT_SUBSIDIARIES,
                 credit=CASH,
@@ -621,7 +621,7 @@ def _fund_brands(
         out.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo=f"Funding from {state.company(parent).name}",
                 debit=CASH,
                 credit=COMMON_EQUITY,

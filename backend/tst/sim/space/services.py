@@ -304,7 +304,7 @@ def books(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=product.company_id,
+                            entity_id=product.company_id,
                             memo=f"Carrier partner's share: {product.name}",
                             debit=COGS,
                             credit=CASH,
@@ -321,7 +321,7 @@ def books(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=product.company_id,
+                            entity_id=product.company_id,
                             memo=f"User terminals: {product.name}",
                             debit=COGS,
                             credit=CASH,
@@ -332,7 +332,7 @@ def books(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=product.company_id,
+                            entity_id=product.company_id,
                             memo=f"Terminal sales: {product.name}",
                             debit=CASH,
                             credit=REVENUE_SUBSCRIPTIONS,

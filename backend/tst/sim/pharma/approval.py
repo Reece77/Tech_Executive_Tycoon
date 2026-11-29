@@ -378,7 +378,7 @@ def _confirmatory(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"{p.name}: confirmatory Phase III",
                     debit=RESEARCH,
                     credit=CASH,

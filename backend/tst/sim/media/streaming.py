@@ -257,7 +257,7 @@ def month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=p.company_id,
+                        entity_id=p.company_id,
                         memo=f"Rights holders' royalties: {p.name}",
                         debit=ROYALTIES,
                         credit=CASH,
@@ -271,7 +271,7 @@ def month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"Advertising revenue: {p.name}",
                     debit=CASH,
                     credit=AD_REVENUE,
@@ -283,7 +283,7 @@ def month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"Licensed titles: {p.name}",
                     debit=OPERATIONS,
                     credit=CASH,

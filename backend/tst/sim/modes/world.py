@@ -18,7 +18,15 @@ from tst.sim.calendar import ym_to_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.decisions import Decisions
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, LedgerLine, apply_entries
+from tst.sim.ledger import (
+    CASH,
+    USD,
+    LedgerBalances,
+    LedgerEntry,
+    LedgerLine,
+    apply_entries,
+    ledger_line,
+)
 from tst.sim.modes.models import CampaignLength, ErasOption, GameMode, ModeKind, RivalsOption
 from tst.sim.people.founder import FounderSpec, build_founder
 from tst.sim.people.reveal import new_reveal_state
@@ -82,7 +90,7 @@ def play_world(
 
     player = state.player.id
     balances = dict(balances)
-    balances[(player, CASH)] = balances.get((player, CASH), 0) + DORMANT_CASH
+    balances[(player, CASH, USD)] = balances.get((player, CASH, USD), 0) + DORMANT_CASH
     while state.turn < until_turn:
         result = advance_turn(state, Decisions(), rng, balance, data, balances)
         balances = dict(apply_entries(balances, result.ledger_entries))
@@ -96,11 +104,11 @@ def opening_entries(
     """Each rival's balances as one opening entry (they sum to zero: double entry)."""
     player = state.player.id
     by_company: dict[int, list[LedgerLine]] = defaultdict(list)
-    for (cid, account), amount in sorted(balances.items()):
+    for (cid, account, _), amount in sorted(balances.items()):
         if cid != player and amount:
-            by_company[cid].append(LedgerLine(account, amount))
+            by_company[cid].append(ledger_line(account, amount))
     return tuple(
-        LedgerEntry(turn=turn, company_id=cid, memo="Balances brought forward", lines=tuple(lines))
+        LedgerEntry(turn=turn, entity_id=cid, memo="Balances brought forward", lines=tuple(lines))
         for cid, lines in sorted(by_company.items())
         if len(lines) >= 2
     )
@@ -222,7 +230,7 @@ def start_mode(
         data = with_custom(data, custom)
     start_turn = ym_to_turn(spec.start_year, JANUARY)
     player = state.player.id
-    starting = [e for e in entries if e.company_id == player]
+    starting = [e for e in entries if e.entity_id == player]
     cash = spec.cash_cents
     if cash is None:
         cash = sum(ln.amount for e in starting for ln in e.lines if ln.account == CASH)
@@ -268,7 +276,7 @@ def start_mode(
             0,
             LedgerEntry.transfer(
                 turn=start_turn,
-                company_id=player,
+                entity_id=player,
                 memo="Starting cash",
                 debit=CASH,
                 credit=equity,

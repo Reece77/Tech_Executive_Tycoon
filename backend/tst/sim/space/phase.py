@@ -43,7 +43,7 @@ def new_game(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Opening capital of the space business",
                     debit=CASH,
                     credit=COMMON_EQUITY,
@@ -98,7 +98,7 @@ def after_sales(
         value = sum(
             e.lines[0].amount
             for e in more
-            if e.company_id == c.company_id and e.memo == f"Constellation {c.name}: satellites lost"
+            if e.entity_id == c.company_id and e.memo == f"Constellation {c.name}: satellites lost"
         )
         vehicle = failed[0].product_id if failed else None
         state = events.queue_failure(state, c, sats, value, vehicle)

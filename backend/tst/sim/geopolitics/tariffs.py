@@ -32,7 +32,7 @@ from tst.sim.geo.cities import home_region
 from tst.sim.geopolitics import world
 from tst.sim.hardware.models import ProductionMonth
 from tst.sim.hardware.production import plant_kind
-from tst.sim.ledger import CASH, LOCAL_PARTNER_SHARE, TARIFFS, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, LOCAL_PARTNER_SHARE, TARIFFS, LedgerEntry, ledger_line
 from tst.sim.products.models import Product
 from tst.sim.state import GameState
 
@@ -209,9 +209,9 @@ def tariffs_month(state: GameState, balance: Balance, data: GameData) -> list[Le
                 entries.append(
                     LedgerEntry(
                         turn=state.turn,
-                        company_id=company.id,
+                        entity_id=company.id,
                         memo=f"Tariffs: {product.name}",
-                        lines=(LedgerLine(TARIFFS, cents, d), LedgerLine(CASH, -cents, d)),
+                        lines=(ledger_line(TARIFFS, cents, d), ledger_line(CASH, -cents, d)),
                     )
                 )
     return entries
@@ -250,7 +250,7 @@ def partner_month(state: GameState, balance: Balance, data: GameData) -> list[Le
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Local partner's share",
                     debit=LOCAL_PARTNER_SHARE,
                     credit=CASH,

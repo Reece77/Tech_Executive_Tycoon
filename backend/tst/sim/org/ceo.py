@@ -28,7 +28,7 @@ from tst.sim.actions import Action, LaunchProduct
 from tst.sim.actions.authority import guardrails_for
 from tst.sim.actions.products import launch_problems
 from tst.sim.data_models import Balance, GameData
-from tst.sim.ledger import AccountCode, LedgerEntry
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.config import CEO_SCOPES
 from tst.sim.markets_public.formulas import ceo_score
@@ -185,7 +185,7 @@ def run_ceo(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     *,
     at_controls: bool = False,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:

@@ -19,7 +19,7 @@ from tst.sim.group.subsidiaries import (
     board_seats,
     review,
 )
-from tst.sim.ledger import CASH, COMMON_EQUITY, INVESTMENT_SUBSIDIARIES
+from tst.sim.ledger import CASH, COMMON_EQUITY, INVESTMENT_SUBSIDIARIES, USD
 from tst.sim.mna.models import DIRECTIVE_PERSONALITY
 from tst.sim.mna.style import style
 from tst.sim.press.names import rival_ceo_id
@@ -104,8 +104,10 @@ def test_with_minorities_cash_moves_up_as_dividends(loaded: LoadedData) -> None:
         equity_cents(game.balances, a, loaded.game_data),
     )
     game.state = with_ownership(game.state, replace(held, rebases=(rebase,)))
-    game.balances[(a, CASH)] = game.balances.get((a, CASH), 0) + 50_000_000_00
-    game.balances[(a, COMMON_EQUITY)] = game.balances.get((a, COMMON_EQUITY), 0) - 50_000_000_00
+    game.balances[(a, CASH, USD)] = game.balances.get((a, CASH, USD), 0) + 50_000_000_00
+    game.balances[(a, COMMON_EQUITY, USD)] = (
+        game.balances.get((a, COMMON_EQUITY, USD), 0) - 50_000_000_00
+    )
     result = game.turn()
     paid = [e for e in result.ledger_entries if e.company_id == a and e.memo.startswith("Dividend")]
     got = [
@@ -138,8 +140,8 @@ def test_a_capital_request_is_judged_and_funded(loaded: LoadedData) -> None:
     game.turn()
     (pitch,) = [p for p in game.state.group_pitches if p.status == "pending"]
     assert pitch.company_id == a and pitch.fits_mandate and pitch.amount_cents > 0
-    cash = game.balances[(a, CASH)]
+    cash = game.balances[(a, CASH, USD)]
     game.act(AnswerGroupPitch(1, pitch.id, True))
-    assert game.balances[(a, CASH)] == cash + pitch.amount_cents
+    assert game.balances[(a, CASH, USD)] == cash + pitch.amount_cents
     assert game.state.group_pitches[0].status == "approved"
     _assert_balanced(game, 1)

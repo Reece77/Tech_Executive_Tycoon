@@ -1877,7 +1877,7 @@ def sell_plant_capacity(save: SaveOpt) -> None:
 # --- Rivals (M5, formulas.md 15) --------------------------------------------------------------
 
 
-def _rival_view(save: str) -> tuple[Path, LoadedData, GameState, dict[tuple[int, str], int]]:
+def _rival_view(save: str) -> tuple[Path, LoadedData, GameState, dict[tuple[int, str, str], int]]:
     path, data, state = _game(save)
     with repository.open_session(path) as session:
         balances = repository.ledger_balances(session, state.turn)

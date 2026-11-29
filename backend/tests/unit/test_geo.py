@@ -29,7 +29,7 @@ from tst.sim.geo.cities import home_city, home_region, hq_city, work_city
 from tst.sim.geo.models import ANYWHERE
 from tst.sim.geo.offices import crowded_people, employee_office_cents
 from tst.sim.hiring.phases import _relocate, monthly_costs
-from tst.sim.ledger import CASH, RECRUITING, RENT
+from tst.sim.ledger import CASH, RECRUITING, RENT, USD
 from tst.sim.org.morale import market_mid_for, morale_terms
 from tst.sim.org.rules import org_view
 from tst.sim.people.founder import FounderSpec
@@ -140,7 +140,7 @@ CASH_START = 50_000_000
 
 
 def _act(loaded: LoadedData, state: GameState, action: Action) -> ActionResult:
-    balances = {(1, CASH): CASH_START}
+    balances = {(1, CASH, USD): CASH_START}
     return apply_action(
         state, action, RngFactory(1), loaded.balance, loaded.game_data, balances, seq=1
     )
@@ -195,7 +195,7 @@ def test_lease_needs_the_fit_out_in_cash(loaded: LoadedData) -> None:
             RngFactory(1),
             loaded.balance,
             loaded.game_data,
-            {(1, CASH): 100},
+            {(1, CASH, USD): 100},
             seq=1,
         )
 

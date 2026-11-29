@@ -215,7 +215,7 @@ def month(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=prog.company_id,
+                entity_id=prog.company_id,
                 memo=f"Lithography programme: {p.label}",
                 debit=RESEARCH,
                 credit=CASH,
@@ -312,7 +312,7 @@ def produce(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=x.company_id,
+                    entity_id=x.company_id,
                     memo=f"Own lithography tools made: {made} {p.label}",
                     debit=stock.TOOLS_ACCOUNT,
                     credit=CASH,

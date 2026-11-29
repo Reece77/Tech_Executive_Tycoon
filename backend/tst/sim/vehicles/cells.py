@@ -42,7 +42,7 @@ from tst.sim.commodities.offtake import usd_per_unit
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.lifecycle import facility_name, staffing
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import CASH, COGS, MATERIALS_SALES, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, MATERIALS_SALES, LedgerEntry, ledger_line
 from tst.sim.log import LogItem
 from tst.sim.refining import goods as rg
 from tst.sim.refining import plants as refinery
@@ -178,7 +178,7 @@ def _want(state: GameState, product_id: int, data: GameData) -> float:
 
 def _entry(turn: int, company: int, memo: str, account: str, amount: int) -> LedgerEntry:
     return LedgerEntry(
-        turn, company, memo, (LedgerLine(account, amount), LedgerLine(CASH, -amount))
+        turn, company, memo, (ledger_line(account, amount), ledger_line(CASH, -amount))
     )
 
 
@@ -314,7 +314,7 @@ def settle(
                     turn,
                     lot.buyer_id,
                     "Own cells in cars",
-                    (LedgerLine(CASH, at_market), LedgerLine(COGS, -at_market)),
+                    (ledger_line(CASH, at_market), ledger_line(COGS, -at_market)),
                 )
             )
         entries += refinery.intercompany(
@@ -348,7 +348,7 @@ def settle(
                     turn,
                     cp.company_id,
                     f"Cells sold: {facility_name(f, balance, data)}",
-                    (LedgerLine(CASH, amount), LedgerLine(MATERIALS_SALES, -amount)),
+                    (ledger_line(CASH, amount), ledger_line(MATERIALS_SALES, -amount)),
                 )
             )
         m = replace(m, to_group=m.to_group - back, to_spot=unlotted + back, revenue_cents=amount)

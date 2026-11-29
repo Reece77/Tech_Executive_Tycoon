@@ -23,7 +23,7 @@ from tst.sim.group.capital import (
     VentureInvest,
     value_cents,
 )
-from tst.sim.ledger import ASSOCIATES, CASH, FINANCIAL_INVESTMENTS, NCI
+from tst.sim.ledger import ASSOCIATES, CASH, FINANCIAL_INVESTMENTS, NCI, USD
 from tst.sim.mna import valuation
 from tst.sim.state import owner_at, with_company
 
@@ -36,10 +36,10 @@ def test_selling_a_stake_brings_nci_and_a_buyout_ends_it(loaded: LoadedData) -> 
     game, a, _ = _two_brands(loaded)
     b, g = loaded.balance, loaded.game_data
     value = value_cents(game.state, a, game.balances, b, g)
-    cash = game.balances[(1, CASH)]
+    cash = game.balances[(1, CASH, USD)]
     game.act(SellStake(1, a, 3_000))
     price = gf.stake_price_cents(value, 3_000, b.group.private_discount)
-    assert game.balances[(1, CASH)] == cash + price
+    assert game.balances[(1, CASH, USD)] == cash + price
     held = owner_at(game.state, a)
     assert held is not None and held.stake_at() == 7_000
     holders = {e.holder_kind: e.shares for e in game.state.company_cap(a)}
@@ -52,9 +52,11 @@ def test_selling_a_stake_brings_nci_and_a_buyout_ends_it(loaded: LoadedData) -> 
     assert sheet.paid_in_equity.get(NCI, 0) > 0
     # buy them back at the premium
     value = value_cents(game.state, a, game.balances, b, g)
-    cash = game.balances[(1, CASH)]
+    cash = game.balances[(1, CASH, USD)]
     game.act(BuyOutMinorities(1, a))
-    assert game.balances[(1, CASH)] == cash - gf.buyout_cents(value, 3_000, b.group.buyout_premium)
+    assert game.balances[(1, CASH, USD)] == cash - gf.buyout_cents(
+        value, 3_000, b.group.buyout_premium
+    )
     assert owner_at(game.state, a).stake_at() == 10_000  # type: ignore[union-attr]
     assert [e.holder_kind for e in game.state.company_cap(a)] == ["group"]
     game.turn()
@@ -91,16 +93,16 @@ def test_market_stakes_rise_in_price_disclose_and_stop_at_thirty(loaded: LoadedD
     b = loaded.balance
     cap = valuation.market_cap_cents(game.state, target, game.balances, b, loaded.game_data)
     assert cap is not None
-    cash = game.balances[(1, CASH)]
+    cash = game.balances[(1, CASH, USD)]
     game.act(BuyStake(1, target, 1_000))
-    assert game.balances[(1, CASH)] == cash - gf.market_stake_cents(
+    assert game.balances[(1, CASH, USD)] == cash - gf.market_stake_cents(
         cap, 0, 1_000, b.group.stake_impact
     )
     (stake,) = game.state.stakes
-    assert stake.disclosed_bp == 1_000 and game.balances[(1, FINANCIAL_INVESTMENTS)] > 0
+    assert stake.disclosed_bp == 1_000 and game.balances[(1, FINANCIAL_INVESTMENTS, USD)] > 0
     game.act(BuyStake(1, target, 2_500))  # past 20%: an associate now
-    assert game.balances.get((1, FINANCIAL_INVESTMENTS), 0) == 0
-    assert game.balances[(1, ASSOCIATES)] == game.state.stakes[0].carrying_cents
+    assert game.balances.get((1, FINANCIAL_INVESTMENTS, USD), 0) == 0
+    assert game.balances[(1, ASSOCIATES, USD)] == game.state.stakes[0].carrying_cents
     assert game.state.stakes[0].disclosed_bp == 2_500
     with pytest.raises(GroupRuleError):
         game.act(BuyStake(1, target, 3_500))  # a full offer from 30%
@@ -124,11 +126,11 @@ def test_a_venture_investment_buys_a_share_of_a_round(loaded: LoadedData) -> Non
     state, startup = game.state, pick.id
     pre = value_cents(state, startup, game.balances, b, g)
     cents = round(pre * Fraction(1, 9))  # 10% post-money
-    before = game.balances.get((startup, CASH), 0)
+    before = game.balances.get((startup, CASH, USD), 0)
     game.act(VentureInvest(1, startup, cents))
     (stake,) = game.state.stakes
     assert stake.kind == "venture" and 900 <= stake.stake_bp <= 1_100
-    assert game.balances[(startup, CASH)] == before + cents
+    assert game.balances[(startup, CASH, USD)] == before + cents
     assert any(
         r.observer_company_id == 1
         and r.person_id in {e.person_id for e in game.state.staff(startup)}

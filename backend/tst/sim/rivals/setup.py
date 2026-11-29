@@ -303,7 +303,7 @@ def setup_incumbents(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Opening cash",
                     debit=CASH,
                     credit=COMMON_EQUITY,

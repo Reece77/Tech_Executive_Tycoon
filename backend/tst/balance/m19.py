@@ -27,7 +27,7 @@ from tst.sim.exploration.models import Project
 from tst.sim.exploration.pipeline import TakeLicence
 from tst.sim.facilities import goods
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry, apply_entries
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerEntry, apply_entries
 from tst.sim.mining import phase as mp
 from tst.sim.mining.actions import BuildMine, StaffMine
 from tst.sim.mining.models import Mine, MineMonth
@@ -56,7 +56,7 @@ HOLES: Final = 40
 class Miner:
     loaded: LoadedData
     state: GameState
-    balances: dict[tuple[int, str], int]
+    balances: dict[tuple[int, str, str], int]
     seq: int = 0
     answers: dict[str, str] = field(
         default_factory=lambda: {
@@ -159,8 +159,8 @@ def miner(loaded: LoadedData, seed: int, cash: int = CASH_CENTS) -> Miner:
     state = with_company(game.state, reach_stage(game.state.player, 3, 0))
     state = m18.add_geologists(state, loaded, 12.0, 3)
     balances = dict(game.balances)
-    balances[(PLAYER, CASH)] = balances.get((PLAYER, CASH), 0) + cash
-    balances[(PLAYER, COMMON_EQUITY)] = balances.get((PLAYER, COMMON_EQUITY), 0) - cash
+    balances[(PLAYER, CASH, USD)] = balances.get((PLAYER, CASH, USD), 0) + cash
+    balances[(PLAYER, COMMON_EQUITY, USD)] = balances.get((PLAYER, COMMON_EQUITY, USD), 0) - cash
     return Miner(loaded, state, balances)
 
 

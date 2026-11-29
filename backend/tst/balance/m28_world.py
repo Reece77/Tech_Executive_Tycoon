@@ -31,6 +31,7 @@ from tst.balance.m28 import FIRST_YEAR, SEEDS, loaded
 from tst.balance.report import Row, table
 from tst.loader import LoadedData
 from tst.sim.calendar import MONTHS_PER_YEAR
+from tst.sim.ledger import USD
 from tst.sim.state import GameState
 
 WORLD_START: Final = 192  # January 2026
@@ -47,7 +48,7 @@ CHINA_SEEDS: Final = (1, 2, 3)
 
 def world_game(seed: int, data: LoadedData | None = None, cash: int = WORLD_CASH) -> Game:
     game = start_game(data or loaded(), seed)
-    game.balances = {**game.balances, (1, "1000_cash"): game.cash + cash}
+    game.balances = {**game.balances, (1, "1000_cash", USD): game.cash + cash}
     game.state = replace(game.state, turn=WORLD_START)
     return game
 

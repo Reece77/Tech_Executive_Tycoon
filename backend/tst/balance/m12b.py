@@ -38,7 +38,7 @@ from tst.sim.facilities import goods, lifecycle
 from tst.sim.hardware import formulas as hf
 from tst.sim.hardware.models import ProductionContract
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import COGS, COMPUTE, REVENUE_SUBSCRIPTIONS
+from tst.sim.ledger import COGS, COMPUTE, REVENUE_SUBSCRIPTIONS, USD
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
 from tst.sim.products.models import Product, ProductSegment
@@ -79,7 +79,7 @@ def _loaded() -> LoadedData:
 
 def _game(seed: int, turn: int = 0) -> Game:
     g = start_game(_loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, "1000_cash")] = g.balances.get((PLAYER, "1000_cash"), 0) + RICH
+    g.balances[(PLAYER, "1000_cash", USD)] = g.balances.get((PLAYER, "1000_cash", USD), 0) + RICH
     g.state = replace(g.state, turn=turn)
     return g
 
@@ -196,8 +196,8 @@ def device_company(
     return g, pid
 
 
-def _lines(g: Game, before: dict[tuple[int, str], int], account: str) -> int:
-    return g.balances.get((PLAYER, account), 0) - before.get((PLAYER, account), 0)
+def _lines(g: Game, before: dict[tuple[int, str, str], int], account: str) -> int:
+    return g.balances.get((PLAYER, account, USD), 0) - before.get((PLAYER, account, USD), 0)
 
 
 # --- target 2 and 4a --------------------------------------------------------------------------
@@ -214,7 +214,7 @@ class DeviceRun:
 def device_run(seed: int, own_chip: bool = False) -> DeviceRun:
     g, pid = device_company(seed, own_chip=own_chip)
     year = (YEARS - 1) * MONTHS_PER_YEAR
-    before: dict[tuple[int, str], int] = {}
+    before: dict[tuple[int, str, str], int] = {}
     units = cogs = 0.0
     for t in range(YEARS * MONTHS_PER_YEAR):
         if t == year:

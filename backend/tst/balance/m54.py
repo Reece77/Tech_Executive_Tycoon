@@ -79,8 +79,8 @@ def footprint(game: Game) -> tuple[object, ...]:
         tuple(m for m in s.fx.months if m.company_id == pid),
         tuple(h for h in s.fx.hedges if h.company_id == pid),
         tuple(p for p in s.fx.programmes if p.company_id == pid),
-        tuple(v for (c, a), v in game.balances.items() if c == pid and a in FX_ACCOUNTS and v),
-        tuple(e for e in entries if e.company_id == pid and e.memo.startswith(TRANSLATION_MEMO)),
+        tuple(v for (c, a, _), v in game.balances.items() if c == pid and a in FX_ACCOUNTS and v),
+        tuple(e for e in entries if e.entity_id == pid and e.memo.startswith(TRANSLATION_MEMO)),
     )
 
 

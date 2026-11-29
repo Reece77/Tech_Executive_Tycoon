@@ -17,6 +17,8 @@ Usage: uv run --project backend python tools/e2e_m33_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from collections.abc import Mapping
 from dataclasses import replace
@@ -61,7 +63,7 @@ def _played(data: LoadedData) -> Game:
     ))  # fmt: skip
     while game.state.turn < START:
         game.turn()
-    cash = (game.state.player.id, CASH)
+    cash = (game.state.player.id, CASH, USD)
     game.balances = {**game.balances, cash: game.balances.get(cash, 0) + EXTRA_CASH}
     return game
 

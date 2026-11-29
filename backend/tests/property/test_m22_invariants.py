@@ -21,7 +21,7 @@ from hypothesis import strategies as st
 from tst.balance import m12b, m22
 from tst.sim.calendar import ym_to_turn
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, TARIFFS, apply_entries
+from tst.sim.ledger import CASH, TARIFFS, USD, apply_entries
 from tst.sim.rng import RngFactory
 from tst.sim.turn import advance_turn
 
@@ -76,9 +76,9 @@ def test_tariffs_keep_the_ledger_balanced(year: int, units: int, months: int) ->
             for line in e.lines
             if line.account == CASH
         )
-        before = g.balances.get((PLAYER, CASH), 0)
+        before = g.balances.get((PLAYER, CASH, USD), 0)
         g.balances = apply_entries(g.balances, result.ledger_entries)
-        assert g.balances.get((PLAYER, CASH), 0) - before == cash
+        assert g.balances.get((PLAYER, CASH, USD), 0) - before == cash
         taxed = [
             line.amount
             for e in result.ledger_entries

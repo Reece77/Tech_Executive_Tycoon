@@ -276,7 +276,7 @@ def books(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"Satellite partner's share: {p.name}",
                     debit=COGS,
                     credit=CASH,

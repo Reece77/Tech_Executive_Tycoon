@@ -108,7 +108,7 @@ def safe_entries(
     entries = [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=safe.company_id,
+            entity_id=safe.company_id,
             memo=memo,
             debit=CASH,
             credit=SAFES,
@@ -120,7 +120,7 @@ def safe_entries(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=safe.company_id,
+                entity_id=safe.company_id,
                 memo=f"Legal fee: {memo}",
                 debit=GENERAL_ADMIN,
                 credit=CASH,
@@ -405,7 +405,7 @@ def close_rounds(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"{label}: {data.firm(sheet.firm).name}",
                 debit=CASH,
                 credit=PREFERRED_EQUITY,
@@ -416,7 +416,7 @@ def close_rounds(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"SAFEs convert at the {label}",
                     debit=SAFES,
                     credit=PREFERRED_EQUITY,
@@ -427,7 +427,7 @@ def close_rounds(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Legal fees: {label}",
                 debit=GENERAL_ADMIN,
                 credit=CASH,

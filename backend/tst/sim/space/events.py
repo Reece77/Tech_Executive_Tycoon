@@ -114,7 +114,7 @@ def space_step(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Constellation {c.name}: rush replacements",
                 debit=PPE,
                 credit=CASH,
@@ -136,7 +136,7 @@ def space_step(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Constellation {c.name}: insurer pays the claim",
                     debit=CASH,
                     credit=OTHER_INCOME,
@@ -154,5 +154,5 @@ def space_step(
 
 def _cost(turn: int, company: int, memo: str, cents: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company, memo=memo, debit=GENERAL_ADMIN, credit=CASH, amount=cents
+        turn=turn, entity_id=company, memo=memo, debit=GENERAL_ADMIN, credit=CASH, amount=cents
     )

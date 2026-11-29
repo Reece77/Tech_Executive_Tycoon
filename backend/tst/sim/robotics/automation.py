@@ -34,7 +34,7 @@ from tst.sim.ledger import (
     COGS,
     DEPRECIATION,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.robotics.data import MONTHS, TINY, file, year_at
 from tst.sim.robotics.models import AutomationMonth, PlantAutomation
@@ -141,7 +141,7 @@ def after_sales(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=a.company_id,
+                        entity_id=a.company_id,
                         memo="Robots written off with their plant",
                         debit=DEPRECIATION,
                         credit=ACCUMULATED_DEPRECIATION,
@@ -165,14 +165,14 @@ def after_sales(
                     state.turn,
                     a.company_id,
                     f"Robot service: {name}",
-                    (LedgerLine(COGS, service), LedgerLine(CASH, -service)),
+                    (ledger_line(COGS, service), ledger_line(CASH, -service)),
                 )
             )
         if dep > 0:
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=a.company_id,
+                    entity_id=a.company_id,
                     memo=f"Depreciation: robots in {name}",
                     debit=DEPRECIATION,
                     credit=ACCUMULATED_DEPRECIATION,

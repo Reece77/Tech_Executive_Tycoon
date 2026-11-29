@@ -77,7 +77,7 @@ def government_step(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=cid,
+                entity_id=cid,
                 memo="Ethics board for defence work",
                 debit=BIDS_CLEARANCES,
                 credit=CASH,

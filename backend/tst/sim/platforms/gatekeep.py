@@ -205,7 +205,7 @@ def _act(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=product.company_id,
+                    entity_id=product.company_id,
                     memo=f"Platform fee dispute: {product.name}",
                     debit=PLATFORM_FEES,
                     credit=CASH,
@@ -218,7 +218,7 @@ def _act(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=platform.owner_id,
+                        entity_id=platform.owner_id,
                         memo=f"Platform fee dispute: {product.name}",
                         debit=CASH,
                         credit=PLATFORM_FEE_REVENUE,

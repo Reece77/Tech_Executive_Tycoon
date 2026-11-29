@@ -236,7 +236,7 @@ def refining_step(
     entries = [
         LedgerEntry.transfer(
             turn=turn,
-            company_id=ref.company_id,
+            entity_id=ref.company_id,
             memo=f"{memo}: {name}",
             debit=GENERAL_ADMIN,
             credit=CASH,

@@ -11,7 +11,7 @@ from tst.loader import LoadedData
 from tst.sim.actions.products import launch_problems
 from tst.sim.calendar import ym_to_turn
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, LedgerEntry
+from tst.sim.ledger import CASH, USD, LedgerEntry
 from tst.sim.products.phases import product_costs
 from tst.sim.rivals.models import RivalMove
 from tst.sim.rivals.startups import alive_startups, found_entrants, is_entrant
@@ -87,7 +87,7 @@ def test_entrants_do_not_count_toward_the_startup_cap(loaded: LoadedData) -> Non
 
 def test_square_is_founded_in_a_played_march_2010(loaded: LoadedData) -> None:
     state = fresh_game(loaded)
-    balances = {**rival_cash(state, loaded), (1, CASH): 500_000_000}
+    balances = {**rival_cash(state, loaded), (1, CASH, USD): 500_000_000}
     for _ in range(3):
         out = advance_turn(
             state, Decisions(), RngFactory(3), loaded.balance, loaded.game_data, balances

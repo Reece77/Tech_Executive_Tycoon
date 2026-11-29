@@ -25,8 +25,8 @@ from tst.sim.ledger import (
     INVESTMENT_SUBSIDIARIES,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna import formulas as mf
@@ -271,7 +271,7 @@ def start_diligence(
     name = state.company(action.target_id).name
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=acquirer_id,
+        entity_id=acquirer_id,
         memo=f"Due diligence: {name}",
         debit=GENERAL_ADMIN,
         credit=CASH,
@@ -390,7 +390,7 @@ def make_offer(
             found = replace(found, blocked_until=state.turn + mb.tender.block_months)
             entry = LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=acquirer_id,
+                entity_id=acquirer_id,
                 memo=f"Failed tender for {name}: fees",
                 debit=GENERAL_ADMIN,
                 credit=CASH,
@@ -665,19 +665,19 @@ def closing_entries(
     equity = sum(amount for _, amount in lines)
     cash_part = cash_part_cents(deal.price_cents, deal.cash_share)
     stock_part = deal.price_cents - cash_part
-    paid = [LedgerLine(CASH, -cash_part), LedgerLine(COMMON_EQUITY, -stock_part)]
-    goodwill = LedgerLine(GOODWILL, mf.goodwill_cents(deal.price_cents, equity))
+    paid = [ledger_line(CASH, -cash_part), ledger_line(COMMON_EQUITY, -stock_part)]
+    goodwill = ledger_line(GOODWILL, mf.goodwill_cents(deal.price_cents, equity))
     if deal.mode == "brand":
-        acquired = [LedgerLine(INVESTMENT_SUBSIDIARIES, equity)]
+        acquired = [ledger_line(INVESTMENT_SUBSIDIARIES, equity)]
     else:
-        acquired = [LedgerLine(code, amount) for code, amount in lines]
+        acquired = [ledger_line(code, amount) for code, amount in lines]
     entries = [
         LedgerEntry(
             state.turn,
             acquirer,
             f"Acquisition of {name}",
             tuple(x for x in (*acquired, goodwill, *paid) if x.amount != 0)
-            or (LedgerLine(CASH, 0), LedgerLine(GOODWILL, 0)),
+            or (ledger_line(CASH, 0), ledger_line(GOODWILL, 0)),
         )
     ]
     if deal.mode != "brand" and lines:
@@ -687,8 +687,8 @@ def closing_entries(
                 target,
                 f"Sold to {state.company(acquirer).name}",
                 (
-                    *(LedgerLine(code, -amount) for code, amount in lines),
-                    LedgerLine(COMMON_EQUITY, equity),
+                    *(ledger_line(code, -amount) for code, amount in lines),
+                    ledger_line(COMMON_EQUITY, equity),
                 ),
             )
         )

@@ -23,7 +23,7 @@ from tst.db.state_io import sync_state
 from tst.loader import LoadedData
 from tst.sim.fabs import market as fm
 from tst.sim.fabs.actions import BuildFab
-from tst.sim.ledger import CASH, PPE, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, PPE, USD, LedgerEntry, LedgerLine
 from tst.sim.research.models import ResearchLead
 from tst.sim.state import (
     GameState,
@@ -70,14 +70,14 @@ def edit(path: Path, data: LoadedData, step: Callable[[Game], None]) -> GameStat
         step(game)
         sync_state(session, before, replace(game.state, turn=before.turn))
         moved: dict[int, list[LedgerLine]] = {}
-        for (cid, account), v in sorted(game.balances.items()):
-            if v != start.get((cid, account), 0):
+        for (cid, account, _), v in sorted(game.balances.items()):
+            if v != start.get((cid, account, USD), 0):
                 moved.setdefault(cid, []).append(
-                    LedgerLine(account, v - start.get((cid, account), 0))
+                    LedgerLine(account, v - start.get((cid, account, USD), 0))
                 )
         for cid, lines in moved.items():
             entry = LedgerEntry(
-                turn=before.turn, company_id=cid, memo="Test setup", lines=tuple(lines)
+                turn=before.turn, entity_id=cid, memo="Test setup", lines=tuple(lines)
             )
             session.add(entry_to_row(entry))
         return game.state
@@ -102,8 +102,8 @@ def _ready_for(game: Game, fid: int, owner: int) -> None:
         replace(f, ordered_turn=turn - fab.build_months, capex_paid_cents=f.capex_cents),
     )
     game.state = with_fab(game.state, replace(fab, live_turn=turn, tools_turn=None))
-    game.balances[(owner, CASH)] = game.balances.get((owner, CASH), 0) - f.capex_cents
-    game.balances[(owner, PPE)] = game.balances.get((owner, PPE), 0) + f.capex_cents
+    game.balances[(owner, CASH, USD)] = game.balances.get((owner, CASH, USD), 0) - f.capex_cents
+    game.balances[(owner, PPE, USD)] = game.balances.get((owner, PPE, USD), 0) + f.capex_cents
 
 
 def group_fabs(saves: Path, name: str, data: LoadedData) -> tuple[Path, dict[str, int]]:
@@ -170,14 +170,14 @@ def test_a_subsidiarys_fabs_are_visible_and_managed(
     api.post(f"{base}/advance")
     after = balances(path)
     player = load_state_of(path).player.id
-    assert after.get((sub, PPE), 0) > before.get((sub, PPE), 0)
-    assert after.get((player, PPE), 0) == before.get((player, PPE), 0)
+    assert after.get((sub, PPE, USD), 0) > before.get((sub, PPE, USD), 0)
+    assert after.get((player, PPE, USD), 0) == before.get((player, PPE, USD), 0)
     # sale: the proceeds are the owner's
     before = balances(path)
     api.post(f"{base}/fabs/{moved}/sell")
     after = balances(path)
-    assert after.get((sub, CASH), 0) > before.get((sub, CASH), 0)
-    assert after.get((player, CASH), 0) == before.get((player, CASH), 0)
+    assert after.get((sub, CASH, USD), 0) > before.get((sub, CASH, USD), 0)
+    assert after.get((player, CASH, USD), 0) == before.get((player, CASH, USD), 0)
     # a cold reload (a new app and session) shows the same
     with client(saves) as fresh:
         again = Client(fresh).get(f"{base}/fabs")["fabs"]

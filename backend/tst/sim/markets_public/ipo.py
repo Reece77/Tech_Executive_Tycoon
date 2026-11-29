@@ -216,7 +216,7 @@ def apply_ipo_step(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company_id,
+                    entity_id=company_id,
                     memo=f"IPO pulled: {bank.name}'s fees",
                     debit=GENERAL_ADMIN,
                     credit=CASH,
@@ -304,7 +304,7 @@ def list_company(
     entries = [
         LedgerEntry.transfer(
             turn=turn,
-            company_id=company_id,
+            entity_id=company_id,
             memo=(
                 f"IPO: {listing.new_shares:,} new shares at "
                 f"${listing.price_cents / pf.PCT:,.2f}, net of {bank.name}'s fee"
@@ -321,7 +321,7 @@ def list_company(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company_id,
+                entity_id=company_id,
                 memo="IPO: preferred shares convert to common",
                 debit=PREFERRED_EQUITY,
                 credit=COMMON_EQUITY,

@@ -34,8 +34,8 @@ from tst.sim.ledger import (
     INVESTMENT_SUBSIDIARIES,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna import valuation
@@ -213,9 +213,9 @@ def _sell(
     stake = held.stake_at()
     carrying = carrying_cents(held, balances, data)
     out = round(Fraction(sell_bp, stake) * carrying)
-    lines = [LedgerLine(CASH, price), LedgerLine(INVESTMENT_SUBSIDIARIES, -out)]
+    lines = [ledger_line(CASH, price), ledger_line(INVESTMENT_SUBSIDIARIES, -out)]
     if price - out:
-        lines.append(LedgerLine(COMMON_EQUITY, -(price - out)))
+        lines.append(ledger_line(COMMON_EQUITY, -(price - out)))
     entry = LedgerEntry(state.turn, held.owner_id, memo, tuple(x for x in lines if x.amount))
     rebase = (
         state.turn,
@@ -297,7 +297,7 @@ def buy_out(
     carrying = carrying_cents(held, balances, data)
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=owner,
+        entity_id=owner,
         memo=f"Bought out the minorities of {state.company(cid).name}",
         debit=INVESTMENT_SUBSIDIARIES,
         credit=CASH,
@@ -402,15 +402,15 @@ def spin_off(
     kept = round(Fraction(action.keep_bp, stake) * carrying)
     company = state.company(cid)
     lines = [
-        LedgerLine(INVESTMENT_SUBSIDIARIES, -carrying),
-        LedgerLine(FINANCIAL_INVESTMENTS, kept),
-        LedgerLine(COMMON_EQUITY, carrying - kept),  # a distribution to shareholders
+        ledger_line(INVESTMENT_SUBSIDIARIES, -carrying),
+        ledger_line(FINANCIAL_INVESTMENTS, kept),
+        ledger_line(COMMON_EQUITY, carrying - kept),  # a distribution to shareholders
     ]
     entry = LedgerEntry(
         state.turn,
         held.owner_id,
         f"Spin-off of {company.name}",
-        tuple(x for x in lines if x.amount) or (LedgerLine(CASH, 0),) * 2,
+        tuple(x for x in lines if x.amount) or (ledger_line(CASH, 0),) * 2,
     )
     state = with_ownership(state, replace(held, to_turn=state.turn, end_reason="spun_off"))
     state = with_company(state, replace(company, parent_id=None))
@@ -519,7 +519,7 @@ def buy_stake(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=owner,
+                entity_id=owner,
                 memo=f"{company.name} is now an associate",
                 debit=target,
                 credit=account_of(stake, balance),
@@ -529,7 +529,7 @@ def buy_stake(
     entries.append(
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=owner,
+            entity_id=owner,
             memo=f"Shares of {company.name}",
             debit=target,
             credit=CASH,
@@ -601,7 +601,7 @@ def venture(
     entries = [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=owner,
+            entity_id=owner,
             memo=f"Venture investment in {company.name}",
             debit=account,
             credit=CASH,
@@ -609,7 +609,7 @@ def venture(
         ),
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=cid,
+            entity_id=cid,
             memo=f"Funding round: {state.company(owner).name}",
             debit=CASH,
             credit=COMMON_EQUITY,
@@ -621,7 +621,7 @@ def venture(
             0,
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=owner,
+                entity_id=owner,
                 memo=f"{company.name} is now an associate",
                 debit=account,
                 credit=account_of(old, balance),

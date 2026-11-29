@@ -36,7 +36,14 @@ from tst.sim.calendar import format_turn
 from tst.sim.contracts.models import ContractKind, Relation
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InsufficientCashError, InvalidActionError
-from tst.sim.ledger import CASH, GENERAL_ADMIN, PREPAID, LedgerBalances, LedgerEntry, LedgerLine
+from tst.sim.ledger import (
+    CASH,
+    GENERAL_ADMIN,
+    PREPAID,
+    LedgerBalances,
+    LedgerEntry,
+    ledger_line,
+)
 from tst.sim.log import inbox_item
 from tst.sim.state import (
     GameState,
@@ -286,9 +293,9 @@ def terminate(
         state = with_commodity_deal(state, replace(d, prepaid_left_cents=0))
     state = remember(_end(state, action.contract, action.contract_id), q.counterparty, balance)
     lines = [
-        LedgerLine(GENERAL_ADMIN, q.fee_cents),
-        LedgerLine(PREPAID, -q.prepaid_cents),
-        LedgerLine(CASH, -q.cash_cents),
+        ledger_line(GENERAL_ADMIN, q.fee_cents),
+        ledger_line(PREPAID, -q.prepaid_cents),
+        ledger_line(CASH, -q.cash_cents),
     ]
     entries: tuple[LedgerEntry, ...] = ()
     if any(x.amount for x in lines):

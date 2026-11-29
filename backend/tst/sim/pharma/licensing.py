@@ -172,7 +172,7 @@ def take_asset(
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"{'Acquired' if acquire else 'In-licensed'} {a.name}",
         debit=RESEARCH,
         credit=CASH,
@@ -295,14 +295,14 @@ def _pay(turn: int, payer: int, payee: int | None, amount: int, memo: str) -> li
         return []
     out = [
         LedgerEntry.transfer(
-            turn=turn, company_id=payer, memo=memo, debit=RESEARCH, credit=CASH, amount=amount
+            turn=turn, entity_id=payer, memo=memo, debit=RESEARCH, credit=CASH, amount=amount
         )
     ]
     if payee is not None:
         out.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=payee,
+                entity_id=payee,
                 memo=memo,
                 debit=CASH,
                 credit=LICENSE_REVENUE,
@@ -317,14 +317,14 @@ def _royalty(turn: int, payer: int, payee: int | None, amount: int, memo: str) -
         return []
     out = [
         LedgerEntry.transfer(
-            turn=turn, company_id=payer, memo=memo, debit=ROYALTIES, credit=CASH, amount=amount
+            turn=turn, entity_id=payer, memo=memo, debit=ROYALTIES, credit=CASH, amount=amount
         )
     ]
     if payee is not None:
         out.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=payee,
+                entity_id=payee,
                 memo=memo,
                 debit=CASH,
                 credit=LICENSE_REVENUE,

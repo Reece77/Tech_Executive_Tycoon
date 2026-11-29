@@ -308,7 +308,7 @@ def apply_licence(
         entries = (
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Spectrum and landing rights application: {data.region(action.region).label}",
                 debit=GENERAL_ADMIN,
                 credit=CASH,

@@ -21,7 +21,7 @@ from tst.sim.finance.fundraising import FINANCE_LINK, safe_entries
 from tst.sim.finance.models import SERIES_LABELS, Safe
 from tst.sim.finance.statements import projected_net_burn
 from tst.sim.hiring.models import Candidate
-from tst.sim.ledger import CASH, AccountCode, LedgerEntry, account_balance
+from tst.sim.ledger import CASH, AccountCode, CurrencyCode, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.rivals.models import FreeAgent
 from tst.sim.state import (
@@ -108,7 +108,7 @@ def small_startups(state: GameState, balance: Balance) -> tuple[GameState, list[
 
 def insolvency(
     state: GameState,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     balance: Balance,
     data: GameData,
 ) -> tuple[GameState, tuple[LogItem, ...]]:

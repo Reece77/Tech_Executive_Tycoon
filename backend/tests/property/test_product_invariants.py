@@ -17,7 +17,7 @@ from tests.conftest import DATA_DIR
 from tests.helpers import FIRST_PRODUCT, fresh_game, make_person, with_employee, with_product
 from tst.loader import load_all
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, apply_entries
+from tst.sim.ledger import CASH, USD, apply_entries
 from tst.sim.products.phases import brand_and_demand, develop
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_person
@@ -133,7 +133,7 @@ def markets(draw: st.DrawFn) -> GameState:
 @settings(max_examples=40, deadline=None)
 @given(markets(), st.integers(min_value=0, max_value=2**32))
 def test_customers_stay_within_demand_and_entries_balance(state: GameState, seed: int) -> None:
-    balances = {(1, CASH): 10**12}  # flows, not solvency (bankruptcy since M4, 14.7)
+    balances = {(1, CASH, USD): 10**12}  # flows, not solvency (bankruptcy since M4, 14.7)
     for _ in range(4):
         result = advance_turn(
             state, Decisions(), RngFactory(seed), LOADED.balance, LOADED.game_data, balances

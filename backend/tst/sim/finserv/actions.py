@@ -35,7 +35,13 @@ from tst.sim.errors import FinservRuleError, InsufficientCashError
 from tst.sim.finserv import banks, insurance
 from tst.sim.finserv.data import file
 from tst.sim.finserv.models import Bank, Insurer, Licence, Network
-from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, LedgerLine, account_balance
+from tst.sim.ledger import (
+    CASH,
+    LedgerBalances,
+    LedgerEntry,
+    account_balance,
+    ledger_line,
+)
 from tst.sim.log import inbox_item
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState
@@ -138,9 +144,9 @@ def _pay(
         raise InsufficientCashError(f"{memo} needs {cents} cents")
     return LedgerEntry(
         turn=state.turn,
-        company_id=company,
+        entity_id=company,
         memo=memo,
-        lines=(LedgerLine(account, cents), LedgerLine(CASH, -cents)),
+        lines=(ledger_line(account, cents), ledger_line(CASH, -cents)),
     )
 
 
@@ -197,11 +203,11 @@ def apply_charter(
     fee = _pay(state, company, "Bank charter application", GENERAL, bb.charter_fee_cents, balances)
     capital = LedgerEntry(
         turn=state.turn,
-        company_id=company,
+        entity_id=company,
         memo="Bank opening capital",
         lines=(
-            LedgerLine(banks.RESERVES, bb.charter_capital_cents),
-            LedgerLine(CASH, -bb.charter_capital_cents),
+            ledger_line(banks.RESERVES, bb.charter_capital_cents),
+            ledger_line(CASH, -bb.charter_capital_cents),
         ),
     )
     log = inbox_item(
@@ -319,9 +325,9 @@ def bank_capital(
     )
     e = LedgerEntry(
         turn=state.turn,
-        company_id=company,
+        entity_id=company,
         memo="Capital into the bank" if amount > 0 else "Capital from the bank",
-        lines=(LedgerLine(banks.RESERVES, amount), LedgerLine(CASH, -amount)),
+        lines=(ledger_line(banks.RESERVES, amount), ledger_line(CASH, -amount)),
     )
     return Outcome(with_bank(state, new), (e,))
 
@@ -391,9 +397,9 @@ def apply_licence(
         entries.append(
             LedgerEntry(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo="Insurer's opening capital",
-                lines=(LedgerLine(insurance.INVESTMENTS, capital), LedgerLine(CASH, -capital)),
+                lines=(ledger_line(insurance.INVESTMENTS, capital), ledger_line(CASH, -capital)),
             )
         )
         insurers = (*state.finserv.insurers, replace(insurer, licences=(lic,)))
@@ -439,9 +445,9 @@ def insurer_capital(
     insurers = tuple(new if i.id == insurer.id else i for i in state.finserv.insurers)
     e = LedgerEntry(
         turn=state.turn,
-        company_id=company,
+        entity_id=company,
         memo="Capital into the insurer" if amount > 0 else "Capital from the insurer",
-        lines=(LedgerLine(insurance.INVESTMENTS, amount), LedgerLine(CASH, -amount)),
+        lines=(ledger_line(insurance.INVESTMENTS, amount), ledger_line(CASH, -amount)),
     )
     return Outcome(replace(state, finserv=replace(state.finserv, insurers=insurers)), (e,))
 

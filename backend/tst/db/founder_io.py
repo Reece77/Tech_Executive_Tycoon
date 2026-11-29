@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from tst.db.mna_io import from_data, to_data
 from tst.db.models import FoundationRow, FounderLifeRow, InfluenceRow, PersonalEntryRow
 from tst.sim.founder.models import Foundation, FounderLife, Influence, PersonalEntry
-from tst.sim.ledger import LedgerLine
+from tst.sim.ledger import ledger_line
 from tst.sim.state import GameState
 
 
@@ -34,7 +34,7 @@ def load_founder(
             person_id=r.person_id,
             memo=r.memo,
             source=r.source,
-            lines=tuple(LedgerLine(str(a), int(c)) for a, c in r.lines),
+            lines=tuple(ledger_line(str(a), int(c)) for a, c in r.lines),
         )
         for r in session.scalars(select(PersonalEntryRow).order_by(PersonalEntryRow.id))
     )
