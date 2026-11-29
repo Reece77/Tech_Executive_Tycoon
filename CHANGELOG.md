@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Golden snapshot regenerations must be listed with their reason.
 
+## v6.1.0
+
+- **Telecom:** win spectrum at auction, build towers, radios and fibre, and run mobile, broadband and wholesale lines against the world's real operators; equipment vendors, 2G to 5G, subsea cables and dated bans and auctions.
+- **Financial services and currencies:** grow a fintech into a bank, a card network or an insurer, each regulated and rate-sensitive, with runs, stress tests and catastrophes; every region has its own currency, foreign sales move with exchange rates, and you can hedge them with forwards up to 24 months ahead.
+- **Media and entertainment:** streaming, films, series, games, music and social apps, with creative leads to sign, release windows, licences and advertising.
+- **The editor and sandbox:** build your own scenario from any start, and play on past 2069 in an endless sandbox.
+- **Scenarios and challenges:** six new historical scenarios (the crash, the platform war, the EV maker, the failing chipmaker, under controls, the dynasty) and challenge rules that raise your score's multiplier.
+- **The 2000 start:** found your company in January 2000, just before the dot-com peak, and live through the bust, with every market and rival back to 2000 and a "Survive the bust" scenario.
+- **Balance and polish:** AI-first companies can survive their early years, a fixed-broadband operator in Africa, the EV maker scenario's goal set to what a good player reaches, telecom networks' costs on their own line, and the game stays under a second a month all the way to 2100.
+
 ## v6.0.1
 
 - Uninstalling removes only what setup installed, so files of yours in the game's folder stay; setup refuses an install folder that overlaps your saves.
