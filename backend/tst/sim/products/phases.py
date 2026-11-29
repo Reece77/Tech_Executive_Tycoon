@@ -18,7 +18,9 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import Cents, exact, exact_product, times
+
 from tst.sim.calendar import MONTHS_PER_YEAR, turn_to_ym
 from tst.sim.commodities import offtake
 from tst.sim.data_models import SCORE_MAX, Balance, GameData, ProductsBalance
@@ -37,7 +39,6 @@ from tst.sim.markets import saturation
 from tst.sim.medical import gate as medical_gate
 from tst.sim.modes import challenges
 from tst.sim.modes.rankings import brand_bonus
-from tst.sim.money import Cents, exact, exact_product, times
 from tst.sim.org.executives import CRO, side_factor
 from tst.sim.org.pitch_execution import execution_factor
 from tst.sim.org.rules import OrgView, org_view

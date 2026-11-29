@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from simcore.kernel.money import BP_DENOMINATOR
 
 from tst.sim.calendar import MONTHS_PER_YEAR, TURN_ZERO
 from tst.sim.chips.config import ChipsBalance
@@ -80,7 +81,6 @@ from tst.sim.modes.config import (
     StoryBalance,
 )
 from tst.sim.modes.custom_config import EditorBalance
-from tst.sim.money import BP_DENOMINATOR
 from tst.sim.negotiation.config import LlmBalance, NegotiationBalance
 from tst.sim.org.voice_data import Voice
 from tst.sim.pharma.config import PharmaBalance, PharmaFile

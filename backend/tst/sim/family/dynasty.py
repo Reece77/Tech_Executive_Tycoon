@@ -9,7 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.family import rules
 from tst.sim.founder.legacy import CENTS_A_DOLLAR, founder_companies, legacy_parts

@@ -10,16 +10,9 @@ from fractions import Fraction
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+from simcore.kernel.money import exact, exact_product, round_half_even, scaled, sum_times, times
 
 from tst.sim.hiring.formulas import monthly_salary_cents
-from tst.sim.money import (
-    exact,
-    exact_product,
-    round_half_even,
-    scaled,
-    sum_times,
-    times,
-)
 from tst.sim.state import GameState, SaveMeta, replace
 
 

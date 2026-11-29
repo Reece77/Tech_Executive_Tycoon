@@ -16,10 +16,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.kernel.money import Cents
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents
 from tst.sim.power import disclosure, outages, paths, plants, ppa, queues, settle
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState

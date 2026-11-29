@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel.money import times
 
 from tst.sim.calendar import ym_to_turn
 from tst.sim.data_models import FUNCTIONS, Balance, CategoryDef, EntrantDef, GameData
@@ -25,7 +26,6 @@ from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
 from tst.sim.log import LogItem
 from tst.sim.mna.style import style  # M14 (28.5): a kept brand's directive
 from tst.sim.modes.models import world_start_turn
-from tst.sim.money import times
 from tst.sim.products import formulas as pf
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.research.eras import annual_growth

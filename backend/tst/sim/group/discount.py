@@ -10,13 +10,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
 from tst.sim.group import formulas as gf
 from tst.sim.group.transfer import complaint_against, intra_group_share
 from tst.sim.ledger import LedgerBalances
 from tst.sim.mna import valuation
-from tst.sim.money import exact
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState, group_companies, group_members
 

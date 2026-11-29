@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import math
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, LICENSE_REVENUE, RESEARCH, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.products.models import SELLING
 from tst.sim.research import estimates, levels
 from tst.sim.research.formulas import royalty_cents

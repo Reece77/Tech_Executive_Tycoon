@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import Cents, pct_of
+
 from tst.sim.calendar import TURN_ZERO, start_turn_of
 from tst.sim.data_models import Balance, GameData, Scenario
 from tst.sim.errors import (
@@ -21,7 +23,6 @@ from tst.sim.finance.setup import initial_cap_table
 from tst.sim.hiring.models import NextIds, PersonState
 from tst.sim.ledger import CASH, LedgerEntry
 from tst.sim.modes.models import GameMode
-from tst.sim.money import Cents, pct_of
 from tst.sim.people.founder import FounderSpec, build_founder
 from tst.sim.people.models import FOUNDER_ROLE, Employment, Person
 from tst.sim.people.reveal import new_reveal_state

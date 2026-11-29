@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import MedicalRuleError
 from tst.sim.ledger import CASH, RESEARCH, LedgerEntry
@@ -18,7 +20,6 @@ from tst.sim.medical import data as md
 from tst.sim.medical import draws
 from tst.sim.medical.config import StudyKind
 from tst.sim.medical.models import Design, Study
-from tst.sim.money import times
 from tst.sim.products.models import Product
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState

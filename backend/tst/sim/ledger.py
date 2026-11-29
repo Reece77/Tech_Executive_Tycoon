@@ -6,8 +6,9 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Final
 
+from simcore.kernel.money import Cents
+
 from tst.sim.errors import UnbalancedEntryError
-from tst.sim.money import Cents
 
 type AccountCode = str
 # (company_id, account) -> balance (ADR-0012).

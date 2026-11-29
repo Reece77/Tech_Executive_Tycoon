@@ -7,10 +7,10 @@ from fractions import Fraction
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+from simcore.kernel.money import pct_of
 
 from tst.sim.errors import UnbalancedEntryError
 from tst.sim.ledger import LedgerEntry, LedgerLine, apply_entries
-from tst.sim.money import pct_of
 
 ACCOUNTS = ("1000_cash", "3000_common_equity", "6000_salaries", "6900_general_admin")
 amounts = st.integers(min_value=-(10**12), max_value=10**12)

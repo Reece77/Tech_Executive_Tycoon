@@ -17,6 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import exact, format_money
+
 from tst.sim.actions.hiring import Outcome, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import GroupRuleError, InvalidActionError
@@ -37,7 +39,6 @@ from tst.sim.ledger import (
     apply_entries,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact, format_money
 from tst.sim.products.phases import projected_revenue
 from tst.sim.rivals.models import HOLDING_KEY
 from tst.sim.state import (

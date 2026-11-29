@@ -27,6 +27,8 @@ from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 
+from simcore.kernel.money import to_millicents
+
 from tst.balance.game import Game, start_game
 from tst.loader import LoadedData, load_all
 from tst.sim.calendar import ym_to_turn
@@ -37,7 +39,6 @@ from tst.sim.hardware import formulas as hf
 from tst.sim.hardware.models import ProductionContract
 from tst.sim.hiring.models import PersonState
 from tst.sim.ledger import COGS, COMPUTE, REVENUE_SUBSCRIPTIONS
-from tst.sim.money import to_millicents
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
 from tst.sim.products.models import Product, ProductSegment

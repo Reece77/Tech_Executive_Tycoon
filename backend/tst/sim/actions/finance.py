@@ -12,6 +12,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
+from simcore.kernel.money import format_money
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import INSTRUMENTS, SERIES, Balance, GameData, Instrument
 from tst.sim.errors import FinanceRuleError, UnknownSafeError, UnknownTermSheetError
@@ -23,7 +25,6 @@ from tst.sim.finance.insolvency import bridge_amount
 from tst.sim.finance.models import FundingRound, Safe, SheetStatus
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import format_money
 from tst.sim.state import GameState, with_round, with_safe, with_seat, with_term_sheet
 
 # --- Action types ---------------------------------------------------------------------------

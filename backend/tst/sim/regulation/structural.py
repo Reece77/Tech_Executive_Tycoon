@@ -29,12 +29,13 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import QueuedEvent
 from tst.sim.ledger import CASH, DISPOSAL, FINES, GOODWILL, LedgerBalances, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.products.models import SELLING
 from tst.sim.regulation import data as rdata
 from tst.sim.regulation import draws

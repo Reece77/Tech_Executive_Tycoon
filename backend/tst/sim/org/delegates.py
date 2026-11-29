@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.kernel.money import BP_DENOMINATOR, Cents
 
 from tst.sim.actions import (
     Action,
@@ -31,7 +32,6 @@ from tst.sim.hiring.formulas import energy_cost
 from tst.sim.hiring.models import Candidate, Channel
 from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import BP_DENOMINATOR, Cents
 from tst.sim.org.models import POTENTIAL_LEVELS, HiringPlan, PlanActivity, PlanFocus
 from tst.sim.org.upkeep import release_job_posts
 from tst.sim.people.models import PA_KEY

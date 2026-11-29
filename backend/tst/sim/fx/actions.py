@@ -13,12 +13,13 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import BP_DENOMINATOR, round_half_even
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import FinservRuleError
 from tst.sim.fx import hedges
 from tst.sim.fx.models import HedgeProgramme
-from tst.sim.money import BP_DENOMINATOR, round_half_even
 from tst.sim.state import GameState
 
 

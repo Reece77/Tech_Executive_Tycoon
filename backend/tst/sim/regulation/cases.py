@@ -37,6 +37,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import times
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import QueuedEvent
@@ -44,7 +46,6 @@ from tst.sim.founder import influence
 from tst.sim.founder.persona import strong
 from tst.sim.ledger import CASH, FINES, LOBBYING, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.platforms import data as pdata
 from tst.sim.regulation import data as rdata
 from tst.sim.regulation import draws

@@ -8,6 +8,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any, Final
 
+from simcore.kernel.money import to_millicents
 from sqlalchemy import delete, insert, select
 from sqlalchemy.orm import Session
 
@@ -25,7 +26,6 @@ from tst.sim.geopolitics.models import (
     TensionMonth,
     Variant,
 )
-from tst.sim.money import to_millicents
 from tst.sim.state import GameState
 
 COLLECTIONS: Final[dict[str, type]] = {

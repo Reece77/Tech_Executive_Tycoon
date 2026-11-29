@@ -24,6 +24,8 @@ from collections.abc import Mapping
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact, exact_product, sum_times, times
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geopolitics import world
@@ -37,7 +39,6 @@ from tst.sim.ledger import (
     LedgerEntry,
     LedgerLine,
 )
-from tst.sim.money import exact, exact_product, sum_times, times
 from tst.sim.platforms import data as pdata
 from tst.sim.platforms.models import PlatformListing
 from tst.sim.platforms.phase import by_region, home_of, live_in

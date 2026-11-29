@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.kernel.money import Cents, times
+
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import SERIES, Balance, GameData
 from tst.sim.finance.board import average_confidence
@@ -21,7 +23,6 @@ from tst.sim.finance.statements import projected_net_burn
 from tst.sim.hiring.models import Candidate
 from tst.sim.ledger import CASH, AccountCode, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents, times
 from tst.sim.rivals.models import FreeAgent
 from tst.sim.state import (
     CompanyState,

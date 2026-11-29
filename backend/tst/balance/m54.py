@@ -263,10 +263,11 @@ def target5_profits(seed: int, hedge_share: float) -> list[int]:
     amendment)."""
     from dataclasses import replace
 
+    from simcore.kernel.money import times
+
     from tst.sim.calendar import turn_to_ym, ym_to_turn
     from tst.sim.fx import phase as fx_phase
     from tst.sim.fx.actions import with_programme
-    from tst.sim.money import times
 
     b, d = loaded().balance, loaded().game_data
     start = ym_to_turn(FX_FIRST, 1)

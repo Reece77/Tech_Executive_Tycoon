@@ -25,6 +25,8 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.government import draws
 from tst.sim.government.config import LEVELS, Level
@@ -40,7 +42,6 @@ from tst.sim.government.models import (
 from tst.sim.government.sourcing import cleared_facility, cleared_staff
 from tst.sim.ledger import CASH, CONTRACT_COSTS, GOVERNMENT_REVENUE, LedgerEntry, LedgerLine
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 

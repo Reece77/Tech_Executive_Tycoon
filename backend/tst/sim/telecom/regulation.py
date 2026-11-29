@@ -17,10 +17,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, FINES, SPECTRUM, SPECTRUM_AMORTIZATION, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.state import GameState
 from tst.sim.telecom import networks as nw
 from tst.sim.telecom.data import MONTHS

@@ -15,9 +15,9 @@ from fractions import Fraction
 from typing import Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from simcore.kernel.money import exact
 
 from tst.sim.facilities.config import Range, month_to_turn
-from tst.sim.money import exact
 
 INDEX_SCALE: Final = 1_000_000  # tunable-exempt: an index of 1.0 is 10^6 (6 exact decimals)
 MONTHS: Final = 12  # tunable-exempt: calendar

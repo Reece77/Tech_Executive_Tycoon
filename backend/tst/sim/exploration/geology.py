@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance, GameData
 from tst.sim.exploration.config import GeologyFile
 from tst.sim.exploration.draws import GEOLOGY_TURN, geology_draws

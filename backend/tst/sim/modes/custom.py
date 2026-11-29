@@ -29,6 +29,8 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import TYPE_CHECKING, Final
 
+from simcore.kernel.money import times
+
 from tst.sim.calendar import ym_to_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidModeError
@@ -40,7 +42,6 @@ from tst.sim.modes.custom_config import (
     EditorBalance,
     Range,
 )
-from tst.sim.money import times
 from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 

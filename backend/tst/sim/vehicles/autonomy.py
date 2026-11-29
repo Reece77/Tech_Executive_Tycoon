@@ -18,12 +18,13 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry, LedgerLine
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, player_companies, with_product
 from tst.sim.vehicles import draws

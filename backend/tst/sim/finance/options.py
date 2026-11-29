@@ -5,11 +5,12 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import BP_DENOMINATOR
+
 from tst.sim.data_models import Balance, FinanceBalance
 from tst.sim.finance import formulas as f
 from tst.sim.finance.captable import fd_shares, pool_entry, share_price, unallocated
 from tst.sim.finance.models import OptionGrant
-from tst.sim.money import BP_DENOMINATOR
 from tst.sim.people.models import Employment
 from tst.sim.state import GameState, with_cap_entry, with_grant
 

@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from simcore.kernel.money import format_money, to_millicents
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.chips import chips
 from tst.sim.contracts import termination as ct
@@ -21,7 +23,6 @@ from tst.sim.hardware import cm_market
 from tst.sim.hardware import formulas as hf
 from tst.sim.hardware.models import ProductionContract
 from tst.sim.log import inbox_item
-from tst.sim.money import format_money, to_millicents
 from tst.sim.products.formulas import held_feature_points
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.state import (

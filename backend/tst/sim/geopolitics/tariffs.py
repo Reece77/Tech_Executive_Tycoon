@@ -25,13 +25,14 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geo.cities import home_region
 from tst.sim.geopolitics import world
 from tst.sim.hardware.models import ProductionMonth
 from tst.sim.hardware.production import plant_kind
 from tst.sim.ledger import CASH, LOCAL_PARTNER_SHARE, TARIFFS, LedgerEntry, LedgerLine
-from tst.sim.money import exact
 from tst.sim.products.models import Product
 from tst.sim.state import GameState
 

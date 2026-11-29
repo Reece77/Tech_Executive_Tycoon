@@ -20,7 +20,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import HISTORY_START_TURN, history_floor_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import ComponentsHistoryFile, GoodHistory, SupplyBalance

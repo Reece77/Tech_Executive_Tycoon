@@ -17,8 +17,8 @@ import re
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.calendar import HISTORY_START_TURN, HISTORY_START_YEAR
 
 MONTH_RE: Final = re.compile(r"^(\d{4})-(\d{2})$")

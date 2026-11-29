@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from simcore.kernel.money import exact
+
 from tst.api.schemas.facilities import (
     BuildPreviewOut,
     CloudOut,
@@ -31,7 +33,6 @@ from tst.sim.facilities import formulas as ff
 from tst.sim.facilities.models import Facility, GoodMonth
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.modes.models import world_start_turn
-from tst.sim.money import exact
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState
 

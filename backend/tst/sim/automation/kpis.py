@@ -6,10 +6,11 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
+from simcore.kernel.money import Cents
+
 from tst.sim.automation.owners import area_def
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, AccountCode, account_balance
-from tst.sim.money import Cents
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState, credibility_of
 

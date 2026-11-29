@@ -24,6 +24,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.models import Facility
 from tst.sim.ledger import (
@@ -34,7 +36,6 @@ from tst.sim.ledger import (
     LedgerEntry,
     LedgerLine,
 )
-from tst.sim.money import exact
 from tst.sim.robotics.data import MONTHS, TINY, file, year_at
 from tst.sim.robotics.models import AutomationMonth, PlantAutomation
 from tst.sim.state import GameState, with_facility

@@ -11,6 +11,8 @@ import math
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.kernel.money import Cents, times
+
 from tst.sim.data_models import LEVELS, Balance, GameData
 from tst.sim.events.modifiers import founder_factor
 from tst.sim.facilities.lifecycle import operating_lines
@@ -52,7 +54,6 @@ from tst.sim.ledger import (
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.modes.rankings import hiring_bonus
-from tst.sim.money import Cents, times
 from tst.sim.org.divisions import division_of_unit, is_scaleup
 from tst.sim.org.executives import exec_energy_holders
 from tst.sim.org.morale import morale_terms

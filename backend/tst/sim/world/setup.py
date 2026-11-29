@@ -15,11 +15,12 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.fabs import market
 from tst.sim.fabs import nodes as nd
 from tst.sim.ledger import CASH, COMMON_EQUITY, DEBT, PPE, LedgerEntry, LedgerLine
-from tst.sim.money import exact
 from tst.sim.rivals.models import CHAIN_KEY
 from tst.sim.rng import RngFactory
 from tst.sim.state import CompanyState, GameState

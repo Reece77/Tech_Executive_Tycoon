@@ -19,6 +19,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final, Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import (
     ACCUMULATED_DEPRECIATION,
@@ -34,7 +36,6 @@ from tst.sim.ledger import (
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.medical import data as md
 from tst.sim.medical.config import FINDINGS
-from tst.sim.money import exact
 from tst.sim.pharma import data as pd
 from tst.sim.pharma import draws
 from tst.sim.pharma.demand import KINDS

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import math
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import times
+
 from tst.sim.mining.config import AccidentBalance, MiningBalance, SubtypeBalance
-from tst.sim.money import times
 
 LB_PER_T = 2204.62  # tunable-exempt: unit conversion, pounds a tonne
 MONTHS = 12  # tunable-exempt: calendar

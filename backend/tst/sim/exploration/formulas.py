@@ -6,7 +6,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.exploration.config import ExplorationBalance, FeasibilityBalance
 
 

@@ -5,9 +5,10 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from simcore.kernel.money import BP_DENOMINATOR, Cents
+
 from tst.sim.data_models import Balance
 from tst.sim.finance.models import CapEntry, FundingRound
-from tst.sim.money import BP_DENOMINATOR, Cents
 from tst.sim.state import GameState
 
 

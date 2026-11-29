@@ -30,12 +30,13 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact, times
+
 from tst.sim.calendar import format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, SPECTRUM, LedgerEntry
 from tst.sim.ledger import SPECTRUM_AMORTIZATION as AMORTIZATION
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact, times
 from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 from tst.sim.telecom import draws

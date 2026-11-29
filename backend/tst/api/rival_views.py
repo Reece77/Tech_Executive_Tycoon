@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.kernel.money import Cents
+
 from tst.api.schemas.people import AttributeOut, RangeOut
 from tst.api.schemas.rivals import (
     ApproachOut,
@@ -27,7 +29,6 @@ from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
 from tst.sim.hiring.formulas import energy_cost
 from tst.sim.ledger import AccountCode
-from tst.sim.money import Cents
 from tst.sim.negotiation.deals import offer_band
 from tst.sim.people.formulas import potential_phrase
 from tst.sim.people.models import PA_KEY

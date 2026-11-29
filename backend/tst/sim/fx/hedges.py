@@ -23,14 +23,15 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import BP_DENOMINATOR, round_half_even
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import FinservRuleError
 from tst.sim.fx.config import MONTHS
 from tst.sim.fx.models import FxHedge, FxMonth
 from tst.sim.fx.rates import index_at, policy_rate
 from tst.sim.ledger import CASH, LedgerEntry, LedgerLine
-from tst.sim.money import BP_DENOMINATOR, round_half_even
 from tst.sim.state import GameState
 
 FX_GAINS = "4940_fx_gains"

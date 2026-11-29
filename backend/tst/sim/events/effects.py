@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import BP_DENOMINATOR, exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.data import LOAN_EFFECTS
 from tst.sim.events.formulas import cash_cap, clamp_effect
@@ -27,7 +29,6 @@ from tst.sim.ledger import (
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.ipo import apply_ipo_step
 from tst.sim.markets_public.public import apply_public_step
-from tst.sim.money import BP_DENOMINATOR, exact
 from tst.sim.org.rules import org_view
 from tst.sim.people.relationships import clamp_relationship, pair_key
 from tst.sim.press.moments import apply_tone

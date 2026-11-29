@@ -22,10 +22,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, COMMON_EQUITY, DRUG_SALES, LedgerEntry
-from tst.sim.money import times
 from tst.sim.pharma import ceilings, draws
 from tst.sim.pharma import data as pd
 from tst.sim.pharma.config import AREAS, MODALITIES, PharmaRival, RivalDrug

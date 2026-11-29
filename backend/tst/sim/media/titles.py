@@ -39,7 +39,9 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.facilities.config import month_to_turn
@@ -49,7 +51,6 @@ from tst.sim.media import draws
 from tst.sim.media.config import KindBalance, _year_share
 from tst.sim.media.data import MONTHS, TINY, end_year_at, file
 from tst.sim.media.models import CreativeLead, Title
-from tst.sim.money import exact, times
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 

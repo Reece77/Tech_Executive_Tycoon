@@ -19,11 +19,12 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.lifecycle import facility_name
 from tst.sim.ledger import CASH, COGS, LedgerEntry, LedgerLine
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.refining import plants as refinery
 from tst.sim.state import GameState
 from tst.sim.vehicles.data import TINY, file, year_at

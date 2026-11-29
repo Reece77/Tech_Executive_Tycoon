@@ -339,9 +339,10 @@ def _contract(
     state: GameState, product_id: int, spec: ContractSpec, balance: Balance, category: str
 ) -> GameState:
     """A contract-manufacturing deal as `SignManufacturingContract` makes one (26.2)."""
+    from simcore.kernel.money import to_millicents
+
     from tst.sim.actions.hardware import manufacturing_fee_cents
     from tst.sim.hardware.models import ProductionContract
-    from tst.sim.money import to_millicents
     from tst.sim.state import with_production_contract
 
     fee = manufacturing_fee_cents(balance, category, spec.manufacturer, spec.city)

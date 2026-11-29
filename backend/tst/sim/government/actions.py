@@ -21,6 +21,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import exact, format_money
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import GovernmentRuleError, InsufficientCashError
@@ -29,7 +31,6 @@ from tst.sim.government.data import MONTHS, announced, area_of, file, scale
 from tst.sim.government.models import Bid
 from tst.sim.ledger import BIDS_CLEARANCES, CASH, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import exact, format_money
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 

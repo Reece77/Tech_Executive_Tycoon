@@ -4,8 +4,9 @@ fractional cents (they are rounded once, when a month's cost posts)."""
 
 from __future__ import annotations
 
+from simcore.kernel.money import Cents, exact
+
 from tst.sim.facilities import formulas as ff
-from tst.sim.money import Cents, exact
 
 SKILL_MAX = 20.0  # tunable-exempt: the attribute scale
 

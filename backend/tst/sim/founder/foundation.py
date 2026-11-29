@@ -8,7 +8,9 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError
 from tst.sim.founder import personal
@@ -17,7 +19,6 @@ from tst.sim.founder.models import Foundation
 from tst.sim.founder.persona import raise_trait
 from tst.sim.geo.cities import hq_city
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.state import GameState, foundation_of, life_of, with_foundation, with_life
 
 FIRST_GRANTS_TEMPLATE: Final = "founder_first_grants"

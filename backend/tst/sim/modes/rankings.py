@@ -12,12 +12,13 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import format_money
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.modes.config import RankWeights
 from tst.sim.modes.models import ListKind, Ranking
-from tst.sim.money import format_money
 from tst.sim.people.models import FOUNDER_ROLE
 from tst.sim.state import GameState, from_inputs, player_companies
 

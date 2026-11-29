@@ -225,10 +225,11 @@ def test_mixed_contracted_and_spot_revenue_matches_a_rational_reference() -> Non
     """Contracted and spot revenue are summed exactly and rounded once at posting."""
     from fractions import Fraction
 
+    from simcore.kernel.money import exact
+
     from tst.balance import m21
     from tst.sim.fabs import foundry
     from tst.sim.fabs import market as fm
-    from tst.sim.money import exact
 
     posted, contracted, spot, revenue = _foundry_month(9_700.0)
     assert contracted == 100.0 and spot > 0

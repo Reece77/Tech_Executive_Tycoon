@@ -36,6 +36,8 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import Cents, exact, format_money, times
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.group.formulas import conglomerate_discount
@@ -53,7 +55,6 @@ from tst.sim.ledger import (
 from tst.sim.mna import antitrust, valuation
 from tst.sim.mna import formulas as mf
 from tst.sim.mna.deals import monthly_costs_cents
-from tst.sim.money import Cents, exact, format_money, times
 from tst.sim.products.models import SELLING
 from tst.sim.rivals.models import INCUMBENT_KEY
 from tst.sim.rng import RngFactory

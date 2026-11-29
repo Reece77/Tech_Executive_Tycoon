@@ -13,12 +13,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events import modifiers as mf
 from tst.sim.finance import macro
 from tst.sim.ledger import CASH, RESEARCH, LedgerEntry
-from tst.sim.money import exact
 from tst.sim.org.rules import OrgView, org_view
 from tst.sim.org.scaleup import modifiers
 from tst.sim.people.reveal import revealed_range

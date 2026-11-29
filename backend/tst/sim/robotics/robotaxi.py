@@ -39,7 +39,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import (
@@ -53,7 +55,6 @@ from tst.sim.ledger import (
     LedgerLine,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.robotics import draws
 from tst.sim.robotics.config import CityDef, CityServiceDef

@@ -12,6 +12,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import MnaRuleError
 from tst.sim.events.models import Modifier
@@ -29,7 +31,6 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna import formulas as mf
 from tst.sim.mna.data import IntegrationBalance
 from tst.sim.mna.models import AcquiredPerson, Acquisition, Directive
-from tst.sim.money import exact
 from tst.sim.org.models import OrgUnit
 from tst.sim.people.models import Employment
 from tst.sim.products import formulas as pf

@@ -11,10 +11,11 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from simcore.kernel.money import Cents
+
 from tst.sim.coo import Issue, briefing
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.debt import covenants
-from tst.sim.money import Cents
 from tst.sim.state import GameState
 from tst.sim.unlocks import System
 

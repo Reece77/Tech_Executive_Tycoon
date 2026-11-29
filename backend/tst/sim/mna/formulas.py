@@ -7,9 +7,10 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import BP_DENOMINATOR, exact, pct_of
+
 from tst.sim.mna.data import AntitrustBalance, IntegrationBalance, MnaBalance, TenderBalance
-from tst.sim.money import BP_DENOMINATOR, exact, pct_of
 
 CENTRE = 0.5  # tunable-exempt: a uniform's midpoint, as 21.7's lead ranges
 

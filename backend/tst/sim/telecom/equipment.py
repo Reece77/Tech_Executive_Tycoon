@@ -27,10 +27,11 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities import goods
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.products.models import SELLING, Product
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState

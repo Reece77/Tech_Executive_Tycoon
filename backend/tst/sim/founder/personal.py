@@ -7,6 +7,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import replace
 
+from simcore.kernel.money import exact, times
+
 from tst.sim.data_models import Balance
 from tst.sim.errors import InvalidActionError
 from tst.sim.finance.captable import fd_shares, person_shares
@@ -23,7 +25,6 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.capital import listed
 from tst.sim.markets_public.ipo import PUBLIC_HOLDERS
-from tst.sim.money import exact, times
 from tst.sim.state import GameState, with_cap_entry, with_personal_entries
 
 

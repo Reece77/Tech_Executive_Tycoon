@@ -14,6 +14,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.contracts import termination as ct
@@ -24,7 +26,6 @@ from tst.sim.facilities.lifecycle import BuildQuote
 from tst.sim.group.assets import check_country, place
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import exact
 from tst.sim.refining import goods as rg
 from tst.sim.refining.draws import OVERRUN, refining_draws
 from tst.sim.refining.models import Refinery, RefiningDeal

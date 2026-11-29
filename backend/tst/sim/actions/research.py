@@ -7,13 +7,14 @@ import math
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from simcore.kernel.money import format_money
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.actions.org import active_unit
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InsufficientCashError, ResearchRuleError, UnknownProjectError
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import format_money
 from tst.sim.research import levels, licensing
 from tst.sim.research.formulas import license_price_cents
 from tst.sim.research.models import License, ResearchProject

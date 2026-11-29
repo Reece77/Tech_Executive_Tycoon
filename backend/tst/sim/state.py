@@ -14,6 +14,8 @@ from operator import attrgetter
 from types import MappingProxyType
 from typing import Any, Final
 
+from simcore.kernel.money import Cents
+
 from tst.sim.automation.models import AreaDecision, AreaOwner, HeadcountTarget
 from tst.sim.calendar import HISTORY_START_TURN
 from tst.sim.commodities.models import CommodityDeal
@@ -127,7 +129,6 @@ from tst.sim.medical.models import (
 from tst.sim.mining.models import Mine, MineDeal, RivalBid
 from tst.sim.mna.models import AcquiredPerson, Acquisition, Deal, RivalListing, TargetFile
 from tst.sim.modes.models import CompanyScore, GameMode, QuarterMark, Ranking, Venture
-from tst.sim.money import Cents
 from tst.sim.org.models import (
     Authority,
     ExecDecision,

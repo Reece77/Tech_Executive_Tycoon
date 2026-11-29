@@ -23,6 +23,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import exact, format_money
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
@@ -40,7 +42,6 @@ from tst.sim.ledger import (
     account_balance,
 )
 from tst.sim.log import inbox_item
-from tst.sim.money import exact, format_money
 from tst.sim.robotics import automation, humanoids
 from tst.sim.robotics import robotaxi as rt
 from tst.sim.robotics.config import ZONE_SIZES

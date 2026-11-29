@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from simcore.kernel.money import Cents
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geo import formulas as gf
 from tst.sim.geo.cities import hq_city, unit_office_id
 from tst.sim.ledger import AccountCode
-from tst.sim.money import Cents
 from tst.sim.org.rules import is_remote
 from tst.sim.people.models import Employment
 from tst.sim.state import GameState

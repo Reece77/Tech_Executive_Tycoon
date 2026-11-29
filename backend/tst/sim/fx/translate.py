@@ -20,6 +20,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
+from simcore.kernel.money import round_half_even
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.fx.models import PriceMark
@@ -28,7 +30,6 @@ from tst.sim.geo.formulas import lease_rent_cents
 from tst.sim.geo.offices import office_of
 from tst.sim.hiring.formulas import benefits_cents, monthly_salary_cents
 from tst.sim.ledger import CASH, RENT, SALARIES, LedgerEntry, LedgerLine
-from tst.sim.money import round_half_even
 from tst.sim.products.models import SELLING
 from tst.sim.state import CompanyState, GameState
 

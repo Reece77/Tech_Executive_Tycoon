@@ -23,12 +23,13 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import month_to_turn
 from tst.sim.ledger import CASH, LICENSE_REVENUE, RESEARCH, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact, times
 from tst.sim.pharma import data as pd
 from tst.sim.pharma import draws
 from tst.sim.pharma.config import TRIALS, Design

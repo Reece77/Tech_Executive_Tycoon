@@ -23,6 +23,8 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact, times
+
 from tst.sim.calendar import format_turn
 from tst.sim.commodities import commodity
 from tst.sim.data_models import Balance, GameData
@@ -47,7 +49,6 @@ from tst.sim.ledger import (
     LedgerEntry,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact, times
 from tst.sim.refining import goods as rg
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_fab, with_facility

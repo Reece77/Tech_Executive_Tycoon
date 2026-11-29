@@ -33,6 +33,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities import lifecycle
 from tst.sim.facilities.models import Facility
@@ -49,7 +51,6 @@ from tst.sim.ledger import (
     LedgerLine,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.refining import formulas as rf
 from tst.sim.refining import goods as rg
 from tst.sim.refining.config import RecipeDef

@@ -17,8 +17,8 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final
 
 import numpy as np
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.calendar import MONTHS_PER_YEAR, turn_to_ym, ym_to_turn
 from tst.sim.data_models import Ar1Balance, Balance, GameData, MacroBalance, MacroHistory
 from tst.sim.rng import RngFactory

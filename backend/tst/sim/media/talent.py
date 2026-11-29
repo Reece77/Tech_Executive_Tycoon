@@ -36,7 +36,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import times
+
 from tst.sim.calendar import turn_to_ym, ym_to_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.hiring.models import PersonState
@@ -45,7 +47,6 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.media import draws
 from tst.sim.media.data import MONTHS, file, region_index
 from tst.sim.media.models import CreativeLead, LeadOffer, RivalBonus, Title, WorldDraw
-from tst.sim.money import times
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment, Person
 from tst.sim.people.reveal import new_reveal_state

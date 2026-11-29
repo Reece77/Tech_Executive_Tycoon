@@ -24,10 +24,11 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.ledger import CASH, PLATFORM_FEES, REVENUE_SUBSCRIPTIONS, LedgerEntry, LedgerLine
-from tst.sim.money import exact
 from tst.sim.platforms.phase import Effects
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState, player_companies

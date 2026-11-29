@@ -27,7 +27,9 @@ from fractions import Fraction
 from statistics import median
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, round_half_even, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.facilities.config import month_to_turn
@@ -41,7 +43,6 @@ from tst.sim.media.config import (
 from tst.sim.media.data import MONTHS, TINY, end_year_at, file, selling
 from tst.sim.media.models import Title
 from tst.sim.media.titles import OPERATIONS, OWN, revenue_per_viewer_cents
-from tst.sim.money import exact, round_half_even, times
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.state import GameState
 

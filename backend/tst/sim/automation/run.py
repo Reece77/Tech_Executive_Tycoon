@@ -21,6 +21,7 @@ from dataclasses import dataclass, field, replace
 from typing import Final
 
 import numpy as np
+from simcore.kernel.money import Cents
 
 from tst.sim.actions import Action, action_payload, apply_action
 from tst.sim.automation import limits, owners, scope
@@ -30,7 +31,6 @@ from tst.sim.data_models import AUTHORITY_SEATS, Balance, GameData
 from tst.sim.errors import SimError
 from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents
 from tst.sim.org.delegates import DelegateAction, DelegateRun, delegate_draws
 from tst.sim.org.formulas import decision_quality
 from tst.sim.org.models import Authority, Proposal

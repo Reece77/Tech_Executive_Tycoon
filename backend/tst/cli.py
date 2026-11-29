@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 import typer
+from simcore.kernel.money import cents, format_money
 
 from tst import holiday as hol
 from tst.api import capital_views, finance_views, org_views, product_views, views
@@ -67,7 +68,6 @@ from tst.sim.errors import CriticalEventOpenError, SimError
 from tst.sim.finance import statements as fs
 from tst.sim.hiring.phases import monthly_costs
 from tst.sim.hiring.rules import offer_preview
-from tst.sim.money import cents, format_money
 from tst.sim.people.founder import FounderSpec
 from tst.sim.people.models import current_ability, growth_role
 from tst.sim.setup import DEFAULT_FOUNDER

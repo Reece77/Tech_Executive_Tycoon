@@ -267,6 +267,6 @@ def _question(kind: str, margin: float | None, cash: int, revenue: int, prior: i
 
 
 def _money(cents: int) -> str:
-    from tst.sim.money import format_money
+    from simcore.kernel.money import format_money
 
     return format_money(cents)

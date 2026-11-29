@@ -12,6 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
+from simcore.kernel.money import Cents, exact
+
 from tst.sim.calendar import format_turn
 from tst.sim.chips.chips import gpu_capex_factor
 from tst.sim.commodities import power
@@ -32,7 +34,6 @@ from tst.sim.ledger import (
     LedgerLine,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents, exact
 from tst.sim.people.models import Employment
 from tst.sim.state import GameState, with_contract, with_facility
 

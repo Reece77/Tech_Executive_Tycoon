@@ -17,6 +17,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final, Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.actions.hiring import Outcome
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
@@ -36,7 +38,6 @@ from tst.sim.ledger import (
     LedgerLine,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.state import (
     GameState,
     group_companies,

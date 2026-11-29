@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import exact, times
+
 from tst.sim.data_models import Balance
 from tst.sim.errors import InvalidActionError
 from tst.sim.finance.captable import fd_shares
@@ -13,7 +15,6 @@ from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.ipo import PUBLIC_HOLDERS
 from tst.sim.markets_public.models import PublicCompany
-from tst.sim.money import exact, times
 from tst.sim.state import GameState, public_of, with_cap_entry, with_public
 
 

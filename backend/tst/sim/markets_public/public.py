@@ -10,8 +10,9 @@ from collections.abc import Mapping
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, times
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError
 from tst.sim.finance import macro
@@ -27,7 +28,6 @@ from tst.sim.markets_public.value import (
     fundamentals,
     growth_of,
 )
-from tst.sim.money import exact, times
 from tst.sim.press.moments import credibility, queue_moment
 from tst.sim.rivals.models import player_key
 from tst.sim.rng import RngFactory

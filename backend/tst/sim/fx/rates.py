@@ -21,7 +21,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance import macro
 from tst.sim.fx.config import INDEX_SCALE, MONTHS, FxFile

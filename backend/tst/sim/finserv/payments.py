@@ -25,14 +25,16 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import BP_DENOMINATOR, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv.data import MONTHS, file, team_skill
 from tst.sim.finserv.demand import network_volume_dollars, rails_share
 from tst.sim.finserv.models import PaymentsMonth
 from tst.sim.ledger import CASH, LedgerEntry, LedgerLine
-from tst.sim.money import BP_DENOMINATOR, times, times_over
+from tst.sim.money_ext import times_over
 from tst.sim.products.models import SELLING, Product
 from tst.sim.state import GameState
 

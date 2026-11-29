@@ -18,6 +18,8 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError
 from tst.sim.founder import draws
@@ -28,7 +30,6 @@ from tst.sim.founder.personal import cash_cents
 from tst.sim.founder.wealth import family_office_cents, personal_wealth_cents, post
 from tst.sim.ledger import LedgerBalances
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,

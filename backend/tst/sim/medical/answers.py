@@ -12,13 +12,14 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import format_money, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import GameEvent
 from tst.sim.ledger import CASH, RECALLS, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.medical import data as md
 from tst.sim.medical.models import Inspection, Recall
-from tst.sim.money import format_money, times
 from tst.sim.state import GameState, with_product
 
 CORRECT_BACK: Final = 0.4  # tunable-exempt: the template's text states it (describe.py)

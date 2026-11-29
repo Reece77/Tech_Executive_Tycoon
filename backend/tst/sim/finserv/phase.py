@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import round_half_even, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv import banks, demand, gates, history, insurance, payments, regulation
@@ -27,7 +29,6 @@ from tst.sim.finserv.data import MONTHS, PCT, enabled, file, is_finance_rival, y
 from tst.sim.finserv.models import Bank, BankMonth, FinservState, InsuranceMonth, Insurer
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import round_half_even, times
 from tst.sim.platforms.phase import Effects
 from tst.sim.products.models import SELLING
 from tst.sim.rng import RngFactory

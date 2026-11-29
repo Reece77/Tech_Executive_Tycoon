@@ -21,12 +21,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Final, Literal
 
+from simcore.kernel.money import times
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import TalkRuleError
 from tst.sim.ledger import LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.press import moments
 from tst.sim.press.models import Promise
 from tst.sim.rng import RngFactory

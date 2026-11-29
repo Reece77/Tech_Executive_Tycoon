@@ -21,8 +21,8 @@ from dataclasses import replace
 from typing import Final
 
 import numpy as np
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geopolitics.tension import tension_at
 from tst.sim.geopolitics.world import enabled as world_enabled

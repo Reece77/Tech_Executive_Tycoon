@@ -38,6 +38,8 @@ from pathlib import Path
 from statistics import median
 from typing import Final
 
+from simcore.kernel.money import to_millicents
+
 from tst.balance import fixtures, m12b
 from tst.balance.game import PLAYER, Game, start_game
 from tst.loader import LoadedData, load_all
@@ -45,7 +47,6 @@ from tst.sim.actions.facilities import StaffFacility
 from tst.sim.calendar import ym_to_turn
 from tst.sim.hardware.models import ProductionContract
 from tst.sim.ledger import CASH
-from tst.sim.money import to_millicents
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.refining.actions import BuildRefinery
 from tst.sim.research.models import ResearchLead

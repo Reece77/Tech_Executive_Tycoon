@@ -27,6 +27,7 @@ import statistics
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel.money import times
 
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, CategoryDef, GameData
@@ -35,7 +36,6 @@ from tst.sim.dynasty.mode import in_dynasty_years
 from tst.sim.dynasty.models import DynastyState, LeaderChange, Relaunch, SuccessorKind
 from tst.sim.ledger import LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.press.names import rival_ceo_id
 from tst.sim.rivals.models import RivalMove, stream_key
 from tst.sim.rivals.setup import hire_key_people, key_people_split, market_salary_cents

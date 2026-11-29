@@ -6,12 +6,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import format_money
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, account_balance, apply_entries
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna import antitrust, deals, integration
 from tst.sim.mna.models import Acquisition, Deal, Problem
-from tst.sim.money import format_money
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, target_file, with_acquisition, with_deal, with_target_file
 

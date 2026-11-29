@@ -13,6 +13,8 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+from simcore.kernel.money import exact
+
 from tst.db import repository
 from tst.db.models import SaveMetaRow
 from tst.db.repository import create_save, open_session, run_turn
@@ -24,7 +26,6 @@ from tst.sim.family import answers, rules
 from tst.sim.family.setup import FamilySpec
 from tst.sim.founder import foundation, personal
 from tst.sim.hiring.formulas import monthly_salary_cents
-from tst.sim.money import exact
 from tst.sim.people.founder import FounderSpec
 from tst.sim.state import GameState, family_member, with_employment, with_family_member
 

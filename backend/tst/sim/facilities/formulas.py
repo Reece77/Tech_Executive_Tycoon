@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from tst.sim.money import Cents, exact
+from simcore.kernel.money import Cents, exact
 
 RELIABILITY_MAX = 100.0  # tunable-exempt: reliability is on 0-100 (22.2)
 SKILL_MAX = 20.0  # tunable-exempt: the attribute scale

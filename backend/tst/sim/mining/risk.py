@@ -21,6 +21,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Final
 
+from simcore.kernel.money import times
+
 from tst.sim.calendar import history_floor_turn
 from tst.sim.commodities.config import SupplierGood
 from tst.sim.data_models import Balance, GameData
@@ -40,7 +42,6 @@ from tst.sim.mining import prices
 from tst.sim.mining.actions import LINK, closed, group_ids, mine_name
 from tst.sim.mining.draws import BID, CHOICE, mining_draws, region_draws
 from tst.sim.mining.models import Mine, MineDeal, RivalBid
-from tst.sim.money import times
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,

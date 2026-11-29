@@ -8,7 +8,9 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import format_money
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import GameEvent, QueuedEvent
 from tst.sim.exploration import pipeline as xp
@@ -19,7 +21,6 @@ from tst.sim.exploration.geology import block_of
 from tst.sim.exploration.models import Hole, Project
 from tst.sim.ledger import CASH, EXPLORATION, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import format_money
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, life_of, with_life, with_queued
 

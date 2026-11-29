@@ -18,8 +18,8 @@ from functools import cached_property
 from typing import Literal
 
 from pydantic import Field, model_validator
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.calendar import HISTORY_START_TURN, HISTORY_START_YEAR
 from tst.sim.facilities.config import (
     FIRST_YEAR,

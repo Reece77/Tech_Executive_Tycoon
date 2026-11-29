@@ -1,7 +1,7 @@
 import pytest
+from simcore.kernel.money import cents, pct_of
 
 from tst.sim.errors import InvalidMoneyError
-from tst.sim.money import cents, pct_of
 
 
 @pytest.mark.parametrize(

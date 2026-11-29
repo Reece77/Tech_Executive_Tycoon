@@ -37,6 +37,8 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import (
     ACCUMULATED_DEPRECIATION,
@@ -48,7 +50,6 @@ from tst.sim.ledger import (
     LedgerEntry,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.products.models import Product
 from tst.sim.rng import RngFactory
 from tst.sim.space import draws, launch

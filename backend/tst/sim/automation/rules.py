@@ -14,6 +14,7 @@ from dataclasses import replace
 from typing import Final
 
 import numpy as np
+from simcore.kernel.money import exact
 
 from tst.sim.actions import CreatePlan, SellCapacity, SetPrice, StopProject
 from tst.sim.automation import owners
@@ -24,7 +25,6 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import SimError
 from tst.sim.ledger import CASH, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import exact
 from tst.sim.org.formulas import decision_quality
 from tst.sim.org.models import PitchKind
 from tst.sim.products.models import SELLING

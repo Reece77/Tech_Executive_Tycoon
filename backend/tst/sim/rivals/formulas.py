@@ -5,9 +5,10 @@ Pure functions of numbers; the phases in this package gather the inputs from the
 
 from __future__ import annotations
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import BP_DENOMINATOR
+
 from tst.sim.data_models import PoachBalance, RivalNeedBalance, RivalsBalance
-from tst.sim.money import BP_DENOMINATOR
 
 
 def clamp01(value: float) -> float:

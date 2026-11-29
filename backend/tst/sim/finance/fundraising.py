@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.kernel.money import BP_DENOMINATOR, Cents, times
 
 from tst.sim.calendar import MONTHS_PER_YEAR, format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData, Series
@@ -33,7 +34,6 @@ from tst.sim.finance.models import (
 )
 from tst.sim.ledger import CASH, GENERAL_ADMIN, PREFERRED_EQUITY, SAFES, LedgerEntry
 from tst.sim.log import LinkKind, LogItem, inbox_item
-from tst.sim.money import BP_DENOMINATOR, Cents, times
 from tst.sim.org.executives import CFO, multiplier
 from tst.sim.rng import RngFactory
 from tst.sim.state import (

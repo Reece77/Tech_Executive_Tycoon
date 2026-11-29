@@ -27,6 +27,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import times
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
@@ -38,7 +40,6 @@ from tst.sim.media import talent, titles
 from tst.sim.media.config import KINDS, MODERATION_LEVELS, PLATFORMS
 from tst.sim.media.data import file, selling
 from tst.sim.media.models import Licence, LineSetting, Title
-from tst.sim.money import times
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 

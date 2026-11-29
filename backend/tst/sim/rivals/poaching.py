@@ -15,12 +15,12 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel.money import times
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.captable import share_price
 from tst.sim.hiring.models import Candidate, Search
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.people.models import Employment
 from tst.sim.rivals import formulas as f
 from tst.sim.rivals.models import PoachApproach, RivalEffect, stream_key

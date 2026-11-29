@@ -13,8 +13,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-
-from tst.sim import dmath
+from simcore.kernel import dmath
 
 ROOTS = [Path(__file__).resolve().parents[2] / "tst" / d for d in ("sim", "events")]
 # math's functions whose last bit is the C library's (sqrt, floor, ceil, fsum, isfinite,

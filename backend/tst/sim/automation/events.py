@@ -15,6 +15,8 @@ from collections.abc import Mapping
 from dataclasses import replace
 from itertools import pairwise
 
+from simcore.kernel.money import Cents
+
 from tst.sim.automation import owners
 from tst.sim.automation.models import AreaDecision, AreaOwner
 from tst.sim.automation.run import automation_draws
@@ -23,7 +25,6 @@ from tst.sim.events.effects import apply_choice
 from tst.sim.events.models import EventChoice, GameEvent
 from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem
-from tst.sim.money import Cents
 from tst.sim.org.formulas import decision_quality
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_area_decisions

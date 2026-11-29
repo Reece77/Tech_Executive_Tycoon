@@ -27,7 +27,9 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final, Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
@@ -36,7 +38,6 @@ from tst.sim.facilities import goods, lifecycle
 from tst.sim.facilities.models import Facility
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.state import GameState, with_facility
 from tst.sim.telecom import equipment as eq
 from tst.sim.telecom.config import OWN_SUPPLIER

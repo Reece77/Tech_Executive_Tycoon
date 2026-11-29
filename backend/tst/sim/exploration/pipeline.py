@@ -13,7 +13,9 @@ import math
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, format_money, times
+
 from tst.sim.actions.hiring import Outcome, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import (
@@ -37,7 +39,6 @@ from tst.sim.exploration.models import (
 )
 from tst.sim.ledger import CASH, DISPOSAL, EXPLORATION, LedgerBalances, LedgerEntry
 from tst.sim.log import inbox_item
-from tst.sim.money import exact, format_money, times
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     CompanyState,

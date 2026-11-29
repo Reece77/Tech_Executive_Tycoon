@@ -33,7 +33,9 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import TURN_ZERO
 from tst.sim.commodities import commodity
 from tst.sim.commodities.offtake import usd_per_unit
@@ -42,7 +44,6 @@ from tst.sim.facilities.lifecycle import facility_name, staffing
 from tst.sim.facilities.models import Facility
 from tst.sim.ledger import CASH, COGS, MATERIALS_SALES, LedgerEntry, LedgerLine
 from tst.sim.log import LogItem
-from tst.sim.money import exact
 from tst.sim.refining import goods as rg
 from tst.sim.refining import plants as refinery
 from tst.sim.rng import RngFactory

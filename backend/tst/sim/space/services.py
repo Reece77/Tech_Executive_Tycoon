@@ -28,11 +28,12 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.ledger import CASH, COGS, REVENUE_SUBSCRIPTIONS, LedgerEntry
-from tst.sim.money import exact
 from tst.sim.platforms.phase import Effects
 from tst.sim.products.models import SELLING, Product
 from tst.sim.space import constellation as con

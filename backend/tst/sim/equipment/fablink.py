@@ -28,6 +28,8 @@ import math
 from dataclasses import dataclass, replace
 from typing import Final
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.equipment import controls as ec
 from tst.sim.equipment import data as ed
@@ -38,7 +40,6 @@ from tst.sim.equipment.config import EPS
 from tst.sim.equipment.models import FabTools, ToolOrder
 from tst.sim.fabs.models import Fab
 from tst.sim.ledger import PPE, LedgerEntry
-from tst.sim.money import times
 from tst.sim.state import GameState
 
 POINTS: Final = 100.0  # tunable-exempt: yield points per unit of yield

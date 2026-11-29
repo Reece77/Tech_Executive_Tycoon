@@ -19,6 +19,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import format_money, times
+
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import GameEvent, QueuedEvent
@@ -28,7 +30,6 @@ from tst.sim.facilities.models import Facility
 from tst.sim.group.assets import inbox_company
 from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import format_money, times
 from tst.sim.refining import formulas as rf
 from tst.sim.refining.draws import CURB, INCIDENT, LEGAL, refining_draws
 from tst.sim.refining.models import Refinery

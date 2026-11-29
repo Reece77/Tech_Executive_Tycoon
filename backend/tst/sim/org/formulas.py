@@ -11,6 +11,8 @@ from collections.abc import Mapping
 from fractions import Fraction
 from typing import Literal
 
+from simcore.kernel.money import BP_DENOMINATOR
+
 from tst.sim.data_models import (
     ExecQuality,
     ExecSeatsBalance,
@@ -18,7 +20,6 @@ from tst.sim.data_models import (
     OrgBalance,
     PitchBalance,
 )
-from tst.sim.money import BP_DENOMINATOR
 from tst.sim.scale import ATTR_NEUTRAL
 
 LEADERSHIP_WEIGHT = 2  # Q = (2 leadership + communication + mentoring) / 4 x S (13.3)

@@ -22,6 +22,8 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import Cents
+
 from tst.sim.actions import Action, LaunchProduct
 from tst.sim.actions.authority import guardrails_for
 from tst.sim.actions.products import launch_problems
@@ -31,7 +33,6 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.config import CEO_SCOPES
 from tst.sim.markets_public.formulas import ceo_score
 from tst.sim.markets_public.models import Ceo, CeoDecision
-from tst.sim.money import Cents
 from tst.sim.org.authority import _cfo, _cmo, _coo, _cro, _cto, _Seat
 from tst.sim.org.ceo_rules import Undo
 from tst.sim.org.delegates import DelegateAction, DelegateRun, delegate_draws

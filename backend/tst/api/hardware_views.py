@@ -8,6 +8,8 @@ is shown but never the staff's skill behind it (ADR-0007).
 
 from __future__ import annotations
 
+from simcore.kernel.money import exact
+
 from tst.api import commodity_views
 from tst.api.facility_views import Stored, components_out
 from tst.api.schemas.hardware import (
@@ -30,7 +32,6 @@ from tst.sim.facilities.models import Facility
 from tst.sim.geo.models import RegionalSegment
 from tst.sim.hardware import cm_market, production
 from tst.sim.hardware.models import ProductionContract
-from tst.sim.money import exact
 from tst.sim.products.models import SELLING, Product, ProductSegment
 from tst.sim.state import GameState
 

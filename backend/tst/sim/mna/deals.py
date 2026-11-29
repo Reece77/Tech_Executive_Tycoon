@@ -12,6 +12,9 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
+from simcore.kernel.money import exact as rational
+from simcore.kernel.money import format_money
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import MnaRuleError
 from tst.sim.ledger import (
@@ -30,8 +33,6 @@ from tst.sim.mna import formulas as mf
 from tst.sim.mna import valuation
 from tst.sim.mna.draws import fixed_draws, mna_draws
 from tst.sim.mna.models import OPEN_DEALS, PROBLEMS, Deal, Mode, Problem, TargetFile
-from tst.sim.money import exact as rational
-from tst.sim.money import format_money
 from tst.sim.rivals.models import player_key, stream_key
 from tst.sim.rng import RngFactory
 from tst.sim.state import (

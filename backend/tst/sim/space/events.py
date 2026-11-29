@@ -20,11 +20,12 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import GameEvent, QueuedEvent
 from tst.sim.ledger import CASH, GENERAL_ADMIN, OTHER_INCOME, PPE, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.space import draws
 from tst.sim.space.models import Constellation

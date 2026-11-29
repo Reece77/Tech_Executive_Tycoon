@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
+from simcore.kernel.money import Cents, format_money
 from sqlalchemy import select
 
 from tst.db import repository
@@ -27,7 +28,6 @@ from tst.sim.decisions import Decisions
 from tst.sim.errors import CriticalEventOpenError, GameOverError, SimError
 from tst.sim.events.effects import blocking_events
 from tst.sim.finance.statements import projected_runway
-from tst.sim.money import Cents, format_money
 from tst.sim.state import GameState, company_cash
 from tst.sim.turn import TurnResult
 

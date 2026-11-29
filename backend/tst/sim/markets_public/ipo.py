@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel.money import exact, times
 
 from tst.sim.calendar import format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData
@@ -24,7 +25,6 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.models import Analyst, Listing, PublicCompany, ShareMonth
 from tst.sim.markets_public.value import MONTHS_A_YEAR, Fundamentals, growth_of
-from tst.sim.money import exact, times
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     CompanyState,

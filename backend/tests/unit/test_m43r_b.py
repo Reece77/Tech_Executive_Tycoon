@@ -435,9 +435,10 @@ def test_an_out_licensed_programme_is_filed_approved_and_pays_its_licensor(
 ) -> None:
     """Out-license a Phase III programme, force a successful readout: the rival files through the
     approval path, the approval milestone posts once, and royalties reconcile in both books."""
+    from simcore.kernel.money import times
+
     from tests.pharma_helpers import base, programme
     from tst.sim.ledger import LICENSE_REVENUE, ROYALTIES
-    from tst.sim.money import times
     from tst.sim.pharma import approval, licensing, pipeline
     from tst.sim.pharma.licensing import MILESTONES
     from tst.sim.pharma.month import events_month, sales_month

@@ -8,12 +8,13 @@ book it too: their 2010 revenue mix follows the data (Intuitive's 53% recurring)
 
 from __future__ import annotations
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geo.cities import home_region
 from tst.sim.geo.formulas import regional_price_cents
 from tst.sim.ledger import CASH, COGS, MEDICAL_RECURRING, LedgerEntry, LedgerLine
 from tst.sim.medical import data as md
-from tst.sim.money import times
 from tst.sim.state import GameState
 
 SELLING = ("live", "sunset")

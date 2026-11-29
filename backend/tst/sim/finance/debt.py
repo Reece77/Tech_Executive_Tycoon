@@ -20,6 +20,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import BP_DENOMINATOR, Cents, format_money
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData, Instrument, Lender
 from tst.sim.events.models import QueuedEvent
@@ -28,7 +30,6 @@ from tst.sim.finance.macro import base_rate
 from tst.sim.finance.models import CapEntry, FundingRound, Loan
 from tst.sim.ledger import CASH, DEBT, INTEREST, AccountCode, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import BP_DENOMINATOR, Cents, format_money
 from tst.sim.state import GameState, with_cap_entry, with_loan, with_queued
 
 MONTHS_PER_YEAR = 12  # tunable-exempt: an annual rate's monthly share

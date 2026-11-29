@@ -29,6 +29,7 @@ from statistics import fmean
 from typing import Final
 
 import numpy as np
+from simcore.kernel.money import exact, times
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError
@@ -41,7 +42,6 @@ from tst.sim.founder.personal import cash_cents
 from tst.sim.founder.wealth import post, shares_outstanding
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerBalances, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact, times
 from tst.sim.people.models import Employment, Person
 from tst.sim.rivals.setup import key_people_split
 from tst.sim.rng import RngFactory

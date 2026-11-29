@@ -24,6 +24,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
+from simcore.kernel.money import Cents, exact
+
 from tst.sim.chips import chips
 from tst.sim.commodities import costs
 from tst.sim.data_models import Balance, GameData
@@ -36,7 +38,6 @@ from tst.sim.hardware import formulas as hf
 from tst.sim.hardware.models import ProductionContract, ProductionMonth
 from tst.sim.hardware.supply import delivered_share
 from tst.sim.ledger import CASH, COGS, GENERAL_ADMIN, LedgerEntry, LedgerLine
-from tst.sim.money import Cents, exact
 from tst.sim.products.models import SELLING, Product
 from tst.sim.state import (
     GameState,

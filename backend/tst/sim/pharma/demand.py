@@ -28,10 +28,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, COGS, DRUG_SALES, MARKETING, LedgerEntry
-from tst.sim.money import times
 from tst.sim.pharma import approval, ceilings
 from tst.sim.pharma import data as pd
 from tst.sim.pharma.models import Drug, DrugMonth, IraPick, Programme

@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.kernel.money import exact, times
 
 from tst.sim.data_models import RIVAL_ACTIONS, SCORE_MAX, Balance, GameData
 from tst.sim.geo import formulas as gf
@@ -22,7 +23,6 @@ from tst.sim.geo.models import ProductRegion, RegionalSegment
 from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna.style import style  # M14 (28.5): a kept brand's directive
-from tst.sim.money import exact, times
 from tst.sim.people.models import current_ability
 from tst.sim.products import formulas as pf
 from tst.sim.products.models import SELLING, Product, ProductSegment

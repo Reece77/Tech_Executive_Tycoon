@@ -12,7 +12,9 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final, Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, format_money
+
 from tst.sim.actions.hiring import Outcome, spend_energy
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
@@ -48,7 +50,6 @@ from tst.sim.mining import prices
 from tst.sim.mining.config import SAFETY, SUBTYPES
 from tst.sim.mining.draws import BUILD, OVERRUN, mining_draws
 from tst.sim.mining.models import Mine, MineDeal
-from tst.sim.money import exact, format_money
 from tst.sim.rivals.models import SUBSIDIARY_KEY
 from tst.sim.rng import RngFactory
 from tst.sim.state import (

@@ -11,6 +11,7 @@ from dataclasses import replace
 from typing import Final, Literal
 
 import numpy as np
+from simcore.kernel.money import times
 
 from tst.sim.data_models import SCORE_MAX, Balance, GameData
 from tst.sim.errors import InvalidActionError
@@ -20,7 +21,6 @@ from tst.sim.founder.persona import raise_trait, strong
 from tst.sim.founder.stress import add_stress
 from tst.sim.ledger import CASH, GENERAL_ADMIN, LOBBYING, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.press.moments import adjust_credibility
 from tst.sim.rng import RngFactory
 from tst.sim.state import (

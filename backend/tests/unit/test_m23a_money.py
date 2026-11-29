@@ -118,6 +118,6 @@ def test_an_offtake_prepayment_is_exact(
 @pytest.mark.parametrize("cents", [1_001, 1_003, 123_456_789_011, 7])
 @pytest.mark.parametrize("rate", ["0.5", "0.085", "0.35", "0.06", "0.1"])
 def test_money_times_a_rate_rounds_half_even_once(cents: int, rate: str) -> None:
-    from tst.sim.money import times
+    from simcore.kernel.money import times
 
     assert times(cents, float(rate)) == _half_even(cents * Fraction(rate))

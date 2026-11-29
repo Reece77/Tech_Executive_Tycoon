@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, cast
 
+from simcore.kernel.money import Cents
 from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -100,7 +101,6 @@ from tst.sim.modes.continue_until import MAX_MONTHS, StopReason, needs_player
 from tst.sim.modes.custom_config import CustomScenario
 from tst.sim.modes.models import CampaignLength, GameMode
 from tst.sim.modes.world import ModeSpec, start_mode
-from tst.sim.money import Cents
 from tst.sim.people.founder import FounderSpec
 from tst.sim.people.reveal import shown_rating
 from tst.sim.products.models import ProductMonth

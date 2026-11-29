@@ -16,12 +16,13 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import Cents
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import month_to_turn
 from tst.sim.ledger import AccountCode
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents
 from tst.sim.state import GameState, life_of, with_life
 
 DECEMBER: Final = 12  # tunable-exempt: calendar

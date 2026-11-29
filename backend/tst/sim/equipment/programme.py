@@ -29,7 +29,8 @@ import math
 from dataclasses import dataclass, replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.equipment import data as ed
 from tst.sim.equipment.config import EPS, MONTHS, ProgrammeDef

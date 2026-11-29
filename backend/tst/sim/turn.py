@@ -11,6 +11,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Final
 
+from simcore.kernel.money import Cents
+
 from tst.sim.actions import Action
 from tst.sim.automation.digest import digest_item, file_with_digest
 from tst.sim.automation.events import answer_routine, answered_for_player
@@ -72,7 +74,6 @@ from tst.sim.mna.rivals import rival_deals
 from tst.sim.mna.valuation import listed_rivals_month
 from tst.sim.modes.rankings import publish as publish_rankings
 from tst.sim.modes.scenarios import judge as judge_scenario
-from tst.sim.money import Cents
 from tst.sim.org.authority import run_executives
 from tst.sim.org.ceo import run_ceo
 from tst.sim.org.delegates import run_delegates

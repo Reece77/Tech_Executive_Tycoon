@@ -14,6 +14,8 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
+from simcore.kernel.money import exact, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.equipment import data as ed
 from tst.sim.equipment import programme as ep
@@ -21,7 +23,6 @@ from tst.sim.equipment import stock
 from tst.sim.equipment.models import Delivery, OwnTools
 from tst.sim.equipment.queue import DECEMBER, PLAYER
 from tst.sim.ledger import CASH, TOOL_COST, TOOL_SALES, LedgerEntry, LedgerLine
-from tst.sim.money import exact, times
 from tst.sim.state import GameState
 
 RIVALS = "rivals"  # tunable-exempt: a sale's buyer in the deliveries history

@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from typing import Final
 
-from tst.sim import dmath
-from tst.sim.money import exact
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
 
 MONTHS: Final = 12
 

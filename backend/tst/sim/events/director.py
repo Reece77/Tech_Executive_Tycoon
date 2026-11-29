@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 import numpy as np
+from simcore.kernel.money import Cents
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.data import (
@@ -29,7 +30,6 @@ from tst.sim.events.render import loan_names, placeholder_names, render
 from tst.sim.events.triggers import TriggerHit, crisis_hits, triggers
 from tst.sim.founder.persona import public_words
 from tst.sim.markets_public.describe import public_names
-from tst.sim.money import Cents
 from tst.sim.org.rules import org_view
 from tst.sim.press.moments import queue_moment
 from tst.sim.press.names import press_names

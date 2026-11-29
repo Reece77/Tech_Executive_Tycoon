@@ -7,12 +7,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from simcore.kernel.money import Cents
+
 from tst.sim.actions import Interview, MakeOffer
 from tst.sim.data_models import Balance, GameData
 from tst.sim.hiring.recruit import skip_months
 from tst.sim.ledger import AccountCode, LedgerEntry
 from tst.sim.log import LogItem
-from tst.sim.money import Cents
 from tst.sim.org.delegates import DelegateRun, plan_offer_salary, ranked_candidates, still_needed
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState

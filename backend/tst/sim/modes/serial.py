@@ -13,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import format_money
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidModeError
 from tst.sim.finance.captable import fd_shares, person_shares
@@ -22,7 +24,6 @@ from tst.sim.ledger import CASH, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna.exit import EXIT, sale_of
 from tst.sim.modes.models import Venture
-from tst.sim.money import format_money
 from tst.sim.people.models import FOUNDER_ROLE, Employment
 from tst.sim.people.reveal import new_reveal_state
 from tst.sim.rivals.models import VENTURE_KEY
