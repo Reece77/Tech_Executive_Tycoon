@@ -124,3 +124,26 @@ def test_the_copy_check_catches_a_renamed_copy(tmp_path: Path) -> None:
     copy.write_text(source.replace("def round_half_even(", "def rhe("), encoding="utf-8")
     found = {KERNEL_BODIES[d] for d in _functions(copy).values() if d in KERNEL_BODIES}
     assert "money.py:round_half_even" in found and len(found) >= 5
+
+
+REPO = TST.parent.parent
+GONE = frozenset({"tst.sim.money", "tst.sim.dmath"})
+
+
+def test_nothing_imports_a_deleted_kernel_copy() -> None:
+    """Every Python file in the repository (engine, tests, migrations, tools): sub-task 3's
+    first CI run found a migration and three tools still importing the deleted copies."""
+    hits = []
+    for root in (REPO / "backend", REPO / "tools"):
+        for path in sorted(root.rglob("*.py")):
+            if ".venv" in path.parts:
+                continue
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                names: list[str] = []
+                if isinstance(node, ast.ImportFrom) and node.module:
+                    names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
+                elif isinstance(node, ast.Import):
+                    names = [a.name for a in node.names]
+                if GONE & set(names):
+                    hits.append(f"{path.relative_to(REPO)}:{node.lineno}")
+    assert hits == []

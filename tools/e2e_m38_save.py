@@ -49,7 +49,7 @@ from tst.sim.actions.facilities import StaffFacility
 from tst.sim.calendar import ym_to_turn
 from tst.sim.hardware.models import ProductionContract
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry, LedgerLine
-from tst.sim.money import to_millicents
+from simcore.kernel.money import to_millicents
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.refining.actions import BuildRefinery
 from tst.sim.state import (

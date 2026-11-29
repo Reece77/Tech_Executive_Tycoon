@@ -105,7 +105,7 @@ def _seed_geo() -> None:
     from tst.loader import load_all
     from tst.sim.data_models import incumbent_regions
     from tst.sim.geo.formulas import regional_price_cents
-    from tst.sim.money import BP_DENOMINATOR
+    from simcore.kernel.money import BP_DENOMINATOR  # M56 (Reece, 2026-11-29): the same constant
     from tst.sim.products.setup import regional_addressable_at
 
     data = load_all(Settings().data_dir).game_data

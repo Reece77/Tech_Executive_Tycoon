@@ -483,7 +483,7 @@ def _m14_items(loaded: LoadedData) -> list[LogItem]:
     from tst.sim.mna.exit import buyer_of
 
     before = listed()
-    rich = {(buyer_of(before) or 0, CASH): 10**15}
+    rich = {(buyer_of(before) or 0, CASH, USD): 10**15}
     exited, _, sold = apply_public_step(
         before, 1, "takeover_accept", loaded.balance, loaded.game_data, rich
     )

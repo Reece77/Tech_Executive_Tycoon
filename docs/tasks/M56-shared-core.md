@@ -91,6 +91,8 @@ TST's people, hiring, org, actions, automation, events, founder and family (SC-4
 
 6. **Sequencing amended (Reece, 2026-11-29).** M61 has not started: there is no M61 brief, branch or tag, and `main` is still `14d9565`. M56 therefore proceeds now from `main` at `14d9565`, and decision 4's reading is the final baseline, with the late saves added. M56 changes no result, so M61 branches from `main` after `m56-done`, or merges it if it starts first. M56 still edits neither `frontend/` nor any balance key, data file or balance fixture. This replaces decision 3's item 3 as to timing; the rest of decision 3 stands.
 
+7. **One line of an applied migration changed (Reece, 2026-11-29).** Sub-task 3's first CI run failed every save-upgrade test: `migrations/versions/0023_geo.py` imports `BP_DENOMINATOR` from the deleted `tst.sim.money` (a function-local import used when an old save is upgraded). Reece approved changing that one line to `from simcore.kernel.money import BP_DENOMINATOR`: the same constant (10,000), so neither the schema nor the data the migration writes changes. The same run found three tools (`e2e_m38_save.py`, `m8_targets.py`, `m9_targets.py`) and one test with imports the codemod missed. `test_m56_kernel.py::test_nothing_imports_a_deleted_kernel_copy` now scans the engine, tests, migrations and tools. Migration `0009_finance.py` builds a `GameState(...)` by keyword, so sub-task 5 keeps that constructor.
+
 ## For sim-core 0.4 (filled in as found)
 
 Raised on sim-core as [Reece77/Sim-core#2](https://github.com/Reece77/Sim-core/issues/2) (decision 3, item 4):
