@@ -113,3 +113,13 @@ def test_evolve_changes_only_what_it_is_given(turn: int, touched: list[str]) -> 
     assert out.turn == turn
     for name in STATE_FIELDS[2:]:
         assert getattr(out, name) is (changes[name] if name in changes else getattr(s, name))
+
+
+def test_a_state_pickles_whole() -> None:
+    """The balance runs send states to worker processes (M43r's pre-2040 guard)."""
+    import pickle
+
+    s = _state().evolve(people=())
+    t = pickle.loads(pickle.dumps(s))
+    assert t == s and t.meta == s.meta and type(t) is GameState and t._memo == {}
+    assert t.subs == s.subs and t.registry is SUBSTATES

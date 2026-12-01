@@ -96,10 +96,10 @@ def test_quarters_sum_to_the_year() -> None:
     raw = yaml.safe_load(EQUIPMENT.read_text(encoding="utf-8"))
     ef = EquipmentFile.model_validate(raw)
     g = ef.generation("euv_low")
-    from tst.sim.state import GameState
+    from tst.sim.state import GameState, SaveMeta
 
-    s = GameState.__new__(GameState)  # only supplier_years is read
-    object.__setattr__(s, "supplier_years", ())
+    # only supplier_years is read (M56: a real empty state; GameState is a CoreState)
+    s = GameState(save_meta=SaveMeta("t", 1, "s", "normal"), turn=0, companies=())
     for year in (2019, 2023):
         total = sum(ed.quarter_tools(s, g, ed.year_turn(year) + 3 * q) for q in range(4))
         assert total == g.shipments_in(year)

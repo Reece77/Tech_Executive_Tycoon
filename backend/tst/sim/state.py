@@ -19,7 +19,7 @@ from simcore.state import CoreState, SubStateRegistry, SubStateSpec
 from simcore.state import SaveMeta as CoreMeta
 
 from tst.sim.automation.models import AreaDecision, AreaOwner, HeadcountTarget
-from tst.sim.calendar import HISTORY_START_TURN
+from tst.sim.calendar import HISTORY_START_TURN, turn_to_ym
 from tst.sim.commodities.models import CommodityDeal
 from tst.sim.contracts.models import FoundryContract, Relation
 from tst.sim.dynasty.models import DynastyState
@@ -1391,6 +1391,11 @@ class GameState(CoreState):
         """A new state with `changes` (M56: what `dataclasses.replace` did before GameState
         became a CoreState); each change goes to its group, the others are shared."""
         return _copy_state(self, dict(changes))
+
+    def __reduce__(self) -> tuple[object, ...]:
+        """Pickled as its turn, groups and meta (the balance runs send states to worker
+        processes; `subs` is a read-only mapping, rebuilt from the groups)."""
+        return (_rebuild_state, (self.turn, _GET_GROUPS(self), self.meta))
 
     @property
     def save_meta(self) -> SaveMeta:
@@ -3667,6 +3672,12 @@ for _name, _index in FIELD_GROUP.items():
 del _name, _index
 
 
+def _rebuild_state(turn: int, groups: tuple[object, ...], meta: CoreMeta) -> GameState:
+    new = object.__new__(GameState)
+    _assemble(new, turn, groups, meta)
+    return new
+
+
 def core_meta(save_meta: SaveMeta, mode: GameMode | None) -> CoreMeta:
     """sim-core's save metadata, derived from TST's (M56): turn 0 is January 2010 (ADR-0024);
     the first month played is the world's start (world_start_turn)."""
@@ -3674,7 +3685,7 @@ def core_meta(save_meta: SaveMeta, mode: GameMode | None) -> CoreMeta:
         name=save_meta.name,
         master_seed=save_meta.master_seed,
         game="tst",
-        start_ym=(2010, 1),
+        start_ym=turn_to_ym(0),
         start_turn=world_start_turn(mode),
         status=save_meta.game_state,
     )
