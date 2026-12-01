@@ -219,7 +219,7 @@ def write_text(
     if not writer.live or not writer.can_spend():
         return fallback, "template"
     system, user = text_prompt(kind, facts, state.player.name)
-    completion = writer.adapter.generate_text(TextPrompt(kind, system, user, fallback))  # type: ignore[arg-type]
+    completion = writer.adapter.generate_text(TextPrompt(kind, system, user, fallback))
     text = completion.content if isinstance(completion.content, str) else None
     ok = bool(text and text.strip())
     writer.record(kind, system + "\n" + user, completion, "ok" if ok else "rejected")

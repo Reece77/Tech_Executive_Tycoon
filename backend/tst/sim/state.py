@@ -3659,6 +3659,14 @@ _SAVE: Final = GROUPS.index("save")
 _MODES: Final = GROUPS.index("modes")
 
 
+# The read properties run in C (M56): each field's typed property above is for mypy and
+# documentation; at runtime it is `attrgetter("_g_<group>.<field>")`, the same value without a
+# Python frame per read.
+for _name, _index in FIELD_GROUP.items():
+    setattr(GameState, _name, property(attrgetter(f"{_GROUP_SLOT[GROUPS[_index]]}.{_name}")))
+del _name, _index
+
+
 def core_meta(save_meta: SaveMeta, mode: GameMode | None) -> CoreMeta:
     """sim-core's save metadata, derived from TST's (M56): turn 0 is January 2010 (ADR-0024);
     the first month played is the world's start (world_start_turn)."""

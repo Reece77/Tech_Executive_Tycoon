@@ -304,12 +304,15 @@ def test_a_failed_backup_is_logged_and_the_month_stays_played(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    from simcore_db import backup as core_backup
+
     from tst.db import backup
 
-    def broken(*_: object) -> Path:
+    def broken(*_: object, **__: object) -> Path:
         raise OSError("disk full")
 
-    monkeypatch.setattr(backup, "periodic_backup", broken)
+    # M56: the backup thread is simcore_db's, and calls its own periodic_backup
+    monkeypatch.setattr(core_backup, "periodic_backup", broken)
     for _ in range(12):
         run_turn(save, loaded)
     backup.wait(save)
