@@ -220,8 +220,25 @@ def apply_entries(
     balances: LedgerBalances, entries: Iterable[_core.LedgerEntry]
 ) -> dict[tuple[int, AccountCode, CurrencyCode], Cents]:
     """Return a new balance mapping with the entries posted, each checked against TST's chart.
-    The input is not modified."""
-    return _core.apply_entries(balances, entries, CHART)
+    The input is not modified.
+
+    `_core.apply_entries(balances, entries, CHART)` with the chart's check written for TST's two
+    books (M56 decision 15: an account is the personal book's when it starts with
+    PERSONAL_DIGIT); anything else, or a line outside its entry's book, goes to `CHART.check`,
+    which raises sim-core's own error."""
+    result = dict(balances)
+    for entry in entries:
+        book = entry.book
+        personal = book == "personal"
+        if not personal and book != "company" and book != "":
+            CHART.check(entry)
+        for line in entry.lines:
+            account = line.account
+            if (account[:1] == PERSONAL_DIGIT) is not personal:
+                CHART.check(entry)
+            key = (entry.entity_id, account, line.currency)
+            result[key] = result.get(key, 0) + line.amount
+    return result
 
 
 def account_balance(

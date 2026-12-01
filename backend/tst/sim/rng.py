@@ -11,7 +11,9 @@ import hashlib
 from types import MappingProxyType
 from typing import Final
 
+import numpy as np
 from simcore.kernel import rng as _core
+from simcore.kernel.errors import InvalidSeedError, UnknownStreamError
 from simcore.kernel.rng import StreamTable
 
 # TST's own rows (M56, SC-3; sim-core SC-0002). Append-only. Never renumber or reuse an id: that
@@ -222,3 +224,26 @@ class RngFactory(_core.RngFactory):
 
     def __init__(self, master_seed: int, table: StreamTable = TABLE) -> None:
         super().__init__(master_seed, table)
+
+    def stream(self, turn: int, name: str, *key: int) -> np.random.Generator:
+        """sim-core's `stream` (`derive` on the table's id) with its checks inline, as TST's
+        own was before M56 (decision 15: about 1,900 streams a late month). The seed was checked
+        once by `__init__`; the generator is sim-core's derivation, unchanged."""
+        ids = self._table.ids
+        if name not in ids:
+            raise UnknownStreamError(f"unknown RNG stream {name!r}; register it")
+        if isinstance(turn, bool) or not isinstance(turn, int):
+            raise InvalidSeedError(f"turn must be an int, got {type(turn).__name__}")
+        if not -NEGATIVE_TURN_BASE < turn < NEGATIVE_TURN_BASE:
+            raise InvalidSeedError(f"turn out of range for an RNG stream: {turn}")
+        for part in key:
+            if isinstance(part, bool) or not isinstance(part, int):
+                raise InvalidSeedError(f"stream keys must be ints, got {key!r}")
+            if part <= -NEGATIVE_TURN_BASE:
+                raise InvalidSeedError(f"stream key out of range: {key!r}")
+        if turn >= 0 and (not key or min(key) >= 0):
+            spawned = (turn, ids[name], *key)
+        else:
+            spawned = (turn_key(turn), ids[name], *(turn_key(p) for p in key))
+        seq = np.random.SeedSequence(entropy=self._master_seed, spawn_key=spawned)
+        return np.random.Generator(np.random.PCG64(seq))
