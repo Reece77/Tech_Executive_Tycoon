@@ -102,7 +102,7 @@ All of v5 is built and merged: family and succession (M36), dynasty mode to 2069
 | M53, telecom | C |
 | M54, financial services (banking, payments, insurance, currencies) | C |
 | M55, media and entertainment | C |
-| M56, the shared core (deferred unless the law firm game outgrows a fork) | engineering |
+| M56, the shared core (moved to v7, between rounds 1 and 2; Reece 2026-11-29) | engineering |
 | M58, a real executable with automatic updates | engineering, early |
 | M59, CI at scale: parallel `check` and `e2e`, cached fixtures (after M55, before the rest) | engineering |
 | M57r-A and M57r-B, review 10's fixes (done; v6.0.1 released) | engineering |
@@ -120,3 +120,19 @@ All of v6 is built and merged: the first balance pass (M46), negotiations, meeti
 - **Every second playtest on a played save,** not only constructed ones.
 - **Before scheduling anything, ask whether something can be removed or automated instead.**
 - **Lanes:** up to three at once, with CLAUDE.md §9's decision rules; one named session merges each milestone.
+
+## Phase 6: v7, depth and the player's experience
+
+**Reece's decision (2026-11-29):** A then B: a balance pass that turns every suite green, deeper rivals and people, then onboarding, a tutorial campaign and an interface that fits the game's size. Outline: `docs/v7-outline.md`.
+
+| Milestone | Direction | Round |
+| --- | --- | --- |
+| M61, v7 balance pass one | A | 1 |
+| M64, interface audit and information architecture | B | 1 |
+| M56, the shared core (TST onto sim-core): done 2026-12-01 | engineering | done |
+| M62, rivals with strategies | A | 2 |
+| M63, people depth | A | 2 |
+| M65, onboarding and the tutorial campaign | B | 2 |
+| M66, screen consolidation | B | 3 |
+| M67, v7 balance and polish; releases v7.0.0 | — | 3 |
+
