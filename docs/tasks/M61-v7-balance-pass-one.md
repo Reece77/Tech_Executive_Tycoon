@@ -52,7 +52,34 @@ Plus the 15 `v7` known-miss rows.
 
 ## Decisions made
 
-(filled in by the session)
+### 1. Readings at the start (sub-task 1)
+
+The full nightly (run 46705379335) and weekly (run 46705384353) on `6c80f56`, M56's merge, which is the engine `main` carries (`dca4502` adds docs only). Seeds are each job's own: V1-V4 ten-year 1-10; the V4/V5 thirty-year jobs (`weekly-v4-a/b/c`, `weekly-m43-*`) seeds 1-10, 11-20 and 21-30 per letter; V5 to 2039 seeds 1-10.
+
+| Check (job) | Reading | Band or bound | Seeds | State |
+| --- | --- | --- | --- | --- |
+| V1 most wins of one strategy (weekly-v1to4) | research_heavy 6, steady_regions 3, integrator 1 | each <= 5 of 10 | 1-10 | FAIL |
+| V2 research_heavy / steady_regions ARR | 1.35x | 1.0-1.4x | 1-10 | ok |
+| V2.wins research_heavy wins | 6 of 10 | <= 4 | 1-10 | FAIL |
+| V4 ceo / steady_regions ARR | 1.53x | 0.85-1.4x (known bound 1.47x) | 1-10 | FAIL |
+| V4.T1.1 platform_owner / devices_regions (weekly-v4-b, v4-c) | 0.76x, 0.79x | 0.90-1.40x (known down to 0.85x) | 11-20, 21-30 | FAIL |
+| V4.T1.3 litho_bet / full_integrator (weekly-v4-a) | 0.89x | 0.90-1.40x | 1-10 | FAIL |
+| V4.T2 most wins by a v4 strategy | 5 (litho_bet) | <= 4 (known, v7) | 1-10 | known |
+| V4.T4 power_hyperscaler's capacity gap | +0 months | >= 12 (known, v7) | 1-30 | known |
+| V5.T1 ev_integrator / full_integrator (weekly-m43-a1, a2, c1) | 0.76x, 0.70x, 0.88x | 0.90-1.40x | 1-10, 11-20, 21-30 | FAIL |
+| V5.T1 space_and_defence / devices_regions (weekly-m43-c2) | 0.90x (0.896) | 0.90-1.40x | 21-30 | FAIL |
+| V5.cells steady_regions / research_heavy (weekly-v5) | 73% of 120 / 69% of 96 | >= 75% (known while <= 30% empty) | 1-10 | known / FAIL |
+| V5.cats (weekly-v5) | 6 category-decades each | none (known, v7) | 1-10 | known |
+| M30 2039 month (weekly-v6-integrator) | median 925 ms, worst 1,972 ms, runner x1.38 | 1,000 ms adjusted | v6 save | FAIL (weekly-v6 itself passed) |
+| M37 52.5 T1 pre-2040 hashes, M32 history (nightly shard 4) | every run differs after turn 0 | identical | 1-3 | FAIL: M56 changed the state digest, not results |
+| M50 60.3 T2 rounds clause (nightly shard 2) | -7% (5/26 vs 12/67) | >= 40% fewer | 1-10 | FAIL |
+| M50 60.3 T2 failures clause | 1/18 vs 0/5 (no ratio) | >= 2x | 1-10 | unmeasurable, printed |
+| M31 T3 own store (nightly) | 4.1% of revenue (M57) | >= 5% | 1-10 | not reached: its shard was cancelled; M57's reading |
+| M51.T2.no_acquisitions | 3.7% rise (M57) | bound 3% | 1-10 | not reached: its shard was cancelled; M57's reading |
+| nightly shards 1, 5, 6 | cancelled at the 180-minute limit | finish | - | FAIL: timing (main's own nightly on `dca4502` is the comparison) |
+| every other nightly and weekly job | green | - | - | ok |
+
+The 15 `v7` rows at the start: V3.ai, V5.cells, V5.cats, I1, V4.T4, M13b.T1, M22.T2.variant, V4.T1.1, V4, V4.T2, M54.T5, M52.economy_2100, M51.T2.hard_rivals, M51.T2.no_acquisitions, M51.T2.no_automation.
 
 ## Follow-ups
 
