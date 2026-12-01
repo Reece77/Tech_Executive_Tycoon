@@ -23,8 +23,8 @@ def test_the_list_after_m46() -> None:
     rule, PM ruling 2026-11-28: every month under 1,000 ms runner-adjusted)."""
     assert [m.target for m in KNOWN_MISSES][:4] == ["V3.ai", "V5.cells", "V5.cats", "I1"]
     owners = {m.target: m.owner for m in KNOWN_MISSES}
-    # M57 (its brief, sub-task 7): every row is carried to v7
-    assert set(owners.values()) == {"v7"}
+    # M57 (its brief, sub-task 7): every row is carried to v7; M61 owns them to v7 milestones
+    assert set(owners.values()) <= {"v7", "M62", "M63", "M67"}
     for closed in (
         "T2",
         "M10.T3",
@@ -111,8 +111,8 @@ def test_m43a_misses_are_known_to_m57_within_their_bounds() -> None:
 
     for target in ("M13b.T1", "M22.T2.variant", "V4.T1.1"):
         assert known_miss(target).owner == "v7"  # type: ignore[union-attr]
-    # V2.wins closed by steady_regions' once-a-month marketing (PM ruling 2026-11-21): 4/10
-    assert known_miss("V2.wins") is None
+    # V2.wins closed by steady_regions' once-a-month marketing (PM ruling 2026-11-21): 4/10;
+    # M61 (Reece, 2026-12-01) carries it to M67 at 6 of 10, as V1 (test_m61_rows)
     # closed by M43 sub-task 3 (25.1's floor at the game's economy): 10/10 listed
 
     def reading(target: str, score: float) -> str:
@@ -127,7 +127,6 @@ def test_m43a_misses_are_known_to_m57_within_their_bounds() -> None:
     def row(target: str, score: float) -> str:
         return verdict(Row(target, "", "", "", False, score=score))
 
-    assert row("V2.wins", 5.0) == "fail"
     assert row("V3.margin", 0.001) == "fail"  # closed in M46: +0.4 pts
     assert row("V4.T1.1", 0.30) == "known" and row("V4.T1.1", 0.31) == "fail"  # 0.85x
 
@@ -158,3 +157,15 @@ def test_m57r_b_rows() -> None:
     )
     assert verdict(Reading("M51.T2.no_acquisitions", False, 0.10 - (1 - 569.5 / 553.0))) == "known"
     assert verdict(Reading("M51.T2.hard_rivals", False, 0.10)) == "fail"  # past a 1% drop's
+
+
+def test_m61_rows() -> None:
+    """M61 (Reece, 2026-12-01): research_heavy's 6 of 10 wins (V1, V2.wins) carried to M67,
+    since every research key that closes them takes 21.8 target 2 below its band."""
+
+    def row(target: str, score: float) -> str:
+        return verdict(Row(target, "", "", "", False, score=score))
+
+    for target in ("V1", "V2.wins"):
+        assert known_miss(target).owner == "M67"  # type: ignore[union-attr]
+        assert row(target, 6.0) == "known" and row(target, 7.0) == "fail"
