@@ -123,6 +123,8 @@ Beyond import swaps and the constructor's field name (`company_id=` to `entity_i
 - `tests/integration/test_persistence.py::test_a_failed_backup_is_logged_and_the_month_stays_played`: the failing backup is patched where the backup thread now calls it (`simcore_db.backup.periodic_backup`); the stand-in accepts the `suffix` keyword sim-core passes.
 - `tests/integration/test_m57r_b_saves.py`: clears the at-head memo where it now lives (`migrate.MIGRATOR._at_head`).
 - `tests/conftest.py`: `--update-golden` comes from `simcore_testing.plugin`.
+- `tests/unit/test_m33_equipment.py`: its stand-in state was built with `GameState.__new__` and `object.__setattr__` on two fields, which a state of grouped sub-states cannot hold; it now builds a real `GameState` with the same two fields. The assertions are unchanged.
+- `tests/balance/test_balance_smoke.py`: unpacks the three-part balance key.
 
 ## For sim-core 0.4 (filled in as found)
 
