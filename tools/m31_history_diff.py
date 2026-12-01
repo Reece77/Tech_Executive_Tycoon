@@ -31,7 +31,7 @@ def books(fees_from: str, seed: int) -> list[tuple[int, int, str, tuple[tuple[st
         assert game.last_result is not None
         for e in game.last_result.ledger_entries:
             out.append(
-                (e.turn, e.company_id, e.memo, tuple((x.account, x.amount) for x in e.lines))
+                (e.turn, e.entity_id, e.memo, tuple((x.account, x.amount) for x in e.lines))
             )
     return out
 

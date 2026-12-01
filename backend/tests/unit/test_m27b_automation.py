@@ -165,7 +165,7 @@ def test_a_subsidiary_s_area_decisions_post_to_its_own_ledger() -> None:
     action = StartDeskStudy(ceo, "oceania", "lithium_carbonate", company_id=sub)
     assert run.attempt(sub, action)
     assert run.entries
-    assert {entry.company_id for entry in run.entries} == {sub}
+    assert {entry.entity_id for entry in run.entries} == {sub}
     assert run.balances[(sub, CASH, USD)] < game.balances[(sub, CASH, USD)]
     assert run.balances.get((PLAYER, CASH, USD)) == game.balances.get((PLAYER, CASH, USD))
     # carried out in the founder's name (the group's exploration), at the owner's workload

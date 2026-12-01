@@ -44,7 +44,7 @@ def books(data: LoadedData, seed: int) -> list[Entry]:
         assert game.last_result is not None
         for e in game.last_result.ledger_entries:
             out.append(
-                (e.turn, e.company_id, e.memo, tuple((x.account, x.amount) for x in e.lines))
+                (e.turn, e.entity_id, e.memo, tuple((x.account, x.amount) for x in e.lines))
             )
     return out
 
@@ -73,7 +73,7 @@ def main() -> None:
         t: Counter[int] = Counter()
         for _turn, cid, _memo, lines in entries:
             for acct, x in lines:
-                if acct in (REVENUE_SUBSCRIPTIONS, PLATFORM_FEES, USD):
+                if acct in (REVENUE_SUBSCRIPTIONS, PLATFORM_FEES):
                     t[cid] -= x
         return t
 

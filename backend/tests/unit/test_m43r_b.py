@@ -263,7 +263,7 @@ def test_royalties_post_exact_half_even_cents(loaded: LoadedData) -> None:
     state = replace(state, pharma_programmes=(p,), pharma_deals=(deal,))
     month = DrugMonth(state.turn, p.id, rival.id, 0.0, sales, sales)
     _, entries, _ = licensing.month(state, (month,), b, d)
-    paid = [e for e in entries if e.company_id == PLAYER]
+    paid = [e for e in entries if e.entity_id == PLAYER]
     assert [e.lines[0].amount for e in paid] == [round(Fraction(sales) * Fraction(str(rate)))]
 
 
@@ -483,18 +483,18 @@ def test_an_out_licensed_programme_is_filed_approved_and_pays_its_licensor(
     final = state.pharma_deals[0]
     assert final.milestones_paid == MILESTONES
     each = deal.milestones_cents // MILESTONES
-    paid_player = [e for e in milestone if e.company_id == PLAYER]
+    paid_player = [e for e in milestone if e.entity_id == PLAYER]
     assert -sum(e.lines[1].amount for e in paid_player) == each * MILESTONES  # all three, once
     at_approval = [e for e in milestone if e.turn >= approved_at]
-    assert sorted(e.company_id for e in at_approval) == sorted([PLAYER, lilly.id])
+    assert sorted(e.entity_id for e in at_approval) == sorted([PLAYER, lilly.id])
     assert all(e.lines[0].amount == each for e in at_approval)  # the approval's, once each book
     assert sum(sales) > 0
     got = sum(
-        line.amount for e in royalties if e.company_id == PLAYER for line in e.lines
+        line.amount for e in royalties if e.entity_id == PLAYER for line in e.lines
         if line.account == LICENSE_REVENUE
     )  # fmt: skip
     owed = sum(
-        line.amount for e in royalties if e.company_id == lilly.id for line in e.lines
+        line.amount for e in royalties if e.entity_id == lilly.id for line in e.lines
         if line.account == ROYALTIES
     )  # fmt: skip
     assert -got == owed == sum(times(s, deal.royalty) for s in sales if s > 0) > 0

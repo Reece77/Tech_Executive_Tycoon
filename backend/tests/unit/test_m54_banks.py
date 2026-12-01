@@ -85,7 +85,7 @@ def test_partner_bank_shares_interest_without_capital(loaded: LoadedData) -> Non
             x.amount
             for e in entries
             for x in e.lines
-            if x.account == CASH and e.company_id == PLAYER
+            if x.account == CASH and e.entity_id == PLAYER
         )
     bank = state.finserv.banks[0]
     assert bank.status == "partner" and bank.deposits_cents > 0
@@ -107,7 +107,7 @@ def test_a_chartered_bank_balances_and_earns_a_margin(loaded: LoadedData) -> Non
         state, entries, _ = phase.after_sales(s, rng, b, d)
         for e in entries:
             assert sum(x.amount for x in e.lines) == 0
-            if e.company_id == PLAYER:
+            if e.entity_id == PLAYER:
                 for x in e.lines:
                     net[x.account] = net.get(x.account, 0) + x.amount
     bank = state.finserv.banks[0]

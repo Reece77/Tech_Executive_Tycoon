@@ -72,7 +72,7 @@ def test_tariffs_keep_the_ledger_balanced(year: int, units: int, months: int) ->
         cash = sum(
             line.amount
             for e in result.ledger_entries
-            if e.company_id == PLAYER
+            if e.entity_id == PLAYER
             for line in e.lines
             if line.account == CASH
         )
@@ -82,7 +82,7 @@ def test_tariffs_keep_the_ledger_balanced(year: int, units: int, months: int) ->
         taxed = [
             line.amount
             for e in result.ledger_entries
-            if e.company_id == PLAYER
+            if e.entity_id == PLAYER
             for line in e.lines
             if line.account == TARIFFS
         ]

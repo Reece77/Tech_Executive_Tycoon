@@ -104,7 +104,7 @@ def test_energy_and_money_balance(
     ppa = next(x for x in new.ppas if x.id == pid)
     assert ppa.used_mwh == pytest.approx(pm.ppa_mwh, abs=1e-3) and ppa.used_mwh <= ppa_mwh + EPS
     # money: one balanced entry, cash the other side of energy and energy sales
-    mine = [e for e in entries if e.company_id == PLAYER]
+    mine = [e for e in entries if e.entity_id == PLAYER]
     assert len(mine) <= 1
     total = {ENERGY: 0, ENERGY_SALES: 0, CASH: 0}
     for e in mine:

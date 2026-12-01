@@ -103,7 +103,7 @@ def group(save_dir: Path, name: str, data: LoadedData) -> Path:
 
         def _keep_group_lines(self, entries: Sequence[LedgerEntry]) -> None:
             mine = group_ids(self.state)
-            kept.extend(e for e in entries if e.company_id in mine)
+            kept.extend(e for e in entries if e.entity_id in mine)
             super()._keep_group_lines(entries)
 
     game = Keeping(data, state, apply_entries({}, entries))

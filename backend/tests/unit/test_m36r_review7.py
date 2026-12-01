@@ -196,7 +196,7 @@ def test_an_approved_never_action_in_a_subsidiary_runs_as_the_founder(
     if kind == "terminate_contract":
         assert after[0] == "ended"
         (entry,) = out.ledger_entries  # the subsidiary's books, once
-        assert entry.company_id == sub
+        assert entry.entity_id == sub
     else:
         assert after == [(sub, "china", "grey")]
         assert out.ledger_entries == ()
@@ -494,7 +494,7 @@ def _seller_fees(entries: list[LedgerEntry], company: int) -> int:
     return sum(
         line.amount
         for e in entries
-        if e.company_id == company
+        if e.entity_id == company
         for line in e.lines
         if line.account in (PLATFORM_FEES, INTERCOMPANY_PURCHASES)
     )
@@ -506,7 +506,7 @@ def _owner_fees(entries: list[LedgerEntry], company: int) -> int:
     return -sum(
         line.amount
         for e in entries
-        if e.company_id == company
+        if e.entity_id == company
         for line in e.lines
         if line.account in (PLATFORM_FEE_REVENUE, INTERCOMPANY_SALES)
     )
@@ -654,7 +654,7 @@ def test_group_os_licences_are_intercompany_and_eliminate(case: str, tmp_path: P
         return sum(
             line.amount
             for e in entries
-            if e.company_id == company
+            if e.entity_id == company
             for line in e.lines
             if line.account == account
         )
@@ -667,7 +667,7 @@ def test_group_os_licences_are_intercompany_and_eliminate(case: str, tmp_path: P
         types = {a.code: a.type for a in data.game_data.accounts}
         by: dict[int, list[tuple[int, str, int]]] = {}
         for e in entries:
-            by.setdefault(e.company_id, []).extend((e.turn, x.account, x.amount) for x in e.lines)
+            by.setdefault(e.entity_id, []).extend((e.turn, x.account, x.amount) for x in e.lines)
         members = [(by.get(c, []), state.turn - 1) for c in sorted(group - {PLAYER})]
         lines = consolidated_lines(by.get(PLAYER, []), members, types)
         for account in (

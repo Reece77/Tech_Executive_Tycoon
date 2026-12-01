@@ -105,7 +105,7 @@ def _lines(entries: tuple, account: str, company: int = 1) -> int:  # type: igno
     return sum(
         line.amount
         for e in entries
-        if e.company_id == company
+        if e.entity_id == company
         for line in e.lines
         if line.account == account
     )

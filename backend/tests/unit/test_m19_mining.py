@@ -55,7 +55,7 @@ def _sum(entries: list[LedgerEntry], account: str, company: int | None = None) -
     return sum(
         x.amount
         for e in entries
-        if company is None or e.company_id == company
+        if company is None or e.entity_id == company
         for x in e.lines
         if x.account == account
     )

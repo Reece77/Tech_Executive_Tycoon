@@ -78,7 +78,7 @@ def test_pharma_entries_balance_through_launch_price_and_cliff(
     booked = -sum(
         line.amount
         for e in entries
-        if e.company_id == player
+        if e.entity_id == player
         for line in e.lines
         if line.account == DRUG_SALES
     )

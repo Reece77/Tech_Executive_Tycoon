@@ -75,7 +75,7 @@ def test_acquiring_pays_interchange_and_fraud(loaded: LoadedData) -> None:
         {"pay_merchants": (57500, 1000.0)},
     )
     entries, shown = payments.acquiring_entries(state, b, d)
-    mine = [e for e in entries if e.company_id == PLAYER]
+    mine = [e for e in entries if e.entity_id == PLAYER]
     assert len(mine) == 1 and sum(x.amount for x in mine[0].lines) == 0
     volume, fee, fraud = shown[(PLAYER, NA)]
     assert volume == payments.acquired_cents(1000.0, d)
@@ -135,7 +135,7 @@ def test_an_insurer_reserves_pays_and_earns_on_its_float(loaded: LoadedData) -> 
         state, entries, _ = phase.after_sales(replace(state, turn=start + k), rng, b, d)
         for e in entries:
             assert sum(x.amount for x in e.lines) == 0
-            if e.company_id == PLAYER:
+            if e.entity_id == PLAYER:
                 for x in e.lines:
                     if x.account in net:
                         net[x.account] += x.amount

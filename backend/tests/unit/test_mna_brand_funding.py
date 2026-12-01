@@ -44,7 +44,9 @@ def test_the_parent_funds_a_shortfall_up_to_a_month(
     }
     entries = integration._fund_brands(game.state, balances, loaded.balance, loaded.game_data)
     amount = round(paid * costs)
-    lines = {(e.company_id, line.account): line.amount for e in entries for line in e.lines}
+    lines = {
+        (e.entity_id, line.account, line.currency): line.amount for e in entries for line in e.lines
+    }
     assert lines[(zoho, CASH, USD)] == amount and lines[(zoho, COMMON_EQUITY, USD)] == -amount
     assert lines[(1, INVESTMENT_SUBSIDIARIES, USD)] == amount and lines[(1, CASH, USD)] == -amount
     assert all(sum(line.amount for line in e.lines) == 0 for e in entries)
