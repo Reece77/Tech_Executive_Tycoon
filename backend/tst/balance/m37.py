@@ -18,7 +18,7 @@ import itertools
 import json
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
@@ -49,7 +49,7 @@ def legacy_view(state: GameState) -> GameState:
     read as None (a standard campaign has no mode)."""
     mode = state.mode
     if mode is not None and mode == GameMode(kind="campaign", length="dynasty"):
-        return replace(state, mode=None)
+        return state.evolve(mode=None)
     return state
 
 

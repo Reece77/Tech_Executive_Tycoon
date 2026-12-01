@@ -73,7 +73,7 @@ def _record(
         product_id=product_id,
         detail=f"{company.name} {detail}",
     )
-    return with_rival_move(replace(state, next_ids=ids), move), move
+    return with_rival_move(state.evolve(next_ids=ids), move), move
 
 
 def record_move(
@@ -223,8 +223,7 @@ def sell_first_in(
         state = with_regional_segment(
             state, RegionalSegment(product_id, region, seg.segment, price, added_turn=state.turn)
         )
-    state = replace(
-        state,
+    state = state.evolve(
         product_segments=tuple(s for s in state.product_segments if s.product_id != product_id),
     )
     return with_product_region(state, ProductRegion(product_id, region, state.turn, state.turn))
@@ -332,7 +331,7 @@ def found_company(
     (15.4). People come from `gen`, else stream people_gen keyed (company_id, 1)."""
     company_id = max(c.id for c in state.companies) + 1
     product_id, ids = state.next_ids.take("product")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     company = CompanyState(
         id=company_id,
         name=name,

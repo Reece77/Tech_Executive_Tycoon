@@ -161,7 +161,7 @@ def _cap_table(state: GameState, company_id: int, owner: Ownership) -> GameState
         name=state.company(owner.owner_id).name,
     )
     rest = BASE_SHARES - entry.shares
-    out = replace(state, cap_entries=(*state.cap_entries, entry))
+    out = state.evolve(cap_entries=(*state.cap_entries, entry))
     if rest:
         out = _add_holder(out, company_id, rest, "group", None, "Outside shareholders")
     return out
@@ -173,8 +173,8 @@ def _add_holder(
     for e in state.company_cap(company_id):
         if e.holder_kind == kind and e.firm == firm and e.name == name:
             moved = replace(e, shares=e.shares + shares)
-            return replace(
-                state, cap_entries=tuple(moved if x.id == e.id else x for x in state.cap_entries)
+            return state.evolve(
+                cap_entries=tuple(moved if x.id == e.id else x for x in state.cap_entries)
             )
     entry = CapEntry(
         id=max((e.id for e in state.cap_entries), default=0) + 1,
@@ -186,15 +186,15 @@ def _add_holder(
         firm=firm,
         name=name,
     )
-    return replace(state, cap_entries=(*state.cap_entries, entry))
+    return state.evolve(cap_entries=(*state.cap_entries, entry))
 
 
 def _owner_shares(state: GameState, company_id: int, owner_name: str, delta: int) -> GameState:
     for e in state.company_cap(company_id):
         if e.holder_kind == "group" and e.name == owner_name:
             moved = replace(e, shares=e.shares + delta)
-            return replace(
-                state, cap_entries=tuple(moved if x.id == e.id else x for x in state.cap_entries)
+            return state.evolve(
+                cap_entries=tuple(moved if x.id == e.id else x for x in state.cap_entries)
             )
     return state
 
@@ -312,8 +312,7 @@ def buy_out(
         for e in state.company_cap(cid)
         if not (e.holder_kind == "group" and e.name == owner_name)
     )
-    state = replace(
-        state,
+    state = state.evolve(
         cap_entries=tuple(
             e
             for e in state.cap_entries
@@ -321,8 +320,7 @@ def buy_out(
         ),
     )
     state = _owner_shares(state, cid, owner_name, others)
-    state = replace(
-        state,
+    state = state.evolve(
         group_listings=tuple(x for x in state.group_listings if x.company_id != cid),
         rival_listings=tuple(x for x in state.rival_listings if x.company_id != cid),
     )
@@ -362,8 +360,7 @@ def carve_out(
     state, entry = _sell(
         state, held, action.stake_bp, price, f"Carve-out of {company.name}", balances, data
     )
-    state = replace(
-        state,
+    state = state.evolve(
         group_listings=(
             *state.group_listings,
             GroupListing(cid, state.turn, "carve_out", BASE_SHARES),
@@ -414,8 +411,7 @@ def spin_off(
     )
     state = with_ownership(state, replace(held, to_turn=state.turn, end_reason="spun_off"))
     state = with_company(state, replace(company, parent_id=None))
-    state = replace(
-        state,
+    state = state.evolve(
         mandates=tuple(m for m in state.mandates if m.company_id != cid),
         group_pitches=tuple(
             replace(p, status="lapsed", resolved_turn=state.turn)
@@ -441,8 +437,7 @@ def spin_off(
         round(Fraction(founder_bp(state, held.owner_id), FULL_STAKE_BP) * given) if founder else 0
     )
     if founder is not None and mine > 0:
-        state = replace(
-            state,
+        state = state.evolve(
             personal_stakes=(
                 *state.personal_stakes,
                 PersonalStake(founder.id, cid, mine, state.turn),

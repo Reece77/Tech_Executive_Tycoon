@@ -142,7 +142,7 @@ def _contract(state: GameState, action: AgreeContractValue) -> Outcome:
         replace(x, value_cents=action.value_cents) if x.id == c.id else x
         for x in state.gov_contracts
     )
-    return Outcome(replace(state, gov_contracts=contracts))
+    return Outcome(state.evolve(gov_contracts=contracts))
 
 
 def _settle(
@@ -220,7 +220,7 @@ def _walk(
             replace(x, status="terminated", end_turn=turn) if x.id == action.deal_id else x
             for x in state.gov_contracts
         )
-        state = replace(state, gov_contracts=contracts)
+        state = state.evolve(gov_contracts=contracts)
     elif kind == "settlement":
         choice = choice_for(state, action.deal_id, CONTEST)
         return choose_event(
@@ -231,7 +231,7 @@ def _walk(
             replace(a, until_turn=turn) if a.id == action.deal_id else a
             for a in state.pharma_assets
         )
-        state = replace(state, pharma_assets=assets)
+        state = state.evolve(pharma_assets=assets)
     return Outcome(state)
 
 

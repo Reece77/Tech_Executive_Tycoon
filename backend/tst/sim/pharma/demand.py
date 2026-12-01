@@ -25,7 +25,7 @@ region a drug sells in. Rivals' key drugs lose the player's share of their indic
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Final
 
 from simcore.kernel import dmath
@@ -278,7 +278,7 @@ def month(
                 months.append(DrugMonth(turn, p.id, cid, patients, revenue, round(us), generic))
     keep = turn - balance.pharma.history_months
     recent = tuple(m for m in state.pharma_months if m.turn > keep)
-    state = replace(state, pharma_months=(*recent, *months))
+    state = state.evolve(pharma_months=(*recent, *months))
     # money-exact: rate: the month's pool, rounded once here
     out.generic_cents = round(generic_cents * scale / pd.MONTHS)
     return state, entries, out
@@ -305,4 +305,4 @@ def us_revenue_year(state: GameState, programme_id: int) -> int:
 
 
 def with_ira(state: GameState, picks: list[IraPick]) -> GameState:
-    return replace(state, pharma_ira=(*state.pharma_ira, *picks))
+    return state.evolve(pharma_ira=(*state.pharma_ira, *picks))

@@ -456,7 +456,7 @@ def month(
             entries += more
         out.append(title)
     media = replace(state.media, titles=tuple(out))
-    return replace(state, media=media), entries, logs
+    return state.evolve(media=media), entries, logs
 
 
 def _fee_entries(title: Title, fees: Fees, state: GameState, entries: list[LedgerEntry]) -> int:

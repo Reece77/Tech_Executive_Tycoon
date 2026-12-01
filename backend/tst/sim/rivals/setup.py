@@ -162,7 +162,7 @@ def hire_key_people(
         )
         person = replace(person, salary_expectation_cents=None)
         salary = times(market_salary_cents(role.key, level, balance, data), salary_mult)
-        state = replace(with_person(state, person), next_ids=ids)
+        state = (with_person(state, person)).evolve(next_ids=ids)
         state = with_employment(
             state,
             Employment(

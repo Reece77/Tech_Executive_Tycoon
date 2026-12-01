@@ -231,7 +231,7 @@ def sign(
     t = terms(state, company_id, instrument, balance, data)
     assert t.lender is not None
     loan_id, ids = state.next_ids.take("loan")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     rnd = venture_round(state, company_id, balance) if instrument == "venture_debt" else None
     shares = warrant_shares(fd_shares(state, company_id), t.warrant_bp)
     loan = Loan(
@@ -252,7 +252,7 @@ def sign(
     if shares:
         entry_id, ids = state.next_ids.take("cap_entry")
         state = with_cap_entry(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             CapEntry(
                 id=entry_id,
                 company_id=company_id,
@@ -354,7 +354,7 @@ def tested(loan: Loan, turn: int, balance: Balance) -> bool:
 def queue_lender_event(state: GameState, loan: Loan, template: str) -> GameState:
     queued_id, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=queued_id,
             company_id=loan.company_id,

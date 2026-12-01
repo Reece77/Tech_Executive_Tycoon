@@ -442,8 +442,7 @@ def _markets(state: GameState, spec: CustomScenario) -> GameState:
     mult = {k: m.market_mult for k, m in spec.overrides.markets.items() if m.market_mult != 1}
     if not mult:
         return state
-    return replace(
-        state,
+    return state.evolve(
         markets=tuple(
             replace(m, addressable=m.addressable * mult[m.category]) if m.category in mult else m
             for m in state.markets
@@ -465,11 +464,10 @@ def _world(state: GameState, spec: CustomScenario, balance: Balance, data: GameD
             macro = replace(macro, confidence=w.confidence)
         if w.policy_rate_pct is not None:
             macro = replace(macro, base_rate=w.policy_rate_pct)
-        state = replace(state, macro=macro)
+        state = state.evolve(macro=macro)
     if w.commodities:
         mult = w.commodities
-        state = replace(
-            state,
+        state = state.evolve(
             supply=tuple(
                 replace(g, base=g.base * mult[g.good], index=g.index * mult[g.good])
                 if g.good in mult

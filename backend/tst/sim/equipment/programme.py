@@ -252,7 +252,7 @@ def month(
                 prog = replace(prog, status="failed", ended_turn=state.turn)
                 ended.append((prog, "failed"))
         out.append(prog)
-    return replace(state, programmes=tuple(out), own_tools=tuple(lines)), entries, ended
+    return state.evolve(programmes=tuple(out), own_tools=tuple(lines)), entries, ended
 
 
 # --- own tools -----------------------------------------------------------------------------------
@@ -320,4 +320,4 @@ def produce(
                 )
             )
         lines.append(replace(x, made=x.made + made, carry=carry - made))
-    return replace(state, own_tools=tuple(lines)), entries
+    return state.evolve(own_tools=tuple(lines)), entries

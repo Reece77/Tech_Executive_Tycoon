@@ -148,7 +148,7 @@ def scaleup(game: Game, stage: int = 3) -> None:
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, product), next_ids=ids)
+    state = (with_product(state, product)).evolve(next_ids=ids)
     state = with_product_segment(
         state, ProductSegment(pid, "mid_market", PRICE, MID_MARKET, False, 0)
     )
@@ -168,7 +168,7 @@ def add_ceo(game: Game, score: float) -> int:
     loaded, state = game.loaded, game.state
     person_id, ids = state.next_ids.take("person")
     eid, ids = ids.take("employment")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     gen = RngFactory(state.save_meta.master_seed).stream(0, "misc", 13)
     person = generate_person(
         gen,

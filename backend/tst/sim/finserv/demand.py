@@ -182,7 +182,7 @@ def draw_growth(state: GameState, rng: RngFactory, balance: Balance, data: GameD
         rows.append((year, ri, POLICIES, float(lo + (hi - lo) * g.random())))
         rows.append((year, ri, VOLUME, float(v.lo + (v.hi - v.lo) * g.random())))
     world = replace(world, growth=tuple(rows))
-    return replace(state, finserv=replace(state.finserv, world=world))
+    return state.evolve(finserv=replace(state.finserv, world=world))
 
 
 _ = LAST_YEAR

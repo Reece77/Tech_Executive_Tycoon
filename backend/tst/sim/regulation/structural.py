@@ -138,7 +138,7 @@ def watches_month(
                         )
                     )  # fmt: skip
             keep.append(w)
-    return replace(state, reg_watches=tuple(keep)), logs
+    return state.evolve(reg_watches=tuple(keep)), logs
 
 
 def may_order(
@@ -193,7 +193,7 @@ def with_order(state: GameState, order: Order) -> GameState:
     orders = tuple(order if o.id == order.id else o for o in state.reg_orders)
     if all(o.id != order.id for o in state.reg_orders):
         orders = (*orders, order)
-    return replace(state, reg_orders=orders)
+    return state.evolve(reg_orders=orders)
 
 
 def order(
@@ -224,7 +224,7 @@ def _ask(state: GameState, o: Order) -> tuple[GameState, list[LogItem]]:
         return state, []
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=o.company_id,
@@ -285,15 +285,13 @@ def sell(
     from tst.sim.finserv.charters import on_sale
 
     state, charter_entries = on_sale(state, o.company_id, sold, balance, data)
-    state = replace(
-        state,
+    state = state.evolve(
         units=tuple(
             replace(u, product_id=None) if u.product_id in o.product_ids else u for u in state.units
         ),
     )
     if o.unit_kind == "platform" and o.unit_id is not None:
-        state = replace(
-            state,
+        state = state.evolve(
             platforms=tuple(
                 replace(p, owner_id=buyer, owner_label=state.company(buyer).name)
                 if p.id == o.unit_id

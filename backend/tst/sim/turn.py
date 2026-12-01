@@ -9,9 +9,11 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
-from typing import Final
+from typing import Final, cast
 
 from simcore.kernel.money import Cents
+from simcore.turn import Phase as CorePhase
+from simcore.turn import PhaseRegistry
 
 from tst.sim.actions import Action
 from tst.sim.automation.digest import digest_item, file_with_digest
@@ -179,10 +181,18 @@ class TurnContext:
     # The player's own Continue (block_major): pitches wait for the founder; otherwise
     # (Holiday, scripts) those under the spend limit go ahead (27.1, M13b).
     at_controls: bool = False
+    # M56 (sim-core SC-0005): values one registered step leaves for a later step of its phase
+    scratch: Mapping[str, object] = field(default_factory=dict)
 
     @property
     def turn(self) -> int:
         return self.state.turn
+
+    def put(self, key: str, value: object) -> TurnContext:
+        return replace(self, scratch={**self.scratch, key: value})
+
+    def get(self, key: str) -> object:
+        return self.scratch[key]
 
     def post(self, *entries: LedgerEntry) -> TurnContext:
         return replace(
@@ -196,6 +206,48 @@ class TurnContext:
 
 
 type Phase = Callable[[TurnContext], TurnContext]
+
+# --- The phase registry (M56, SC-3; sim-core SC-0005) ------------------------------------------
+# Each call (or calls that must stay together: their logs are filed in one place) of the twelve
+# ADR-0006 phases is a step registered into its sim-core slot, chained after the step before it,
+# so the frozen order is today's call order exactly (tests/unit/test_m56_phases.py). Values one
+# step leaves for a later one in the same phase go through `TurnContext.scratch`.
+REGISTRY: Final = PhaseRegistry()
+_LAST_IN_SLOT: dict[str, str] = {}
+_SLOT_ORDER: dict[str, tuple[Phase, ...]] = {}
+type _P7Logs = tuple[
+    tuple[LogItem, ...], tuple[LogItem, ...], tuple[LogItem, ...], tuple[LogItem, ...]
+]
+
+
+def _step(slot: str) -> Callable[[Phase], Phase]:
+    """Register a step at the end of `slot` (after the slot's previous step)."""
+
+    def register(fn: Phase) -> Phase:
+        previous = _LAST_IN_SLOT.get(slot)
+        REGISTRY.register(
+            slot, fn.__name__, cast(CorePhase, fn), after=() if previous is None else (previous,)
+        )
+        _LAST_IN_SLOT[slot] = fn.__name__
+        return fn
+
+    return register
+
+
+def slot_order() -> Mapping[str, tuple[Phase, ...]]:
+    """Each slot's steps in the registry's frozen order (built once)."""
+    if not _SLOT_ORDER:
+        for spec in REGISTRY.freeze():
+            _SLOT_ORDER[spec.slot] = (*_SLOT_ORDER.get(spec.slot, ()), cast(Phase, spec.fn))
+    return _SLOT_ORDER
+
+
+def _run_slot(slot: str, ctx: TurnContext) -> TurnContext:
+    """Run the slot's steps in their frozen order."""
+    for step in slot_order().get(slot, ()):
+        ctx = step(ctx)
+    return ctx
+
 
 EXEC_REPORT = "exec_report"  # M10c (24.3): a seat holder's quarterly report
 BOARD_MEETING = "board_meeting"  # inbox templates that ask for read-only text (16.8)
@@ -223,8 +275,23 @@ def apply_player_decisions(ctx: TurnContext) -> TurnContext:
     The month's unanswered minor and major events resolve to their first choice first (M6).
     The macro indicators for the month come first of all (M10, 20.1).
     """
+    return _run_slot("decisions", ctx)
+
+
+@_step("decisions")
+def p1_macro(ctx: TurnContext) -> TurnContext:
     ctx = replace(ctx, state=macro.macro_phase(ctx.state, ctx.rng, ctx.balance, ctx.data))
+    return ctx
+
+
+@_step("decisions")
+def p1_rival_research_start(ctx: TurnContext) -> TurnContext:
     ctx = replace(ctx, state=rival_research_start(ctx.state, ctx.balance))  # 21.6 (M12r)
+    return ctx
+
+
+@_step("decisions")
+def p1_lapse_proposals(ctx: TurnContext) -> TurnContext:
     # Proposals left unanswered (Holiday, scripts) lapse at the next Continue (24.1, M10c);
     # an area owner's wait automation.proposal_months, then expire as declined (M27a, 40.2).
     lapsed = ctx.state
@@ -238,13 +305,28 @@ def apply_player_decisions(ctx: TurnContext) -> TurnContext:
             continue
         lapsed = with_proposal(lapsed, replace(proposal, status="lapsed", resolved_turn=ctx.turn))
     ctx = replace(ctx, state=lapsed)
+    return ctx
+
+
+@_step("decisions")
+def p1_routine_events(ctx: TurnContext) -> TurnContext:
     # M27a (40.5): area owners answer their areas' routine events before the first-choice rule.
     state, routine_entries, routine_logs = answer_routine(
         ctx.state, ctx.rng, ctx.balance, ctx.data, ctx.balances
     )
     ctx = replace(ctx, state=state).post(*routine_entries).log(*routine_logs)
+    return ctx
+
+
+@_step("decisions")
+def p1_first_choices(ctx: TurnContext) -> TurnContext:
     state, event_entries, event_logs = auto_resolve(ctx.state, ctx.balance, ctx.data, ctx.balances)
     ctx = replace(ctx, state=state).post(*event_entries).log(*event_logs)
+    return ctx
+
+
+@_step("decisions")
+def p1_notices_offers_rounds(ctx: TurnContext) -> TurnContext:
     state, ended = phases.end_notices(ctx.state)
     joining = state
     state = join_rivals(state)  # people who took a rival's offer join it (M5, 15.6)
@@ -263,32 +345,63 @@ def apply_player_decisions(ctx: TurnContext) -> TurnContext:
 def rival_decisions(ctx: TurnContext) -> TurnContext:
     """Phase 2: delegates work their hiring plans (ADR-0015); then each rival takes at most
     one action (formulas.md 15.3), and the month's moves become Market news (15.5)."""
+    return _run_slot("actors", ctx)
+
+
+@_step("actors")
+def p2_delegates(ctx: TurnContext) -> TurnContext:
     state, entries, logs, taken = run_delegates(
         ctx.state, ctx.rng, ctx.balance, ctx.data, ctx.balances
     )
     ctx = replace(ctx, state=state, delegate_actions=taken).post(*entries).log(*logs)
+    return ctx
+
+
+@_step("actors")
+def p2_executives(ctx: TurnContext) -> TurnContext:
     # Executives with authority act after the hiring delegates (M10c, 24.1).
     state, entries, logs, acted = run_executives(
         ctx.state, ctx.rng, ctx.balance, ctx.data, ctx.balances, at_controls=ctx.at_controls
     )
     ctx = replace(ctx, state=state, delegate_actions=ctx.delegate_actions + acted)
     ctx = ctx.post(*entries).log(*logs)
+    return ctx
+
+
+@_step("actors")
+def p2_area_owners(ctx: TurnContext) -> TurnContext:
     # Areas given to a person run next, under their owners' limits (M27a, 40.3).
     state, entries, logs, acted = automation_month(
         ctx.state, ctx.rng, ctx.balance, ctx.data, ctx.balances
     )
     ctx = replace(ctx, state=state, delegate_actions=ctx.delegate_actions + acted)
     ctx = ctx.post(*entries).log(*logs)
+    return ctx
+
+
+@_step("actors")
+def p2_ceo(ctx: TurnContext) -> TurnContext:
     # The CEO runs what no seat with authority covers (M13, 25.6).
     state, entries, logs, acted = run_ceo(
         ctx.state, ctx.rng, ctx.balance, ctx.data, ctx.balances, at_controls=ctx.at_controls
     )
     ctx = replace(ctx, state=state, delegate_actions=ctx.delegate_actions + acted)
     ctx = ctx.post(*entries).log(*logs)
+    return ctx
+
+
+@_step("actors")
+def p2_rivals(ctx: TurnContext) -> TurnContext:
     state, moves, approached, raised = rival_month(
         ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state, rival_moves=ctx.rival_moves + moves).post(*raised)
+    return ctx.put("p2_approached", approached)
+
+
+@_step("actors")
+def p2_rival_deals(ctx: TurnContext) -> TurnContext:
+    approached = cast(tuple[LogItem, ...], ctx.get("p2_approached"))
     # M14 (28.6): incumbents agree startup purchases; they close in phase 7.
     ctx = replace(ctx, state=rival_deals(ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data))
     return ctx.log(*approached)
@@ -297,6 +410,11 @@ def rival_decisions(ctx: TurnContext) -> TurnContext:
 def research_progress(ctx: TurnContext) -> TurnContext:
     """Product development: quality and features (formulas.md 11.4, ADR-0017); then the R&D
     tree (M11, 21): research projects spend and progress, leads decay, and eras arrive."""
+    return _run_slot("progress", ctx)
+
+
+@_step("progress")
+def p3_research(ctx: TurnContext) -> TurnContext:
     state, logs = products.develop(ctx.state, ctx.rng, ctx.balance, ctx.data)
     state = apply_effects(state, ctx.balance, ctx.data)  # rival pushes and drags (M5, 15.2)
     state, research = run_projects(state, ctx.rng, ctx.balance, ctx.data)
@@ -309,30 +427,75 @@ def research_progress(ctx: TurnContext) -> TurnContext:
 def production_and_capacity(ctx: TurnContext) -> TurnContext:
     """Phase 4 (M12a, 22): component indexes, contracts, facilities' capex, completion and
     depreciation, and the Cloud hosting product's quality and features."""
+    return _run_slot("operations", ctx)
+
+
+@_step("operations")
+def p4_power_start(ctx: TurnContext) -> TurnContext:
     # M32 (46): draws, paths, queues, grid outages and plants, before facilities run
     state, power_entries, power_logs = power.power_start(ctx.state, ctx.rng, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).post(*power_entries).log(*power_logs)
+    return ctx
+
+
+@_step("operations")
+def p4_production(ctx: TurnContext) -> TurnContext:
     state, entries, logs = production_month(ctx.state, ctx.rng, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).post(*entries).log(*logs)
+    return ctx
+
+
+@_step("operations")
+def p4_exploration(ctx: TurnContext) -> TurnContext:
     # M18 (34.2-34.3): exploration stages report, holes are drilled, permits run.
     state, entries, logs = exploration_month(ctx.state, ctx.rng, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).post(*entries).log(*logs)
+    return ctx
+
+
+@_step("operations")
+def p4_refining(ctx: TurnContext) -> TurnContext:
     # M20 (36): refineries run, upstream first, and hand their output to the group or market.
     state, entries, logs = refining_month(ctx.state, ctx.rng, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).post(*entries).log(*logs)
+    return ctx
+
+
+@_step("operations")
+def p4_mines_built(ctx: TurnContext) -> TurnContext:
     # M19 (35.2, 35.4-35.5): mines' construction, resource nationalism, rivals' bids.
     state, entries, logs = mining.build_month(ctx.state, ctx.rng, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).post(*entries).log(*logs)
+    return ctx
+
+
+@_step("operations")
+def p4_vehicle_plants(ctx: TurnContext) -> TurnContext:
     # M38 (49.1-49.2): vehicle plants' yields; cell plants run on the group's refined metals.
     state, car_entries, car_logs = vehicles_phase.production_month(
         ctx.state, ctx.rng, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state).post(*car_entries).log(*car_logs)
+    return ctx
+
+
+@_step("operations")
+def p4_automated_plants(ctx: TurnContext) -> TurnContext:
     # M39 (53.1): automated plants' saving a unit and yield (after the plants' yields).
     ctx = replace(ctx, state=robotics_phase.production_month(ctx.state, ctx.balance, ctx.data))
+    return ctx
+
+
+@_step("operations")
+def p4_equipment(ctx: TurnContext) -> TurnContext:
     # M33 (47): ASML's capacity and queue, deliveries, the lithography programme.
     state, eq_entries, eq_logs = equipment_month(ctx.state, ctx.rng, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).post(*eq_entries).log(*eq_logs)
+    return ctx
+
+
+@_step("operations")
+def p4_fabs(ctx: TurnContext) -> TurnContext:
     # M21 (38.2): fabs' capex, completion, conversion and yield; their starts on offer.
     if not ctx.state.fabs:
         return ctx
@@ -342,16 +505,46 @@ def production_and_capacity(ctx: TurnContext) -> TurnContext:
 
 def sales_revenue_churn(ctx: TurnContext) -> TurnContext:
     """Appeal, churn, customers won, and revenue for every market segment (11.6-11.8)."""
+    return _run_slot("revenue", ctx)
+
+
+@_step("revenue")
+def p5_export_controls(ctx: TurnContext) -> TurnContext:
     # M22 (39.3): customers in destinations export controls closed leave first.
     ctx = replace(ctx, state=geopolitics.before_markets(ctx.state, ctx.balance, ctx.data))
+    return ctx
+
+
+@_step("revenue")
+def p5_space_opening(ctx: TurnContext) -> TurnContext:
     # M40 (56.3-56.4): space lines whose dated opening is this month sell from it (M43r).
     ctx = replace(ctx, state=space_phase.open_month(ctx.state, ctx.balance, ctx.data))
+    return ctx
+
+
+@_step("revenue")
+def p5_telecom_opening(ctx: TurnContext) -> TurnContext:
     # M53 (62.4): telecom lines whose dated opening is this month sell from it
     ctx = replace(ctx, state=telecom_phase.open_month(ctx.state, ctx.balance, ctx.data))
+    return ctx
+
+
+@_step("revenue")
+def p5_finserv_opening(ctx: TurnContext) -> TurnContext:
     # M54 (64.1-64.2): this month's finance demand and dated caps before its sales (M57r-A)
     ctx = replace(ctx, state=finserv_phase.open_month(ctx.state, ctx.rng, ctx.balance, ctx.data))
+    return ctx
+
+
+@_step("revenue")
+def p5_media_opening(ctx: TurnContext) -> TurnContext:
     # M55 (65.1, 65.7): media lines whose dated opening is this month sell from it; ad prices
     ctx = replace(ctx, state=media_phase.open_month(ctx.state, ctx.balance, ctx.data))
+    return ctx
+
+
+@_step("revenue")
+def p5_markets(ctx: TurnContext) -> TurnContext:
     # M54 (64.4): the indexes' month, translation marks and the month's translated prices, after
     # every engine-set price of the month (M57r-A, review 10 item 10)
     state, fx_prices = fx_phase.before_markets(ctx.state, ctx.rng, ctx.balance, ctx.data)
@@ -376,50 +569,117 @@ def sales_revenue_churn(ctx: TurnContext) -> TurnContext:
     out = products.run_markets(state, ctx.rng, ctx.balance, ctx.data, platform_effects)
     ctx = replace(ctx, state=out.state, revenue=out.revenue, flows=out.flows)
     ctx = ctx.post(*out.entries).log(*out.logs)
+    return ctx.put("p5_markets", out)
+
+
+@_step("revenue")
+def p5_platforms(ctx: TurnContext) -> TurnContext:
+    out = cast(products.MarketOutcome, ctx.get("p5_markets"))
     # M31 (44.4-44.8): fees, licences, removals, open source, reviews, standards and rivals.
     state, platform_entries, platform_logs = platform_month.after_markets(
         ctx.state, ctx.rng, ctx.balance, ctx.data, out.flows, out.regional_units
     )
     ctx = replace(ctx, state=state).post(*platform_entries).log(*platform_logs)
+    return ctx
+
+
+@_step("revenue")
+def p5_vehicles(ctx: TurnContext) -> TurnContext:
     # M38 (49.1-49.5): the cars' month, own cells, software, incidents and charging
     state, car_entries, car_logs = vehicles_phase.after_sales(
         ctx.state, ctx.rng, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state).post(*car_entries).log(*car_logs)
+    return ctx
+
+
+@_step("revenue")
+def p5_robotics(ctx: TurnContext) -> TurnContext:
     # M39 (53.1-53.3): automated plants, humanoid licences, robotaxi zones
     state, robot_entries, robot_logs = robotics_phase.after_sales(
         ctx.state, ctx.rng, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state).post(*robot_entries).log(*robot_logs)
+    return ctx
+
+
+@_step("revenue")
+def p5_space(ctx: TurnContext) -> TurnContext:
     # M40 (56.1-56.3): launches, terminals, constellations, failures, licences
     state, space_entries, space_logs = space_phase.after_sales(
         ctx.state, ctx.rng, ctx.balance, ctx.data, ctx.flows
     )
     ctx = replace(ctx, state=state).post(*space_entries).log(*space_logs)
+    return ctx
+
+
+@_step("revenue")
+def p5_telecom(ctx: TurnContext) -> TurnContext:
     # M53 (62.1-62.4): auctions, licences, partners, rip-and-replace, bans' deadlines, obligations
     state, tel_entries, tel_logs = telecom_phase.after_sales(
         ctx.state, ctx.rng, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state).post(*tel_entries).log(*tel_logs)
+    return ctx
+
+
+@_step("revenue")
+def p5_fx(ctx: TurnContext) -> TurnContext:
+    out = cast(products.MarketOutcome, ctx.get("p5_markets"))
     # M54 (64.4): foreign money by region, hedging programmes, forwards' fair value and settlements
     state, fx_entries = fx_phase.after_sales(ctx.state, ctx.balance, ctx.data, out.booked_by_region)
     ctx = replace(ctx, state=state).post(*fx_entries)
+    return ctx
+
+
+@_step("revenue")
+def p5_finserv(ctx: TurnContext) -> TurnContext:
     # M54 (64.1-64.3): banks, payments and insurers' month; rivals' interest, interchange, claims
     state, fin_entries, fin_logs = finserv_phase.after_sales(
         ctx.state, ctx.rng, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state).post(*fin_entries).log(*fin_logs)
+    return ctx
+
+
+@_step("revenue")
+def p5_media(ctx: TurnContext) -> TurnContext:
     # M55 (65.1-65.6): titles, ads, payouts, licences, moderation, live service, deals, laws
     state, media_entries, media_logs = media_phase.after_sales(
         ctx.state, ctx.rng, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state).post(*media_entries).log(*media_logs)
+    return ctx
+
+
+@_step("revenue")
+def p5_government(ctx: TurnContext) -> TurnContext:
     # M44 (57): tenders, awards, protests, government contracts' delivery, clearances
     state, gov_entries, gov_logs = government_phase.month(ctx.state, ctx.rng, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).post(*gov_entries).log(*gov_logs)
+    return ctx
+
+
+@_step("revenue")
+def p5_tariffs(ctx: TurnContext) -> TurnContext:
     ctx = ctx.post(*geopolitics.after_markets(ctx.state, ctx.balance, ctx.data))  # tariffs
+    return ctx
+
+
+@_step("revenue")
+def p5_royalties(ctx: TurnContext) -> TurnContext:
     ctx = ctx.post(*royalties(ctx.state, ctx.balance, ctx.data))  # licences (M11, 21.5)
+    return ctx
+
+
+@_step("revenue")
+def p5_recurring(ctx: TurnContext) -> TurnContext:
     ctx = ctx.post(*recurring_month(ctx.state, ctx.balance, ctx.data))  # M41 (50.1)
+    return ctx
+
+
+@_step("revenue")
+def p5_drugs(ctx: TurnContext) -> TurnContext:
     # M42 (55.4-55.5): drugs' sales, licences and the pharma rivals' businesses; their revenue
     # joins the month's MRR (rankings, valuations and stages read it).
     state, drug_entries, drug_revenue = pharma_month.sales_month(ctx.state, ctx.balance, ctx.data)
@@ -429,6 +689,11 @@ def sales_revenue_churn(ctx: TurnContext) -> TurnContext:
             merged[cid] = merged.get(cid, 0) + cents
         ctx = replace(ctx, revenue=merged)
     ctx = replace(ctx, state=state).post(*drug_entries)
+    return ctx
+
+
+@_step("revenue")
+def p5_mines_operate(ctx: TurnContext) -> TurnContext:
     # M19 (35.3-35.4): mines' output and sales, after the markets (the group's own use)
     state, entries, logs = mining.operate_month(ctx.state, ctx.rng, ctx.balance, ctx.data)
     return replace(ctx, state=state).post(*entries).log(*logs)
@@ -437,15 +702,35 @@ def sales_revenue_churn(ctx: TurnContext) -> TurnContext:
 def payroll_and_operating_costs(ctx: TurnContext) -> TurnContext:
     """Salaries, benefits, office, base overhead, job-post fees, hosting and marketing
     (formulas.md sections 8 and 11.8)."""
+    return _run_slot("costs", ctx)
+
+
+@_step("costs")
+def p6_payroll(ctx: TurnContext) -> TurnContext:
     entries, payroll = phases.payroll(ctx.state, ctx.balance, ctx.data)
     months = division_months(ctx.state)  # headcounts for the division statements (M8)
     # 32.2: the founder payroll just paid has the salary after tax in the personal book now,
     # before a January death (phase 10) settles the estate (M43r, Codex review 9 finding 1).
     state = personal.salary_month(ctx.state, ctx.balance)
     ctx = replace(ctx, state=state, payroll=payroll, division_months=months).post(*entries)
+    return ctx
+
+
+@_step("costs")
+def p6_fx_costs(ctx: TurnContext) -> TurnContext:
     ctx = ctx.post(*fx_phase.cost_entries(ctx.state, ctx.balance, ctx.data))  # M54 (64.4)
+    return ctx
+
+
+@_step("costs")
+def p6_outages(ctx: TurnContext) -> TurnContext:
     state, outage_logs = outages_month(ctx.state, ctx.rng, ctx.balance, ctx.data)  # M12a (22.5)
     ctx = replace(ctx, state=state).log(*outage_logs)
+    return ctx
+
+
+@_step("costs")
+def p6_power_end(ctx: TurnContext) -> TurnContext:
     # M32 (46.2, ADR-0022 3): the power settlement, after every facility posted its energy
     state, power_entries, power_logs = power.power_end(
         ctx.state, ctx.balance, ctx.data, ctx.balances
@@ -457,15 +742,30 @@ def financing(ctx: TurnContext) -> TurnContext:
     """Phase 7 (M4): SAFEs are answered, a new round's term sheets arrive, unaccepted rounds
     lapse (14.4, 14.5), options vest for the month just ending (14.2), accepted bridges post,
     and cash below zero is insolvency, possibly a bridge offer, or bankruptcy (14.7)."""
+    return _run_slot("financing", ctx)
+
+
+@_step("financing")
+def p7_rounds(ctx: TurnContext) -> TurnContext:
     state, entries, answered = fundraising.answer_safes(ctx.state, ctx.rng, ctx.balance, ctx.data)
     state, sheets = fundraising.deliver_term_sheets(state, ctx.rng, ctx.balance, ctx.data)
     state, lapsed = fundraising.lapse_rounds(state)
     state, bridging, bridges = insolvency.post_bridges(state, ctx.balance)
     state = vest(state, ctx.balance)
     ctx = replace(ctx, state=state).post(*entries, *bridging)
+    return ctx.put("p7_logs", (answered, sheets, lapsed, bridges))
+
+
+@_step("financing")
+def p7_debt(ctx: TurnContext) -> TurnContext:
     # M10 (20.3): loans' interest and principal, then covenants, before insolvency.
     state, debt_entries, debt_logs = debt.debt_month(ctx.state, ctx.balances, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).post(*debt_entries).log(*debt_logs)
+    return ctx
+
+
+@_step("financing")
+def p7_public(ctx: TurnContext) -> TurnContext:
     # M13 (25.2-25.5): the IPO chain's demand and listing, then listed companies' month.
     if ctx.state.listings or ctx.state.public_companies:
         types = {a.code: a.type for a in ctx.data.accounts}
@@ -486,8 +786,18 @@ def financing(ctx: TurnContext) -> TurnContext:
             ctx.state, ctx.rng, ctx.balance, ctx.data, revenue, op, cash, preferred
         )
         ctx = replace(ctx, state=state).post(*public_entries).log(*public_logs)
+    return ctx
+
+
+@_step("financing")
+def p7_listed_rivals(ctx: TurnContext) -> TurnContext:
     # M14 (28.1): listed rivals' sentiment (their market cap is V_f x S).
     ctx = replace(ctx, state=listed_rivals_month(ctx.state, ctx.rng, ctx.balance, ctx.data))
+    return ctx
+
+
+@_step("financing")
+def p7_transfers(ctx: TurnContext) -> TurnContext:
     # M16 (31.6): intra-group supply at transfer prices, and minority complaints.
     if ctx.state.transfer_flows:
         spend: dict[tuple[int, str], int] = {}
@@ -500,32 +810,68 @@ def financing(ctx: TurnContext) -> TurnContext:
             ctx.state, spend, year, ctx.balance, ctx.data
         )
         ctx = replace(ctx, state=state).post(*flow_entries).log(*flow_logs)
+    return ctx
+
+
+@_step("financing")
+def p7_holding(ctx: TurnContext) -> TurnContext:
     # M16 (31.2): the group office, and cash between the holding and its operating company.
     state, holding_entries, _ = holding_month(ctx.state, ctx.balances, ctx.balance)
     ctx = replace(ctx, state=state).post(*holding_entries)
+    return ctx
+
+
+@_step("financing")
+def p7_mna(ctx: TurnContext) -> TurnContext:
     # M14 (28.2-28.5): diligence, antitrust reviews, closings, then brands and integrations.
     state, deal_entries, deal_logs = mna_month(
         ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state).post(*deal_entries).log(*deal_logs)
+    return ctx
+
+
+@_step("financing")
+def p7_integration(ctx: TurnContext) -> TurnContext:
     state, integration_entries, integration_logs = integration_month(
         ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data
     )
     ctx = replace(ctx, state=state).post(*integration_entries).log(*integration_logs)
+    return ctx
+
+
+@_step("financing")
+def p7_world(ctx: TurnContext) -> TurnContext:
     # M28 (41): the living world from January 2026 (chain companies, groups, bids, cycles).
     state, world_entries, world_logs = world_month(
         ctx.state, ctx.rng, ctx.balance, ctx.data, ctx.balances
     )
     ctx = replace(ctx, state=state).post(*world_entries).log(*world_logs)
+    return ctx
+
+
+@_step("financing")
+def p7_stakes(ctx: TurnContext) -> TurnContext:
     if ctx.state.stakes:  # M16 (31.3): associates' share of the month; December fair value
         types = {a.code: a.type for a in ctx.data.accounts}
         targets = {x.company_id for x in ctx.state.stakes if x.is_open}
         month = {cid: _month_operating(ctx, cid, types) for cid in targets}
         state, stake_entries = stakes_month(ctx.state, ctx.balances, month, ctx.balance, ctx.data)
         ctx = replace(ctx, state=state).post(*stake_entries)
+    return ctx
+
+
+@_step("financing")
+def p7_group(ctx: TurnContext) -> TurnContext:
     # M16 (31.4): December reviews of subsidiaries' CEOs; capital requests to the group.
     state, group_logs = group_month(ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data)
     ctx = replace(ctx, state=state).log(*group_logs)
+    return ctx
+
+
+@_step("financing")
+def p7_insolvency(ctx: TurnContext) -> TurnContext:
+    answered, sheets, lapsed, bridges = cast(_P7Logs, ctx.get("p7_logs"))
     state, insolvent = insolvency.insolvency(ctx.state, ctx.balances, ctx.balance, ctx.data)
     state, failed = record_failures(state, insolvent)  # rivals that closed (M5, 15.1)
     # M16 (31.1): a held company that failed leaves its owner's group with a disposal.
@@ -542,6 +888,11 @@ def people_updates(ctx: TurnContext) -> TurnContext:
     narrowing (formulas.md sections 4, 9, 10). Relationships move first, so morale reads this
     month's W_rel (16.7).
     """
+    return _run_slot("people", ctx)
+
+
+@_step("people")
+def p8_people(ctx: TurnContext) -> TurnContext:
     mentoring: dict[int, float] = {}
     for company in ctx.state.companies:
         view = org_view(ctx.state, company.id)
@@ -553,7 +904,7 @@ def people_updates(ctx: TurnContext) -> TurnContext:
         else p
         for p in sorted(ctx.state.people, key=lambda p: p.id)
     )
-    state = replace(ctx.state, people=people)
+    state = ctx.state.evolve(people=people)
     state = relationships_month(state, ctx.balance)  # before morale, which reads W_rel (M6)
     state, departures = phases.morale_and_departures(
         state, ctx.rng, ctx.balance, ctx.data, ctx.opening_balances, ctx.balances
@@ -566,6 +917,11 @@ def people_updates(ctx: TurnContext) -> TurnContext:
 def market_and_macro_update(ctx: TurnContext) -> TurnContext:
     """Brand toward its marketing target and addressable demand growth (11.1, 11.5); the
     macro layer joins later."""
+    return _run_slot("world", ctx)
+
+
+@_step("world")
+def p9_markets_and_rivals(ctx: TurnContext) -> TurnContext:
     state = products.brand_and_demand(ctx.state, ctx.balance, ctx.data)
     state, car_logs = vehicles_phase.demand_month(state, ctx.rng, ctx.balance, ctx.data)  # M38
     state = robotics_phase.demand_month(state, ctx.rng, ctx.balance, ctx.data)  # M39 (53)
@@ -591,6 +947,11 @@ def market_and_macro_update(ctx: TurnContext) -> TurnContext:
 def stage_checks(ctx: TurnContext) -> TurnContext:
     """Stage 0 -> 1 on the first hire (formulas.md section 7); stages 2 and 3 from ARR (11.11);
     the board's monthly confidence, meetings and removal vote (14.6)."""
+    return _run_slot("checks", ctx)
+
+
+@_step("checks")
+def p10_stages(ctx: TurnContext) -> TurnContext:
     state = phases.first_hire_stage(ctx.state)
     state, logs = products.arr_stages(state, ctx.revenue, ctx.balance)
     state, funded = insolvency.funding_stages(state, ctx.balance)  # M4 (14.8)
@@ -603,6 +964,11 @@ def stage_checks(ctx: TurnContext) -> TurnContext:
 
 
 def snapshot_and_month_end_report(ctx: TurnContext) -> TurnContext:
+    return _run_slot("report", ctx)
+
+
+@_step("report")
+def p11_month_end(ctx: TurnContext) -> TurnContext:
     snaps = []
     items = []
     types = {a.code: a.type for a in ctx.data.accounts}
@@ -758,16 +1124,39 @@ def _debt_history(
 def event_director_requests(ctx: TurnContext) -> TurnContext:
     """Phase 12: candidates expire, open searches deliver next month's batches, and the
     event director queues next month's events (16.1) and the month's read-only texts (16.8)."""
+    return _run_slot("requests", ctx)
+
+
+@_step("requests")
+def p12_candidates(ctx: TurnContext) -> TurnContext:
     state = phases.expire_candidates(ctx.state)
     state, arrivals = phases.candidate_batches(state, ctx.rng, ctx.balance, ctx.data)
+    return ctx.put("p12_state", state).put("p12_arrivals", arrivals)
+
+
+@_step("requests")
+def p12_replace_offers(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
     # M14b (29.5): Replace plans' recruiters screen their batch and offer at once.
     state, replace_entries, replace_logs = replace_offers(
         state, ctx.rng, ctx.balance, ctx.data, ctx.balances
     )
     ctx = ctx.post(*replace_entries).log(*replace_logs)
+    return ctx.put("p12_state", state)
+
+
+@_step("requests")
+def p12_press(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
     # M14b (29): feuds, promises and credibility; the month's press moments are queued.
     state, press_logs = press_month(state, ctx.rng, ctx.balance, ctx.data, ctx.rival_moves)
     ctx = ctx.log(*press_logs)
+    return ctx.put("p12_state", state)
+
+
+@_step("requests")
+def p12_founder(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
     # M24 (32): stress, persona, the foundation's grants, lobbying and scandals.
     state, founder_entries, founder_logs = founder_month(
         state,
@@ -779,26 +1168,63 @@ def event_director_requests(ctx: TurnContext) -> TurnContext:
         cash_cents=account_balance(ctx.balances, state.player.id, CASH),
     )
     ctx = ctx.post(*founder_entries).log(*founder_logs)
+    return ctx.put("p12_state", state)
+
+
+@_step("requests")
+def p12_investing(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
     # M26 (37): startups' rounds, the founder's stakes, trades, dividends, the market index,
     # the family office and net worth.
     state, investing_entries, investing_logs = investing_month(
         state, ctx.entries, ctx.rng, ctx.balances, ctx.balance, ctx.data
     )
     ctx = ctx.post(*investing_entries).log(*investing_logs)
+    return ctx.put("p12_state", state)
+
+
+@_step("requests")
+def p12_geopolitics(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
     # M22 (39): licences, listings, next month's tension and the rules it announces.
     state, geo_logs = geopolitics.month_end(state, ctx.rng, ctx.balance, ctx.data)
     ctx = ctx.log(*geo_logs)
+    return ctx.put("p12_state", state)
+
+
+@_step("requests")
+def p12_regulation(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
     # M34 (48): duties, compliance, designations, investigations and structural orders.
     state, reg_entries, reg_logs = regulation_month(
         state, ctx.rng, ctx.balances, ctx.balance, ctx.data, ctx.entries
     )
     ctx = ctx.post(*reg_entries).log(*reg_logs)
+    return ctx.put("p12_state", state)
+
+
+@_step("requests")
+def p12_medical(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
     # M41 (50): studies, reviews, coverage and adoption, quality, inspections and recalls.
     state, med_entries, med_logs = medical_month(state, ctx.rng, ctx.balance, ctx.data)
     ctx = ctx.post(*med_entries).log(*med_logs)
+    return ctx.put("p12_state", state)
+
+
+@_step("requests")
+def p12_pharma(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
     # M42 (55.1-55.5): rules, rivals' approvals, assets, trials, reviews, plants and quality.
     state, rx_entries, rx_logs = pharma_month.events_month(state, ctx.rng, ctx.balance, ctx.data)
     ctx = ctx.post(*rx_entries).log(*rx_logs)
+    return ctx.put("p12_state", state)
+
+
+@_step("requests")
+def p12_director(ctx: TurnContext) -> TurnContext:
+    state = cast(GameState, ctx.get("p12_state"))
+    arrivals = cast(tuple[LogItem, ...], ctx.get("p12_arrivals"))
     player = state.player.id
     state, requests = direct(
         state,
@@ -818,9 +1244,7 @@ def event_director_requests(ctx: TurnContext) -> TurnContext:
         texts = (*texts, TextRequest("digest", player, ctx.turn))
     if state.area_decisions:
         keep = ctx.turn - DECISION_MEMORY
-        state = replace(
-            state, area_decisions=tuple(d for d in state.area_decisions if d.turn > keep)
-        )
+        state = state.evolve(area_decisions=tuple(d for d in state.area_decisions if d.turn > keep))
     ctx = replace(ctx, state=state, event_requests=requests, text_requests=texts)
     return ctx.log(*arrivals)
 

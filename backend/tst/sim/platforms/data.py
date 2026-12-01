@@ -3,7 +3,7 @@ schedules, dated rules and developers; and materialising the historical platform
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from itertools import pairwise
 from typing import Final
 
@@ -268,7 +268,7 @@ def ensure_runs(state: GameState, data: GameData) -> GameState:
     ]
     if not new:
         return state
-    return replace(state, device_runs=(*state.device_runs, *new))
+    return state.evolve(device_runs=(*state.device_runs, *new))
 
 
 def materialise(state: GameState, balance: Balance, data: GameData) -> GameState:
@@ -317,8 +317,8 @@ def materialise(state: GameState, balance: Balance, data: GameData) -> GameState
                 historical=True,
             )
         )
-    state = replace(
-        state, platforms=platforms, platform_regions=tuple(regions), standards=tuple(standards)
+    state = state.evolve(
+        platforms=platforms, platform_regions=tuple(regions), standards=tuple(standards)
     )
     return ensure_runs(state, data)
 

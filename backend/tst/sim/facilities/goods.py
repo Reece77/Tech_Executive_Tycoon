@@ -163,7 +163,7 @@ def supply_phase(state: GameState, rng: RngFactory, balance: Balance, data: Game
         month_for(good, i, state.turn, state.good_month(good.key), rng, balance.supply)
         for i, good in enumerate(data.components.goods)
     )
-    return replace(state, supply=months)
+    return state.evolve(supply=months)
 
 
 def current(state: GameState, good: str, data: GameData) -> GoodMonth:

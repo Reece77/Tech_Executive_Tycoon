@@ -279,7 +279,7 @@ def pitch_move(
     pick = ranked[0] if right or len(ranked) == 1 else ranked[1]
     mistake = not right and len(ranked) > 1
     pitch = pitches.make_pitch(state, company, seat, owner.person_id, pick, b)
-    state = with_pitch(replace(state, next_ids=state.next_ids.take("pitch")[1]), pitch)
+    state = with_pitch(state.evolve(next_ids=state.next_ids.take("pitch")[1]), pitch)
     run.state = state
     person = state.person(owner.person_id)
     name = f"{person.first_name} {person.last_name}"

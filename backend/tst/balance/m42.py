@@ -131,7 +131,7 @@ def _cohort(
             else:
                 p = pipeline.begin_stage(state, p, stage, DESIGN, b, gd)
             rows.append(p)
-    return replace(state, pharma_programmes=tuple(rows))
+    return state.evolve(pharma_programmes=tuple(rows))
 
 
 def _play(
@@ -242,8 +242,7 @@ def _cliff(seed: int, data: LoadedData) -> float:
         if pd.reliance_share(gd, region) > 0
     ]
     ind = pd.indication(gd, "thrombosis")
-    state = replace(
-        state,
+    state = state.evolve(
         pharma_programmes=(p,),
         pharma_authorisations=tuple(rows),
         pharma_drugs=(Drug(1, round(ind.price_year * pd.CENTS), 1.0, approved),),
@@ -257,7 +256,7 @@ def _cliff(seed: int, data: LoadedData) -> float:
     )
     revenue: dict[int, int] = {}
     for t in (first - 1, last + 24):
-        _, _, out = demand.month(replace(state, turn=t, pharma_hta=covered), b, gd)
+        _, _, out = demand.month(state.evolve(turn=t, pharma_hta=covered), b, gd)
         revenue[t] = sum(out.revenue.values())
     before, after = revenue[first - 1], revenue[last + 24]
     return 1 - after / before if before else 0.0

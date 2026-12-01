@@ -199,7 +199,7 @@ def apply_charter(
     rest = tuple(b for b in state.finserv.banks if b is not old)
     if old is not None:  # the partner programme runs until the charter
         rest = (*rest, old)
-    state = replace(state, finserv=replace(state.finserv, banks=(*rest, bank)))
+    state = state.evolve(finserv=replace(state.finserv, banks=(*rest, bank)))
     fee = _pay(state, company, "Bank charter application", GENERAL, bb.charter_fee_cents, balances)
     capital = LedgerEntry(
         turn=state.turn,
@@ -243,7 +243,7 @@ def partner_bank(
         applied_turn=state.turn,
         beta=bb.default_beta,
     )
-    state = replace(state, finserv=replace(state.finserv, banks=(*state.finserv.banks, bank)))
+    state = state.evolve(finserv=replace(state.finserv, banks=(*state.finserv.banks, bank)))
     log = inbox_item(state.turn, company, "bank_partner", region=data.region(action.region).label)
     return Outcome(state, (), (log,))
 
@@ -284,7 +284,7 @@ def set_bank(state: GameState, action: SetBank, balance: Balance) -> Outcome:
 
 def with_bank(state: GameState, bank: Bank) -> GameState:
     banks_ = tuple(bank if b.id == bank.id else b for b in state.finserv.banks)
-    return replace(state, finserv=replace(state.finserv, banks=banks_))
+    return state.evolve(finserv=replace(state.finserv, banks=banks_))
 
 
 def bank_capital(
@@ -353,7 +353,7 @@ def launch_network(
     net = Network(
         id=state.finserv.next_id(), company_id=company, region=action.region, turn=state.turn
     )
-    state = replace(state, finserv=replace(state.finserv, networks=(*state.finserv.networks, net)))
+    state = state.evolve(finserv=replace(state.finserv, networks=(*state.finserv.networks, net)))
     log = inbox_item(
         state.turn, company, "network_launched", region=data.region(action.region).label
     )
@@ -406,7 +406,7 @@ def apply_licence(
     else:
         new = replace(insurer, licences=(*insurer.licences, lic))
         insurers = tuple(new if i.id == insurer.id else i for i in state.finserv.insurers)
-    state = replace(state, finserv=replace(state.finserv, insurers=insurers))
+    state = state.evolve(finserv=replace(state.finserv, insurers=insurers))
     log = inbox_item(
         state.turn,
         company,
@@ -449,7 +449,7 @@ def insurer_capital(
         memo="Capital into the insurer" if amount > 0 else "Capital from the insurer",
         lines=(ledger_line(insurance.INVESTMENTS, amount), ledger_line(CASH, -amount)),
     )
-    return Outcome(replace(state, finserv=replace(state.finserv, insurers=insurers)), (e,))
+    return Outcome(state.evolve(finserv=replace(state.finserv, insurers=insurers)), (e,))
 
 
 def apply_finserv(

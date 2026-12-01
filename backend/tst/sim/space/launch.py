@@ -85,7 +85,7 @@ def programme_month(state: GameState, balance: Balance) -> GameState:
     if not new:
         return state
     started = tuple(sorted((*state.space.reuse_started, *new)))
-    return replace(state, space=replace(state.space, reuse_started=started))
+    return state.evolve(space=replace(state.space, reuse_started=started))
 
 
 def build_cents(payload_kg: float, quality: float, flights: int, balance: Balance) -> float:

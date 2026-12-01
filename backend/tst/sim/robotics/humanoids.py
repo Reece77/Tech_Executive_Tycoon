@@ -121,7 +121,7 @@ def made_month(state: GameState, balance: Balance, data: GameData) -> GameState:
     world = replace(
         state.robotics_world, actuator_units=state.robotics_world.actuator_units + units / rb.scale
     )
-    return replace(state, robotics_world=world)
+    return state.evolve(robotics_world=world)
 
 
 def effects(state: GameState, balance: Balance, data: GameData) -> dict[tuple[int, str], float]:

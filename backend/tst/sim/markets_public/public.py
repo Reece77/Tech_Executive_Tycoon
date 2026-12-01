@@ -239,7 +239,7 @@ def _listed_month(
     state = with_public(state, public)
     state = with_share_month(state, ShareMonth(cid, turn, price, shares, mark))
     keep = turn - pb.history_months
-    state = replace(state, share_months=tuple(m for m in state.share_months if m.turn > keep))
+    state = state.evolve(share_months=tuple(m for m in state.share_months if m.turn > keep))
     state, ceo_logs = _ceo_board(state, cid, balance)
     logs += ceo_logs
     return state, entries, logs
@@ -442,8 +442,7 @@ def apply_public_step(
         state, entries, sold = sell_company(state, company_id, balance, data, balances)
         logs += sold
     elif step == "takeover_reject" and state.world_bids:  # 41.4 (M28): the bid is turned down
-        state = replace(
-            state,
+        state = state.evolve(
             world_bids=tuple(
                 replace(b, status="rejected") if b.status == "open" else b for b in state.world_bids
             ),

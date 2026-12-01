@@ -12,8 +12,6 @@ the LLM may rewrite it later from the same lines (write_pending), never adding f
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from simcore.kernel.money import Cents, format_money
 
 from tst.sim.calendar import turn_to_ym
@@ -176,7 +174,7 @@ def mark_quarter(state: GameState, balance: Balance) -> GameState:
         for p in state.company_products(state.player.id)
         if p.status != "retired"
     )
-    return replace(state, quarter_marks=marks)
+    return state.evolve(quarter_marks=marks)
 
 
 def _pitching(state: GameState, holder: int, voice: Voice, since: int) -> str:

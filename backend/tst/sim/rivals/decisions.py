@@ -537,7 +537,7 @@ def _effect(
         end_turn=state.turn + balance.rivals.push_turns - 1,
         product_id=product_id,
     )
-    return with_rival_effect(replace(state, next_ids=ids), effect)
+    return with_rival_effect(state.evolve(next_ids=ids), effect)
 
 
 def _grow_builders(state: GameState, company_id: int, fraction: float) -> GameState:
@@ -675,7 +675,7 @@ def approach(
     offer = times(market, balance.rivals.poach.offer_mult)
     approach_id, ids = state.next_ids.take("approach")
     return with_approach(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         PoachApproach(
             id=approach_id,
             rival_id=company.id,
@@ -775,7 +775,7 @@ def rival_month(
             segment=c.segment,
             detail=f"{company.name} {words}",
         )
-        state = with_rival_move(replace(state, next_ids=ids), move)
+        state = with_rival_move(state.evolve(next_ids=ids), move)
         moves.append(move)
         if c.action == "poach":
             logs.append(approach_note(state, max(state.approaches, key=lambda a: a.id)))

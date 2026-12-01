@@ -17,8 +17,6 @@ database id, which an unrelated company founded earlier moves).
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geopolitics import rules as gr
 from tst.sim.geopolitics import world
@@ -102,5 +100,5 @@ def listing_month(
                 new.append(EntityListing(company.id, actor, turn, "owned by a listed company"))
                 break
     if new:
-        state = replace(state, entity_listings=(*state.entity_listings, *new))
+        state = state.evolve(entity_listings=(*state.entity_listings, *new))
     return state, new

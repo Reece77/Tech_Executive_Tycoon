@@ -107,7 +107,7 @@ def as_original(state: GameState, key: str) -> GameState:
     mode = state.mode
     if mode is None or not mode.custom:
         return state
-    return replace(state, mode=replace(mode, scenario=key, scenario_sha256=None, growth_delta=()))
+    return state.evolve(mode=replace(mode, scenario=key, scenario_sha256=None, growth_delta=()))
 
 
 def month_digests(game: Game, months: int, key: str | None = None) -> list[str]:

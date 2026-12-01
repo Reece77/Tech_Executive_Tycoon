@@ -182,7 +182,7 @@ def leaders_month(
             company.id, state.turn, old, new, how, age, old_name, new_name, before, after
         )
         d = _record_state(state)
-        state = replace(state, dynasty=replace(d, leader_changes=(*d.leader_changes, change)))
+        state = state.evolve(dynasty=replace(d, leader_changes=(*d.leader_changes, change)))
         logs.append(
             inbox_item(
                 state.turn,
@@ -328,7 +328,7 @@ def enter(
     if brand is not None:
         d = _record_state(state)
         relaunch = Relaunch(company.id, brand.id, state.turn)
-        state = replace(state, dynasty=replace(d, relaunches=(*d.relaunches, relaunch)))
+        state = state.evolve(dynasty=replace(d, relaunches=(*d.relaunches, relaunch)))
     what = f"relaunched {brand.name}'s brand in" if brand else "entered"
     state, move = _record(state, company, "founded", f"{what} {category.label}", product.id)
     return state, entry, move

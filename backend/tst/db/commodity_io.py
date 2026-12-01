@@ -4,7 +4,6 @@ and offtake agreements, each record's fields in a JSON `data` column (tst.db.mna
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -28,7 +27,7 @@ def load_commodities(
         from_data(CommodityDeal, r.data, id=r.id, company_id=r.company_id)
         for r in session.scalars(select(CommodityDealRow).order_by(CommodityDealRow.id))
     )
-    return replace(state, commodity_deals=deals)
+    return state.evolve(commodity_deals=deals)
 
 
 def sync_commodities(

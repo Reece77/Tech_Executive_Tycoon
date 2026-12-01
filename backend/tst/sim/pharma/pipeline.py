@@ -292,7 +292,7 @@ def start_programme(
         due_turn=state.turn + months,
         cost_cents=stage_cost_cents(p, "discovery", 0, months, balance, data),
     )
-    state = replace(state, pharma_programmes=(*state.pharma_programmes, p))
+    state = state.evolve(pharma_programmes=(*state.pharma_programmes, p))
     log = inbox_item(
         state.turn,
         company_id,
@@ -340,8 +340,7 @@ def begin_stage(
 
 
 def with_programme(state: GameState, p: Programme) -> GameState:
-    return replace(
-        state,
+    return state.evolve(
         pharma_programmes=tuple(p if q.id == p.id else q for q in state.pharma_programmes),
     )
 
@@ -414,7 +413,7 @@ def read_out(
     )
     rid = max((r.id for r in state.pharma_readouts), default=0) + 1
     rec = Readout(rid, p.id, stage, turn, ok, lo, hi, seen, p.design)
-    state = replace(state, pharma_readouts=(*state.pharma_readouts, rec))
+    state = state.evolve(pharma_readouts=(*state.pharma_readouts, rec))
     if ok:
         p2 = replace(p2, status="ready")
         p2 = _designations(p2, stage, balance, data, turn)

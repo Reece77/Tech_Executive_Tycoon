@@ -175,7 +175,7 @@ def sell_shares(
 
         entry_id, ids = state.next_ids.take("cap_entry")
         state = with_cap_entry(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             CapEntry(
                 entry_id, company_id, "group", "common", shares, state.turn, name=PUBLIC_HOLDERS
             ),

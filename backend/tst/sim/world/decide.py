@@ -192,7 +192,7 @@ def decide(
                     good=g,
                 )
             )
-    state = replace(state, world_facilities=tuple(facilities))
+    state = state.evolve(world_facilities=tuple(facilities))
     state, moved = _ceo_changes(state, rng, balance, data)
     return state, entries, news + moved
 
@@ -233,4 +233,4 @@ def _ceo_changes(
         news.append(
             Item("executive", f"{company.name}: {name} succeeds {old} as CEO", rec.company_id)
         )
-    return replace(state, chain_companies=tuple(out)), news
+    return state.evolve(chain_companies=tuple(out)), news

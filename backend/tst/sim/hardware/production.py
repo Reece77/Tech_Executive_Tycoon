@@ -490,7 +490,7 @@ def settle(
     entries += more
     state, more = _plants_month(state, plan, cm_sold, balance, data)
     entries += more
-    state = replace(state, production=tuple(rows))
+    state = state.evolve(production=tuple(rows))
     if state.fabs:  # M21 (38.2): own starts, foundry slots and the fabs' month
         state, more = fab_plants.settle_fabs(state, fab_used, balance, data, fab_buyers)
         entries += more

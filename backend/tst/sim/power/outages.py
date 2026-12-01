@@ -13,7 +13,6 @@ tst.sim.power.plants.
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import Final
 
 from tst.sim.data_models import Balance, GameData
@@ -62,7 +61,7 @@ def outages_month(
             hit.append(GridOutage(state.turn, r.key))
     keep = state.turn - balance.power.history_months
     kept = tuple(o for o in state.grid_outages if o.turn > keep)
-    state = replace(state, grid_outages=(*kept, *hit))
+    state = state.evolve(grid_outages=(*kept, *hit))
     logs = []
     regions = {o.region for o in hit}
     for company in sorted({f.company_id for f in state.facilities if f.region in regions}):

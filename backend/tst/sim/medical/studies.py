@@ -111,7 +111,7 @@ def start(
         due_turn=state.turn + months,
         cost_cents=cost,
     )
-    state = replace(state, med_studies=(*state.med_studies, study))
+    state = state.evolve(med_studies=(*state.med_studies, study))
     log = inbox_item(
         state.turn,
         product.company_id,
@@ -185,8 +185,8 @@ def month(
                     patients=s.patients,
                 )
             )
-        state = replace(
-            state, med_studies=tuple(s2 if x.id == s.id else x for x in state.med_studies)
+        state = state.evolve(
+            med_studies=tuple(s2 if x.id == s.id else x for x in state.med_studies)
         )
     return state, entries, logs
 
@@ -201,4 +201,4 @@ def _read_out(state: GameState, s: Study, ok: bool, balance: Balance, data: Game
             return replace(d, evidence=min(1.0, d.evidence + k.evidence))
         return replace(d, redesign_until=state.turn + balance.medical.study.redesign_months)
 
-    return replace(state, med_designs=tuple(change(d) for d in state.med_designs))
+    return state.evolve(med_designs=tuple(change(d) for d in state.med_designs))

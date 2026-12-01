@@ -182,8 +182,7 @@ def insolvency(
             )
         )
         if months >= bk.months:
-            state = replace(
-                state,
+            state = state.evolve(
                 save_meta=replace(state.save_meta, game_state="bankrupt", ended_turn=state.turn),
             )
             logs.append(inbox_item(state.turn, company.id, "bankrupt", months=bk.months))
@@ -202,7 +201,7 @@ def insolvency(
         safe_id, ids = state.next_ids.take("safe")
         expires = state.turn + bk.bridge_open_turns
         state = with_safe(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Safe(
                 id=safe_id,
                 company_id=company.id,

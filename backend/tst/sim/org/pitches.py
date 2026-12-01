@@ -1000,7 +1000,7 @@ def _campaign(out: Applied, pitch: Pitch, b: Balance) -> None:
     ):
         mid, ids = state.next_ids.take("modifier")
         state = with_modifier(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Modifier(
                 mid,
                 pitch.company_id,
@@ -1330,7 +1330,7 @@ def pitch_month(
     if pick is None:
         return
     pitch = make_pitch(state, company, seat, holder, ranked[pick], b)
-    run.state = state = replace(state, next_ids=state.next_ids.take("pitch")[1])
+    run.state = state = state.evolve(next_ids=state.next_ids.take("pitch")[1])
     run.state = state = with_pitch(state, pitch)
     person = state.person(holder)
     name = f"{person.first_name} {person.last_name}"

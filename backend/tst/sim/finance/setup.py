@@ -3,8 +3,6 @@ pool, other common holders, and the funded spinout's closed seed with its board 
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData, Scenario
 from tst.sim.finance.board import seat_board
 from tst.sim.finance.models import POOL_NAME, CapEntry, FundingRound
@@ -15,7 +13,7 @@ from tst.sim.state import GameState, with_cap_entry, with_round
 def _entry(state: GameState, **fields: object) -> GameState:
     entry_id, ids = state.next_ids.take("cap_entry")
     entry = CapEntry(id=entry_id, acquired_turn=state.turn, **fields)  # type: ignore[arg-type]
-    return with_cap_entry(replace(state, next_ids=ids), entry)
+    return with_cap_entry(state.evolve(next_ids=ids), entry)
 
 
 def initial_cap_table(
@@ -59,7 +57,7 @@ def initial_cap_table(
     seed = cap.seed
     fd_before = cap.total - seed.shares
     round_id, ids = state.next_ids.take("round")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     # Pre-money at the seed's price per share: amount / shares x shares before the round.
     pre_money = seed.amount_cents * fd_before // seed.shares
     state = with_round(

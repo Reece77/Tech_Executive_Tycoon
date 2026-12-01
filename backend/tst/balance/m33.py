@@ -105,14 +105,14 @@ class QueueRun:
 def _waits(base: GameState, turn: int, history: bool, rng: RngFactory) -> list[int]:
     st = base
     if history:
-        st = replace(st, tool_deliveries=(
+        st = st.evolve(tool_deliveries=(
             *st.tool_deliveries, Delivery(turn - 2 * MONTHS, eq.PLAYER, "euv_low", HISTORY, PLAYER)
         ))  # fmt: skip
     order = ToolOrder(
         eq.next_order_id(st), eq.PLAYER, "euv_low", FAB_TOOLS, turn, company_id=PLAYER,
         country="us", price_cents=1,
     )  # fmt: skip
-    st = run(replace(st, tool_orders=(*st.tool_orders, order), turn=turn + 1), turn + 48, rng)
+    st = run(st.evolve(tool_orders=(*st.tool_orders, order), turn=turn + 1), turn + 48, rng)
     out: list[int] = []
     for d in st.tool_deliveries:
         if d.buyer == eq.PLAYER and d.turn > turn and d.source == "asml" and d.company_id == PLAYER:
@@ -138,7 +138,7 @@ def queue_run(seed: int) -> QueueRun:
         eq.next_order_id(state), eq.PLAYER, "euv_low", 5, state.turn, company_id=PLAYER,
         country="china", price_cents=1,
     )  # fmt: skip
-    after = run(replace(state, tool_orders=(*state.tool_orders, china), turn=state.turn + 1),
+    after = run(state.evolve(tool_orders=(*state.tool_orders, china), turn=state.turn + 1),
                 state.turn + 6, rng)  # fmt: skip
     lost = next(o for o in after.tool_orders if o.id == china.id).status == "lost"
     return QueueRun(tuple(new), tuple(old), smic, lost)
@@ -168,7 +168,7 @@ def _lab(state: GameState) -> GameState:
     uid = next(u.id for u in state.units if u.name == "Lithography lab")
     pid, ids = state.next_ids.take("research_project")
     return with_research_project(
-        replace(state, next_ids=ids), ResearchProject(pid, PLAYER, domain, uid, state.turn)
+        state.evolve(next_ids=ids), ResearchProject(pid, PLAYER, domain, uid, state.turn)
     )
 
 
@@ -208,7 +208,7 @@ def bet_run(seed: int) -> BetRun:
     rng = RngFactory(seed)
     state = _lab(fresh(seed, PROGRAMME_START))
     f = funding()
-    state = replace(state, programmes=(ep.start(state, PLAYER, "litho_1", f, rng, b, d),))
+    state = state.evolve(programmes=(ep.start(state, PLAYER, "litho_1", f, rng, b, d),))
     worked: dict[str, int] = {}
     attempts = 1
     t = state.turn
@@ -220,11 +220,11 @@ def bet_run(seed: int) -> BetRun:
                 worked[prog.stage] = t
                 if prog.stage == "litho_1":
                     nxt = ep.start(replace(state, turn=t + 1), PLAYER, "litho_2", f, rng, b, d)
-                    state = replace(state, programmes=(*state.programmes, nxt))
+                    state = state.evolve(programmes=(*state.programmes, nxt))
                     attempts += 1
             else:
                 again = ep.start(replace(state, turn=t + 1), PLAYER, prog.stage, f, rng, b, d)
-                state = replace(state, programmes=(*state.programmes, again))
+                state = state.evolve(programmes=(*state.programmes, again))
                 attempts += 1
         t += 1
     ratio = die_ratio(state, "litho_2") if "litho_2" in worked else None

@@ -7,7 +7,7 @@ actor's energy.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Literal
 
 from simcore.kernel.money import format_money, to_millicents
@@ -123,7 +123,7 @@ def sign_manufacturing_contract(
         end_turn=state.turn + action.months - 1,
         city=action.city,
     )
-    state = with_production_contract(replace(state, next_ids=ids), contract)
+    state = with_production_contract(state.evolve(next_ids=ids), contract)
     log = inbox_item(
         state.turn,
         company,
@@ -178,7 +178,7 @@ def sign_wafer_contract(
         end_turn=state.turn + action.months - 1,
         node=action.node,
     )
-    state = with_production_contract(replace(state, next_ids=ids), contract)
+    state = with_production_contract(state.evolve(next_ids=ids), contract)
     log = inbox_item(
         state.turn,
         company,
@@ -228,7 +228,7 @@ def sell_plant_capacity(
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, product), next_ids=ids)
+    state = (with_product(state, product)).evolve(next_ids=ids)
     for market in category.markets:
         state = with_product_segment(
             state,

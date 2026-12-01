@@ -88,7 +88,7 @@ def _unit(state: GameState, name: str) -> tuple[GameState, int]:
         if u.company_id == PLAYER and u.name == name and u.status == "active":
             return state, u.id
     uid, ids = state.next_ids.take("unit")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     unit = OrgUnit(
         id=uid,
         company_id=PLAYER,
@@ -120,7 +120,7 @@ def hire(
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", STREAM + sub * 100 + i),
             data.game_data,

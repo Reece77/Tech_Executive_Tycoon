@@ -20,8 +20,6 @@ make no product decisions (rivals.holds)."""
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from simcore.kernel import dmath
 from simcore.kernel.money import times
 
@@ -281,7 +279,7 @@ def january(state: GameState, rng: RngFactory, balance: Balance, data: GameData)
                 )
             )
             next_id += 1
-    return replace(state, pharma_seeded=tuple(rows))
+    return state.evolve(pharma_seeded=tuple(rows))
 
 
 def _initials(name: str) -> str:

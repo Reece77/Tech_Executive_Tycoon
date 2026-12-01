@@ -50,7 +50,7 @@ def on_integrate(
                     beta=fb.bank.default_beta,
                 )
                 fs = state.finserv
-                state = replace(state, finserv=replace(fs, banks=(*fs.banks, bank)))
+                state = state.evolve(finserv=replace(fs, banks=(*fs.banks, bank)))
         elif p.category == fb.insurance_category:
             fs = state.finserv
             ins = fs.insurer_of(acquirer) or Insurer(id=fs.next_id(), company_id=acquirer)
@@ -64,7 +64,7 @@ def on_integrate(
                 continue
             ins = replace(ins, licences=(*ins.licences, *new))
             others = tuple(i for i in fs.insurers if i.company_id != acquirer)
-            state = replace(state, finserv=replace(fs, insurers=(*others, ins)))
+            state = state.evolve(finserv=replace(fs, insurers=(*others, ins)))
     return state
 
 
@@ -115,4 +115,4 @@ def on_sale(
         if rows:
             entries.append(LedgerEntry(state.turn, seller, "Insurer sold with its line", rows))
         fs = replace(fs, insurers=tuple(i for i in fs.insurers if i.company_id != seller))
-    return replace(state, finserv=fs), entries
+    return state.evolve(finserv=fs), entries

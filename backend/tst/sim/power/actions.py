@@ -120,7 +120,7 @@ def build_plant(
         state, action.actor_id, "build_plant", balance, cost=balance.power.plants.energy
     )
     facility_id, ids = state.next_ids.take("facility")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     rng = RngFactory(state.save_meta.master_seed)
     over = plants.draw_overrun(rng, state.turn, facility_id, action.plant_type, balance)
     capex = times(q.capex_cents, 1 + over)

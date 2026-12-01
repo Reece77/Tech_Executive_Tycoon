@@ -95,7 +95,7 @@ def live_facility(
         ),
         status="live",
     )
-    return with_facility(replace(state, next_ids=ids), facility)
+    return with_facility(state.evolve(next_ids=ids), facility)
 
 
 def staff(state: GameState, loaded: LoadedData, people: int, seed: int) -> GameState:
@@ -110,7 +110,7 @@ def staff(state: GameState, loaded: LoadedData, people: int, seed: int) -> GameS
     for i in range(people):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", i),
             loaded.game_data,
@@ -159,7 +159,7 @@ def product(
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, p), next_ids=ids)
+    state = (with_product(state, p)).evolve(next_ids=ids)
     return with_product_segment(state, ProductSegment(pid, segment, price, customers)), pid
 
 

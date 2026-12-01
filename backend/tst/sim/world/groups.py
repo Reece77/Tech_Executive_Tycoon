@@ -292,7 +292,7 @@ def _new_deals(
             deal = RivalDeal(
                 deal_id, turn, buyer.id, target.id, price, kind, "blocked", turn, share
             )
-            state = replace(state, rival_deals=(*state.rival_deals, deal))
+            state = state.evolve(rival_deals=(*state.rival_deals, deal))
             news.append(
                 Item(
                     "blocked",
@@ -313,7 +313,7 @@ def _new_deals(
             )
             if blocked:  # the outcome is drawn now and shown at the review's end (28.4)
                 deal = replace(deal, share=-share)
-            state = replace(state, rival_deals=(*state.rival_deals, deal))
+            state = state.evolve(rival_deals=(*state.rival_deals, deal))
             running |= {buyer.id, target.id}
             news.append(
                 Item(
@@ -325,7 +325,7 @@ def _new_deals(
             )
             continue
         deal = RivalDeal(deal_id, turn, buyer.id, target.id, price, kind, "closed", turn, share)
-        state = replace(state, rival_deals=(*state.rival_deals, deal))
+        state = state.evolve(rival_deals=(*state.rival_deals, deal))
         state, e, n = _close(state, deal, balance, balances)
         entries += e
         news += n
@@ -372,8 +372,8 @@ def _reviews_end(
 
 
 def _with_deal(state: GameState, deal: RivalDeal) -> GameState:
-    return replace(
-        state, rival_deals=tuple(deal if d.id == deal.id else d for d in state.rival_deals)
+    return state.evolve(
+        rival_deals=tuple(deal if d.id == deal.id else d for d in state.rival_deals)
     )
 
 
@@ -413,7 +413,7 @@ def _close(
     kind: MandateKind = balance.world.groups.mandate[buyer.personality or "fast_follower"]
     mandates = tuple(m for m in state.rival_mandates if m.company_id != target.id)
     mandate = RivalMandate(target.id, buyer.id, kind, state.turn)
-    state = replace(state, rival_mandates=(*mandates, mandate))
+    state = state.evolve(rival_mandates=(*mandates, mandate))
     state = with_company(state, replace(target, personality=MANDATE_PERSONALITY[kind]))
     news = [
         Item(
@@ -466,8 +466,8 @@ def _spinoffs(
         )
         sub = state.company(o.company_id)
         state = with_ownership(state, replace(o, to_turn=state.turn, end_reason="spun_off"))
-        state = replace(
-            state, rival_mandates=tuple(m for m in state.rival_mandates if m.company_id != sub.id)
+        state = state.evolve(
+            rival_mandates=tuple(m for m in state.rival_mandates if m.company_id != sub.id)
         )
         book = max(0, account_balance(balances, owner_id, INVESTMENT_SUBSIDIARIES))
         part = min(book, o.book_cents)
@@ -552,4 +552,4 @@ def _security(state: GameState, balance: Balance, data: GameData) -> tuple[GameS
                     good=good,
                 )
             )
-    return replace(state, world_offtakes=tuple(offtakes)), news
+    return state.evolve(world_offtakes=tuple(offtakes)), news

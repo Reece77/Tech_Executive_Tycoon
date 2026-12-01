@@ -72,8 +72,8 @@ def load_family(
         from_data(FamilyMember, r.data, person_id=r.person_id)
         for r in session.scalars(select(FamilyMemberRow).order_by(FamilyMemberRow.person_id))
     )
-    return replace(
-        state, family=_family_from(row) if row is not None else None, family_members=members
+    return state.evolve(
+        family=_family_from(row) if row is not None else None, family_members=members
     )
 
 

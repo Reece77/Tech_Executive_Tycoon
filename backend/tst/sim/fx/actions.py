@@ -104,7 +104,7 @@ def with_programme(
     if share > 0:
         rest = (*rest, HedgeProgramme(company_id, share, term_months, by_cfo))
     programmes = tuple(sorted(rest, key=lambda p: p.company_id))
-    return replace(state, fx=replace(state.fx, programmes=programmes))
+    return state.evolve(fx=replace(state.fx, programmes=programmes))
 
 
 def apply_fx(state: GameState, action: FxAction, balance: Balance, data: GameData) -> Outcome:

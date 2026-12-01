@@ -305,7 +305,6 @@ def draw_world(state: GameState, rng: RngFactory, balance: Balance, data: GameDa
         if t.era is not None:
             lo, hi = t.era
             smr_year = lo + min(hi - lo, int(v * (hi - lo + 1)))
-    return replace(
-        state,
+    return state.evolve(
         power_world=replace(state.power_world, learning=tuple(learning_), smr_year=smr_year),
     )

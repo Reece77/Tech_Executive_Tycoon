@@ -115,7 +115,7 @@ def line(
         ProductSegment(pid, m.segment, m.reference_price_cents, 0.0, False, state.turn)
         for m in cat.markets
     ]
-    state = replace(with_product(state, p), next_ids=ids)
+    state = (with_product(state, p)).evolve(next_ids=ids)
     regional = [
         RegionalSegment(pid, r, s.segment, s.price_cents, 0.0, False, state.turn)
         for r in regions

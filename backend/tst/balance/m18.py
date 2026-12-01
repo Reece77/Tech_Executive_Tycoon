@@ -99,7 +99,7 @@ def add_geologists(state: GameState, loaded: LoadedData, skill: float, n: int) -
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", 300 + i),
             loaded.game_data,
@@ -467,7 +467,7 @@ def unchanged(loaded: LoadedData, seeds: tuple[int, ...], turns: int = 24) -> bo
         for strip in (False, True):
             game = start_game(loaded, seed)
             if strip:
-                game.state = replace(game.state, geo_blocks=(), supplier_licences=())
+                game.state = game.state.evolve(geo_blocks=(), supplier_licences=())
             for _ in range(turns):
                 game.turn()
             runs.append(game.snapshots)

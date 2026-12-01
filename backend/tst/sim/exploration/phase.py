@@ -167,7 +167,7 @@ def _drill(
     new: list[Hole] = []
     for i in range(k):
         before = xp.running_estimate(
-            replace(state, holes=(*state.holes, *new)), project, balance, data
+            state.evolve(holes=(*state.holes, *new)), project, balance, data
         )
         hole = xp.drill_hole(state, project, len(drilled) + i + 1, rng, balance, data)
         new.append(hole)
@@ -185,7 +185,7 @@ def _drill(
                 amount=cost,
             )
         )
-    state = replace(state, holes=(*state.holes, *new))
+    state = state.evolve(holes=(*state.holes, *new))
     left = project.holes_left - len(new)
     project = replace(project, holes_left=left, spent_cents=project.spent_cents + cost)
     est = xp.running_estimate(state, project, balance, data)
@@ -251,7 +251,7 @@ def _permit_month(
         template = xp.EVENT_TEMPLATES[int(u_kind * len(xp.EVENT_TEMPLATES))]
         qid, ids = state.next_ids.take("queued")
         state = with_queued(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             QueuedEvent(
                 id=qid,
                 # the player's company: the director shows only its queue, whichever group

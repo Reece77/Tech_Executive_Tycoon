@@ -5,7 +5,6 @@ and influence, each kept as JSON."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -48,8 +47,7 @@ def load_founder(
             select(InfluenceRow).order_by(InfluenceRow.company_id, InfluenceRow.region)
         )
     )
-    return replace(
-        state,
+    return state.evolve(
         founder_lives=lives,
         personal_book=book,
         foundations=foundations,

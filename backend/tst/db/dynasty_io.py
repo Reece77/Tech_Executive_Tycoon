@@ -5,7 +5,6 @@ January 2040, has none."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import delete
@@ -28,7 +27,7 @@ def load_dynasty(
     if row is None:
         return state
     parts = {k: tuple(from_data(cls, d) for d in row.data.get(k, [])) for k, cls in KINDS.items()}
-    return replace(state, dynasty=DynastyState(**parts))
+    return state.evolve(dynasty=DynastyState(**parts))
 
 
 def sync_dynasty(

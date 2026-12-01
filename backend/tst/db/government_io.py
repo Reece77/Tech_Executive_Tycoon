@@ -118,7 +118,7 @@ def load_government(
     for kind, items in found.items():
         state = replace(state, **{kind: tuple(items)})  # type: ignore[arg-type]
     if world is not None:
-        state = replace(state, government_world=world)
+        state = state.evolve(government_world=world)
     return state
 
 

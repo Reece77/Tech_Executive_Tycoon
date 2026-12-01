@@ -142,8 +142,7 @@ def found_player(
         knows_exactly=True,
     )
     pid = company.id
-    state = replace(
-        state,
+    state = state.evolve(
         reveals=tuple(
             reveal if (r.observer_company_id, r.person_id) == (pid, person.id) else r
             for r in state.reveals
@@ -255,8 +254,7 @@ def start_mode(
         length = historical.length if historical is not None else length
     if spec.length is not None:  # M52 (66.3): a Sandbox begun endless
         length = spec.length
-    world = replace(
-        world,
+    world = world.evolve(
         mode=GameMode(
             kind=spec.kind,
             start_turn=start_turn,

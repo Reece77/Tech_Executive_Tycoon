@@ -163,14 +163,12 @@ def queue(state: GameState, template: str, rule_key: str, due: int) -> GameState
     company = state.player.id
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid, company_id=company, template_id=template, due_turn=due, source_event_id=None
         ),
     )
-    return replace(
-        state, geo_notices=(*state.geo_notices, Notice(due, company, template, rule_key))
-    )
+    return state.evolve(geo_notices=(*state.geo_notices, Notice(due, company, template, rule_key)))
 
 
 def announce(
@@ -285,8 +283,7 @@ def geopolitics_step(
             )
             won = listing.appeal_won(state, company, balance)  # M23a: the stable key
             if won:
-                state = replace(
-                    state,
+                state = state.evolve(
                     entity_listings=tuple(
                         x
                         for x in state.entity_listings

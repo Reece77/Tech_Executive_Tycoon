@@ -50,7 +50,7 @@ def customer_flights(
         specs = tuple(
             current if s.product_id == spec.product_id else s for s in state.space.launch_specs
         )
-        state = replace(state, space=replace(state.space, launch_specs=specs))
+        state = state.evolve(space=replace(state.space, launch_specs=specs))
         for _ in range(n):
             vehicle = state.product(product.id)
             assert vehicle is not None
@@ -87,6 +87,6 @@ def customer_flights(
                     current if s.product_id == spec.product_id else s
                     for s in state.space.launch_specs
                 )
-                state = replace(state, space=replace(state.space, launch_specs=specs))
+                state = state.evolve(space=replace(state.space, launch_specs=specs))
                 break
     return state, flown, logs, used

@@ -48,7 +48,7 @@ def add_staff_at(
             person = replace(
                 person, skills=person.skills.updated(dict.fromkeys(person.skills.keys(), skill))
             )
-        state = replace(with_person(state, person), next_ids=next_ids)
+        state = (with_person(state, person)).evolve(next_ids=next_ids)
         state = with_employment(
             state,
             Employment(

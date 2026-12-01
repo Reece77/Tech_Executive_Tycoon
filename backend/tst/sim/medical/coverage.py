@@ -109,7 +109,7 @@ def request(
     rest = tuple(
         x for x in state.med_coverage if not (x.product_id == product.id and x.region == region)
     )
-    state = replace(state, med_coverage=(*rest, c))
+    state = state.evolve(med_coverage=(*rest, c))
     cov = md.file(data).coverage_in(region)
     log = inbox_item(
         state.turn,
@@ -156,7 +156,7 @@ def month(
                 )
             )
         out.append(c)
-    state = replace(state, med_coverage=tuple(out))
+    state = state.evolve(med_coverage=tuple(out))
     # adoption (50.4)
     ab = balance.medical.adoption
     have = {(a.product_id, a.region): a for a in state.med_adoption}
@@ -191,5 +191,5 @@ def month(
                         amount=d.training_cents,
                     )
                 )
-    state = replace(state, med_adoption=tuple(rows))
+    state = state.evolve(med_adoption=tuple(rows))
     return state, entries, logs

@@ -61,7 +61,7 @@ def hire_unit(game: Game, name: str, n: int, skill: float = SKILL, seed: int = 1
     lg = loaded()
     role = lg.game_data.role("process_engineer")
     uid, ids = state.next_ids.take("unit")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     state = with_unit(
         state,
         OrgUnit(
@@ -79,7 +79,7 @@ def hire_unit(game: Game, name: str, n: int, skill: float = SKILL, seed: int = 1
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", 500 + uid * 1000 + i),
             lg.game_data,
@@ -181,7 +181,7 @@ def _add_staff(game: Game, uid: int, n: int, skill: float, seed: int) -> None:
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(state.turn, "misc", pid, i),
             lg.game_data,
@@ -309,8 +309,8 @@ def chip_game(
     lg = loaded()
     m12b_game, _ = m12b.device_company(seed, own_chip=True, start=ym_to_turn(*start))
     game = game_at(seed, ym_to_turn(*start))
-    state = replace(
-        m12b_game.state, save_meta=game.state.save_meta
+    state = m12b_game.state.evolve(
+        save_meta=game.state.save_meta
     )  # m12b's company, this module's balances
     chip = next(p for p in state.company_products(PLAYER) if p.category == "chips_mobile_soc")
     for c in state.production_contracts:

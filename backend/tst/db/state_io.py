@@ -478,8 +478,7 @@ def load_state(session: Session) -> GameState:
     else:
         services, levels = {}, {}
     product_ids = [p.id for p in products]
-    state = replace(
-        state,
+    state = state.evolve(
         searches=tuple(
             replace(search_from_row(r), level=levels.get(r.id))
             for r in session.scalars(
@@ -643,8 +642,7 @@ def _load_small(session: Session, state: GameState) -> GameState:
     since = {r.company_id: r.since_turn for r in session.scalars(select(StartupSmallRow))}
     if not since:
         return state
-    return replace(
-        state,
+    return state.evolve(
         companies=tuple(
             replace(c, small_since_turn=since[c.id]) if c.id in since else c
             for c in state.companies
@@ -679,8 +677,7 @@ def _load_research(session: Session, state: GameState) -> GameState:
         return int(session.scalar(select(func.max(model.id))) or 0) + 1
 
     since = state.turn - RESEARCH_MEMORY
-    return replace(
-        state,
+    return state.evolve(
         research_leads=tuple(
             ResearchLead(r.company_id, r.domain, float(r.lead))
             for r in session.scalars(
@@ -807,8 +804,7 @@ def _load_geo(session: Session, state: GameState, product_ids: list[int]) -> Gam
         )
     }
     last_office = session.scalar(select(func.max(OfficeRow.id))) or 0
-    return replace(
-        state,
+    return state.evolve(
         companies=tuple(replace(c, hq_city=hq.get(c.id)) for c in state.companies),
         units=tuple(replace(u, office_id=unit_offices.get(u.id)) for u in state.units),
         searches=tuple(replace(s, city=search_cities.get(s.id)) for s in state.searches),
@@ -878,8 +874,7 @@ def _load_exec(session: Session, state: GameState) -> GameState:
     def after(model: Any) -> int:
         return int(session.scalar(select(func.max(model.id))) or 0) + 1
 
-    return replace(
-        state,
+    return state.evolve(
         authorities=tuple(
             Authority(
                 r.company_id,
@@ -964,8 +959,7 @@ def _load_pitches(session: Session, state: GameState) -> GameState:
             select(EraWindowRow).order_by(EraWindowRow.era_key, EraWindowRow.company_id)
         )
     )
-    return replace(
-        state,
+    return state.evolve(
         pitches=pitches,
         pitch_policies=policies,
         era_windows=windows,
@@ -1139,8 +1133,7 @@ def _load_facilities(session: Session, state: GameState) -> GameState:
         return state
     keys = {r.company_id: tuple(r.rival_key) for r in session.scalars(select(CompanyRivalKeyRow))}
     if keys:
-        state = replace(
-            state,
+        state = state.evolve(
             companies=tuple(
                 replace(c, rival_key=keys[c.id]) if c.id in keys else c for c in state.companies
             ),
@@ -1183,8 +1176,7 @@ def _load_facilities(session: Session, state: GameState) -> GameState:
     def next_id(model: Any) -> int:
         return int(session.scalar(select(func.max(model.id))) or 0) + 1
 
-    return replace(
-        state,
+    return state.evolve(
         facilities=facilities,
         supply=tuple(latest[g] for g in sorted(latest, key=lambda g: _good_order(g))),
         contracts=contracts,
@@ -1248,8 +1240,7 @@ def _load_hardware(session: Session, state: GameState) -> GameState:
             )
         )
     nxt = int(session.scalar(select(func.max(ProductionContractRow.id))) or 0) + 1
-    return replace(
-        state,
+    return state.evolve(
         production_contracts=contracts,
         production=production,
         next_ids=replace(state.next_ids, production_contract=nxt),
@@ -1451,8 +1442,7 @@ def _load_public(session: Session, state: GameState) -> GameState:
     def next_id(model: Any) -> int:
         return int(session.scalar(select(func.max(model.id))) or 0) + 1
 
-    return replace(
-        state,
+    return state.evolve(
         listings=tuple(
             listing_from_row(r)
             for r in session.scalars(select(ListingRow).order_by(ListingRow.company_id))
@@ -1536,8 +1526,7 @@ def _load_m10(session: Session, state: GameState) -> GameState:
         else c
         for c in state.companies
     )
-    return replace(
-        state,
+    return state.evolve(
         companies=companies,
         macro=macro_from_row(latest) if latest is not None else None,
         loans=_all(session, Loan, LoanRow),
@@ -2612,8 +2601,7 @@ def _load_press(session: Session, state: GameState) -> GameState:
             return p
         return replace(p, interest=d.interest, replace_of=d.replace_of, level=d.level)
 
-    return replace(
-        state,
+    return state.evolve(
         searches=tuple(replace(s, interest=interests.get(s.id)) for s in state.searches),
         plans=tuple(plan(p) for p in state.plans),
         press_moments=tuple(
@@ -2752,8 +2740,7 @@ def live_view(state: GameState) -> GameState:
     products = tuple(p for p in state.products if p.status != "retired")
     product_ids = {p.id for p in products}
     turn = state.turn
-    return replace(
-        state,
+    return state.evolve(
         people=tuple(p for p in state.people if p.id in live),
         employments=staff,
         reveals=tuple(r for r in state.reveals if r.person_id in live and r.attributes),

@@ -106,7 +106,7 @@ def _device(
         created_turn=max(0, state.turn - 24), launched_turn=state.turn, held_feature=70.0,
     )  # fmt: skip
     state = with_product(state, product)
-    return replace(state, med_designs=(*state.med_designs, Design(pid, use)))
+    return state.evolve(med_designs=(*state.med_designs, Design(pid, use)))
 
 
 # --- target 2: routes -------------------------------------------------------------------------
@@ -122,7 +122,7 @@ def _months_to_clear(state: GameState, regulator: str, seed: int, data: LoadedDa
         s = state
         for attempt in range(4):
             stub = Submission(10 * i + attempt, 1, PID, regulator, "stub", 0, 0, False, "withdrawn")
-            s = replace(s, med_submissions=(stub,))
+            s = s.evolve(med_submissions=(stub,))
             product = s.product(PID)
             assert product is not None
             s, _, _ = routes.submit(s, product, regulator, rng, b, d)
@@ -141,8 +141,8 @@ def _route_months(seed: int, data: LoadedData) -> tuple[float, float, float, flo
             _bare(data, seed, ym_to_turn(*map(int, month.split("-")))), PID, category, use
         )
         if pivotal:
-            state = replace(
-                state, med_studies=(Study(1, 1, PID, "pivotal", 241, 0, 1, 1, 1, "succeeded", 1),)
+            state = state.evolve(
+                med_studies=(Study(1, 1, PID, "pivotal", 241, 0, 1, 1, 1, "succeeded", 1),)
             )
         return float(statistics.median(_months_to_clear(state, regulator, seed, data)))
 
@@ -160,8 +160,7 @@ def _route_months(seed: int, data: LoadedData) -> tuple[float, float, float, flo
 def _to_goal(seed: int, evidence: float, data: LoadedData) -> int:
     b, d = data.balance, data.game_data
     state = _device(_bare(data, seed, START), PID, "surgical_robotics", "robotic_surgery")
-    state = replace(
-        state,
+    state = state.evolve(
         med_designs=(replace(state.med_designs[0], evidence=evidence),),
         med_clearances=(Clearance(PID, md.FDA, "north_america", START, "k510"),),
     )
@@ -202,7 +201,7 @@ def _class_i(seed: int, level: str, data: LoadedData) -> int:
         capacity=1, on_time=1, ordered_turn=0, ready_turn=0, late_turn=0, capex_cents=0,
         input_index=1.0, status="live",
     )  # fmt: skip
-    state = replace(state, facilities=(*state.facilities, plant),
+    state = state.evolve(facilities=(*state.facilities, plant),
                     plant_quality=(PlantQuality(fid, level),))  # type: ignore[arg-type]  # fmt: skip
     rng = RngFactory(seed)
     count = 0
@@ -212,7 +211,7 @@ def _class_i(seed: int, level: str, data: LoadedData) -> int:
         state, _, _ = quality.recalls_month(state, rng, b, d)
         count += sum(1 for r in state.med_recalls[before:] if r.klass == "I")
         # keep the fleet selling (a recall's stop is a month or three; the fleet's size holds)
-        state = replace(state, med_adoption=(), queued=())
+        state = state.evolve(med_adoption=(), queued=())
     return count
 
 
@@ -230,8 +229,8 @@ def _entrant(seed: int, data: LoadedData) -> float:
         units=ROBOTS_A_MONTH, price_millicents=3_000_000_000, signed_turn=state.turn,
         end_turn=END + 12, city="shenzhen",
     )  # fmt: skip
-    state = with_production_contract(replace(state, next_ids=ids), contract)
-    state = replace(state, med_designs=())
+    state = with_production_contract(state.evolve(next_ids=ids), contract)
+    state = state.evolve(med_designs=())
     state, sellers = fixtures.hire(state, game.loaded, "account_executive", "senior", SELLERS,
                                    "Medical Sales", 14_000_000, 41)  # fmt: skip
     game.state = state

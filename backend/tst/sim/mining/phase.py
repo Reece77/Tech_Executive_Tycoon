@@ -630,7 +630,7 @@ def _company_region(state: GameState, company_id: int, data: GameData) -> str | 
 def _queue(state: GameState, template: str) -> GameState:
     qid, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=state.player.id,

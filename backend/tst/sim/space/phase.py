@@ -108,7 +108,7 @@ def after_sales(
     if flown:
         keep = balance.space.history_months
         launches = tuple(r for r in state.space.launches if r.turn > state.turn - keep) + flown
-        state = replace(state, space=replace(state.space, launches=launches))
+        state = state.evolve(space=replace(state.space, launches=launches))
     return state, entries, logs
 
 

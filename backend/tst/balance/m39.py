@@ -145,7 +145,7 @@ def _product(state: GameState, category: str, name: str, quality: float) -> tupl
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    return replace(with_product(state, p), next_ids=ids), pid
+    return (with_product(state, p)).evolve(next_ids=ids), pid
 
 
 def taxi_run(g: Game, cars: int, incident: bool) -> list[tuple[float, int, int, bool]]:
@@ -173,14 +173,14 @@ def taxi_run(g: Game, cars: int, incident: bool) -> list[tuple[float, int, int, 
             * rt.car_cents_for_zone(s, Zone(1, 0, 0, "", "large", "", 0), b, loaded().game_data)
         ),
     )
-    g.state = replace(s, zones=(zone,), depots=(Depot(depot.id, PLAYER, "san_francisco"),))
+    g.state = s.evolve(zones=(zone,), depots=(Depot(depot.id, PLAYER, "san_francisco"),))
     out = []
     days = b.robotics.robotaxi.days_per_month
     for month in range(TAXI_MONTHS):
         if incident and month == INCIDENT_MONTH:
             z = g.state.zones[0]
             state, z, _, _ = rt._incident(g.state, z, True, "Ride", b)
-            g.state = replace(state, zones=(z,))
+            g.state = state.evolve(zones=(z,))
         g.turn()
         z = g.state.zones[0]
         m = z.month

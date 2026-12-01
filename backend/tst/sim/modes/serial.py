@@ -99,7 +99,7 @@ def _close_venture(state: GameState, outcome: str, kept: int = 0) -> GameState:
         kept_cents=kept,
     )
     rest = tuple(v for v in state.ventures if v.company_id != company.id)
-    return replace(state, ventures=(*rest, venture))
+    return state.evolve(ventures=(*rest, venture))
 
 
 def _credit_exit(state: GameState, cents: int) -> GameState:
@@ -118,7 +118,7 @@ def retire(state: GameState) -> GameState:
         raise InvalidModeError("you can retire only after an exit")
     state = _credit_exit(state, proceeds_cents(state, state.player.id))
     state = _close_venture(state, "exit")
-    return replace(state, save_meta=replace(state.save_meta, game_state=RETIRED))
+    return state.evolve(save_meta=replace(state.save_meta, game_state=RETIRED))
 
 
 def found_again(
@@ -161,8 +161,7 @@ def found_again(
     )
     # The sale settled when the bid was accepted (tst.sim.mna.exit.sell_company), once: the
     # buyer's payment, its investment and goodwill and the acquisition record (M15r).
-    state = replace(
-        state,
+    state = state.evolve(
         public_companies=tuple(p for p in state.public_companies if p.company_id != old.id),
         seats=tuple(s for s in state.seats if s.company_id != old.id),
     )
@@ -175,8 +174,7 @@ def found_again(
     )
     # The new company, its founder and its starting cash.
     cid = max(c.id for c in state.companies) + 1
-    state = replace(
-        state,
+    state = state.evolve(
         companies=(
             *state.companies,
             CompanyState(
@@ -195,7 +193,7 @@ def found_again(
         ),
     )
     eid, ids = state.next_ids.take("employment")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     state = with_employment(
         state,
         Employment(
@@ -223,8 +221,7 @@ def found_again(
             knows_exactly=True,
         ),
     )
-    state = replace(
-        state,
+    state = state.evolve(
         person_states=tuple(
             PersonState(person_id=founder.id, energy=balance.founder.energy_per_month)
             if p.person_id == founder.id
@@ -243,7 +240,7 @@ def found_again(
     for r in [r for r in state.reveals if r.observer_company_id == old.id]:
         if r.person_id != founder.id:
             state = with_reveal(state, replace(r, observer_company_id=cid))
-    state = replace(state, save_meta=replace(state.save_meta, game_state="active", ended_turn=None))
+    state = state.evolve(save_meta=replace(state.save_meta, game_state="active", ended_turn=None))
     entry = LedgerEntry.transfer(
         turn=turn,
         entity_id=cid,

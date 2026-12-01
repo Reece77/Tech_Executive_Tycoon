@@ -144,8 +144,7 @@ def accelerator_state(state: GameState, data: LoadedData, seed: int) -> tuple[Ga
     state = m12b.hire(state, "account_executive", 2 * SELLERS, seed + 1000)
     sellers = sorted(p.id for p in state.people if p.id not in before)
     east_side = set(sellers[SELLERS:])  # half work remotely from Shenzhen
-    state = replace(
-        state,
+    state = state.evolve(
         people=tuple(replace(p, city="shenzhen") if p.id in east_side else p for p in state.people),
     )
     state = with_company(state, replace(state.player, work_policy="remote"))
@@ -165,8 +164,7 @@ def accelerator_state(state: GameState, data: LoadedData, seed: int) -> tuple[Ga
     need = (NA_CUSTOMERS + east) * seg.units_per_customer / REPLACEMENT * 3
     wafers = round(need / (t.per_wafer * data.balance.chips.chip_yield.base))
     state = m12b.contract(state, pid, "wafer", wafers, wafer, start - 1, 36)
-    state = replace(
-        state,
+    state = state.evolve(
         products=tuple(replace(x, quality=80.0) if x.id == pid else x for x in state.products),
     )
     return state, pid
@@ -226,7 +224,7 @@ def target_3(seeds: Sequence[int] = SEEDS) -> list[float]:
         for t in range(ym_to_turn(2024, 1), ym_to_turn(2026, 1)):
             s = replace(g.state, turn=t)
             pc = supply.exposure(
-                replace(s, commodity_deals=(china,)),
+                s.evolve(commodity_deals=(china,)),
                 PLAYER,
                 "gallium",
                 data.balance,
@@ -234,7 +232,7 @@ def target_3(seeds: Sequence[int] = SEEDS) -> list[float]:
                 1.0,
             )
             pd = supply.exposure(
-                replace(s, commodity_deals=(dowa,)),
+                s.evolve(commodity_deals=(dowa,)),
                 PLAYER,
                 "gallium",
                 data.balance,

@@ -207,7 +207,7 @@ def _history_users(state: GameState, balance: Balance, data: GameData) -> GameSt
             assert p is not None
             users = own.get(pid, 0.0) if not p.historical else shares.get(p.key, 0.0) * scale
             out.append(replace(row, users=users))
-    return replace(state, platform_regions=tuple(out))
+    return state.evolve(platform_regions=tuple(out))
 
 
 def _computed_users(state: GameState, balance: Balance, data: GameData) -> GameState:
@@ -260,7 +260,7 @@ def _computed_users(state: GameState, balance: Balance, data: GameData) -> GameS
         for pid, row in here.items():
             if pid not in device_ids:
                 out.append(row)
-    state = replace(state, platform_regions=tuple(out))
+    state = state.evolve(platform_regions=tuple(out))
     return _developer_platform_users(state, balance, data)
 
 
@@ -280,7 +280,7 @@ def _developer_platform_users(state: GameState, balance: Balance, data: GameData
         base = addressable_in(state, product.category, data, row.region, home)
         users = customers_in(state, product, row.region, home) / base if base > 0 else 0.0
         out.append(replace(row, users=min(1.0, users)))
-    return replace(state, platform_regions=tuple(out))
+    return state.evolve(platform_regions=tuple(out))
 
 
 # --- Developers, catalogue, goodwill (44.2, 44.5) ---------------------------------------------
@@ -365,7 +365,7 @@ def _developers(state: GameState, rng: RngFactory, balance: Balance, data: GameD
             if computed:
                 g += pb.goodwill_speed * (_goodwill_target(state, p, region, balance, data) - g)
             out.append(replace(row, dev_share=share, catalogue=catalogue, goodwill=g))
-    return replace(state, platform_regions=tuple(out))
+    return state.evolve(platform_regions=tuple(out))
 
 
 def _decay_switches(state: GameState, data: GameData) -> GameState:
@@ -377,7 +377,7 @@ def _decay_switches(state: GameState, data: GameData) -> GameState:
         replace(d, previous_share=d.previous_share * (1 - 1 / r)) if d.previous_share > 0 else d
         for d in state.device_runs
     )
-    return replace(state, device_runs=runs)
+    return state.evolve(device_runs=runs)
 
 
 def platforms_month(

@@ -9,7 +9,6 @@ hiring appeal for the year; in Most innovative, rank.brand points on its brand t
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import Final
 
 from simcore.kernel.money import format_money
@@ -151,7 +150,7 @@ def publish(
             for i, (cid, value) in enumerate(ranked)
         ]
     new.sort(key=lambda r: (r.kind, r.place))  # the order a save loads them in
-    state = replace(state, rankings=(*state.rankings, *new))
+    state = state.evolve(rankings=(*state.rankings, *new))
     logs = []
     names = {c.id: c.name for c in state.companies}
     for company in player_companies(state):

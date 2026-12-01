@@ -296,7 +296,7 @@ def exits(state: GameState, balance: Balance, data: GameData) -> GameState:
         if share > EPS or remaining > EPS:
             out.append(Exit(pid, region, segment, remaining, share))
     out.sort(key=lambda x: (x.product_id, x.region, x.segment))
-    return replace(state, exits=tuple(out))
+    return state.evolve(exits=tuple(out))
 
 
 CHINA: Final = "china"  # tunable-exempt: countries.yaml key of China (41.5)

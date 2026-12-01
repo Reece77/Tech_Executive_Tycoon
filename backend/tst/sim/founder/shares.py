@@ -242,7 +242,7 @@ def _move_own(
             return with_cap_entry(state, replace(first, shares=first.shares + shares))
         entry_id, ids = state.next_ids.take("cap_entry")
         return with_cap_entry(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             CapEntry(entry_id, company_id, "person", "common", shares, state.turn, person_id),
         )
     left = shares
@@ -262,7 +262,7 @@ def _move_own(
         return with_cap_entry(state, replace(first, shares=first.shares + shares))
     entry_id, ids = state.next_ids.take("cap_entry")
     return with_cap_entry(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         CapEntry(entry_id, company_id, "group", "common", shares, state.turn, name=PUBLIC_HOLDERS),
     )
 
@@ -422,8 +422,7 @@ def finding(
         )
     ]
     if removed:
-        state = replace(
-            state,
+        state = state.evolve(
             save_meta=replace(state.save_meta, game_state="founder_removed", ended_turn=state.turn),
         )
         logs.append(

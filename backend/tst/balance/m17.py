@@ -68,7 +68,7 @@ def history_mismatches(seed: int) -> int:
     bad = 0
     for turn in range(LAST_HISTORY + 1):
         state = replace(state, turn=turn)
-        state = replace(state, supply=commodity.months(state, rng, b, d))
+        state = state.evolve(supply=commodity.months(state, rng, b, d))
         for g in d.commodity_history.goods:
             month = state.good_month(g.key)
             assert month is not None
@@ -201,7 +201,7 @@ def future_run(seed: int) -> FutureRun:
     longest: dict[str, int] = {}
     for turn in range(LAST_HISTORY, END + 1):
         state = replace(state, turn=turn)
-        state = replace(state, supply=commodity.months(state, rng, b, d))
+        state = state.evolve(supply=commodity.months(state, rng, b, d))
         for g in state.supply:
             if commodity.is_power(g.good):
                 continue

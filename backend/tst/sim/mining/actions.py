@@ -299,7 +299,7 @@ def found_subsidiary(
         parent_id=parent,
         rival_key=(SUBSIDIARY_KEY, founded),  # a stable identity for its streams (ADR-0013)
     )
-    state = replace(state, companies=(*state.companies, company))
+    state = state.evolve(companies=(*state.companies, company))
     state = place(state, "company", cid, action.country)
     state = with_ownership(
         state,
@@ -557,7 +557,7 @@ def build_mine(
         raise InsufficientCashError(f"the first capex payment needs {format_money(round(first))}")
     state = spend_energy(state, action.actor_id, action.kind, balance, cost=mb.build_energy)
     fid, ids = state.next_ids.take("facility")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     turn = state.turn
     months = mf.construction_months(
         float(mining_draws(rng, turn, fid, BUILD).random()), span.lo, span.hi

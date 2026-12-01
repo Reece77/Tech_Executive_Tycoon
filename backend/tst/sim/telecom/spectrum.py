@@ -215,7 +215,7 @@ def announce_month(
     if not added and schedule == dict(world.next_auction):
         return state, []
     world = replace(world, next_auction=tuple(sorted(schedule.items())))
-    state = replace(state, telecom=replace(t, auctions=(*t.auctions, *added), world=world))
+    state = state.evolve(telecom=replace(t, auctions=(*t.auctions, *added), world=world))
     logs = []
     for c in state.companies:
         if not c.is_player or not c.alive or not in_telecom(state, c.id, balance):
@@ -374,7 +374,7 @@ def run_month(
                 )
             )
     auctions = tuple(out.get(a.id, a) for a in t.auctions)
-    state = replace(state, telecom=replace(t, auctions=auctions, licences=tuple(licences)))
+    state = state.evolve(telecom=replace(t, auctions=auctions, licences=tuple(licences)))
     return state, entries, logs
 
 
@@ -451,4 +451,4 @@ def licences_month(
                 )
             )
         out.append(lic)
-    return replace(state, telecom=replace(t, licences=tuple(out))), entries, logs
+    return state.evolve(telecom=replace(t, licences=tuple(out))), entries, logs

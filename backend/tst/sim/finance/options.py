@@ -49,7 +49,7 @@ def grant_on_hire(state: GameState, employment: Employment) -> GameState:
     if shares <= 0:
         return state
     grant_id, ids = state.next_ids.take("grant")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     state = with_cap_entry(state, replace(pool, shares=pool.shares - shares))
     return with_grant(
         state,

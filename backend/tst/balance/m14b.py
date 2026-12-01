@@ -79,7 +79,7 @@ def target_2_run(job: tuple[str, int]) -> PromiseRun:
                 ambition=T2_AMBITION,
                 audience=1.5,  # tunable-exempt: listed
             )
-            game.state = with_promise(replace(game.state, next_ids=ids), p)
+            game.state = with_promise(game.state.evolve(next_ids=ids), p)
             game.state, _ = promises.resolve(
                 game.state,
                 p,
@@ -183,7 +183,7 @@ def _staffed(seed: int) -> tuple[Game, int, int]:
     for role, level in (("software_engineer", "senior"), ("recruiter", "mid")):
         pid, nids = state.next_ids.take("person")
         eid, nids = nids.take("employment")
-        state = replace(state, next_ids=nids)
+        state = state.evolve(next_ids=nids)
         gen = RngFactory(seed).stream(0, "misc", pid)
         person = generate_person(
             gen, data, balance, state.turn, data.role(role), level, "north_america", person_id=pid

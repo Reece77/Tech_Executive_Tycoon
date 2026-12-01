@@ -67,7 +67,7 @@ def build(
         ready_turn=state.turn + spec.build_months,
         capex_cents=capex,
     )
-    state = replace(state, pharma_plants=(*state.pharma_plants, plant))
+    state = state.evolve(pharma_plants=(*state.pharma_plants, plant))
     entry = LedgerEntry.transfer(
         turn=state.turn,
         entity_id=company_id,
@@ -210,7 +210,7 @@ def month(
                 fine = round(year_revenue(state, cid) * ib.consent_fine_share)
             iid = max((x.id for x in state.pharma_inspections), default=0) + 1
             rec = Inspection(iid, cid, reg.key, turn, finding, until, fine)
-            state = replace(state, pharma_inspections=(*state.pharma_inspections, rec))
+            state = state.evolve(pharma_inspections=(*state.pharma_inspections, rec))
             if fine > 0:
                 entries.append(
                     LedgerEntry.transfer(
@@ -245,11 +245,10 @@ def month(
         cost = round(last * sb.recall_cost_share)
         block = turn + sb.recall_block_months
         rid = max((r.id for r in state.pharma_recalls), default=0) + 1
-        state = replace(
-            state, pharma_recalls=(*state.pharma_recalls, Recall(rid, p.id, turn, cost, block))
+        state = state.evolve(
+            pharma_recalls=(*state.pharma_recalls, Recall(rid, p.id, turn, cost, block))
         )
-        state = replace(
-            state,
+        state = state.evolve(
             pharma_drugs=tuple(
                 replace(d, blocked_until=block) if d.programme_id == p.id else d
                 for d in state.pharma_drugs

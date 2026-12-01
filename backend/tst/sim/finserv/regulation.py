@@ -91,7 +91,7 @@ def group_review_month(
                 )
             )
         banks.append(b)
-    return replace(state, finserv=replace(state.finserv, banks=tuple(banks))), logs
+    return state.evolve(finserv=replace(state.finserv, banks=tuple(banks))), logs
 
 
 def news_month(state: GameState, balance: Balance, data: GameData) -> list[LogItem]:

@@ -249,7 +249,7 @@ def run_ceo(
             for i, (text, mistake) in enumerate(seat.notes):
                 did, ids = run.state.next_ids.take("ceo_decision")
                 run.state = with_ceo_decision(
-                    replace(run.state, next_ids=ids),
+                    run.state.evolve(next_ids=ids),
                     CeoDecision(
                         did,
                         company.id,
@@ -290,7 +290,7 @@ def run_ceo(
                 )
             )
     keep = state.turn - balance.ceo.memory_months
-    run.state = replace(
-        run.state, ceo_decisions=tuple(d for d in run.state.ceo_decisions if d.turn > keep)
+    run.state = run.state.evolve(
+        ceo_decisions=tuple(d for d in run.state.ceo_decisions if d.turn > keep)
     )
     return run.state, tuple(run.entries), tuple(run.logs), tuple(run.taken)

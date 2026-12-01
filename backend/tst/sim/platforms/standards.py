@@ -111,7 +111,7 @@ def standards_month(
         if ps.adopting_until is not None and ps.adopting_until <= state.turn:
             s = next(x for x in contests if x.id == ps.standard_id)
             rows[i] = replace(ps, format=s.winner or ps.format, adopting_until=None)
-    return replace(state, standards=tuple(contests), product_standards=tuple(rows)), logs
+    return state.evolve(standards=tuple(contests), product_standards=tuple(rows)), logs
 
 
 def _new_contests(state: GameState, rng: RngFactory, balance: Balance) -> GameState:
@@ -141,4 +141,4 @@ def _new_contests(state: GameState, rng: RngFactory, balance: Balance) -> GameSt
         for p in state.products:
             if p.category == category and p.status != "retired":
                 rows.append(ProductStandard(p.id, sid, formats[int(gen.integers(2))]))
-    return replace(state, standards=tuple(contests), product_standards=tuple(rows))
+    return state.evolve(standards=tuple(contests), product_standards=tuple(rows))

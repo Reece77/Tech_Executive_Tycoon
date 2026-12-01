@@ -110,7 +110,7 @@ def brand_modifier(
         return state
     mid, ids = state.next_ids.take("modifier")
     return with_modifier(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         Modifier(
             id=mid,
             company_id=company_id,
@@ -153,7 +153,7 @@ def queue_moment(
         rival_id=int(rival_id) if rival_id is not None else None,
         facts=tuple(sorted(facts.items())),
     )
-    return with_press_moment(replace(state, next_ids=ids), moment)
+    return with_press_moment(state.evolve(next_ids=ids), moment)
 
 
 def moment_for_event(state: GameState, event: GameEvent) -> PressMoment | None:
@@ -202,8 +202,7 @@ def schedule(state: GameState, balance: Balance) -> GameState:
             elif m.trigger != REMINDER:
                 state = with_press_moment(state, replace(m, status="skipped"))
         keep = state.turn - MEMORY
-        state = replace(
-            state,
+        state = state.evolve(
             press_moments=tuple(
                 m for m in state.press_moments if m.status in ("pending", "queued") or m.turn > keep
             ),
@@ -226,7 +225,7 @@ def _queue_event(state: GameState, m: PressMoment, due: int) -> GameState:
     qid, ids = state.next_ids.take("queued")
     facts = dict(m.facts)
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=m.company_id,

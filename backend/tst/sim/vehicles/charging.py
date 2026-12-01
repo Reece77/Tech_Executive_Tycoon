@@ -152,4 +152,4 @@ def networks_month(
                     )
                 )
         out.append(replace(n, month=month, history=history, exclusive=exclusive))
-    return replace(state, charging_networks=tuple(out)), entries, logs
+    return state.evolve(charging_networks=tuple(out)), entries, logs

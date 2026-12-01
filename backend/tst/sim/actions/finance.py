@@ -141,7 +141,7 @@ def raise_safe(state: GameState, action: RaiseSafe, balance: Balance) -> Outcome
         status="pending",
         raised_turn=state.turn,
     )
-    return Outcome(with_safe(replace(state, next_ids=ids), safe))
+    return Outcome(with_safe(state.evolve(next_ids=ids), safe))
 
 
 def start_round(state: GameState, action: StartRound, balance: Balance) -> Outcome:
@@ -166,7 +166,7 @@ def start_round(state: GameState, action: StartRound, balance: Balance) -> Outco
         opened_turn=state.turn,
         expires_turn=state.turn + balance.finance.round.open_turns - 1,
     )
-    return Outcome(with_round(replace(state, next_ids=ids), rnd))
+    return Outcome(with_round(state.evolve(next_ids=ids), rnd))
 
 
 def accept_term_sheet(state: GameState, action: AcceptTermSheet, balance: Balance) -> Outcome:

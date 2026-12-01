@@ -140,7 +140,7 @@ def apply_meeting(state: GameState, a: MeetingOutcome, balance: Balance, data: G
     for kind, metric, level, base, deadline, _words in a.commitments:
         pid, ids = state.next_ids.take("promise")
         state = with_promise(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Promise(
                 id=pid,
                 company_id=cid,

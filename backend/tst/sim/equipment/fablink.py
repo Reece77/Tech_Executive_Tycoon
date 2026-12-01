@@ -228,7 +228,7 @@ def commit(
         order = _order(
             state, company_id, facility_id, p.generation, p.to_order, country, p.price_cents, prepay
         )
-        state = replace(state, tool_orders=(*state.tool_orders, order))
+        state = state.evolve(tool_orders=(*state.tool_orders, order))
     return state, entries
 
 
@@ -246,14 +246,13 @@ def add_fab_tools(
         out.append(x)
     if not found:
         out.append(FabTools(facility_id, generation, tools, "own" if source == "own" else "asml"))
-    return replace(state, fab_tools=tuple(out))
+    return state.evolve(fab_tools=tuple(out))
 
 
 def retire_other_generations(state: GameState, facility_id: int, generation: str) -> GameState:
     """A conversion to another generation's node leaves the old tools idle (M33 decision: they
     are part of the old capex, depreciating as before)."""
-    return replace(
-        state,
+    return state.evolve(
         fab_tools=tuple(
             x for x in state.fab_tools if x.facility_id != facility_id or x.generation == generation
         ),

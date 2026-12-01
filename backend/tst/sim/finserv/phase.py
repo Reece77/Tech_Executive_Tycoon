@@ -113,7 +113,7 @@ def _banks_month(
             bank, more = banks.partner_month(state, bank, balance, data)
             entries += more
         done.append(bank)
-    state = replace(state, finserv=replace(state.finserv, banks=tuple(done)))
+    state = state.evolve(finserv=replace(state.finserv, banks=tuple(done)))
     return state, entries, logs, records
 
 
@@ -131,7 +131,7 @@ def _insurers_month(
         records.append(record)
         out.append(ins)
     return (
-        replace(state, finserv=replace(state.finserv, insurers=tuple(out))),
+        state.evolve(finserv=replace(state.finserv, insurers=tuple(out))),
         entries,
         logs,
         records,
@@ -233,7 +233,7 @@ def after_sales(
             payments_months=(*_keep(fs.payments_months, state.turn, keep), *pay_records),
             insurance_months=(*_keep(fs.insurance_months, state.turn, keep), *ins_records),
         )
-        state = replace(state, finserv=fs)
+        state = state.evolve(finserv=fs)
     return state, entries, logs
 
 

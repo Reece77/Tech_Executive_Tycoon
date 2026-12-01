@@ -91,8 +91,7 @@ def december(
                 done_turn=state.turn if new_tools <= o.delivered else None,
             )
             left -= take
-        state = replace(
-            state,
+        state = state.evolve(
             tool_orders=tuple(sorted(orders.values(), key=lambda o: o.id)),
             tool_deliveries=(
                 *state.tool_deliveries,
@@ -102,4 +101,4 @@ def december(
         x = replace(x, sold=x.sold + n, sales_cents=x.sales_cents + revenue)
         lines.append(x)
         sold_rows.append((x, n, revenue))
-    return replace(state, own_tools=tuple(lines)), entries, sold_rows
+    return state.evolve(own_tools=tuple(lines)), entries, sold_rows

@@ -88,7 +88,7 @@ def _warning(
             state = with_product(state, replace(p, brand=max(0.0, p.brand - ib.warning_brand_hit)))
     iid = max((i.id for i in state.med_inspections), default=0) + 1
     rec = Inspection(iid, company_id, md.FDA, turn, "warning_letter", until, 0, True)
-    state = replace(state, med_inspections=(*state.med_inspections, rec))
+    state = state.evolve(med_inspections=(*state.med_inspections, rec))
     log = inbox_item(
         turn,
         company_id,

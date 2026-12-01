@@ -179,8 +179,8 @@ def month_rows(state: GameState, balance: Balance, data: GameData) -> GameState:
         )
     keep = balance.vehicles.history_months
     old = [m for m in state.vehicle_months if m.turn != state.turn and m.turn > state.turn - keep]
-    return replace(
-        state, vehicle_months=tuple(sorted((*old, *rows), key=lambda m: (m.product_id, m.turn)))
+    return state.evolve(
+        vehicle_months=tuple(sorted((*old, *rows), key=lambda m: (m.product_id, m.turn)))
     )
 
 
@@ -263,7 +263,7 @@ def software_month(
                 battery_cents=battery,
             )
         )
-    return replace(state, vehicle_months=tuple(out)), entries
+    return state.evolve(vehicle_months=tuple(out)), entries
 
 
 def units_of(cat_units: float, segment: str, data: GameData, category: str) -> float:

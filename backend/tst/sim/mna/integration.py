@@ -185,7 +185,7 @@ def integrate(
         state = with_product(state, moved)
         unit_id, ids = state.next_ids.take("unit")
         state = with_unit(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             OrgUnit(
                 id=unit_id,
                 company_id=acquirer,
@@ -421,7 +421,7 @@ def _modifier(
 
     mod_id, ids = state.next_ids.take("modifier")
     return with_modifier(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         Modifier(
             id=mod_id,
             company_id=company_id,
@@ -437,7 +437,7 @@ def _modifier(
 
 def _zero_pool(state: GameState, pool: WorkforcePool) -> GameState:
     pools = tuple(replace(p, headcount=0.0) if p is pool else p for p in state.pools)
-    return replace(state, pools=pools)
+    return state.evolve(pools=pools)
 
 
 def move_person(
@@ -454,7 +454,7 @@ def move_person(
     else:
         emp_id, ids = state.next_ids.take("rival_employment")
     return with_employment(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         Employment(
             id=emp_id,
             person_id=employment.person_id,

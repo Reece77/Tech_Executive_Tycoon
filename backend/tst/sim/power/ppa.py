@@ -166,4 +166,4 @@ def end_month(state: GameState) -> GameState:
         replace(p, status="ended") if p.status == "active" and state.turn > p.end_turn else p
         for p in state.ppas
     )
-    return state if changed == state.ppas else replace(state, ppas=changed)
+    return state if changed == state.ppas else state.evolve(ppas=changed)

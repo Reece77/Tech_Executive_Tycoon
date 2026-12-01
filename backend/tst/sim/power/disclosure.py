@@ -116,4 +116,4 @@ def disclose(
         revenue_marks=tuple(sorted(marks.items())),
         brand=tuple(sorted((c, p, u) for c, (p, u) in brand.items())),
     )
-    return replace(state, power_world=world), logs
+    return state.evolve(power_world=world), logs

@@ -4,7 +4,6 @@ dataclass fields in a JSON `data` column (tst.db.mna_io)."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -79,8 +78,7 @@ def load_group(
         from_data(TransferFlow, r.data, id=r.id)
         for r in session.scalars(select(TransferFlowRow).order_by(TransferFlowRow.id))
     )
-    return replace(
-        state,
+    return state.evolve(
         transfer_flows=flows,
         group_listings=listings,
         personal_stakes=personal,

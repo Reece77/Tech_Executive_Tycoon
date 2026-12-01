@@ -129,7 +129,7 @@ def apply_medical(
                 else Design(product.id, action.use, action.pccp)
             )
             rest = tuple(d for d in state.med_designs if d.product_id != product.id)
-            return Outcome(replace(state, med_designs=(*rest, design)))
+            return Outcome(state.evolve(med_designs=(*rest, design)))
         case SubmitDevice():
             product = _own(state, company_id, action.product_id, data)
             state = spend_energy(
@@ -164,7 +164,7 @@ def apply_medical(
                 old, training_cents=action.training_cents, surveillance=action.surveillance
             )
             rest = tuple(d for d in state.med_designs if d.product_id != product.id)
-            return Outcome(replace(state, med_designs=(*rest, design)))
+            return Outcome(state.evolve(med_designs=(*rest, design)))
         case SetPlantQuality():
             f = state.facility(action.facility_id)
             if f is None or f.company_id != company_id or f.kind != balance.hardware.plant_kind:

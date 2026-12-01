@@ -120,7 +120,7 @@ def file(
         adcom_turn=turn + max(1, months // HALF) if adcom else None,
         resubmission=before,
     )
-    state = replace(state, pharma_reviews=(*state.pharma_reviews, review))
+    state = state.evolve(pharma_reviews=(*state.pharma_reviews, review))
     p2 = p
     if p.stage in ("phase2", "phase3"):
         accelerated = p.stage == "phase2"
@@ -189,12 +189,12 @@ def _authorise(
             g = draws.gen(rng, turn, draws.REVIEW, review_id, draws.RELIANCE + i)
             months = round(lo + (hi - lo) * float(g.random()))
             rows.append(Authorisation(p.id, pd.RELY + region, region, turn + months))
-    state = replace(state, pharma_authorisations=(*state.pharma_authorisations, *rows))
+    state = state.evolve(pharma_authorisations=(*state.pharma_authorisations, *rows))
     state = _request_hta(state, p, rows, rng, data)
     if p.status != "marketed":
         ind = pd.indication(data, p.indication)
         drug = Drug(p.id, round(ind.price_year * pd.CENTS), 1.0, turn)
-        state = replace(state, pharma_drugs=(*state.pharma_drugs, drug))
+        state = state.evolve(pharma_drugs=(*state.pharma_drugs, drug))
         p = replace(
             p,
             stage="approved",
@@ -228,7 +228,7 @@ def _request_hta(
         g = draws.gen(rng, state.turn, draws.HTA, p.id, data.region_index(a.region))
         months = round(lo + (hi - lo) * float(g.random()))
         new.append(Hta(p.id, a.region, state.turn, max(a.from_turn, state.turn) + months))
-    return replace(state, pharma_hta=(*state.pharma_hta, *new)) if new else state
+    return state.evolve(pharma_hta=(*state.pharma_hta, *new)) if new else state
 
 
 def value_cap_cents(p: Programme, region: str, balance: Balance, data: GameData) -> float:
@@ -314,8 +314,7 @@ def month(
 
 
 def _with_review(state: GameState, review: Review) -> GameState:
-    return replace(
-        state,
+    return state.evolve(
         pharma_reviews=tuple(review if r.id == review.id else r for r in state.pharma_reviews),
     )
 
@@ -343,7 +342,7 @@ def _hta_month(
                 region=h.region,
             )
         )
-    return replace(state, pharma_hta=tuple(rows)), logs
+    return state.evolve(pharma_hta=tuple(rows)), logs
 
 
 def reprice_hta(state: GameState, p: Programme, balance: Balance, data: GameData) -> GameState:
@@ -355,7 +354,7 @@ def reprice_hta(state: GameState, p: Programme, balance: Balance, data: GameData
         else h
         for h in state.pharma_hta
     )
-    return replace(state, pharma_hta=rows)
+    return state.evolve(pharma_hta=rows)
 
 
 def _confirmatory(
@@ -398,7 +397,7 @@ def _confirmatory(
                 for a in state.pharma_authorisations
                 if not (a.programme_id == p.id and a.authority == us)
             )
-            state = replace(state, pharma_authorisations=rows)
+            state = state.evolve(pharma_authorisations=rows)
         state = pl.with_programme(state, p)
         logs.append(
             inbox_item(

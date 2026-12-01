@@ -131,7 +131,7 @@ def with_case(state: GameState, case: Case) -> GameState:
     cases = tuple(case if c.id == case.id else c for c in state.reg_cases)
     if all(c.id != case.id for c in state.reg_cases):
         cases = (*cases, case)
-    return replace(state, reg_cases=cases)
+    return state.evolve(reg_cases=cases)
 
 
 # --- Causes and the chance (engine-side only) -------------------------------------------------
@@ -300,7 +300,7 @@ def _tell(
         return state, []
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=case.company_id,
@@ -357,8 +357,7 @@ def stages_month(
             if won:
                 if case.fine_cents > 0:
                     entries.append(_refund(state, case))
-                state = replace(
-                    state,
+                state = state.evolve(
                     duties=tuple(
                         d
                         for d in state.duties

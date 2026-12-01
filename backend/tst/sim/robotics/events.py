@@ -40,7 +40,7 @@ def queue_incident(state: GameState, zone: Zone) -> GameState:
     template = TEMPLATES[zone.id % len(TEMPLATES)]
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=zone.company_id,
@@ -50,7 +50,7 @@ def queue_incident(state: GameState, zone: Zone) -> GameState:
         ),
     )
     zones = tuple(replace(z, event_turn=due) if z.id == zone.id else z for z in state.zones)
-    return replace(state, zones=zones)
+    return state.evolve(zones=zones)
 
 
 def _zone_for_event(state: GameState, event: GameEvent) -> Zone | None:
@@ -93,7 +93,7 @@ def robotics_step(
     new = replace(current, event_turn=None)
     if new.status == "suspended":
         new = replace(new, suspended_until=until)
-    state = replace(state, zones=tuple(new if z.id == zone.id else z for z in state.zones))
+    state = state.evolve(zones=tuple(new if z.id == zone.id else z for z in state.zones))
     entries = (
         [
             LedgerEntry.transfer(

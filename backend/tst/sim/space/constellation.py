@@ -434,7 +434,7 @@ def month(
     keep_months = sb.constellation.history_months
     history = tuple(m for m in state.space.months if m.turn > turn - keep_months) + tuple(months)
     space: SpaceState = replace(state.space, constellations=tuple(out), months=history)
-    return replace(state, space=space), entries, logs, flown, lost_ids
+    return state.evolve(space=space), entries, logs, flown, lost_ids
 
 
 def _subscribers(state: GameState, c: Constellation) -> float:
@@ -471,4 +471,4 @@ def record_flight(
                 state, replace(product, brand=max(0.0, product.brand - fb.brand_points))
             )
     specs = tuple(s if x.product_id == s.product_id else x for x in state.space.launch_specs)
-    return replace(state, space=replace(state.space, launch_specs=specs)), s
+    return state.evolve(space=replace(state.space, launch_specs=specs)), s

@@ -268,8 +268,7 @@ def run_plants(
     others = {c.facility_id for c in plants}
     kept = tuple(c for c in state.cell_plants if c.facility_id not in others)
     return (
-        replace(
-            state,
+        state.evolve(
             cell_plants=tuple(sorted((*kept, *plants), key=lambda c: c.facility_id)),
             cell_lots=tuple(lots),
         ),
@@ -354,7 +353,7 @@ def settle(
         m = replace(m, to_group=m.to_group - back, to_spot=unlotted + back, revenue_cents=amount)
         history = (*cp.history, m)[-balance.vehicles.history_months :]
         plants.append(replace(cp, month=m, history=history))
-    state = replace(state, cell_lots=tuple(settled), cell_plants=tuple(plants))
+    state = state.evolve(cell_lots=tuple(settled), cell_plants=tuple(plants))
     return state, entries
 
 

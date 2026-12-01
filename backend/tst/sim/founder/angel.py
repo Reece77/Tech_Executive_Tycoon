@@ -472,7 +472,7 @@ def _employ_founder(
         market_salary_cents(role.key, level, balance, data), balance.rivals.startup.salary_mult
     )
     emp_id, ids = state.next_ids.take("rival_employment")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     return with_employment(
         state,
         Employment(

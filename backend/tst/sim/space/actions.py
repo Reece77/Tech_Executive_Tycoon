@@ -154,7 +154,7 @@ def set_launch_spec(
     space = replace(
         state.space, launch_specs=tuple(sorted((*specs, spec), key=lambda s: s.product_id))
     )
-    return Outcome(replace(state, space=space))
+    return Outcome(state.evolve(space=space))
 
 
 def _check_plan(
@@ -236,7 +236,7 @@ def plan_constellation(
     )
     state = _energy(state, action.actor_id, "constellation", balance)
     space = replace(state.space, constellations=(*state.space.constellations, c))
-    return Outcome(replace(state, space=space))
+    return Outcome(state.evolve(space=space))
 
 
 def set_constellation_plan(
@@ -265,7 +265,7 @@ def set_constellation_plan(
     )
     state = _energy(state, action.actor_id, "plan", balance)
     cons = tuple(new if x.id == c.id else x for x in state.space.constellations)
-    return Outcome(replace(state, space=replace(state.space, constellations=cons)))
+    return Outcome(state.evolve(space=replace(state.space, constellations=cons)))
 
 
 def apply_licence(
@@ -318,7 +318,7 @@ def apply_licence(
     log = inbox_item(
         state.turn, company, "space_licence_applied", region=data.region(action.region).label
     )
-    return Outcome(replace(state, space=space), entries, (log,))
+    return Outcome(state.evolve(space=space), entries, (log,))
 
 
 def set_terminal_price(
@@ -333,7 +333,7 @@ def set_terminal_price(
     state = _energy(state, action.actor_id, "terminal", balance)
     rest = tuple(x for x in state.space.terminal_prices if x[0] != product.id)
     prices = tuple(sorted((*rest, (product.id, int(action.price_cents)))))
-    return Outcome(replace(state, space=replace(state.space, terminal_prices=prices)))
+    return Outcome(state.evolve(space=replace(state.space, terminal_prices=prices)))
 
 
 def set_d2d_partner(
@@ -346,7 +346,7 @@ def set_d2d_partner(
     state = _energy(state, action.actor_id, "partner", balance)
     rest = tuple(x for x in state.space.d2d_partners if x != product.id)
     partners = tuple(sorted((*rest, product.id))) if action.partner else rest
-    return Outcome(replace(state, space=replace(state.space, d2d_partners=partners)))
+    return Outcome(state.evolve(space=replace(state.space, d2d_partners=partners)))
 
 
 def apply_space(

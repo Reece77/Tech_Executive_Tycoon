@@ -106,4 +106,4 @@ def walk_month(state: GameState, rng: RngFactory, balance: Balance, data: GameDa
     if not changed:
         return state
     walk_rows = tuple((r, rows[r]) for r in data.region_keys if r in rows)
-    return replace(state, fx=replace(state.fx, walk=walk_rows))
+    return state.evolve(fx=replace(state.fx, walk=walk_rows))

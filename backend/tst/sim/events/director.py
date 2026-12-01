@@ -431,7 +431,7 @@ def direct(
     for template, targets, severity, strength, trigger, thread, queued in queue:
         tone: Tone = "light" if int(gen.integers(0, BP)) < ev.light_tone_chance_bp else "grounded"
         event_id, ids = state.next_ids.take("event")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         names = placeholder_names(
             state,
             data,
@@ -452,7 +452,7 @@ def direct(
         spec = template.storyline
         if spec is not None and thread is None:  # step 1 opens a storyline
             storyline_id, ids = state.next_ids.take("storyline")
-            state = replace(state, next_ids=ids)
+            state = state.evolve(next_ids=ids)
             thread = Storyline(
                 id=storyline_id,
                 company_id=cid,

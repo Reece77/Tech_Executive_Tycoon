@@ -119,7 +119,7 @@ def china_month(
                 binding=binds,
             )
         )
-    state = replace(state, china_lags=tuple(out))
+    state = state.evolve(china_lags=tuple(out))
     return state, entries, news
 
 

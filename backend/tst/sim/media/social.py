@@ -217,7 +217,7 @@ def era_month(
         media = replace(media, rival_formats=tuple(moves))
     if media is state.media:
         return state, logs
-    return replace(state, media=media), logs
+    return state.evolve(media=media), logs
 
 
 def moderation_cents(product: Product, state: GameState, balance: Balance, data: GameData) -> int:
@@ -359,7 +359,7 @@ def _deadlines(
                 )
             )
     if changed:
-        state = replace(state, media=replace(state.media, laws=tuple(laws)))
+        state = state.evolve(media=replace(state.media, laws=tuple(laws)))
     return state, logs
 
 
@@ -430,7 +430,7 @@ def laws_month(
             )
     if len(laws) == len(state.media.laws):
         return state, logs
-    return replace(state, media=replace(state.media, laws=tuple(laws))), logs
+    return state.evolve(media=replace(state.media, laws=tuple(laws))), logs
 
 
 def divest(
@@ -455,7 +455,7 @@ def divest(
     )
     state = _clear_region(state, product.id, law.region, balance, data)
     laws = tuple(replace(x, status="divested") if x.id == law_id else x for x in state.media.laws)
-    state = replace(state, media=replace(state.media, laws=laws))
+    state = state.evolve(media=replace(state.media, laws=laws))
     entries = []
     if price:
         entries.append(

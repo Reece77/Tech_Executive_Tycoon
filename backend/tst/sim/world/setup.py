@@ -11,7 +11,6 @@ December 2025's prices and `base_utilisation`, and equity the balance.
 
 from __future__ import annotations
 
-from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
@@ -183,8 +182,7 @@ def materialise(
         for g in wd.all_goods(data)
     )
     cycles = tuple(RegionCycle(region=r.key, turn=last) for r in data.regions)
-    state = replace(
-        state,
+    state = state.evolve(
         companies=tuple(sorted(companies, key=lambda c: c.id)),
         chain_companies=tuple(records),
         world_facilities=tuple(facilities),

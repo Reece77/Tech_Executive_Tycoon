@@ -213,8 +213,7 @@ def install_robots(
             own_robots=current.own_robots + new.own_robots,
         )
     others = tuple(a for a in state.plant_automations if a.facility_id != f.id)
-    state = replace(
-        state,
+    state = state.evolve(
         plant_automations=tuple(sorted((*others, new), key=lambda a: a.facility_id)),
     )
     level = automation.level_of(f, robots, balance)
@@ -267,7 +266,7 @@ def set_humanoid_spec(
     state = _energy(state, action, "design", balance)
     spec = HumanoidSpec(product.id, ai, chip)
     specs = tuple(s for s in state.humanoid_specs if s.product_id != product.id)
-    state = replace(state, humanoid_specs=tuple(sorted((*specs, spec), key=lambda s: s.product_id)))
+    state = state.evolve(humanoid_specs=tuple(sorted((*specs, spec), key=lambda s: s.product_id)))
     log = inbox_item(
         state.turn,
         company,
@@ -324,7 +323,7 @@ def open_zone(state: GameState, action: OpenZone, balance: Balance, data: GameDa
         decision_turn=state.turn + review,
         price_cents=action.price_cents,
     )
-    state = replace(state, zones=(*state.zones, zone))
+    state = state.evolve(zones=(*state.zones, zone))
     log = inbox_item(
         state.turn,
         company,
@@ -390,7 +389,7 @@ def add_robotaxis(
         if action.car_product_id is not None
         else zone.car_product_id,
     )
-    state = replace(state, zones=tuple(new if z.id == zone.id else z for z in state.zones))
+    state = state.evolve(zones=tuple(new if z.id == zone.id else z for z in state.zones))
     name = _zone_name(state, zone, data)
     log = inbox_item(
         state.turn,
@@ -427,9 +426,7 @@ def build_depot(
     state = _energy(state, action, "depot", balance)
     state, facility = lifecycle.order_build(state, company, q)
     depot = Depot(facility.id, company, c.key)
-    state = replace(
-        state, depots=tuple(sorted((*state.depots, depot), key=lambda d: d.facility_id))
-    )
+    state = state.evolve(depots=tuple(sorted((*state.depots, depot), key=lambda d: d.facility_id)))
     log = inbox_item(
         state.turn,
         company,
@@ -452,7 +449,7 @@ def set_ride_price(state: GameState, action: SetRidePrice, balance: Balance) -> 
         raise RoboticsRuleError("a ride's price cannot be negative")
     state = _energy(state, action, "price", balance)
     new = replace(zone, price_cents=action.price_cents)
-    return Outcome(replace(state, zones=tuple(new if z.id == zone.id else z for z in state.zones)))
+    return Outcome(state.evolve(zones=tuple(new if z.id == zone.id else z for z in state.zones)))
 
 
 def close_zone(state: GameState, action: CloseZone, balance: Balance, data: GameData) -> Outcome:
@@ -480,7 +477,7 @@ def close_zone(state: GameState, action: CloseZone, balance: Balance, data: Game
             )
         )
     new = replace(zone, status="closed", cars=0, capex_cents=0, depreciated_cents=0)
-    state = replace(state, zones=tuple(new if z.id == zone.id else z for z in state.zones))
+    state = state.evolve(zones=tuple(new if z.id == zone.id else z for z in state.zones))
     log = inbox_item(
         state.turn,
         company,

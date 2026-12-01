@@ -76,8 +76,7 @@ def start(
         awards=tender.awards,
         clearance=tender.clearance,
     )
-    state = replace(
-        state,
+    state = state.evolve(
         gov_contracts=(*state.gov_contracts, contract),
         government_world=replace(world, next_contract=world.next_contract + 1),
     )
@@ -87,8 +86,7 @@ def start(
         and area.controlled
         and not any(c.product_id == bid.product_id for c in state.controlled_products)
     ):
-        state = replace(
-            state,
+        state = state.evolve(
             controlled_products=(
                 *state.controlled_products,
                 ControlledProduct(bid.product_id, bid.company_id, begin),
@@ -233,4 +231,4 @@ def month(
                 month=ContractMonth(turn, rev_c, cost_c, month_perf),
             )
         )
-    return replace(state, gov_contracts=tuple(out)), entries, logs
+    return state.evolve(gov_contracts=tuple(out)), entries, logs

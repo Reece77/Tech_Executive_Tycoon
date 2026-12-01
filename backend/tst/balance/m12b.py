@@ -92,7 +92,7 @@ def hire(state: GameState, role: str, n: int, seed: int) -> GameState:
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", 100 + i),
             loaded.game_data,
@@ -140,7 +140,7 @@ def product(
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, p), next_ids=ids)
+    state = (with_product(state, p)).evolve(next_ids=ids)
     state = with_product_segment(state, ProductSegment(pid, segment, price, 0.0))
     if root:
         state = with_company(state, replace(state.player, root_product_id=pid))
@@ -163,7 +163,7 @@ def contract(
         end_turn=signed + months - 1,
         city="shenzhen" if kind == "assembly" else None,
     )
-    return with_production_contract(replace(state, next_ids=ids), c)
+    return with_production_contract(state.evolve(next_ids=ids), c)
 
 
 def device_company(
@@ -312,8 +312,7 @@ def _shipped(seed: int, signed: int) -> float:
     start = ym_to_turn(2020, 12)
     g, pid = device_company(seed, own_chip=False, start=start, units=T5_UNITS)
     end = ym_to_turn(2022, 12)  # both cover 2021-2022 to the end
-    g.state = replace(
-        g.state,
+    g.state = g.state.evolve(
         production_contracts=tuple(
             replace(c, signed_turn=signed, end_turn=end) for c in g.state.production_contracts
         ),

@@ -220,8 +220,7 @@ def _milestones(
 def _queue_about(state: GameState, template: str, person_id: int) -> GameState:
     state = queue(state, state.player.id, template, state.turn + 1)
     q = state.queued[-1]
-    return replace(
-        state,
+    return state.evolve(
         queued=(*state.queued[:-1], replace(q, person_ids=(person_id,))),
     )
 

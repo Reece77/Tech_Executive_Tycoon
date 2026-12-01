@@ -415,7 +415,7 @@ def _propose(
     proposal = Proposal(
         pid, company, seat.a.seat, seat.holder, state.turn, kind, tuple(sorted(params)), text
     )
-    seat.run.state = with_proposal(replace(state, next_ids=ids), proposal)
+    seat.run.state = with_proposal(state.evolve(next_ids=ids), proposal)
     person = state.person(seat.holder)
     seat.run.logs.append(
         inbox_item(
@@ -491,7 +491,7 @@ def run_executives(
         for text, mistake in seat.notes:
             did, ids = run.state.next_ids.take("exec_decision")
             run.state = with_exec_decision(
-                replace(run.state, next_ids=ids),
+                run.state.evolve(next_ids=ids),
                 ExecDecision(did, company, a.seat, holder, state.turn, text, mistake),
             )
             lines.append(f"{name} ({a.seat.upper()}) {text}{' (a misstep)' if mistake else ''}")

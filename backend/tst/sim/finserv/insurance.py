@@ -101,7 +101,7 @@ def draw_cats(state: GameState, rng: RngFactory, balance: Balance, data: GameDat
     if len(cats) == len(state.finserv.world.cats):
         return state
     world = replace(state.finserv.world, cats=tuple(cats))
-    return replace(state, finserv=replace(state.finserv, world=world))
+    return state.evolve(finserv=replace(state.finserv, world=world))
 
 
 def claims_ratio(

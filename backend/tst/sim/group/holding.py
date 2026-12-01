@@ -156,7 +156,7 @@ def form(
         # a stable identity for its streams, never the database id (ADR-0013)
         rival_key=(HOLDING_KEY, len(state.holdings)),
     )
-    state = replace(state, companies=(*state.companies, holding))
+    state = state.evolve(companies=(*state.companies, holding))
     state = with_holding(state, Holding(hid, player.id, turn, founder.id))
     # The holding company holds the operating company at book: its shareholders' shares
     # swap one for one, so its paid-in equity is the operating company's net assets.
@@ -260,8 +260,7 @@ def _move_listing(state: GameState, old: int, new: int, name: str, turn: int) ->
     option pool move to the holding company; the operating company's cap table becomes the
     holding company's stake beside its option pool and grants (31.2, 31.4)."""
     # The IPO chain's record stays the operating company's history (its IPO, 25.2).
-    state = replace(
-        state,
+    state = state.evolve(
         public_companies=tuple(
             replace(p, company_id=new) if p.company_id == old else p for p in state.public_companies
         ),
@@ -283,8 +282,7 @@ def _move_listing(state: GameState, old: int, new: int, name: str, turn: int) ->
         acquired_turn=turn,
         name=name,
     )
-    state = replace(
-        state,
+    state = state.evolve(
         cap_entries=(
             *(replace(e, company_id=new) if e.id in ids else e for e in state.cap_entries),
             stake,

@@ -38,7 +38,7 @@ def _unlocks(state: GameState, balance: Balance) -> tuple[GameState, list[LogIte
     if not new:
         return state, logs
     world = replace(state.power_world, unlocked=tuple(sorted({*done, *new})))
-    return replace(state, power_world=world), logs
+    return state.evolve(power_world=world), logs
 
 
 def power_start(

@@ -261,7 +261,7 @@ def open_search(
         city=city,
         interest=action.interest,
     )
-    return Outcome(replace(with_search(state, search), next_ids=ids), fee_entries)
+    return Outcome((with_search(state, search)).evolve(next_ids=ids), fee_entries)
 
 
 def search_city(
@@ -419,7 +419,7 @@ def make_offer(state: GameState, action: MakeOffer, balance: Balance, data: Game
         plan_id=action.plan_id,
         unit_id=unit_id,
     )
-    state = replace(with_offer(state, offer), next_ids=ids)
+    state = (with_offer(state, offer)).evolve(next_ids=ids)
     if action.agreed:
         from tst.sim.hiring.phases import accept_agreed
 

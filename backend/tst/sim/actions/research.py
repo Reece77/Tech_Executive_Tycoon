@@ -122,7 +122,7 @@ def start_project(
         start_turn=state.turn,
         budget_cents=budget,
     )
-    return Outcome(with_research_project(replace(state, next_ids=ids), project))
+    return Outcome(with_research_project(state.evolve(next_ids=ids), project))
 
 
 def stop_project(state: GameState, action: StopProject, balance: Balance) -> Outcome:
@@ -197,7 +197,7 @@ def license_in(
     lic_id, ids = state.next_ids.take("license")
     licence = License(lic_id, rival, company, action.domain, points, state.turn, price)
     state = add_lead(
-        with_license(replace(state, next_ids=ids), licence), company, action.domain, points
+        with_license(state.evolve(next_ids=ids), licence), company, action.domain, points
     )
     log = inbox_item(
         state.turn,
@@ -242,7 +242,7 @@ def license_out(state: GameState, action: LicenseOut, balance: Balance, data: Ga
         royalty_end_turn=state.turn + lic.royalty_months - 1,
     )
     state = add_lead(
-        with_license(replace(state, next_ids=ids), licence), rival, action.domain, points
+        with_license(state.evolve(next_ids=ids), licence), rival, action.domain, points
     )
     markets = ", ".join(data.category(c).label for c in levels.feeds(data, action.domain))
     log = inbox_item(

@@ -253,7 +253,7 @@ def _listed(state: GameState, stake: float) -> GameState:
     state = give_shares(state, PLAYER, max(0, SHARES - mine - others), group=PUBLIC_HOLDERS)
     price = TEN_BILLION // mine
     public = PublicCompany(PLAYER, state.turn, "FAM", False, price, price, 0.0, price * SHARES)
-    return replace(state, public_companies=(public,))
+    return state.evolve(public_companies=(public,))
 
 
 def play_estate(seed: int) -> EstateRun:

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any, Final
 
 from tst.sim.calendar import MONTHS_PER_YEAR
@@ -96,7 +96,7 @@ def record_turnover(state: GameState, entries: Iterable[LedgerEntry], data: Game
     rows = tuple(
         (cid, (*old.get(cid, ()), max(0, month.get(cid, 0)))[-MONTHS_PER_YEAR:]) for cid in books
     )
-    return replace(state, reg_turnover=rows)
+    return state.evolve(reg_turnover=rows)
 
 
 def turnover_year(state: GameState, owner: int) -> int:

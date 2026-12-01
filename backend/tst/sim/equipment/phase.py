@@ -156,7 +156,7 @@ def _learn_own(state: GameState) -> GameState:
         replace(t, tool_months=t.tool_months + months.get((t.company_id, t.generation), 0.0))
         for t in state.own_tools
     )
-    return replace(state, own_tools=lines)
+    return state.evolve(own_tools=lines)
 
 
 def equipment_month(

@@ -721,7 +721,7 @@ def challenge_score(
 
     game = start_game(loaded, seed)
     if rule is not None:
-        game.state = replace(game.state, mode=GameMode(kind="campaign", challenges=(rule,)))
+        game.state = game.state.evolve(mode=GameMode(kind="campaign", challenges=(rule,)))
     script = STRATEGIES[strategy]
     for _ in range(months):
         if game.state.ended:

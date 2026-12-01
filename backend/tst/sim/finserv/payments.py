@@ -158,7 +158,7 @@ def networks_month(state: GameState, balance: Balance, data: GameData) -> GameSt
         out.append(
             replace(n, acceptance=n.acceptance + pb.acceptance_adjust * (target - n.acceptance))
         )
-    return replace(state, finserv=replace(state.finserv, networks=tuple(out)))
+    return state.evolve(finserv=replace(state.finserv, networks=tuple(out)))
 
 
 def months(

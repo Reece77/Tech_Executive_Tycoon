@@ -277,12 +277,12 @@ def project_of(state: GameState, project_id: int) -> Project:
 
 def with_project(state: GameState, project: Project) -> GameState:
     others = tuple(p for p in state.projects if p.id != project.id)
-    return replace(state, projects=tuple(sorted((*others, project), key=lambda p: p.id)))
+    return state.evolve(projects=tuple(sorted((*others, project), key=lambda p: p.id)))
 
 
 def with_study(state: GameState, study: DeskStudy) -> GameState:
     others = tuple(d for d in state.desk_studies if d.id != study.id)
-    return replace(state, desk_studies=tuple(sorted((*others, study), key=lambda d: d.id)))
+    return state.evolve(desk_studies=tuple(sorted((*others, study), key=lambda d: d.id)))
 
 
 def _next_id(items: tuple[DeskStudy, ...] | tuple[Project, ...]) -> int:
@@ -704,7 +704,7 @@ def sell_project(
             key=lambda x: (x.region, x.block),
         )
     )
-    state = replace(state, supplier_licences=licences)
+    state = state.evolve(supplier_licences=licences)
     log = inbox_item(
         state.turn,
         project.company_id,

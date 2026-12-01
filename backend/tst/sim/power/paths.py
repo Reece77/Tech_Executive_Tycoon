@@ -13,7 +13,6 @@ nothing ahead is stored).
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import Final
 
 from simcore.kernel import dmath
@@ -98,7 +97,7 @@ def paths_month(state: GameState, rng: RngFactory, balance: Balance, data: GameD
         late = long_run_carbon(rng, i, balance) if year >= balance.dynasty.start_year else None
         args = (z_c, z_i, u, v, z_q)
         out.append(step_region(prev, year, args, r.demand_growth, r.key, balance, late))
-    return replace(state, region_paths=tuple(out))
+    return state.evolve(region_paths=tuple(out))
 
 
 def long_run_carbon(rng: RngFactory, region_index: int, balance: Balance) -> float:

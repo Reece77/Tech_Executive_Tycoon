@@ -119,7 +119,7 @@ def production_month(state: GameState, balance: Balance, data: GameData) -> Game
         if f.yield_rate > 0 and level > 0:
             better = f.yield_rate + cut * level * (1 - f.yield_rate)
             state = with_facility(state, replace(f, yield_rate=min(YIELD_CAP, better)))
-    return replace(state, plant_automations=tuple(out))
+    return state.evolve(plant_automations=tuple(out))
 
 
 def after_sales(
@@ -196,7 +196,7 @@ def after_sales(
                 history=(*history, month)[-keep:],
             )
         )
-    return replace(state, plant_automations=tuple(out)), entries
+    return state.evolve(plant_automations=tuple(out)), entries
 
 
 def unit_cost_report(

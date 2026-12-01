@@ -95,7 +95,7 @@ def january(state: GameState, rng: RngFactory, balance: Balance, data: GameData)
             )
         )
         next_id += 1
-    return replace(state, pharma_assets=tuple(rows))
+    return state.evolve(pharma_assets=tuple(rows))
 
 
 def _deal_id(state: GameState) -> int:
@@ -162,8 +162,7 @@ def take_asset(
         milestones_cents=0 if acquire else a.milestones_cents,
         royalty=0.0 if acquire else a.royalty,
     )
-    state = replace(
-        state,
+    state = state.evolve(
         pharma_programmes=(*state.pharma_programmes, p),
         pharma_assets=tuple(
             replace(x, taken_by=company_id) if x.id == a.id else x for x in state.pharma_assets
@@ -243,7 +242,7 @@ def out_license(
         p2 = replace(p, partner_id=rival_id, partner_share=share)
     else:
         p2 = replace(p, company_id=rival_id)
-    state = pl.with_programme(replace(state, pharma_deals=(*state.pharma_deals, deal)), p2)
+    state = pl.with_programme(state.evolve(pharma_deals=(*state.pharma_deals, deal)), p2)
     entries = _pay(state.turn, rival_id, player, up, f"{deal.kind.replace('_', ' ')}: {p.name}")
     log = inbox_item(
         state.turn,
@@ -286,7 +285,7 @@ def platform(
         fee_cents=pd.cents(ab.platform_fee_cents / pd.CENTS, balance),
         until_turn=state.turn + ab.platform_months,
     )
-    return replace(state, pharma_deals=(*state.pharma_deals, deal))
+    return state.evolve(pharma_deals=(*state.pharma_deals, deal))
 
 
 def _pay(turn: int, payer: int, payee: int | None, amount: int, memo: str) -> list[LedgerEntry]:
@@ -396,4 +395,4 @@ def month(
                 times(sales, d.share),
                 f"Partner's share: {p.name}",
             )
-    return replace(state, pharma_deals=tuple(deals)), entries, logs
+    return state.evolve(pharma_deals=tuple(deals)), entries, logs

@@ -47,7 +47,7 @@ def queue_failure(
     template = TEMPLATES[c.id % len(TEMPLATES)]
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=c.company_id,
@@ -68,7 +68,7 @@ def queue_failure(
         else x
         for x in state.space.constellations
     )
-    return replace(state, space=replace(state.space, constellations=cons))
+    return state.evolve(space=replace(state.space, constellations=cons))
 
 
 def _for_event(state: GameState, event: GameEvent) -> Constellation | None:
@@ -149,7 +149,7 @@ def space_step(
         space, constellations=tuple(new if x.id == c.id else x for x in space.constellations)
     )
     log = inbox_item(turn, company, "space_failure_answered", step=step, constellation=c.name)
-    return replace(state, space=space), [e for e in entries if e.lines[0].amount], [log]
+    return state.evolve(space=space), [e for e in entries if e.lines[0].amount], [log]
 
 
 def _cost(turn: int, company: int, memo: str, cents: int) -> LedgerEntry:

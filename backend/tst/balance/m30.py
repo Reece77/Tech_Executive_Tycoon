@@ -34,6 +34,7 @@ from simcore.kernel.ledger import DEFAULT_CURRENCY, LedgerLine
 from tst.balance.game import Game, start_game
 from tst.balance.report import SCENARIO
 from tst.loader import LoadedData, load_all
+from tst.sim.state import STATE_FIELDS, GameState
 
 SEEDS: Final = (1, 2, 3)
 # A chain builder (devices, chips, mines, fabs), the largest software company (its own data
@@ -63,10 +64,14 @@ _FIELDS: dict[type, tuple[str, ...]] = {}
 # TST's own types, so the digest reads sim-core's in the form they had when it was recorded:
 # - a sim-core `LedgerLine` (in a founder's personal book) as TST's old line, (account, amount,
 #   division_id), when its currency is USD and its only dimension is `division_id`;
-# - the balances' (company, account, "USD") keys as (company, account) (`balances_form`).
+# - the balances' (company, account, "USD") keys as (company, account) (`balances_form`);
+# - a GameState (a sim-core CoreState since M56) as the recorded GameState dataclass: its label
+#   and every field's digest in the recorded order (STATE_FIELDS). CoreState's `meta` is left
+#   out: it is derived from `save_meta` and `mode`, which are digested (tst.sim.state.core_meta).
 # Anything else (a second currency, another dimension) raises, so two different states never
 # digest alike, and a change to any value still changes the digest.
 RECORDED_LINE: Final = b"dc:tst.sim.ledger.LedgerLine"
+RECORDED_STATE: Final = b"dc:tst.sim.state.GameState"
 
 
 class RecordedFormError(TypeError):
@@ -140,6 +145,11 @@ class Digester:
             return f"float:{value!r}".encode()
         if isinstance(value, enum.Enum):
             return f"enum:{type(value).__name__}.{value.name}".encode()
+        if type(value) is GameState:  # M56: the recorded form of the state
+            left_out = self._skip.get(GameState, frozenset())
+            parts = [RECORDED_STATE]
+            parts += [self.digest(getattr(value, n)) for n in STATE_FIELDS if n not in left_out]
+            return b"|".join(parts)
         if type(value) is LedgerLine:  # M56: the recorded form of sim-core's line
             division = _line_division(value)
             fields = (self.digest(value.account), self.digest(value.amount), self.digest(division))

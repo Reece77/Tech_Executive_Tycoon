@@ -288,8 +288,7 @@ def settle(
     months = [replace(m, outage=m.region in outages) for m in months]
     lost = _wafers_lost(state)
     months = [replace(m, wafers_lost=lost.get((m.company_id, m.region), 0.0)) for m in months]
-    state = replace(
-        state,
+    state = state.evolve(
         power_months=tuple(sorted([*old, *months], key=lambda m: (m.company_id, m.region, m.turn))),
     )
     return state, entries

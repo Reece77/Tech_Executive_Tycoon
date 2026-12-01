@@ -177,7 +177,7 @@ class AutoRun(DelegateRun):
             text = f"{text} at {state.company(o.company_id).name}"
         seat = owners.area_def(b, o.area).seat or "lead"
         proposal = Proposal(pid, player, seat, o.person_id, state.turn, "auto", params, text)
-        self.state = with_proposal(replace(state, next_ids=ids), proposal)
+        self.state = with_proposal(state.evolve(next_ids=ids), proposal)
         person = state.person(o.person_id)
         self.logs.append(
             inbox_item(

@@ -63,8 +63,7 @@ def incumbent_launches(state: GameState, balance: Balance, data: GameData) -> Ga
         segments += built.segments
         launches += built.regions
         abroad += built.abroad
-    return replace(
-        state,
+    return state.evolve(
         products=tuple(sorted(products, key=lambda p: p.id)),
         product_segments=tuple(sorted(segments, key=lambda s: (s.product_id, s.segment))),
         product_regions=tuple(sorted(launches, key=lambda r: (r.product_id, r.region))),

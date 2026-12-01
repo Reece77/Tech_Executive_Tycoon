@@ -144,4 +144,4 @@ def obligations_month(
             )
         )
     licences = tuple(changed.get(x.id, x) for x in t.licences)
-    return replace(state, telecom=replace(t, licences=licences)), entries, logs
+    return state.evolve(telecom=replace(t, licences=licences)), entries, logs

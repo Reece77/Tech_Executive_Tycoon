@@ -262,7 +262,7 @@ def operate(
                 news.append(_move("close", names[f.company_id], f, data, "closes"))
         ran.append(replace(f, **changes) if changes else f)
 
-    state = replace(state, world_facilities=tuple(ran), world_goods=tuple(goods_out))
+    state = state.evolve(world_facilities=tuple(ran), world_goods=tuple(goods_out))
     state, entries, failed = _books(
         state, balance, data, balances, revenue, cogs, fixed, depreciation
     )
@@ -435,8 +435,7 @@ def _books(
         )
         if insolvent >= wb.insolvent_months:
             state = with_company(state, replace(company, failed_turn=turn))
-            state = replace(
-                state,
+            state = state.evolve(
                 world_facilities=tuple(
                     replace(f, status="closed", closed_turn=turn, output=0.0)
                     if f.company_id == cid and f.status != "closed"
@@ -446,7 +445,7 @@ def _books(
             )
             news.append(Item("failure", f"{company.name} fails and closes its plants", cid))
         records.append(rec)
-    return replace(state, chain_companies=tuple(records)), entries, news
+    return state.evolve(chain_companies=tuple(records)), entries, news
 
 
 def _borrow(turn: int, cid: int, name: str, amount: int) -> LedgerEntry:

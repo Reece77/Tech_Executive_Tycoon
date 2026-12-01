@@ -236,7 +236,7 @@ def _hire(
     if candidate is not None and candidate.channel == "poach":
         state = leave_rival(state, person.id, balance, data)  # M5 (15.6)
     emp_id, ids = state.next_ids.take("employment")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     joins = state.unit(offer.unit_id) if offer.unit_id is not None else None
     hire = Employment(
         id=emp_id,
@@ -791,7 +791,7 @@ def candidate_batches(
         role = data.role(search.role)
         if search.interest is None:
             first, ids = state.next_ids.take_many("person", count)
-            state = replace(state, next_ids=ids)
+            state = state.evolve(next_ids=ids)
             people = generate_pool(
                 gen,
                 data,
@@ -815,7 +815,7 @@ def candidate_batches(
             )
             kept = [p for p in pool if search.interest in p.interests][:count]
             first, ids = state.next_ids.take_many("person", len(kept))
-            state = replace(state, next_ids=ids)
+            state = state.evolve(next_ids=ids)
             people = tuple(replace(p, id=first + i) for i, p in enumerate(kept))
             count = len(people)
         scout = actor.skills["judgment_of_talent"] if actor is not None else 0.0

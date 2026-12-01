@@ -319,4 +319,4 @@ def attribute_revenue(state: GameState, balance: Balance, data: GameData) -> Gam
                 changed = True
     if not changed:
         return state
-    return replace(state, media=replace(state.media, titles=tuple(titles)))
+    return state.evolve(media=replace(state.media, titles=tuple(titles)))

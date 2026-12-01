@@ -113,7 +113,7 @@ def product(
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    return replace(with_product(state, p), next_ids=ids), pid
+    return (with_product(state, p)).evolve(next_ids=ids), pid
 
 
 def data_centre(state: GameState) -> GameState:
@@ -154,8 +154,7 @@ def bidder(g: Game, *, veteran: bool) -> tuple[list[int], dict[str, int]]:
     s, cleared = hire(
         s, g.loaded, "software_engineer", "senior", CLEARED, "Cleared", 16_000_000, 45
     )
-    s = replace(
-        s,
+    s = s.evolve(
         clearances=tuple(
             Clearance(
                 pid, PLAYER, "top_secret", s.turn - 12, s.turn - 1, "cleared", "cleared", s.turn - 1
@@ -165,8 +164,7 @@ def bidder(g: Game, *, veteran: bool) -> tuple[list[int], dict[str, int]]:
         facility_clearances=(FacilityClearance(DC_ID, PLAYER, s.turn - 12, s.turn - 1, "cleared"),),
     )
     if veteran:
-        s = replace(
-            s,
+        s = s.evolve(
             gov_contracts=tuple(
                 Contract(
                     id=90 + i,
@@ -292,7 +290,7 @@ def reaction(seed: int) -> tuple[float, bool]:
         base_end_turn=s.turn + 37,
         end_turn=s.turn + 61,
     )
-    s = replace(s, gov_contracts=(contract,))
+    s = s.evolve(gov_contracts=(contract,))
     before = s.product(app)
     after, _ = reputation.on_defence_award(
         s, contract, RngFactory(s.save_meta.master_seed), g.loaded.balance, g.loaded.game_data

@@ -247,4 +247,4 @@ def decay_leads(state: GameState, data: GameData, balance: Balance) -> GameState
         r if r.domain in held.get(r.company_id, set()) else replace(r, lead=r.lead * keep)
         for r in state.research_leads
     )
-    return replace(state, research_leads=leads)
+    return state.evolve(research_leads=leads)

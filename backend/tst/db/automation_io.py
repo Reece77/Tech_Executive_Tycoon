@@ -4,7 +4,6 @@ owners' logged months."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -69,7 +68,7 @@ def load_automation(
                 )
             )
         )
-    return replace(state, area_owners=owners, area_decisions=decisions, headcount_targets=targets)
+    return state.evolve(area_owners=owners, area_decisions=decisions, headcount_targets=targets)
 
 
 def sync_automation(

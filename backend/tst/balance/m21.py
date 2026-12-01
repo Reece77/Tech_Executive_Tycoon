@@ -70,7 +70,7 @@ def hire_unit(game: Game, name: str, n: int, skill: float = SKILL, seed: int = 1
     lg = loaded()
     role = lg.game_data.role("fab_engineer")
     uid, ids = state.next_ids.take("unit")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     state = with_unit(
         state,
         OrgUnit(
@@ -88,7 +88,7 @@ def hire_unit(game: Game, name: str, n: int, skill: float = SKILL, seed: int = 1
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", 700 + uid * 1000 + i),
             lg.game_data,
@@ -174,8 +174,7 @@ def make_ready(game: Game, fid: int) -> None:
         replace(f, ordered_turn=turn - fab.build_months, capex_paid_cents=f.capex_cents),
     )
     game.state = with_fab(game.state, replace(fab, live_turn=turn, tools_turn=None))
-    game.state = replace(
-        game.state,
+    game.state = game.state.evolve(
         tool_orders=tuple(
             replace(o, status="cancelled", done_turn=turn)
             if o.facility_id == fid and o.status == "open"
@@ -208,7 +207,7 @@ def _top_up(game: Game, uid: int, n: int, skill: float, seed: int) -> None:
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(state.turn, "misc", pid, i),
             lg.game_data,

@@ -127,7 +127,7 @@ def _incident(
     template = TEMPLATES[min(len(TEMPLATES) - 1, int(u_kind * len(TEMPLATES)))]
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=inbox,

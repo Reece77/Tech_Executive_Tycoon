@@ -139,7 +139,7 @@ def quote(
 def order_build(state: GameState, company_id: int, q: BuildQuote) -> tuple[GameState, Facility]:
     """A new facility from a quote; the contract's volume is drawn down."""
     facility_id, ids = state.next_ids.take("facility")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     ready = state.turn + q.build_months
     facility = Facility(
         id=facility_id,

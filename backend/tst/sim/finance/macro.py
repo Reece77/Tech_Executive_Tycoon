@@ -223,4 +223,4 @@ def adoption_factor(state: GameState, segment_key: str, balance: Balance) -> flo
 
 def macro_phase(state: GameState, rng: RngFactory, balance: Balance, data: GameData) -> GameState:
     """Phase 1: this month's indicators (20.1)."""
-    return replace(state, macro=month_for(state.turn, state.macro, rng, balance, data))
+    return state.evolve(macro=month_for(state.turn, state.macro, rng, balance, data))

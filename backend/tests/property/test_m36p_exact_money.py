@@ -13,7 +13,7 @@ from hypothesis import strategies as st
 from simcore.kernel.money import exact, exact_product, round_half_even, scaled, sum_times, times
 
 from tst.sim.hiring.formulas import monthly_salary_cents
-from tst.sim.state import GameState, SaveMeta, replace
+from tst.sim.state import STATE_FIELDS, GameState, SaveMeta, replace, state_fields
 
 
 def reference_exact(x: float | int) -> Fraction:
@@ -99,15 +99,15 @@ def test_fast_state_replace_is_dataclasses_replace() -> None:
     )
     state._memo["x"] = 1
     fast = replace(state, turn=4, people=())
-    slow = dataclasses.replace(state, turn=4, people=())
-    assert fast == slow
+    # M56: GameState is a sim-core CoreState, so `dataclasses.replace` no longer takes its
+    # fields; what it did is the recorded keyword constructor with the changes applied
+    slow = GameState(**{**state_fields(state), "turn": 4, "people": ()})
+    assert fast == slow == state.evolve(turn=4, people=())
     assert type(fast) is GameState
     assert fast._memo == {}  # a new state remembers nothing
-    assert all(
-        getattr(fast, f.name) is getattr(slow, f.name)
-        for f in dataclasses.fields(GameState)
-        if f.init
-    )
+    assert all(getattr(fast, name) is getattr(slow, name) for name in STATE_FIELDS)
+    turned = dataclasses.replace(state, turn=4)  # CoreState's own fields still replace
+    assert turned == replace(state, turn=4) and turned._memo == {}
     with pytest.raises(TypeError):
         replace(state, not_a_field=1)
     with pytest.raises((TypeError, ValueError)):

@@ -305,7 +305,7 @@ def review_blocked(seed: int) -> bool:
     mine = (REVIEW_SHARE * total - theirs) / (1 - REVIEW_SHARE)
     pid, ids = state.next_ids.take("product")
     product = Product(pid, PLAYER, "b2b_saas", "Pipeline", "live", 50.0, 0.0, 30.0, 0, 0, 0)
-    state = with_product(replace(state, next_ids=ids), product)
+    state = with_product(state.evolve(next_ids=ids), product)
     state = with_product_segment(state, ProductSegment(pid, "mid_market", 40000, mine))
     deal = Deal(1, PLAYER, zoho, 10**10, 1.0, state.turn, close_turn=state.turn + 1)
     screened, _ = antitrust.screen(state, deal, RngFactory(seed), b, g)

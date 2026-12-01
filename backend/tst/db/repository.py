@@ -497,12 +497,12 @@ def create_save(
         if mode is not None:
             raise InvalidModeError("only a campaign can be played in dynasty mode")
         begun = state.mode or GameMode(kind="campaign")  # M50: a 2008 game keeps its start
-        state = replace(state, mode=replace(begun, length="dynasty"))
+        state = state.evolve(mode=replace(begun, length="dynasty"))
     if challenges and mode is None:  # M51 (63.2): a campaign's rules (a mode's are in its spec)
         from tst.sim.modes.challenges import validate as valid_challenges
 
         begun = state.mode or GameMode(kind="campaign")
-        state = replace(state, mode=replace(begun, challenges=valid_challenges(challenges)))
+        state = state.evolve(mode=replace(begun, challenges=valid_challenges(challenges)))
 
     save_dir.mkdir(parents=True, exist_ok=True)
     try:

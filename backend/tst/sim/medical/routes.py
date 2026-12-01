@@ -149,7 +149,7 @@ def submit(
         info_turn=None,
         pccp=pccp,
     )
-    state = replace(state, med_submissions=(*state.med_submissions, s))
+    state = state.evolve(med_submissions=(*state.med_submissions, s))
     entries = []
     if route.fee_cents:
         entries.append(
@@ -253,8 +253,8 @@ def decisions_month(
 
 
 def _put(state: GameState, s: Submission) -> GameState:
-    return replace(
-        state, med_submissions=tuple(s if x.id == s.id else x for x in state.med_submissions)
+    return state.evolve(
+        med_submissions=tuple(s if x.id == s.id else x for x in state.med_submissions)
     )
 
 
@@ -280,11 +280,11 @@ def _clear(
         months = int(g.integers(rel.months[0], rel.months[1], endpoint=True))
         keep.append(Clearance(s.product_id, auth, rel.region, turn + months, "reliance", s.id))
         have.add(auth)
-    state = replace(state, med_clearances=tuple(keep))
+    state = state.evolve(med_clearances=tuple(keep))
     if s.regulator == md.FDA:
         designs = tuple(
             replace(d, cleared_features=product.feature_points) if d.product_id == product.id else d
             for d in state.med_designs
         )
-        state = replace(state, med_designs=designs)
+        state = state.evolve(med_designs=designs)
     return state

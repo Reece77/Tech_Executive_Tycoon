@@ -245,7 +245,7 @@ def december_rivals(
             break
     if len(added) == len(state.robotics_world.rival_cities):
         return state
-    return replace(state, robotics_world=replace(state.robotics_world, rival_cities=tuple(added)))
+    return state.evolve(robotics_world=replace(state.robotics_world, rival_cities=tuple(added)))
 
 
 # --- The player's zones -------------------------------------------------------------------------
@@ -504,8 +504,7 @@ def zones_month(
                 logs += more_logs
         out.append(zone)
     old = [m for m in state.zone_months if m.turn != turn and m.turn > turn - keep]
-    state = replace(
-        state,
+    state = state.evolve(
         zones=tuple(out),
         zone_months=tuple(sorted((*old, *months), key=lambda m: (m.zone_id, m.turn))),
     )
@@ -546,5 +545,5 @@ def _incident(
     incident = RoboIncident(turn, zone.id, zone.company_id, zone.city, serious, cost, until)
     keep = balance.robotics.history_months
     recent = tuple(i for i in state.robo_incidents if i.turn > turn - keep)
-    state = replace(state, robo_incidents=(*recent, incident))
+    state = state.evolve(robo_incidents=(*recent, incident))
     return state, zone, entries, logs

@@ -67,7 +67,7 @@ def death_chance(state: GameState, person_id: int, balance: Balance) -> float:
 
 def _record(state: GameState, death: Death) -> GameState:
     d = state.dynasty if state.dynasty is not None else DynastyState()
-    return replace(state, dynasty=replace(d, deaths=(*d.deaths, death)))
+    return state.evolve(dynasty=replace(d, deaths=(*d.deaths, death)))
 
 
 def _successor(state: GameState, balance: Balance) -> tuple[int | None, bool]:
@@ -90,7 +90,7 @@ def _successor(state: GameState, balance: Balance) -> tuple[int | None, bool]:
 
 def _end(state: GameState, outcome: GameOutcome) -> GameState:
     meta = replace(state.save_meta, game_state=outcome, ended_turn=state.turn)
-    return replace(state, save_meta=meta)
+    return state.evolve(save_meta=meta)
 
 
 def lifetime_month(

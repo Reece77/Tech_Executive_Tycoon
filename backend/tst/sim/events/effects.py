@@ -312,7 +312,7 @@ def apply_choice(
             template = data.event_template(event.template_id)
             if template.follow_up:
                 queued_id, ids_ = state.next_ids.take("queued")
-                state = replace(state, next_ids=ids_)
+                state = state.evolve(next_ids=ids_)
                 state = with_queued(
                     state,
                     QueuedEvent(

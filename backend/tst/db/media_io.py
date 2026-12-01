@@ -5,7 +5,7 @@ fields in `data`; a changed collection is rewritten whole."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import fields, replace
+from dataclasses import fields
 from typing import Any, Final
 
 from sqlalchemy import delete, insert, select
@@ -60,7 +60,7 @@ def load_media(
         if row.kind in found:
             found[row.kind].append(from_data(COLLECTIONS[row.kind], row.data))
     media = MediaState(**{k: tuple(v) for k, v in found.items()})
-    return replace(state, media=media)
+    return state.evolve(media=media)
 
 
 def sync_media(

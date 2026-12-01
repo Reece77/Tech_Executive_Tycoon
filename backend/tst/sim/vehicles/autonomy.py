@@ -66,7 +66,7 @@ def december_approvals(
                     )
                 )
     world = replace(state.vehicle_world, approved=tuple(approved))
-    return replace(state, vehicle_world=world), logs
+    return state.evolve(vehicle_world=world), logs
 
 
 def cars_on_road(
@@ -130,8 +130,7 @@ def incidents_month(
                 product.company_id, region, level, state.turn + vb.incident.suspend_months
             )
             world = replace(world, suspensions=(*world.suspensions, sus))
-            state = replace(
-                state,
+            state = state.evolve(
                 vehicle_world=world,
                 incidents=(
                     *state.incidents,
@@ -155,5 +154,5 @@ def incidents_month(
     world = state.vehicle_world
     live = tuple(s for s in world.suspensions if s.until_turn > state.turn)
     if live != world.suspensions:
-        state = replace(state, vehicle_world=replace(world, suspensions=live))
+        state = state.evolve(vehicle_world=replace(world, suspensions=live))
     return state, entries, logs

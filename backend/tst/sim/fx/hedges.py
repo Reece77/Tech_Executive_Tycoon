@@ -91,7 +91,7 @@ def buy(
         forward_index=forward_index(state, region, months, balance, data),
         programme=programme,
     )
-    return replace(state, fx=replace(state.fx, hedges=(*state.fx.hedges, h))), h
+    return state.evolve(fx=replace(state.fx, hedges=(*state.fx.hedges, h))), h
 
 
 def mark_and_settle(
@@ -139,7 +139,7 @@ def mark_and_settle(
                     lines=tuple(lines),
                 )
             )
-    return replace(state, fx=replace(fx, hedges=tuple(hedges))), entries, settled
+    return state.evolve(fx=replace(fx, hedges=tuple(hedges))), entries, settled
 
 
 def net_revenue(state: GameState, company_id: int, region: str) -> int:
@@ -198,7 +198,7 @@ def prune(state: GameState, balance: Balance) -> GameState:
     )
     if len(kept) == len(state.fx.hedges):
         return state
-    return replace(state, fx=replace(state.fx, hedges=kept))
+    return state.evolve(fx=replace(state.fx, hedges=kept))
 
 
 _ = FxMonth

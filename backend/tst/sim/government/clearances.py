@@ -116,4 +116,4 @@ def month(state: GameState) -> tuple[GameState, list[LogItem]]:
     new_c, new_f = tuple(out), tuple(facilities)
     if new_c == state.clearances and new_f == state.facility_clearances:
         return state, logs
-    return replace(state, clearances=new_c, facility_clearances=new_f), logs
+    return state.evolve(clearances=new_c, facility_clearances=new_f), logs

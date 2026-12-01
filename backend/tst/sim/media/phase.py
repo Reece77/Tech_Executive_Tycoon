@@ -192,7 +192,7 @@ def _service_months(
     keep = mb.history_months
     kept = tuple(m for m in state.media.months if m.turn > state.turn - keep)
     media = replace(state.media, months=(*kept, *rows), paid_back=tuple(paid_back))
-    return replace(state, media=media)
+    return state.evolve(media=media)
 
 
 def after_sales(

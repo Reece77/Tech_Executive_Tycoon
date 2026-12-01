@@ -136,7 +136,7 @@ def apply_start(
         for _ in range(spec.count):
             pid, ids = state.next_ids.take("person")
             eid, ids = ids.take("employment")
-            state = replace(state, next_ids=ids)
+            state = state.evolve(next_ids=ids)
             draw = scenario_draw(rng, turn, gen)
             gen += 1
             person = generate_person(
@@ -184,7 +184,7 @@ def apply_start(
     first_product: int | None = None
     for p in h.products:
         pid, ids = state.next_ids.take("product")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         first_product = first_product if first_product is not None else pid
         state = with_product(
             state,
@@ -225,7 +225,7 @@ def apply_start(
         entries.append(entry)
     for loan in h.loans:
         lid, ids = state.next_ids.take("loan")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         principal = loan.principal_dollars * CENTS_A_DOLLAR
         lender = next(x for x in data.lenders if x.key == loan.lender)
         state = with_loan(
@@ -271,7 +271,7 @@ def _team(state: GameState, name: str) -> tuple[GameState, int]:
         policy=None,
         created_turn=state.turn,
     )
-    return with_unit(replace(state, next_ids=ids), unit), uid
+    return with_unit(state.evolve(next_ids=ids), unit), uid
 
 
 def _running_fab(
@@ -366,7 +366,7 @@ def _contract(
         end_turn=state.turn + spec.months - 1,
         city=spec.city,
     )
-    return with_production_contract(replace(state, next_ids=ids), contract)
+    return with_production_contract(state.evolve(next_ids=ids), contract)
 
 
 # --- Goals ----------------------------------------------------------------------------------
@@ -583,13 +583,12 @@ def judge(
         return state
     meta = state.save_meta
     if meta.game_state != "active":
-        return replace(state, mode=replace(mode, result="failure", result_turn=state.turn))
+        return state.evolve(mode=replace(mode, result="failure", result_turn=state.turn))
     final = state.turn >= deadline_turn(h)
     ok = reached(h.goal, state, balances, data, mode.start_turn, final=final, balance=balance)
     if not ok and not final:
         return state
-    return replace(
-        state,
+    return state.evolve(
         mode=replace(mode, result="success" if ok else "failure", result_turn=state.turn),
         save_meta=replace(meta, game_state=DONE, ended_turn=state.turn),
     )

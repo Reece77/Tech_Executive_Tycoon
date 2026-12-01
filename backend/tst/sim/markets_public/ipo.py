@@ -135,7 +135,7 @@ def queue_public(state: GameState, company_id: int, template_id: str, due_turn: 
         company_id = state.player.id
     qid, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=company_id,
@@ -330,7 +330,7 @@ def list_company(
         )
     entry_id, ids = state.next_ids.take("cap_entry")
     state = with_cap_entry(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         CapEntry(
             id=entry_id,
             company_id=company_id,

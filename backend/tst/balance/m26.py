@@ -31,7 +31,7 @@ import math
 import statistics
 from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Final
 
 from tst.balance.game import PLAYER, Game, start_game
@@ -166,7 +166,7 @@ def _colleagues(game: Game, n: int, exact: bool, tag: int) -> list[int]:
         pid, ids = state.next_ids.take("rival_person")
         eid, ids = ids.take("rival_employment")
         (person,) = generate_pool(gen, d, b, state.turn, role, ["senior"], first_person_id=pid)
-        state = replace(with_person(state, person), next_ids=ids)
+        state = (with_person(state, person)).evolve(next_ids=ids)
         state = with_employment(
             state,
             Employment(

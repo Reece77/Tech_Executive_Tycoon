@@ -10,8 +10,6 @@ and outages roll in phase 6 (22.5).
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.commodities import commodity, offtake
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities import cloud, goods, lifecycle
@@ -27,7 +25,7 @@ def production_month(
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     extra = commodity.months(state, rng, balance, data)  # M17: from last month's (33.1)
     state = goods.supply_phase(state, rng, balance, data)
-    state = replace(state, supply=state.supply + extra)
+    state = state.evolve(supply=state.supply + extra)
     state, entries, logs = lifecycle.settle_contracts(state, balance, data)
     state, ended, notes = offtake.start_of_month(state, rng, balance, data)  # M17 (33.3)
     entries = [*entries, *ended]

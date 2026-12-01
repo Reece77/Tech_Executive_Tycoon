@@ -579,7 +579,7 @@ def run_plants(
             )
     supply = _distribute(state, pools, months, balance, data)
     state = _sell(state, pools, months, balance, data, entries)
-    state = replace(state, own_supply=tuple(supply))
+    state = state.evolve(own_supply=tuple(supply))
     for fid, m in months.items():
         plant = refinery_of(state, fid)
         assert plant is not None
@@ -732,7 +732,7 @@ def settle_supply(
             spot[lot.facility_id] = spot.get(lot.facility_id, 0.0) + rest * lot.market_cents
         settled.append(replace(lot, taken=taken))
     others = tuple(s for s in state.own_supply if s.turn != turn)
-    state = replace(state, own_supply=(*others, *settled))
+    state = state.evolve(own_supply=(*others, *settled))
     for fid, cents in sorted(spot.items()):
         ref = refinery_of(state, fid)
         plant = state.facility(fid)

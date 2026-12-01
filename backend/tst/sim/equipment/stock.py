@@ -48,7 +48,7 @@ def _put(state: GameState, rec: ToolStock) -> GameState:
     ]
     if rec.tools > 0:
         rest.append(rec)
-    return replace(state, tool_stock=tuple(rest))
+    return state.evolve(tool_stock=tuple(rest))
 
 
 def add(

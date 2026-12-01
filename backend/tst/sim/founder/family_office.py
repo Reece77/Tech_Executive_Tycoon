@@ -115,7 +115,7 @@ def form(
         first_person_id=pid,
     )
     manager = replace(manager, salary_expectation_cents=None)
-    state = replace(with_person(state, manager), next_ids=ids)
+    state = (with_person(state, manager)).evolve(next_ids=ids)
     state = with_reveal(
         state,
         new_reveal_state(

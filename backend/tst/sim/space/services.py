@@ -343,7 +343,7 @@ def books(
         net[product.id] = cash
     if made > 0:
         world = replace(state.space.world, terminals=state.space.world.terminals + made)
-        state = replace(state, space=replace(state.space, world=world))
+        state = state.evolve(space=replace(state.space, world=world))
     return state, entries, net
 
 

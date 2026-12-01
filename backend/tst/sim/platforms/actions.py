@@ -153,8 +153,7 @@ def _found(
         fee=0.30,  # tunable-exempt: the industry's standard rate, the owner's to change
     )
     rows = tuple(PlatformRegion(pid, region, 0.0, 0.0, 0.0) for region in data.region_keys)
-    return replace(
-        state,
+    return state.evolve(
         platforms=(*state.platforms, platform),
         platform_regions=(*state.platform_regions, *rows),
     )
@@ -205,8 +204,7 @@ def apply_platforms(
             )
             old = run.platform_id if run is not None else None
             runs = tuple(d for d in state.device_runs if d.product_id != product.id)
-            state = replace(
-                state,
+            state = state.evolve(
                 device_runs=(
                     *runs,
                     DeviceRun(
@@ -253,8 +251,8 @@ def apply_platforms(
                 ),
             )
             return Outcome(
-                replace(
-                    state, platforms=tuple(updated if x.id == p.id else x for x in state.platforms)
+                state.evolve(
+                    platforms=tuple(updated if x.id == p.id else x for x in state.platforms)
                 )
             )
         case CreateDeveloperPlatform():
@@ -301,7 +299,7 @@ def apply_platforms(
             )
             steering = tuple(x for x in state.steering_products if x != product.id)
             return Outcome(
-                replace(state, steering_products=(*steering, product.id) if action.on else steering)
+                state.evolve(steering_products=(*steering, product.id) if action.on else steering)
             )
         case ComplyListing():
             product = _group_product(state, action.product_id)
@@ -321,7 +319,7 @@ def apply_platforms(
                 link_id=product.id,
                 product=product.name,
             )
-            return Outcome(replace(state, steering_products=steering), log=(note,))
+            return Outcome(state.evolve(steering_products=steering), log=(note,))
         case AdoptStandard():
             product = _group_product(state, action.product_id)
             s = next((x for x in state.standards if x.id == action.standard_id), None)
@@ -344,5 +342,5 @@ def apply_platforms(
             formats = tuple(
                 replace(x, adopting_until=until) if x is row else x for x in state.product_standards
             )
-            return Outcome(replace(state, product_standards=formats))
+            return Outcome(state.evolve(product_standards=formats))
     raise PlatformRuleError("unknown platform action")

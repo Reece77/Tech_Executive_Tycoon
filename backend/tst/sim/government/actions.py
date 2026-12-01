@@ -158,8 +158,7 @@ def place_bid(
         team=team,
         turn=turn,
     )
-    state = replace(
-        state,
+    state = state.evolve(
         gov_bids=(*state.gov_bids, bid),
         government_world=replace(world, next_bid=world.next_bid + 1),
     )
@@ -192,8 +191,7 @@ def withdraw_bid(state: GameState, action: WithdrawBid, balance: Balance) -> Out
     if state.turn >= tender.close_turn:
         raise GovernmentRuleError("bids are closed: it can no longer be withdrawn")
     state = _energy(state, action.actor_id, action.kind, "withdraw", balance)
-    state = replace(
-        state,
+    state = state.evolve(
         gov_bids=tuple(
             replace(x, status="withdrawn") if x.id == bid.id else x for x in state.gov_bids
         ),
@@ -231,8 +229,7 @@ def protest_award(
     _cash(balances, company, pb.cost_cents)
     state = _energy(state, action.actor_id, action.kind, "protest", balance)
     protest = awards.player_protest(state, tender, company, rng, balance, data)
-    state = replace(
-        state,
+    state = state.evolve(
         protests=(*state.protests, protest),
         tenders=tuple(
             replace(t, status="protested", protest_until=protest.until) if t.id == tender.id else t
@@ -290,7 +287,7 @@ def request_clearance(
         clearances.draw_clearance(state, pid, company, action.level, rng, balance, data)  # type: ignore[arg-type]
         for pid in people
     )
-    state = replace(state, clearances=(*state.clearances, *made))
+    state = state.evolve(clearances=(*state.clearances, *made))
     entries = (
         (_cost(state.turn, company, "Security clearance investigations", cents),)
         if cents > 0
@@ -332,7 +329,7 @@ def sponsor_facility(
     _cash(balances, company, cents)
     state = _energy(state, action.actor_id, action.kind, "facility", balance)
     made = clearances.draw_facility(state, f.id, company, rng, data)
-    state = replace(state, facility_clearances=(*state.facility_clearances, made))
+    state = state.evolve(facility_clearances=(*state.facility_clearances, made))
     return Outcome(
         state=state,
         entries=(_cost(state.turn, company, "Facility clearance", cents),) if cents > 0 else (),

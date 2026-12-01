@@ -553,7 +553,7 @@ def _accept(
     from tst.sim.mna import antitrust
 
     deal_id, ids = state.next_ids.take("deal")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     deal = Deal(
         id=deal_id,
         acquirer_id=acquirer_id,
@@ -713,7 +713,7 @@ def issue_shares(state: GameState, deal: Deal) -> GameState:
         return with_cap_entry(state, replace(entry, shares=entry.shares + shares))
     entry_id, ids = state.next_ids.take("cap_entry")
     return with_cap_entry(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         CapEntry(
             entry_id,
             deal.acquirer_id,

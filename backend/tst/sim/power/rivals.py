@@ -18,7 +18,6 @@ contract (M32 decision; a follow-up).
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import replace
 from typing import Final
 
 from simcore.kernel.money import Cents, exact
@@ -170,5 +169,5 @@ def rivals_month(
                 good=good,
             )
         )
-    state = replace(state, world_facilities=tuple(facilities), world_offtakes=tuple(offtakes))
+    state = state.evolve(world_facilities=tuple(facilities), world_offtakes=tuple(offtakes))
     return state, entries, news

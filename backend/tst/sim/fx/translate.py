@@ -90,7 +90,7 @@ def update_marks(state: GameState, balance: Balance, data: GameData) -> GameStat
     out = tuple(marks)
     if out == state.fx.marks:
         return state
-    return replace(state, fx=replace(state.fx, marks=out))
+    return state.evolve(fx=replace(state.fx, marks=out))
 
 
 def fx_prices(state: GameState, balance: Balance, data: GameData) -> dict[Key, int]:

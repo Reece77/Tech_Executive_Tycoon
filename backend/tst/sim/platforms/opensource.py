@@ -92,12 +92,12 @@ def open_product(state: GameState, product: Product, balance: Balance, data: Gam
     home = home_of(state, balance, data)
     base = sum(customers_in(state, product, r, home) for r in data.region_keys)
     record = OpenSource(product_id=product.id, turn=state.turn, base_customers=base)
-    state = replace(state, open_sources=(*state.open_sources, record))
+    state = state.evolve(open_sources=(*state.open_sources, record))
     platforms = tuple(
         replace(p, open_turn=state.turn) if p.product_id == product.id else p
         for p in state.platforms
     )
-    return replace(state, platforms=platforms)
+    return state.evolve(platforms=platforms)
 
 
 def close_product(
@@ -119,7 +119,7 @@ def close_product(
         else r
         for r in state.platform_regions
     )
-    state = replace(state, open_sources=sources, platform_regions=rows)
+    state = state.evolve(open_sources=sources, platform_regions=rows)
     state, fork = _fork(state, product)
     logs = []
     if fork is not None:
@@ -165,7 +165,7 @@ def _fork(state: GameState, product: Product) -> tuple[GameState, Product | None
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, fork), next_ids=ids)
+    state = (with_product(state, fork)).evolve(next_ids=ids)
     for seg in state.segments_of(product.id):
         state = with_product_segment(
             state, ProductSegment(product_id, seg.segment, seg.price_cents, added_turn=state.turn)

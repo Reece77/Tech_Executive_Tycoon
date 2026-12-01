@@ -12,9 +12,11 @@ from fractions import Fraction
 from itertools import pairwise
 from operator import attrgetter
 from types import MappingProxyType
-from typing import Any, Final
+from typing import Any, Final, TypedDict, Unpack, overload
 
 from simcore.kernel.money import Cents
+from simcore.state import CoreState, SubStateRegistry, SubStateSpec
+from simcore.state import SaveMeta as CoreMeta
 
 from tst.sim.automation.models import AreaDecision, AreaOwner, HeadcountTarget
 from tst.sim.calendar import HISTORY_START_TURN
@@ -128,7 +130,14 @@ from tst.sim.medical.models import (
 )
 from tst.sim.mining.models import Mine, MineDeal, RivalBid
 from tst.sim.mna.models import AcquiredPerson, Acquisition, Deal, RivalListing, TargetFile
-from tst.sim.modes.models import CompanyScore, GameMode, QuarterMark, Ranking, Venture
+from tst.sim.modes.models import (
+    CompanyScore,
+    GameMode,
+    QuarterMark,
+    Ranking,
+    Venture,
+    world_start_turn,
+)
 from tst.sim.org.models import (
     Authority,
     ExecDecision,
@@ -328,122 +337,221 @@ def stage_since(company: CompanyState) -> int | None:
     return None
 
 
+# --- GameState's sub-states (M56, SC-3; sim-core SC-0003) -----------------------------
+# GameState is a sim-core CoreState: its 224 fields after the turn live in 45 frozen groups,
+# registered as sub-states (SUBSTATES). Reads go through typed properties, writes through
+# `replace` (below), which routes each change to its group. The fields keep their recorded
+# order (STATE_FIELDS), which M30's digest reads (tst.balance.m30, decision 3).
+
+
 @dataclass(frozen=True, slots=True)
-class GameState:
-    save_meta: SaveMeta
-    turn: int  # the next turn to be played; 0 = January 2010
-    companies: tuple[CompanyState, ...]  # sorted by id
-    people: tuple[Person, ...] = ()  # sorted by id
-    employments: tuple[Employment, ...] = ()  # sorted by id
-    reveals: tuple[RevealState, ...] = ()  # sorted by (observer_company_id, person_id)
-    searches: tuple[Search, ...] = ()  # open searches, sorted by id
-    candidates: tuple[Candidate, ...] = ()  # open candidates, sorted by person id
-    offers: tuple[Offer, ...] = ()  # pending offers, sorted by id
-    person_states: tuple[PersonState, ...] = ()  # sorted by person id
-    units: tuple[OrgUnit, ...] = ()  # active org units, sorted by id (M2)
-    plans: tuple[HiringPlan, ...] = ()  # hiring plans that are not closed, sorted by id (M2)
-    products: tuple[Product, ...] = ()  # products that are not retired, sorted by id (M3)
-    product_segments: tuple[ProductSegment, ...] = ()  # sorted by (product_id, segment)
-    markets: tuple[MarketSegment, ...] = ()  # sorted by (category, segment)
-    cap_entries: tuple[CapEntry, ...] = ()  # sorted by id (M4)
-    grants: tuple[OptionGrant, ...] = ()  # every option grant, sorted by id (M4)
-    safes: tuple[Safe, ...] = ()  # every SAFE and bridge, sorted by id (M4)
-    rounds: tuple[FundingRound, ...] = ()  # every priced round, sorted by id (M4)
-    term_sheets: tuple[TermSheet, ...] = ()  # every term sheet, sorted by id (M4)
-    seats: tuple[BoardSeat, ...] = ()  # board seats, sorted by id (M4)
-    pools: tuple[WorkforcePool, ...] = ()  # rival workforce pools, by (company_id, function) (M5)
-    rival_effects: tuple[RivalEffect, ...] = ()  # running effects, sorted by id (M5)
-    rival_moves: tuple[RivalMove, ...] = ()  # the last 24 months of rival moves, by id (M5)
-    approaches: tuple[PoachApproach, ...] = ()  # pending approaches, sorted by id (M5)
-    segment_shares: tuple[SegmentShare, ...] = ()  # by (product_id, segment) (M5)
-    free_agents: tuple[FreeAgent, ...] = ()  # available free agents, by person id (M6.0)
-    relationships: tuple[Relationship, ...] = ()  # the player's pairs, by (a, b) (M6, 16.7)
-    events: tuple[GameEvent, ...] = ()  # the last 24 months' events and any open, by id (M6)
-    storylines: tuple[Storyline, ...] = ()  # active storylines, by id (M6, 16.6)
-    queued: tuple[QueuedEvent, ...] = ()  # follow-ups not yet shown, by id (M6, 16.3)
-    modifiers: tuple[Modifier, ...] = ()  # event modifiers still running, by id (M10b, 23.2)
-    exec_seats: tuple[ExecSeat, ...] = ()  # seats ever filled, by (company_id, seat) (M8, 18.3)
-    # M10c (24): authority by (company_id, seat); decisions of the last months and proposals
+class SaveSub:
+    """GameState's `save` sub-state (M56)."""
+
+    save_meta: SaveMeta = field(default_factory=lambda: SaveMeta("", 0, "", ""))
+
+
+@dataclass(frozen=True, slots=True)
+class CompaniesSub:
+    """GameState's `companies` sub-state (M56)."""
+
+    companies: tuple[CompanyState, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class PeopleSub:
+    """GameState's `people` sub-state (M56)."""
+
+    people: tuple[Person, ...] = ()
+    employments: tuple[Employment, ...] = ()
+    reveals: tuple[RevealState, ...] = ()
+    searches: tuple[Search, ...] = ()
+    candidates: tuple[Candidate, ...] = ()
+    offers: tuple[Offer, ...] = ()
+    person_states: tuple[PersonState, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class OrgSub:
+    """GameState's `org` sub-state (M56)."""
+
+    units: tuple[OrgUnit, ...] = ()
+    plans: tuple[HiringPlan, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ProductsSub:
+    """GameState's `products` sub-state (M56)."""
+
+    products: tuple[Product, ...] = ()
+    product_segments: tuple[ProductSegment, ...] = ()
+    markets: tuple[MarketSegment, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class FinanceSub:
+    """GameState's `finance` sub-state (M56)."""
+
+    cap_entries: tuple[CapEntry, ...] = ()
+    grants: tuple[OptionGrant, ...] = ()
+    safes: tuple[Safe, ...] = ()
+    rounds: tuple[FundingRound, ...] = ()
+    term_sheets: tuple[TermSheet, ...] = ()
+    seats: tuple[BoardSeat, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class RivalsSub:
+    """GameState's `rivals` sub-state (M56)."""
+
+    pools: tuple[WorkforcePool, ...] = ()
+    rival_effects: tuple[RivalEffect, ...] = ()
+    rival_moves: tuple[RivalMove, ...] = ()
+    approaches: tuple[PoachApproach, ...] = ()
+    segment_shares: tuple[SegmentShare, ...] = ()
+    free_agents: tuple[FreeAgent, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class EventsSub:
+    """GameState's `events` sub-state (M56)."""
+
+    relationships: tuple[Relationship, ...] = ()
+    events: tuple[GameEvent, ...] = ()
+    storylines: tuple[Storyline, ...] = ()
+    queued: tuple[QueuedEvent, ...] = ()
+    modifiers: tuple[Modifier, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ExecutivesSub:
+    """GameState's `executives` sub-state (M56)."""
+
+    exec_seats: tuple[ExecSeat, ...] = ()
     authorities: tuple[Authority, ...] = ()
     exec_decisions: tuple[ExecDecision, ...] = ()
     proposals: tuple[Proposal, ...] = ()
-    pitches: tuple[Pitch, ...] = ()  # M13b (27.1): pending and recent pitches, by id
-    pitch_policies: tuple[PitchPolicy, ...] = ()  # M13b: by company_id
-    # M27a (40): area owners by (company_id, area); the last months' area decisions by
-    # (company_id, turn, seq). No owner row: the player manages the area.
+    pitches: tuple[Pitch, ...] = ()
+    pitch_policies: tuple[PitchPolicy, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class AutomationSub:
+    """GameState's `automation` sub-state (M56)."""
+
     area_owners: tuple[AreaOwner, ...] = ()
     area_decisions: tuple[AreaDecision, ...] = ()
-    headcount_targets: tuple[HeadcountTarget, ...] = ()  # M27b: Hiring's per-unit targets
-    macro: MacroMonth | None = None  # the indicators phase 1 last set (M10, 20.1)
-    loans: tuple[Loan, ...] = ()  # every loan, sorted by id (M10, 20.3)
-    # M9 (19.2, 19.5): open offices by id; other regions' markets by (category, segment,
-    # region); products' launches there by (product_id, region); their segments there by
-    # (product_id, region, segment). The home region stays in markets and product_segments.
+    headcount_targets: tuple[HeadcountTarget, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class MacroSub:
+    """GameState's `macro` sub-state (M56)."""
+
+    macro: MacroMonth | None = None
+    loans: tuple[Loan, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class RegionsSub:
+    """GameState's `regions` sub-state (M56)."""
+
     offices: tuple[Office, ...] = ()
     regional_markets: tuple[RegionalMarket, ...] = ()
     product_regions: tuple[ProductRegion, ...] = ()
-    # M10b (23.5): marketing budget split by region, by (product_id, region)
     marketing_splits: tuple[MarketingSplit, ...] = ()
     regional_segments: tuple[RegionalSegment, ...] = ()
-    # M12a (22): facilities that are not closed, by id; each market good's latest month, in
-    # components_history.yaml order (empty before phase 4 first runs); component contracts
-    # active or settled in the last 24 months, by id; outages of the last 24 months, by id.
+
+
+@dataclass(frozen=True, slots=True)
+class FacilitiesSub:
+    """GameState's `facilities` sub-state (M56)."""
+
     facilities: tuple[Facility, ...] = ()
     supply: tuple[GoodMonth, ...] = ()
     contracts: tuple[SupplyContract, ...] = ()
     outages: tuple[Outage, ...] = ()
-    # M11 (21): leads by (company_id, domain); projects (active, and stopped ones of the last
-    # months) and licences by id; arrived eras by key.
+
+
+@dataclass(frozen=True, slots=True)
+class ResearchSub:
+    """GameState's `research` sub-state (M56)."""
+
     research_leads: tuple[ResearchLead, ...] = ()
     research_projects: tuple[ResearchProject, ...] = ()
     era_arrivals: tuple[EraArrival, ...] = ()
-    era_windows: tuple[EraWindow, ...] = ()  # M13b (27.3): player first movers' windows
+    era_windows: tuple[EraWindow, ...] = ()
     licenses: tuple[License, ...] = ()
-    # M12b (26.2, 26.3): contract-manufacturing and wafer contracts (active, and ended ones of
-    # the last 24 months) by id; the last phase 5's production by product id.
+
+
+@dataclass(frozen=True, slots=True)
+class ProductionSub:
+    """GameState's `production` sub-state (M56)."""
+
     production_contracts: tuple[ProductionContract, ...] = ()
     production: tuple[ProductionMonth, ...] = ()
-    # M13 (25): each company's IPO chain and its listed state, by company id; guidance by
-    # (company_id, quarter_turn); month-end share prices of the last public.history_months, by
-    # (company_id, turn); CEOs serving or ended lately, and their recent decisions, by id.
+
+
+@dataclass(frozen=True, slots=True)
+class PublicSub:
+    """GameState's `public` sub-state (M56)."""
+
     listings: tuple[Listing, ...] = ()
     public_companies: tuple[PublicCompany, ...] = ()
     guidance: tuple[Guidance, ...] = ()
     share_months: tuple[ShareMonth, ...] = ()
     ceos: tuple[Ceo, ...] = ()
     ceo_decisions: tuple[CeoDecision, ...] = ()
-    # M14 (28): listed rivals' sentiment by company id; what each acquirer knows of each
-    # target by (acquirer_id, target_id); deals by id; closed acquisitions by deal id; acquired
-    # key people during culture clash by person id.
+
+
+@dataclass(frozen=True, slots=True)
+class MnaSub:
+    """GameState's `mna` sub-state (M56)."""
+
     rival_listings: tuple[RivalListing, ...] = ()
     target_files: tuple[TargetFile, ...] = ()
     deals: tuple[Deal, ...] = ()
     acquisitions: tuple[Acquisition, ...] = ()
     acquired_people: tuple[AcquiredPerson, ...] = ()
-    # M14b (29): press moments (pending, queued, or answered in the last 12 months) and every
-    # promise, by id; credibility by company id; the player's feuds by (company_id, rival_id);
-    # rival CEOs' statements of the last 24 months, by id.
+
+
+@dataclass(frozen=True, slots=True)
+class PressSub:
+    """GameState's `press` sub-state (M56)."""
+
     press_moments: tuple[PressMoment, ...] = ()
     promises: tuple[Promise, ...] = ()
     credibility: tuple[Credibility, ...] = ()
     feuds: tuple[Feud, ...] = ()
     statements: tuple[Statement, ...] = ()
-    departures: tuple[Departure, ...] = ()  # resignations and poaches lately, by person id
-    # M15b (30.1): company scores each December and at a game's end, oldest first
+    departures: tuple[Departure, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ModesSub:
+    """GameState's `modes` sub-state (M56)."""
+
     scores: tuple[CompanyScore, ...] = ()
-    mode: GameMode | None = None  # M15b (30.2-30.3): Sandbox or a scenario; None: a campaign
-    rankings: tuple[Ranking, ...] = ()  # M15b (30.4): every January's lists, oldest first
-    quarter_marks: tuple[QuarterMark, ...] = ()  # M15b: products at the last reports, by id
-    ventures: tuple[Venture, ...] = ()  # M15b addendum 10: the player's sold companies
-    # M24 (32): founders' lives by person id; every personal-book entry, oldest first (never
-    # in a company's books); foundations by person id; influence by (company_id, region).
+    mode: GameMode | None = None
+    rankings: tuple[Ranking, ...] = ()
+    quarter_marks: tuple[QuarterMark, ...] = ()
+    ventures: tuple[Venture, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class FounderSub:
+    """GameState's `founder` sub-state (M56)."""
+
     founder_lives: tuple[FounderLife, ...] = ()
     personal_book: tuple[PersonalEntry, ...] = ()
     foundations: tuple[Foundation, ...] = ()
     influence: tuple[Influence, ...] = ()
-    # M26 (37): startups' rounds, the founder's angel stakes and trades (each by id), public
-    # holdings by (person_id, company_id), family offices by person id, net worth at each
-    # month end and the market index (oldest first, the last family_office.index_months).
+
+
+@dataclass(frozen=True, slots=True)
+class InvestingSub:
+    """GameState's `investing` sub-state (M56)."""
+
     startup_rounds: tuple[StartupRound, ...] = ()
     angel_stakes: tuple[AngelStake, ...] = ()
     public_holdings: tuple[PublicHolding, ...] = ()
@@ -451,44 +559,66 @@ class GameState:
     family_offices: tuple[FamilyOffice, ...] = ()
     wealth_points: tuple[WealthPoint, ...] = ()
     market_index: tuple[IndexPoint, ...] = ()
-    network: tuple[NetworkEntry, ...] = ()  # by person id
-    # M16 (31.1): every holding of one company by another, open or ended, sorted by id
+    network: tuple[NetworkEntry, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class GroupSub:
+    """GameState's `group` sub-state (M56)."""
+
     ownerships: tuple[Ownership, ...] = ()
-    holdings: tuple[Holding, ...] = ()  # M16 (31.2): the player's holding company, if formed
-    stakes: tuple[Stake, ...] = ()  # M16 (31.3, 31.5): stakes the group does not control, by id
-    mandates: tuple[Mandate, ...] = ()  # M16 (31.4): subsidiaries' mandates, by company id
-    group_pitches: tuple[GroupPitch, ...] = ()  # M16 (31.4): subsidiary CEOs' requests, by id
-    group_listings: tuple[GroupListing, ...] = ()  # M16 (31.5): carve-outs and spin-offs
-    personal_stakes: tuple[PersonalStake, ...] = ()  # M16 (31.5): the founder's own shares
-    transfer_flows: tuple[TransferFlow, ...] = ()  # M16 (31.6): intra-group supply, by id
-    commodity_deals: tuple[CommodityDeal, ...] = ()  # M17 (33.3): contracts and offtakes, by id
-    # M18 (34): every block's hidden truth, by (region order, index) (empty in saves made
-    # before M18 and in hand-built states: nothing to explore); suppliers' licences; desk
-    # studies, projects and drill holes by id ((project_id, n) for holes).
+    holdings: tuple[Holding, ...] = ()
+    stakes: tuple[Stake, ...] = ()
+    mandates: tuple[Mandate, ...] = ()
+    group_pitches: tuple[GroupPitch, ...] = ()
+    group_listings: tuple[GroupListing, ...] = ()
+    personal_stakes: tuple[PersonalStake, ...] = ()
+    transfer_flows: tuple[TransferFlow, ...] = ()
+    commodity_deals: tuple[CommodityDeal, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ExplorationSub:
+    """GameState's `exploration` sub-state (M56)."""
+
     geo_blocks: tuple[GeoBlock, ...] = ()
     supplier_licences: tuple[SupplierLicence, ...] = ()
     desk_studies: tuple[DeskStudy, ...] = ()
     projects: tuple[Project, ...] = ()
     holes: tuple[Hole, ...] = ()
-    # M20 (36): refineries' own state by facility id, refinery contracts by id, and this
-    # month's own-group supply (replaced each phase 4).
+
+
+@dataclass(frozen=True, slots=True)
+class RefiningSub:
+    """GameState's `refining` sub-state (M56)."""
+
     refineries: tuple[Refinery, ...] = ()
     refining_deals: tuple[RefiningDeal, ...] = ()
     own_supply: tuple[OwnSupply, ...] = ()
-    # M21 (38.2): fabs' own state by facility id
+
+
+@dataclass(frozen=True, slots=True)
+class FabsSub:
+    """GameState's `fabs` sub-state (M56)."""
+
     fabs: tuple[Fab, ...] = ()
-    # M23a: counterparties' memory of broken contracts, and fabs' foundry contracts by id
     relations: tuple[Relation, ...] = ()
     foundry_contracts: tuple[FoundryContract, ...] = ()
-    # M19 (35): mines by facility id (closed ones too, until reclaimed and after), the deals
-    # they sign as sellers by id, and rivals' bids for the group's projects and mines by id
+
+
+@dataclass(frozen=True, slots=True)
+class MiningSub:
+    """GameState's `mining` sub-state (M56)."""
+
     mines: tuple[Mine, ...] = ()
     mine_deals: tuple[MineDeal, ...] = ()
     rival_bids: tuple[RivalBid, ...] = ()
-    # M22 (39): seeded tension months after 2025 by turn; seeded rules and suspensions in the
-    # order they arrived; licences by id; compliant variants by product id; entity listings in
-    # listing order; sites by (kind, id); blocked customers leaving by (product, region,
-    # segment); notices behind geopolitical events, by (turn, company, template)
+
+
+@dataclass(frozen=True, slots=True)
+class GeopoliticsSub:
+    """GameState's `geopolitics` sub-state (M56)."""
+
     tension: tuple[TensionMonth, ...] = ()
     seeded_rules: tuple[SeededRule, ...] = ()
     suspensions: tuple[Suspension, ...] = ()
@@ -498,11 +628,12 @@ class GameState:
     sites: tuple[Site, ...] = ()
     exits: tuple[Exit, ...] = ()
     geo_notices: tuple[Notice, ...] = ()
-    # M28 (41): the living world from January 2026: chain companies by company id, their
-    # facilities by id, each good's last world month by good, regions' cycles by region, World
-    # news by id (the last world.news_months), rival-on-rival deals by id, rival owners'
-    # mandates by company id, rivals' offtakes by id, bids for the player by id, Chinese
-    # foundries' lags by foundry. All empty before 2026.
+
+
+@dataclass(frozen=True, slots=True)
+class WorldSub:
+    """GameState's `world` sub-state (M56)."""
+
     chain_companies: tuple[ChainCompany, ...] = ()
     world_facilities: tuple[WorldFacility, ...] = ()
     world_goods: tuple[WorldGood, ...] = ()
@@ -513,13 +644,20 @@ class GameState:
     world_offtakes: tuple[WorldOfftake, ...] = ()
     world_bids: tuple[WorldBid, ...] = ()
     china_lags: tuple[ChinaLag, ...] = ()
-    # M36 (45): the player's family (None: Family set to none) and its members by person id
+
+
+@dataclass(frozen=True, slots=True)
+class FamilySub:
+    """GameState's `family` sub-state (M56)."""
+
     family: Family | None = None
     family_members: tuple[FamilyMember, ...] = ()
-    # M31 (44): platforms by id, their regions by (platform, region), device lines' platforms
-    # by product, listings by (product, platform, region), gatekeepers' reviews (a year),
-    # open-sourced products by product, standards contests by id and products' formats. Empty
-    # until the first platforms month materialises the historical platforms.
+
+
+@dataclass(frozen=True, slots=True)
+class PlatformsSub:
+    """GameState's `platforms` sub-state (M56)."""
+
     platforms: tuple[Platform, ...] = ()
     platform_regions: tuple[PlatformRegion, ...] = ()
     device_runs: tuple[DeviceRun, ...] = ()
@@ -528,12 +666,14 @@ class GameState:
     open_sources: tuple[OpenSource, ...] = ()
     standards: tuple[Standard, ...] = ()
     product_standards: tuple[ProductStandard, ...] = ()
-    steering_products: tuple[int, ...] = ()  # the player's apps that link to pay outside (44.5)
-    rival_stores: tuple[RivalStore, ...] = ()  # alternative stores where the law allows (44.8)
-    # M32 (46): owned plants by facility id, PPAs and grid-queue entries by id, companies'
-    # monthly power books by (company, region, turn) for power.history_months, grid outages
-    # that happened (the same window), regions' seeded paths after 2025 (this year's), and the
-    # game-wide draws. Empty until a company signs, builds or meters anything.
+    steering_products: tuple[int, ...] = ()
+    rival_stores: tuple[RivalStore, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class PowerSub:
+    """GameState's `power` sub-state (M56)."""
+
     plants: tuple[Plant, ...] = ()
     ppas: tuple[Ppa, ...] = ()
     grid_queue: tuple[QueueEntry, ...] = ()
@@ -541,20 +681,25 @@ class GameState:
     grid_outages: tuple[GridOutage, ...] = ()
     region_paths: tuple[RegionPath, ...] = ()
     power_world: PowerWorld = field(default_factory=PowerWorld)
-    # M34 (48): designations from the model (history's are regulation.yaml's), year-ahead
-    # warnings, duties, investigations, structural warning signs and orders. Ids are max + 1.
+
+
+@dataclass(frozen=True, slots=True)
+class RegulationSub:
+    """GameState's `regulation` sub-state (M56)."""
+
     designations: tuple[Designation, ...] = ()
     designation_warnings: tuple[DesignationWarning, ...] = ()
     duties: tuple[Duty, ...] = ()
     reg_cases: tuple[Case, ...] = ()
     reg_watches: tuple[Watch, ...] = ()
     reg_orders: tuple[Order, ...] = ()
-    # (company id, its booked revenue in each of the last 12 months, oldest first), from 2026
     reg_turnover: tuple[tuple[int, tuple[int, ...]], ...] = ()
-    # M33 (47): ASML's queue (orders by id, open and recent), deliveries (the last
-    # equipment.queue.history_years), each generation's capacity a year from equipment.start,
-    # companies' tools not yet in a fab, the lithography programme's stages, the player's own
-    # tool lines and which tools each fab runs on. Rivals' orders run from turn 0.
+
+
+@dataclass(frozen=True, slots=True)
+class EquipmentSub:
+    """GameState's `equipment` sub-state (M56)."""
+
     tool_orders: tuple[ToolOrder, ...] = ()
     tool_deliveries: tuple[Delivery, ...] = ()
     supplier_years: tuple[SupplierYear, ...] = ()
@@ -562,9 +707,12 @@ class GameState:
     programmes: tuple[Programme, ...] = ()
     own_tools: tuple[OwnTools, ...] = ()
     fab_tools: tuple[FabTools, ...] = ()
-    # M38 (49): cars' designs by product id, the player's cell plants and charging networks by
-    # facility id, this month's own-cell lots, product months (vehicles.history_months),
-    # incidents that happened, and the game-wide EV paths, approvals and suspensions.
+
+
+@dataclass(frozen=True, slots=True)
+class VehiclesSub:
+    """GameState's `vehicles` sub-state (M56)."""
+
     vehicle_specs: tuple[VehicleSpec, ...] = ()
     cell_plants: tuple[CellPlant, ...] = ()
     charging_networks: tuple[ChargingNetwork, ...] = ()
@@ -572,9 +720,12 @@ class GameState:
     vehicle_months: tuple[VehicleMonth, ...] = ()
     incidents: tuple[Incident, ...] = ()
     vehicle_world: VehicleWorld = field(default_factory=VehicleWorld)
-    # M41 (50): medical products' designs, submissions and clearances, studies, coverage and
-    # clinicians' adoption, plants' quality systems, inspections, recalls and regulators' review
-    # drift after 2025. Empty for a company without medical devices.
+
+
+@dataclass(frozen=True, slots=True)
+class MedicalSub:
+    """GameState's `medical` sub-state (M56)."""
+
     med_designs: tuple[Design, ...] = ()
     med_submissions: tuple[Submission, ...] = ()
     med_clearances: tuple[Clearance, ...] = ()
@@ -585,12 +736,19 @@ class GameState:
     med_inspections: tuple[Inspection, ...] = ()
     med_recalls: tuple[Recall, ...] = ()
     med_drift: tuple[Drift, ...] = ()
-    # M37 (52.3-52.4): rival leaders' successions, deaths and relaunched brands from January
-    # 2040; None in every game before then (52.5 target 1)
+
+
+@dataclass(frozen=True, slots=True)
+class DynastySub:
+    """GameState's `dynasty` sub-state (M56)."""
+
     dynasty: DynastyState | None = None
-    # M39 (53): robots in the player's plants by facility id, humanoid designs by product id,
-    # robotaxi zones and depots, zone months (robotics.history_months), incidents that happened,
-    # and the game-wide installations' growth, humanoid adoption and rival operators' cities.
+
+
+@dataclass(frozen=True, slots=True)
+class RoboticsSub:
+    """GameState's `robotics` sub-state (M56)."""
+
     plant_automations: tuple[PlantAutomation, ...] = ()
     humanoid_specs: tuple[HumanoidSpec, ...] = ()
     zones: tuple[Zone, ...] = ()
@@ -598,11 +756,12 @@ class GameState:
     zone_months: tuple[ZoneMonth, ...] = ()
     robo_incidents: tuple[RoboIncident, ...] = ()
     robotics_world: RoboticsWorld = field(default_factory=RoboticsWorld)
-    # M42 (55): pharmaceutical programmes (each molecule's hidden efficacy and safety inside,
-    # never shown), readouts, reviews and authorisations, marketed drugs, HTAs, drug months
-    # (pharma.history_months), rivals' seeded approvals, seeded rules and IRA picks, plants,
-    # contract supply, inspections, recalls, assets listed for licence and deals. Empty for a game
-    # where no company has entered pharmaceuticals (55.6 target 1).
+
+
+@dataclass(frozen=True, slots=True)
+class PharmaSub:
+    """GameState's `pharma` sub-state (M56)."""
+
     pharma_programmes: tuple[pharma.Programme, ...] = ()
     pharma_readouts: tuple[pharma.Readout, ...] = ()
     pharma_reviews: tuple[pharma.Review, ...] = ()
@@ -619,27 +778,48 @@ class GameState:
     pharma_recalls: tuple[pharma.Recall, ...] = ()
     pharma_assets: tuple[pharma.Asset, ...] = ()
     pharma_deals: tuple[pharma.Deal, ...] = ()
-    pharma_markets: tuple[pharma.MarketLevel, ...] = ()  # M43a's ceilings from 2026
-    # M40 (56): launch vehicle designs, constellations, licences, launches flown, constellation
-    # months and the game-wide space world (rivals' growth and the debris rule, both hidden)
+    pharma_markets: tuple[pharma.MarketLevel, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class SpaceSub:
+    """GameState's `space` sub-state (M56)."""
+
     space: SpaceState = field(default_factory=SpaceState)
-    # M53 (62): the player's networks, spectrum licences, auctions (announced and run), line
-    # settings, network months and the game-wide telecom world (6G's month, growth, seeded
-    # auctions and bans, hidden until they come)
+
+
+@dataclass(frozen=True, slots=True)
+class TelecomSub:
+    """GameState's `telecom` sub-state (M56)."""
+
     telecom: TelecomState = field(default_factory=TelecomState)
-    # M54 (64.4, ADR-0025): translation marks, currency forwards, hedging programmes, the indexes'
-    # seeded walk after 2025 (drawn month by month as they come) and translation months
+
+
+@dataclass(frozen=True, slots=True)
+class FxSub:
+    """GameState's `fx` sub-state (M56)."""
+
     fx: FxState = field(default_factory=FxState)
-    # M54 (64.1-64.3): the player's banks (balance sheets in integer cents), payments networks,
-    # insurers, their months, and the game-wide draws (growth after 2025, catastrophes that came)
+
+
+@dataclass(frozen=True, slots=True)
+class FinservSub:
+    """GameState's `finserv` sub-state (M56)."""
+
     finserv: FinservState = field(default_factory=FinservState)
-    # M55 (65): titles (content assets), creative leads and leads on offer, line settings,
-    # licences, divest-or-ban laws, service months, the ad market's months and the game-wide
-    # draws (growth, eras, generations, strikes; hidden until they come)
+
+
+@dataclass(frozen=True, slots=True)
+class MediaSub:
+    """GameState's `media` sub-state (M56)."""
+
     media: MediaState = field(default_factory=MediaState)
-    # M44 (57): tenders (seeded and named, hidden until announced), the player's bids, protests,
-    # government contracts, staff and facility clearances, controlled (ITAR-style) products,
-    # each company's defence record, and the game-wide budgets' seeded growth and id counters.
+
+
+@dataclass(frozen=True, slots=True)
+class GovernmentSub:
+    """GameState's `government` sub-state (M56)."""
+
     tenders: tuple[Tender, ...] = ()
     gov_bids: tuple[Bid, ...] = ()
     protests: tuple[Protest, ...] = ()
@@ -649,12 +829,1460 @@ class GameState:
     controlled_products: tuple[ControlledProduct, ...] = ()
     defence_records: tuple[DefenceRecord, ...] = ()
     government_world: GovernmentWorld = field(default_factory=GovernmentWorld)
+
+
+@dataclass(frozen=True, slots=True)
+class IdsSub:
+    """GameState's `ids` sub-state (M56)."""
+
     next_ids: NextIds = field(default_factory=NextIds)
+
+
+class StateChanges(TypedDict, total=False):
+    """The fields `GameState.evolve` may change, typed (M56)."""
+
+    save_meta: SaveMeta
+    turn: int
+    companies: tuple[CompanyState, ...]
+    people: tuple[Person, ...]
+    employments: tuple[Employment, ...]
+    reveals: tuple[RevealState, ...]
+    searches: tuple[Search, ...]
+    candidates: tuple[Candidate, ...]
+    offers: tuple[Offer, ...]
+    person_states: tuple[PersonState, ...]
+    units: tuple[OrgUnit, ...]
+    plans: tuple[HiringPlan, ...]
+    products: tuple[Product, ...]
+    product_segments: tuple[ProductSegment, ...]
+    markets: tuple[MarketSegment, ...]
+    cap_entries: tuple[CapEntry, ...]
+    grants: tuple[OptionGrant, ...]
+    safes: tuple[Safe, ...]
+    rounds: tuple[FundingRound, ...]
+    term_sheets: tuple[TermSheet, ...]
+    seats: tuple[BoardSeat, ...]
+    pools: tuple[WorkforcePool, ...]
+    rival_effects: tuple[RivalEffect, ...]
+    rival_moves: tuple[RivalMove, ...]
+    approaches: tuple[PoachApproach, ...]
+    segment_shares: tuple[SegmentShare, ...]
+    free_agents: tuple[FreeAgent, ...]
+    relationships: tuple[Relationship, ...]
+    events: tuple[GameEvent, ...]
+    storylines: tuple[Storyline, ...]
+    queued: tuple[QueuedEvent, ...]
+    modifiers: tuple[Modifier, ...]
+    exec_seats: tuple[ExecSeat, ...]
+    authorities: tuple[Authority, ...]
+    exec_decisions: tuple[ExecDecision, ...]
+    proposals: tuple[Proposal, ...]
+    pitches: tuple[Pitch, ...]
+    pitch_policies: tuple[PitchPolicy, ...]
+    area_owners: tuple[AreaOwner, ...]
+    area_decisions: tuple[AreaDecision, ...]
+    headcount_targets: tuple[HeadcountTarget, ...]
+    macro: MacroMonth | None
+    loans: tuple[Loan, ...]
+    offices: tuple[Office, ...]
+    regional_markets: tuple[RegionalMarket, ...]
+    product_regions: tuple[ProductRegion, ...]
+    marketing_splits: tuple[MarketingSplit, ...]
+    regional_segments: tuple[RegionalSegment, ...]
+    facilities: tuple[Facility, ...]
+    supply: tuple[GoodMonth, ...]
+    contracts: tuple[SupplyContract, ...]
+    outages: tuple[Outage, ...]
+    research_leads: tuple[ResearchLead, ...]
+    research_projects: tuple[ResearchProject, ...]
+    era_arrivals: tuple[EraArrival, ...]
+    era_windows: tuple[EraWindow, ...]
+    licenses: tuple[License, ...]
+    production_contracts: tuple[ProductionContract, ...]
+    production: tuple[ProductionMonth, ...]
+    listings: tuple[Listing, ...]
+    public_companies: tuple[PublicCompany, ...]
+    guidance: tuple[Guidance, ...]
+    share_months: tuple[ShareMonth, ...]
+    ceos: tuple[Ceo, ...]
+    ceo_decisions: tuple[CeoDecision, ...]
+    rival_listings: tuple[RivalListing, ...]
+    target_files: tuple[TargetFile, ...]
+    deals: tuple[Deal, ...]
+    acquisitions: tuple[Acquisition, ...]
+    acquired_people: tuple[AcquiredPerson, ...]
+    press_moments: tuple[PressMoment, ...]
+    promises: tuple[Promise, ...]
+    credibility: tuple[Credibility, ...]
+    feuds: tuple[Feud, ...]
+    statements: tuple[Statement, ...]
+    departures: tuple[Departure, ...]
+    scores: tuple[CompanyScore, ...]
+    mode: GameMode | None
+    rankings: tuple[Ranking, ...]
+    quarter_marks: tuple[QuarterMark, ...]
+    ventures: tuple[Venture, ...]
+    founder_lives: tuple[FounderLife, ...]
+    personal_book: tuple[PersonalEntry, ...]
+    foundations: tuple[Foundation, ...]
+    influence: tuple[Influence, ...]
+    startup_rounds: tuple[StartupRound, ...]
+    angel_stakes: tuple[AngelStake, ...]
+    public_holdings: tuple[PublicHolding, ...]
+    personal_trades: tuple[PersonalTrade, ...]
+    family_offices: tuple[FamilyOffice, ...]
+    wealth_points: tuple[WealthPoint, ...]
+    market_index: tuple[IndexPoint, ...]
+    network: tuple[NetworkEntry, ...]
+    ownerships: tuple[Ownership, ...]
+    holdings: tuple[Holding, ...]
+    stakes: tuple[Stake, ...]
+    mandates: tuple[Mandate, ...]
+    group_pitches: tuple[GroupPitch, ...]
+    group_listings: tuple[GroupListing, ...]
+    personal_stakes: tuple[PersonalStake, ...]
+    transfer_flows: tuple[TransferFlow, ...]
+    commodity_deals: tuple[CommodityDeal, ...]
+    geo_blocks: tuple[GeoBlock, ...]
+    supplier_licences: tuple[SupplierLicence, ...]
+    desk_studies: tuple[DeskStudy, ...]
+    projects: tuple[Project, ...]
+    holes: tuple[Hole, ...]
+    refineries: tuple[Refinery, ...]
+    refining_deals: tuple[RefiningDeal, ...]
+    own_supply: tuple[OwnSupply, ...]
+    fabs: tuple[Fab, ...]
+    relations: tuple[Relation, ...]
+    foundry_contracts: tuple[FoundryContract, ...]
+    mines: tuple[Mine, ...]
+    mine_deals: tuple[MineDeal, ...]
+    rival_bids: tuple[RivalBid, ...]
+    tension: tuple[TensionMonth, ...]
+    seeded_rules: tuple[SeededRule, ...]
+    suspensions: tuple[Suspension, ...]
+    licences: tuple[Licence, ...]
+    variants: tuple[Variant, ...]
+    entity_listings: tuple[EntityListing, ...]
+    sites: tuple[Site, ...]
+    exits: tuple[Exit, ...]
+    geo_notices: tuple[Notice, ...]
+    chain_companies: tuple[ChainCompany, ...]
+    world_facilities: tuple[WorldFacility, ...]
+    world_goods: tuple[WorldGood, ...]
+    region_cycles: tuple[RegionCycle, ...]
+    world_news: tuple[WorldNews, ...]
+    rival_deals: tuple[RivalDeal, ...]
+    rival_mandates: tuple[RivalMandate, ...]
+    world_offtakes: tuple[WorldOfftake, ...]
+    world_bids: tuple[WorldBid, ...]
+    china_lags: tuple[ChinaLag, ...]
+    family: Family | None
+    family_members: tuple[FamilyMember, ...]
+    platforms: tuple[Platform, ...]
+    platform_regions: tuple[PlatformRegion, ...]
+    device_runs: tuple[DeviceRun, ...]
+    platform_listings: tuple[PlatformListing, ...]
+    platform_reviews: tuple[Review, ...]
+    open_sources: tuple[OpenSource, ...]
+    standards: tuple[Standard, ...]
+    product_standards: tuple[ProductStandard, ...]
+    steering_products: tuple[int, ...]
+    rival_stores: tuple[RivalStore, ...]
+    plants: tuple[Plant, ...]
+    ppas: tuple[Ppa, ...]
+    grid_queue: tuple[QueueEntry, ...]
+    power_months: tuple[PowerMonth, ...]
+    grid_outages: tuple[GridOutage, ...]
+    region_paths: tuple[RegionPath, ...]
+    power_world: PowerWorld
+    designations: tuple[Designation, ...]
+    designation_warnings: tuple[DesignationWarning, ...]
+    duties: tuple[Duty, ...]
+    reg_cases: tuple[Case, ...]
+    reg_watches: tuple[Watch, ...]
+    reg_orders: tuple[Order, ...]
+    reg_turnover: tuple[tuple[int, tuple[int, ...]], ...]
+    tool_orders: tuple[ToolOrder, ...]
+    tool_deliveries: tuple[Delivery, ...]
+    supplier_years: tuple[SupplierYear, ...]
+    tool_stock: tuple[ToolStock, ...]
+    programmes: tuple[Programme, ...]
+    own_tools: tuple[OwnTools, ...]
+    fab_tools: tuple[FabTools, ...]
+    vehicle_specs: tuple[VehicleSpec, ...]
+    cell_plants: tuple[CellPlant, ...]
+    charging_networks: tuple[ChargingNetwork, ...]
+    cell_lots: tuple[CellLot, ...]
+    vehicle_months: tuple[VehicleMonth, ...]
+    incidents: tuple[Incident, ...]
+    vehicle_world: VehicleWorld
+    med_designs: tuple[Design, ...]
+    med_submissions: tuple[Submission, ...]
+    med_clearances: tuple[Clearance, ...]
+    med_studies: tuple[Study, ...]
+    med_coverage: tuple[Coverage, ...]
+    med_adoption: tuple[Adoption, ...]
+    plant_quality: tuple[PlantQuality, ...]
+    med_inspections: tuple[Inspection, ...]
+    med_recalls: tuple[Recall, ...]
+    med_drift: tuple[Drift, ...]
+    dynasty: DynastyState | None
+    plant_automations: tuple[PlantAutomation, ...]
+    humanoid_specs: tuple[HumanoidSpec, ...]
+    zones: tuple[Zone, ...]
+    depots: tuple[Depot, ...]
+    zone_months: tuple[ZoneMonth, ...]
+    robo_incidents: tuple[RoboIncident, ...]
+    robotics_world: RoboticsWorld
+    pharma_programmes: tuple[pharma.Programme, ...]
+    pharma_readouts: tuple[pharma.Readout, ...]
+    pharma_reviews: tuple[pharma.Review, ...]
+    pharma_authorisations: tuple[pharma.Authorisation, ...]
+    pharma_drugs: tuple[pharma.Drug, ...]
+    pharma_hta: tuple[pharma.Hta, ...]
+    pharma_months: tuple[pharma.DrugMonth, ...]
+    pharma_seeded: tuple[pharma.SeededDrug, ...]
+    pharma_rules: tuple[pharma.Rule, ...]
+    pharma_ira: tuple[pharma.IraPick, ...]
+    pharma_plants: tuple[pharma.Plant, ...]
+    pharma_supply: tuple[pharma.Supply, ...]
+    pharma_inspections: tuple[pharma.Inspection, ...]
+    pharma_recalls: tuple[pharma.Recall, ...]
+    pharma_assets: tuple[pharma.Asset, ...]
+    pharma_deals: tuple[pharma.Deal, ...]
+    pharma_markets: tuple[pharma.MarketLevel, ...]
+    space: SpaceState
+    telecom: TelecomState
+    fx: FxState
+    finserv: FinservState
+    media: MediaState
+    tenders: tuple[Tender, ...]
+    gov_bids: tuple[Bid, ...]
+    protests: tuple[Protest, ...]
+    gov_contracts: tuple[Contract, ...]
+    clearances: tuple[GovClearance, ...]
+    facility_clearances: tuple[FacilityClearance, ...]
+    controlled_products: tuple[ControlledProduct, ...]
+    defence_records: tuple[DefenceRecord, ...]
+    government_world: GovernmentWorld
+    next_ids: NextIds
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class GameState(CoreState):
+    """The whole game (M56: a sim-core CoreState with TST's fields as registered sub-states).
+
+    `turn` is CoreState's; `meta` is derived from `save_meta` and `mode` (core_meta). Every
+    other field is a property of its group, `_g_<group>`, mirrored from `subs`."""
+
+    _g_save: SaveSub = field(init=False, repr=False, compare=False)
+    _g_companies: CompaniesSub = field(init=False, repr=False, compare=False)
+    _g_people: PeopleSub = field(init=False, repr=False, compare=False)
+    _g_org: OrgSub = field(init=False, repr=False, compare=False)
+    _g_products: ProductsSub = field(init=False, repr=False, compare=False)
+    _g_finance: FinanceSub = field(init=False, repr=False, compare=False)
+    _g_rivals: RivalsSub = field(init=False, repr=False, compare=False)
+    _g_events: EventsSub = field(init=False, repr=False, compare=False)
+    _g_executives: ExecutivesSub = field(init=False, repr=False, compare=False)
+    _g_automation: AutomationSub = field(init=False, repr=False, compare=False)
+    _g_macro: MacroSub = field(init=False, repr=False, compare=False)
+    _g_regions: RegionsSub = field(init=False, repr=False, compare=False)
+    _g_facilities: FacilitiesSub = field(init=False, repr=False, compare=False)
+    _g_research: ResearchSub = field(init=False, repr=False, compare=False)
+    _g_production: ProductionSub = field(init=False, repr=False, compare=False)
+    _g_public: PublicSub = field(init=False, repr=False, compare=False)
+    _g_mna: MnaSub = field(init=False, repr=False, compare=False)
+    _g_press: PressSub = field(init=False, repr=False, compare=False)
+    _g_modes: ModesSub = field(init=False, repr=False, compare=False)
+    _g_founder: FounderSub = field(init=False, repr=False, compare=False)
+    _g_investing: InvestingSub = field(init=False, repr=False, compare=False)
+    _g_group: GroupSub = field(init=False, repr=False, compare=False)
+    _g_exploration: ExplorationSub = field(init=False, repr=False, compare=False)
+    _g_refining: RefiningSub = field(init=False, repr=False, compare=False)
+    _g_fabs: FabsSub = field(init=False, repr=False, compare=False)
+    _g_mining: MiningSub = field(init=False, repr=False, compare=False)
+    _g_geopolitics: GeopoliticsSub = field(init=False, repr=False, compare=False)
+    _g_world: WorldSub = field(init=False, repr=False, compare=False)
+    _g_family: FamilySub = field(init=False, repr=False, compare=False)
+    _g_platforms: PlatformsSub = field(init=False, repr=False, compare=False)
+    _g_power: PowerSub = field(init=False, repr=False, compare=False)
+    _g_regulation: RegulationSub = field(init=False, repr=False, compare=False)
+    _g_equipment: EquipmentSub = field(init=False, repr=False, compare=False)
+    _g_vehicles: VehiclesSub = field(init=False, repr=False, compare=False)
+    _g_medical: MedicalSub = field(init=False, repr=False, compare=False)
+    _g_dynasty: DynastySub = field(init=False, repr=False, compare=False)
+    _g_robotics: RoboticsSub = field(init=False, repr=False, compare=False)
+    _g_pharma: PharmaSub = field(init=False, repr=False, compare=False)
+    _g_space: SpaceSub = field(init=False, repr=False, compare=False)
+    _g_telecom: TelecomSub = field(init=False, repr=False, compare=False)
+    _g_fx: FxSub = field(init=False, repr=False, compare=False)
+    _g_finserv: FinservSub = field(init=False, repr=False, compare=False)
+    _g_media: MediaSub = field(init=False, repr=False, compare=False)
+    _g_government: GovernmentSub = field(init=False, repr=False, compare=False)
+    _g_ids: IdsSub = field(init=False, repr=False, compare=False)
     # M30: values derived from this state (indexes, groups), computed once each. Not part of
     # the state: never compared, saved or passed on by `replace` (a new state starts empty).
     _memo: dict[object, Any] = field(
         default_factory=dict, init=False, repr=False, compare=False, hash=False
     )
+
+    @overload
+    def __init__(
+        self,
+        *,
+        save_meta: SaveMeta,
+        turn: int,
+        companies: tuple[CompanyState, ...],
+        people: tuple[Person, ...] = ...,
+        employments: tuple[Employment, ...] = ...,
+        reveals: tuple[RevealState, ...] = ...,
+        searches: tuple[Search, ...] = ...,
+        candidates: tuple[Candidate, ...] = ...,
+        offers: tuple[Offer, ...] = ...,
+        person_states: tuple[PersonState, ...] = ...,
+        units: tuple[OrgUnit, ...] = ...,
+        plans: tuple[HiringPlan, ...] = ...,
+        products: tuple[Product, ...] = ...,
+        product_segments: tuple[ProductSegment, ...] = ...,
+        markets: tuple[MarketSegment, ...] = ...,
+        cap_entries: tuple[CapEntry, ...] = ...,
+        grants: tuple[OptionGrant, ...] = ...,
+        safes: tuple[Safe, ...] = ...,
+        rounds: tuple[FundingRound, ...] = ...,
+        term_sheets: tuple[TermSheet, ...] = ...,
+        seats: tuple[BoardSeat, ...] = ...,
+        pools: tuple[WorkforcePool, ...] = ...,
+        rival_effects: tuple[RivalEffect, ...] = ...,
+        rival_moves: tuple[RivalMove, ...] = ...,
+        approaches: tuple[PoachApproach, ...] = ...,
+        segment_shares: tuple[SegmentShare, ...] = ...,
+        free_agents: tuple[FreeAgent, ...] = ...,
+        relationships: tuple[Relationship, ...] = ...,
+        events: tuple[GameEvent, ...] = ...,
+        storylines: tuple[Storyline, ...] = ...,
+        queued: tuple[QueuedEvent, ...] = ...,
+        modifiers: tuple[Modifier, ...] = ...,
+        exec_seats: tuple[ExecSeat, ...] = ...,
+        authorities: tuple[Authority, ...] = ...,
+        exec_decisions: tuple[ExecDecision, ...] = ...,
+        proposals: tuple[Proposal, ...] = ...,
+        pitches: tuple[Pitch, ...] = ...,
+        pitch_policies: tuple[PitchPolicy, ...] = ...,
+        area_owners: tuple[AreaOwner, ...] = ...,
+        area_decisions: tuple[AreaDecision, ...] = ...,
+        headcount_targets: tuple[HeadcountTarget, ...] = ...,
+        macro: MacroMonth | None = ...,
+        loans: tuple[Loan, ...] = ...,
+        offices: tuple[Office, ...] = ...,
+        regional_markets: tuple[RegionalMarket, ...] = ...,
+        product_regions: tuple[ProductRegion, ...] = ...,
+        marketing_splits: tuple[MarketingSplit, ...] = ...,
+        regional_segments: tuple[RegionalSegment, ...] = ...,
+        facilities: tuple[Facility, ...] = ...,
+        supply: tuple[GoodMonth, ...] = ...,
+        contracts: tuple[SupplyContract, ...] = ...,
+        outages: tuple[Outage, ...] = ...,
+        research_leads: tuple[ResearchLead, ...] = ...,
+        research_projects: tuple[ResearchProject, ...] = ...,
+        era_arrivals: tuple[EraArrival, ...] = ...,
+        era_windows: tuple[EraWindow, ...] = ...,
+        licenses: tuple[License, ...] = ...,
+        production_contracts: tuple[ProductionContract, ...] = ...,
+        production: tuple[ProductionMonth, ...] = ...,
+        listings: tuple[Listing, ...] = ...,
+        public_companies: tuple[PublicCompany, ...] = ...,
+        guidance: tuple[Guidance, ...] = ...,
+        share_months: tuple[ShareMonth, ...] = ...,
+        ceos: tuple[Ceo, ...] = ...,
+        ceo_decisions: tuple[CeoDecision, ...] = ...,
+        rival_listings: tuple[RivalListing, ...] = ...,
+        target_files: tuple[TargetFile, ...] = ...,
+        deals: tuple[Deal, ...] = ...,
+        acquisitions: tuple[Acquisition, ...] = ...,
+        acquired_people: tuple[AcquiredPerson, ...] = ...,
+        press_moments: tuple[PressMoment, ...] = ...,
+        promises: tuple[Promise, ...] = ...,
+        credibility: tuple[Credibility, ...] = ...,
+        feuds: tuple[Feud, ...] = ...,
+        statements: tuple[Statement, ...] = ...,
+        departures: tuple[Departure, ...] = ...,
+        scores: tuple[CompanyScore, ...] = ...,
+        mode: GameMode | None = ...,
+        rankings: tuple[Ranking, ...] = ...,
+        quarter_marks: tuple[QuarterMark, ...] = ...,
+        ventures: tuple[Venture, ...] = ...,
+        founder_lives: tuple[FounderLife, ...] = ...,
+        personal_book: tuple[PersonalEntry, ...] = ...,
+        foundations: tuple[Foundation, ...] = ...,
+        influence: tuple[Influence, ...] = ...,
+        startup_rounds: tuple[StartupRound, ...] = ...,
+        angel_stakes: tuple[AngelStake, ...] = ...,
+        public_holdings: tuple[PublicHolding, ...] = ...,
+        personal_trades: tuple[PersonalTrade, ...] = ...,
+        family_offices: tuple[FamilyOffice, ...] = ...,
+        wealth_points: tuple[WealthPoint, ...] = ...,
+        market_index: tuple[IndexPoint, ...] = ...,
+        network: tuple[NetworkEntry, ...] = ...,
+        ownerships: tuple[Ownership, ...] = ...,
+        holdings: tuple[Holding, ...] = ...,
+        stakes: tuple[Stake, ...] = ...,
+        mandates: tuple[Mandate, ...] = ...,
+        group_pitches: tuple[GroupPitch, ...] = ...,
+        group_listings: tuple[GroupListing, ...] = ...,
+        personal_stakes: tuple[PersonalStake, ...] = ...,
+        transfer_flows: tuple[TransferFlow, ...] = ...,
+        commodity_deals: tuple[CommodityDeal, ...] = ...,
+        geo_blocks: tuple[GeoBlock, ...] = ...,
+        supplier_licences: tuple[SupplierLicence, ...] = ...,
+        desk_studies: tuple[DeskStudy, ...] = ...,
+        projects: tuple[Project, ...] = ...,
+        holes: tuple[Hole, ...] = ...,
+        refineries: tuple[Refinery, ...] = ...,
+        refining_deals: tuple[RefiningDeal, ...] = ...,
+        own_supply: tuple[OwnSupply, ...] = ...,
+        fabs: tuple[Fab, ...] = ...,
+        relations: tuple[Relation, ...] = ...,
+        foundry_contracts: tuple[FoundryContract, ...] = ...,
+        mines: tuple[Mine, ...] = ...,
+        mine_deals: tuple[MineDeal, ...] = ...,
+        rival_bids: tuple[RivalBid, ...] = ...,
+        tension: tuple[TensionMonth, ...] = ...,
+        seeded_rules: tuple[SeededRule, ...] = ...,
+        suspensions: tuple[Suspension, ...] = ...,
+        licences: tuple[Licence, ...] = ...,
+        variants: tuple[Variant, ...] = ...,
+        entity_listings: tuple[EntityListing, ...] = ...,
+        sites: tuple[Site, ...] = ...,
+        exits: tuple[Exit, ...] = ...,
+        geo_notices: tuple[Notice, ...] = ...,
+        chain_companies: tuple[ChainCompany, ...] = ...,
+        world_facilities: tuple[WorldFacility, ...] = ...,
+        world_goods: tuple[WorldGood, ...] = ...,
+        region_cycles: tuple[RegionCycle, ...] = ...,
+        world_news: tuple[WorldNews, ...] = ...,
+        rival_deals: tuple[RivalDeal, ...] = ...,
+        rival_mandates: tuple[RivalMandate, ...] = ...,
+        world_offtakes: tuple[WorldOfftake, ...] = ...,
+        world_bids: tuple[WorldBid, ...] = ...,
+        china_lags: tuple[ChinaLag, ...] = ...,
+        family: Family | None = ...,
+        family_members: tuple[FamilyMember, ...] = ...,
+        platforms: tuple[Platform, ...] = ...,
+        platform_regions: tuple[PlatformRegion, ...] = ...,
+        device_runs: tuple[DeviceRun, ...] = ...,
+        platform_listings: tuple[PlatformListing, ...] = ...,
+        platform_reviews: tuple[Review, ...] = ...,
+        open_sources: tuple[OpenSource, ...] = ...,
+        standards: tuple[Standard, ...] = ...,
+        product_standards: tuple[ProductStandard, ...] = ...,
+        steering_products: tuple[int, ...] = ...,
+        rival_stores: tuple[RivalStore, ...] = ...,
+        plants: tuple[Plant, ...] = ...,
+        ppas: tuple[Ppa, ...] = ...,
+        grid_queue: tuple[QueueEntry, ...] = ...,
+        power_months: tuple[PowerMonth, ...] = ...,
+        grid_outages: tuple[GridOutage, ...] = ...,
+        region_paths: tuple[RegionPath, ...] = ...,
+        power_world: PowerWorld = ...,
+        designations: tuple[Designation, ...] = ...,
+        designation_warnings: tuple[DesignationWarning, ...] = ...,
+        duties: tuple[Duty, ...] = ...,
+        reg_cases: tuple[Case, ...] = ...,
+        reg_watches: tuple[Watch, ...] = ...,
+        reg_orders: tuple[Order, ...] = ...,
+        reg_turnover: tuple[tuple[int, tuple[int, ...]], ...] = ...,
+        tool_orders: tuple[ToolOrder, ...] = ...,
+        tool_deliveries: tuple[Delivery, ...] = ...,
+        supplier_years: tuple[SupplierYear, ...] = ...,
+        tool_stock: tuple[ToolStock, ...] = ...,
+        programmes: tuple[Programme, ...] = ...,
+        own_tools: tuple[OwnTools, ...] = ...,
+        fab_tools: tuple[FabTools, ...] = ...,
+        vehicle_specs: tuple[VehicleSpec, ...] = ...,
+        cell_plants: tuple[CellPlant, ...] = ...,
+        charging_networks: tuple[ChargingNetwork, ...] = ...,
+        cell_lots: tuple[CellLot, ...] = ...,
+        vehicle_months: tuple[VehicleMonth, ...] = ...,
+        incidents: tuple[Incident, ...] = ...,
+        vehicle_world: VehicleWorld = ...,
+        med_designs: tuple[Design, ...] = ...,
+        med_submissions: tuple[Submission, ...] = ...,
+        med_clearances: tuple[Clearance, ...] = ...,
+        med_studies: tuple[Study, ...] = ...,
+        med_coverage: tuple[Coverage, ...] = ...,
+        med_adoption: tuple[Adoption, ...] = ...,
+        plant_quality: tuple[PlantQuality, ...] = ...,
+        med_inspections: tuple[Inspection, ...] = ...,
+        med_recalls: tuple[Recall, ...] = ...,
+        med_drift: tuple[Drift, ...] = ...,
+        dynasty: DynastyState | None = ...,
+        plant_automations: tuple[PlantAutomation, ...] = ...,
+        humanoid_specs: tuple[HumanoidSpec, ...] = ...,
+        zones: tuple[Zone, ...] = ...,
+        depots: tuple[Depot, ...] = ...,
+        zone_months: tuple[ZoneMonth, ...] = ...,
+        robo_incidents: tuple[RoboIncident, ...] = ...,
+        robotics_world: RoboticsWorld = ...,
+        pharma_programmes: tuple[pharma.Programme, ...] = ...,
+        pharma_readouts: tuple[pharma.Readout, ...] = ...,
+        pharma_reviews: tuple[pharma.Review, ...] = ...,
+        pharma_authorisations: tuple[pharma.Authorisation, ...] = ...,
+        pharma_drugs: tuple[pharma.Drug, ...] = ...,
+        pharma_hta: tuple[pharma.Hta, ...] = ...,
+        pharma_months: tuple[pharma.DrugMonth, ...] = ...,
+        pharma_seeded: tuple[pharma.SeededDrug, ...] = ...,
+        pharma_rules: tuple[pharma.Rule, ...] = ...,
+        pharma_ira: tuple[pharma.IraPick, ...] = ...,
+        pharma_plants: tuple[pharma.Plant, ...] = ...,
+        pharma_supply: tuple[pharma.Supply, ...] = ...,
+        pharma_inspections: tuple[pharma.Inspection, ...] = ...,
+        pharma_recalls: tuple[pharma.Recall, ...] = ...,
+        pharma_assets: tuple[pharma.Asset, ...] = ...,
+        pharma_deals: tuple[pharma.Deal, ...] = ...,
+        pharma_markets: tuple[pharma.MarketLevel, ...] = ...,
+        space: SpaceState = ...,
+        telecom: TelecomState = ...,
+        fx: FxState = ...,
+        finserv: FinservState = ...,
+        media: MediaState = ...,
+        tenders: tuple[Tender, ...] = ...,
+        gov_bids: tuple[Bid, ...] = ...,
+        protests: tuple[Protest, ...] = ...,
+        gov_contracts: tuple[Contract, ...] = ...,
+        clearances: tuple[GovClearance, ...] = ...,
+        facility_clearances: tuple[FacilityClearance, ...] = ...,
+        controlled_products: tuple[ControlledProduct, ...] = ...,
+        defence_records: tuple[DefenceRecord, ...] = ...,
+        government_world: GovernmentWorld = ...,
+        next_ids: NextIds = ...,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self, *, meta: CoreMeta, turn: int, subs: Mapping[str, object], registry: SubStateRegistry
+    ) -> None: ...
+    def __init__(self, **fields: Any) -> None:
+        """Either the recorded keyword constructor (every field by name, as before M56:
+        migration 0009 and the mappers build states this way), or sim-core's CoreState form
+        (meta, turn, subs, registry: what `dataclasses.replace` and CoreState's `with_*` pass),
+        which shares the groups it is given."""
+        if "subs" in fields:
+            subs = fields["subs"]
+            if set(fields) != {"meta", "turn", "subs", "registry"} or set(subs) != set(GROUPS):
+                raise TypeError(
+                    f"GameState(): a CoreState needs meta, turn and every group: {sorted(fields)}"
+                )
+            _assemble(self, fields["turn"], tuple(subs[key] for key in GROUPS), fields["meta"])
+            return
+        unknown = set(fields) - _INIT_FIELDS
+        missing = _REQUIRED - set(fields)
+        if unknown or missing:
+            raise TypeError(f"GameState(): unknown {sorted(unknown)}, missing {sorted(missing)}")
+        groups = tuple(
+            kind(**{name: fields[name] for name in names if name in fields})
+            for kind, names in zip(GROUP_TYPES, GROUP_FIELDS, strict=True)
+        )
+        _assemble(self, fields["turn"], groups)
+
+    def evolve(self, **changes: Unpack[StateChanges]) -> GameState:
+        """A new state with `changes` (M56: what `dataclasses.replace` did before GameState
+        became a CoreState); each change goes to its group, the others are shared."""
+        return _copy_state(self, dict(changes))
+
+    @property
+    def save_meta(self) -> SaveMeta:
+        return self._g_save.save_meta
+
+    @property
+    def companies(self) -> tuple[CompanyState, ...]:
+        return self._g_companies.companies
+
+    @property
+    def people(self) -> tuple[Person, ...]:
+        return self._g_people.people
+
+    @property
+    def employments(self) -> tuple[Employment, ...]:
+        return self._g_people.employments
+
+    @property
+    def reveals(self) -> tuple[RevealState, ...]:
+        return self._g_people.reveals
+
+    @property
+    def searches(self) -> tuple[Search, ...]:
+        return self._g_people.searches
+
+    @property
+    def candidates(self) -> tuple[Candidate, ...]:
+        return self._g_people.candidates
+
+    @property
+    def offers(self) -> tuple[Offer, ...]:
+        return self._g_people.offers
+
+    @property
+    def person_states(self) -> tuple[PersonState, ...]:
+        return self._g_people.person_states
+
+    @property
+    def units(self) -> tuple[OrgUnit, ...]:
+        return self._g_org.units
+
+    @property
+    def plans(self) -> tuple[HiringPlan, ...]:
+        return self._g_org.plans
+
+    @property
+    def products(self) -> tuple[Product, ...]:
+        return self._g_products.products
+
+    @property
+    def product_segments(self) -> tuple[ProductSegment, ...]:
+        return self._g_products.product_segments
+
+    @property
+    def markets(self) -> tuple[MarketSegment, ...]:
+        return self._g_products.markets
+
+    @property
+    def cap_entries(self) -> tuple[CapEntry, ...]:
+        return self._g_finance.cap_entries
+
+    @property
+    def grants(self) -> tuple[OptionGrant, ...]:
+        return self._g_finance.grants
+
+    @property
+    def safes(self) -> tuple[Safe, ...]:
+        return self._g_finance.safes
+
+    @property
+    def rounds(self) -> tuple[FundingRound, ...]:
+        return self._g_finance.rounds
+
+    @property
+    def term_sheets(self) -> tuple[TermSheet, ...]:
+        return self._g_finance.term_sheets
+
+    @property
+    def seats(self) -> tuple[BoardSeat, ...]:
+        return self._g_finance.seats
+
+    @property
+    def pools(self) -> tuple[WorkforcePool, ...]:
+        return self._g_rivals.pools
+
+    @property
+    def rival_effects(self) -> tuple[RivalEffect, ...]:
+        return self._g_rivals.rival_effects
+
+    @property
+    def rival_moves(self) -> tuple[RivalMove, ...]:
+        return self._g_rivals.rival_moves
+
+    @property
+    def approaches(self) -> tuple[PoachApproach, ...]:
+        return self._g_rivals.approaches
+
+    @property
+    def segment_shares(self) -> tuple[SegmentShare, ...]:
+        return self._g_rivals.segment_shares
+
+    @property
+    def free_agents(self) -> tuple[FreeAgent, ...]:
+        return self._g_rivals.free_agents
+
+    @property
+    def relationships(self) -> tuple[Relationship, ...]:
+        return self._g_events.relationships
+
+    @property
+    def events(self) -> tuple[GameEvent, ...]:
+        return self._g_events.events
+
+    @property
+    def storylines(self) -> tuple[Storyline, ...]:
+        return self._g_events.storylines
+
+    @property
+    def queued(self) -> tuple[QueuedEvent, ...]:
+        return self._g_events.queued
+
+    @property
+    def modifiers(self) -> tuple[Modifier, ...]:
+        return self._g_events.modifiers
+
+    @property
+    def exec_seats(self) -> tuple[ExecSeat, ...]:
+        return self._g_executives.exec_seats
+
+    @property
+    def authorities(self) -> tuple[Authority, ...]:
+        return self._g_executives.authorities
+
+    @property
+    def exec_decisions(self) -> tuple[ExecDecision, ...]:
+        return self._g_executives.exec_decisions
+
+    @property
+    def proposals(self) -> tuple[Proposal, ...]:
+        return self._g_executives.proposals
+
+    @property
+    def pitches(self) -> tuple[Pitch, ...]:
+        return self._g_executives.pitches
+
+    @property
+    def pitch_policies(self) -> tuple[PitchPolicy, ...]:
+        return self._g_executives.pitch_policies
+
+    @property
+    def area_owners(self) -> tuple[AreaOwner, ...]:
+        return self._g_automation.area_owners
+
+    @property
+    def area_decisions(self) -> tuple[AreaDecision, ...]:
+        return self._g_automation.area_decisions
+
+    @property
+    def headcount_targets(self) -> tuple[HeadcountTarget, ...]:
+        return self._g_automation.headcount_targets
+
+    @property
+    def macro(self) -> MacroMonth | None:
+        return self._g_macro.macro
+
+    @property
+    def loans(self) -> tuple[Loan, ...]:
+        return self._g_macro.loans
+
+    @property
+    def offices(self) -> tuple[Office, ...]:
+        return self._g_regions.offices
+
+    @property
+    def regional_markets(self) -> tuple[RegionalMarket, ...]:
+        return self._g_regions.regional_markets
+
+    @property
+    def product_regions(self) -> tuple[ProductRegion, ...]:
+        return self._g_regions.product_regions
+
+    @property
+    def marketing_splits(self) -> tuple[MarketingSplit, ...]:
+        return self._g_regions.marketing_splits
+
+    @property
+    def regional_segments(self) -> tuple[RegionalSegment, ...]:
+        return self._g_regions.regional_segments
+
+    @property
+    def facilities(self) -> tuple[Facility, ...]:
+        return self._g_facilities.facilities
+
+    @property
+    def supply(self) -> tuple[GoodMonth, ...]:
+        return self._g_facilities.supply
+
+    @property
+    def contracts(self) -> tuple[SupplyContract, ...]:
+        return self._g_facilities.contracts
+
+    @property
+    def outages(self) -> tuple[Outage, ...]:
+        return self._g_facilities.outages
+
+    @property
+    def research_leads(self) -> tuple[ResearchLead, ...]:
+        return self._g_research.research_leads
+
+    @property
+    def research_projects(self) -> tuple[ResearchProject, ...]:
+        return self._g_research.research_projects
+
+    @property
+    def era_arrivals(self) -> tuple[EraArrival, ...]:
+        return self._g_research.era_arrivals
+
+    @property
+    def era_windows(self) -> tuple[EraWindow, ...]:
+        return self._g_research.era_windows
+
+    @property
+    def licenses(self) -> tuple[License, ...]:
+        return self._g_research.licenses
+
+    @property
+    def production_contracts(self) -> tuple[ProductionContract, ...]:
+        return self._g_production.production_contracts
+
+    @property
+    def production(self) -> tuple[ProductionMonth, ...]:
+        return self._g_production.production
+
+    @property
+    def listings(self) -> tuple[Listing, ...]:
+        return self._g_public.listings
+
+    @property
+    def public_companies(self) -> tuple[PublicCompany, ...]:
+        return self._g_public.public_companies
+
+    @property
+    def guidance(self) -> tuple[Guidance, ...]:
+        return self._g_public.guidance
+
+    @property
+    def share_months(self) -> tuple[ShareMonth, ...]:
+        return self._g_public.share_months
+
+    @property
+    def ceos(self) -> tuple[Ceo, ...]:
+        return self._g_public.ceos
+
+    @property
+    def ceo_decisions(self) -> tuple[CeoDecision, ...]:
+        return self._g_public.ceo_decisions
+
+    @property
+    def rival_listings(self) -> tuple[RivalListing, ...]:
+        return self._g_mna.rival_listings
+
+    @property
+    def target_files(self) -> tuple[TargetFile, ...]:
+        return self._g_mna.target_files
+
+    @property
+    def deals(self) -> tuple[Deal, ...]:
+        return self._g_mna.deals
+
+    @property
+    def acquisitions(self) -> tuple[Acquisition, ...]:
+        return self._g_mna.acquisitions
+
+    @property
+    def acquired_people(self) -> tuple[AcquiredPerson, ...]:
+        return self._g_mna.acquired_people
+
+    @property
+    def press_moments(self) -> tuple[PressMoment, ...]:
+        return self._g_press.press_moments
+
+    @property
+    def promises(self) -> tuple[Promise, ...]:
+        return self._g_press.promises
+
+    @property
+    def credibility(self) -> tuple[Credibility, ...]:
+        return self._g_press.credibility
+
+    @property
+    def feuds(self) -> tuple[Feud, ...]:
+        return self._g_press.feuds
+
+    @property
+    def statements(self) -> tuple[Statement, ...]:
+        return self._g_press.statements
+
+    @property
+    def departures(self) -> tuple[Departure, ...]:
+        return self._g_press.departures
+
+    @property
+    def scores(self) -> tuple[CompanyScore, ...]:
+        return self._g_modes.scores
+
+    @property
+    def mode(self) -> GameMode | None:
+        return self._g_modes.mode
+
+    @property
+    def rankings(self) -> tuple[Ranking, ...]:
+        return self._g_modes.rankings
+
+    @property
+    def quarter_marks(self) -> tuple[QuarterMark, ...]:
+        return self._g_modes.quarter_marks
+
+    @property
+    def ventures(self) -> tuple[Venture, ...]:
+        return self._g_modes.ventures
+
+    @property
+    def founder_lives(self) -> tuple[FounderLife, ...]:
+        return self._g_founder.founder_lives
+
+    @property
+    def personal_book(self) -> tuple[PersonalEntry, ...]:
+        return self._g_founder.personal_book
+
+    @property
+    def foundations(self) -> tuple[Foundation, ...]:
+        return self._g_founder.foundations
+
+    @property
+    def influence(self) -> tuple[Influence, ...]:
+        return self._g_founder.influence
+
+    @property
+    def startup_rounds(self) -> tuple[StartupRound, ...]:
+        return self._g_investing.startup_rounds
+
+    @property
+    def angel_stakes(self) -> tuple[AngelStake, ...]:
+        return self._g_investing.angel_stakes
+
+    @property
+    def public_holdings(self) -> tuple[PublicHolding, ...]:
+        return self._g_investing.public_holdings
+
+    @property
+    def personal_trades(self) -> tuple[PersonalTrade, ...]:
+        return self._g_investing.personal_trades
+
+    @property
+    def family_offices(self) -> tuple[FamilyOffice, ...]:
+        return self._g_investing.family_offices
+
+    @property
+    def wealth_points(self) -> tuple[WealthPoint, ...]:
+        return self._g_investing.wealth_points
+
+    @property
+    def market_index(self) -> tuple[IndexPoint, ...]:
+        return self._g_investing.market_index
+
+    @property
+    def network(self) -> tuple[NetworkEntry, ...]:
+        return self._g_investing.network
+
+    @property
+    def ownerships(self) -> tuple[Ownership, ...]:
+        return self._g_group.ownerships
+
+    @property
+    def holdings(self) -> tuple[Holding, ...]:
+        return self._g_group.holdings
+
+    @property
+    def stakes(self) -> tuple[Stake, ...]:
+        return self._g_group.stakes
+
+    @property
+    def mandates(self) -> tuple[Mandate, ...]:
+        return self._g_group.mandates
+
+    @property
+    def group_pitches(self) -> tuple[GroupPitch, ...]:
+        return self._g_group.group_pitches
+
+    @property
+    def group_listings(self) -> tuple[GroupListing, ...]:
+        return self._g_group.group_listings
+
+    @property
+    def personal_stakes(self) -> tuple[PersonalStake, ...]:
+        return self._g_group.personal_stakes
+
+    @property
+    def transfer_flows(self) -> tuple[TransferFlow, ...]:
+        return self._g_group.transfer_flows
+
+    @property
+    def commodity_deals(self) -> tuple[CommodityDeal, ...]:
+        return self._g_group.commodity_deals
+
+    @property
+    def geo_blocks(self) -> tuple[GeoBlock, ...]:
+        return self._g_exploration.geo_blocks
+
+    @property
+    def supplier_licences(self) -> tuple[SupplierLicence, ...]:
+        return self._g_exploration.supplier_licences
+
+    @property
+    def desk_studies(self) -> tuple[DeskStudy, ...]:
+        return self._g_exploration.desk_studies
+
+    @property
+    def projects(self) -> tuple[Project, ...]:
+        return self._g_exploration.projects
+
+    @property
+    def holes(self) -> tuple[Hole, ...]:
+        return self._g_exploration.holes
+
+    @property
+    def refineries(self) -> tuple[Refinery, ...]:
+        return self._g_refining.refineries
+
+    @property
+    def refining_deals(self) -> tuple[RefiningDeal, ...]:
+        return self._g_refining.refining_deals
+
+    @property
+    def own_supply(self) -> tuple[OwnSupply, ...]:
+        return self._g_refining.own_supply
+
+    @property
+    def fabs(self) -> tuple[Fab, ...]:
+        return self._g_fabs.fabs
+
+    @property
+    def relations(self) -> tuple[Relation, ...]:
+        return self._g_fabs.relations
+
+    @property
+    def foundry_contracts(self) -> tuple[FoundryContract, ...]:
+        return self._g_fabs.foundry_contracts
+
+    @property
+    def mines(self) -> tuple[Mine, ...]:
+        return self._g_mining.mines
+
+    @property
+    def mine_deals(self) -> tuple[MineDeal, ...]:
+        return self._g_mining.mine_deals
+
+    @property
+    def rival_bids(self) -> tuple[RivalBid, ...]:
+        return self._g_mining.rival_bids
+
+    @property
+    def tension(self) -> tuple[TensionMonth, ...]:
+        return self._g_geopolitics.tension
+
+    @property
+    def seeded_rules(self) -> tuple[SeededRule, ...]:
+        return self._g_geopolitics.seeded_rules
+
+    @property
+    def suspensions(self) -> tuple[Suspension, ...]:
+        return self._g_geopolitics.suspensions
+
+    @property
+    def licences(self) -> tuple[Licence, ...]:
+        return self._g_geopolitics.licences
+
+    @property
+    def variants(self) -> tuple[Variant, ...]:
+        return self._g_geopolitics.variants
+
+    @property
+    def entity_listings(self) -> tuple[EntityListing, ...]:
+        return self._g_geopolitics.entity_listings
+
+    @property
+    def sites(self) -> tuple[Site, ...]:
+        return self._g_geopolitics.sites
+
+    @property
+    def exits(self) -> tuple[Exit, ...]:
+        return self._g_geopolitics.exits
+
+    @property
+    def geo_notices(self) -> tuple[Notice, ...]:
+        return self._g_geopolitics.geo_notices
+
+    @property
+    def chain_companies(self) -> tuple[ChainCompany, ...]:
+        return self._g_world.chain_companies
+
+    @property
+    def world_facilities(self) -> tuple[WorldFacility, ...]:
+        return self._g_world.world_facilities
+
+    @property
+    def world_goods(self) -> tuple[WorldGood, ...]:
+        return self._g_world.world_goods
+
+    @property
+    def region_cycles(self) -> tuple[RegionCycle, ...]:
+        return self._g_world.region_cycles
+
+    @property
+    def world_news(self) -> tuple[WorldNews, ...]:
+        return self._g_world.world_news
+
+    @property
+    def rival_deals(self) -> tuple[RivalDeal, ...]:
+        return self._g_world.rival_deals
+
+    @property
+    def rival_mandates(self) -> tuple[RivalMandate, ...]:
+        return self._g_world.rival_mandates
+
+    @property
+    def world_offtakes(self) -> tuple[WorldOfftake, ...]:
+        return self._g_world.world_offtakes
+
+    @property
+    def world_bids(self) -> tuple[WorldBid, ...]:
+        return self._g_world.world_bids
+
+    @property
+    def china_lags(self) -> tuple[ChinaLag, ...]:
+        return self._g_world.china_lags
+
+    @property
+    def family(self) -> Family | None:
+        return self._g_family.family
+
+    @property
+    def family_members(self) -> tuple[FamilyMember, ...]:
+        return self._g_family.family_members
+
+    @property
+    def platforms(self) -> tuple[Platform, ...]:
+        return self._g_platforms.platforms
+
+    @property
+    def platform_regions(self) -> tuple[PlatformRegion, ...]:
+        return self._g_platforms.platform_regions
+
+    @property
+    def device_runs(self) -> tuple[DeviceRun, ...]:
+        return self._g_platforms.device_runs
+
+    @property
+    def platform_listings(self) -> tuple[PlatformListing, ...]:
+        return self._g_platforms.platform_listings
+
+    @property
+    def platform_reviews(self) -> tuple[Review, ...]:
+        return self._g_platforms.platform_reviews
+
+    @property
+    def open_sources(self) -> tuple[OpenSource, ...]:
+        return self._g_platforms.open_sources
+
+    @property
+    def standards(self) -> tuple[Standard, ...]:
+        return self._g_platforms.standards
+
+    @property
+    def product_standards(self) -> tuple[ProductStandard, ...]:
+        return self._g_platforms.product_standards
+
+    @property
+    def steering_products(self) -> tuple[int, ...]:
+        return self._g_platforms.steering_products
+
+    @property
+    def rival_stores(self) -> tuple[RivalStore, ...]:
+        return self._g_platforms.rival_stores
+
+    @property
+    def plants(self) -> tuple[Plant, ...]:
+        return self._g_power.plants
+
+    @property
+    def ppas(self) -> tuple[Ppa, ...]:
+        return self._g_power.ppas
+
+    @property
+    def grid_queue(self) -> tuple[QueueEntry, ...]:
+        return self._g_power.grid_queue
+
+    @property
+    def power_months(self) -> tuple[PowerMonth, ...]:
+        return self._g_power.power_months
+
+    @property
+    def grid_outages(self) -> tuple[GridOutage, ...]:
+        return self._g_power.grid_outages
+
+    @property
+    def region_paths(self) -> tuple[RegionPath, ...]:
+        return self._g_power.region_paths
+
+    @property
+    def power_world(self) -> PowerWorld:
+        return self._g_power.power_world
+
+    @property
+    def designations(self) -> tuple[Designation, ...]:
+        return self._g_regulation.designations
+
+    @property
+    def designation_warnings(self) -> tuple[DesignationWarning, ...]:
+        return self._g_regulation.designation_warnings
+
+    @property
+    def duties(self) -> tuple[Duty, ...]:
+        return self._g_regulation.duties
+
+    @property
+    def reg_cases(self) -> tuple[Case, ...]:
+        return self._g_regulation.reg_cases
+
+    @property
+    def reg_watches(self) -> tuple[Watch, ...]:
+        return self._g_regulation.reg_watches
+
+    @property
+    def reg_orders(self) -> tuple[Order, ...]:
+        return self._g_regulation.reg_orders
+
+    @property
+    def reg_turnover(self) -> tuple[tuple[int, tuple[int, ...]], ...]:
+        return self._g_regulation.reg_turnover
+
+    @property
+    def tool_orders(self) -> tuple[ToolOrder, ...]:
+        return self._g_equipment.tool_orders
+
+    @property
+    def tool_deliveries(self) -> tuple[Delivery, ...]:
+        return self._g_equipment.tool_deliveries
+
+    @property
+    def supplier_years(self) -> tuple[SupplierYear, ...]:
+        return self._g_equipment.supplier_years
+
+    @property
+    def tool_stock(self) -> tuple[ToolStock, ...]:
+        return self._g_equipment.tool_stock
+
+    @property
+    def programmes(self) -> tuple[Programme, ...]:
+        return self._g_equipment.programmes
+
+    @property
+    def own_tools(self) -> tuple[OwnTools, ...]:
+        return self._g_equipment.own_tools
+
+    @property
+    def fab_tools(self) -> tuple[FabTools, ...]:
+        return self._g_equipment.fab_tools
+
+    @property
+    def vehicle_specs(self) -> tuple[VehicleSpec, ...]:
+        return self._g_vehicles.vehicle_specs
+
+    @property
+    def cell_plants(self) -> tuple[CellPlant, ...]:
+        return self._g_vehicles.cell_plants
+
+    @property
+    def charging_networks(self) -> tuple[ChargingNetwork, ...]:
+        return self._g_vehicles.charging_networks
+
+    @property
+    def cell_lots(self) -> tuple[CellLot, ...]:
+        return self._g_vehicles.cell_lots
+
+    @property
+    def vehicle_months(self) -> tuple[VehicleMonth, ...]:
+        return self._g_vehicles.vehicle_months
+
+    @property
+    def incidents(self) -> tuple[Incident, ...]:
+        return self._g_vehicles.incidents
+
+    @property
+    def vehicle_world(self) -> VehicleWorld:
+        return self._g_vehicles.vehicle_world
+
+    @property
+    def med_designs(self) -> tuple[Design, ...]:
+        return self._g_medical.med_designs
+
+    @property
+    def med_submissions(self) -> tuple[Submission, ...]:
+        return self._g_medical.med_submissions
+
+    @property
+    def med_clearances(self) -> tuple[Clearance, ...]:
+        return self._g_medical.med_clearances
+
+    @property
+    def med_studies(self) -> tuple[Study, ...]:
+        return self._g_medical.med_studies
+
+    @property
+    def med_coverage(self) -> tuple[Coverage, ...]:
+        return self._g_medical.med_coverage
+
+    @property
+    def med_adoption(self) -> tuple[Adoption, ...]:
+        return self._g_medical.med_adoption
+
+    @property
+    def plant_quality(self) -> tuple[PlantQuality, ...]:
+        return self._g_medical.plant_quality
+
+    @property
+    def med_inspections(self) -> tuple[Inspection, ...]:
+        return self._g_medical.med_inspections
+
+    @property
+    def med_recalls(self) -> tuple[Recall, ...]:
+        return self._g_medical.med_recalls
+
+    @property
+    def med_drift(self) -> tuple[Drift, ...]:
+        return self._g_medical.med_drift
+
+    @property
+    def dynasty(self) -> DynastyState | None:
+        return self._g_dynasty.dynasty
+
+    @property
+    def plant_automations(self) -> tuple[PlantAutomation, ...]:
+        return self._g_robotics.plant_automations
+
+    @property
+    def humanoid_specs(self) -> tuple[HumanoidSpec, ...]:
+        return self._g_robotics.humanoid_specs
+
+    @property
+    def zones(self) -> tuple[Zone, ...]:
+        return self._g_robotics.zones
+
+    @property
+    def depots(self) -> tuple[Depot, ...]:
+        return self._g_robotics.depots
+
+    @property
+    def zone_months(self) -> tuple[ZoneMonth, ...]:
+        return self._g_robotics.zone_months
+
+    @property
+    def robo_incidents(self) -> tuple[RoboIncident, ...]:
+        return self._g_robotics.robo_incidents
+
+    @property
+    def robotics_world(self) -> RoboticsWorld:
+        return self._g_robotics.robotics_world
+
+    @property
+    def pharma_programmes(self) -> tuple[pharma.Programme, ...]:
+        return self._g_pharma.pharma_programmes
+
+    @property
+    def pharma_readouts(self) -> tuple[pharma.Readout, ...]:
+        return self._g_pharma.pharma_readouts
+
+    @property
+    def pharma_reviews(self) -> tuple[pharma.Review, ...]:
+        return self._g_pharma.pharma_reviews
+
+    @property
+    def pharma_authorisations(self) -> tuple[pharma.Authorisation, ...]:
+        return self._g_pharma.pharma_authorisations
+
+    @property
+    def pharma_drugs(self) -> tuple[pharma.Drug, ...]:
+        return self._g_pharma.pharma_drugs
+
+    @property
+    def pharma_hta(self) -> tuple[pharma.Hta, ...]:
+        return self._g_pharma.pharma_hta
+
+    @property
+    def pharma_months(self) -> tuple[pharma.DrugMonth, ...]:
+        return self._g_pharma.pharma_months
+
+    @property
+    def pharma_seeded(self) -> tuple[pharma.SeededDrug, ...]:
+        return self._g_pharma.pharma_seeded
+
+    @property
+    def pharma_rules(self) -> tuple[pharma.Rule, ...]:
+        return self._g_pharma.pharma_rules
+
+    @property
+    def pharma_ira(self) -> tuple[pharma.IraPick, ...]:
+        return self._g_pharma.pharma_ira
+
+    @property
+    def pharma_plants(self) -> tuple[pharma.Plant, ...]:
+        return self._g_pharma.pharma_plants
+
+    @property
+    def pharma_supply(self) -> tuple[pharma.Supply, ...]:
+        return self._g_pharma.pharma_supply
+
+    @property
+    def pharma_inspections(self) -> tuple[pharma.Inspection, ...]:
+        return self._g_pharma.pharma_inspections
+
+    @property
+    def pharma_recalls(self) -> tuple[pharma.Recall, ...]:
+        return self._g_pharma.pharma_recalls
+
+    @property
+    def pharma_assets(self) -> tuple[pharma.Asset, ...]:
+        return self._g_pharma.pharma_assets
+
+    @property
+    def pharma_deals(self) -> tuple[pharma.Deal, ...]:
+        return self._g_pharma.pharma_deals
+
+    @property
+    def pharma_markets(self) -> tuple[pharma.MarketLevel, ...]:
+        return self._g_pharma.pharma_markets
+
+    @property
+    def space(self) -> SpaceState:
+        return self._g_space.space
+
+    @property
+    def telecom(self) -> TelecomState:
+        return self._g_telecom.telecom
+
+    @property
+    def fx(self) -> FxState:
+        return self._g_fx.fx
+
+    @property
+    def finserv(self) -> FinservState:
+        return self._g_finserv.finserv
+
+    @property
+    def media(self) -> MediaState:
+        return self._g_media.media
+
+    @property
+    def tenders(self) -> tuple[Tender, ...]:
+        return self._g_government.tenders
+
+    @property
+    def gov_bids(self) -> tuple[Bid, ...]:
+        return self._g_government.gov_bids
+
+    @property
+    def protests(self) -> tuple[Protest, ...]:
+        return self._g_government.protests
+
+    @property
+    def gov_contracts(self) -> tuple[Contract, ...]:
+        return self._g_government.gov_contracts
+
+    @property
+    def clearances(self) -> tuple[GovClearance, ...]:
+        return self._g_government.clearances
+
+    @property
+    def facility_clearances(self) -> tuple[FacilityClearance, ...]:
+        return self._g_government.facility_clearances
+
+    @property
+    def controlled_products(self) -> tuple[ControlledProduct, ...]:
+        return self._g_government.controlled_products
+
+    @property
+    def defence_records(self) -> tuple[DefenceRecord, ...]:
+        return self._g_government.defence_records
+
+    @property
+    def government_world(self) -> GovernmentWorld:
+        return self._g_government.government_world
+
+    @property
+    def next_ids(self) -> NextIds:
+        return self._g_ids.next_ids
 
     def vehicle_spec(self, product_id: int) -> VehicleSpec | None:  # M38 (49.1)
         return next((v for v in self.vehicle_specs if v.product_id == product_id), None)
@@ -1223,32 +2851,868 @@ def _staff_by_person(employments: tuple[Employment, ...]) -> dict[int, Employmen
     return out
 
 
-_STATE_INIT: Final = tuple(f.name for f in dataclasses.fields(GameState) if f.init)
-_STATE_FIELDS: Final = frozenset(_STATE_INIT)
-_GET_STATE: Final = attrgetter(*_STATE_INIT)  # every init field at once, in C
-_SET_STATE: Final = tuple(GameState.__dict__[n].__set__ for n in _STATE_INIT)  # slot setters
+STATE_FIELDS: Final = (
+    "save_meta",
+    "turn",
+    "companies",
+    "people",
+    "employments",
+    "reveals",
+    "searches",
+    "candidates",
+    "offers",
+    "person_states",
+    "units",
+    "plans",
+    "products",
+    "product_segments",
+    "markets",
+    "cap_entries",
+    "grants",
+    "safes",
+    "rounds",
+    "term_sheets",
+    "seats",
+    "pools",
+    "rival_effects",
+    "rival_moves",
+    "approaches",
+    "segment_shares",
+    "free_agents",
+    "relationships",
+    "events",
+    "storylines",
+    "queued",
+    "modifiers",
+    "exec_seats",
+    "authorities",
+    "exec_decisions",
+    "proposals",
+    "pitches",
+    "pitch_policies",
+    "area_owners",
+    "area_decisions",
+    "headcount_targets",
+    "macro",
+    "loans",
+    "offices",
+    "regional_markets",
+    "product_regions",
+    "marketing_splits",
+    "regional_segments",
+    "facilities",
+    "supply",
+    "contracts",
+    "outages",
+    "research_leads",
+    "research_projects",
+    "era_arrivals",
+    "era_windows",
+    "licenses",
+    "production_contracts",
+    "production",
+    "listings",
+    "public_companies",
+    "guidance",
+    "share_months",
+    "ceos",
+    "ceo_decisions",
+    "rival_listings",
+    "target_files",
+    "deals",
+    "acquisitions",
+    "acquired_people",
+    "press_moments",
+    "promises",
+    "credibility",
+    "feuds",
+    "statements",
+    "departures",
+    "scores",
+    "mode",
+    "rankings",
+    "quarter_marks",
+    "ventures",
+    "founder_lives",
+    "personal_book",
+    "foundations",
+    "influence",
+    "startup_rounds",
+    "angel_stakes",
+    "public_holdings",
+    "personal_trades",
+    "family_offices",
+    "wealth_points",
+    "market_index",
+    "network",
+    "ownerships",
+    "holdings",
+    "stakes",
+    "mandates",
+    "group_pitches",
+    "group_listings",
+    "personal_stakes",
+    "transfer_flows",
+    "commodity_deals",
+    "geo_blocks",
+    "supplier_licences",
+    "desk_studies",
+    "projects",
+    "holes",
+    "refineries",
+    "refining_deals",
+    "own_supply",
+    "fabs",
+    "relations",
+    "foundry_contracts",
+    "mines",
+    "mine_deals",
+    "rival_bids",
+    "tension",
+    "seeded_rules",
+    "suspensions",
+    "licences",
+    "variants",
+    "entity_listings",
+    "sites",
+    "exits",
+    "geo_notices",
+    "chain_companies",
+    "world_facilities",
+    "world_goods",
+    "region_cycles",
+    "world_news",
+    "rival_deals",
+    "rival_mandates",
+    "world_offtakes",
+    "world_bids",
+    "china_lags",
+    "family",
+    "family_members",
+    "platforms",
+    "platform_regions",
+    "device_runs",
+    "platform_listings",
+    "platform_reviews",
+    "open_sources",
+    "standards",
+    "product_standards",
+    "steering_products",
+    "rival_stores",
+    "plants",
+    "ppas",
+    "grid_queue",
+    "power_months",
+    "grid_outages",
+    "region_paths",
+    "power_world",
+    "designations",
+    "designation_warnings",
+    "duties",
+    "reg_cases",
+    "reg_watches",
+    "reg_orders",
+    "reg_turnover",
+    "tool_orders",
+    "tool_deliveries",
+    "supplier_years",
+    "tool_stock",
+    "programmes",
+    "own_tools",
+    "fab_tools",
+    "vehicle_specs",
+    "cell_plants",
+    "charging_networks",
+    "cell_lots",
+    "vehicle_months",
+    "incidents",
+    "vehicle_world",
+    "med_designs",
+    "med_submissions",
+    "med_clearances",
+    "med_studies",
+    "med_coverage",
+    "med_adoption",
+    "plant_quality",
+    "med_inspections",
+    "med_recalls",
+    "med_drift",
+    "dynasty",
+    "plant_automations",
+    "humanoid_specs",
+    "zones",
+    "depots",
+    "zone_months",
+    "robo_incidents",
+    "robotics_world",
+    "pharma_programmes",
+    "pharma_readouts",
+    "pharma_reviews",
+    "pharma_authorisations",
+    "pharma_drugs",
+    "pharma_hta",
+    "pharma_months",
+    "pharma_seeded",
+    "pharma_rules",
+    "pharma_ira",
+    "pharma_plants",
+    "pharma_supply",
+    "pharma_inspections",
+    "pharma_recalls",
+    "pharma_assets",
+    "pharma_deals",
+    "pharma_markets",
+    "space",
+    "telecom",
+    "fx",
+    "finserv",
+    "media",
+    "tenders",
+    "gov_bids",
+    "protests",
+    "gov_contracts",
+    "clearances",
+    "facility_clearances",
+    "controlled_products",
+    "defence_records",
+    "government_world",
+    "next_ids",
+)
+GROUPS: Final = (
+    "save",
+    "companies",
+    "people",
+    "org",
+    "products",
+    "finance",
+    "rivals",
+    "events",
+    "executives",
+    "automation",
+    "macro",
+    "regions",
+    "facilities",
+    "research",
+    "production",
+    "public",
+    "mna",
+    "press",
+    "modes",
+    "founder",
+    "investing",
+    "group",
+    "exploration",
+    "refining",
+    "fabs",
+    "mining",
+    "geopolitics",
+    "world",
+    "family",
+    "platforms",
+    "power",
+    "regulation",
+    "equipment",
+    "vehicles",
+    "medical",
+    "dynasty",
+    "robotics",
+    "pharma",
+    "space",
+    "telecom",
+    "fx",
+    "finserv",
+    "media",
+    "government",
+    "ids",
+)
+GROUP_TYPES: Final[tuple[type, ...]] = (
+    SaveSub,
+    CompaniesSub,
+    PeopleSub,
+    OrgSub,
+    ProductsSub,
+    FinanceSub,
+    RivalsSub,
+    EventsSub,
+    ExecutivesSub,
+    AutomationSub,
+    MacroSub,
+    RegionsSub,
+    FacilitiesSub,
+    ResearchSub,
+    ProductionSub,
+    PublicSub,
+    MnaSub,
+    PressSub,
+    ModesSub,
+    FounderSub,
+    InvestingSub,
+    GroupSub,
+    ExplorationSub,
+    RefiningSub,
+    FabsSub,
+    MiningSub,
+    GeopoliticsSub,
+    WorldSub,
+    FamilySub,
+    PlatformsSub,
+    PowerSub,
+    RegulationSub,
+    EquipmentSub,
+    VehiclesSub,
+    MedicalSub,
+    DynastySub,
+    RoboticsSub,
+    PharmaSub,
+    SpaceSub,
+    TelecomSub,
+    FxSub,
+    FinservSub,
+    MediaSub,
+    GovernmentSub,
+    IdsSub,
+)
+_GROUP_SLOT: Final = {key: "_g_" + key for key in GROUPS}
+GROUP_FIELDS: Final = tuple(
+    tuple(
+        name
+        for name in STATE_FIELDS
+        if {
+            "save_meta": "save",
+            "companies": "companies",
+            "people": "people",
+            "employments": "people",
+            "reveals": "people",
+            "searches": "people",
+            "candidates": "people",
+            "offers": "people",
+            "person_states": "people",
+            "units": "org",
+            "plans": "org",
+            "products": "products",
+            "product_segments": "products",
+            "markets": "products",
+            "cap_entries": "finance",
+            "grants": "finance",
+            "safes": "finance",
+            "rounds": "finance",
+            "term_sheets": "finance",
+            "seats": "finance",
+            "pools": "rivals",
+            "rival_effects": "rivals",
+            "rival_moves": "rivals",
+            "approaches": "rivals",
+            "segment_shares": "rivals",
+            "free_agents": "rivals",
+            "relationships": "events",
+            "events": "events",
+            "storylines": "events",
+            "queued": "events",
+            "modifiers": "events",
+            "exec_seats": "executives",
+            "authorities": "executives",
+            "exec_decisions": "executives",
+            "proposals": "executives",
+            "pitches": "executives",
+            "pitch_policies": "executives",
+            "area_owners": "automation",
+            "area_decisions": "automation",
+            "headcount_targets": "automation",
+            "macro": "macro",
+            "loans": "macro",
+            "offices": "regions",
+            "regional_markets": "regions",
+            "product_regions": "regions",
+            "marketing_splits": "regions",
+            "regional_segments": "regions",
+            "facilities": "facilities",
+            "supply": "facilities",
+            "contracts": "facilities",
+            "outages": "facilities",
+            "research_leads": "research",
+            "research_projects": "research",
+            "era_arrivals": "research",
+            "era_windows": "research",
+            "licenses": "research",
+            "production_contracts": "production",
+            "production": "production",
+            "listings": "public",
+            "public_companies": "public",
+            "guidance": "public",
+            "share_months": "public",
+            "ceos": "public",
+            "ceo_decisions": "public",
+            "rival_listings": "mna",
+            "target_files": "mna",
+            "deals": "mna",
+            "acquisitions": "mna",
+            "acquired_people": "mna",
+            "press_moments": "press",
+            "promises": "press",
+            "credibility": "press",
+            "feuds": "press",
+            "statements": "press",
+            "departures": "press",
+            "scores": "modes",
+            "mode": "modes",
+            "rankings": "modes",
+            "quarter_marks": "modes",
+            "ventures": "modes",
+            "founder_lives": "founder",
+            "personal_book": "founder",
+            "foundations": "founder",
+            "influence": "founder",
+            "startup_rounds": "investing",
+            "angel_stakes": "investing",
+            "public_holdings": "investing",
+            "personal_trades": "investing",
+            "family_offices": "investing",
+            "wealth_points": "investing",
+            "market_index": "investing",
+            "network": "investing",
+            "ownerships": "group",
+            "holdings": "group",
+            "stakes": "group",
+            "mandates": "group",
+            "group_pitches": "group",
+            "group_listings": "group",
+            "personal_stakes": "group",
+            "transfer_flows": "group",
+            "commodity_deals": "group",
+            "geo_blocks": "exploration",
+            "supplier_licences": "exploration",
+            "desk_studies": "exploration",
+            "projects": "exploration",
+            "holes": "exploration",
+            "refineries": "refining",
+            "refining_deals": "refining",
+            "own_supply": "refining",
+            "fabs": "fabs",
+            "relations": "fabs",
+            "foundry_contracts": "fabs",
+            "mines": "mining",
+            "mine_deals": "mining",
+            "rival_bids": "mining",
+            "tension": "geopolitics",
+            "seeded_rules": "geopolitics",
+            "suspensions": "geopolitics",
+            "licences": "geopolitics",
+            "variants": "geopolitics",
+            "entity_listings": "geopolitics",
+            "sites": "geopolitics",
+            "exits": "geopolitics",
+            "geo_notices": "geopolitics",
+            "chain_companies": "world",
+            "world_facilities": "world",
+            "world_goods": "world",
+            "region_cycles": "world",
+            "world_news": "world",
+            "rival_deals": "world",
+            "rival_mandates": "world",
+            "world_offtakes": "world",
+            "world_bids": "world",
+            "china_lags": "world",
+            "family": "family",
+            "family_members": "family",
+            "platforms": "platforms",
+            "platform_regions": "platforms",
+            "device_runs": "platforms",
+            "platform_listings": "platforms",
+            "platform_reviews": "platforms",
+            "open_sources": "platforms",
+            "standards": "platforms",
+            "product_standards": "platforms",
+            "steering_products": "platforms",
+            "rival_stores": "platforms",
+            "plants": "power",
+            "ppas": "power",
+            "grid_queue": "power",
+            "power_months": "power",
+            "grid_outages": "power",
+            "region_paths": "power",
+            "power_world": "power",
+            "designations": "regulation",
+            "designation_warnings": "regulation",
+            "duties": "regulation",
+            "reg_cases": "regulation",
+            "reg_watches": "regulation",
+            "reg_orders": "regulation",
+            "reg_turnover": "regulation",
+            "tool_orders": "equipment",
+            "tool_deliveries": "equipment",
+            "supplier_years": "equipment",
+            "tool_stock": "equipment",
+            "programmes": "equipment",
+            "own_tools": "equipment",
+            "fab_tools": "equipment",
+            "vehicle_specs": "vehicles",
+            "cell_plants": "vehicles",
+            "charging_networks": "vehicles",
+            "cell_lots": "vehicles",
+            "vehicle_months": "vehicles",
+            "incidents": "vehicles",
+            "vehicle_world": "vehicles",
+            "med_designs": "medical",
+            "med_submissions": "medical",
+            "med_clearances": "medical",
+            "med_studies": "medical",
+            "med_coverage": "medical",
+            "med_adoption": "medical",
+            "plant_quality": "medical",
+            "med_inspections": "medical",
+            "med_recalls": "medical",
+            "med_drift": "medical",
+            "dynasty": "dynasty",
+            "plant_automations": "robotics",
+            "humanoid_specs": "robotics",
+            "zones": "robotics",
+            "depots": "robotics",
+            "zone_months": "robotics",
+            "robo_incidents": "robotics",
+            "robotics_world": "robotics",
+            "pharma_programmes": "pharma",
+            "pharma_readouts": "pharma",
+            "pharma_reviews": "pharma",
+            "pharma_authorisations": "pharma",
+            "pharma_drugs": "pharma",
+            "pharma_hta": "pharma",
+            "pharma_months": "pharma",
+            "pharma_seeded": "pharma",
+            "pharma_rules": "pharma",
+            "pharma_ira": "pharma",
+            "pharma_plants": "pharma",
+            "pharma_supply": "pharma",
+            "pharma_inspections": "pharma",
+            "pharma_recalls": "pharma",
+            "pharma_assets": "pharma",
+            "pharma_deals": "pharma",
+            "pharma_markets": "pharma",
+            "space": "space",
+            "telecom": "telecom",
+            "fx": "fx",
+            "finserv": "finserv",
+            "media": "media",
+            "tenders": "government",
+            "gov_bids": "government",
+            "protests": "government",
+            "gov_contracts": "government",
+            "clearances": "government",
+            "facility_clearances": "government",
+            "controlled_products": "government",
+            "defence_records": "government",
+            "government_world": "government",
+            "next_ids": "ids",
+        }.get(name)
+        == key
+    )
+    for key in GROUPS
+)
+_INIT_FIELDS: Final = frozenset(STATE_FIELDS)
+_REQUIRED: Final = frozenset({"save_meta", "turn", "companies"})
+FIELD_GROUP: Final[Mapping[str, int]] = MappingProxyType(
+    {
+        name: GROUPS.index(group)
+        for name, group in {
+            "save_meta": "save",
+            "companies": "companies",
+            "people": "people",
+            "employments": "people",
+            "reveals": "people",
+            "searches": "people",
+            "candidates": "people",
+            "offers": "people",
+            "person_states": "people",
+            "units": "org",
+            "plans": "org",
+            "products": "products",
+            "product_segments": "products",
+            "markets": "products",
+            "cap_entries": "finance",
+            "grants": "finance",
+            "safes": "finance",
+            "rounds": "finance",
+            "term_sheets": "finance",
+            "seats": "finance",
+            "pools": "rivals",
+            "rival_effects": "rivals",
+            "rival_moves": "rivals",
+            "approaches": "rivals",
+            "segment_shares": "rivals",
+            "free_agents": "rivals",
+            "relationships": "events",
+            "events": "events",
+            "storylines": "events",
+            "queued": "events",
+            "modifiers": "events",
+            "exec_seats": "executives",
+            "authorities": "executives",
+            "exec_decisions": "executives",
+            "proposals": "executives",
+            "pitches": "executives",
+            "pitch_policies": "executives",
+            "area_owners": "automation",
+            "area_decisions": "automation",
+            "headcount_targets": "automation",
+            "macro": "macro",
+            "loans": "macro",
+            "offices": "regions",
+            "regional_markets": "regions",
+            "product_regions": "regions",
+            "marketing_splits": "regions",
+            "regional_segments": "regions",
+            "facilities": "facilities",
+            "supply": "facilities",
+            "contracts": "facilities",
+            "outages": "facilities",
+            "research_leads": "research",
+            "research_projects": "research",
+            "era_arrivals": "research",
+            "era_windows": "research",
+            "licenses": "research",
+            "production_contracts": "production",
+            "production": "production",
+            "listings": "public",
+            "public_companies": "public",
+            "guidance": "public",
+            "share_months": "public",
+            "ceos": "public",
+            "ceo_decisions": "public",
+            "rival_listings": "mna",
+            "target_files": "mna",
+            "deals": "mna",
+            "acquisitions": "mna",
+            "acquired_people": "mna",
+            "press_moments": "press",
+            "promises": "press",
+            "credibility": "press",
+            "feuds": "press",
+            "statements": "press",
+            "departures": "press",
+            "scores": "modes",
+            "mode": "modes",
+            "rankings": "modes",
+            "quarter_marks": "modes",
+            "ventures": "modes",
+            "founder_lives": "founder",
+            "personal_book": "founder",
+            "foundations": "founder",
+            "influence": "founder",
+            "startup_rounds": "investing",
+            "angel_stakes": "investing",
+            "public_holdings": "investing",
+            "personal_trades": "investing",
+            "family_offices": "investing",
+            "wealth_points": "investing",
+            "market_index": "investing",
+            "network": "investing",
+            "ownerships": "group",
+            "holdings": "group",
+            "stakes": "group",
+            "mandates": "group",
+            "group_pitches": "group",
+            "group_listings": "group",
+            "personal_stakes": "group",
+            "transfer_flows": "group",
+            "commodity_deals": "group",
+            "geo_blocks": "exploration",
+            "supplier_licences": "exploration",
+            "desk_studies": "exploration",
+            "projects": "exploration",
+            "holes": "exploration",
+            "refineries": "refining",
+            "refining_deals": "refining",
+            "own_supply": "refining",
+            "fabs": "fabs",
+            "relations": "fabs",
+            "foundry_contracts": "fabs",
+            "mines": "mining",
+            "mine_deals": "mining",
+            "rival_bids": "mining",
+            "tension": "geopolitics",
+            "seeded_rules": "geopolitics",
+            "suspensions": "geopolitics",
+            "licences": "geopolitics",
+            "variants": "geopolitics",
+            "entity_listings": "geopolitics",
+            "sites": "geopolitics",
+            "exits": "geopolitics",
+            "geo_notices": "geopolitics",
+            "chain_companies": "world",
+            "world_facilities": "world",
+            "world_goods": "world",
+            "region_cycles": "world",
+            "world_news": "world",
+            "rival_deals": "world",
+            "rival_mandates": "world",
+            "world_offtakes": "world",
+            "world_bids": "world",
+            "china_lags": "world",
+            "family": "family",
+            "family_members": "family",
+            "platforms": "platforms",
+            "platform_regions": "platforms",
+            "device_runs": "platforms",
+            "platform_listings": "platforms",
+            "platform_reviews": "platforms",
+            "open_sources": "platforms",
+            "standards": "platforms",
+            "product_standards": "platforms",
+            "steering_products": "platforms",
+            "rival_stores": "platforms",
+            "plants": "power",
+            "ppas": "power",
+            "grid_queue": "power",
+            "power_months": "power",
+            "grid_outages": "power",
+            "region_paths": "power",
+            "power_world": "power",
+            "designations": "regulation",
+            "designation_warnings": "regulation",
+            "duties": "regulation",
+            "reg_cases": "regulation",
+            "reg_watches": "regulation",
+            "reg_orders": "regulation",
+            "reg_turnover": "regulation",
+            "tool_orders": "equipment",
+            "tool_deliveries": "equipment",
+            "supplier_years": "equipment",
+            "tool_stock": "equipment",
+            "programmes": "equipment",
+            "own_tools": "equipment",
+            "fab_tools": "equipment",
+            "vehicle_specs": "vehicles",
+            "cell_plants": "vehicles",
+            "charging_networks": "vehicles",
+            "cell_lots": "vehicles",
+            "vehicle_months": "vehicles",
+            "incidents": "vehicles",
+            "vehicle_world": "vehicles",
+            "med_designs": "medical",
+            "med_submissions": "medical",
+            "med_clearances": "medical",
+            "med_studies": "medical",
+            "med_coverage": "medical",
+            "med_adoption": "medical",
+            "plant_quality": "medical",
+            "med_inspections": "medical",
+            "med_recalls": "medical",
+            "med_drift": "medical",
+            "dynasty": "dynasty",
+            "plant_automations": "robotics",
+            "humanoid_specs": "robotics",
+            "zones": "robotics",
+            "depots": "robotics",
+            "zone_months": "robotics",
+            "robo_incidents": "robotics",
+            "robotics_world": "robotics",
+            "pharma_programmes": "pharma",
+            "pharma_readouts": "pharma",
+            "pharma_reviews": "pharma",
+            "pharma_authorisations": "pharma",
+            "pharma_drugs": "pharma",
+            "pharma_hta": "pharma",
+            "pharma_months": "pharma",
+            "pharma_seeded": "pharma",
+            "pharma_rules": "pharma",
+            "pharma_ira": "pharma",
+            "pharma_plants": "pharma",
+            "pharma_supply": "pharma",
+            "pharma_inspections": "pharma",
+            "pharma_recalls": "pharma",
+            "pharma_assets": "pharma",
+            "pharma_deals": "pharma",
+            "pharma_markets": "pharma",
+            "space": "space",
+            "telecom": "telecom",
+            "fx": "fx",
+            "finserv": "finserv",
+            "media": "media",
+            "tenders": "government",
+            "gov_bids": "government",
+            "protests": "government",
+            "gov_contracts": "government",
+            "clearances": "government",
+            "facility_clearances": "government",
+            "controlled_products": "government",
+            "defence_records": "government",
+            "government_world": "government",
+            "next_ids": "ids",
+        }.items()
+    }
+)
+SUBSTATES: Final = SubStateRegistry(
+    SubStateSpec(key, kind, kind()) for key, kind in zip(GROUPS, GROUP_TYPES, strict=True)
+).freeze()
+_GET_GROUPS: Final = attrgetter(*(_GROUP_SLOT[k] for k in GROUPS))
+_SET_GROUP: Final = tuple(GameState.__dict__[_GROUP_SLOT[k]].__set__ for k in GROUPS)
+_SET_META: Final = CoreState.__dict__["meta"].__set__
+_SET_TURN: Final = CoreState.__dict__["turn"].__set__
+_SET_SUBS: Final = CoreState.__dict__["subs"].__set__
+_SET_REGISTRY: Final = CoreState.__dict__["registry"].__set__
 _SET_MEMO: Final = GameState.__dict__["_memo"].__set__
+_SAVE: Final = GROUPS.index("save")
+_MODES: Final = GROUPS.index("modes")
+
+
+def core_meta(save_meta: SaveMeta, mode: GameMode | None) -> CoreMeta:
+    """sim-core's save metadata, derived from TST's (M56): turn 0 is January 2010 (ADR-0024);
+    the first month played is the world's start (world_start_turn)."""
+    return CoreMeta(
+        name=save_meta.name,
+        master_seed=save_meta.master_seed,
+        game="tst",
+        start_ym=(2010, 1),
+        start_turn=world_start_turn(mode),
+        status=save_meta.game_state,
+    )
+
+
+def _assemble(
+    new: GameState, turn: int, groups: tuple[object, ...], meta: CoreMeta | None = None
+) -> None:
+    for set_group, value in zip(_SET_GROUP, groups, strict=True):
+        set_group(new, value)
+    save = groups[_SAVE]
+    modes = groups[_MODES]
+    _SET_META(new, meta if meta is not None else core_meta(save.save_meta, modes.mode))  # type: ignore[attr-defined]
+    _SET_TURN(new, turn)
+    _SET_SUBS(new, MappingProxyType(dict(zip(GROUPS, groups, strict=True))))
+    _SET_REGISTRY(new, SUBSTATES)
+    _SET_MEMO(new, {})
 
 
 def _copy_state(state: GameState, changes: dict[str, Any]) -> GameState:
-    """`dataclasses.replace` for a GameState, ~3x faster (M36p: ~700 state replaces a month in
-    2039): the same new object (every init field copied, `changes` set, a fresh `_memo`),
-    without building the keyword arguments of a 160-field __init__. GameState has no
-    __post_init__, so there is nothing else __init__ would do."""
-    new = object.__new__(GameState)
-    for set_field, value in zip(_SET_STATE, _GET_STATE(state), strict=True):
-        set_field(new, value)
+    """`replace` for a GameState (M36p's fast path, M56's routing): each change goes to its
+    group, which is copied with it; the other groups are shared; `_memo` starts empty."""
+    groups = list(_GET_GROUPS(state))
+    turn = state.turn
+    by_group: dict[int, dict[str, Any]] = {}
     for name, value in changes.items():
-        object.__setattr__(new, name, value)
-    _SET_MEMO(new, {})
+        if name == "turn":
+            turn = value
+            continue
+        index = FIELD_GROUP.get(name)
+        if index is None:
+            raise TypeError(f"GameState has no field {name!r}")
+        by_group.setdefault(index, {})[name] = value
+    for index, group_changes in by_group.items():
+        groups[index] = dataclasses.replace(groups[index], **group_changes)
+    keep = None if (_SAVE in by_group or _MODES in by_group) else state.meta
+    new = object.__new__(GameState)
+    _assemble(new, turn, tuple(groups), keep)
     return new
+
+
+def state_fields(state: GameState) -> dict[str, Any]:
+    """Every field by name, in the recorded order (what GameState(**fields) rebuilds)."""
+    return {name: getattr(state, name) for name in STATE_FIELDS}
 
 
 def replace[D](obj: D, /, **changes: Any) -> D:
     """`dataclasses.replace`, with a fast path for GameState (`_copy_state`); any other
     object, or a change that is not a GameState init field, goes to dataclasses (which
     raises as it always did)."""
-    if type(obj) is GameState and changes.keys() <= _STATE_FIELDS:
+    if type(obj) is GameState:
         return _copy_state(obj, changes)  # type: ignore[arg-type,return-value]
     return dataclasses.replace(obj, **changes)  # type: ignore[type-var]
 

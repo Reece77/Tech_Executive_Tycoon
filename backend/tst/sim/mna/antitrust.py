@@ -288,8 +288,7 @@ def accept_remedy(
     buyer = buyers[0][0]
     state = with_product(state, replace(product, company_id=buyer))
     if action.own:  # the acquirer's teams stop working on what it sold
-        state = replace(
-            state,
+        state = state.evolve(
             units=tuple(
                 replace(u, product_id=None) if u.product_id == product.id else u
                 for u in state.units
