@@ -1367,11 +1367,15 @@ class GameState(CoreState):
         which shares the groups it is given."""
         if "subs" in fields:
             subs = fields["subs"]
-            if set(fields) != {"meta", "turn", "subs", "registry"} or set(subs) != set(GROUPS):
+            if not _CORE_FIELDS <= set(fields) or set(subs) != set(GROUPS):
                 raise TypeError(
                     f"GameState(): a CoreState needs meta, turn and every group: {sorted(fields)}"
                 )
             _assemble(self, fields["turn"], tuple(subs[key] for key in GROUPS), fields["meta"])
+            changes = {k: v for k, v in fields.items() if k not in _CORE_FIELDS}
+            if changes:  # `dataclasses.replace(state, field=...)`: the field goes to its group
+                changed = _copy_state(self, changes)
+                _assemble(self, changed.turn, _GET_GROUPS(changed), changed.meta)
             return
         unknown = set(fields) - _INIT_FIELDS
         missing = _REQUIRED - set(fields)
@@ -3409,6 +3413,7 @@ GROUP_FIELDS: Final = tuple(
 )
 _INIT_FIELDS: Final = frozenset(STATE_FIELDS)
 _REQUIRED: Final = frozenset({"save_meta", "turn", "companies"})
+_CORE_FIELDS: Final = frozenset({"meta", "turn", "subs", "registry"})
 FIELD_GROUP: Final[Mapping[str, int]] = MappingProxyType(
     {
         name: GROUPS.index(group)

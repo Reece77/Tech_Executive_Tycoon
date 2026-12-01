@@ -90,6 +90,8 @@ def test_every_way_of_writing_gives_the_same_state() -> None:
     assert turned == s.with_turn(9) == s.evolve(turn=9)
     assert type(turned) is GameState and turned.subs == s.subs
     assert all(getattr(turned, f"_g_{k}") is getattr(s, f"_g_{k}") for k in GROUPS)
+    # `dataclasses.replace` with fields (callers that build changes as a mapping) routes them
+    assert dataclasses.replace(s, turn=4, people=()) == a  # type: ignore[call-arg]
 
 
 def test_an_unknown_field_is_refused() -> None:
