@@ -33,7 +33,7 @@ def _lines(entries, company: int, account: str) -> int:  # type: ignore[no-untyp
     return sum(
         line.amount
         for e in entries
-        if e.company_id == company
+        if e.entity_id == company
         for line in e.lines
         if line.account == account
     )

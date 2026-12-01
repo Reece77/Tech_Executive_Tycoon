@@ -37,7 +37,7 @@ def test_talks_queue_the_offer_and_accepting_is_an_exit(loaded: LoadedData) -> N
     assert sale.price_cents == per_share * fd_shares(talks, 1)
     (paid,) = entries  # the buyer pays, once, at acceptance (M15r)
     assert (
-        paid.company_id == buyer
+        paid.entity_id == buyer
         and dict((x.account, x.amount) for x in paid.lines)[CASH] == -sale.price_cents
     )
     (item,) = logs

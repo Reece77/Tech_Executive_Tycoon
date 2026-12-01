@@ -45,7 +45,7 @@ def _sum(entries: list, account: str, company: int | None = None) -> int:  # typ
         line.amount
         for e in entries
         for line in e.lines
-        if line.account == account and (company is None or e.company_id == company)
+        if line.account == account and (company is None or e.entity_id == company)
     )
 
 

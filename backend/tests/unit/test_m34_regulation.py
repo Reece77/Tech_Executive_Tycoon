@@ -179,7 +179,7 @@ def test_a_designated_platforms_duties_change_its_rules_on_their_dates(loaded: L
     assert any(x.template == "regulation_duty" for x in logs)
     # compliance work: $20M a duty a year, monthly (the UK's regime designated it too)
     n = sum(1 for x in on.duties if x.company_id == me and x.from_turn <= on.turn)
-    entry = next(e for e in duties.compliance_entries(on, b) if e.company_id == me)
+    entry = next(e for e in duties.compliance_entries(on, b) if e.entity_id == me)
     assert n >= len(dma) and entry.lines[0].amount == n * (b.regulation.compliance_cents // 12)
 
 

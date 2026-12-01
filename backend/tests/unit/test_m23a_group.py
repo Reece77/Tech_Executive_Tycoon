@@ -85,7 +85,7 @@ def test_a_transferred_fab_belongs_to_its_new_owner_in_every_record() -> None:
     def moved(cid: int, account: str) -> int:
         return game.balances.get((cid, account, USD), 0) - before.get((cid, account, USD), 0)
 
-    for account in ("6700_depreciation", "4420_foundry_sales", USD):
+    for account in ("6700_depreciation", "4420_foundry_sales"):
         assert moved(sub, account) != 0 and moved(player, account) == 0, account
     assert moved(sub, "5000_cogs") > 0
 

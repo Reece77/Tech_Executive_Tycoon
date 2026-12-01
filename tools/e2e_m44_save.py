@@ -262,7 +262,7 @@ def _edit(save_dir: Path, name: str, data: LoadedData, mode: str) -> int:
         )
         for e in entries:
             for line in e.lines:
-                key = (e.company_id, line.account)
+                key = (e.entity_id, line.account, line.currency)
                 game.balances[key] = game.balances.get(key, 0) + line.amount
         n = len(bid)
     else:

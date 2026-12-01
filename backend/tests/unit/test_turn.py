@@ -46,7 +46,7 @@ def test_phase_6_posts_overhead_for_each_company_with_books() -> None:
     balances = {(1, CASH, USD): 5_000_000, (2, CASH, USD): 1_000_000}
     result = advance_turn(state, Decisions(), RngFactory(1), make_balance(), _BASE_DATA, balances)
 
-    assert [e.company_id for e in result.ledger_entries] == [1, 2]
+    assert [e.entity_id for e in result.ledger_entries] == [1, 2]
     assert [s.company_id for s in result.snapshot.companies] == [1, 2]
     for entry in result.ledger_entries:
         assert entry.turn == 0

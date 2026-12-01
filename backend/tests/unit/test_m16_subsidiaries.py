@@ -109,16 +109,16 @@ def test_with_minorities_cash_moves_up_as_dividends(loaded: LoadedData) -> None:
         game.balances.get((a, COMMON_EQUITY, USD), 0) - 50_000_000_00
     )
     result = game.turn()
-    paid = [e for e in result.ledger_entries if e.company_id == a and e.memo.startswith("Dividend")]
+    paid = [e for e in result.ledger_entries if e.entity_id == a and e.memo.startswith("Dividend")]
     got = [
-        e for e in result.ledger_entries if e.company_id == 1 and e.memo.startswith("Dividend from")
+        e for e in result.ledger_entries if e.entity_id == 1 and e.memo.startswith("Dividend from")
     ]
     assert len(paid) == 1 and len(got) == 1
     whole = {x.account: x.amount for x in paid[0].lines}[CASH]
     mine = {x.account: x.amount for x in got[0].lines}[INVESTMENT_SUBSIDIARIES]
     assert -mine == round(-whole * 0.7)  # pro rata
     assert not any(
-        e.memo.startswith("Cash swept") and e.company_id == a for e in result.ledger_entries
+        e.memo.startswith("Cash swept") and e.entity_id == a for e in result.ledger_entries
     )
 
 

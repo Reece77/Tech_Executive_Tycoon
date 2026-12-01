@@ -157,7 +157,7 @@ def test_incumbents_keep_books(loaded: LoadedData) -> None:
     state = fresh_game(loaded)
     result = turn(state, loaded)
     ids = {c.id for c in state.companies}
-    assert {e.company_id for e in result.ledger_entries} == ids
+    assert {e.entity_id for e in result.ledger_entries} == ids
     assert [s.company_id for s in result.snapshot.companies] == sorted(ids)
 
 

@@ -40,7 +40,7 @@ def test_every_entrant_is_founded_in_its_month(loaded: LoadedData, seed: int) ->
             played[month] = found_entrants(at(state, month), RngFactory(seed), loaded.balance, data)
         state, all_entries, moves = played[month]
         company = next(c for c in state.companies if c.name == entrant.name)
-        entries = [e for e in all_entries if e.company_id == company.id]
+        entries = [e for e in all_entries if e.entity_id == company.id]
         assert company.founded_turn == month and company.is_startup and is_entrant(company, data)
         # M50b: two entrants may share a month (MySpace and Skype, August 2003)
         assert [m.action for m in moves if m.company_id == company.id] == ["founded"]
@@ -94,8 +94,8 @@ def test_square_is_founded_in_a_played_march_2010(loaded: LoadedData) -> None:
         )
         for e in out.ledger_entries:
             for line in e.lines:
-                balances[(e.company_id, line.account)] = (
-                    balances.get((e.company_id, line.account), 0) + line.amount
+                balances[(e.entity_id, line.account, line.currency)] = (
+                    balances.get((e.entity_id, line.account, line.currency), 0) + line.amount
                 )
         state = out.new_state
         founded = [m for m in out.rival_moves if m.action == "founded" and "Square" in m.detail]

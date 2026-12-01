@@ -62,7 +62,7 @@ def test_a_closing_with_exactly_the_cash_part_on_hand_closes(loaded: LoadedData)
     )
     assert next(d for d in after.deals if d.id == 1).status == "closed"
     assert (
-        sum(x.amount for e in posted if e.company_id == 1 for x in e.lines if x.account == CASH)
+        sum(x.amount for e in posted if e.entity_id == 1 for x in e.lines if x.account == CASH)
         == -54
     )
 

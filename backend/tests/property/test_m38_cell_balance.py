@@ -116,4 +116,4 @@ def test_cells_balance(
     assert abs(m2.to_group - taken) < EPS * max(1.0, taken)
     for e in (*entries, *more):
         assert sum(line.amount for line in e.lines) == 0
-        assert e.company_id == PLAYER
+        assert e.entity_id == PLAYER

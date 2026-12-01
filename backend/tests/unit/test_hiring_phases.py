@@ -307,7 +307,7 @@ def test_payroll_posts_every_cost(loaded: LoadedData) -> None:
     game.act(OpenSearch(1, "designer", "job_post"))
     result = game.turn()
     (costs,) = [
-        e for e in result.ledger_entries if e.memo.startswith("Monthly costs") and e.company_id == 1
+        e for e in result.ledger_entries if e.memo.startswith("Monthly costs") and e.entity_id == 1
     ]
     lines: dict[str, int] = {}
     for ln in costs.lines:  # 6900 carries two lines: tools and travel, and base overhead
@@ -344,7 +344,7 @@ def test_monthly_costs_project_phase_6(loaded: LoadedData) -> None:
     (costs,) = [
         e
         for e in game.turn().ledger_entries
-        if e.memo.startswith("Monthly costs") and e.company_id == 1
+        if e.memo.startswith("Monthly costs") and e.entity_id == 1
     ]
     assert projected == {ln.account: ln.amount for ln in costs.lines if ln.account != CASH}
     employment = game.state.employment_of(engineer.id)
@@ -364,7 +364,7 @@ def test_notice_is_paid_then_ends(loaded: LoadedData) -> None:
     game = Game(loaded, state)
     first = game.turn()  # turn 0: still on notice, paid
     costs = next(
-        e for e in first.ledger_entries if e.memo.startswith("Monthly costs") and e.company_id == 1
+        e for e in first.ledger_entries if e.memo.startswith("Monthly costs") and e.entity_id == 1
     )
     assert {ln.account for ln in costs.lines} >= {"6000_salaries"}
     assert first.snapshot.for_company(1).headcount == 2
