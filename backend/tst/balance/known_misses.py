@@ -102,6 +102,24 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         reason="0.89x on M43a (main 0.99x), December 2039: the ceilings from 2026 and the "
         "long-run decay from 2030 acting on the two strategies' markets differently",
     ),
+    # M61 (Reece, 2026-12-01): research_heavy's founder value against 21.8 target 2. Every
+    # research key that takes it to <= 4 wins (rnd.cap_points 50 -> 20, rnd.rate 0.3 -> 0.15)
+    # also takes 21.8 target 2 (research pays >= 1.10x; 1.12x on main) below its band (1.01x)
+    KnownMiss(
+        target="V1",  # formulas 30.7 V1: no founder-played strategy wins more than 5 of 10
+        owner="M67",
+        # score: the most wins of one strategy out of 10; known at M61's reading
+        worse_than=6.0,
+        reason="M61: research_heavy 6 of 10 (seeds 1-10; 18 of 30 on the weekly), its research "
+        "lifting founder value 10-45% over steady_regions; closing it costs 21.8 target 2",
+    ),
+    KnownMiss(
+        target="V2.wins",  # formulas 30.7 V2: research_heavy wins at most 4 of 10
+        owner="M67",
+        # score: research_heavy's wins out of 10; known at M61's reading
+        worse_than=6.0,
+        reason="M61: 6 of 10 at a 1.35x ARR ratio (V2's band holds), as V1",
+    ),
     KnownMiss(
         target="V4",  # formulas 30.7 V4: ceo / steady_regions median ARR, 0.85-1.4x
         owner=NEXT,  # M46: from "v6 balance"

@@ -718,7 +718,7 @@ exec_authority: # executives with authority (formulas.md 24, M10c)
   quality: { base: 0.55, per_score: 0.03, min: 0.6, max: 0.98 } # P(the right rule) = clamp(base + per_score x s, min, max), s the true seat score (24.2)
   mistake_budget_off: 0.20 # a mistaken budget split is off by this fraction (24.2)
   report_months: 3 # a quarterly report from each seat holder (24.3)
-  plan_hires: 2 # people one hiring plan opened by an executive asks for at most
+  plan_hires: 1 # people one hiring plan opened by an executive asks for at most (M61: 2 -> 1 for 30.7 V4, delegation within 40% of the hands-on script: ceo / steady_regions 1.53x -> 1.41x on seeds 1-10; 24.5 targets hold, 15/8 1.18 -> 1.29)
   memory_months: 12 # months of decisions kept for reports and the panel
   move_margin: 1.25 # a product gives up a builder only above this x its full speed (CTO)
   price_step_pct: 5 # % the CRO moves a sales-led price in one month, within its band

@@ -22,7 +22,7 @@ from tst.balance.report import RunResult, evaluate, run_all, runs_table, table
 V3_INTEGRATION = frozenset({"I1", "I2", "I3"})  # tst.balance.v3.integration_rows' gated targets
 # formulas 30.7's V2 and V4 (M43): judged on tools/v2_targets.py's runs (test_v2_balance), not
 # this report's strategies
-V2_TARGETS = frozenset({"V2", "V4"})
+V2_TARGETS = frozenset({"V1", "V2", "V4"})  # M61: V1 is measured by test_v2_balance.py
 
 
 @pytest.fixture(scope="module")
