@@ -1367,7 +1367,7 @@ class GameState(CoreState):
         which shares the groups it is given."""
         if "subs" in fields:
             subs = fields["subs"]
-            if not _CORE_FIELDS <= set(fields) or set(subs) != set(GROUPS):
+            if not set(fields) >= _CORE_FIELDS or set(subs) != set(GROUPS):
                 raise TypeError(
                     f"GameState(): a CoreState needs meta, turn and every group: {sorted(fields)}"
                 )
