@@ -34,7 +34,7 @@ Six versions added systems faster than balance and interface kept up. On `main` 
 | --- | --- | --- | --- | --- |
 | **M61** | **v7 balance pass one:** every nightly and weekly check green on `main`; every known miss met or re-owned with a v7 milestone id | A | 1 | owns balance keys and scripts |
 | **M64** | **Interface audit and information architecture:** a screen-by-screen audit, a new navigation map, the shared table and layout components, global search | B | 1 | front end and docs; no engine change |
-| **M56** | **The shared core:** TST onto sim-core (streams, money, dmath, errors, books, persistence, LLM packages, the state as sub-states) with identical results, proved by the state cache under PT-M19b's mapping | engineering | between 1 and 2 | Reece, 2026-11-29: "56 now"; engine changes only after `m61-done` |
+| **M56** | **The shared core:** TST onto sim-core (streams, money, dmath, errors, books, persistence, LLM packages, the state as sub-states) with identical results, proved by the state cache under PT-M19b's mapping | engineering | done | Reece, 2026-11-29: "56 now"; merged 2026-12-01 (`m56-done`), before M61 started |
 | **M62** | **Rivals with strategies:** archetypes, yearly reviews, reactions, memory, the Rival Intelligence screen | A | 2 | after M56 |
 | **M63** | **People depth:** ambitions, promises, mentoring, chemistry, contract talks, poaching, morale reasons | A | 2 | after M56, beside M62 |
 | **M65** | **Onboarding and the tutorial campaign** | B | 2 | after M64 |

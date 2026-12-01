@@ -13,7 +13,7 @@ from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.errors import TelecomRuleError
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import CASH, SPECTRUM
+from tst.sim.ledger import CASH, SPECTRUM, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_facility, with_product, with_segments
@@ -265,7 +265,7 @@ def test_rip_and_replace_orders_another_vendors_radios(loaded: LoadedData) -> No
     b, d = loaded.balance, loaded.game_data
     state = _network(_at(loaded, 2025), 1000, vendor="huawei")
     founder = state.founder_of(PLAYER).id  # type: ignore[union-attr]
-    balances = {(PLAYER, CASH): 10**15}
+    balances = {(PLAYER, CASH, USD): 10**15}
     with pytest.raises(TelecomRuleError, match="another vendor"):
         apply_telecom(state, ReplaceRadios(founder, 8001, "huawei", 500), balances, b, d)
     with pytest.raises(TelecomRuleError):
@@ -281,7 +281,7 @@ def test_towers_are_refused_for_a_banned_vendor_or_a_closed_generation(loaded: L
     b, d = loaded.balance, loaded.game_data
     state = _at(loaded, 2020)
     founder = state.founder_of(PLAYER).id  # type: ignore[union-attr]
-    balances = {(PLAYER, CASH): 10**15}
+    balances = {(PLAYER, CASH, USD): 10**15}
     with pytest.raises(TelecomRuleError, match="no new radios"):
         apply_telecom(state, BuildTowers(founder, NA, 500, "g4", "huawei"), balances, b, d)
     with pytest.raises(TelecomRuleError, match="not commercial"):

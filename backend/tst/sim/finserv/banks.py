@@ -48,6 +48,8 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Any, Final
 
+from simcore.kernel.money import BP_DENOMINATOR, exact, round_half_even, times
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
@@ -58,9 +60,9 @@ from tst.sim.finserv.data import FIRST_YEAR, LAST_YEAR, MONTHS, PCT, file, year_
 from tst.sim.finserv.models import Bank, BankMonth, RunRecord, SecurityLot, StressResult
 from tst.sim.fx.rates import policy_rate
 from tst.sim.geo.models import RegionalSegment
-from tst.sim.ledger import CASH, DISPOSAL, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, DISPOSAL, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import BP_DENOMINATOR, exact, round_half_even, times, times_over
+from tst.sim.money_ext import times_over
 from tst.sim.products.models import SELLING, ProductSegment
 from tst.sim.rivals.models import stream_key
 from tst.sim.rng import RngFactory, text_key
@@ -204,10 +206,10 @@ def accounts(
 
 
 def _entry(state: GameState, bank: Bank, memo: str, *lines: tuple[str, int]) -> LedgerEntry | None:
-    rows = tuple(LedgerLine(a, v) for a, v in lines if v)
+    rows = tuple(ledger_line(a, v) for a, v in lines if v)
     if not rows:
         return None
-    return LedgerEntry(turn=state.turn, company_id=bank.company_id, memo=memo, lines=rows)
+    return LedgerEntry(turn=state.turn, entity_id=bank.company_id, memo=memo, lines=rows)
 
 
 def _deposit_targets(

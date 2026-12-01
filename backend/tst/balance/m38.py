@@ -38,14 +38,15 @@ from pathlib import Path
 from statistics import median
 from typing import Final
 
+from simcore.kernel.money import to_millicents
+
 from tst.balance import fixtures, m12b
 from tst.balance.game import PLAYER, Game, start_game
 from tst.loader import LoadedData, load_all
 from tst.sim.actions.facilities import StaffFacility
 from tst.sim.calendar import ym_to_turn
 from tst.sim.hardware.models import ProductionContract
-from tst.sim.ledger import CASH
-from tst.sim.money import to_millicents
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.refining.actions import BuildRefinery
 from tst.sim.research.models import ResearchLead
@@ -90,7 +91,7 @@ def loaded() -> LoadedData:
 def _world_bytes(seed: int) -> bytes:
     """The seed's world to December 2025, the player doing nothing (history holds)."""
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < START:
         g.turn()
     return pickle.dumps((g.state, g.balances))
@@ -118,9 +119,9 @@ def _live(g: Game, fid: int) -> None:
             capex_paid_cents=f.capex_cents,
         ),
     )
-    g.balances[(PLAYER, CASH)] -= f.capex_cents - f.capex_paid_cents
-    g.balances[(PLAYER, "1500_ppe")] = (
-        g.balances.get((PLAYER, "1500_ppe"), 0) + f.capex_cents - f.capex_paid_cents
+    g.balances[(PLAYER, CASH, USD)] -= f.capex_cents - f.capex_paid_cents
+    g.balances[(PLAYER, "1500_ppe", USD)] = (
+        g.balances.get((PLAYER, "1500_ppe", USD), 0) + f.capex_cents - f.capex_paid_cents
     )
 
 
@@ -176,13 +177,13 @@ def car_maker(g: Game, *, cells: str = "catl", platform: str = "licensed", level
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, car), next_ids=ids)
+    state = (with_product(state, car)).evolve(next_ids=ids)
     state = with_product_segment(state, ProductSegment(pid, "consumer", round(ref * PRICE), 0.0))
     state = with_company(state, replace(state.player, root_product_id=pid))
     os_id = None
     if platform == "own":
         os_id, ids = state.next_ids.take("product")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         state = with_product(
             state,
             Product(
@@ -200,13 +201,13 @@ def car_maker(g: Game, *, cells: str = "catl", platform: str = "licensed", level
             ),
         )
     spec = VehicleSpec(pid, 60.0, "lfp", 150.0, level, platform, cells, os_product_id=os_id)  # type: ignore[arg-type]
-    state = replace(state, vehicle_specs=(spec,))
+    state = state.evolve(vehicle_specs=(spec,))
     cid, ids = state.next_ids.take("production_contract")
     fee = lg.balance.hardware.bom["vehicles"].contract_fee_cents
     if city != lg.balance.hardware.contract.cheap_city:
         fee = round(fee * lg.balance.hardware.contract.city_fee_mult)
     state = with_production_contract(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         ProductionContract(
             id=cid,
             company_id=PLAYER,
@@ -240,16 +241,17 @@ def own_cells(g: Game) -> None:
                         g.loaded.game_data, None)  # fmt: skip
     g.state, f = lifecycle.order_build(g.state, PLAYER, q)
     assert f.id == fid
-    g.state = replace(
-        g.state,
+    g.state = g.state.evolve(
         cell_plants=(CellPlant(fid, PLAYER, "lfp", estimate_cents=q.capex_cents, months_run=24),),
     )
     _live(g, fid)
     _staff(g, fid, "process_engineer", -(-CELL_MWH // int(kind.staff_per)), 2)
 
 
-def _delta(g: Game, before: dict[tuple[int, str], int], accounts: Sequence[str]) -> int:
-    return sum(g.balances.get((PLAYER, a), 0) - before.get((PLAYER, a), 0) for a in accounts)
+def _delta(g: Game, before: dict[tuple[int, str, str], int], accounts: Sequence[str]) -> int:
+    return sum(
+        g.balances.get((PLAYER, a, USD), 0) - before.get((PLAYER, a, USD), 0) for a in accounts
+    )
 
 
 def _car_margin(g: Game, since: int) -> float:
@@ -293,7 +295,7 @@ def _with_rate(g: Game, rate: float) -> Game:
     """December 2025's world with its drawn learning rate replaced."""
     w = g.state.vehicle_world
     assert w.learning_rate is not None  # drawn in December 2025's phase 9
-    g.state = replace(g.state, vehicle_world=replace(w, learning_rate=rate))
+    g.state = g.state.evolve(vehicle_world=replace(w, learning_rate=rate))
     return g
 
 

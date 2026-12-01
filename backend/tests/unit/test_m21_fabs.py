@@ -14,7 +14,7 @@ from tst.sim.chips import chips
 from tst.sim.fabs import market as fm
 from tst.sim.fabs import supply as fs
 from tst.sim.fabs.actions import BuildFab, UpgradeFab, overrun_share, quote
-from tst.sim.ledger import FOUNDRY_SALES
+from tst.sim.ledger import FOUNDRY_SALES, USD
 from tst.sim.state import with_production_contract
 
 
@@ -113,7 +113,7 @@ def test_spare_starts_sell_as_foundry_slots() -> None:
     b = m21.loaded().balance
     game = m21.game_at(1, ym_to_turn(2016, 1))
     fid = m21.build(game, "n28", "east_asia", 10_000)
-    before = game.balances.get((1, FOUNDRY_SALES), 0)
+    before = game.balances.get((1, FOUNDRY_SALES, USD), 0)
     m21.play(game, 3)
     fab = _fab(game, fid)
     m = fab.month
@@ -121,7 +121,7 @@ def test_spare_starts_sell_as_foundry_slots() -> None:
     assert 0 < m.sold <= m.available and m.own == 0
     assert m.slot_price_cents == pytest.approx(m.market_cents * b.fab.slot.discount)
     assert m.revenue_cents == round(m.sold * m.slot_price_cents)
-    assert game.balances.get((1, FOUNDRY_SALES), 0) - before < 0  # revenue is a credit
+    assert game.balances.get((1, FOUNDRY_SALES, USD), 0) - before < 0  # revenue is a credit
     assert m.customers and sum(s for _, s in m.customers) == pytest.approx(m.sold)
     assert m.depreciation_cents > 0 and m.fixed_cents > 0 and m.materials_cents > 0
 

@@ -155,4 +155,4 @@ def draw_growth(state: GameState, rng: RngFactory, balance: Balance, data: GameD
             rows.append(
                 WorldDraw(GROWTH, year, key, float(band.lo + (band.hi - band.lo) * g.random()))
             )
-    return replace(state, media=replace(state.media, draws=tuple(rows)))
+    return state.evolve(media=replace(state.media, draws=tuple(rows)))

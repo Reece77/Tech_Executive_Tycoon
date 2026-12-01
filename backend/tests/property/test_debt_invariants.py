@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 from tst.balance.game import PLAYER, start_game
 from tst.loader import load_all
 from tst.sim.finance import debt
-from tst.sim.ledger import DEBT, apply_entries
+from tst.sim.ledger import DEBT, USD, apply_entries
 from tst.sim.state import with_company
 
 LOADED = load_all(Path(__file__).resolve().parents[2] / "data")
@@ -53,5 +53,5 @@ def test_ledger_balances_and_principal_bounded(
         assert current is not None
         assert 0 <= current.principal_paid_cents <= current.principal_cents
         assert current.balance_cents == current.principal_cents - current.principal_paid_cents
-        assert -balances.get((PLAYER, DEBT), 0) == current.balance_cents
+        assert -balances.get((PLAYER, DEBT, USD), 0) == current.balance_cents
     assert sum(balances.values()) == 0

@@ -22,6 +22,8 @@ Usage: uv run --project backend python tools/e2e_m38_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from collections.abc import Mapping
 from dataclasses import replace
@@ -47,7 +49,7 @@ from tst.sim.actions.facilities import StaffFacility
 from tst.sim.calendar import ym_to_turn
 from tst.sim.hardware.models import ProductionContract
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry, LedgerLine
-from tst.sim.money import to_millicents
+from simcore.kernel.money import to_millicents
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.refining.actions import BuildRefinery
 from tst.sim.state import (
@@ -84,7 +86,7 @@ def _played(data: LoadedData, year: int) -> Game:
     ))  # fmt: skip
     while game.state.turn < ym_to_turn(year, 1):
         game.turn()
-    cash = (game.state.player.id, CASH)
+    cash = (game.state.player.id, CASH, USD)
     game.balances = {**game.balances, cash: game.balances.get(cash, 0) + EXTRA_CASH}
     game.state = with_company(game.state, replace(game.state.player, stage=STAGE))
     return game
@@ -111,7 +113,7 @@ def _live(game: Game, fid: int) -> None:
             capex_paid_cents=f.capex_cents,
         ),
     )
-    game.balances[(game.state.player.id, CASH)] -= f.capex_cents - f.capex_paid_cents
+    game.balances[(game.state.player.id, CASH, USD)] -= f.capex_cents - f.capex_paid_cents
 
 
 def _staff(game: Game, fid: int, role: str, n: int, sub: int) -> None:

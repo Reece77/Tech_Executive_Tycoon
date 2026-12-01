@@ -17,7 +17,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.government import draws
 from tst.sim.government.config import Level
@@ -115,4 +116,4 @@ def month(state: GameState) -> tuple[GameState, list[LogItem]]:
     new_c, new_f = tuple(out), tuple(facilities)
     if new_c == state.clearances and new_f == state.facility_clearances:
         return state, logs
-    return replace(state, clearances=new_c, facility_clearances=new_f), logs
+    return state.evolve(clearances=new_c, facility_clearances=new_f), logs

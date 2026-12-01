@@ -12,6 +12,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import format_money
+
 from tst.api.schemas.pharma import (
     PharmaOut,
     RxAssetOut,
@@ -41,7 +43,6 @@ from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import month_to_turn
-from tst.sim.money import format_money
 from tst.sim.pharma import approval, demand, pipeline, rivals, value
 from tst.sim.pharma import data as pd
 from tst.sim.pharma.config import DESIGNS, MODALITIES, TRIALS

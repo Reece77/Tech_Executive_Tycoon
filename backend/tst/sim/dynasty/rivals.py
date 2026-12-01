@@ -27,6 +27,7 @@ import statistics
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel.money import times
 
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, CategoryDef, GameData
@@ -35,7 +36,6 @@ from tst.sim.dynasty.mode import in_dynasty_years
 from tst.sim.dynasty.models import DynastyState, LeaderChange, Relaunch, SuccessorKind
 from tst.sim.ledger import LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.press.names import rival_ceo_id
 from tst.sim.rivals.models import RivalMove, stream_key
 from tst.sim.rivals.setup import hire_key_people, key_people_split, market_salary_cents
@@ -182,7 +182,7 @@ def leaders_month(
             company.id, state.turn, old, new, how, age, old_name, new_name, before, after
         )
         d = _record_state(state)
-        state = replace(state, dynasty=replace(d, leader_changes=(*d.leader_changes, change)))
+        state = state.evolve(dynasty=replace(d, leader_changes=(*d.leader_changes, change)))
         logs.append(
             inbox_item(
                 state.turn,
@@ -328,7 +328,7 @@ def enter(
     if brand is not None:
         d = _record_state(state)
         relaunch = Relaunch(company.id, brand.id, state.turn)
-        state = replace(state, dynasty=replace(d, relaunches=(*d.relaunches, relaunch)))
+        state = state.evolve(dynasty=replace(d, relaunches=(*d.relaunches, relaunch)))
     what = f"relaunched {brand.name}'s brand in" if brand else "entered"
     state, move = _record(state, company, "founded", f"{what} {category.label}", product.id)
     return state, entry, move

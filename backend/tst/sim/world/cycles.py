@@ -84,7 +84,7 @@ def cycles_month(
                 c, turn=turn, level=level, multiplier=level * (1 + effect), previous=c.multiplier
             )
         )
-    return replace(state, region_cycles=tuple(out)), news
+    return state.evolve(region_cycles=tuple(out)), news
 
 
 def growth_ratio(state: GameState, region: str, turn: int) -> float:

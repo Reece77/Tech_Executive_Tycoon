@@ -52,7 +52,7 @@ FAIR_MONTHS = 8
 def _fund(game: Game, cents: int) -> None:
     entry = LedgerEntry.transfer(
         turn=game.state.turn,
-        company_id=PLAYER,
+        entity_id=PLAYER,
         memo="Target funding",
         debit=CASH,
         credit=COMMON_EQUITY,
@@ -82,7 +82,7 @@ def _keep(game: Game, target: int) -> None:
         resolved_turn=game.state.turn,
         mode="brand",
     )
-    state, posted, acq = settle(replace(game.state, next_ids=ids), deal, (), game.balances, b, g)
+    state, posted, acq = settle(game.state.evolve(next_ids=ids), deal, (), game.balances, b, g)
     rng = RngFactory(game.state.save_meta.master_seed)
     state, acq, more, _ = integration.after_closing(
         state, acq, rng, apply_entries(game.balances, posted), b, g

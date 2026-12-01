@@ -21,6 +21,7 @@ from dataclasses import dataclass, field, replace
 from typing import Final
 
 import numpy as np
+from simcore.kernel.money import Cents
 
 from tst.sim.actions import Action, action_payload, apply_action
 from tst.sim.automation import limits, owners, scope
@@ -28,9 +29,8 @@ from tst.sim.automation.config import AREA_SEAT_RULE, FOUNDER_ACTIONS, NEVER_ACT
 from tst.sim.automation.models import AreaDecision, AreaOwner, DecisionKind
 from tst.sim.data_models import AUTHORITY_SEATS, Balance, GameData
 from tst.sim.errors import SimError
-from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents
 from tst.sim.org.delegates import DelegateAction, DelegateRun, delegate_draws
 from tst.sim.org.formulas import decision_quality
 from tst.sim.org.models import Authority, Proposal
@@ -177,7 +177,7 @@ class AutoRun(DelegateRun):
             text = f"{text} at {state.company(o.company_id).name}"
         seat = owners.area_def(b, o.area).seat or "lead"
         proposal = Proposal(pid, player, seat, o.person_id, state.turn, "auto", params, text)
-        self.state = with_proposal(replace(state, next_ids=ids), proposal)
+        self.state = with_proposal(state.evolve(next_ids=ids), proposal)
         person = state.person(o.person_id)
         self.logs.append(
             inbox_item(
@@ -328,7 +328,7 @@ def automation_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:
     """Phase 2 for every owned area of the player's company and then of each subsidiary of
     its group (M27b), owner by owner (40.3). Each company's decisions act in its own books."""

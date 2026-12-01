@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.kernel.money import BP_DENOMINATOR, Cents, times
 
 from tst.sim.calendar import MONTHS_PER_YEAR, format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData, Series
@@ -33,7 +34,6 @@ from tst.sim.finance.models import (
 )
 from tst.sim.ledger import CASH, GENERAL_ADMIN, PREFERRED_EQUITY, SAFES, LedgerEntry
 from tst.sim.log import LinkKind, LogItem, inbox_item
-from tst.sim.money import BP_DENOMINATOR, Cents, times
 from tst.sim.org.executives import CFO, multiplier
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
@@ -108,7 +108,7 @@ def safe_entries(
     entries = [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=safe.company_id,
+            entity_id=safe.company_id,
             memo=memo,
             debit=CASH,
             credit=SAFES,
@@ -120,7 +120,7 @@ def safe_entries(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=safe.company_id,
+                entity_id=safe.company_id,
                 memo=f"Legal fee: {memo}",
                 debit=GENERAL_ADMIN,
                 credit=CASH,
@@ -247,7 +247,7 @@ def deliver_term_sheets(
                 rb.max_amount_of_pre,
             )
             sheet_id, ids = state.next_ids.take("term_sheet")
-            state = replace(state, next_ids=ids)
+            state = state.evolve(next_ids=ids)
             state = with_term_sheet(
                 state,
                 TermSheet(
@@ -338,7 +338,7 @@ def plan_close(
 def _add_entry(state: GameState, **fields: object) -> GameState:
     entry_id, ids = state.next_ids.take("cap_entry")
     entry = CapEntry(id=entry_id, acquired_turn=state.turn, **fields)  # type: ignore[arg-type]
-    return with_cap_entry(replace(state, next_ids=ids), entry)
+    return with_cap_entry(state.evolve(next_ids=ids), entry)
 
 
 def close_rounds(
@@ -405,7 +405,7 @@ def close_rounds(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"{label}: {data.firm(sheet.firm).name}",
                 debit=CASH,
                 credit=PREFERRED_EQUITY,
@@ -416,7 +416,7 @@ def close_rounds(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"SAFEs convert at the {label}",
                     debit=SAFES,
                     credit=PREFERRED_EQUITY,
@@ -427,7 +427,7 @@ def close_rounds(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Legal fees: {label}",
                 debit=GENERAL_ADMIN,
                 credit=CASH,

@@ -198,7 +198,7 @@ def test_ledger_division_lines(loaded: LoadedData) -> None:
     assert salaries[None] == 3 * round(12_000_000 / 12)  # persons 5-7 at the root
     assert [d for memo, *_, d in lines if memo == "Base overhead"] == [None]
     entries, _ = payroll(state, loaded.balance, loaded.game_data)
-    mine = [e for e in entries if e.company_id == 1]
+    mine = [e for e in entries if e.entity_id == 1]
     assert sum(ln.amount for ln in mine[0].lines) == 0
     months = division_months(state)
     assert [(m.division_id, m.headcount) for m in months] == [(None, 4), (div, 3)]

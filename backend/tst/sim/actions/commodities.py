@@ -12,7 +12,14 @@ from tst.sim.calendar import format_turn
 from tst.sim.commodities import offtake
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import CommodityRuleError, InsufficientCashError
-from tst.sim.ledger import CASH, PREPAID, LedgerBalances, LedgerEntry, LedgerLine, account_balance
+from tst.sim.ledger import (
+    CASH,
+    PREPAID,
+    LedgerBalances,
+    LedgerEntry,
+    account_balance,
+    ledger_line,
+)
 from tst.sim.log import inbox_item
 from tst.sim.state import GameState, with_commodity_deal
 
@@ -108,9 +115,9 @@ def sign_offtake(
         entries = (
             LedgerEntry(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Prepayment: {offtake.name_of(deal, data)}",
-                lines=(LedgerLine(PREPAID, q.prepaid_cents), LedgerLine(CASH, -q.prepaid_cents)),
+                lines=(ledger_line(PREPAID, q.prepaid_cents), ledger_line(CASH, -q.prepaid_cents)),
             ),
         )
     log = inbox_item(

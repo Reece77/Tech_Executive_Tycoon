@@ -15,8 +15,8 @@ from dataclasses import replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance
 from tst.sim.negotiation.config import DEAL_KINDS, DealKind, NegotiationBalance
 from tst.sim.negotiation.models import (

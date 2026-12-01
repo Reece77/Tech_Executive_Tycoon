@@ -34,12 +34,12 @@ from tst.sim.errors import (
 from tst.sim.finance.captable import unallocated
 from tst.sim.finance.options import grant_on_hire
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.people.models import PA_KEY
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_person_state, with_reveal
 
-RICH = {(1, CASH): 40_000_000}
+RICH = {(1, CASH, USD): 40_000_000}
 
 
 def act(loaded: LoadedData, state: GameState, action: object, seq: int = 1, balances=RICH):  # type: ignore[no-untyped-def]
@@ -81,8 +81,8 @@ def test_open_search_errors(loaded: LoadedData) -> None:
     with pytest.raises(InvalidActionError):
         act(loaded, state, OpenSearch(1, "designer", "carrier_pigeon"))  # type: ignore[arg-type]
     with pytest.raises(InsufficientCashError):
-        act(loaded, state, OpenSearch(1, "designer", "job_post"), balances={(1, CASH): 49_999})
-    act(loaded, state, OpenSearch(1, "designer", "job_post"), balances={(1, CASH): 50_000})
+        act(loaded, state, OpenSearch(1, "designer", "job_post"), balances={(1, CASH, USD): 49_999})
+    act(loaded, state, OpenSearch(1, "designer", "job_post"), balances={(1, CASH, USD): 50_000})
     tired = with_person_state(state, PersonState(person_id=1, energy=9))
     with pytest.raises(InsufficientEnergyError, match="network needs 10 energy; 9 left"):
         act(loaded, tired, OpenSearch(1, "designer", "network"))

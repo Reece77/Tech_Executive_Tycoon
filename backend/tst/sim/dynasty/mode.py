@@ -129,7 +129,7 @@ def continue_dynasty(state: GameState, balance: Balance) -> GameState:
     if length(state) == "endless":  # M52
         raise InvalidActionError("this game is a sandbox with no end")
     mode = state.mode if state.mode is not None else GameMode(kind="campaign")
-    return replace(state, mode=replace(mode, length="dynasty"))
+    return state.evolve(mode=replace(mode, length="dynasty"))
 
 
 def end_campaign(state: GameState, balance: Balance) -> GameState:
@@ -138,7 +138,7 @@ def end_campaign(state: GameState, balance: Balance) -> GameState:
             f"a campaign can be ended only at {last_month_label(state, balance)}"
         )
     meta = replace(state.save_meta, game_state="campaign_end", ended_turn=state.turn - 1)
-    return replace(state, save_meta=meta)
+    return state.evolve(save_meta=meta)
 
 
 def continue_sandbox(state: GameState, balance: Balance) -> GameState:
@@ -149,7 +149,7 @@ def continue_sandbox(state: GameState, balance: Balance) -> GameState:
         )
     mode = state.mode if state.mode is not None else GameMode(kind="campaign")
     meta = replace(state.save_meta, game_state="active", ended_turn=None)
-    return replace(state, save_meta=meta, mode=replace(mode, length="endless"))
+    return state.evolve(save_meta=meta, mode=replace(mode, length="endless"))
 
 
 def apply_mode_action(state: GameState, action: DynastyModeAction, balance: Balance) -> GameState:
@@ -167,4 +167,4 @@ def close_at_final(state: GameState, balance: Balance) -> GameState:
     if length(state) == "endless":  # M52 (66.3): a sandbox with no end
         return state
     meta = replace(state.save_meta, game_state="dynasty_end", ended_turn=state.turn - 1)
-    return replace(state, save_meta=meta)
+    return state.evolve(save_meta=meta)

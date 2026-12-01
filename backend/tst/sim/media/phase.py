@@ -21,6 +21,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
@@ -28,7 +30,6 @@ from tst.sim.log import LogItem
 from tst.sim.media import ads, demand, history, social, streaming, talent, titles
 from tst.sim.media.data import enabled, is_media_rival, selling
 from tst.sim.media.models import PaidBack, ServiceMonth
-from tst.sim.money import times
 from tst.sim.platforms.phase import NO_EFFECTS, Effects
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
@@ -50,7 +51,7 @@ def new_game(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Opening capital of the media business",
                     debit=CASH,
                     credit=COMMON_EQUITY,
@@ -191,7 +192,7 @@ def _service_months(
     keep = mb.history_months
     kept = tuple(m for m in state.media.months if m.turn > state.turn - keep)
     media = replace(state.media, months=(*kept, *rows), paid_back=tuple(paid_back))
-    return replace(state, media=media)
+    return state.evolve(media=media)
 
 
 def after_sales(

@@ -29,6 +29,7 @@ from tst.sim.actions import AppointCeo, SetGuidance
 from tst.sim.calendar import turn_to_ym
 from tst.sim.finance.macro import history_month
 from tst.sim.hiring.models import PersonState
+from tst.sim.ledger import USD
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.public import consensus
 from tst.sim.org.models import PitchPolicy
@@ -147,7 +148,7 @@ def scaleup(game: Game, stage: int = 3) -> None:
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, product), next_ids=ids)
+    state = (with_product(state, product)).evolve(next_ids=ids)
     state = with_product_segment(
         state, ProductSegment(pid, "mid_market", PRICE, MID_MARKET, False, 0)
     )
@@ -158,7 +159,7 @@ def scaleup(game: Game, stage: int = 3) -> None:
     )
     state = with_company(state, company)
     game.state = state
-    game.balances = {**game.balances, (PLAYER, "1000_cash"): 100_000_000_00}
+    game.balances = {**game.balances, (PLAYER, "1000_cash", USD): 100_000_000_00}
     del loaded
 
 
@@ -167,7 +168,7 @@ def add_ceo(game: Game, score: float) -> int:
     loaded, state = game.loaded, game.state
     person_id, ids = state.next_ids.take("person")
     eid, ids = ids.take("employment")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     gen = RngFactory(state.save_meta.master_seed).stream(0, "misc", 13)
     person = generate_person(
         gen,

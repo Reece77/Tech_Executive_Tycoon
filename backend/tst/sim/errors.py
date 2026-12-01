@@ -1,38 +1,22 @@
-"""Domain errors. Each has a stable `code` that the API returns in its error body."""
+"""Domain errors. Each has a stable `code` that the API returns in its error body.
+
+M56 (SC-3): the base class and the generic errors are sim-core's (`simcore.kernel.errors`, the
+same classes and the same codes), re-exported here; TST's own errors subclass them.
+"""
 
 from __future__ import annotations
 
-from typing import ClassVar
+from simcore.kernel import errors as _core
 
-
-class SimError(Exception):
-    """Base class for all domain errors."""
-
-    code: ClassVar[str] = "sim_error"
-
-    def __init__(self, message: str) -> None:
-        super().__init__(message)
-        self.message = message
-
-
-class UnbalancedEntryError(SimError):
-    code = "unbalanced_entry"
-
-
-class UnknownStreamError(SimError):
-    code = "unknown_stream"
-
-
-class InvalidMoneyError(SimError):
-    code = "invalid_money"
-
-
-class InvalidDateError(SimError):
-    code = "invalid_date"
-
-
-class InvalidSeedError(SimError):
-    code = "invalid_seed"
+SimError = _core.SimError
+UnbalancedEntryError = _core.UnbalancedEntryError
+UnknownStreamError = _core.UnknownStreamError
+InvalidMoneyError = _core.InvalidMoneyError
+InvalidDateError = _core.InvalidDateError
+InvalidSeedError = _core.InvalidSeedError
+UnknownKnowledgeActionError = _core.UnknownKnowledgeActionError
+NotFoundError = _core.NotFoundError
+InvalidActionError = _core.InvalidActionError
 
 
 class UnknownScenarioError(SimError):
@@ -67,10 +51,6 @@ class InvalidFounderError(SimError):
     code = "invalid_founder"
 
 
-class UnknownKnowledgeActionError(SimError):
-    code = "unknown_knowledge_action"
-
-
 class InvalidMissionError(SimError):
     code = "invalid_mission"
 
@@ -82,12 +62,6 @@ class InvalidFamilyError(SimError):
 
 
 # --- Player actions (M1b, ADR-0014) ---------------------------------------------------------
-
-
-class NotFoundError(SimError):
-    """Base for unknown ids; the API returns 404."""
-
-    code = "not_found"
 
 
 class UnknownPersonError(NotFoundError):
@@ -108,10 +82,6 @@ class UnknownOfferError(NotFoundError):
 
 class UnknownRoleError(SimError):
     code = "unknown_role"
-
-
-class InvalidActionError(SimError):
-    code = "invalid_action"
 
 
 class InsufficientEnergyError(SimError):

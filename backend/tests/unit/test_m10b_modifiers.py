@@ -19,6 +19,7 @@ from tst.sim.events import modifiers as mf
 from tst.sim.events.describe import choice_texts, month_choices
 from tst.sim.events.models import Effect, EventChoice
 from tst.sim.hiring.phases import reset_energy
+from tst.sim.ledger import USD
 from tst.sim.org.morale import morale_terms
 from tst.sim.org.rules import org_view
 from tst.sim.products.phases import team_of
@@ -44,7 +45,7 @@ def _choose(loaded: LoadedData, state: GameState, effects: tuple[Effect, ...], *
         RngFactory(1),
         loaded.balance,
         loaded.game_data,
-        {(1, "1000_cash"): 10**10},
+        {(1, "1000_cash", USD): 10**10},
         seq=1,
     ).new_state
 

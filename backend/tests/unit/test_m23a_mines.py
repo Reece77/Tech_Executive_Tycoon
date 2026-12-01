@@ -10,7 +10,7 @@ import pytest
 
 from tst.balance import m19, m21
 from tst.loader import LoadedData
-from tst.sim.ledger import EXPLORATION
+from tst.sim.ledger import EXPLORATION, USD
 from tst.sim.mining.actions import BuildMine, CloseMine
 from tst.sim.state import with_mine
 
@@ -26,7 +26,7 @@ def test_an_exhausted_deposit_rebuilt_keeps_its_depletion_and_capitalizes_nothin
     m19.run_until(run, mine.ready_turn + 2)
     now = m19.mine_of(run, mine.id)
     run.state = with_mine(run.state, replace(now, ore_mined_mt=now.hidden_ore_mt))
-    exploration = run.balances.get((m19.PLAYER, EXPLORATION), 0)
+    exploration = run.balances.get((m19.PLAYER, EXPLORATION, USD), 0)
     assert run.act(CloseMine(run.founder, mine.id)) is not None, run.log
     out = run.act(BuildMine(run.founder, now.project_id))
     if out is not None:  # a rebuild after a chosen closure inherits the deposit's depletion
@@ -34,7 +34,7 @@ def test_an_exhausted_deposit_rebuilt_keeps_its_depletion_and_capitalizes_nothin
         assert rebuilt.id != mine.id and rebuilt.project_id == now.project_id
         assert rebuilt.hidden_ore_left_mt == 0
         assert rebuilt.moved_cents == 0
-    assert run.balances.get((m19.PLAYER, EXPLORATION), 0) == exploration
+    assert run.balances.get((m19.PLAYER, EXPLORATION, USD), 0) == exploration
 
 
 def test_a_mine_closed_by_choice_rebuilds_on_what_is_left(loaded: LoadedData) -> None:
@@ -44,13 +44,13 @@ def test_a_mine_closed_by_choice_rebuilds_on_what_is_left(loaded: LoadedData) ->
     now = m19.mine_of(run, mine.id)
     assert 0 < now.ore_mined_mt < now.hidden_ore_mt
     assert run.act(CloseMine(run.founder, mine.id)) is not None, run.log
-    exploration = run.balances.get((m19.PLAYER, EXPLORATION), 0)
+    exploration = run.balances.get((m19.PLAYER, EXPLORATION, USD), 0)
     assert run.act(BuildMine(run.founder, now.project_id)) is not None, run.log
     rebuilt = run.state.mines[-1]
     assert rebuilt.ore_mined_mt == pytest.approx(now.ore_mined_mt)
     assert rebuilt.hidden_ore_left_mt == pytest.approx(now.hidden_ore_left_mt)
     assert rebuilt.moved_cents == 0  # the project's spend was capitalized with the first mine
-    assert run.balances.get((m19.PLAYER, EXPLORATION), 0) == exploration
+    assert run.balances.get((m19.PLAYER, EXPLORATION, USD), 0) == exploration
 
 
 def test_a_depleted_or_sold_project_cannot_be_rebuilt(loaded: LoadedData) -> None:

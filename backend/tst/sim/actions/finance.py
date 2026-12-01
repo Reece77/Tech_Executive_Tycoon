@@ -12,6 +12,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
+from simcore.kernel.money import format_money
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import INSTRUMENTS, SERIES, Balance, GameData, Instrument
 from tst.sim.errors import FinanceRuleError, UnknownSafeError, UnknownTermSheetError
@@ -23,7 +25,6 @@ from tst.sim.finance.insolvency import bridge_amount
 from tst.sim.finance.models import FundingRound, Safe, SheetStatus
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import format_money
 from tst.sim.state import GameState, with_round, with_safe, with_seat, with_term_sheet
 
 # --- Action types ---------------------------------------------------------------------------
@@ -140,7 +141,7 @@ def raise_safe(state: GameState, action: RaiseSafe, balance: Balance) -> Outcome
         status="pending",
         raised_turn=state.turn,
     )
-    return Outcome(with_safe(replace(state, next_ids=ids), safe))
+    return Outcome(with_safe(state.evolve(next_ids=ids), safe))
 
 
 def start_round(state: GameState, action: StartRound, balance: Balance) -> Outcome:
@@ -165,7 +166,7 @@ def start_round(state: GameState, action: StartRound, balance: Balance) -> Outco
         opened_turn=state.turn,
         expires_turn=state.turn + balance.finance.round.open_turns - 1,
     )
-    return Outcome(with_round(replace(state, next_ids=ids), rnd))
+    return Outcome(with_round(state.evolve(next_ids=ids), rnd))
 
 
 def accept_term_sheet(state: GameState, action: AcceptTermSheet, balance: Balance) -> Outcome:

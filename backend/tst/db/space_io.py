@@ -106,7 +106,7 @@ def load_space(
     space = SpaceState(**{k: tuple(v) for k, v in found.items()})  # type: ignore[arg-type]
     if world is not None:
         space = replace(space, world=world)
-    return replace(state, space=space)
+    return state.evolve(space=space)
 
 
 def sync_space(

@@ -31,8 +31,9 @@ from fractions import Fraction
 from typing import Final
 
 import numpy as np
+from simcore.kernel import dmath
+from simcore.kernel.money import Cents, exact, format_money, times
 
-from tst.sim import dmath
 from tst.sim.actions import (
     Action,
     AssignUnit,
@@ -57,7 +58,6 @@ from tst.sim.hardware.formulas import plant_cost_per_good_unit
 from tst.sim.hiring.formulas import market_mid_cents
 from tst.sim.ledger import CASH, MARKETING, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents, exact, format_money, times
 from tst.sim.org.delegates import delegate_draws
 from tst.sim.org.executives import displayed_score
 from tst.sim.org.formulas import (
@@ -815,7 +815,7 @@ type Draws = Callable[[int], Callable[[], np.random.Generator]]
 @dataclass(slots=True)
 class Applied:
     state: GameState
-    balances: dict[tuple[int, str], Cents]
+    balances: dict[tuple[int, str, str], Cents]
     entries: list[LedgerEntry]
     logs: list[LogItem]
     actions: list[Action]
@@ -983,7 +983,7 @@ def _campaign(out: Applied, pitch: Pitch, b: Balance) -> None:
         raise InsufficientCashError(f"the campaign costs {format_money(cents)}")
     entry = LedgerEntry.transfer(
         turn=out.state.turn,
-        company_id=pitch.company_id,
+        entity_id=pitch.company_id,
         memo=f"Campaign: {product.name}",
         debit=MARKETING,
         credit=CASH,
@@ -1000,7 +1000,7 @@ def _campaign(out: Applied, pitch: Pitch, b: Balance) -> None:
     ):
         mid, ids = state.next_ids.take("modifier")
         state = with_modifier(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Modifier(
                 mid,
                 pitch.company_id,
@@ -1330,7 +1330,7 @@ def pitch_month(
     if pick is None:
         return
     pitch = make_pitch(state, company, seat, holder, ranked[pick], b)
-    run.state = state = replace(state, next_ids=state.next_ids.take("pitch")[1])
+    run.state = state = state.evolve(next_ids=state.next_ids.take("pitch")[1])
     run.state = state = with_pitch(state, pitch)
     person = state.person(holder)
     name = f"{person.first_name} {person.last_name}"

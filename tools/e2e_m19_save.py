@@ -53,7 +53,7 @@ def holder(save_dir: Path, name: str, data: LoadedData) -> Path:
             entry_to_row(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=1,
+                    entity_id=1,
                     memo="E2E funding for mining",
                     debit=CASH,
                     credit=COMMON_EQUITY,
@@ -105,7 +105,7 @@ def building(save_dir: Path, name: str, data: LoadedData) -> Path:
         run.posted.append(
             LedgerEntry.transfer(
                 turn=t,
-                company_id=mine.company_id,
+                entity_id=mine.company_id,
                 memo="Capex: construction (e2e fixture)",
                 debit="1520_mineral_properties",
                 credit=CASH,

@@ -37,13 +37,14 @@ from tst.sim.ledger import (
     CASH,
     CONTRACT_COSTS,
     GOVERNMENT_REVENUE,
+    USD,
     LedgerBalances,
 )
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_facility
 
 PLAYER = 1
-RICH: LedgerBalances = {(PLAYER, CASH): 10**14}
+RICH: LedgerBalances = {(PLAYER, CASH, USD): 10**14}
 DATA = Path(__file__).resolve().parents[2] / "data" / "government.yaml"
 
 

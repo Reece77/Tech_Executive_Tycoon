@@ -25,13 +25,14 @@ region a drug sells in. Rivals' key drugs lose the player's share of their indic
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, COGS, DRUG_SALES, MARKETING, LedgerEntry
-from tst.sim.money import times
 from tst.sim.pharma import approval, ceilings
 from tst.sim.pharma import data as pd
 from tst.sim.pharma.models import Drug, DrugMonth, IraPick, Programme
@@ -241,7 +242,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=cid,
+                            entity_id=cid,
                             memo=f"{p.name}: drug sales",
                             debit=CASH,
                             credit=DRUG_SALES,
@@ -254,7 +255,7 @@ def month(
                         entries.append(
                             LedgerEntry.transfer(
                                 turn=turn,
-                                company_id=cid,
+                                entity_id=cid,
                                 memo=f"{p.name}: cost of goods",
                                 debit=COGS,
                                 credit=CASH,
@@ -266,7 +267,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=cid,
+                            entity_id=cid,
                             memo=f"{p.name}: medical affairs and sales",
                             debit=MARKETING,
                             credit=CASH,
@@ -277,7 +278,7 @@ def month(
                 months.append(DrugMonth(turn, p.id, cid, patients, revenue, round(us), generic))
     keep = turn - balance.pharma.history_months
     recent = tuple(m for m in state.pharma_months if m.turn > keep)
-    state = replace(state, pharma_months=(*recent, *months))
+    state = state.evolve(pharma_months=(*recent, *months))
     # money-exact: rate: the month's pool, rounded once here
     out.generic_cents = round(generic_cents * scale / pd.MONTHS)
     return state, entries, out
@@ -304,4 +305,4 @@ def us_revenue_year(state: GameState, programme_id: int) -> int:
 
 
 def with_ira(state: GameState, picks: list[IraPick]) -> GameState:
-    return replace(state, pharma_ira=(*state.pharma_ira, *picks))
+    return state.evolve(pharma_ira=(*state.pharma_ira, *picks))

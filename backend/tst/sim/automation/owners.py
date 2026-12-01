@@ -4,12 +4,13 @@ only fit bands from displayed ranges (18.8, 40.11)."""
 
 from __future__ import annotations
 
+from simcore.kernel.money import BP_DENOMINATOR, Cents
+
 from tst.sim.automation import scope
 from tst.sim.automation.config import SEAT_AREA
 from tst.sim.automation.models import AreaOwner, OwnerKind
 from tst.sim.data_models import LEVELS, AutomationArea, Balance, GameData
 from tst.sim.markets_public.formulas import ceo_score
-from tst.sim.money import BP_DENOMINATOR, Cents
 from tst.sim.org.executives import displayed_score, true_score
 from tst.sim.people.reveal import revealed_range
 from tst.sim.state import GameState, ceo_of

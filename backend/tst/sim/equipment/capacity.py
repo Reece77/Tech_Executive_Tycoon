@@ -12,8 +12,6 @@ record is public from the December it is set (41.9: capex intentions only once a
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData
 from tst.sim.equipment import data as ed
 from tst.sim.equipment.config import MONTHS, GenerationDef
@@ -75,5 +73,5 @@ def december(state: GameState, balance: Balance, data: GameData) -> GameState:
                 mult = max(1 - eb.sales.asml_cut_max, prev * (1 - eb.sales.asml_cut))
             rec = SupplierYear(g.key, year, cap, mult)
             records.append(rec)
-            state = replace(state, supplier_years=tuple(records))
-    return replace(state, supplier_years=tuple(records))
+            state = state.evolve(supplier_years=tuple(records))
+    return state.evolve(supplier_years=tuple(records))

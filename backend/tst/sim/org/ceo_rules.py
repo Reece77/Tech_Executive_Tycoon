@@ -56,7 +56,7 @@ def appoint(
         scopes=CEO_SCOPES,
         price_anchors=sales_anchors(state, company_id, data),
     )
-    return with_ceo(replace(state, next_ids=ids), ceo)
+    return with_ceo(state.evolve(next_ids=ids), ceo)
 
 
 def undo_action(undo: Undo, actor_id: int) -> Action:

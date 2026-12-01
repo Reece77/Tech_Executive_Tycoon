@@ -26,7 +26,7 @@ def main() -> int:
     os.chdir(BACKEND)
     sys.path.insert(0, str(BACKEND))
     from tst.balance import m9
-    from tst.sim.money import format_money
+    from simcore.kernel.money import format_money
 
     failed = False
     seeds = tuple(args.seeds)

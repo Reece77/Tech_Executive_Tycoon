@@ -29,7 +29,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import END_YEAR_2008_READ, turn_to_ym
 from tst.sim.compound import compounded
 from tst.sim.data_models import Balance, GameData
@@ -284,7 +285,7 @@ def ad_growth_month(state: GameState, rng: RngFactory, balance: Balance) -> Game
     band = balance.media.ads.growth_after
     g = draws.gen(rng, state.turn, draws.WORLD, draws.ADS, year)
     row = WorldDraw(AD_GROWTH, year, "", float(band.lo + (band.hi - band.lo) * g.random()))
-    return replace(state, media=replace(state.media, draws=(*state.media.draws, row)))
+    return state.evolve(media=replace(state.media, draws=(*state.media.draws, row)))
 
 
 def calibrate(state: GameState, balance: Balance, data: GameData) -> GameState:
@@ -316,7 +317,7 @@ def calibrate(state: GameState, balance: Balance, data: GameData) -> GameState:
     if len(refs) == len(state.media.ad_refs):
         return state
     refs.sort(key=lambda r: data.region_keys.index(r.region))
-    return replace(state, media=replace(state.media, ad_refs=tuple(refs)))
+    return state.evolve(media=replace(state.media, ad_refs=tuple(refs)))
 
 
 def set_prices(state: GameState, balance: Balance, data: GameData) -> GameState:
@@ -385,4 +386,4 @@ def market_month(state: GameState, balance: Balance, data: GameData) -> GameStat
         )
     keep = balance.media.history_months
     kept = tuple(m for m in state.media.ad_months if m.turn > state.turn - keep)
-    return replace(state, media=replace(state.media, ad_months=(*kept, *out)))
+    return state.evolve(media=replace(state.media, ad_months=(*kept, *out)))

@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from tst.sim.state import GameState
 from tst.sim.world.models import NewsKind, WorldNews
@@ -41,4 +41,4 @@ def publish(state: GameState, items: Sequence[Item], keep_months: int) -> GameSt
         for i, x in enumerate(items)
     ]
     kept = tuple(n for n in (*state.world_news, *new) if n.turn > state.turn - keep_months)
-    return replace(state, world_news=kept)
+    return state.evolve(world_news=kept)

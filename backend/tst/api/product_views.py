@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from simcore.kernel.money import exact
+
 from tst.api import breakdowns
 from tst.api.schemas.products import (
     AppealWeightsOut,
@@ -46,7 +48,6 @@ from tst.sim.finance.macro import ai_index
 from tst.sim.geo.cities import home_region
 from tst.sim.geo.formulas import regional_growth, relative_row
 from tst.sim.geo.models import RegionalSegment
-from tst.sim.money import exact
 from tst.sim.org.rules import org_view
 from tst.sim.products import formulas as f
 from tst.sim.products.estimates import shown_team

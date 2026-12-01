@@ -19,7 +19,7 @@ from tst.sim.contracts import termination as ct
 from tst.sim.contracts.termination import TerminateContract
 from tst.sim.fabs import market as fm
 from tst.sim.fabs.foundry import SignFoundryContract, customers
-from tst.sim.ledger import CASH, FOUNDRY_SALES, GENERAL_ADMIN
+from tst.sim.ledger import CASH, FOUNDRY_SALES, GENERAL_ADMIN, USD
 from tst.sim.state import with_person_state
 
 RICH = 10**13
@@ -28,7 +28,7 @@ RICH = 10**13
 def _game(ym: tuple[int, int] = (2016, 1)) -> Game:
     g = start_game(m22.loaded(), 1, "funded_spinout")
     g.state = replace(g.state, turn=ym_to_turn(*ym))
-    g.balances[(1, CASH)] = g.balances.get((1, CASH), 0) + RICH
+    g.balances[(1, CASH, USD)] = g.balances.get((1, CASH, USD), 0) + RICH
     return g
 
 
@@ -61,11 +61,11 @@ def test_terminating_a_commodity_contract_costs_its_quoted_fee() -> None:
     assert g.state.macro is not None
     expected = _reference_fee(monthly, months, g.state.macro.base_rate, b.contracts.break_penalty)
     assert q.fee_cents == expected and q.cash_cents == expected
-    cash, ga = g.cash, g.balances.get((1, GENERAL_ADMIN), 0)
+    cash, ga = g.cash, g.balances.get((1, GENERAL_ADMIN, USD), 0)
     _energy(g)
     assert g.act(TerminateContract(g.founder_id, "commodity", deal.id)), dict(g.refused)
     assert cash - g.cash == expected
-    assert g.balances.get((1, GENERAL_ADMIN), 0) - ga == expected
+    assert g.balances.get((1, GENERAL_ADMIN, USD), 0) - ga == expected
     ended = next(x for x in g.state.commodity_deals if x.id == deal.id)
     assert not ended.running(g.state.turn)
     # the market remembers: a new contract is dearer
@@ -110,7 +110,7 @@ def test_a_wafer_contract_and_a_refinery_contract_can_be_terminated() -> None:
     b, d = lg.balance, lg.game_data
     m12b._loaded = lambda: lg  # type: ignore[assignment]
     g, _ = m12b.device_company(1, own_chip=True, start=ym_to_turn(2016, 1))
-    g.balances[(1, CASH)] = g.balances.get((1, CASH), 0) + RICH
+    g.balances[(1, CASH, USD)] = g.balances.get((1, CASH, USD), 0) + RICH
     wafer = next(c for c in g.state.production_contracts if c.kind == "wafer")
     q = ct.quote(g.state, "production", wafer.id, b, d)
     monthly = Fraction(str(b.chips.contract.take_or_pay)) * Fraction(
@@ -154,7 +154,7 @@ def test_a_fab_sells_contracted_starts_before_spot_slots() -> None:
     assert game.act(SignFoundryContract(game.founder_id, fid, who, 3_000, 12, slot)), dict(
         game.refused
     )
-    before = game.balances.get((1, FOUNDRY_SALES), 0)
+    before = game.balances.get((1, FOUNDRY_SALES, USD), 0)
     m21.play(game, 1)
     fab = fm.fab_of(game.state, fid)
     assert fab is not None and fab.month is not None
@@ -162,7 +162,7 @@ def test_a_fab_sells_contracted_starts_before_spot_slots() -> None:
     assert m.contracted == pytest.approx(3_000)
     assert m.sold > m.contracted  # spare starts beyond the contract still sell at spot
     assert (who, pytest.approx(3_000)) in [(n, pytest.approx(v)) for n, v in m.customers][:1]
-    assert -(game.balances.get((1, FOUNDRY_SALES), 0) - before) == m.revenue_cents
+    assert -(game.balances.get((1, FOUNDRY_SALES, USD), 0) - before) == m.revenue_cents
     c = game.state.foundry_contracts[-1]
     assert c.delivered == pytest.approx(3_000)
     q = ct.quote(game.state, "foundry", c.id, b, d)

@@ -43,7 +43,7 @@ from tst.loader import LoadedData, load_all
 from tst.sim.calendar import ym_to_turn
 from tst.sim.geo.models import ProductRegion, RegionalSegment
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_company, with_product, with_product_region, with_segments
@@ -80,7 +80,7 @@ def loaded() -> LoadedData:
 @cache
 def _world_bytes(seed: int, until: int) -> bytes:
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < until:
         g.turn()
     return pickle.dumps((g.state, g.balances))
@@ -115,7 +115,7 @@ def _mobile_line(state: GameState) -> tuple[GameState, int]:
         ProductSegment(pid, m.segment, m.reference_price_cents, 0.0, False, state.turn)
         for m in cat.markets
     )
-    state = replace(with_product(state, p), next_ids=ids)
+    state = (with_product(state, p)).evolve(next_ids=ids)
     regional = tuple(
         RegionalSegment(pid, r, s.segment, None, 0.0, False, state.turn)
         for r in d.region_keys
@@ -143,7 +143,7 @@ def _licence(state: GameState, band: str, mhz: float, price_cents: int) -> GameS
         turn=state.turn,
         expires_turn=state.turn + 15 * 12,
     )
-    return replace(state, telecom=replace(t, licences=(*t.licences, lic)))
+    return state.evolve(telecom=replace(t, licences=(*t.licences, lic)))
 
 
 def _reserve_price(band: str, mhz: float) -> int:
@@ -158,7 +158,7 @@ def _reserve_price(band: str, mhz: float) -> int:
 
 
 def _pay(g: Game, cents: int, memo: str) -> None:
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) - cents
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) - cents
 
 
 def _build(g: Game, sites: int, gen: str, vendor: str, overlay: bool = False) -> None:
@@ -168,7 +168,7 @@ def _build(g: Game, sites: int, gen: str, vendor: str, overlay: bool = False) ->
         size = max((s for s in sizes if s <= left), default=sizes[0])
         action = AddRadios if overlay else BuildTowers
         ok = g.act(action(g.founder_id, NA, size, gen, vendor))
-        g.state = replace(g.state, person_states=_rested(g.state))
+        g.state = g.state.evolve(person_states=_rested(g.state))
         if not ok:
             raise RuntimeError(f"build refused: {dict(g.refused)}")
         left -= size
@@ -310,7 +310,7 @@ def ban_run(seed: int) -> float:
         if size not in sizes:
             size = max(x for x in sizes if x <= f.capacity)
         g.act(ReplaceRadios(g.founder_id, r.facility_id, "ericsson", size))
-        g.state = replace(g.state, person_states=_rested(g.state))
+        g.state = g.state.evolve(person_states=_rested(g.state))
     while g.state.turn <= deadline:
         g.turn()
     kinds = loaded().balance.telecom

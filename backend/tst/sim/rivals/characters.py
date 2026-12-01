@@ -178,7 +178,7 @@ def _speak(
     )
     sid, ids = state.next_ids.take("statement")
     state = with_statement(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         Statement(sid, rival_id, ceo, state.turn, kind, text, product_id),  # type: ignore[arg-type]
     )
     if not notify:  # recorded on the Rival screen only
@@ -323,5 +323,5 @@ def feud_month(
                 )
             logs += logged
     keep = state.turn - STATEMENT_MEMORY
-    state = replace(state, statements=tuple(s for s in state.statements if s.turn > keep))
+    state = state.evolve(statements=tuple(s for s in state.statements if s.turn > keep))
     return state, logs

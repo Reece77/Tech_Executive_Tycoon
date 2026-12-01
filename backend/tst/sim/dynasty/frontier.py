@@ -7,7 +7,8 @@ unchanged (52.5 target 1). Research budgets' growth is in tst.sim.research.proje
 
 from __future__ import annotations
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.dynasty.config import DynastyBalance
 from tst.sim.research.data import TechFrontierFile, rate_in
 

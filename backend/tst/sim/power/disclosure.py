@@ -16,12 +16,13 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import Cents
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import month_to_turn
-from tst.sim.ledger import AccountCode
+from tst.sim.ledger import AccountCode, CurrencyCode
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents
 from tst.sim.state import GameState, life_of, with_life
 
 DECEMBER: Final = 12  # tunable-exempt: calendar
@@ -31,11 +32,11 @@ MONTHS: Final = 12  # tunable-exempt: calendar
 
 
 def revenue_balance(
-    company_id: int, balances: Mapping[tuple[int, AccountCode], Cents], data: GameData
+    company_id: int, balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents], data: GameData
 ) -> int:
     """The company's revenue accounts' running total (credits are negative: sign flipped)."""
     codes = {a.code for a in data.accounts if a.type == "revenue"}
-    return -sum(v for (c, code), v in balances.items() if c == company_id and code in codes)
+    return -sum(v for (c, code, _), v in balances.items() if c == company_id and code in codes)
 
 
 def brand_points(state: GameState, company_id: int) -> float:
@@ -50,7 +51,7 @@ def disclose(
     state: GameState,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LogItem]]:
     if data.power is None or state.turn < month_to_turn(balance.power.start):
         return state, []
@@ -115,4 +116,4 @@ def disclose(
         revenue_marks=tuple(sorted(marks.items())),
         brand=tuple(sorted((c, p, u) for c, (p, u) in brand.items())),
     )
-    return replace(state, power_world=world), logs
+    return state.evolve(power_world=world), logs

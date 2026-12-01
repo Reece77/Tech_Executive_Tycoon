@@ -29,6 +29,7 @@ from statistics import fmean
 from typing import Final
 
 import numpy as np
+from simcore.kernel.money import exact, times
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError
@@ -41,7 +42,6 @@ from tst.sim.founder.personal import cash_cents
 from tst.sim.founder.wealth import post, shares_outstanding
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerBalances, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact, times
 from tst.sim.people.models import Employment, Person
 from tst.sim.rivals.setup import key_people_split
 from tst.sim.rng import RngFactory
@@ -122,7 +122,7 @@ def record_month_rounds(
     for e in entries:
         if e.memo not in (FOUNDING_MEMO, ROUND_MEMO):
             continue
-        company = state.company(e.company_id)
+        company = state.company(e.entity_id)
         if not company.is_startup or company.is_player:
             continue
         raised = sum(line.amount for line in e.lines if line.account == CASH)
@@ -214,7 +214,7 @@ def join_round(
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo="Funding round: the founder of a rival, personally",
         debit=CASH,
         credit=COMMON_EQUITY,
@@ -409,7 +409,7 @@ def back_startup(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo=FOUNDING_MEMO,
                 debit=CASH,
                 credit=COMMON_EQUITY,
@@ -472,7 +472,7 @@ def _employ_founder(
         market_salary_cents(role.key, level, balance, data), balance.rivals.startup.salary_mult
     )
     emp_id, ids = state.next_ids.take("rival_employment")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     return with_employment(
         state,
         Employment(

@@ -311,7 +311,7 @@ def test_a_consent_decree_stops_sales_in_its_part(loaded: LoadedData) -> None:
 def test_consumables_book_recurring_revenue_for_installed_units(loaded: LoadedData) -> None:
     b, d = loaded.balance, loaded.game_data
     state = medical_state(loaded, cleared=("fda",), customers=10.0)
-    entries = [e for e in recurring.recurring_month(state, b, d) if e.company_id == 1]
+    entries = [e for e in recurring.recurring_month(state, b, d) if e.entity_id == 1]
     revenue = -sum(
         line.amount for e in entries for line in e.lines if line.account == MEDICAL_RECURRING
     )

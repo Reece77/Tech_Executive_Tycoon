@@ -20,6 +20,8 @@ Usage: uv run --project backend python tools/e2e_m54_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -103,7 +105,7 @@ def _state(mode: str, data: LoadedData) -> Game:
     game.balances = {
         **game.balances,
         (player, RESERVES): game.balances.get((player, RESERVES), 0) + BANK_CAPITAL,
-        (player, CASH): game.balances[(player, CASH)] - BANK_CAPITAL,
+        (player, CASH, USD): game.balances[(player, CASH, USD)] - BANK_CAPITAL,
     }
     for _ in range(24):
         game.turn()

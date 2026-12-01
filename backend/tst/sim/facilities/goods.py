@@ -20,7 +20,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import HISTORY_START_TURN, history_floor_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import ComponentsHistoryFile, GoodHistory, SupplyBalance
@@ -162,7 +163,7 @@ def supply_phase(state: GameState, rng: RngFactory, balance: Balance, data: Game
         month_for(good, i, state.turn, state.good_month(good.key), rng, balance.supply)
         for i, good in enumerate(data.components.goods)
     )
-    return replace(state, supply=months)
+    return state.evolve(supply=months)
 
 
 def current(state: GameState, good: str, data: GameData) -> GoodMonth:

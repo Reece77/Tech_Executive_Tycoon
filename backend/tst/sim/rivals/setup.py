@@ -11,13 +11,13 @@ from dataclasses import replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.kernel.money import exact, times
 
 from tst.sim.calendar import START_YEARS, start_turn_of, turn_to_ym
 from tst.sim.data_models import FUNCTIONS, LEVELS, Balance, GameData
 from tst.sim.hiring.formulas import benefits_cents, market_mid_cents, monthly_salary_cents
 from tst.sim.hiring.models import INCUMBENT_PEOPLE_BLOCK, INCUMBENT_PEOPLE_IDS_FROM, PersonState
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
-from tst.sim.money import exact, times
 from tst.sim.people.generator import generate_pool, people_gen_stream
 from tst.sim.people.models import Employment
 from tst.sim.people.reveal import new_reveal_state
@@ -162,7 +162,7 @@ def hire_key_people(
         )
         person = replace(person, salary_expectation_cents=None)
         salary = times(market_salary_cents(role.key, level, balance, data), salary_mult)
-        state = replace(with_person(state, person), next_ids=ids)
+        state = (with_person(state, person)).evolve(next_ids=ids)
         state = with_employment(
             state,
             Employment(
@@ -303,7 +303,7 @@ def setup_incumbents(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Opening cash",
                     debit=CASH,
                     credit=COMMON_EQUITY,

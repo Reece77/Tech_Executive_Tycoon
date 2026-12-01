@@ -116,7 +116,7 @@ def run_job(job: tuple[str, int, int, tuple[int, ...]]) -> dict[str, Any]:
         game.turn()
         played = game.state.turn - 1
         tree = _tree(digester, game.state, "state")
-        tree.update(_tree(digester, {"balances": game.balances}, ""))
+        tree.update(_tree(digester, {"balances": m30.balances_form(game.balances)}, ""))
         months.append({"digest": m30.month_digest(digester, game), "tree": tree})
         if played in dumps:
             dumped[str(played)] = dict(leaves(game.state))

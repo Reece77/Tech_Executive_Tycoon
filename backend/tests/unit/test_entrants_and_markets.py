@@ -11,7 +11,7 @@ from tst.loader import LoadedData
 from tst.sim.actions.products import launch_problems
 from tst.sim.calendar import ym_to_turn
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, LedgerEntry
+from tst.sim.ledger import CASH, USD, LedgerEntry
 from tst.sim.products.phases import product_costs
 from tst.sim.rivals.models import RivalMove
 from tst.sim.rivals.startups import alive_startups, found_entrants, is_entrant
@@ -40,7 +40,7 @@ def test_every_entrant_is_founded_in_its_month(loaded: LoadedData, seed: int) ->
             played[month] = found_entrants(at(state, month), RngFactory(seed), loaded.balance, data)
         state, all_entries, moves = played[month]
         company = next(c for c in state.companies if c.name == entrant.name)
-        entries = [e for e in all_entries if e.company_id == company.id]
+        entries = [e for e in all_entries if e.entity_id == company.id]
         assert company.founded_turn == month and company.is_startup and is_entrant(company, data)
         # M50b: two entrants may share a month (MySpace and Skype, August 2003)
         assert [m.action for m in moves if m.company_id == company.id] == ["founded"]
@@ -87,15 +87,15 @@ def test_entrants_do_not_count_toward_the_startup_cap(loaded: LoadedData) -> Non
 
 def test_square_is_founded_in_a_played_march_2010(loaded: LoadedData) -> None:
     state = fresh_game(loaded)
-    balances = {**rival_cash(state, loaded), (1, CASH): 500_000_000}
+    balances = {**rival_cash(state, loaded), (1, CASH, USD): 500_000_000}
     for _ in range(3):
         out = advance_turn(
             state, Decisions(), RngFactory(3), loaded.balance, loaded.game_data, balances
         )
         for e in out.ledger_entries:
             for line in e.lines:
-                balances[(e.company_id, line.account)] = (
-                    balances.get((e.company_id, line.account), 0) + line.amount
+                balances[(e.entity_id, line.account, line.currency)] = (
+                    balances.get((e.entity_id, line.account, line.currency), 0) + line.amount
                 )
         state = out.new_state
         founded = [m for m in out.rival_moves if m.action == "founded" and "Square" in m.detail]

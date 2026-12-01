@@ -220,8 +220,7 @@ def apply_pharma(
                 raise PharmaRuleError("a price must be positive and support within 0-2")
             state = _energy(state, action.actor_id, "price", balance)
             new = replace(drug, list_cents=action.list_cents, support=action.support)
-            state = replace(
-                state,
+            state = state.evolve(
                 pharma_drugs=tuple(
                     new if d.programme_id == p.id else d for d in state.pharma_drugs
                 ),
@@ -242,7 +241,7 @@ def apply_pharma(
                 replace(q, quality=action.level) if q.id == plant.id else q
                 for q in state.pharma_plants
             )
-            return Outcome(replace(state, pharma_plants=rows))
+            return Outcome(state.evolve(pharma_plants=rows))
         case ChooseCmo():
             cmo = next((c for c in pd.file(data).cmos if c.name == action.cmo), None)
             if cmo is None or action.plant not in cmo.kinds:
@@ -257,7 +256,7 @@ def apply_pharma(
             row = Supply(
                 sid, company_id, cmo.name, action.plant, cmo.capacity[action.plant], state.turn
             )
-            return Outcome(replace(state, pharma_supply=(*ended, row)))
+            return Outcome(state.evolve(pharma_supply=(*ended, row)))
         case LicenseAsset():
             state = _energy(state, action.actor_id, "deal", balance)
             state, entries, logs = licensing.take_asset(

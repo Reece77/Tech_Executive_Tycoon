@@ -18,7 +18,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
@@ -147,4 +148,4 @@ def draw_growth(state: GameState, rng: RngFactory, balance: Balance, data: GameD
         g = draws.gen(rng, state.turn, draws.WORLD, draws.GROWTH, year, text_key(region))
         rows.append((year, ri, float(band.lo + (band.hi - band.lo) * g.random())))
     world = replace(world, growth=tuple(rows))
-    return replace(state, telecom=replace(state.telecom, world=world))
+    return state.evolve(telecom=replace(state.telecom, world=world))

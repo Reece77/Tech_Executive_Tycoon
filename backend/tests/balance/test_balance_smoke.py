@@ -28,7 +28,7 @@ def test_strategy_plays_and_books_balance(loaded: LoadedData, strategy: str) -> 
             STRATEGIES[strategy](game)
             game.turn()
         per_company: dict[int, int] = defaultdict(int)
-        for (company, _account), cents in game.balances.items():
+        for (company, _account, _currency), cents in game.balances.items():
             per_company[company] += cents
         assert all(total == 0 for total in per_company.values()), per_company
         assert len(game.founder_value) == game.state.turn + 1 or game.state.ended

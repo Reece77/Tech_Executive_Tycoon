@@ -56,7 +56,7 @@ def load_fabs(
     if not has_table(session, FabRow):
         return state
     fabs = tuple(fab_from(r) for r in session.scalars(select(FabRow).order_by(FabRow.facility_id)))
-    return replace(state, fabs=fabs)
+    return state.evolve(fabs=fabs)
 
 
 def sync_fabs(

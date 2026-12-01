@@ -40,8 +40,8 @@ from tst.sim.ledger import (
     SALARIES,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.org.divisions import division_of_unit
@@ -238,7 +238,7 @@ def open_search(
         fee_entries = (
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Search by interest: {action.interest}",
                 debit=RECRUITING,
                 credit=CASH,
@@ -261,7 +261,7 @@ def open_search(
         city=city,
         interest=action.interest,
     )
-    return Outcome(replace(with_search(state, search), next_ids=ids), fee_entries)
+    return Outcome((with_search(state, search)).evolve(next_ids=ids), fee_entries)
 
 
 def search_city(
@@ -419,7 +419,7 @@ def make_offer(state: GameState, action: MakeOffer, balance: Balance, data: Game
         plan_id=action.plan_id,
         unit_id=unit_id,
     )
-    state = replace(with_offer(state, offer), next_ids=ids)
+    state = (with_offer(state, offer)).evolve(next_ids=ids)
     if action.agreed:
         from tst.sim.hiring.phases import accept_agreed
 
@@ -461,9 +461,9 @@ def fire(state: GameState, action: Fire, balance: Balance, data: GameData) -> Ou
         entries = (
             LedgerEntry(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Severance: {person.first_name} {person.last_name}",
-                lines=(LedgerLine(SALARIES, severance, d), LedgerLine(CASH, -severance, d)),
+                lines=(ledger_line(SALARIES, severance, d), ledger_line(CASH, -severance, d)),
             ),
         )
     penalty = (

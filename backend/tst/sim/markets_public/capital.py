@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import exact, times
+
 from tst.sim.data_models import Balance
 from tst.sim.errors import InvalidActionError
 from tst.sim.finance.captable import fd_shares
@@ -13,7 +15,6 @@ from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.ipo import PUBLIC_HOLDERS
 from tst.sim.markets_public.models import PublicCompany
-from tst.sim.money import exact, times
 from tst.sim.state import GameState, public_of, with_cap_entry, with_public
 
 
@@ -63,7 +64,7 @@ def buyback(
     state = with_cap_entry(state, replace(entry, shares=entry.shares - shares))
     posted = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"Buyback: {shares:,} shares at ${price / pf.PCT:,.2f}",
         debit=COMMON_EQUITY,
         credit=CASH,
@@ -107,14 +108,14 @@ def secondary(
     else:
         entry_id, ids = state.next_ids.take("cap_entry")
         state = with_cap_entry(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             CapEntry(
                 entry_id, company_id, "group", "common", shares, state.turn, name=PUBLIC_HOLDERS
             ),
         )
     posted = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"Secondary offering: {shares:,} shares at ${price / pf.PCT:,.2f}, net of fees",
         debit=CASH,
         credit=COMMON_EQUITY,

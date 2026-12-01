@@ -11,15 +11,15 @@ December 2025's prices and `base_utilisation`, and equity the balance.
 
 from __future__ import annotations
 
-from dataclasses import replace
 from fractions import Fraction
 from typing import Final
+
+from simcore.kernel.money import exact
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.fabs import market
 from tst.sim.fabs import nodes as nd
-from tst.sim.ledger import CASH, COMMON_EQUITY, DEBT, PPE, LedgerEntry, LedgerLine
-from tst.sim.money import exact
+from tst.sim.ledger import CASH, COMMON_EQUITY, DEBT, PPE, LedgerEntry, ledger_line
 from tst.sim.rivals.models import CHAIN_KEY
 from tst.sim.rng import RngFactory
 from tst.sim.state import CompanyState, GameState
@@ -144,13 +144,13 @@ def materialise(
         entries.append(
             LedgerEntry(
                 turn=turn,
-                company_id=cid,
+                entity_id=cid,
                 memo=f"{spec.name}: opening books (41.1)",
                 lines=(
-                    LedgerLine(CASH, cash),
-                    LedgerLine(PPE, plant),
-                    LedgerLine(DEBT, -debt),
-                    LedgerLine(COMMON_EQUITY, -equity),
+                    ledger_line(CASH, cash),
+                    ledger_line(PPE, plant),
+                    ledger_line(DEBT, -debt),
+                    ledger_line(COMMON_EQUITY, -equity),
                 ),
             )
         )
@@ -182,8 +182,7 @@ def materialise(
         for g in wd.all_goods(data)
     )
     cycles = tuple(RegionCycle(region=r.key, turn=last) for r in data.regions)
-    state = replace(
-        state,
+    state = state.evolve(
         companies=tuple(sorted(companies, key=lambda c: c.id)),
         chain_companies=tuple(records),
         world_facilities=tuple(facilities),

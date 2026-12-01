@@ -61,7 +61,7 @@ def give_shares(
         person_id=person_id,
         name=group,
     )
-    return with_cap_entry(replace(state, next_ids=ids), entry)
+    return with_cap_entry(state.evolve(next_ids=ids), entry)
 
 
 def move_person_shares(

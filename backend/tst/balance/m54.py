@@ -79,8 +79,8 @@ def footprint(game: Game) -> tuple[object, ...]:
         tuple(m for m in s.fx.months if m.company_id == pid),
         tuple(h for h in s.fx.hedges if h.company_id == pid),
         tuple(p for p in s.fx.programmes if p.company_id == pid),
-        tuple(v for (c, a), v in game.balances.items() if c == pid and a in FX_ACCOUNTS and v),
-        tuple(e for e in entries if e.company_id == pid and e.memo.startswith(TRANSLATION_MEMO)),
+        tuple(v for (c, a, _), v in game.balances.items() if c == pid and a in FX_ACCOUNTS and v),
+        tuple(e for e in entries if e.entity_id == pid and e.memo.startswith(TRANSLATION_MEMO)),
     )
 
 
@@ -194,7 +194,7 @@ def bank_run(
         reserves_cents=capital,
         capital_in_cents=capital,
     )
-    state = replace(state, finserv=replace(state.finserv, banks=(bank,)))
+    state = state.evolve(finserv=replace(state.finserv, banks=(bank,)))
     rng = RngFactory(seed)
     records: list[BankMonth] = []
     for turn in range(start, ym_to_turn(last, 12) + 1):
@@ -263,10 +263,11 @@ def target5_profits(seed: int, hedge_share: float) -> list[int]:
     amendment)."""
     from dataclasses import replace
 
+    from simcore.kernel.money import times
+
     from tst.sim.calendar import turn_to_ym, ym_to_turn
     from tst.sim.fx import phase as fx_phase
     from tst.sim.fx.actions import with_programme
-    from tst.sim.money import times
 
     b, d = loaded().balance, loaded().game_data
     start = ym_to_turn(FX_FIRST, 1)
@@ -356,7 +357,7 @@ def target4(seed: int) -> list[float]:
         [],
     )
     net = Network(1, PLAYER, NA, s.turn, acceptance=NETWORK_SHARE**pb.acceptance_exponent)
-    game.state = replace(s, finserv=replace(s.finserv, networks=(net,)))
+    game.state = s.evolve(finserv=replace(s.finserv, networks=(net,)))
     shares = []
     for _ in range(NETWORK_YEARS * 12):
         game.turn()

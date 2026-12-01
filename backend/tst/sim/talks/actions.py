@@ -21,12 +21,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Final, Literal
 
+from simcore.kernel.money import times
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import TalkRuleError
 from tst.sim.ledger import LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.press import moments
 from tst.sim.press.models import Promise
 from tst.sim.rng import RngFactory
@@ -228,7 +229,7 @@ def _grant(state: GameState, person_id: int, equity_bp: int) -> GameState:
     if pool is None or shares <= 0:
         raise TalkRuleError("the option pool has no room")
     gid, ids = state.next_ids.take("grant")
-    state = with_cap_entry(replace(state, next_ids=ids), replace(pool, shares=pool.shares - shares))
+    state = with_cap_entry(state.evolve(next_ids=ids), replace(pool, shares=pool.shares - shares))
     return with_grant(
         state,
         OptionGrant(
@@ -315,7 +316,7 @@ def _one_to_one(
             raise TalkRuleError("that promotion cannot be promised")
         prid, ids = state.next_ids.take("promise")
         state = with_promise(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Promise(
                 id=prid,
                 company_id=cid,

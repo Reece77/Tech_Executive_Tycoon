@@ -14,7 +14,7 @@ import math
 from collections.abc import Sequence
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
 
 HOURS_A_YEAR: Final = 8760  # tunable-exempt: calendar
 KW_PER_MW: Final = 1000  # tunable-exempt: units

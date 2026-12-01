@@ -150,7 +150,7 @@ def apply_outages(
                     worst = (gone, cloud.id, rseg.segment)
         outage_id, ids = state.next_ids.take("outage")
         state = with_outage(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Outage(outage_id, facility_id, company, state.turn, lost_total),
         )
         if company in players:
@@ -167,7 +167,7 @@ def apply_outages(
             queued_for.add(company)
             queued_id, ids = state.next_ids.take("queued")
             state = with_queued(
-                replace(state, next_ids=ids),
+                state.evolve(next_ids=ids),
                 QueuedEvent(
                     id=queued_id,
                     company_id=company,

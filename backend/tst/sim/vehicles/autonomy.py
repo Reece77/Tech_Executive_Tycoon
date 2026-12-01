@@ -18,12 +18,13 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
-from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, player_companies, with_product
 from tst.sim.vehicles import draws
@@ -65,7 +66,7 @@ def december_approvals(
                     )
                 )
     world = replace(state.vehicle_world, approved=tuple(approved))
-    return replace(state, vehicle_world=world), logs
+    return state.evolve(vehicle_world=world), logs
 
 
 def cars_on_road(
@@ -116,7 +117,7 @@ def incidents_month(
                         state.turn,
                         product.company_id,
                         f"Recall: {product.name} ({vb.levels[level].label})",
-                        (LedgerLine(GENERAL_ADMIN, cost), LedgerLine(CASH, -cost)),
+                        (ledger_line(GENERAL_ADMIN, cost), ledger_line(CASH, -cost)),
                     )
                 )
             current = state.product(product.id)
@@ -129,8 +130,7 @@ def incidents_month(
                 product.company_id, region, level, state.turn + vb.incident.suspend_months
             )
             world = replace(world, suspensions=(*world.suspensions, sus))
-            state = replace(
-                state,
+            state = state.evolve(
                 vehicle_world=world,
                 incidents=(
                     *state.incidents,
@@ -154,5 +154,5 @@ def incidents_month(
     world = state.vehicle_world
     live = tuple(s for s in world.suspensions if s.until_turn > state.turn)
     if live != world.suspensions:
-        state = replace(state, vehicle_world=replace(world, suspensions=live))
+        state = state.evolve(vehicle_world=replace(world, suspensions=live))
     return state, entries, logs

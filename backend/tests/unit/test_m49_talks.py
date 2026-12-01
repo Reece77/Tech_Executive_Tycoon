@@ -18,7 +18,7 @@ from tst.loader import LoadedData, load_all
 from tst.sim.actions import apply_action
 from tst.sim.errors import TalkRuleError
 from tst.sim.events.models import Effect, EventChoice, GameEvent
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.medical.models import Recall
 from tst.sim.press import moments, promises
 from tst.sim.press.models import PressMoment
@@ -30,7 +30,7 @@ from tst.sim.talks.actions import TalkOutcome, outcome_action
 from tst.sim.talks.config import MOVES, ONE_TO_ONE_MOVES
 from tst.sim.talks.models import Move, Talk
 
-RICH = {(1, CASH): 10**14}
+RICH = {(1, CASH, USD): 10**14}
 LOADED = load_all(Path(__file__).resolve().parents[2] / "data")
 SALARY = 10_000_000
 

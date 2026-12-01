@@ -14,7 +14,7 @@ from tst.balance import m21
 from tst.sim.fabs import market as fm
 from tst.sim.fabs.actions import BuildFab
 from tst.sim.geopolitics import world
-from tst.sim.ledger import TARIFFS
+from tst.sim.ledger import TARIFFS, USD
 
 
 def test_a_subsidiary_sits_in_the_country_chosen() -> None:
@@ -85,10 +85,14 @@ def test_intra_group_chips_carry_the_border_tariff_in_their_transfer_price() -> 
     assert fab is not None and fab.month is not None
     price = next(p for cid, _, p, _ in fab.month.group if cid == co["device"])
     assert price > 0
-    paid = game.balances.get((co["device"], TARIFFS), 0) - before.get((co["device"], TARIFFS), 0)
+    paid = game.balances.get((co["device"], TARIFFS, USD), 0) - before.get(
+        (co["device"], TARIFFS, USD), 0
+    )
     border = round(Fraction(round(price)) * Fraction("0.25"))
     assert paid >= border  # the border tariff, and any on the devices' own sales
-    assert game.balances.get((co["fab"], TARIFFS), 0) == before.get((co["fab"], TARIFFS), 0)
+    assert game.balances.get((co["fab"], TARIFFS, USD), 0) == before.get(
+        (co["fab"], TARIFFS, USD), 0
+    )
 
 
 @pytest.mark.parametrize("country", ["japan", "south_korea"])

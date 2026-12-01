@@ -21,6 +21,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Final
 
+from simcore.kernel.money import times
+
 from tst.sim.calendar import history_floor_turn
 from tst.sim.commodities.config import SupplierGood
 from tst.sim.data_models import Balance, GameData
@@ -33,14 +35,13 @@ from tst.sim.ledger import (
     GENERAL_ADMIN,
     MINERAL_PROPERTIES,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mining import prices
 from tst.sim.mining.actions import LINK, closed, group_ids, mine_name
 from tst.sim.mining.draws import BID, CHOICE, mining_draws, region_draws
 from tst.sim.mining.models import Mine, MineDeal, RivalBid
-from tst.sim.money import times
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
@@ -198,7 +199,7 @@ def region_month(
 def _queue(state: GameState, template: str) -> GameState:
     qid, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=state.player.id,
@@ -220,7 +221,7 @@ def arbitration_month(
     if turn < mine.arbitration_due:
         entry = LedgerEntry.transfer(
             turn=turn,
-            company_id=mine.company_id,
+            entity_id=mine.company_id,
             memo=f"Arbitration: {name}",
             debit=GENERAL_ADMIN,
             credit=CASH,
@@ -238,7 +239,7 @@ def arbitration_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=mine.company_id,
+                entity_id=mine.company_id,
                 memo=f"Arbitration award: {name}",
                 debit=CASH,
                 credit=DISPOSAL,
@@ -328,7 +329,7 @@ def mining_step(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=cid,
+                        entity_id=cid,
                         memo=f"{memo}: {name}",
                         debit=debit,
                         credit=CASH,
@@ -366,7 +367,7 @@ def mining_step(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=cid,
+                            entity_id=cid,
                             memo=f"State partner buys {share:.0%}: {name}",
                             debit=CASH,
                             credit=MINERAL_PROPERTIES,
@@ -378,10 +379,10 @@ def mining_step(
             else:
                 proceeds = times(book, nb.sell_out_share) if step == "sell_out" else 0
                 lines = [
-                    LedgerLine(CASH, proceeds),
-                    LedgerLine(ARO, owed),
-                    LedgerLine(MINERAL_PROPERTIES, -book),
-                    LedgerLine(DISPOSAL, book - owed - proceeds),
+                    ledger_line(CASH, proceeds),
+                    ledger_line(ARO, owed),
+                    ledger_line(MINERAL_PROPERTIES, -book),
+                    ledger_line(DISPOSAL, book - owed - proceeds),
                 ]
                 lines = [x for x in lines if x.amount]
                 if len(lines) >= 2:

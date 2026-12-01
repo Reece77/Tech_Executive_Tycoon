@@ -85,7 +85,7 @@ def load_power(
     for kind, items in found.items():
         state = replace(state, **{kind: tuple(items)})  # type: ignore[arg-type]
     if world is not None:
-        state = replace(state, power_world=world)
+        state = state.evolve(power_world=world)
     return state
 
 

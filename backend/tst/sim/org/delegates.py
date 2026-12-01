@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.kernel.money import BP_DENOMINATOR, Cents
 
 from tst.sim.actions import (
     Action,
@@ -29,9 +30,8 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import SimError
 from tst.sim.hiring.formulas import energy_cost
 from tst.sim.hiring.models import Candidate, Channel
-from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import BP_DENOMINATOR, Cents
 from tst.sim.org.models import POTENTIAL_LEVELS, HiringPlan, PlanActivity, PlanFocus
 from tst.sim.org.upkeep import release_job_posts
 from tst.sim.people.models import PA_KEY
@@ -114,7 +114,7 @@ class _Run:
     """Accumulates one phase 2: the state, running balances, and everything to report."""
 
     state: GameState
-    balances: dict[tuple[int, AccountCode], Cents]
+    balances: dict[tuple[int, AccountCode, CurrencyCode], Cents]
     rng: RngFactory
     balance: Balance
     data: GameData
@@ -238,7 +238,7 @@ def run_delegates(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:
     """Phase 2 for every company's delegates (ADR-0015). Plans act in id order."""
     run = _Run(state=state, balances=dict(balances), rng=rng, balance=balance, data=data)

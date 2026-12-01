@@ -155,3 +155,8 @@ Ids reserved before parallel lanes start, so two lanes never pick the same one (
 ## Amendment (M57r-A, review 10 item 5, 2026-11-28)
 
 Draws that belong to an entity named by a data key use that key, never a list position, a file's order or a storage id: `tst.sim.rng.text_key(key)` is the first 48 bits of the key's BLAKE2b digest (pinned by `tests/unit/test_m57r_a_rng_keys.py`). The `scenario` stream's M52 added rivals use `(1_000_000, text_key(category key), k)` with rival key `(20, text_key(category key), k)`, no longer the category's position. Older streams keyed by a region or category index (the `market`, `commodity`, `power`, `region_risk`, `vehicles`, `robotics`, `pharma` and `dynasty` rows) are unchanged: their milestones fixed the data order, and moving them would reseed every save for no reported fault (M57r-A follow-up).
+
+## Amendment (M56, SC-3, 2026-12-01): the table is sim-core's
+
+The derivation and the factory are sim-core's (`simcore.kernel.rng`, SC-0002), unchanged to the bit. Ids 1-19 and 99 are sim-core's core streams, with TST's names and meanings (`board` is TST's alias of core `governance`, 17); ids 4, 5, 15, 16 and 18 stay TST's through `legacy_reserved`. TST's own rows (55 since M55's `media`) are `tst.sim.rng.OWN_ROWS`, built into the table with `StreamTable.build(OWN_ROWS, aliases={"board": "governance"}, legacy_reserved=True)`; a new TST stream takes an id outside 1-19, 99 and 200-299. `tests/unit/test_m56_streams.py` replays sim-core's recorded draws for every TST row.
+

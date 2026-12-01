@@ -71,7 +71,7 @@ def keep_brand(path: Path, data: LoadedData, target: int) -> None:
         price = max(round(max(book, 0) * PREMIUM), 1_000_000_00)
         top_up = LedgerEntry.transfer(
             turn=before.turn,
-            company_id=1,
+            entity_id=1,
             memo="E2E funding for an acquisition",
             debit=CASH,
             credit=COMMON_EQUITY,

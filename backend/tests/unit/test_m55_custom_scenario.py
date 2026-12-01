@@ -15,7 +15,7 @@ from tst.balance import m52
 from tst.balance.game import Game
 from tst.loader import LoadedData
 from tst.sim.errors import InvalidCustomScenarioError
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.modes import custom
 from tst.sim.modes.custom_config import CustomScenario
 
@@ -53,7 +53,7 @@ def test_a_media_edit_round_trips_through_a_file(tmp_path: Path, loaded: LoadedD
     spotify = _company(edited, "Spotify")
     assert edited.state.company(spotify).failed_turn == edited.state.turn
     netflix_e, netflix_o = _company(edited, "Netflix"), _company(original, "Netflix")
-    assert edited.balances[(netflix_e, CASH)] == 2 * original.balances[(netflix_o, CASH)]
+    assert edited.balances[(netflix_e, CASH, USD)] == 2 * original.balances[(netflix_o, CASH, USD)]
 
     a = m52.month_digests(edited, MONTHS)
     c = m52.month_digests(m52.start_custom(loaded, back, 5), MONTHS)

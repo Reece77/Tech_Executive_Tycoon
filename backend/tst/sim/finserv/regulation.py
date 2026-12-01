@@ -16,12 +16,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import times
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import month_to_turn
 from tst.sim.finserv.data import file, in_finance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.state import GameState
 
 JANUARY = 1  # tunable-exempt: calendar
@@ -90,7 +91,7 @@ def group_review_month(
                 )
             )
         banks.append(b)
-    return replace(state, finserv=replace(state.finserv, banks=tuple(banks))), logs
+    return state.evolve(finserv=replace(state.finserv, banks=tuple(banks))), logs
 
 
 def news_month(state: GameState, balance: Balance, data: GameData) -> list[LogItem]:

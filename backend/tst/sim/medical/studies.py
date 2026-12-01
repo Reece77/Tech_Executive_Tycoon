@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import MedicalRuleError
 from tst.sim.ledger import CASH, RESEARCH, LedgerEntry
@@ -18,7 +20,6 @@ from tst.sim.medical import data as md
 from tst.sim.medical import draws
 from tst.sim.medical.config import StudyKind
 from tst.sim.medical.models import Design, Study
-from tst.sim.money import times
 from tst.sim.products.models import Product
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
@@ -110,7 +111,7 @@ def start(
         due_turn=state.turn + months,
         cost_cents=cost,
     )
-    state = replace(state, med_studies=(*state.med_studies, study))
+    state = state.evolve(med_studies=(*state.med_studies, study))
     log = inbox_item(
         state.turn,
         product.company_id,
@@ -146,7 +147,7 @@ def month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=s.company_id,
+                    entity_id=s.company_id,
                     memo=f"Clinical study {s.id}: {product.name if product else s.product_id}",
                     debit=RESEARCH,
                     credit=CASH,
@@ -165,7 +166,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=s.company_id,
+                            entity_id=s.company_id,
                             memo=f"Redesign after study {s.id}: {product.name}",
                             debit=RESEARCH,
                             credit=CASH,
@@ -184,8 +185,8 @@ def month(
                     patients=s.patients,
                 )
             )
-        state = replace(
-            state, med_studies=tuple(s2 if x.id == s.id else x for x in state.med_studies)
+        state = state.evolve(
+            med_studies=tuple(s2 if x.id == s.id else x for x in state.med_studies)
         )
     return state, entries, logs
 
@@ -200,4 +201,4 @@ def _read_out(state: GameState, s: Study, ok: bool, balance: Balance, data: Game
             return replace(d, evidence=min(1.0, d.evidence + k.evidence))
         return replace(d, redesign_until=state.turn + balance.medical.study.redesign_months)
 
-    return replace(state, med_designs=tuple(change(d) for d in state.med_designs))
+    return state.evolve(med_designs=tuple(change(d) for d in state.med_designs))

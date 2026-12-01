@@ -12,14 +12,13 @@ the LLM may rewrite it later from the same lines (write_pending), never adding f
 
 from __future__ import annotations
 
-from dataclasses import replace
+from simcore.kernel.money import Cents, format_money
 
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.statements import projected_runway
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.modes.models import QuarterMark
-from tst.sim.money import Cents, format_money
 from tst.sim.org.divisions import support_pools
 from tst.sim.org.executives import seats_in_play
 from tst.sim.org.models import SEATS, ExecDecision
@@ -175,7 +174,7 @@ def mark_quarter(state: GameState, balance: Balance) -> GameState:
         for p in state.company_products(state.player.id)
         if p.status != "retired"
     )
-    return replace(state, quarter_marks=marks)
+    return state.evolve(quarter_marks=marks)
 
 
 def _pitching(state: GameState, holder: int, voice: Voice, since: int) -> str:

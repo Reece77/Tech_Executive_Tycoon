@@ -19,7 +19,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import turn_to_ym
 
 MONTHS: Final = 12  # tunable-exempt: months a year

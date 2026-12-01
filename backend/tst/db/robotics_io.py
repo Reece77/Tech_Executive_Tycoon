@@ -104,7 +104,7 @@ def load_robotics(
     for kind, items in found.items():
         state = replace(state, **{kind: tuple(items)})  # type: ignore[arg-type]
     if world is not None:
-        state = replace(state, robotics_world=world)
+        state = state.evolve(robotics_world=world)
     return state
 
 

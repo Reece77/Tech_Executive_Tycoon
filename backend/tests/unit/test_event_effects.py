@@ -13,7 +13,7 @@ from tst.loader import LoadedData
 from tst.sim.actions import ChooseEvent
 from tst.sim.errors import CriticalEventOpenError, EventError
 from tst.sim.events.models import Effect, EventChoice, GameEvent
-from tst.sim.ledger import CASH, OTHER_INCOME
+from tst.sim.ledger import CASH, OTHER_INCOME, USD
 from tst.sim.people.relationships import pair_key
 from tst.sim.state import GameState, with_event
 
@@ -58,7 +58,7 @@ def test_each_effect_applies_when_chosen(loaded: LoadedData) -> None:
     s = game.state
     product = s.company_products(1)[0].id
     rel_before = s.relationship_map()[pair_key(A, B)].value
-    cash_before = game.balances[(1, CASH)]
+    cash_before = game.balances[(1, CASH, USD)]
     customers_before = s.segments_of(product)[0].customers
     effects = (
         Effect("morale_delta", f"person:{A}", 10),
@@ -83,7 +83,7 @@ def test_each_effect_applies_when_chosen(loaded: LoadedData) -> None:
         game.act(ChooseEvent(1, event.id, "B"))
     after = game.state
     assert after.person_state(A).morale == pytest.approx(min(100, s.person_state(A).morale + 10))  # type: ignore[operator]
-    assert game.balances[(1, CASH)] == cash_before - 1_500_000
+    assert game.balances[(1, CASH, USD)] == cash_before - 1_500_000
     p0, p1 = s.product(product), after.product(product)
     assert p1.quality == p0.quality + 3 and p1.brand == p0.brand + 5  # type: ignore[union-attr]
     assert after.segments_of(product)[0].customers == pytest.approx(customers_before * 0.97)
@@ -111,7 +111,7 @@ def test_a_gain_posts_to_other_income_and_resign_gives_notice(loaded: LoadedData
     )
     game.state = with_event(game.state, event)
     game.act(ChooseEvent(1, event.id, "A"))
-    assert game.balances[(1, OTHER_INCOME)] == -300_000
+    assert game.balances[(1, OTHER_INCOME, USD)] == -300_000
     assert game.state.employment_of(A).status == "notice"  # type: ignore[union-attr]
     with pytest.raises(EventError):
         game.act(ChooseEvent(1, event.id, "B"))  # answered already

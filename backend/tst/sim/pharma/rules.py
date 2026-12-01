@@ -10,8 +10,6 @@ not orphan, its US approval is at least 9 years old (13 for a biologic; 13 for b
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.pharma import data as pd
@@ -55,7 +53,7 @@ def january(
         if not pill_fixed(state, year) and float(g.random()) < rb.pill_fix_chance:
             rules.append(Rule(year, "pill_fix"))
     rules.append(Rule(year, "ira_round", drugs, discount))
-    state = replace(state, pharma_rules=tuple(rules))
+    state = state.evolve(pharma_rules=tuple(rules))
     history = sum(1 for r in pd.file(data).rivals for d in r.drugs if d.ira_year == year)
     places = max(0, drugs - history)
     picked = {i.programme_id for i in state.pharma_ira}
@@ -92,5 +90,5 @@ def january(
             )
         )
     if picks:
-        state = replace(state, pharma_ira=(*state.pharma_ira, *picks))
+        state = state.evolve(pharma_ira=(*state.pharma_ira, *picks))
     return state, logs

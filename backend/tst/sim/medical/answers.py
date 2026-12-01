@@ -12,13 +12,14 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import format_money, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import GameEvent
 from tst.sim.ledger import CASH, RECALLS, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.medical import data as md
 from tst.sim.medical.models import Inspection, Recall
-from tst.sim.money import format_money, times
 from tst.sim.state import GameState, with_product
 
 CORRECT_BACK: Final = 0.4  # tunable-exempt: the template's text states it (describe.py)
@@ -56,7 +57,7 @@ def medical_step(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=r.company_id,
+                entity_id=r.company_id,
                 memo=f"Recall cost avoided ({step}): {product.name}",
                 debit=CASH,
                 credit=RECALLS,
@@ -87,7 +88,7 @@ def _warning(
             state = with_product(state, replace(p, brand=max(0.0, p.brand - ib.warning_brand_hit)))
     iid = max((i.id for i in state.med_inspections), default=0) + 1
     rec = Inspection(iid, company_id, md.FDA, turn, "warning_letter", until, 0, True)
-    state = replace(state, med_inspections=(*state.med_inspections, rec))
+    state = state.evolve(med_inspections=(*state.med_inspections, rec))
     log = inbox_item(
         turn,
         company_id,

@@ -8,13 +8,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import BP_DENOMINATOR
+
 from tst.sim.calendar import START_YEARS, start_turn_of, turn_to_ym, ym_to_turn
 from tst.sim.data_models import GameData, IncumbentProduct, incumbent_regions
 from tst.sim.geo.formulas import regional_d0, regional_growth, regional_price_cents
 from tst.sim.geo.models import ProductRegion, RegionalMarket, RegionalSegment
 from tst.sim.hiring.models import INCUMBENT_PRODUCT_BLOCK, INCUMBENT_PRODUCT_IDS_FROM
-from tst.sim.money import BP_DENOMINATOR
 from tst.sim.products.formulas import held_feature_points, monthly_growth
 from tst.sim.products.models import MarketSegment, Product, ProductSegment
 from tst.sim.rivals.models import INCUMBENT_KEY

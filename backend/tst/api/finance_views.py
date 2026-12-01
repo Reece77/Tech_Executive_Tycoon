@@ -11,6 +11,8 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Any
 
+from simcore.kernel.money import Cents
+
 from tst.api.schemas.finance import (
     BalanceSheetOut,
     BoardMeetingOut,
@@ -96,7 +98,6 @@ from tst.sim.ledger import CASH
 from tst.sim.mna.exit import sale_of
 from tst.sim.modes.models import world_start_turn
 from tst.sim.modes.scenarios import bonus_reached
-from tst.sim.money import Cents
 from tst.sim.snapshot import CompanySnapshot
 from tst.sim.state import GameState, listed_id
 

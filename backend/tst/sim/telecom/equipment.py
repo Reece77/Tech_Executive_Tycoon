@@ -27,10 +27,11 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities import goods
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.products.models import SELLING, Product
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
@@ -211,7 +212,7 @@ def dark_month(
         out.append(r)
     if not changed:
         return state, []
-    return replace(state, telecom=replace(t, radios=tuple(out))), logs
+    return state.evolve(telecom=replace(t, radios=tuple(out))), logs
 
 
 def _vendor_label(vendor: str, data: GameData) -> str:
@@ -248,7 +249,7 @@ def seeded_bans_month(
                 years = rw.lo + (rw.hi - rw.lo) * g.random()
                 bans.append(SeededBan(vendor, r.key, a.key, start, start + round(years * 12)))
         t = replace(t, world=replace(t.world, bans=tuple(bans)))
-        state = replace(state, telecom=t)
+        state = state.evolve(telecom=t)
     for b in state.telecom.world.bans:
         if b.announced_turn != state.turn:
             continue

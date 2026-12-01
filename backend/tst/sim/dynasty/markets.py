@@ -11,7 +11,8 @@ unchanged (52.5 target 1)."""
 
 from __future__ import annotations
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import CategoryDef
 from tst.sim.dynasty.config import DynastyBalance
 from tst.sim.research.data import ErasFile, rate_in

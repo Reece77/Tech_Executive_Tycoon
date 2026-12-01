@@ -9,6 +9,8 @@ Usage: uv run --project backend python tools/m35b_play_diff.py [seed]
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from collections import Counter
 from dataclasses import replace
@@ -42,7 +44,7 @@ def books(data: LoadedData, seed: int) -> list[Entry]:
         assert game.last_result is not None
         for e in game.last_result.ledger_entries:
             out.append(
-                (e.turn, e.company_id, e.memo, tuple((x.account, x.amount) for x in e.lines))
+                (e.turn, e.entity_id, e.memo, tuple((x.account, x.amount) for x in e.lines))
             )
     return out
 

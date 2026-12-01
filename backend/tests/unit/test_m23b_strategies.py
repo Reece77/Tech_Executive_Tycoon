@@ -12,7 +12,7 @@ from tst.balance import m18, m21, strategies_v3
 from tst.balance.game import PLAYER, Game, start_game
 from tst.sim.exploration import pipeline as xp
 from tst.sim.exploration.models import Hole, Project
-from tst.sim.ledger import CASH, COMMON_EQUITY, INTERCOMPANY_PURCHASES, INTERCOMPANY_SALES
+from tst.sim.ledger import CASH, COMMON_EQUITY, INTERCOMPANY_PURCHASES, INTERCOMPANY_SALES, USD
 from tst.sim.state import reach_stage, with_company
 
 
@@ -22,8 +22,10 @@ def _stage_3(seed: int = 1, cash: int = 10**12) -> Game:
     game = start_game(loaded, seed)
     state = with_company(game.state, reach_stage(game.state.player, 3, 0))
     game.state = m18.add_geologists(state, loaded, 12.0, 2)
-    game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) + cash
-    game.balances[(PLAYER, COMMON_EQUITY)] = game.balances.get((PLAYER, COMMON_EQUITY), 0) - cash
+    game.balances[(PLAYER, CASH, USD)] = game.balances.get((PLAYER, CASH, USD), 0) + cash
+    game.balances[(PLAYER, COMMON_EQUITY, USD)] = (
+        game.balances.get((PLAYER, COMMON_EQUITY, USD), 0) - cash
+    )
     return game
 
 

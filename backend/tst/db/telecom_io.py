@@ -100,7 +100,7 @@ def load_telecom(
     telecom = TelecomState(**{k: tuple(v) for k, v in found.items()})  # type: ignore[arg-type]
     if world is not None:
         telecom = replace(telecom, world=world)
-    return replace(state, telecom=telecom)
+    return state.evolve(telecom=telecom)
 
 
 def sync_telecom(

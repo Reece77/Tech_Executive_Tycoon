@@ -37,7 +37,7 @@ from tst.sim.geopolitics import rules as gr
 from tst.sim.geopolitics import supply, tariffs, tension
 from tst.sim.geopolitics.actions import approval_chance
 from tst.sim.geopolitics.models import Licence, Variant
-from tst.sim.ledger import REVENUE_SUBSCRIPTIONS
+from tst.sim.ledger import REVENUE_SUBSCRIPTIONS, USD
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
@@ -124,7 +124,9 @@ def world_history(d: GameData) -> tuple[tuple[str, float], ...]:
 def accelerator_company(seed: int, data: LoadedData, start: int) -> tuple[Game, int]:
     """An AI-accelerator seller from `start` (`accelerator_state` on a new game)."""
     g = start_game(data, seed, "funded_spinout")
-    g.balances[(PLAYER, "1000_cash")] = g.balances.get((PLAYER, "1000_cash"), 0) + m12b.RICH
+    g.balances[(PLAYER, "1000_cash", USD)] = (
+        g.balances.get((PLAYER, "1000_cash", USD), 0) + m12b.RICH
+    )
     g.state, pid = accelerator_state(replace(g.state, turn=start), data, seed)
     return g, pid
 
@@ -142,8 +144,7 @@ def accelerator_state(state: GameState, data: LoadedData, seed: int) -> tuple[Ga
     state = m12b.hire(state, "account_executive", 2 * SELLERS, seed + 1000)
     sellers = sorted(p.id for p in state.people if p.id not in before)
     east_side = set(sellers[SELLERS:])  # half work remotely from Shenzhen
-    state = replace(
-        state,
+    state = state.evolve(
         people=tuple(replace(p, city="shenzhen") if p.id in east_side else p for p in state.people),
     )
     state = with_company(state, replace(state.player, work_policy="remote"))
@@ -163,18 +164,17 @@ def accelerator_state(state: GameState, data: LoadedData, seed: int) -> tuple[Ga
     need = (NA_CUSTOMERS + east) * seg.units_per_customer / REPLACEMENT * 3
     wafers = round(need / (t.per_wafer * data.balance.chips.chip_yield.base))
     state = m12b.contract(state, pid, "wafer", wafers, wafer, start - 1, 36)
-    state = replace(
-        state,
+    state = state.evolve(
         products=tuple(replace(x, quality=80.0) if x.id == pid else x for x in state.products),
     )
     return state, pid
 
 
 def _revenue_12(g: Game) -> int:
-    before = g.balances.get((PLAYER, REVENUE_SUBSCRIPTIONS), 0)
+    before = g.balances.get((PLAYER, REVENUE_SUBSCRIPTIONS, USD), 0)
     for _ in range(MONTHS):
         g.turn()
-    return -(g.balances.get((PLAYER, REVENUE_SUBSCRIPTIONS), 0) - before)
+    return -(g.balances.get((PLAYER, REVENUE_SUBSCRIPTIONS, USD), 0) - before)
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,7 +224,7 @@ def target_3(seeds: Sequence[int] = SEEDS) -> list[float]:
         for t in range(ym_to_turn(2024, 1), ym_to_turn(2026, 1)):
             s = replace(g.state, turn=t)
             pc = supply.exposure(
-                replace(s, commodity_deals=(china,)),
+                s.evolve(commodity_deals=(china,)),
                 PLAYER,
                 "gallium",
                 data.balance,
@@ -232,7 +232,7 @@ def target_3(seeds: Sequence[int] = SEEDS) -> list[float]:
                 1.0,
             )
             pd = supply.exposure(
-                replace(s, commodity_deals=(dowa,)),
+                s.evolve(commodity_deals=(dowa,)),
                 PLAYER,
                 "gallium",
                 data.balance,
@@ -324,7 +324,7 @@ def target_7(seed: int = 1, turns: int = 60, start: int = ym_to_turn(2018, 1)) -
     for data in (loaded(), without_geopolitics()):
         g = start_game(data, seed, "funded_spinout")
         g.state = replace(g.state, turn=start)
-        before: dict[tuple[int, str], int] = {}
+        before: dict[tuple[int, str, str], int] = {}
         for _ in range(turns):
             if g.state.turn == CONTROLS_FROM:
                 before = dict(g.balances)

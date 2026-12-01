@@ -17,6 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import exact, format_money
+
 from tst.sim.actions.hiring import Outcome, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import GroupRuleError, InvalidActionError
@@ -32,12 +34,11 @@ from tst.sim.ledger import (
     INVESTMENT_SUBSIDIARIES,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
     apply_entries,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact, format_money
 from tst.sim.products.phases import projected_revenue
 from tst.sim.rivals.models import HOLDING_KEY
 from tst.sim.state import (
@@ -134,7 +135,7 @@ def form(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=player.id,
+                entity_id=player.id,
                 memo="Legal fees: forming the holding company",
                 debit=GENERAL_ADMIN,
                 credit=CASH,
@@ -155,7 +156,7 @@ def form(
         # a stable identity for its streams, never the database id (ADR-0013)
         rival_key=(HOLDING_KEY, len(state.holdings)),
     )
-    state = replace(state, companies=(*state.companies, holding))
+    state = state.evolve(companies=(*state.companies, holding))
     state = with_holding(state, Holding(hid, player.id, turn, founder.id))
     # The holding company holds the operating company at book: its shareholders' shares
     # swap one for one, so its paid-in equity is the operating company's net assets.
@@ -165,10 +166,10 @@ def form(
             turn,
             hid,
             f"Formed over {player.name}",
-            (LedgerLine(INVESTMENT_SUBSIDIARIES, book), LedgerLine(COMMON_EQUITY, -book)),
+            (ledger_line(INVESTMENT_SUBSIDIARIES, book), ledger_line(COMMON_EQUITY, -book)),
         )
         if book
-        else LedgerEntry(turn, hid, f"Formed over {player.name}", (LedgerLine(CASH, 0),) * 2)
+        else LedgerEntry(turn, hid, f"Formed over {player.name}", (ledger_line(CASH, 0),) * 2)
     )
     state = with_ownership(
         state,
@@ -200,9 +201,9 @@ def form(
                     tuple(
                         x
                         for x in (
-                            LedgerLine(COMMON_EQUITY, moved),
-                            LedgerLine(INVESTMENT_SUBSIDIARIES, -carrying),
-                            LedgerLine(GOODWILL, -goodwill),
+                            ledger_line(COMMON_EQUITY, moved),
+                            ledger_line(INVESTMENT_SUBSIDIARIES, -carrying),
+                            ledger_line(GOODWILL, -goodwill),
                         )
                         if x.amount
                     ),
@@ -216,12 +217,12 @@ def form(
                     tuple(
                         x
                         for x in (
-                            LedgerLine(INVESTMENT_SUBSIDIARIES, carrying - moved),
-                            LedgerLine(GOODWILL, goodwill),
+                            ledger_line(INVESTMENT_SUBSIDIARIES, carrying - moved),
+                            ledger_line(GOODWILL, goodwill),
                         )
                         if x.amount
                     )
-                    or (LedgerLine(GOODWILL, 0),) * 2,
+                    or (ledger_line(GOODWILL, 0),) * 2,
                 )
             )
         if held.id:
@@ -259,8 +260,7 @@ def _move_listing(state: GameState, old: int, new: int, name: str, turn: int) ->
     option pool move to the holding company; the operating company's cap table becomes the
     holding company's stake beside its option pool and grants (31.2, 31.4)."""
     # The IPO chain's record stays the operating company's history (its IPO, 25.2).
-    state = replace(
-        state,
+    state = state.evolve(
         public_companies=tuple(
             replace(p, company_id=new) if p.company_id == old else p for p in state.public_companies
         ),
@@ -282,8 +282,7 @@ def _move_listing(state: GameState, old: int, new: int, name: str, turn: int) ->
         acquired_turn=turn,
         name=name,
     )
-    state = replace(
-        state,
+    state = state.evolve(
         cap_entries=(
             *(replace(e, company_id=new) if e.id in ids else e for e in state.cap_entries),
             stake,
@@ -311,7 +310,7 @@ def holding_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=hid,
+                entity_id=hid,
                 memo="Group office",
                 debit=GENERAL_ADMIN,
                 credit=CASH,
@@ -345,7 +344,7 @@ def _mirror(
     return [
         LedgerEntry.transfer(
             turn=turn,
-            company_id=payer,
+            entity_id=payer,
             memo=out_memo,
             debit=payer_lines[0],
             credit=payer_lines[1],
@@ -353,7 +352,7 @@ def _mirror(
         ),
         LedgerEntry.transfer(
             turn=turn,
-            company_id=payee,
+            entity_id=payee,
             memo=in_memo,
             debit=payee_lines[0],
             credit=payee_lines[1],

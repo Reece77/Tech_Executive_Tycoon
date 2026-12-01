@@ -20,7 +20,7 @@ from tst.loader import LoadedData
 from tst.sim.errors import GroupRuleError
 from tst.sim.finance.captable import fd_shares, person_shares
 from tst.sim.group.holding import FormHolding, gate
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.state import (
     GameState,
     group_companies,
@@ -119,13 +119,13 @@ def test_the_group_plays_on_balanced_and_reloads_cold(formed: Formed, loaded: Lo
     out = finance_views.statements_out(
         state, lines, "month", loaded, [(m, books[m.company_id]) for m in members]
     )
-    assert balances.get((hid, CASH), 0) >= 0  # the operating company pays up the office
+    assert balances.get((hid, CASH, USD), 0) >= 0  # the operating company pays up the office
     assert out.consolidated
     for p in out.periods:
         sheet = p.balance_sheet
         assert sheet.total_assets_cents == sheet.total_liabilities_and_equity_cents, p.label
     last = out.periods[-1]
-    cash = sum(balances.get((c, CASH), 0) for c in (hid, *books))
+    cash = sum(balances.get((c, CASH, USD), 0) for c in (hid, *books))
     assert {x.account: x.amount_cents for x in last.balance_sheet.assets}[CASH] == cash
 
 

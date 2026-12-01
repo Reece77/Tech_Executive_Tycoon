@@ -13,7 +13,7 @@ from tst.loader import LoadedData
 from tst.sim.actions.hiring import OpenSearch
 from tst.sim.errors import GameOverError, InvalidModeError
 from tst.sim.finance.captable import fd_shares, person_shares
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.mna.exit import buyer_of
 from tst.sim.mna.models import Deal
 from tst.sim.modes.serial import FoundAgain, Retire, proceeds_cents
@@ -92,7 +92,7 @@ def test_found_again_cash_stake_and_world(loaded: LoadedData) -> None:
     assert new.id != old.id and new.name == "Second Act" and new.founded_turn == state.turn
     assert not state.ended and state.save_meta.game_state == "active"
     # the founder's cash and stake
-    assert game.balances[(new.id, CASH)] == proceeds - KEEP
+    assert game.balances[(new.id, CASH, USD)] == proceeds - KEEP
     assert state.founder_of(new.id) is not None
     assert person_shares(state, new.id, founder) == 9_000_000
     assert fd_shares(state, new.id) == loaded.balance.finance.initial_fd_shares
@@ -116,7 +116,7 @@ def test_found_again_cash_stake_and_world(loaded: LoadedData) -> None:
         game.turn()
     assert game.state.player.id == new.id
     assert game.state.company(old.id).alive
-    assert game.balances[(new.id, CASH)] > 0
+    assert game.balances[(new.id, CASH, USD)] > 0
 
 
 def test_a_second_exit_works(loaded: LoadedData) -> None:
@@ -130,7 +130,7 @@ def test_a_second_exit_works(loaded: LoadedData) -> None:
     state = game.state
     assert [v.company_id for v in state.ventures] == [first, second]
     assert state.player.name == "Third Act" and state.player.id not in (first, second)
-    assert game.balances[(state.player.id, CASH)] == state.ventures[1].proceeds_cents
+    assert game.balances[(state.player.id, CASH, USD)] == state.ventures[1].proceeds_cents
 
 
 def test_retire_ends_the_game(loaded: LoadedData) -> None:

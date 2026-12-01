@@ -14,7 +14,7 @@ from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.errors import RoboticsRuleError
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import LedgerBalances
+from tst.sim.ledger import USD, LedgerBalances
 from tst.sim.products.models import Product
 from tst.sim.research.models import EraArrival, ResearchLead
 from tst.sim.rng import RngFactory
@@ -32,7 +32,7 @@ from tst.sim.state import (
 )
 
 PLAYER = 1
-RICH: LedgerBalances = {(PLAYER, "1000_cash"): 10**14}
+RICH: LedgerBalances = {(PLAYER, "1000_cash", USD): 10**14}
 
 
 def _plant(state: GameState, region: str, kind: str = "vehicle_plant", cap: int = 2000) -> Facility:

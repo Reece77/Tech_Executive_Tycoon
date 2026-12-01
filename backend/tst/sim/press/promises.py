@@ -215,7 +215,7 @@ def make(
         if kind == "no_price_rise" and product is not None
         else (),
     )
-    return with_promise(replace(state, next_ids=ids), promise), promise
+    return with_promise(state.evolve(next_ids=ids), promise), promise
 
 
 # --- Judging (29.2): displayed values only -------------------------------------------------------

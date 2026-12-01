@@ -24,6 +24,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.models import Facility
 from tst.sim.ledger import (
@@ -32,9 +34,8 @@ from tst.sim.ledger import (
     COGS,
     DEPRECIATION,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
-from tst.sim.money import exact
 from tst.sim.robotics.data import MONTHS, TINY, file, year_at
 from tst.sim.robotics.models import AutomationMonth, PlantAutomation
 from tst.sim.state import GameState, with_facility
@@ -118,7 +119,7 @@ def production_month(state: GameState, balance: Balance, data: GameData) -> Game
         if f.yield_rate > 0 and level > 0:
             better = f.yield_rate + cut * level * (1 - f.yield_rate)
             state = with_facility(state, replace(f, yield_rate=min(YIELD_CAP, better)))
-    return replace(state, plant_automations=tuple(out))
+    return state.evolve(plant_automations=tuple(out))
 
 
 def after_sales(
@@ -140,7 +141,7 @@ def after_sales(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=a.company_id,
+                        entity_id=a.company_id,
                         memo="Robots written off with their plant",
                         debit=DEPRECIATION,
                         credit=ACCUMULATED_DEPRECIATION,
@@ -164,14 +165,14 @@ def after_sales(
                     state.turn,
                     a.company_id,
                     f"Robot service: {name}",
-                    (LedgerLine(COGS, service), LedgerLine(CASH, -service)),
+                    (ledger_line(COGS, service), ledger_line(CASH, -service)),
                 )
             )
         if dep > 0:
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=a.company_id,
+                    entity_id=a.company_id,
                     memo=f"Depreciation: robots in {name}",
                     debit=DEPRECIATION,
                     credit=ACCUMULATED_DEPRECIATION,
@@ -195,7 +196,7 @@ def after_sales(
                 history=(*history, month)[-keep:],
             )
         )
-    return replace(state, plant_automations=tuple(out)), entries
+    return state.evolve(plant_automations=tuple(out)), entries
 
 
 def unit_cost_report(

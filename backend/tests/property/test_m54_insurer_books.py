@@ -69,7 +69,7 @@ def test_insurer_books_balance(
         state, entries, _ = phase.after_sales(replace(state, turn=start + k), rng, b, d)
         for e in entries:
             assert sum(x.amount for x in e.lines) == 0
-            if e.company_id != PLAYER:
+            if e.entity_id != PLAYER:
                 continue
             for x in e.lines:
                 if x.account in net:

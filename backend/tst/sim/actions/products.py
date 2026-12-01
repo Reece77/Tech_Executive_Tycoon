@@ -266,7 +266,7 @@ def create_product(
         marketing_budget_cents=0,
         created_turn=state.turn,
     )
-    state = replace(with_product(state, product), next_ids=ids)
+    state = (with_product(state, product)).evolve(next_ids=ids)
     for seg in category.segment_keys:  # categories.yaml order
         if seg in action.segments:
             state = with_product_segment(

@@ -8,7 +8,7 @@ from tests.helpers import fresh_game, mark_interviewed, rival_cash
 from tests.unit.test_hiring_phases import Game
 from tst.loader import LoadedData
 from tst.sim.actions import MakeOffer, OpenSearch
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.rivals.decisions import (
     apply_effects,
     approach,
@@ -59,7 +59,7 @@ def scripted(loaded: LoadedData) -> GameState:
 
 def test_a_share_loss_brings_a_price_cut_and_a_push_in_the_news(loaded: LoadedData) -> None:
     state = scripted(loaded)
-    balances = {**rival_cash(state, loaded), (1, CASH): 40_000_000}
+    balances = {**rival_cash(state, loaded), (1, CASH, USD): 40_000_000}
     rng = RngFactory(3)
     zoho = state.company(_by_name(state, "Zoho"))
     smb = next(s for s in state.segments_of(_product_of(state, zoho.id)) if s.segment == "smb")
@@ -79,7 +79,7 @@ def test_a_share_loss_brings_a_price_cut_and_a_push_in_the_news(loaded: LoadedDa
 
 def test_cooldown_and_running_pushes_block_a_repeat(loaded: LoadedData) -> None:
     state = scripted(loaded)
-    balances = {**rival_cash(state, loaded), (1, CASH): 40_000_000}
+    balances = {**rival_cash(state, loaded), (1, CASH, USD): 40_000_000}
     rng = RngFactory(3)
     after, _, _, _ = rival_month(state, rng, balances, loaded.balance, loaded.game_data)
     zoho = after.company(_by_name(after, "Zoho"))
@@ -106,7 +106,7 @@ def test_cooldown_and_running_pushes_block_a_repeat(loaded: LoadedData) -> None:
 
 def test_a_quality_push_moves_quality_toward_5d(loaded: LoadedData) -> None:
     state = scripted(loaded)
-    balances = {**rival_cash(state, loaded), (1, CASH): 40_000_000}
+    balances = {**rival_cash(state, loaded), (1, CASH, USD): 40_000_000}
     after, _, _, _ = rival_month(state, RngFactory(3), balances, loaded.balance, loaded.game_data)
     sales_cloud = _product_of(after, _by_name(after, "Salesforce"))
     before = after.product(sales_cloud).quality  # type: ignore[union-attr]
@@ -121,7 +121,7 @@ def test_premium_ignores_a_small_threat(loaded: LoadedData) -> None:
     salesforce = state.company(_by_name(state, "Salesforce"))
     product = _product_of(state, salesforce.id)
     state = _share_loss(state, product, "smb", 0.20, 0.19)
-    balances = {**rival_cash(state, loaded), (1, CASH): 40_000_000}
+    balances = {**rival_cash(state, loaded), (1, CASH, USD): 40_000_000}
     cut = [
         c
         for c in candidates(state, salesforce, balances, loaded.balance, loaded.game_data)

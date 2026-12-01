@@ -20,6 +20,8 @@ Usage: uv run --project backend python tools/e2e_m42_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -54,7 +56,7 @@ def _played(data: LoadedData) -> Game:
     ))  # fmt: skip
     while game.state.turn < JAN_2026:
         game.turn()
-    cash = (game.state.player.id, CASH)
+    cash = (game.state.player.id, CASH, USD)
     game.balances = {**game.balances, cash: game.balances.get(cash, 0) + FUNDING}
     return game
 

@@ -18,7 +18,9 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import Cents, exact, exact_product, times
+
 from tst.sim.calendar import MONTHS_PER_YEAR, turn_to_ym
 from tst.sim.commodities import offtake
 from tst.sim.data_models import SCORE_MAX, Balance, GameData, ProductsBalance
@@ -31,13 +33,12 @@ from tst.sim.geo.markets import ReachContext, reach_context
 from tst.sim.geo.models import RegionalSegment
 from tst.sim.geopolitics import sales as geo_sales
 from tst.sim.hardware import cm_market, production
-from tst.sim.ledger import CASH, COGS, REVENUE_SUBSCRIPTIONS, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, REVENUE_SUBSCRIPTIONS, LedgerEntry, ledger_line
 from tst.sim.log import LinkKind, LogItem, inbox_item
 from tst.sim.markets import saturation
 from tst.sim.medical import gate as medical_gate
 from tst.sim.modes import challenges
 from tst.sim.modes.rankings import brand_bonus
-from tst.sim.money import Cents, exact, exact_product, times
 from tst.sim.org.executives import CRO, side_factor
 from tst.sim.org.pitch_execution import execution_factor
 from tst.sim.org.rules import OrgView, org_view
@@ -813,7 +814,7 @@ def _revenue(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=product.company_id,
+                            entity_id=product.company_id,
                             memo=f"Cost of goods: {product.name}",
                             debit=COGS,
                             credit=CASH,
@@ -825,11 +826,11 @@ def _revenue(
                 entries.append(
                     LedgerEntry(
                         turn=turn,
-                        company_id=product.company_id,
+                        entity_id=product.company_id,
                         memo=f"Revenue: {product.name}",
                         lines=(
-                            LedgerLine(CASH, booked, d),
-                            LedgerLine(REVENUE_SUBSCRIPTIONS, -booked, d),
+                            ledger_line(CASH, booked, d),
+                            ledger_line(REVENUE_SUBSCRIPTIONS, -booked, d),
                         ),
                     )
                 )

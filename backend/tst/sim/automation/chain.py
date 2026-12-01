@@ -17,7 +17,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.actions import Action
 from tst.sim.automation import owners
 from tst.sim.automation.models import AreaOwner

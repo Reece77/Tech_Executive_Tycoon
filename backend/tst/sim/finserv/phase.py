@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import round_half_even, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv import banks, demand, gates, history, insurance, payments, regulation
@@ -27,7 +29,6 @@ from tst.sim.finserv.data import MONTHS, PCT, enabled, file, is_finance_rival, y
 from tst.sim.finserv.models import Bank, BankMonth, FinservState, InsuranceMonth, Insurer
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import round_half_even, times
 from tst.sim.platforms.phase import Effects
 from tst.sim.products.models import SELLING
 from tst.sim.rng import RngFactory
@@ -48,7 +49,7 @@ def new_game(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Opening capital of the finance business",
                     debit=CASH,
                     credit=COMMON_EQUITY,
@@ -112,7 +113,7 @@ def _banks_month(
             bank, more = banks.partner_month(state, bank, balance, data)
             entries += more
         done.append(bank)
-    state = replace(state, finserv=replace(state.finserv, banks=tuple(done)))
+    state = state.evolve(finserv=replace(state.finserv, banks=tuple(done)))
     return state, entries, logs, records
 
 
@@ -130,7 +131,7 @@ def _insurers_month(
         records.append(record)
         out.append(ins)
     return (
-        replace(state, finserv=replace(state.finserv, insurers=tuple(out))),
+        state.evolve(finserv=replace(state.finserv, insurers=tuple(out))),
         entries,
         logs,
         records,
@@ -163,7 +164,7 @@ def rival_interest(state: GameState, balance: Balance, data: GameData) -> list[L
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=cid,
+            entity_id=cid,
             memo="Net interest income",
             debit=CASH,
             credit=banks.INTEREST_INCOME,
@@ -232,7 +233,7 @@ def after_sales(
             payments_months=(*_keep(fs.payments_months, state.turn, keep), *pay_records),
             insurance_months=(*_keep(fs.insurance_months, state.turn, keep), *ins_records),
         )
-        state = replace(state, finserv=fs)
+        state = state.evolve(finserv=fs)
     return state, entries, logs
 
 

@@ -7,6 +7,7 @@ from fractions import Fraction
 
 from hypothesis import given
 from hypothesis import strategies as st
+from simcore.kernel.money import times
 
 import tst.sim.actions  # noqa: F401
 from tests.helpers import fresh_game
@@ -15,7 +16,7 @@ from tst.sim.calendar import ym_to_turn
 from tst.sim.finserv import banks, insurance
 from tst.sim.finserv.models import Bank, Insurer
 from tst.sim.media.streaming import licence_month_cents
-from tst.sim.money import ceil_div, times, times_over
+from tst.sim.money_ext import ceil_div, times_over
 from tst.sim.rng import RngFactory
 from tst.sim.telecom.spectrum import clock, next_price
 
@@ -56,7 +57,7 @@ def test_times_over_rounds_once() -> None:
 
 @given(st.integers(-(10**12), 10**12), st.integers(1, 120), st.floats(0, 2, allow_nan=False))
 def test_times_over_is_round_of_the_exact_quotient(amount: int, divisor: int, rate: float) -> None:
-    from tst.sim.money import exact
+    from simcore.kernel.money import exact
 
     assert times_over(amount, divisor, rate) == round(Fraction(amount) * exact(rate) / divisor)
 

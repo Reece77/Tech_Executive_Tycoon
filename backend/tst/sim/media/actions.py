@@ -27,6 +27,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import times
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
@@ -38,7 +40,6 @@ from tst.sim.media import talent, titles
 from tst.sim.media.config import KINDS, MODERATION_LEVELS, PLATFORMS
 from tst.sim.media.data import file, selling
 from tst.sim.media.models import Licence, LineSetting, Title
-from tst.sim.money import times
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
@@ -181,7 +182,7 @@ def _own_title(state: GameState, company: int, title_id: int) -> Title:
 
 def _with_title(state: GameState, title: Title) -> GameState:
     out = tuple(title if t.id == title.id else t for t in state.media.titles)
-    return replace(state, media=replace(state.media, titles=out))
+    return state.evolve(media=replace(state.media, titles=out))
 
 
 def _video_line(state: GameState, company: int, product_id: int | None, balance: Balance) -> int:
@@ -282,7 +283,7 @@ def greenlight(
         window=window,
         service_product_id=service,
     )
-    state = replace(state, media=replace(state.media, titles=(*state.media.titles, title)))
+    state = state.evolve(media=replace(state.media, titles=(*state.media.titles, title)))
     log = inbox_item(
         state.turn,
         company,
@@ -408,7 +409,7 @@ def apply_media(
                 to_turn=state.turn + action.years * 12,  # tunable-exempt: months a year
             )
             media = replace(state.media, licences=(*state.media.licences, lic))
-            return Outcome(replace(state, media=media), (), ())
+            return Outcome(state.evolve(media=media), (), ())
         case SetMediaLine():
             return _set_line(state, company, action, balance, data)
         case SetLiveService():
@@ -464,7 +465,7 @@ def _set_line(
     state = _energy(state, action.actor_id, "setting", balance)
     others = tuple(s for s in state.media.settings if s.product_id != product.id)
     settings = tuple(sorted((*others, new), key=lambda s: s.product_id))
-    return Outcome(replace(state, media=replace(state.media, settings=settings)), (), ())
+    return Outcome(state.evolve(media=replace(state.media, settings=settings)), (), ())
 
 
 def _with_product_quality(state: GameState, product_id: int, mult: float) -> GameState:

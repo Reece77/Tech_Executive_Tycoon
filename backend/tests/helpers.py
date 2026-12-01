@@ -8,6 +8,7 @@ from typing import Any
 
 from tst.loader import LoadedData
 from tst.sim.hiring.models import Candidate, PersonState, Search
+from tst.sim.ledger import USD
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment, Person
 from tst.sim.people.reveal import new_reveal_state
@@ -79,7 +80,7 @@ def rival_cash(state: GameState, loaded: LoadedData) -> dict[tuple[int, str], in
 
     media = loaded.balance.media.rival_cash_cents  # M55: a media company's (as new_game posts)
     return {
-        (c.id, CASH): opening_cash_cents(state, c.id, loaded.game_data)
+        (c.id, CASH, USD): opening_cash_cents(state, c.id, loaded.game_data)
         + (capital if is_car_maker(c, loaded.game_data) else 0)
         + (robots if is_robot_maker(c, loaded.game_data) else 0)
         + (space if is_space_rival(c, loaded.game_data) else 0)
@@ -315,7 +316,7 @@ def fund_save(path: Path, cents: int) -> None:
     from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
 
     entry = LedgerEntry.transfer(
-        turn=0, company_id=1, memo="Test funding", debit=CASH, credit=COMMON_EQUITY, amount=cents
+        turn=0, entity_id=1, memo="Test funding", debit=CASH, credit=COMMON_EQUITY, amount=cents
     )
     with open_session(path) as session, session.begin():
         session.add(entry_to_row(entry))

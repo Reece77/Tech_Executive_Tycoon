@@ -27,7 +27,9 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final, Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
@@ -36,7 +38,6 @@ from tst.sim.facilities import goods, lifecycle
 from tst.sim.facilities.models import Facility
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.state import GameState, with_facility
 from tst.sim.telecom import equipment as eq
 from tst.sim.telecom.config import OWN_SUPPLIER
@@ -243,7 +244,7 @@ def build_towers(
         balances,
     )
     rec = RadioNetwork(f.id, company, action.region, action.generation, action.vendor)
-    state = replace(state, telecom=replace(state.telecom, radios=(*state.telecom.radios, rec)))
+    state = state.evolve(telecom=replace(state.telecom, radios=(*state.telecom.radios, rec)))
     g = file(data).generation(action.generation).label
     return Outcome(
         state,
@@ -312,7 +313,7 @@ def add_radios(
         balances,
     )
     rec = RadioNetwork(f.id, company, action.region, action.generation, action.vendor, overlay=True)
-    state = replace(state, telecom=replace(state.telecom, radios=(*state.telecom.radios, rec)))
+    state = state.evolve(telecom=replace(state.telecom, radios=(*state.telecom.radios, rec)))
     g = file(data).generation(action.generation).label
     return Outcome(
         state,
@@ -356,7 +357,7 @@ def build_fibre(
         balances,
     )
     rec = FibreNetwork(f.id, company, action.region)
-    state = replace(state, telecom=replace(state.telecom, fibres=(*state.telecom.fibres, rec)))
+    state = state.evolve(telecom=replace(state.telecom, fibres=(*state.telecom.fibres, rec)))
     return Outcome(
         state,
         (),
@@ -414,7 +415,7 @@ def build_cable(
         balances,
     )
     rec = SubseaCable(f.id, company, action.name.strip(), regions, float(action.km))
-    state = replace(state, telecom=replace(state.telecom, cables=(*state.telecom.cables, rec)))
+    state = state.evolve(telecom=replace(state.telecom, cables=(*state.telecom.cables, rec)))
     return Outcome(
         state,
         (),
@@ -464,7 +465,7 @@ def bid_spectrum(
             a, bid_company_id=company, bid_blocks=action.blocks, bid_limit_cents=action.limit_cents
         )
     auctions = tuple(b if x.id == a.id else x for x in state.telecom.auctions)
-    return Outcome(replace(state, telecom=replace(state.telecom, auctions=auctions)))
+    return Outcome(state.evolve(telecom=replace(state.telecom, auctions=auctions)))
 
 
 def replace_radios(
@@ -516,7 +517,7 @@ def replace_radios(
         overlay=True,
         replaces_facility_id=old.facility_id,
     )
-    state = replace(state, telecom=replace(state.telecom, radios=(*state.telecom.radios, rec)))
+    state = state.evolve(telecom=replace(state.telecom, radios=(*state.telecom.radios, rec)))
     return Outcome(
         state,
         (),
@@ -551,7 +552,7 @@ def set_line(state: GameState, action: SetTelecomLine, balance: Balance, data: G
     rest = tuple(s for s in state.telecom.settings if s.product_id != p.id)
     new = LineSetting(p.id, action.zero_rating, action.satellite_partner)
     settings = tuple(sorted((*rest, new), key=lambda s: s.product_id))
-    return Outcome(replace(state, telecom=replace(state.telecom, settings=settings)))
+    return Outcome(state.evolve(telecom=replace(state.telecom, settings=settings)))
 
 
 def apply_telecom(

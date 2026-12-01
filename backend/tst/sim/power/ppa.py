@@ -14,8 +14,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
-from tst.sim.money import exact
 from tst.sim.negotiation.models import BP
 from tst.sim.power import formulas as pf
 from tst.sim.power import grid
@@ -165,4 +166,4 @@ def end_month(state: GameState) -> GameState:
         replace(p, status="ended") if p.status == "active" and state.turn > p.end_turn else p
         for p in state.ppas
     )
-    return state if changed == state.ppas else replace(state, ppas=changed)
+    return state if changed == state.ppas else state.evolve(ppas=changed)

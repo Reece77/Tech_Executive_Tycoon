@@ -8,8 +8,6 @@ Nothing here runs for a game without refineries, refinery contracts or last mont
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import LedgerEntry
 from tst.sim.log import LogItem
@@ -23,7 +21,7 @@ def refining_month(
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     if not state.refineries and not state.refining_deals and not state.own_supply:
         return state, (), ()
-    state = replace(state, own_supply=())
+    state = state.evolve(own_supply=())
     state = mines.start_month(state)
     state, logs = plants.end_deals(state)
     state, more = events.events_month(state, rng, balance, data)

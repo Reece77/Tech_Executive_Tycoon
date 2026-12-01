@@ -9,6 +9,8 @@ only once they come; markets' and ad spend's drawn growth is never shown."""
 
 from __future__ import annotations
 
+from simcore.kernel.money import times
+
 from tst.api.schemas.media import (
     AdMarketOut,
     ConsoleGenerationOut,
@@ -40,7 +42,6 @@ from tst.sim.facilities.config import month_to_turn
 from tst.sim.media import social, streaming, talent, titles
 from tst.sim.media.data import enabled, file
 from tst.sim.media.models import Title
-from tst.sim.money import times
 from tst.sim.products.models import Product
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState

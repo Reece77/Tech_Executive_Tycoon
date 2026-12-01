@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from simcore.kernel.money import BP_DENOMINATOR, Cents, exact
+
 from tst.sim.data_models import EventsBalance, TriggerBalance
 from tst.sim.events.data import LOAN_EFFECTS, NON_NEGATIVE, VALUELESS, Severity
-from tst.sim.money import BP_DENOMINATOR, Cents, exact
 
 LOAN_SHARE_CAP = 1.0  # tunable-exempt: loan effects are shares of debt.breach's sizes (20.3)
 

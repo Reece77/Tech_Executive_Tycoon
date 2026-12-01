@@ -6,13 +6,14 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.captable import fd_shares, person_shares
 from tst.sim.founder.investing_models import STAKE_FULL, AngelStake, WealthPoint
 from tst.sim.founder.models import FAMILY_OFFICE, PersonalEntry
 from tst.sim.founder.personal import book_balances, cash_cents
-from tst.sim.ledger import LedgerBalances, LedgerLine
+from tst.sim.ledger import LedgerBalances, ledger_line
 from tst.sim.state import GameState, group_listing, listed_id, public_of, with_personal_entries
 
 CENTS_A_DOLLAR = 100  # tunable-exempt: cents in a dollar
@@ -38,7 +39,7 @@ def post(
         person_id=person_id,
         memo=memo,
         source=source,
-        lines=(LedgerLine(debit, cents), LedgerLine(credit, -cents)),
+        lines=(ledger_line(debit, cents), ledger_line(credit, -cents)),
     )
     return with_personal_entries(state, entry)
 

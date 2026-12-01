@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import math
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, LICENSE_REVENUE, RESEARCH, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.products.models import SELLING
 from tst.sim.research import estimates, levels
 from tst.sim.research.formulas import royalty_cents
@@ -102,7 +103,7 @@ def price_entries(
     return (
         LedgerEntry.transfer(
             turn=turn,
-            company_id=licensee,
+            entity_id=licensee,
             memo=f"Licence in: {label}",
             debit=RESEARCH,
             credit=CASH,
@@ -110,7 +111,7 @@ def price_entries(
         ),
         LedgerEntry.transfer(
             turn=turn,
-            company_id=licensor,
+            entity_id=licensor,
             memo=f"Licence out: {label}",
             debit=CASH,
             credit=LICENSE_REVENUE,
@@ -155,7 +156,7 @@ def royalties(state: GameState, balance: Balance, data: GameData) -> tuple[Ledge
         out += [
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=lic.licensee_id,
+                entity_id=lic.licensee_id,
                 memo=f"Royalty: {label}",
                 debit=RESEARCH,
                 credit=CASH,
@@ -163,7 +164,7 @@ def royalties(state: GameState, balance: Balance, data: GameData) -> tuple[Ledge
             ),
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=lic.licensor_id,
+                entity_id=lic.licensor_id,
                 memo=f"Royalty: {label}",
                 debit=CASH,
                 credit=LICENSE_REVENUE,

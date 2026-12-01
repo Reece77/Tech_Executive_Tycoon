@@ -136,7 +136,7 @@ def hand_to_heir(
     if job is None:  # M37: a family member outside the group, taking over at a death
         emp_id, ids = state.next_ids.take("employment")
         state = with_employment(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Employment(
                 id=emp_id,
                 person_id=heir_id,
@@ -160,7 +160,7 @@ def hand_to_heir(
         )
         emp_id, ids = state.next_ids.take("employment")
         state = with_employment(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Employment(
                 id=emp_id,
                 person_id=heir_id,
@@ -219,7 +219,7 @@ def hand_to_heir(
         adviser_seat = BoardSeat(
             id=seat_id, company_id=cid, kind="common", person_id=old.id, seated_turn=turn
         )
-        state = with_seat(replace(state, next_ids=ids), adviser_seat)
+        state = with_seat(state.evolve(next_ids=ids), adviser_seat)
     holding = holding_of(state)
     if holding is not None and holding.chair_id == old.id:
         state = with_holding(state, replace(holding, chair_id=heir_id))
@@ -327,7 +327,7 @@ def appoint_professional(
             raise InvalidActionError(f"person {person_id} is not on staff")
         ceo_id, ids = state.next_ids.take("ceo")
         state = with_ceo(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Ceo(
                 id=ceo_id,
                 company_id=cid,
@@ -395,7 +395,7 @@ def _search_hire(
     family = state.family
     assert family is not None
     person_id, ids = state.next_ids.take("person")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     gen = family_stream(rng, state.turn, family.head_id, CEO_KEY, 0)
     role = data.role(balance.board.director_role)
     person = generate_person(
@@ -416,7 +416,7 @@ def _search_hire(
     )
     emp_id, ids = state.next_ids.take("employment")
     state = with_employment(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         Employment(
             id=emp_id,
             person_id=person.id,

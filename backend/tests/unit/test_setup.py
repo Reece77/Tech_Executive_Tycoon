@@ -57,7 +57,7 @@ def test_new_game_garage(loaded: LoadedData) -> None:
     assert state.player.id == PLAYER_COMPANY_ID
     assert state.player.name == "Test Co"
     assert state.player.stage == 0
-    player = [e for e in entries if e.company_id == state.player.id]
+    player = [e for e in entries if e.entity_id == state.player.id]
     assert len(player) == 1
     entry = player[0]
     assert entry.turn == 0

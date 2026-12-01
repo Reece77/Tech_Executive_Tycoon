@@ -245,7 +245,7 @@ def sign_contract(
         volume=action.volume,
         unit_value_cents=ff.capex_cents(1, kind.capex_per_unit_cents, index),
     )
-    state = with_contract(replace(state, next_ids=ids), contract)
+    state = with_contract(state.evolve(next_ids=ids), contract)
     log = inbox_item(
         state.turn,
         company,
@@ -289,7 +289,7 @@ def sell_capacity(
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, product), next_ids=ids)
+    state = (with_product(state, product)).evolve(next_ids=ids)
     for market in category.markets:
         state = with_product_segment(
             state,

@@ -24,7 +24,7 @@ from tst.sim.fabs import market as fm
 from tst.sim.fabs import nodes as nd
 from tst.sim.fabs.actions import BuildFab, quote
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH, PPE
+from tst.sim.ledger import CASH, PPE, USD
 from tst.sim.org.models import OrgUnit
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
@@ -57,7 +57,7 @@ def loaded() -> LoadedData:
 
 def game_at(seed: int, turn: int, *, lead: float = LEAD) -> Game:
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     g.state = replace(g.state, turn=turn)
     domain = loaded().balance.refining.domain
     g.state = with_research_lead(g.state, ResearchLead(PLAYER, domain, lead))
@@ -70,7 +70,7 @@ def hire_unit(game: Game, name: str, n: int, skill: float = SKILL, seed: int = 1
     lg = loaded()
     role = lg.game_data.role("fab_engineer")
     uid, ids = state.next_ids.take("unit")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     state = with_unit(
         state,
         OrgUnit(
@@ -88,7 +88,7 @@ def hire_unit(game: Game, name: str, n: int, skill: float = SKILL, seed: int = 1
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", 700 + uid * 1000 + i),
             lg.game_data,
@@ -174,8 +174,7 @@ def make_ready(game: Game, fid: int) -> None:
         replace(f, ordered_turn=turn - fab.build_months, capex_paid_cents=f.capex_cents),
     )
     game.state = with_fab(game.state, replace(fab, live_turn=turn, tools_turn=None))
-    game.state = replace(
-        game.state,
+    game.state = game.state.evolve(
         tool_orders=tuple(
             replace(o, status="cancelled", done_turn=turn)
             if o.facility_id == fid and o.status == "open"
@@ -183,8 +182,8 @@ def make_ready(game: Game, fid: int) -> None:
             for o in game.state.tool_orders
         ),
     )
-    game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) - f.capex_cents
-    game.balances[(PLAYER, PPE)] = game.balances.get((PLAYER, PPE), 0) + f.capex_cents
+    game.balances[(PLAYER, CASH, USD)] = game.balances.get((PLAYER, CASH, USD), 0) - f.capex_cents
+    game.balances[(PLAYER, PPE, USD)] = game.balances.get((PLAYER, PPE, USD), 0) + f.capex_cents
 
 
 def keep_staffed(game: Game, skill: float = SKILL) -> None:
@@ -208,7 +207,7 @@ def _top_up(game: Game, uid: int, n: int, skill: float, seed: int) -> None:
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(state.turn, "misc", pid, i),
             lg.game_data,

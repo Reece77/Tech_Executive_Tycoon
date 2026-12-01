@@ -43,7 +43,7 @@ def new_director(
         person_id=person_id,
     )
     person = replace(person, role=BOARD_ROLE, salary_expectation_cents=None, tags=())
-    return replace(with_person(state, person), next_ids=ids), person
+    return (with_person(state, person)).evolve(next_ids=ids), person
 
 
 def _add_seat(
@@ -61,7 +61,7 @@ def _add_seat(
     if len(state.board(company_id)) >= balance.board.max_seats:
         return state  # M10 (20.2): a full board takes no more seats
     seat_id, ids = state.next_ids.take("seat")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     if person_id is None and kind != "common":  # a common seat may stay empty (M4c)
         state, director = new_director(state, seat_id, rng, balance, data)
         person_id = director.id
@@ -302,8 +302,7 @@ def board_month(
                     state, handed = succession.on_removal(state, balance)
                     logs += handed
                     continue
-            state = replace(
-                state,
+            state = state.evolve(
                 save_meta=replace(
                     state.save_meta, game_state="founder_removed", ended_turn=state.turn
                 ),

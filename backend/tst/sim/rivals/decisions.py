@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.kernel.money import exact, times
 
 from tst.sim.data_models import RIVAL_ACTIONS, SCORE_MAX, Balance, GameData
 from tst.sim.geo import formulas as gf
@@ -22,7 +23,6 @@ from tst.sim.geo.models import ProductRegion, RegionalSegment
 from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna.style import style  # M14 (28.5): a kept brand's directive
-from tst.sim.money import exact, times
 from tst.sim.people.models import current_ability
 from tst.sim.products import formulas as pf
 from tst.sim.products.models import SELLING, Product, ProductSegment
@@ -537,7 +537,7 @@ def _effect(
         end_turn=state.turn + balance.rivals.push_turns - 1,
         product_id=product_id,
     )
-    return with_rival_effect(replace(state, next_ids=ids), effect)
+    return with_rival_effect(state.evolve(next_ids=ids), effect)
 
 
 def _grow_builders(state: GameState, company_id: int, fraction: float) -> GameState:
@@ -675,7 +675,7 @@ def approach(
     offer = times(market, balance.rivals.poach.offer_mult)
     approach_id, ids = state.next_ids.take("approach")
     return with_approach(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         PoachApproach(
             id=approach_id,
             rival_id=company.id,
@@ -775,7 +775,7 @@ def rival_month(
             segment=c.segment,
             detail=f"{company.name} {words}",
         )
-        state = with_rival_move(replace(state, next_ids=ids), move)
+        state = with_rival_move(state.evolve(next_ids=ids), move)
         moves.append(move)
         if c.action == "poach":
             logs.append(approach_note(state, max(state.approaches, key=lambda a: a.id)))

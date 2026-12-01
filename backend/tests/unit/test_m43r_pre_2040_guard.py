@@ -18,7 +18,7 @@ from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.dynasty import mode
 from tst.sim.dynasty import rivals as dynasty_rivals
-from tst.sim.ledger import CASH, COMMON_EQUITY
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD
 from tst.sim.state import GameState
 
 JAN_2039 = ym_to_turn(2039, 1)
@@ -34,7 +34,7 @@ def _start(loaded: LoadedData) -> GameState:
 
 def _replay(loaded: LoadedData) -> tuple[list[str], list[str]]:
     state = _start(loaded)
-    funded = {(state.player.id, CASH): FUNDS, (state.player.id, COMMON_EQUITY): -FUNDS}
+    funded = {(state.player.id, CASH, USD): FUNDS, (state.player.id, COMMON_EQUITY, USD): -FUNDS}
     return m37.replay_pair(state, MONTHS, loaded, m37.reference_loaded(), funded)
 
 

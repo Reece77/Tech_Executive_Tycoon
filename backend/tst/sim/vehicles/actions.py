@@ -19,6 +19,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
@@ -28,7 +30,6 @@ from tst.sim.facilities.lifecycle import BuildQuote
 from tst.sim.facilities.models import Facility
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_facility
 from tst.sim.vehicles import cells, draws
@@ -136,7 +137,7 @@ def set_spec(state: GameState, action: SetVehicleSpec, balance: Balance, data: G
         state, action.actor_id, "set_vehicle_spec", balance, cost=balance.vehicles.energy["design"]
     )
     specs = tuple(s for s in state.vehicle_specs if s.product_id != product.id)
-    state = replace(state, vehicle_specs=tuple(sorted((*specs, spec), key=lambda s: s.product_id)))
+    state = state.evolve(vehicle_specs=tuple(sorted((*specs, spec), key=lambda s: s.product_id)))
     v = data.vehicles
     assert v is not None
     log = inbox_item(
@@ -235,8 +236,8 @@ def build_cell_plant(
         estimate_cents=q.capex_cents,
         overrun=overrun,
     )
-    state = replace(
-        state, cell_plants=tuple(sorted((*state.cell_plants, plant), key=lambda c: c.facility_id))
+    state = state.evolve(
+        cell_plants=tuple(sorted((*state.cell_plants, plant), key=lambda c: c.facility_id))
     )
     v = data.vehicles
     assert v is not None
@@ -283,8 +284,7 @@ def build_charging(
         balances,
     )
     net = ChargingNetwork(facility.id, company, action.region, exclusive=action.exclusive)
-    state = replace(
-        state,
+    state = state.evolve(
         charging_networks=tuple(
             sorted((*state.charging_networks, net), key=lambda n: n.facility_id)
         ),
@@ -320,7 +320,7 @@ def set_access(state: GameState, action: SetChargingAccess, balance: Balance) ->
         replace(n, exclusive=action.exclusive) if n.facility_id == net.facility_id else n
         for n in state.charging_networks
     )
-    return Outcome(replace(state, charging_networks=nets))
+    return Outcome(state.evolve(charging_networks=nets))
 
 
 def apply_vehicles(

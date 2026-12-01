@@ -23,6 +23,7 @@ from tst.sim.ledger import (
     GENERAL_ADMIN,
     GOODWILL,
     INVESTMENT_SUBSIDIARIES,
+    USD,
     apply_entries,
 )
 from tst.sim.mna import antitrust, deals
@@ -221,8 +222,11 @@ def test_an_accepted_offer_closes_next_month_with_goodwill(loaded: LoadedData) -
     assert deal.status == "closed"
     assert game.state.company(zoho).parent_id == 1  # a kept brand
     # book equity at closing (after the month) sits in 1810; the rest is goodwill
-    assert game.balances[(1, GOODWILL)] + game.balances[(1, INVESTMENT_SUBSIDIARIES)] == price
-    assert game.balances[(1, INVESTMENT_SUBSIDIARIES)] == pytest.approx(equity, rel=0.2)
+    assert (
+        game.balances[(1, GOODWILL, USD)] + game.balances[(1, INVESTMENT_SUBSIDIARIES, USD)]
+        == price
+    )
+    assert game.balances[(1, INVESTMENT_SUBSIDIARIES, USD)] == pytest.approx(equity, rel=0.2)
     assert cash - game.cash >= price  # the price went out (plus the month's costs)
     (acquisition,) = game.state.acquisitions
     assert acquisition.mode == "brand" and acquisition.price_cents == price
@@ -233,7 +237,7 @@ def test_diligence_costs_and_reveals_after_two_months(loaded: LoadedData) -> Non
     target = _id(game.state, "Evernote")
     _energy(game)
     game.act(StartDiligence(_founder(game), target))
-    assert game.balances[(1, GENERAL_ADMIN)] >= loaded.balance.mna.diligence.min_cents
+    assert game.balances[(1, GENERAL_ADMIN, USD)] >= loaded.balance.mna.diligence.min_cents
     assert deals.known_problems(game.state, 1, target) == ()  # nothing before it is done
     game.turn()
     found = game.state.target_files[0]
@@ -272,7 +276,7 @@ def test_listed_board_and_failed_tender(loaded: LoadedData) -> None:
     )
     assert "failed" in str(dict(game.action_logs[-1].params)["title"])  # chance 0 at 10%
     fee = mf.tender_fee_cents(round(cap * 1.1), b.mna.tender)
-    assert game.balances[(1, GENERAL_ADMIN)] == fee
+    assert game.balances[(1, GENERAL_ADMIN, USD)] == fee
     _energy(game)
     with pytest.raises(MnaRuleError, match="closed for now"):
         game.act(BidForCompany(_founder(game), salesforce, cap * 3, mode="brand"))
@@ -313,24 +317,24 @@ def test_closing_entries_balance(
     target_debt: int,
 ) -> None:
     state, target = _listed_with_target(loaded)
-    balances = {(target, CASH): target_cash, (target, "2500_debt"): -target_debt}
+    balances = {(target, CASH, USD): target_cash, (target, "2500_debt", USD): -target_debt}
     deal = Deal(1, 1, target, price, cash_share, state.turn, mode=mode)  # type: ignore[arg-type]
     entries = deals.closing_entries(state, deal, balances, loaded.game_data)
     after = apply_entries(balances, entries)
     for company in (1, target):
-        assert sum(v for (c, _), v in after.items() if c == company) == sum(
-            v for (c, _), v in balances.items() if c == company
+        assert sum(v for (c, _, _), v in after.items() if c == company) == sum(
+            v for (c, _, _), v in balances.items() if c == company
         )
     cash_part = round(Fraction(price) * Fraction(repr(cash_share)))  # rational reference (M15r)
-    assert after.get((1, CASH), 0) - balances.get((1, CASH), 0) == (
+    assert after.get((1, CASH, USD), 0) - balances.get((1, CASH, USD), 0) == (
         -cash_part + (target_cash if mode == "integrate" else 0)
     )
-    assert after.get((1, COMMON_EQUITY), 0) == -(price - cash_part)
+    assert after.get((1, COMMON_EQUITY, USD), 0) == -(price - cash_part)
     equity = target_cash - target_debt
-    assert after.get((1, GOODWILL), 0) == price - equity
+    assert after.get((1, GOODWILL, USD), 0) == price - equity
     if mode == "integrate":
         assert all(
-            v == 0 for (c, a), v in after.items() if c == target and a in (CASH, "2500_debt")
+            v == 0 for (c, a, _), v in after.items() if c == target and a in (CASH, "2500_debt")
         )
 
 

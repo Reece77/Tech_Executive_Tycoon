@@ -14,7 +14,7 @@ from tests.helpers import fresh_game, make_person, with_employee, with_product
 from tst.loader import LoadedData, load_all
 from tst.sim.actions.authority import guardrails_for
 from tst.sim.data_models import Balance
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.org.authority import run_executives
 from tst.sim.org.delegates import delegate_draws
 from tst.sim.org.formulas import decision_quality
@@ -59,7 +59,7 @@ def _give(state: GameState, seat: str, balance: Balance, **guards: object) -> Ga
 
 def _run(loaded: LoadedData, state: GameState, seed: int = 1, cash: int = CASH_CENTS):  # type: ignore[no-untyped-def]
     return run_executives(
-        state, RngFactory(seed), loaded.balance, loaded.game_data, {(1, CASH): cash}
+        state, RngFactory(seed), loaded.balance, loaded.game_data, {(1, CASH, USD): cash}
     )
 
 

@@ -67,7 +67,7 @@ def test_an_associate_grows_by_the_groups_share_of_its_result(loaded: LoadedData
     state, target = _stake_state(loaded, 3_000)
     state, entries = stakes_month(state, {}, {target: 20 * M}, loaded.balance, loaded.game_data)
     (entry,) = entries
-    assert entry.company_id == 1
+    assert entry.entity_id == 1
     assert {x.account: x.amount for x in entry.lines} == {
         ASSOCIATES: 6 * M,
         ASSOCIATES_PROFIT: -6 * M,

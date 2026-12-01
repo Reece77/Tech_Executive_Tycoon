@@ -162,7 +162,8 @@ def test_every_money_column_is_a_64_bit_integer() -> None:
 
 def _old_growth_factor(state: GameState, region: str, loaded: LoadedData) -> float:
     """M53's growth factor as it was: compounded from the start on every call."""
-    from tst.sim import dmath
+    from simcore.kernel import dmath
+
     from tst.sim.calendar import turn_to_ym
     from tst.sim.telecom.data import MONTHS, region_index
 

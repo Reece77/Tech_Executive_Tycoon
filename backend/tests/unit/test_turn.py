@@ -8,7 +8,7 @@ from tests.conftest import DATA_DIR
 from tst.loader import load_all
 from tst.sim.data_models import Balance, CompanyBalance
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, GENERAL_ADMIN, apply_entries
+from tst.sim.ledger import CASH, GENERAL_ADMIN, USD, apply_entries
 from tst.sim.rng import RngFactory
 from tst.sim.snapshot import runway_months
 from tst.sim.state import CompanyState, GameState, SaveMeta, company_cash
@@ -43,10 +43,10 @@ def make_state(n_companies: int = 2) -> GameState:
 def test_phase_6_posts_overhead_for_each_company_with_books() -> None:
     """From M5 rivals keep books like the player (formulas.md 15.1)."""
     state = make_state(2)
-    balances = {(1, CASH): 5_000_000, (2, CASH): 1_000_000}
+    balances = {(1, CASH, USD): 5_000_000, (2, CASH, USD): 1_000_000}
     result = advance_turn(state, Decisions(), RngFactory(1), make_balance(), _BASE_DATA, balances)
 
-    assert [e.company_id for e in result.ledger_entries] == [1, 2]
+    assert [e.entity_id for e in result.ledger_entries] == [1, 2]
     assert [s.company_id for s in result.snapshot.companies] == [1, 2]
     for entry in result.ledger_entries:
         assert entry.turn == 0
@@ -58,7 +58,7 @@ def test_phase_6_posts_overhead_for_each_company_with_books() -> None:
 
 def test_snapshot_cash_and_burn() -> None:
     state = make_state(1)
-    balances = {(1, CASH): 5_000_000}
+    balances = {(1, CASH, USD): 5_000_000}
     result = advance_turn(state, Decisions(), RngFactory(1), make_balance(), _BASE_DATA, balances)
     snap = result.snapshot.for_company(1)
     assert result.snapshot.turn == 0
@@ -70,11 +70,11 @@ def test_snapshot_cash_and_burn() -> None:
 
 def test_turn_increments_and_inputs_not_mutated() -> None:
     state = make_state(1)
-    balances = {(1, CASH): 5_000_000}
+    balances = {(1, CASH, USD): 5_000_000}
     result = advance_turn(state, Decisions(), RngFactory(1), make_balance(), _BASE_DATA, balances)
     assert result.new_state.turn == 1
     assert state.turn == 0
-    assert balances == {(1, CASH): 5_000_000}
+    assert balances == {(1, CASH, USD): 5_000_000}
     # The only company changes: this month's MRR joins its history (M4, formulas.md 14.3),
     # and the player's operating result and burn join theirs (M10, 20.3).
     assert state.companies[0].mrr_history == ()  # the input is not mutated
@@ -97,7 +97,7 @@ def test_zero_overhead_posts_nothing() -> None:
 
 
 def test_month_end_log() -> None:
-    cash = {(1, CASH): 5_000_000}
+    cash = {(1, CASH, USD): 5_000_000}
     result = advance_turn(
         make_state(1), Decisions(), RngFactory(1), make_balance(), _BASE_DATA, cash
     )

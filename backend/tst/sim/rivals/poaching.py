@@ -15,12 +15,12 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel.money import times
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.captable import share_price
 from tst.sim.hiring.models import Candidate, Search
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.people.models import Employment
 from tst.sim.rivals import formulas as f
 from tst.sim.rivals.models import PoachApproach, RivalEffect, stream_key
@@ -163,7 +163,7 @@ def join_rivals(state: GameState) -> GameState:
         last = max(ended, key=lambda e: e.id)
         emp_id, ids = state.next_ids.take("rival_employment")
         state = with_employment(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Employment(
                 id=emp_id,
                 person_id=approach.person_id,
@@ -265,7 +265,7 @@ def leave_rival(state: GameState, person_id: int, balance: Balance, data: GameDa
             continue
         effect_id, ids = state.next_ids.take("rival_effect")
         state = with_rival_effect(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             RivalEffect(
                 id=effect_id,
                 company_id=employment.company_id,

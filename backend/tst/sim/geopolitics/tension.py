@@ -18,7 +18,6 @@ uniforms (escalation, détente, the pick), every month in that order whether use
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import Final
 
 from tst.sim.data_models import Balance, GameData
@@ -111,13 +110,13 @@ def next_month(
         pool = [r.key for r in gr.controls_of(data).seeded if r.key not in active]
         if pool:
             rule_key = pool[min(len(pool) - 1, int(u_pick * len(pool)))]
-            state = replace(state, seeded_rules=(*state.seeded_rules, SeededRule(rule_key, turn)))
+            state = state.evolve(seeded_rules=(*state.seeded_rules, SeededRule(rule_key, turn)))
     elif kind == "detente":
         pool = [a.key for a in gr.biting(state, data, turn)]
         if pool:
             rule_key = pool[min(len(pool) - 1, int(u_pick * len(pool)))]
             months = balance.geopolitics.detente.suspend_months
             sus = Suspension(rule_key, turn, turn + months - 1)
-            state = replace(state, suspensions=(*state.suspensions, sus))
+            state = state.evolve(suspensions=(*state.suspensions, sus))
     month = TensionMonth(turn, value, kind)
-    return replace(state, tension=(*state.tension, month)), kind, rule_key
+    return state.evolve(tension=(*state.tension, month)), kind, rule_key

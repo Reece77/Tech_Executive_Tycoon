@@ -51,7 +51,7 @@ def end_contracts(state: GameState, data: GameData) -> tuple[GameState, list[Log
             )
         if c.status == "active" or state.turn - c.end_turn <= KEEP_MONTHS:
             kept.append(c)
-    state = replace(state, production_contracts=())
+    state = state.evolve(production_contracts=())
     for c in kept:
         state = with_production_contract(state, c)
     return state, logs

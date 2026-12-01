@@ -38,7 +38,7 @@ from tst.sim.actions.founder import SetLobbying
 from tst.sim.calendar import ym_to_turn
 from tst.sim.geo.models import RegionalSegment
 from tst.sim.hardware.models import ProductionContract
-from tst.sim.ledger import FINES, LedgerEntry
+from tst.sim.ledger import FINES, USD, LedgerEntry
 from tst.sim.platforms.actions import on_launch
 from tst.sim.platforms.models import DeviceRun
 from tst.sim.platforms.phase import addressable_in, home_of
@@ -87,7 +87,7 @@ def owner(seed: int, self_pref: str) -> tuple[Game, int]:
         units=CONTRACT_UNITS, price_millicents=1_300_000, signed_turn=state.turn,
         end_turn=END_2039, city="shenzhen",
     )  # fmt: skip
-    state = with_production_contract(replace(state, next_ids=ids), contract)
+    state = with_production_contract(state.evolve(next_ids=ids), contract)
     os_product = Product(
         id=OS_ID, company_id=state.player.id, category="os", name="Own OS", status="live",
         quality=60.0, feature_points=0.0, brand=40.0, marketing_budget_cents=0,
@@ -95,8 +95,7 @@ def owner(seed: int, self_pref: str) -> tuple[Game, int]:
     )  # fmt: skip
     state = on_launch(with_product(state, os_product), os_product, gd)
     own = next(p for p in state.platforms if p.product_id == OS_ID)
-    state = replace(
-        state,
+    state = state.evolve(
         device_runs=(*state.device_runs, DeviceRun(LINE, own.id, state.turn)),
         platforms=tuple(
             replace(p, self_pref=self_pref) if p.id == own.id else p  # type: ignore[arg-type]
@@ -187,8 +186,7 @@ def play(seed: int, strategy: str, until: int) -> Run:
             for x in game.state.duties
         )  # a careful player keeps the commitments it settled with (rule 2: a sensible player)
         if pref != "off" and not committed:  # keep the setting on whatever a duty forced
-            game.state = replace(
-                game.state,
+            game.state = game.state.evolve(
                 platforms=tuple(
                     replace(p, self_pref=pref) if p.id == platform_id else p  # type: ignore[arg-type]
                     for p in game.state.platforms
@@ -212,7 +210,7 @@ def play(seed: int, strategy: str, until: int) -> Run:
     made = any(x.company_id in rivals and x.source != "designation" for x in s.duties)
     rival_model = (
         made
-        or any(e.company_id in rivals for e, _ in fines)
+        or any(e.entity_id in rivals for e, _ in fines)
         or any(g.company_id in rivals for g in s.designations)
     )
     rival_any = rival_model or any(
@@ -221,7 +219,7 @@ def play(seed: int, strategy: str, until: int) -> Run:
     return Run(
         duties=sum(1 for x in s.duties if x.company_id == me and x.from_turn <= s.turn),
         fines_eu=fines_eu,
-        fines=game.balances.get((me, FINES), 0),
+        fines=game.balances.get((me, FINES, USD), 0),
         orders=len(orders),
         order_lead=lead,
         rival_model=rival_model,

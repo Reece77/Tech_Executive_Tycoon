@@ -8,12 +8,13 @@ book it too: their 2010 revenue mix follows the data (Intuitive's 53% recurring)
 
 from __future__ import annotations
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geo.cities import home_region
 from tst.sim.geo.formulas import regional_price_cents
-from tst.sim.ledger import CASH, COGS, MEDICAL_RECURRING, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, MEDICAL_RECURRING, LedgerEntry, ledger_line
 from tst.sim.medical import data as md
-from tst.sim.money import times
 from tst.sim.state import GameState
 
 SELLING = ("live", "sunset")
@@ -49,9 +50,9 @@ def recurring_month(state: GameState, balance: Balance, data: GameData) -> list[
         entries.append(
             LedgerEntry(
                 turn=state.turn,
-                company_id=product.company_id,
+                entity_id=product.company_id,
                 memo=f"Consumables and service: {product.name}",
-                lines=(LedgerLine(CASH, revenue, d), LedgerLine(MEDICAL_RECURRING, -revenue, d)),
+                lines=(ledger_line(CASH, revenue, d), ledger_line(MEDICAL_RECURRING, -revenue, d)),
             )
         )
         cost = times(revenue, sub.consumables_cogs)
@@ -59,9 +60,9 @@ def recurring_month(state: GameState, balance: Balance, data: GameData) -> list[
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=product.company_id,
+                    entity_id=product.company_id,
                     memo=f"Cost of consumables: {product.name}",
-                    lines=(LedgerLine(COGS, cost, d), LedgerLine(CASH, -cost, d)),
+                    lines=(ledger_line(COGS, cost, d), ledger_line(CASH, -cost, d)),
                 )
             )
     return entries

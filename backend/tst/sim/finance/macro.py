@@ -17,8 +17,8 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final
 
 import numpy as np
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.calendar import MONTHS_PER_YEAR, turn_to_ym, ym_to_turn
 from tst.sim.data_models import Ar1Balance, Balance, GameData, MacroBalance, MacroHistory
 from tst.sim.rng import RngFactory
@@ -223,4 +223,4 @@ def adoption_factor(state: GameState, segment_key: str, balance: Balance) -> flo
 
 def macro_phase(state: GameState, rng: RngFactory, balance: Balance, data: GameData) -> GameState:
     """Phase 1: this month's indicators (20.1)."""
-    return replace(state, macro=month_for(state.turn, state.macro, rng, balance, data))
+    return state.evolve(macro=month_for(state.turn, state.macro, rng, balance, data))

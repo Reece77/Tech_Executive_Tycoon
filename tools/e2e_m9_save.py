@@ -44,7 +44,7 @@ def geo(save_dir: Path, name: str, data: LoadedData, small: bool = False) -> Pat
     )
     entry = LedgerEntry.transfer(
         turn=0,
-        company_id=FOUNDER,
+        entity_id=FOUNDER,
         memo="Fixture funding",
         debit=CASH,
         credit=COMMON_EQUITY,

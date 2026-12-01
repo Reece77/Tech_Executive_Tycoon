@@ -70,8 +70,8 @@ def _record(state: GameState, company_id: int) -> DefenceRecord:
 
 def _with_record(state: GameState, record: DefenceRecord) -> GameState:
     others = tuple(r for r in state.defence_records if r.company_id != record.company_id)
-    return replace(
-        state, defence_records=tuple(sorted((*others, record), key=lambda r: r.company_id))
+    return state.evolve(
+        defence_records=tuple(sorted((*others, record), key=lambda r: r.company_id))
     )
 
 
@@ -79,7 +79,7 @@ def queue_letter(state: GameState, company_id: int) -> GameState:
     """The open letter's critical event, next month (one at a time)."""
     qid, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=company_id,
@@ -132,7 +132,7 @@ def on_defence_award(
     for pid in objecting:
         mid, ids = state.next_ids.take("modifier")
         state = with_modifier(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Modifier(
                 id=mid,
                 company_id=cid,

@@ -17,7 +17,7 @@ from tst.sim.errors import SimError
 from tst.sim.fabs import market as fm
 from tst.sim.fabs.actions import BuildFab
 from tst.sim.geopolitics import fabs as geo_fabs
-from tst.sim.ledger import COGS, FOUNDRY_SALES, PPE
+from tst.sim.ledger import COGS, FOUNDRY_SALES, PPE, USD
 from tst.sim.state import GameState
 
 NODES = ["n65", "n40", "n28", "n20", "n16", "n10", "n7"]
@@ -27,7 +27,7 @@ EPS = 1e-6
 
 
 def _fab_lines(game: m21.Game, before: dict[tuple[int, str], int], account: str) -> int:
-    return game.balances.get((1, account), 0) - before.get((1, account), 0)
+    return game.balances.get((1, account, USD), 0) - before.get((1, account, USD), 0)
 
 
 @settings(max_examples=10, deadline=None, suppress_health_check=[HealthCheck.too_slow])

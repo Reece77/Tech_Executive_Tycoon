@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import BP_DENOMINATOR, Cents, pct_of, round_half_even
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import (
     Balance,
@@ -19,7 +21,6 @@ from tst.sim.data_models import (
     PeopleBalance,
     ResignBalance,
 )
-from tst.sim.money import BP_DENOMINATOR, Cents, pct_of, round_half_even
 from tst.sim.scale import ATTR_MAX, ATTR_NEUTRAL, clamp_morale
 
 type HintBand = Literal["likely", "uncertain", "unlikely"]

@@ -119,7 +119,7 @@ def add_duty(
     duty = Duty(
         next_duty_id(state), company_id, regulator, kind, from_turn, source, regime, case_id
     )
-    state = replace(state, duties=(*state.duties, duty))
+    state = state.evolve(duties=(*state.duties, duty))
     if from_turn <= state.turn:
         state = apply(state, duty, balance, data)
     return state
@@ -151,7 +151,7 @@ def apply(state: GameState, duty: Duty, balance: Balance, data: GameData) -> Gam
     if not changed:
         return state
     by_id = {p.id: p for p in changed}
-    return replace(state, platforms=tuple(by_id.get(p.id, p) for p in state.platforms))
+    return state.evolve(platforms=tuple(by_id.get(p.id, p) for p in state.platforms))
 
 
 def _has_row(p: Platform, region: str, part: str, kind: str, data: GameData, turn: int) -> bool:
@@ -228,7 +228,7 @@ def compliance_entries(state: GameState, balance: Balance) -> list[LedgerEntry]:
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=cid,
+            entity_id=cid,
             memo=f"Regulatory compliance ({n} duties)",
             debit=GENERAL_ADMIN,
             credit=CASH,

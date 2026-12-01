@@ -11,7 +11,7 @@ from tst.balance import m21, m32
 from tst.balance.game import PLAYER
 from tst.sim.calendar import ym_to_turn
 from tst.sim.commodities import power as m17
-from tst.sim.ledger import ENERGY, ENERGY_SALES
+from tst.sim.ledger import ENERGY, ENERGY_SALES, USD
 from tst.sim.power import demand, grid, outages, paths, plants, ppa, queues
 from tst.sim.power import formulas as pf
 from tst.sim.power.actions import BuildPlant, SignPpa
@@ -329,7 +329,7 @@ def test_disclosure_hits_brands_above_the_threshold() -> None:
         for k in range(12)
     )
     state = replace(game.state, power_months=months)
-    revenue = {(PLAYER, "4000_revenue_subscriptions"): -100 * 100_000_000}  # $100M this year
+    revenue = {(PLAYER, "4000_revenue_subscriptions", USD): -100 * 100_000_000}  # $100M this year
     new, logs = disclosure.disclose(state, b, d, revenue)
     assert any(item.kind == "emissions_report" for item in logs)
     points = disclosure.brand_points(new, PLAYER)

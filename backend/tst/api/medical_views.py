@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from simcore.kernel.money import format_money
+
 from tst.api.schemas.medical import (
     DatedRuleOut,
     DeviceOut,
@@ -35,7 +37,6 @@ from tst.sim.facilities.config import month_to_turn
 from tst.sim.medical import coverage, gate, quality, routes, studies
 from tst.sim.medical import data as md
 from tst.sim.medical.config import RouteDef, UseDef
-from tst.sim.money import format_money
 from tst.sim.products.models import Product
 from tst.sim.state import GameState, group_companies
 

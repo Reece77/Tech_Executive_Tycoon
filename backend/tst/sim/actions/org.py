@@ -311,7 +311,7 @@ def create_unit(state: GameState, action: CreateUnit, balance: Balance) -> Outco
         policy=None,
         created_turn=state.turn,
     )
-    state = replace(with_unit(state, unit), next_ids=ids)
+    state = (with_unit(state, unit)).evolve(next_ids=ids)
     if unit.kind != "division":
         return Outcome(state)
     log = inbox_item(state.turn, company, "division_created", unit=unit.name)
@@ -580,7 +580,7 @@ def create_plan(state: GameState, action: CreatePlan, balance: Balance, data: Ga
     )
     if action.interest is not None and action.interest not in data.interest_keys:
         raise InvalidActionError(f"unknown interest {action.interest!r}")
-    return Outcome(replace(with_plan(state, plan), next_ids=ids))
+    return Outcome((with_plan(state, plan)).evolve(next_ids=ids))
 
 
 def live_plan(state: GameState, company_id: int, plan_id: int) -> HiringPlan:

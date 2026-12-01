@@ -12,13 +12,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from simcore.kernel.money import format_money
+
 from tst.sim.automation import owners
 from tst.sim.automation.kpis import LABELS, MONEY, kpi_target
 from tst.sim.automation.models import AreaDecision, AreaOwner
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import format_money
 from tst.sim.state import GameState
 
 DIGEST = "digest"

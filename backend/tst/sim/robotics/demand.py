@@ -342,7 +342,7 @@ def world_month(state: GameState, rng: RngFactory, balance: Balance, data: GameD
     if era is not None and state.turn >= era:
         world = _adoption(state, world, rng, era, balance, data)
     if world != state.robotics_world:
-        state = replace(state, robotics_world=world)
+        state = state.evolve(robotics_world=world)
     return state
 
 

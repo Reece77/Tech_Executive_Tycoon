@@ -32,7 +32,9 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, times
+
 from tst.sim.calendar import format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
@@ -46,7 +48,6 @@ from tst.sim.media.data import MONTHS, TINY, file, selling
 from tst.sim.media.demand import internet_users
 from tst.sim.media.models import DivestLaw, RivalFormat, WorldDraw
 from tst.sim.media.titles import OPERATIONS
-from tst.sim.money import exact, times
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_segments
@@ -216,7 +217,7 @@ def era_month(
         media = replace(media, rival_formats=tuple(moves))
     if media is state.media:
         return state, logs
-    return replace(state, media=media), logs
+    return state.evolve(media=media), logs
 
 
 def moderation_cents(product: Product, state: GameState, balance: Balance, data: GameData) -> int:
@@ -264,7 +265,7 @@ def month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"Moderation: {p.name}",
                     debit=OPERATIONS,
                     credit=CASH,
@@ -292,7 +293,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=state.turn,
-                            company_id=p.company_id,
+                            entity_id=p.company_id,
                             memo=f"Digital Services Act fine: {p.name}",
                             debit=FINES,
                             credit=CASH,
@@ -358,7 +359,7 @@ def _deadlines(
                 )
             )
     if changed:
-        state = replace(state, media=replace(state.media, laws=tuple(laws)))
+        state = state.evolve(media=replace(state.media, laws=tuple(laws)))
     return state, logs
 
 
@@ -429,7 +430,7 @@ def laws_month(
             )
     if len(laws) == len(state.media.laws):
         return state, logs
-    return replace(state, media=replace(state.media, laws=tuple(laws))), logs
+    return state.evolve(media=replace(state.media, laws=tuple(laws))), logs
 
 
 def divest(
@@ -454,13 +455,13 @@ def divest(
     )
     state = _clear_region(state, product.id, law.region, balance, data)
     laws = tuple(replace(x, status="divested") if x.id == law_id else x for x in state.media.laws)
-    state = replace(state, media=replace(state.media, laws=laws))
+    state = state.evolve(media=replace(state.media, laws=laws))
     entries = []
     if price:
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company_id,
+                entity_id=company_id,
                 memo=f"Divested {product.name} in {data.region(law.region).label}",
                 debit=CASH,
                 credit=GAIN,

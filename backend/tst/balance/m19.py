@@ -27,7 +27,7 @@ from tst.sim.exploration.models import Project
 from tst.sim.exploration.pipeline import TakeLicence
 from tst.sim.facilities import goods
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry, apply_entries
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerEntry, apply_entries
 from tst.sim.mining import phase as mp
 from tst.sim.mining.actions import BuildMine, StaffMine
 from tst.sim.mining.models import Mine, MineMonth
@@ -56,7 +56,7 @@ HOLES: Final = 40
 class Miner:
     loaded: LoadedData
     state: GameState
-    balances: dict[tuple[int, str], int]
+    balances: dict[tuple[int, str, str], int]
     seq: int = 0
     answers: dict[str, str] = field(
         default_factory=lambda: {
@@ -113,7 +113,7 @@ class Miner:
         state = replace(self.state, turn=self.state.turn + 1)
         extra = commodity.months(state, self.rng, b, d)
         state = goods.supply_phase(state, self.rng, b, d)
-        state = replace(state, supply=state.supply + extra)
+        state = state.evolve(supply=state.supply + extra)
         state, e1, _ = mp.build_month(state, self.rng, b, d)
         self._post(state, e1)
         state, e2, _ = mp.operate_month(self.state, self.rng, b, d)
@@ -159,8 +159,8 @@ def miner(loaded: LoadedData, seed: int, cash: int = CASH_CENTS) -> Miner:
     state = with_company(game.state, reach_stage(game.state.player, 3, 0))
     state = m18.add_geologists(state, loaded, 12.0, 3)
     balances = dict(game.balances)
-    balances[(PLAYER, CASH)] = balances.get((PLAYER, CASH), 0) + cash
-    balances[(PLAYER, COMMON_EQUITY)] = balances.get((PLAYER, COMMON_EQUITY), 0) - cash
+    balances[(PLAYER, CASH, USD)] = balances.get((PLAYER, CASH, USD), 0) + cash
+    balances[(PLAYER, COMMON_EQUITY, USD)] = balances.get((PLAYER, COMMON_EQUITY, USD), 0) - cash
     return Miner(loaded, state, balances)
 
 
@@ -191,7 +191,7 @@ def permitted_project(run: Miner, commodity_key: str, region: str | None = None)
     p = xp.sample_result(run.state, p, rng, b, d)
     run.state = xp.with_project(run.state, p)
     holes = tuple(xp.drill_hole(run.state, p, n, rng, b, d) for n in range(1, HOLES + 1))
-    run.state = replace(run.state, holes=(*run.state.holes, *holes))
+    run.state = run.state.evolve(holes=(*run.state.holes, *holes))
     p = xp.estimate_result(run.state, p, rng, b, d)
     p = xp.study_result(run.state, p, "definitive", rng, b, d)
     t = run.state.turn
@@ -207,7 +207,7 @@ def add_engineers(run: Miner, n: int, skill: float, company_id: int = PLAYER) ->
     role = loaded.game_data.role("mining_engineer")
     state = run.state
     uid, ids = state.next_ids.take("unit")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     state = with_unit(
         state, OrgUnit(uid, company_id, "team", f"Mine crew {uid}", None, None, None, state.turn)
     )
@@ -215,7 +215,7 @@ def add_engineers(run: Miner, n: int, skill: float, company_id: int = PLAYER) ->
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", 400 + uid * 50 + i),
             loaded.game_data,

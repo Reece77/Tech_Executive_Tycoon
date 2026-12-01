@@ -24,6 +24,8 @@ from collections.abc import Mapping
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact, exact_product, sum_times, times
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geopolitics import world
@@ -35,9 +37,8 @@ from tst.sim.ledger import (
     PLATFORM_FEES,
     REVENUE_SUBSCRIPTIONS,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
-from tst.sim.money import exact, exact_product, sum_times, times
 from tst.sim.platforms import data as pdata
 from tst.sim.platforms.models import PlatformListing
 from tst.sim.platforms.phase import by_region, home_of, live_in
@@ -242,11 +243,11 @@ def fee_entries(state: GameState, balance: Balance, data: GameData) -> list[Ledg
         entries.append(
             LedgerEntry(
                 turn=state.turn,
-                company_id=product.company_id,
+                entity_id=product.company_id,
                 memo=f"{label}: {product.name}",
                 lines=(
-                    LedgerLine(INTERCOMPANY_PURCHASES if inter else PLATFORM_FEES, cents, d),
-                    LedgerLine(against, -cents, d),
+                    ledger_line(INTERCOMPANY_PURCHASES if inter else PLATFORM_FEES, cents, d),
+                    ledger_line(against, -cents, d),
                 ),
             )
         )
@@ -265,11 +266,11 @@ def fee_entries(state: GameState, balance: Balance, data: GameData) -> list[Ledg
                 entries.append(
                     LedgerEntry(
                         turn=state.turn,
-                        company_id=product.company_id,
+                        entity_id=product.company_id,
                         memo=f"Store price calibration: {product.name}",
                         lines=(
-                            LedgerLine(CASH, uplift, product.division_id),
-                            LedgerLine(REVENUE_SUBSCRIPTIONS, -uplift, product.division_id),
+                            ledger_line(CASH, uplift, product.division_id),
+                            ledger_line(REVENUE_SUBSCRIPTIONS, -uplift, product.division_id),
                         ),
                     )
                 )
@@ -277,7 +278,7 @@ def fee_entries(state: GameState, balance: Balance, data: GameData) -> list[Ledg
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=owner,
+                entity_id=owner,
                 memo="Platform fees earned (group apps)" if inter else "Platform fees earned",
                 debit=CASH,
                 credit=INTERCOMPANY_SALES if inter else PLATFORM_FEE_REVENUE,
@@ -327,11 +328,11 @@ def licence_entries(
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=product.company_id,
+                    entity_id=product.company_id,
                     memo=f"Android licence: {product.name}",
                     lines=(
-                        LedgerLine(PLATFORM_FEES, cents, product.division_id),
-                        LedgerLine(CASH, -cents, product.division_id),
+                        ledger_line(PLATFORM_FEES, cents, product.division_id),
+                        ledger_line(CASH, -cents, product.division_id),
                     ),
                 )
             )
@@ -369,7 +370,7 @@ def own_licence_entries(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=product.company_id,
+                entity_id=product.company_id,
                 memo=f"OS licence{label}: {product.name}",
                 debit=INTERCOMPANY_PURCHASES if inter else PLATFORM_FEES,
                 credit=CASH,
@@ -379,7 +380,7 @@ def own_licence_entries(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=p.owner_id,
+                entity_id=p.owner_id,
                 memo=f"OS licence earned{label}: {product.name}",
                 debit=CASH,
                 credit=INTERCOMPANY_SALES if inter else PLATFORM_FEE_REVENUE,

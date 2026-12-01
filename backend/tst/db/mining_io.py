@@ -45,7 +45,7 @@ def load_mining(
         from_data(RivalBid, r.data, id=r.id, company_id=r.company_id)
         for r in session.scalars(select(RivalBidRow).order_by(RivalBidRow.id))
     )
-    return replace(state, mines=mines, mine_deals=deals, rival_bids=bids)
+    return state.evolve(mines=mines, mine_deals=deals, rival_bids=bids)
 
 
 def sync_mining(

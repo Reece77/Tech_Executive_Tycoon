@@ -14,13 +14,14 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
+from simcore.kernel.money import exact
+
 from tst.sim.actions import Action
 from tst.sim.automation.config import CONTRACT_ACTIONS, LAYOFF_ACTIONS, ONE_OFF_ACTIONS
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import SimError
 from tst.sim.hiring.formulas import market_mid_cents
 from tst.sim.ledger import LedgerBalances
-from tst.sim.money import exact
 from tst.sim.research import levels
 from tst.sim.state import GameState
 

@@ -30,7 +30,7 @@ from tst.sim.state import GameState
 
 
 def _set_tender(state: GameState, tender: Tender) -> GameState:
-    return replace(state, tenders=tuple(tender if t.id == tender.id else t for t in state.tenders))
+    return state.evolve(tenders=tuple(tender if t.id == tender.id else t for t in state.tenders))
 
 
 def _player_bid(state: GameState, tender_id: int) -> Bid | None:
@@ -84,12 +84,12 @@ def _award(
             until=end,
             sustain=until is not None,
         )
-        state = replace(state, protests=(*state.protests, protest))
+        state = state.evolve(protests=(*state.protests, protest))
         return _set_tender(state, replace(current, status="protested", protest_until=end)), logs
     drawn = awards.rival_protest(state, current, out, rng, balance, data)
     if drawn is not None:
         protest = drawn
-        state = replace(state, protests=(*state.protests, protest))
+        state = state.evolve(protests=(*state.protests, protest))
         state = _set_tender(
             state, replace(current, status="protested", protest_until=protest.until)
         )
@@ -126,8 +126,7 @@ def _resolve(
     )
     sustained = protest is not None and protest.sustain
     if protest is not None:
-        state = replace(
-            state,
+        state = state.evolve(
             protests=tuple(
                 replace(p, outcome="sustained" if sustained else "denied") if p is protest else p
                 for p in state.protests
@@ -163,7 +162,7 @@ def _resolve(
             else b
             for b in state.gov_bids
         )
-        state = replace(state, gov_bids=bids)
+        state = state.evolve(gov_bids=bids)
         out = awards.award(state, again, rng, balance, data)
         state = out.state
         logs += list(out.logs)

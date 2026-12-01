@@ -16,6 +16,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
+from simcore.kernel.money import format_money, times
+
 from tst.sim.actions.commodities import SignCommodityContract, SignOfftake
 from tst.sim.actions.hiring import MakeOffer
 from tst.sim.calendar import format_turn, turn_to_ym
@@ -24,7 +26,6 @@ from tst.sim.errors import NegotiationRuleError, SimError
 from tst.sim.fabs.foundry import SignFoundryContract
 from tst.sim.ledger import LedgerBalances
 from tst.sim.mna.deals import BidForCompany
-from tst.sim.money import format_money, times
 from tst.sim.negotiation.actions import (
     AgreeContractValue,
     AgreeRetention,

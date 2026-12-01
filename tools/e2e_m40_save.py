@@ -22,6 +22,8 @@ Usage: uv run --project backend python tools/e2e_m40_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -119,8 +121,8 @@ def _state(mode: str, data: LoadedData) -> Game:
         cash_cents=-(10_000_000_000 + 40 * 20_000_000),
     )
     game.state = replace(game.state, space=replace(game.state.space, constellations=(ring,)))
-    game.balances[(player, PPE)] = game.balances.get((player, PPE), 0) + ring.capex_cents
-    game.balances[(player, "1000_cash")] -= ring.capex_cents
+    game.balances[(player, PPE, USD)] = game.balances.get((player, PPE, USD), 0) + ring.capex_cents
+    game.balances[(player, "1000_cash", USD)] -= ring.capex_cents
     return game
 
 
@@ -155,8 +157,8 @@ def fail(save_dir: Path, name: str, data: LoadedData) -> int:
     )
     game.state = events.queue_failure(replace(game.state, space=space), c, sats, value, None)
     player = c.company_id
-    game.balances[(player, PPE)] = game.balances.get((player, PPE), 0) - value
-    game.balances[(player, DEPRECIATION)] = game.balances.get((player, DEPRECIATION), 0) + value
+    game.balances[(player, PPE, USD)] = game.balances.get((player, PPE, USD), 0) - value
+    game.balances[(player, DEPRECIATION, USD)] = game.balances.get((player, DEPRECIATION, USD), 0) + value
     m38._write(path, game.state, game.balances, balances)
     return sats
 

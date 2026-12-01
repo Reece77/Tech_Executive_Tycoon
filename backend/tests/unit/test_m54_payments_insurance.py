@@ -14,7 +14,7 @@ from tst.sim.calendar import ym_to_turn
 from tst.sim.finserv import demand, gates, insurance, payments, phase
 from tst.sim.finserv.actions import ApplyInsuranceLicence, LaunchNetwork, apply_finserv
 from tst.sim.finserv.models import Insurer, Licence, Network
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_product, with_segments
@@ -75,7 +75,7 @@ def test_acquiring_pays_interchange_and_fraud(loaded: LoadedData) -> None:
         {"pay_merchants": (57500, 1000.0)},
     )
     entries, shown = payments.acquiring_entries(state, b, d)
-    mine = [e for e in entries if e.company_id == PLAYER]
+    mine = [e for e in entries if e.entity_id == PLAYER]
     assert len(mine) == 1 and sum(x.amount for x in mine[0].lines) == 0
     volume, fee, fraud = shown[(PLAYER, NA)]
     assert volume == payments.acquired_cents(1000.0, d)
@@ -106,7 +106,7 @@ def test_launching_a_network_needs_a_payments_line(loaded: LoadedData) -> None:
     b, d = loaded.balance, loaded.game_data
     state = fresh_game(loaded)
     founder = state.founder_of(PLAYER).id  # type: ignore[union-attr]
-    cash = {(PLAYER, CASH): 10**12}
+    cash = {(PLAYER, CASH, USD): 10**12}
     with pytest.raises(FinservRuleError):
         apply_finserv(state, LaunchNetwork(founder, NA), cash, b, d)
     state = line(state, 9203, "payments", {"pay_merchants": (57500, 0.0)})
@@ -125,7 +125,7 @@ def test_an_insurer_reserves_pays_and_earns_on_its_float(loaded: LoadedData) -> 
         {"ins_property": (10000, 50_000.0), "ins_life": (25000, 20_000.0)},
     )
     founder = state.founder_of(PLAYER).id  # type: ignore[union-attr]
-    cash = {(PLAYER, CASH): 10**12}
+    cash = {(PLAYER, CASH, USD): 10**12}
     state = apply_finserv(state, ApplyInsuranceLicence(founder, NA), cash, b, d).state
     ins = state.finserv.insurers[0]
     assert not ins.licensed(NA)
@@ -135,7 +135,7 @@ def test_an_insurer_reserves_pays_and_earns_on_its_float(loaded: LoadedData) -> 
         state, entries, _ = phase.after_sales(replace(state, turn=start + k), rng, b, d)
         for e in entries:
             assert sum(x.amount for x in e.lines) == 0
-            if e.company_id == PLAYER:
+            if e.entity_id == PLAYER:
                 for x in e.lines:
                     if x.account in net:
                         net[x.account] += x.amount

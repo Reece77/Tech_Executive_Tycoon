@@ -21,7 +21,7 @@ from tst.sim.actions import (
 )
 from tst.sim.actions.products import launch_problems
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, apply_entries
+from tst.sim.ledger import CASH, USD, apply_entries
 from tst.sim.rng import RngFactory
 from tst.sim.snapshot import CompanySnapshot
 from tst.sim.state import GameState, with_person
@@ -97,7 +97,7 @@ class Run:
 def start(loaded: LoadedData, seed: int, scenario: str = "funded_spinout") -> Run:
     state = fresh_game(loaded, seed=seed, scenario=scenario)
     cash = loaded.balance.scenario[scenario].starting_cash_cents
-    return Run(loaded, state, {**rival_cash(state, loaded), (1, CASH): cash})
+    return Run(loaded, state, {**rival_cash(state, loaded), (1, CASH, USD): cash})
 
 
 def hire(run: Run, person_id: int, role: str, flat_skill: float | None = None) -> None:

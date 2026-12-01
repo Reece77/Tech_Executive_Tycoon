@@ -43,7 +43,7 @@ from tst.db.models import ConversationRoundRow, ConversationRow
 from tst.llm.base import LLMAdapter
 from tst.loader import LoadedData
 from tst.sim.errors import MeetingRuleError, SimError, UnknownMeetingError
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.meetings import agenda, engine
 from tst.sim.meetings.actions import outcome_action
 from tst.sim.meetings.config import MEETING_KINDS, MOVES, PLAN_KINDS, MeetingKind
@@ -332,7 +332,7 @@ def _suggest(
 
 def _cash(session: Session, state: GameState) -> int:
     balances = repository.current_balances(session, state.turn)
-    return balances.get((state.player.id, CASH), 0)
+    return balances.get((state.player.id, CASH, USD), 0)
 
 
 def _energy_problem(state: GameState, kind: MeetingKind, data: LoadedData) -> str | None:

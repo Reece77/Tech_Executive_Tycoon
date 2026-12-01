@@ -17,10 +17,11 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
+from simcore.kernel.money import Cents
+
 from tst.sim.data_models import AccountType
 from tst.sim.finance.statements import INTEREST_PREFIX, TAX_PREFIX
 from tst.sim.ledger import BENEFITS, COMPUTE, MARKETING, RENT, SALARIES, AccountCode
-from tst.sim.money import Cents
 from tst.sim.org.formulas import allocate_shared
 from tst.sim.snapshot import DivisionMonth
 

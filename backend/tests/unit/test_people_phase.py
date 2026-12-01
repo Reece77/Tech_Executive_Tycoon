@@ -8,7 +8,7 @@ import pytest
 
 from tst.loader import LoadedData
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.people.formulas import growth_delta
 from tst.sim.people.founder import FounderSpec
 from tst.sim.people.generator import generate_person
@@ -40,7 +40,7 @@ def start(loaded: LoadedData, seed: int, founder: FounderSpec = DEFAULT_FOUNDER)
 def play(loaded: LoadedData, state: GameState, turns: int) -> list[GameState]:
     rng = RngFactory(state.save_meta.master_seed)
     states = [state]
-    balances = {(PLAYER_COMPANY_ID, CASH): 10**12}
+    balances = {(PLAYER_COMPANY_ID, CASH, USD): 10**12}
     for _ in range(turns):
         result = advance_turn(
             states[-1], Decisions(), rng, loaded.balance, loaded.game_data, balances

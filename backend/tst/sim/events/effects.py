@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import BP_DENOMINATOR, exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.data import LOAN_EFFECTS
 from tst.sim.events.formulas import cash_cap, clamp_effect
@@ -27,7 +29,6 @@ from tst.sim.ledger import (
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.ipo import apply_ipo_step
 from tst.sim.markets_public.public import apply_public_step
-from tst.sim.money import BP_DENOMINATOR, exact
 from tst.sim.org.rules import org_view
 from tst.sim.people.relationships import clamp_relationship, pair_key
 from tst.sim.press.moments import apply_tone
@@ -111,7 +112,7 @@ def _loan_effect(
         return state, []
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=event.company_id,
+        entity_id=event.company_id,
         memo=memo,
         debit=INTEREST,
         credit=CASH,
@@ -213,7 +214,7 @@ def apply_choice(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo=f"Event: {event.title or event.template_id}",
                     debit=GENERAL_ADMIN if cents < 0 else CASH,
                     credit=CASH if cents < 0 else OTHER_INCOME,
@@ -311,7 +312,7 @@ def apply_choice(
             template = data.event_template(event.template_id)
             if template.follow_up:
                 queued_id, ids_ = state.next_ids.take("queued")
-                state = replace(state, next_ids=ids_)
+                state = state.evolve(next_ids=ids_)
                 state = with_queued(
                     state,
                     QueuedEvent(

@@ -22,7 +22,9 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import QueuedEvent
 from tst.sim.geo.models import RegionalSegment
@@ -32,7 +34,6 @@ from tst.sim.medical import data as md
 from tst.sim.medical import draws
 from tst.sim.medical.config import FINDINGS, RECALL_CLASSES, Finding, QualityLevel, RecallClass
 from tst.sim.medical.models import Inspection, PlantQuality, Recall
-from tst.sim.money import times
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.regulation import data as rdata
 from tst.sim.rng import RngFactory
@@ -141,7 +142,7 @@ def cost_entries(state: GameState, balance: Balance, data: GameData) -> list[Led
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=company_id,
+                        entity_id=company_id,
                         memo=f"Quality system ({mf.quality.levels[level].label}): plant {fid}",
                         debit=QUALITY_REGULATORY,
                         credit=CASH,
@@ -155,7 +156,7 @@ def cost_entries(state: GameState, balance: Balance, data: GameData) -> list[Led
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=product.company_id,
+                    entity_id=product.company_id,
                     memo=f"Post-market surveillance: {product.name}",
                     debit=QUALITY_REGULATORY,
                     credit=CASH,
@@ -167,7 +168,7 @@ def cost_entries(state: GameState, balance: Balance, data: GameData) -> list[Led
 
 def set_level(state: GameState, facility_id: int, level: QualityLevel) -> GameState:
     rest = tuple(q for q in state.plant_quality if q.facility_id != facility_id)
-    return replace(state, plant_quality=(*rest, PlantQuality(facility_id, level)))
+    return state.evolve(plant_quality=(*rest, PlantQuality(facility_id, level)))
 
 
 # --- inspections ----------------------------------------------------------------------------
@@ -220,13 +221,13 @@ def inspect(
         fine = times(sum(yearly_revenue(state, p, data) for p in products), ib.consent_fine_share)
     iid = max((i.id for i in state.med_inspections), default=0) + 1
     rec = Inspection(iid, company_id, regulator, turn, finding, until, fine, for_cause)
-    state = replace(state, med_inspections=(*state.med_inspections, rec))
+    state = state.evolve(med_inspections=(*state.med_inspections, rec))
     entries = []
     if fine > 0:
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company_id,
+                entity_id=company_id,
                 memo=f"Consent decree: {md.regulator(data, regulator).name}",
                 debit=FINES,
                 credit=CASH,
@@ -317,14 +318,13 @@ def recall(
         early,
         turn + rb.block_months[klass],
     )
-    state = replace(state, med_recalls=(*state.med_recalls, rec))
+    state = state.evolve(med_recalls=(*state.med_recalls, rec))
     state = with_product(
         state, replace(product, brand=max(0.0, product.brand - rb.brand_hit[klass]))
     )
     if klass == "I":
         hit = balance.medical.adoption.recall_hit
-        state = replace(
-            state,
+        state = state.evolve(
             med_adoption=tuple(
                 replace(a, share=a.share * (1 - hit)) if a.product_id == product.id else a
                 for a in state.med_adoption
@@ -335,7 +335,7 @@ def recall(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=product.company_id,
+                entity_id=product.company_id,
                 memo=f"Class {klass} recall: {product.name}",
                 debit=RECALLS,
                 credit=CASH,
@@ -394,7 +394,7 @@ def queue_class_i(state: GameState, product: Product) -> GameState:
         return state
     qid, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=product.company_id,

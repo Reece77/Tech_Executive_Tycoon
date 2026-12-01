@@ -19,6 +19,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import format_money, times
+
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import GameEvent, QueuedEvent
@@ -28,7 +30,6 @@ from tst.sim.facilities.models import Facility
 from tst.sim.group.assets import inbox_company
 from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import format_money, times
 from tst.sim.refining import formulas as rf
 from tst.sim.refining.draws import CURB, INCIDENT, LEGAL, refining_draws
 from tst.sim.refining.models import Refinery
@@ -126,7 +127,7 @@ def _incident(
     template = TEMPLATES[min(len(TEMPLATES) - 1, int(u_kind * len(TEMPLATES)))]
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=inbox,
@@ -235,7 +236,7 @@ def refining_step(
     entries = [
         LedgerEntry.transfer(
             turn=turn,
-            company_id=ref.company_id,
+            entity_id=ref.company_id,
             memo=f"{memo}: {name}",
             debit=GENERAL_ADMIN,
             credit=CASH,

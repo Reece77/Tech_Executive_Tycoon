@@ -27,6 +27,8 @@ from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 
+from simcore.kernel.money import to_millicents
+
 from tst.balance.game import Game, start_game
 from tst.loader import LoadedData, load_all
 from tst.sim.calendar import ym_to_turn
@@ -36,8 +38,7 @@ from tst.sim.facilities import goods, lifecycle
 from tst.sim.hardware import formulas as hf
 from tst.sim.hardware.models import ProductionContract
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import COGS, COMPUTE, REVENUE_SUBSCRIPTIONS
-from tst.sim.money import to_millicents
+from tst.sim.ledger import COGS, COMPUTE, REVENUE_SUBSCRIPTIONS, USD
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
 from tst.sim.products.models import Product, ProductSegment
@@ -78,7 +79,7 @@ def _loaded() -> LoadedData:
 
 def _game(seed: int, turn: int = 0) -> Game:
     g = start_game(_loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, "1000_cash")] = g.balances.get((PLAYER, "1000_cash"), 0) + RICH
+    g.balances[(PLAYER, "1000_cash", USD)] = g.balances.get((PLAYER, "1000_cash", USD), 0) + RICH
     g.state = replace(g.state, turn=turn)
     return g
 
@@ -91,7 +92,7 @@ def hire(state: GameState, role: str, n: int, seed: int) -> GameState:
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", 100 + i),
             loaded.game_data,
@@ -139,7 +140,7 @@ def product(
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, p), next_ids=ids)
+    state = (with_product(state, p)).evolve(next_ids=ids)
     state = with_product_segment(state, ProductSegment(pid, segment, price, 0.0))
     if root:
         state = with_company(state, replace(state.player, root_product_id=pid))
@@ -162,7 +163,7 @@ def contract(
         end_turn=signed + months - 1,
         city="shenzhen" if kind == "assembly" else None,
     )
-    return with_production_contract(replace(state, next_ids=ids), c)
+    return with_production_contract(state.evolve(next_ids=ids), c)
 
 
 def device_company(
@@ -195,8 +196,8 @@ def device_company(
     return g, pid
 
 
-def _lines(g: Game, before: dict[tuple[int, str], int], account: str) -> int:
-    return g.balances.get((PLAYER, account), 0) - before.get((PLAYER, account), 0)
+def _lines(g: Game, before: dict[tuple[int, str, str], int], account: str) -> int:
+    return g.balances.get((PLAYER, account, USD), 0) - before.get((PLAYER, account, USD), 0)
 
 
 # --- target 2 and 4a --------------------------------------------------------------------------
@@ -213,7 +214,7 @@ class DeviceRun:
 def device_run(seed: int, own_chip: bool = False) -> DeviceRun:
     g, pid = device_company(seed, own_chip=own_chip)
     year = (YEARS - 1) * MONTHS_PER_YEAR
-    before: dict[tuple[int, str], int] = {}
+    before: dict[tuple[int, str, str], int] = {}
     units = cogs = 0.0
     for t in range(YEARS * MONTHS_PER_YEAR):
         if t == year:
@@ -311,8 +312,7 @@ def _shipped(seed: int, signed: int) -> float:
     start = ym_to_turn(2020, 12)
     g, pid = device_company(seed, own_chip=False, start=start, units=T5_UNITS)
     end = ym_to_turn(2022, 12)  # both cover 2021-2022 to the end
-    g.state = replace(
-        g.state,
+    g.state = g.state.evolve(
         production_contracts=tuple(
             replace(c, signed_turn=signed, end_turn=end) for c in g.state.production_contracts
         ),

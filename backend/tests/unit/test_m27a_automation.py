@@ -26,7 +26,7 @@ from tst.sim.automation.run import AutoRun, automation_month
 from tst.sim.data_models import AutomationArea
 from tst.sim.errors import OrgRuleError
 from tst.sim.events.models import Effect, EventChoice, GameEvent
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.org.formulas import decision_quality
 from tst.sim.org.models import ExecSeat
 from tst.sim.rng import RngFactory
@@ -81,7 +81,7 @@ def _own(state: GameState, area: str, person: int = LEAD, limit: int = LIMIT) ->
 
 
 def _month(state: GameState, seed: int = 1, cash: int = CASH_CENTS):  # type: ignore[no-untyped-def]
-    return automation_month(state, RngFactory(seed), B, LOADED.game_data, {(1, CASH): cash})
+    return automation_month(state, RngFactory(seed), B, LOADED.game_data, {(1, CASH, USD): cash})
 
 
 # --- 1. Data and the model -------------------------------------------------------------------
@@ -152,7 +152,11 @@ def SetAreaOwnerApply(state: GameState, area: str, person: int):  # type: ignore
     from tst.sim.automation.actions import set_area_owner
 
     return set_area_owner(
-        state, SetAreaOwner(FOUNDER, area, person), B, LOADED.game_data, {(1, CASH): CASH_CENTS}
+        state,
+        SetAreaOwner(FOUNDER, area, person),
+        B,
+        LOADED.game_data,
+        {(1, CASH, USD): CASH_CENTS},
     )
 
 
@@ -250,7 +254,7 @@ def test_no_one_off_runs_without_approval(kind: object, limit: int) -> None:
     state = _own(_company(lead_role="finance_manager"), "treasury", limit=limit)
     run = AutoRun(
         state=state,
-        balances={(1, CASH): CASH_CENTS},
+        balances={(1, CASH, USD): CASH_CENTS},
         rng=RngFactory(1),
         balance=B,
         data=LOADED.game_data,
@@ -282,7 +286,7 @@ def test_a_decision_at_the_limit_becomes_a_proposal_and_approving_runs_it() -> N
     state = _own(state, "pricing", limit=0)
     run = AutoRun(
         state=state,
-        balances={(1, CASH): CASH_CENTS},
+        balances={(1, CASH, USD): CASH_CENTS},
         rng=RngFactory(1),
         balance=B,
         data=LOADED.game_data,
@@ -297,7 +301,7 @@ def test_a_decision_at_the_limit_becomes_a_proposal_and_approving_runs_it() -> N
 
     out = apply_action(
         run.state, AnswerProposal(FOUNDER, p.id, True), RngFactory(1), B, LOADED.game_data,
-        {(1, CASH): CASH_CENTS}, seq=1,
+        {(1, CASH, USD): CASH_CENTS}, seq=1,
     )  # fmt: skip
     assert out.new_state.segments_of(product)[0].price_cents == 80_000
     assert next(x for x in out.new_state.proposals if x.id == p.id).status == "approved"
@@ -309,7 +313,7 @@ def test_an_unanswered_proposal_expires_and_old_kinds_still_lapse() -> None:
 
     state = _own(_company(lead_role="finance_manager"), "treasury")
     run = AutoRun(
-        state=state, balances={(1, CASH): CASH_CENTS}, rng=RngFactory(1), balance=B,
+        state=state, balances={(1, CASH, USD): CASH_CENTS}, rng=RngFactory(1), balance=B,
         data=LOADED.game_data, owner=state.area_owner(1, "treasury"),
     )  # fmt: skip
     run.propose(StartRound(LEAD, "a", 1), 0, "it is a one-off")
@@ -359,7 +363,7 @@ def test_an_owner_without_energy_gets_no_time() -> None:
     assert sum(big.values()) <= B.automation.owner_energy  # 20 + 20 + 15 fits in 100
     lean = B.model_copy(update={"automation": B.automation.model_copy(update={"owner_energy": 30})})
     out, _, _, _ = automation_month(
-        state, RngFactory(1), lean, LOADED.game_data, {(1, CASH): CASH_CENTS}
+        state, RngFactory(1), lean, LOADED.game_data, {(1, CASH, USD): CASH_CENTS}
     )
     kinds = {(d.area, d.kind) for d in out.area_decisions}
     assert ("support", "no_time") in kinds and ("hiring", "no_time") not in kinds
@@ -378,7 +382,7 @@ def test_quality_follows_the_true_area_score() -> None:
 def _run_for(state: GameState, area: str, seed: int) -> AutoRun:
     o = state.area_owner(1, area)
     return AutoRun(
-        state=state, balances={(1, CASH): CASH_CENTS}, rng=RngFactory(seed), balance=B,
+        state=state, balances={(1, CASH, USD): CASH_CENTS}, rng=RngFactory(seed), balance=B,
         data=LOADED.game_data, owner=o, area_index=owners.area_index(B, area),
     )  # fmt: skip
 
@@ -512,7 +516,7 @@ def test_a_routine_event_is_answered_by_its_owner_and_logged() -> None:
     state = _own(_company(lead_role="communications_manager"), "press")
     state = with_event(state, _press_event())
     out, _, logs = answer_routine(
-        state, RngFactory(1), B, LOADED.game_data, {(1, CASH): CASH_CENTS}
+        state, RngFactory(1), B, LOADED.game_data, {(1, CASH, USD): CASH_CENTS}
     )
     event = next(e for e in out.events if e.id == 99)
     assert event.status == "auto" and event.chosen in ("A", "B")
@@ -526,7 +530,7 @@ def test_a_critical_event_is_never_resolved_by_automation(severity: str) -> None
     state = with_event(state, _press_event(severity))
     assert owner_for(state, state.events[-1], B) is None
     out, entries, logs = answer_routine(
-        state, RngFactory(1), B, LOADED.game_data, {(1, CASH): CASH_CENTS}
+        state, RngFactory(1), B, LOADED.game_data, {(1, CASH, USD): CASH_CENTS}
     )
     assert next(e for e in out.events if e.id == 99).status == "open"
     assert entries == () and logs == ()

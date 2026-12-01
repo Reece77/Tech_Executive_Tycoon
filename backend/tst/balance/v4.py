@@ -44,7 +44,7 @@ from tst.balance.strategies_v4 import V4, V4_ARMS
 from tst.balance.v3 import ALL as V3_ALL
 from tst.balance.v3 import COMPARED, DEVICES, INTEGRATOR, LONG_TURNS, loaded
 from tst.sim.calendar import turn_to_ym, ym_to_turn
-from tst.sim.ledger import FINES
+from tst.sim.ledger import FINES, USD
 from tst.sim.power import queues
 
 SEEDS: Final = tuple(range(1, 11))
@@ -103,7 +103,7 @@ class V4Run:
 
 
 def _fines(game: Game) -> int:
-    return game.balances.get((PLAYER, FINES), 0)
+    return game.balances.get((PLAYER, FINES, USD), 0)
 
 
 def _duties(game: Game) -> int:

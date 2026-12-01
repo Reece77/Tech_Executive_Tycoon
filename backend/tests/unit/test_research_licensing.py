@@ -11,7 +11,7 @@ from tests.unit.test_research import FOUNDER, _lab_game, _unit
 from tst.loader import LoadedData
 from tst.sim.actions.research import LicenseIn, LicenseOut, StartProject
 from tst.sim.errors import ResearchRuleError
-from tst.sim.ledger import CASH, LICENSE_REVENUE, RESEARCH
+from tst.sim.ledger import CASH, LICENSE_REVENUE, RESEARCH, USD
 from tst.sim.research import licensing
 from tst.sim.research.formulas import license_price_cents
 from tst.sim.research.models import ResearchLead
@@ -33,7 +33,7 @@ def _lines(entries, company: int, account: str) -> int:  # type: ignore[no-untyp
     return sum(
         line.amount
         for e in entries
-        if e.company_id == company
+        if e.entity_id == company
         for line in e.lines
         if line.account == account
     )
@@ -57,7 +57,7 @@ def test_license_in(loaded: LoadedData) -> None:
     price = license_price_cents(ceiling, 0, loaded.balance)
     assert price == ceiling * loaded.balance.rnd.license.price_per_point_cents
     assert game.cash == cash - price
-    assert game.balances[(SALESFORCE, LICENSE_REVENUE)] == -price
+    assert game.balances[(SALESFORCE, LICENSE_REVENUE, USD)] == -price
     assert game.state.person_state(FOUNDER).energy == energy - loaded.balance.rnd.license.energy
     licence = game.state.licenses[0]
     assert (licence.licensor_id, licence.licensee_id, licence.points) == (SALESFORCE, 1, ceiling)

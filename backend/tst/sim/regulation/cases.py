@@ -37,6 +37,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import times
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import QueuedEvent
@@ -44,7 +46,6 @@ from tst.sim.founder import influence
 from tst.sim.founder.persona import strong
 from tst.sim.ledger import CASH, FINES, LOBBYING, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import times
 from tst.sim.platforms import data as pdata
 from tst.sim.regulation import data as rdata
 from tst.sim.regulation import draws
@@ -130,7 +131,7 @@ def with_case(state: GameState, case: Case) -> GameState:
     cases = tuple(case if c.id == case.id else c for c in state.reg_cases)
     if all(c.id != case.id for c in state.reg_cases):
         cases = (*cases, case)
-    return replace(state, reg_cases=cases)
+    return state.evolve(reg_cases=cases)
 
 
 # --- Causes and the chance (engine-side only) -------------------------------------------------
@@ -299,7 +300,7 @@ def _tell(
         return state, []
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=case.company_id,
@@ -356,8 +357,7 @@ def stages_month(
             if won:
                 if case.fine_cents > 0:
                     entries.append(_refund(state, case))
-                state = replace(
-                    state,
+                state = state.evolve(
                     duties=tuple(
                         d
                         for d in state.duties
@@ -536,7 +536,7 @@ def _fine(state: GameState, case: Case, cents: int, what: str) -> LedgerEntry:
     reg = case.regulator.replace("_", " ")
     return LedgerEntry.transfer(
         turn=state.turn,
-        company_id=case.company_id,
+        entity_id=case.company_id,
         memo=f"{what}: {reg} case {case.id}",
         debit=FINES,
         credit=CASH,
@@ -547,7 +547,7 @@ def _fine(state: GameState, case: Case, cents: int, what: str) -> LedgerEntry:
 def _refund(state: GameState, case: Case) -> LedgerEntry:
     return LedgerEntry.transfer(
         turn=state.turn,
-        company_id=case.company_id,
+        entity_id=case.company_id,
         memo=f"Fine annulled on appeal: case {case.id}",
         debit=CASH,
         credit=FINES,
@@ -606,7 +606,7 @@ def lobby(state: GameState, case: Case, balance: Balance) -> tuple[GameState, li
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=case.company_id,
+        entity_id=case.company_id,
         memo=f"Lobbying on case {case.id}",
         debit=LOBBYING,
         credit=CASH,

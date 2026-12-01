@@ -77,8 +77,7 @@ def load_mna(
         for r in session.scalars(select(AcquiredPersonRow).order_by(AcquiredPersonRow.person_id))
     )
     last = int(session.scalar(select(func.max(DealRow.id))) or 0)
-    return replace(
-        state,
+    return state.evolve(
         companies=companies,
         rival_listings=listings,
         target_files=files,

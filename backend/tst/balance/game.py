@@ -23,7 +23,7 @@ from tst.sim.finance.captable import founder_bp
 from tst.sim.finance.consolidation import INTERCOMPANY
 from tst.sim.finance.fundraising import arr_cents, base_value, climate, company_growth
 from tst.sim.finance.statements import cash_before_financing, profit_and_loss
-from tst.sim.ledger import CASH, LedgerEntry, apply_entries
+from tst.sim.ledger import CASH, USD, LedgerEntry, apply_entries
 from tst.sim.log import LogItem
 from tst.sim.products.models import ProductMonth
 from tst.sim.rng import RngFactory
@@ -53,7 +53,7 @@ class Game:
 
     loaded: LoadedData
     state: GameState
-    balances: dict[tuple[int, str], int]
+    balances: dict[tuple[int, str, str], int]
     seq: int = 0
     snapshots: list[CompanySnapshot] = field(default_factory=list)
     founder_value: dict[int, int] = field(default_factory=dict)  # turn -> cents (month end)
@@ -83,7 +83,7 @@ class Game:
 
     @property
     def cash(self) -> int:
-        return self.balances.get((PLAYER, CASH), 0)
+        return self.balances.get((PLAYER, CASH, USD), 0)
 
     def energy(self, person_id: int | None = None) -> int:
         ps = self.state.person_state(person_id or self.founder_id)
@@ -111,7 +111,7 @@ class Game:
         self.month_lines += [
             (e.turn, line.account, line.amount)
             for e in out.ledger_entries
-            if e.company_id == PLAYER
+            if e.entity_id == PLAYER
             for line in e.lines
         ]
         if action.kind in GROUP_CHANGES:
@@ -122,9 +122,9 @@ class Game:
     def _keep_group_lines(self, entries: Sequence[LedgerEntry]) -> None:
         if len(self._group) > 1:
             self.group_lines += [
-                (e.turn, e.company_id, line.account, line.amount)
+                (e.turn, e.entity_id, line.account, line.amount)
                 for e in entries
-                if e.company_id in self._group and e.company_id != PLAYER
+                if e.entity_id in self._group and e.entity_id != PLAYER
                 for line in e.lines
             ]
 
@@ -151,7 +151,7 @@ class Game:
         lines = self.month_lines + [
             (e.turn, line.account, line.amount)
             for e in result.ledger_entries
-            if e.company_id == PLAYER
+            if e.entity_id == PLAYER
             for line in e.lines
         ]
         pnl = profit_and_loss(lines, types, turn, turn)

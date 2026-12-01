@@ -323,9 +323,7 @@ def pass_estate(state: GameState, old_id: int, heir_id: int) -> GameState:
         )
     public_cost = 0
     for h in [h for h in state.public_holdings if h.person_id == old_id]:
-        state = replace(
-            state, public_holdings=tuple(x for x in state.public_holdings if x is not h)
-        )
+        state = state.evolve(public_holdings=tuple(x for x in state.public_holdings if x is not h))
         state = with_public_holding(state, replace(h, person_id=heir_id))
         public_cost += h.cost_cents
     state = move_book(state, old_id, heir_id, PUBLIC_SHARES, public_cost, memo, ESTATE_SOURCE)
@@ -334,8 +332,7 @@ def pass_estate(state: GameState, old_id: int, heir_id: int) -> GameState:
         state = with_angel_stake(state, replace(s, person_id=heir_id))
         angel_cost += s.cost_cents
     state = move_book(state, old_id, heir_id, ANGEL, angel_cost, memo, ESTATE_SOURCE)
-    state = replace(
-        state,
+    state = state.evolve(
         family_offices=tuple(
             replace(f, person_id=heir_id) if f.person_id == old_id else f
             for f in state.family_offices
@@ -349,7 +346,7 @@ def pass_estate(state: GameState, old_id: int, heir_id: int) -> GameState:
         moved = (
             replace(f, person_id=heir_id) if f.person_id == old_id else f for f in state.foundations
         )
-        state = replace(state, foundations=tuple(sorted(moved, key=lambda f: f.person_id)))
+        state = state.evolve(foundations=tuple(sorted(moved, key=lambda f: f.person_id)))
     return state
 
 
@@ -475,8 +472,7 @@ def give_to_foundation(
     cid = _check_shares(state, head, shares)
     value = shares * share_price(state, cid, balances, balance, data)
     state = move_person_shares(state, cid, head, shares, to_group=FOUNDATION_HOLDER)
-    state = replace(
-        state,
+    state = state.evolve(
         foundations=tuple(
             replace(f, gifts_cents=f.gifts_cents + value) if f.person_id == head else f
             for f in state.foundations

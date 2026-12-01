@@ -134,7 +134,7 @@ def retire(state: GameState, balance: Balance) -> tuple[GameState, list[LogItem]
         return state, []
     adviser = state.person(family.adviser_id)
     seats = tuple(s for s in state.seats if s.id != family.adviser_seat_id)
-    state = replace(state, seats=seats)
+    state = state.evolve(seats=seats)
     family = rules.note(
         replace(family, adviser_id=None, adviser_seat_id=None),
         state.turn,

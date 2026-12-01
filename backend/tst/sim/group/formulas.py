@@ -6,9 +6,10 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance
 from tst.sim.group.models import FULL_STAKE_BP
-from tst.sim.money import exact
 
 type Treatment = Literal["consolidated", "equity", "fair_value"]
 

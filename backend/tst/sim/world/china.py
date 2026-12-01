@@ -26,7 +26,7 @@ from tst.sim.equipment.china import euv_capable, needs_euv
 from tst.sim.fabs import nodes as nd
 from tst.sim.geopolitics import rules as gr
 from tst.sim.geopolitics.config import EntityTarget
-from tst.sim.ledger import OTHER_INCOME, RESEARCH, LedgerEntry, LedgerLine
+from tst.sim.ledger import OTHER_INCOME, RESEARCH, LedgerEntry, ledger_line
 from tst.sim.state import GameState
 from tst.sim.world import query as wq
 from tst.sim.world.models import ChinaLag
@@ -107,7 +107,7 @@ def china_month(
                         turn,
                         rec.company_id,
                         f"{name}: state-funded catch-up research (41.5)",
-                        (LedgerLine(RESEARCH, spend), LedgerLine(OTHER_INCOME, -spend)),
+                        (ledger_line(RESEARCH, spend), ledger_line(OTHER_INCOME, -spend)),
                     )
                 )
         out.append(
@@ -119,7 +119,7 @@ def china_month(
                 binding=binds,
             )
         )
-    state = replace(state, china_lags=tuple(out))
+    state = state.evolve(china_lags=tuple(out))
     return state, entries, news
 
 

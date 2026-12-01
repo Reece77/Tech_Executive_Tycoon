@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from simcore.kernel.money import Cents, format_money
+
 from tst.api.schemas.capital import (
     CovenantOut,
     LoanOut,
@@ -23,7 +25,6 @@ from tst.sim.finance import debt, macro
 from tst.sim.finance.captable import fd_shares
 from tst.sim.finance.models import Loan
 from tst.sim.modes.models import world_start_turn
-from tst.sim.money import Cents, format_money
 from tst.sim.state import GameState
 
 STATUS_LABELS = {"active": "Active", "repaid": "Repaid", "called": "Called by the lender"}

@@ -12,6 +12,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import MnaRuleError
 from tst.sim.events.models import Modifier
@@ -29,7 +31,6 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna import formulas as mf
 from tst.sim.mna.data import IntegrationBalance
 from tst.sim.mna.models import AcquiredPerson, Acquisition, Directive
-from tst.sim.money import exact
 from tst.sim.org.models import OrgUnit
 from tst.sim.people.models import Employment
 from tst.sim.products import formulas as pf
@@ -184,7 +185,7 @@ def integrate(
         state = with_product(state, moved)
         unit_id, ids = state.next_ids.take("unit")
         state = with_unit(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             OrgUnit(
                 id=unit_id,
                 company_id=acquirer,
@@ -279,7 +280,7 @@ def integrate(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=acquirer,
+                entity_id=acquirer,
                 memo=f"Severance: {let_go} people let go after acquiring {company.name}",
                 debit=SALARIES,
                 credit=CASH,
@@ -420,7 +421,7 @@ def _modifier(
 
     mod_id, ids = state.next_ids.take("modifier")
     return with_modifier(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         Modifier(
             id=mod_id,
             company_id=company_id,
@@ -436,7 +437,7 @@ def _modifier(
 
 def _zero_pool(state: GameState, pool: WorkforcePool) -> GameState:
     pools = tuple(replace(p, headcount=0.0) if p is pool else p for p in state.pools)
-    return replace(state, pools=pools)
+    return state.evolve(pools=pools)
 
 
 def move_person(
@@ -453,7 +454,7 @@ def move_person(
     else:
         emp_id, ids = state.next_ids.take("rival_employment")
     return with_employment(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         Employment(
             id=emp_id,
             person_id=employment.person_id,
@@ -532,7 +533,7 @@ def _sweeps(
         out.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo=f"Cash swept to {state.company(company.parent_id).name}",
                 debit=COMMON_EQUITY,
                 credit=CASH,
@@ -542,7 +543,7 @@ def _sweeps(
         out.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company.parent_id,
+                entity_id=company.parent_id,
                 memo=f"Cash swept from {company.name}",
                 debit=CASH,
                 credit=INVESTMENT_SUBSIDIARIES,
@@ -563,7 +564,7 @@ def _dividend(
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=company_id,
+            entity_id=company_id,
             memo=f"Dividend to shareholders ({parent} {float(stake):.0%})",
             debit=COMMON_EQUITY,
             credit=CASH,
@@ -571,7 +572,7 @@ def _dividend(
         ),
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=parent_id,
+            entity_id=parent_id,
             memo=f"Dividend from {name}",
             debit=CASH,
             credit=INVESTMENT_SUBSIDIARIES,
@@ -610,7 +611,7 @@ def _fund_brands(
         out.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=parent,
+                entity_id=parent,
                 memo=f"Funding for {company.name}",
                 debit=INVESTMENT_SUBSIDIARIES,
                 credit=CASH,
@@ -620,7 +621,7 @@ def _fund_brands(
         out.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo=f"Funding from {state.company(parent).name}",
                 debit=CASH,
                 credit=COMMON_EQUITY,

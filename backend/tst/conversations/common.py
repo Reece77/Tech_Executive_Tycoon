@@ -23,7 +23,7 @@ from tst.conversations import budget
 from tst.db.events import default_adapter
 from tst.db.models import LLMCallLogRow
 from tst.events.service import Writer
-from tst.llm.base import ConversationPrompt, LLMAdapter
+from tst.llm.base import CLASSIFY_SCHEMA, ConversationPrompt, LLMAdapter
 from tst.llm.settings import LLMSettings, load_settings, month_spend
 from tst.loader import LoadedData
 from tst.sim.errors import NegotiationRuleError, SimError
@@ -189,7 +189,13 @@ def _ask(
     cost = 0.0
     try:
         completion = writer.adapter.generate_conversation(
-            ConversationPrompt(kind, system, user, fallback)  # type: ignore[arg-type]
+            ConversationPrompt(
+                kind,  # type: ignore[arg-type]
+                system,
+                user,
+                fallback,
+                CLASSIFY_SCHEMA if kind == "classify" else None,
+            )
         )
         ok = completion.content is not None and completion.error is None
         cost = writer.record(purpose, system + "\n" + user, completion, "ok" if ok else "error")

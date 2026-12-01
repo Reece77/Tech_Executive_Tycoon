@@ -84,7 +84,7 @@ from tst.sim.hiring.models import (
     Search,
     SearchStatus,
 )
-from tst.sim.ledger import LedgerEntry, LedgerLine
+from tst.sim.ledger import LedgerEntry, LedgerLine, division_of, ledger_line
 from tst.sim.log import LogItem
 from tst.sim.org.models import (
     HiringPlan,
@@ -221,7 +221,7 @@ def game_state_from_rows(
 def entry_to_row(entry: LedgerEntry) -> LedgerEntryRow:
     return LedgerEntryRow(
         turn=entry.turn,
-        company_id=entry.company_id,
+        company_id=entry.entity_id,
         memo=entry.memo,
         lines=[_line_row(ln) for ln in entry.lines],
     )
@@ -230,19 +230,18 @@ def entry_to_row(entry: LedgerEntry) -> LedgerEntryRow:
 def _line_row(line: LedgerLine) -> LedgerLineRow:
     """A line's row; division_id is set only when there is one, so migration 0013 can still
     post lines on a save without the column (M8)."""
-    if line.division_id is None:
+    division = division_of(line)
+    if division is None:
         return LedgerLineRow(account_code=line.account, amount_cents=line.amount)
-    return LedgerLineRow(
-        account_code=line.account, amount_cents=line.amount, division_id=line.division_id
-    )
+    return LedgerLineRow(account_code=line.account, amount_cents=line.amount, division_id=division)
 
 
 def entry_from_row(row: LedgerEntryRow) -> LedgerEntry:
     return LedgerEntry(
         turn=row.turn,
-        company_id=row.company_id,
+        entity_id=row.company_id,
         memo=row.memo,
-        lines=tuple(LedgerLine(ln.account_code, ln.amount_cents) for ln in row.lines),
+        lines=tuple(ledger_line(ln.account_code, ln.amount_cents) for ln in row.lines),
     )
 
 

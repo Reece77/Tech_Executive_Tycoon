@@ -84,7 +84,7 @@ def _set_listing(
     others = tuple(
         x for x in state.platform_listings if (x.product_id, x.platform_id, x.region) != key
     )
-    return replace(state, platform_listings=(*others, row) if row is not None else others)
+    return state.evolve(platform_listings=(*others, row) if row is not None else others)
 
 
 def selling_regions(
@@ -162,7 +162,7 @@ def reviews_month(
             )
             entries += more_entries
             logs += more_logs
-    return replace(state, platform_reviews=tuple(reviews)), entries, logs
+    return state.evolve(platform_reviews=tuple(reviews)), entries, logs
 
 
 def _act(
@@ -205,7 +205,7 @@ def _act(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=product.company_id,
+                    entity_id=product.company_id,
                     memo=f"Platform fee dispute: {product.name}",
                     debit=PLATFORM_FEES,
                     credit=CASH,
@@ -218,7 +218,7 @@ def _act(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=platform.owner_id,
+                        entity_id=platform.owner_id,
                         memo=f"Platform fee dispute: {product.name}",
                         debit=CASH,
                         credit=PLATFORM_FEE_REVENUE,
@@ -248,7 +248,7 @@ def _act(
         )
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=product.company_id,
@@ -321,7 +321,7 @@ def platform_step(
     if step == "comply":
         state = relist(state, rows, balance)
         steering = tuple(p for p in state.steering_products if p != event.product_id)
-        return replace(state, steering_products=steering), [], []
+        return state.evolve(steering_products=steering), [], []
     if step == "appeal" or (step == "regulators" and not _ruled(state, rows, data)):
         lo, hi = rb.appeal_months
         gen = draws.gen(
@@ -440,8 +440,7 @@ def listing_effects(state: GameState, balance: Balance, data: GameData) -> GameS
             state, got = _add(state, product, x.region, home, back, balance)
             if x.winback_until > state.turn and x.lost - got > NONE_LEFT:
                 keep.append(replace(x, lost=x.lost - got))
-    return replace(
-        state,
+    return state.evolve(
         platform_listings=tuple(
             sorted(keep, key=lambda x: (x.product_id, x.platform_id, x.region))
         ),

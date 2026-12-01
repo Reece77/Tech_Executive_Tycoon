@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.kernel.money import Cents, times
+
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import SERIES, Balance, GameData
 from tst.sim.finance.board import average_confidence
@@ -19,9 +21,8 @@ from tst.sim.finance.fundraising import FINANCE_LINK, safe_entries
 from tst.sim.finance.models import SERIES_LABELS, Safe
 from tst.sim.finance.statements import projected_net_burn
 from tst.sim.hiring.models import Candidate
-from tst.sim.ledger import CASH, AccountCode, LedgerEntry, account_balance
+from tst.sim.ledger import CASH, AccountCode, CurrencyCode, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents, times
 from tst.sim.rivals.models import FreeAgent
 from tst.sim.state import (
     CompanyState,
@@ -107,7 +108,7 @@ def small_startups(state: GameState, balance: Balance) -> tuple[GameState, list[
 
 def insolvency(
     state: GameState,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     balance: Balance,
     data: GameData,
 ) -> tuple[GameState, tuple[LogItem, ...]]:
@@ -181,8 +182,7 @@ def insolvency(
             )
         )
         if months >= bk.months:
-            state = replace(
-                state,
+            state = state.evolve(
                 save_meta=replace(state.save_meta, game_state="bankrupt", ended_turn=state.turn),
             )
             logs.append(inbox_item(state.turn, company.id, "bankrupt", months=bk.months))
@@ -201,7 +201,7 @@ def insolvency(
         safe_id, ids = state.next_ids.take("safe")
         expires = state.turn + bk.bridge_open_turns
         state = with_safe(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Safe(
                 id=safe_id,
                 company_id=company.id,

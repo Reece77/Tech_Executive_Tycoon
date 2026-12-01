@@ -161,8 +161,7 @@ def quarter(
                 Delivery(state.turn, o.buyer, g.key, n, o.company_id if o.buyer == PLAYER else None)
             )
     keep = state.turn - balance.equipment.queue.history_years * MONTHS
-    state = replace(
-        state,
+    state = state.evolve(
         tool_orders=tuple(sorted(orders.values(), key=lambda o: o.id)),
         tool_deliveries=tuple(d for d in deliveries if d.turn >= keep),
     )
@@ -207,7 +206,7 @@ def catch_up(state: GameState, balance: Balance, data: GameData) -> GameState:
                 )
                 if n > 0:
                     deliveries.append(Delivery(max(0, ed.year_turn(y)), buyer, g.key, n))
-    state = replace(state, tool_deliveries=tuple(deliveries))
+    state = state.evolve(tool_deliveries=tuple(deliveries))
     return december_orders(state, balance, data, force=True)
 
 
@@ -254,7 +253,7 @@ def december_orders(
         for o in orders
         if o.status == "open" or (o.done_turn if o.done_turn is not None else turn) >= cut
     ]
-    return replace(state, tool_orders=tuple(orders))
+    return state.evolve(tool_orders=tuple(orders))
 
 
 # --- lead-time estimates -----------------------------------------------------------------------
@@ -281,7 +280,7 @@ def estimate_turn(
     orders.append(order)
     orders = [replace(o, jitter=MID) for o in orders if ec.order_blocked(state, data, o) is None]
     end = state.turn + HORIZON_YEARS * MONTHS
-    sim = replace(state, tool_orders=tuple(orders))
+    sim = state.evolve(tool_orders=tuple(orders))
     months = {buyer_key(o): buyer_months(state, o.buyer, o.company_id, balance) for o in orders}
     t = state.turn
     while t <= end:
@@ -305,7 +304,7 @@ def estimate_turn(
                     done = o.delivered + n >= o.tools
                     o = replace(o, delivered=o.delivered + n, status="done" if done else "open")
                 updated.append(o)
-            sim = replace(sim, tool_orders=tuple(updated))
+            sim = sim.evolve(tool_orders=tuple(updated))
             mine = next(o for o in sim.tool_orders if o.id == order.id)
             if mine.status == "done":
                 return t
@@ -332,7 +331,7 @@ def _rival_topup(state: GameState, g: GenerationDef, balance: Balance, data: Gam
                 )
             )
             nid += 1
-    return replace(state, tool_orders=tuple(orders))
+    return state.evolve(tool_orders=tuple(orders))
 
 
 def lead(state: GameState, order: ToolOrder, balance: Balance, data: GameData) -> Lead:

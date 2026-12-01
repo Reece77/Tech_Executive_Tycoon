@@ -7,6 +7,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import replace
 
+from simcore.kernel.money import exact, times
+
 from tst.sim.data_models import Balance
 from tst.sim.errors import InvalidActionError
 from tst.sim.finance.captable import fd_shares, person_shares
@@ -18,12 +20,11 @@ from tst.sim.founder.models import (
     PERSONAL_SPENDING,
     PersonalEntry,
 )
-from tst.sim.ledger import LedgerLine
+from tst.sim.ledger import ledger_line
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.capital import listed
 from tst.sim.markets_public.ipo import PUBLIC_HOLDERS
-from tst.sim.money import exact, times
 from tst.sim.state import GameState, with_cap_entry, with_personal_entries
 
 
@@ -35,7 +36,7 @@ def _entry(
         person_id=person_id,
         memo=memo,
         source=source,
-        lines=(LedgerLine(debit, cents), LedgerLine(credit, -cents)),
+        lines=(ledger_line(debit, cents), ledger_line(credit, -cents)),
     )
 
 
@@ -174,7 +175,7 @@ def sell_shares(
 
         entry_id, ids = state.next_ids.take("cap_entry")
         state = with_cap_entry(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             CapEntry(
                 entry_id, company_id, "group", "common", shares, state.turn, name=PUBLIC_HOLDERS
             ),

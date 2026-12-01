@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from tst.sim.money import MILLICENTS_PER_CENT
+from simcore.kernel.money import MILLICENTS_PER_CENT
 
 type ContractKind = Literal["assembly", "wafer"]
 type ProductionContractStatus = Literal["active", "ended"]

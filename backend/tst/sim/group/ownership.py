@@ -17,8 +17,8 @@ from tst.sim.ledger import (
     INVESTMENT_SUBSIDIARIES,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import LogItem
 from tst.sim.mna import formulas as mf
@@ -107,10 +107,10 @@ def disposal_entry(
     goodwill = goodwill_of(state, ownership)
     name = state.company(ownership.company_id).name
     lines = (
-        LedgerLine(CASH, received_cents),
-        LedgerLine(INVESTMENT_SUBSIDIARIES, -investment),
-        LedgerLine(GOODWILL, -goodwill),
-        LedgerLine(DISPOSAL, investment + goodwill - received_cents),
+        ledger_line(CASH, received_cents),
+        ledger_line(INVESTMENT_SUBSIDIARIES, -investment),
+        ledger_line(GOODWILL, -goodwill),
+        ledger_line(DISPOSAL, investment + goodwill - received_cents),
     )
     kept = tuple(x for x in lines if x.amount != 0)
     if len(kept) < 2:

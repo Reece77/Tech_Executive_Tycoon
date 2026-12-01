@@ -11,7 +11,8 @@ import itertools
 import math
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import TURN_ZERO, turn_to_ym
 from tst.sim.calendar import from_2010 as cal_from_2010
 from tst.sim.data_models import Balance, GameData

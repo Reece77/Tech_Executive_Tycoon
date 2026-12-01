@@ -14,6 +14,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final, Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.actions.hiring import Outcome
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import GroupRuleError
@@ -32,13 +34,12 @@ from tst.sim.ledger import (
     INVESTMENT_SUBSIDIARIES,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna import valuation
 from tst.sim.mna.models import RivalListing
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
@@ -160,7 +161,7 @@ def _cap_table(state: GameState, company_id: int, owner: Ownership) -> GameState
         name=state.company(owner.owner_id).name,
     )
     rest = BASE_SHARES - entry.shares
-    out = replace(state, cap_entries=(*state.cap_entries, entry))
+    out = state.evolve(cap_entries=(*state.cap_entries, entry))
     if rest:
         out = _add_holder(out, company_id, rest, "group", None, "Outside shareholders")
     return out
@@ -172,8 +173,8 @@ def _add_holder(
     for e in state.company_cap(company_id):
         if e.holder_kind == kind and e.firm == firm and e.name == name:
             moved = replace(e, shares=e.shares + shares)
-            return replace(
-                state, cap_entries=tuple(moved if x.id == e.id else x for x in state.cap_entries)
+            return state.evolve(
+                cap_entries=tuple(moved if x.id == e.id else x for x in state.cap_entries)
             )
     entry = CapEntry(
         id=max((e.id for e in state.cap_entries), default=0) + 1,
@@ -185,15 +186,15 @@ def _add_holder(
         firm=firm,
         name=name,
     )
-    return replace(state, cap_entries=(*state.cap_entries, entry))
+    return state.evolve(cap_entries=(*state.cap_entries, entry))
 
 
 def _owner_shares(state: GameState, company_id: int, owner_name: str, delta: int) -> GameState:
     for e in state.company_cap(company_id):
         if e.holder_kind == "group" and e.name == owner_name:
             moved = replace(e, shares=e.shares + delta)
-            return replace(
-                state, cap_entries=tuple(moved if x.id == e.id else x for x in state.cap_entries)
+            return state.evolve(
+                cap_entries=tuple(moved if x.id == e.id else x for x in state.cap_entries)
             )
     return state
 
@@ -212,9 +213,9 @@ def _sell(
     stake = held.stake_at()
     carrying = carrying_cents(held, balances, data)
     out = round(Fraction(sell_bp, stake) * carrying)
-    lines = [LedgerLine(CASH, price), LedgerLine(INVESTMENT_SUBSIDIARIES, -out)]
+    lines = [ledger_line(CASH, price), ledger_line(INVESTMENT_SUBSIDIARIES, -out)]
     if price - out:
-        lines.append(LedgerLine(COMMON_EQUITY, -(price - out)))
+        lines.append(ledger_line(COMMON_EQUITY, -(price - out)))
     entry = LedgerEntry(state.turn, held.owner_id, memo, tuple(x for x in lines if x.amount))
     rebase = (
         state.turn,
@@ -296,7 +297,7 @@ def buy_out(
     carrying = carrying_cents(held, balances, data)
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=owner,
+        entity_id=owner,
         memo=f"Bought out the minorities of {state.company(cid).name}",
         debit=INVESTMENT_SUBSIDIARIES,
         credit=CASH,
@@ -311,8 +312,7 @@ def buy_out(
         for e in state.company_cap(cid)
         if not (e.holder_kind == "group" and e.name == owner_name)
     )
-    state = replace(
-        state,
+    state = state.evolve(
         cap_entries=tuple(
             e
             for e in state.cap_entries
@@ -320,8 +320,7 @@ def buy_out(
         ),
     )
     state = _owner_shares(state, cid, owner_name, others)
-    state = replace(
-        state,
+    state = state.evolve(
         group_listings=tuple(x for x in state.group_listings if x.company_id != cid),
         rival_listings=tuple(x for x in state.rival_listings if x.company_id != cid),
     )
@@ -361,8 +360,7 @@ def carve_out(
     state, entry = _sell(
         state, held, action.stake_bp, price, f"Carve-out of {company.name}", balances, data
     )
-    state = replace(
-        state,
+    state = state.evolve(
         group_listings=(
             *state.group_listings,
             GroupListing(cid, state.turn, "carve_out", BASE_SHARES),
@@ -401,20 +399,19 @@ def spin_off(
     kept = round(Fraction(action.keep_bp, stake) * carrying)
     company = state.company(cid)
     lines = [
-        LedgerLine(INVESTMENT_SUBSIDIARIES, -carrying),
-        LedgerLine(FINANCIAL_INVESTMENTS, kept),
-        LedgerLine(COMMON_EQUITY, carrying - kept),  # a distribution to shareholders
+        ledger_line(INVESTMENT_SUBSIDIARIES, -carrying),
+        ledger_line(FINANCIAL_INVESTMENTS, kept),
+        ledger_line(COMMON_EQUITY, carrying - kept),  # a distribution to shareholders
     ]
     entry = LedgerEntry(
         state.turn,
         held.owner_id,
         f"Spin-off of {company.name}",
-        tuple(x for x in lines if x.amount) or (LedgerLine(CASH, 0),) * 2,
+        tuple(x for x in lines if x.amount) or (ledger_line(CASH, 0),) * 2,
     )
     state = with_ownership(state, replace(held, to_turn=state.turn, end_reason="spun_off"))
     state = with_company(state, replace(company, parent_id=None))
-    state = replace(
-        state,
+    state = state.evolve(
         mandates=tuple(m for m in state.mandates if m.company_id != cid),
         group_pitches=tuple(
             replace(p, status="lapsed", resolved_turn=state.turn)
@@ -440,8 +437,7 @@ def spin_off(
         round(Fraction(founder_bp(state, held.owner_id), FULL_STAKE_BP) * given) if founder else 0
     )
     if founder is not None and mine > 0:
-        state = replace(
-            state,
+        state = state.evolve(
             personal_stakes=(
                 *state.personal_stakes,
                 PersonalStake(founder.id, cid, mine, state.turn),
@@ -518,7 +514,7 @@ def buy_stake(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=owner,
+                entity_id=owner,
                 memo=f"{company.name} is now an associate",
                 debit=target,
                 credit=account_of(stake, balance),
@@ -528,7 +524,7 @@ def buy_stake(
     entries.append(
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=owner,
+            entity_id=owner,
             memo=f"Shares of {company.name}",
             debit=target,
             credit=CASH,
@@ -600,7 +596,7 @@ def venture(
     entries = [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=owner,
+            entity_id=owner,
             memo=f"Venture investment in {company.name}",
             debit=account,
             credit=CASH,
@@ -608,7 +604,7 @@ def venture(
         ),
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=cid,
+            entity_id=cid,
             memo=f"Funding round: {state.company(owner).name}",
             debit=CASH,
             credit=COMMON_EQUITY,
@@ -620,7 +616,7 @@ def venture(
             0,
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=owner,
+                entity_id=owner,
                 memo=f"{company.name} is now an associate",
                 debit=account,
                 credit=account_of(old, balance),

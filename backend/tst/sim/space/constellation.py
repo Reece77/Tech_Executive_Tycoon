@@ -37,6 +37,8 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import (
     ACCUMULATED_DEPRECIATION,
@@ -48,7 +50,6 @@ from tst.sim.ledger import (
     LedgerEntry,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.products.models import Product
 from tst.sim.rng import RngFactory
 from tst.sim.space import draws, launch
@@ -146,7 +147,7 @@ def _shell_for(c: Constellation, ahead: int, balance: Balance) -> int:
 
 def _entry(turn: int, company: int, memo: str, debit: str, credit: str, cents: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company, memo=memo, debit=debit, credit=credit, amount=cents
+        turn=turn, entity_id=company, memo=memo, debit=debit, credit=credit, amount=cents
     )
 
 
@@ -433,7 +434,7 @@ def month(
     keep_months = sb.constellation.history_months
     history = tuple(m for m in state.space.months if m.turn > turn - keep_months) + tuple(months)
     space: SpaceState = replace(state.space, constellations=tuple(out), months=history)
-    return replace(state, space=space), entries, logs, flown, lost_ids
+    return state.evolve(space=space), entries, logs, flown, lost_ids
 
 
 def _subscribers(state: GameState, c: Constellation) -> float:
@@ -470,4 +471,4 @@ def record_flight(
                 state, replace(product, brand=max(0.0, product.brand - fb.brand_points))
             )
     specs = tuple(s if x.product_id == s.product_id else x for x in state.space.launch_specs)
-    return replace(state, space=replace(state.space, launch_specs=specs)), s
+    return state.evolve(space=replace(state.space, launch_specs=specs)), s

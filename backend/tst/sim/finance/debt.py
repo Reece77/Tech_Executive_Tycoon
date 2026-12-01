@@ -20,15 +20,24 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import BP_DENOMINATOR, Cents, format_money
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData, Instrument, Lender
 from tst.sim.events.models import QueuedEvent
 from tst.sim.finance.captable import fd_shares, last_round
 from tst.sim.finance.macro import base_rate
 from tst.sim.finance.models import CapEntry, FundingRound, Loan
-from tst.sim.ledger import CASH, DEBT, INTEREST, AccountCode, LedgerEntry, account_balance
+from tst.sim.ledger import (
+    CASH,
+    DEBT,
+    INTEREST,
+    AccountCode,
+    CurrencyCode,
+    LedgerEntry,
+    account_balance,
+)
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import BP_DENOMINATOR, Cents, format_money
 from tst.sim.state import GameState, with_cap_entry, with_loan, with_queued
 
 MONTHS_PER_YEAR = 12  # tunable-exempt: an annual rate's monthly share
@@ -222,7 +231,7 @@ def sign(
     t = terms(state, company_id, instrument, balance, data)
     assert t.lender is not None
     loan_id, ids = state.next_ids.take("loan")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     rnd = venture_round(state, company_id, balance) if instrument == "venture_debt" else None
     shares = warrant_shares(fd_shares(state, company_id), t.warrant_bp)
     loan = Loan(
@@ -243,7 +252,7 @@ def sign(
     if shares:
         entry_id, ids = state.next_ids.take("cap_entry")
         state = with_cap_entry(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             CapEntry(
                 id=entry_id,
                 company_id=company_id,
@@ -256,7 +265,7 @@ def sign(
         )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"{INSTRUMENT_LABELS[instrument]}: {t.lender.name}",
         debit=CASH,
         credit=DEBT,
@@ -283,7 +292,7 @@ def repay(
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=loan.company_id,
+        entity_id=loan.company_id,
         memo=memo,
         debit=DEBT,
         credit=CASH,
@@ -345,7 +354,7 @@ def tested(loan: Loan, turn: int, balance: Balance) -> bool:
 def queue_lender_event(state: GameState, loan: Loan, template: str) -> GameState:
     queued_id, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=queued_id,
             company_id=loan.company_id,
@@ -363,7 +372,7 @@ def lender_name(loan: Loan, data: GameData) -> str:
 
 def debt_month(
     state: GameState,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     balance: Balance,
     data: GameData,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
@@ -382,7 +391,7 @@ def debt_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=loan.company_id,
+                    entity_id=loan.company_id,
                     memo=f"Interest: {name}",
                     debit=INTEREST,
                     credit=CASH,

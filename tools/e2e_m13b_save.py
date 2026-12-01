@@ -11,6 +11,8 @@ Usage: uv run --project backend python tools/e2e_m13b_save.py cpo <save dir> <na
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -54,7 +56,7 @@ def _company(
     )
     entry = LedgerEntry.transfer(
         turn=0,
-        company_id=FOUNDER,
+        entity_id=FOUNDER,
         memo="Fixture funding",
         debit=CASH,
         credit=COMMON_EQUITY,
@@ -109,7 +111,7 @@ def _limit(state: GameState, seed: int, data: LoadedData) -> int | None:
     executives pitch on this state, else None."""
     asks = with_pitch_policy(state, PitchPolicy(FOUNDER, auto_approve_cents=0))
     out, _, _, _ = run_executives(
-        asks, RngFactory(seed), data.balance, data.game_data, {(FOUNDER, CASH): FUNDING_CENTS}
+        asks, RngFactory(seed), data.balance, data.game_data, {(FOUNDER, CASH, USD): FUNDING_CENTS}
     )
     costs = sorted(p.cost_cents for p in out.pending_pitches(FOUNDER))
     if len(costs) == 2 and costs[1] > costs[0] + 200_00:

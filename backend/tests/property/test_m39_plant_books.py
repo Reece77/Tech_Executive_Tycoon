@@ -16,7 +16,7 @@ from tests.helpers import fresh_game
 from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import LedgerBalances
+from tst.sim.ledger import USD, LedgerBalances
 from tst.sim.rng import RngFactory
 from tst.sim.robotics import automation
 from tst.sim.robotics import robotaxi as rt
@@ -25,7 +25,7 @@ from tst.sim.robotics.models import Depot, Zone
 from tst.sim.state import with_facility
 
 PLAYER = 1
-RICH: LedgerBalances = {(PLAYER, "1000_cash"): 10**15}
+RICH: LedgerBalances = {(PLAYER, "1000_cash", USD): 10**15}
 EPS = 1e-6
 
 

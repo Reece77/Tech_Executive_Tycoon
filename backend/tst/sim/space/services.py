@@ -28,11 +28,12 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.ledger import CASH, COGS, REVENUE_SUBSCRIPTIONS, LedgerEntry
-from tst.sim.money import exact
 from tst.sim.platforms.phase import Effects
 from tst.sim.products.models import SELLING, Product
 from tst.sim.space import constellation as con
@@ -303,7 +304,7 @@ def books(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=product.company_id,
+                            entity_id=product.company_id,
                             memo=f"Carrier partner's share: {product.name}",
                             debit=COGS,
                             credit=CASH,
@@ -320,7 +321,7 @@ def books(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=product.company_id,
+                            entity_id=product.company_id,
                             memo=f"User terminals: {product.name}",
                             debit=COGS,
                             credit=CASH,
@@ -331,7 +332,7 @@ def books(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=turn,
-                            company_id=product.company_id,
+                            entity_id=product.company_id,
                             memo=f"Terminal sales: {product.name}",
                             debit=CASH,
                             credit=REVENUE_SUBSCRIPTIONS,
@@ -342,7 +343,7 @@ def books(
         net[product.id] = cash
     if made > 0:
         world = replace(state.space.world, terminals=state.space.world.terminals + made)
-        state = replace(state, space=replace(state.space, world=world))
+        state = state.evolve(space=replace(state.space, world=world))
     return state, entries, net
 
 

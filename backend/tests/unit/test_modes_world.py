@@ -9,7 +9,7 @@ from tests.helpers import DEFAULT_FOUNDER, fresh_game
 from tests.unit.test_hiring_phases import Game
 from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
-from tst.sim.ledger import CASH, apply_entries
+from tst.sim.ledger import CASH, USD, apply_entries
 from tst.sim.modes.world import ModeSpec, start_mode
 from tst.sim.rng import RngFactory
 from tst.sim.setup import new_game
@@ -62,11 +62,11 @@ def test_the_company_is_founded_in_the_start_month(loaded: LoadedData, started_2
     assert founder is not None
     assert next(e for e in world.employments if e.person_id == founder.id).start_turn == start
     balances = apply_entries({}, entries)
-    assert balances[(player.id, CASH)] == 5_000_000_00  # exactly the chosen cash
+    assert balances[(player.id, CASH, USD)] == 5_000_000_00  # exactly the chosen cash
     assert all(sum(ln.amount for ln in e.lines) == 0 for e in entries)
     assert not [e for e in world.events if e.company_id == player.id]
     assert world.mode is not None and world.mode.start_turn == start
-    assert any(balances.get((c.id, CASH), 0) for c in world.rivals())  # rivals keep their cash
+    assert any(balances.get((c.id, CASH, USD), 0) for c in world.rivals())  # rivals keep their cash
 
 
 def test_no_rivals_closes_every_rival(loaded: LoadedData) -> None:

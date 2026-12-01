@@ -32,7 +32,7 @@ def test_starlink_sells_from_its_opening_month(loaded: LoadedData) -> None:
         sales[month] = sum(
             -line_.amount
             for e in result.ledger_entries
-            if e.company_id == spacex.id and e.memo == f"Revenue: {line.name}"
+            if e.entity_id == spacex.id and e.memo == f"Revenue: {line.name}"
             for line_ in e.lines
             if line_.account.startswith("4")
         )

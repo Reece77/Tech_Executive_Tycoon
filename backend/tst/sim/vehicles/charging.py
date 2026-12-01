@@ -19,11 +19,12 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.lifecycle import facility_name
-from tst.sim.ledger import CASH, COGS, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.refining import plants as refinery
 from tst.sim.state import GameState
 from tst.sim.vehicles.data import TINY, file, year_at
@@ -117,7 +118,7 @@ def networks_month(
                     state.turn,
                     n.company_id,
                     f"Charging sales: {name}",
-                    (LedgerLine(CASH, revenue), LedgerLine(CHARGING_SALES, -revenue)),
+                    (ledger_line(CASH, revenue), ledger_line(CHARGING_SALES, -revenue)),
                 )
             )
         if energy > 0:
@@ -126,7 +127,7 @@ def networks_month(
                     state.turn,
                     n.company_id,
                     f"Charging energy: {name}",
-                    (LedgerLine(COGS, energy), LedgerLine(CASH, -energy)),
+                    (ledger_line(COGS, energy), ledger_line(CASH, -energy)),
                 )
             )
         month = ChargingMonth(state.turn, kwh, revenue, energy, use)
@@ -151,4 +152,4 @@ def networks_month(
                     )
                 )
         out.append(replace(n, month=month, history=history, exclusive=exclusive))
-    return replace(state, charging_networks=tuple(out)), entries, logs
+    return state.evolve(charging_networks=tuple(out)), entries, logs
