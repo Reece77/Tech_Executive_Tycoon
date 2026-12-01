@@ -13,7 +13,7 @@ from tst.balance.report import SCENARIO
 from tst.balance.strategies import Strategy
 from tst.balance.v3 import loaded
 from tst.sim.calendar import ym_to_turn
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.media.models import LeadOffer
 from tst.sim.state import with_company, with_product
 from tst.sim.telecom.models import Auction
@@ -25,7 +25,7 @@ def _at(turn: int, seed: int = 1) -> Game:
     game = start_game(loaded(), seed, SCENARIO)
     game.state = replace(game.state, turn=turn)
     game.state = with_company(game.state, replace(game.state.player, stage=3))
-    game.balances[(PLAYER, CASH)] = RICH
+    game.balances[(PLAYER, CASH, USD)] = RICH
     return game
 
 

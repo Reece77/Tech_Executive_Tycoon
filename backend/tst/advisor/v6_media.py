@@ -7,9 +7,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from simcore.kernel import dmath
+
 from tst.advisor.model import Explanation, Item, MetricDef
 from tst.advisor.v3 import _bad, _id, _none
-from tst.sim import dmath
 from tst.sim.media import titles
 
 if TYPE_CHECKING:

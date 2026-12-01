@@ -58,7 +58,7 @@ def licences_month(
         out.append(lic)
     if not changed:
         return state, logs
-    return replace(state, space=replace(state.space, licences=tuple(out))), logs
+    return state.evolve(space=replace(state.space, licences=tuple(out))), logs
 
 
 def world_month(
@@ -89,7 +89,7 @@ def world_month(
             if c.is_player:
                 logs.append(inbox_item(state.turn, c.id, "space_debris_rule"))
     if world != state.space.world:
-        state = replace(state, space=replace(state.space, world=world))
+        state = state.evolve(space=replace(state.space, world=world))
     return state, logs
 
 

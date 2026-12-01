@@ -50,7 +50,7 @@ def load_refining(
         from_data(OwnSupply, r.data)
         for r in session.scalars(select(RefiningSupplyRow).order_by(RefiningSupplyRow.n))
     )
-    return replace(state, refineries=refineries, refining_deals=deals, own_supply=supply)
+    return state.evolve(refineries=refineries, refining_deals=deals, own_supply=supply)
 
 
 def sync_refining(

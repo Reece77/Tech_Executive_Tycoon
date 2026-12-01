@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel.money import exact, times
 
 from tst.sim.calendar import format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData
@@ -24,7 +25,6 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.models import Analyst, Listing, PublicCompany, ShareMonth
 from tst.sim.markets_public.value import MONTHS_A_YEAR, Fundamentals, growth_of
-from tst.sim.money import exact, times
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     CompanyState,
@@ -135,7 +135,7 @@ def queue_public(state: GameState, company_id: int, template_id: str, due_turn: 
         company_id = state.player.id
     qid, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=company_id,
@@ -216,7 +216,7 @@ def apply_ipo_step(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company_id,
+                    entity_id=company_id,
                     memo=f"IPO pulled: {bank.name}'s fees",
                     debit=GENERAL_ADMIN,
                     credit=CASH,
@@ -304,7 +304,7 @@ def list_company(
     entries = [
         LedgerEntry.transfer(
             turn=turn,
-            company_id=company_id,
+            entity_id=company_id,
             memo=(
                 f"IPO: {listing.new_shares:,} new shares at "
                 f"${listing.price_cents / pf.PCT:,.2f}, net of {bank.name}'s fee"
@@ -321,7 +321,7 @@ def list_company(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company_id,
+                entity_id=company_id,
                 memo="IPO: preferred shares convert to common",
                 debit=PREFERRED_EQUITY,
                 credit=COMMON_EQUITY,
@@ -330,7 +330,7 @@ def list_company(
         )
     entry_id, ids = state.next_ids.take("cap_entry")
     state = with_cap_entry(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         CapEntry(
             id=entry_id,
             company_id=company_id,

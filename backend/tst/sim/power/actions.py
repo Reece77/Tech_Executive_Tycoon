@@ -18,6 +18,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import format_money, times
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
@@ -25,7 +27,6 @@ from tst.sim.errors import InsufficientCashError, PowerRuleError
 from tst.sim.facilities.models import Facility
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import format_money, times
 from tst.sim.power import demand, plants, ppa, queues
 from tst.sim.power.models import Plant
 from tst.sim.rng import RngFactory
@@ -119,7 +120,7 @@ def build_plant(
         state, action.actor_id, "build_plant", balance, cost=balance.power.plants.energy
     )
     facility_id, ids = state.next_ids.take("facility")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     rng = RngFactory(state.save_meta.master_seed)
     over = plants.draw_overrun(rng, state.turn, facility_id, action.plant_type, balance)
     capex = times(q.capex_cents, 1 + over)

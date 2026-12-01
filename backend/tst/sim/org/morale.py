@@ -9,12 +9,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
+from simcore.kernel.money import Cents
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.modifiers import person_factor
 from tst.sim.founder.effects import morale_points
 from tst.sim.hiring.formulas import fit_term, market_mid_cents, pay_term, runway_term
 from tst.sim.hiring.rules import matching_interests
-from tst.sim.money import Cents
 from tst.sim.org.relationships import unit_mate_values
 from tst.sim.org.rules import OrgView, manager_terms, remote_morale, teammate_terms
 from tst.sim.org.scaleup import support_morale_terms

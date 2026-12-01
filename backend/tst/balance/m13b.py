@@ -232,7 +232,7 @@ def _ai_company(game: Game) -> None:
     """From January 2014: funding, an AI product with a team and a 10-person AI lab."""
     entry = LedgerEntry.transfer(
         turn=game.state.turn,
-        company_id=PLAYER,
+        entity_id=PLAYER,
         memo="Target 5 funding",
         debit=CASH,
         credit=COMMON_EQUITY,

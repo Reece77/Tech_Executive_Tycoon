@@ -303,7 +303,7 @@ def offer_job(
     emp_id, ids = state.next_ids.take("employment")
     state = with_person(state, replace(person, role=role, level=level))
     state = with_employment(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         Employment(
             id=emp_id,
             person_id=person_id,

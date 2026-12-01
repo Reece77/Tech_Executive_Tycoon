@@ -24,10 +24,17 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
-from tst.sim.ledger import CASH, PLATFORM_FEES, REVENUE_SUBSCRIPTIONS, LedgerEntry, LedgerLine
-from tst.sim.money import exact
+from tst.sim.ledger import (
+    CASH,
+    PLATFORM_FEES,
+    REVENUE_SUBSCRIPTIONS,
+    LedgerEntry,
+    ledger_line,
+)
 from tst.sim.platforms.phase import Effects
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState, player_companies
@@ -172,8 +179,8 @@ def month_rows(state: GameState, balance: Balance, data: GameData) -> GameState:
         )
     keep = balance.vehicles.history_months
     old = [m for m in state.vehicle_months if m.turn != state.turn and m.turn > state.turn - keep]
-    return replace(
-        state, vehicle_months=tuple(sorted((*old, *rows), key=lambda m: (m.product_id, m.turn)))
+    return state.evolve(
+        vehicle_months=tuple(sorted((*old, *rows), key=lambda m: (m.product_id, m.turn)))
     )
 
 
@@ -215,8 +222,8 @@ def software_month(
                     product.company_id,
                     f"Car software: {product.name}",
                     (
-                        LedgerLine(CASH, software, product.division_id),
-                        LedgerLine(REVENUE_SUBSCRIPTIONS, -software, product.division_id),
+                        ledger_line(CASH, software, product.division_id),
+                        ledger_line(REVENUE_SUBSCRIPTIONS, -software, product.division_id),
                     ),
                 )
             )
@@ -227,8 +234,8 @@ def software_month(
                     product.company_id,
                     f"Android Automotive licences: {product.name}",
                     (
-                        LedgerLine(PLATFORM_FEES, licence, product.division_id),
-                        LedgerLine(CASH, -licence, product.division_id),
+                        ledger_line(PLATFORM_FEES, licence, product.division_id),
+                        ledger_line(CASH, -licence, product.division_id),
                     ),
                 )
             )
@@ -256,7 +263,7 @@ def software_month(
                 battery_cents=battery,
             )
         )
-    return replace(state, vehicle_months=tuple(out)), entries
+    return state.evolve(vehicle_months=tuple(out)), entries
 
 
 def units_of(cat_units: float, segment: str, data: GameData, category: str) -> float:

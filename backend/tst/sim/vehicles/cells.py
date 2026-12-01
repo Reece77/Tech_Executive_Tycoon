@@ -33,16 +33,17 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import TURN_ZERO
 from tst.sim.commodities import commodity
 from tst.sim.commodities.offtake import usd_per_unit
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.lifecycle import facility_name, staffing
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import CASH, COGS, MATERIALS_SALES, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COGS, MATERIALS_SALES, LedgerEntry, ledger_line
 from tst.sim.log import LogItem
-from tst.sim.money import exact
 from tst.sim.refining import goods as rg
 from tst.sim.refining import plants as refinery
 from tst.sim.rng import RngFactory
@@ -177,7 +178,7 @@ def _want(state: GameState, product_id: int, data: GameData) -> float:
 
 def _entry(turn: int, company: int, memo: str, account: str, amount: int) -> LedgerEntry:
     return LedgerEntry(
-        turn, company, memo, (LedgerLine(account, amount), LedgerLine(CASH, -amount))
+        turn, company, memo, (ledger_line(account, amount), ledger_line(CASH, -amount))
     )
 
 
@@ -267,8 +268,7 @@ def run_plants(
     others = {c.facility_id for c in plants}
     kept = tuple(c for c in state.cell_plants if c.facility_id not in others)
     return (
-        replace(
-            state,
+        state.evolve(
             cell_plants=tuple(sorted((*kept, *plants), key=lambda c: c.facility_id)),
             cell_lots=tuple(lots),
         ),
@@ -313,7 +313,7 @@ def settle(
                     turn,
                     lot.buyer_id,
                     "Own cells in cars",
-                    (LedgerLine(CASH, at_market), LedgerLine(COGS, -at_market)),
+                    (ledger_line(CASH, at_market), ledger_line(COGS, -at_market)),
                 )
             )
         entries += refinery.intercompany(
@@ -347,13 +347,13 @@ def settle(
                     turn,
                     cp.company_id,
                     f"Cells sold: {facility_name(f, balance, data)}",
-                    (LedgerLine(CASH, amount), LedgerLine(MATERIALS_SALES, -amount)),
+                    (ledger_line(CASH, amount), ledger_line(MATERIALS_SALES, -amount)),
                 )
             )
         m = replace(m, to_group=m.to_group - back, to_spot=unlotted + back, revenue_cents=amount)
         history = (*cp.history, m)[-balance.vehicles.history_months :]
         plants.append(replace(cp, month=m, history=history))
-    state = replace(state, cell_lots=tuple(settled), cell_plants=tuple(plants))
+    state = state.evolve(cell_lots=tuple(settled), cell_plants=tuple(plants))
     return state, entries
 
 

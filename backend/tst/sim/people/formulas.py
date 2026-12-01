@@ -11,8 +11,9 @@ from collections.abc import Mapping, Sequence
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import BP_DENOMINATOR, Cents
+
 from tst.sim.data_models import GrowthBalance, PeopleBalance, RevealBalance, band_value
-from tst.sim.money import BP_DENOMINATOR, Cents
 from tst.sim.scale import (
     ABILITY_PER_ATTR,
     PRIMARY_WEIGHT,

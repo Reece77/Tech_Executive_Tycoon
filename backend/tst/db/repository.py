@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, cast
 
+from simcore.kernel.money import Cents
 from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -95,12 +96,11 @@ from tst.sim.errors import (
 from tst.sim.events.effects import check_read_only
 from tst.sim.family.setup import FamilySpec
 from tst.sim.finance.statements import cash_before_financing, profit_and_loss, projected_runway
-from tst.sim.ledger import AccountCode, apply_entries
+from tst.sim.ledger import USD, AccountCode, CurrencyCode, apply_entries
 from tst.sim.modes.continue_until import MAX_MONTHS, StopReason, needs_player
 from tst.sim.modes.custom_config import CustomScenario
 from tst.sim.modes.models import CampaignLength, GameMode
 from tst.sim.modes.world import ModeSpec, start_mode
-from tst.sim.money import Cents
 from tst.sim.people.founder import FounderSpec
 from tst.sim.people.reveal import shown_rating
 from tst.sim.products.models import ProductMonth
@@ -259,7 +259,7 @@ def _stamp(path: Path) -> tuple[int, int, int, int]:
     return (main.st_size, main.st_mtime_ns, w.st_size, w.st_mtime_ns)
 
 
-Balances = dict[tuple[int, AccountCode], Cents]
+Balances = dict[tuple[int, AccountCode, CurrencyCode], Cents]
 _LAST: dict[str, tuple[tuple[int, int, int, int], GameState, Balances | None]] = {}
 CACHED_STATE = "tst_cached_state"
 CACHED_BALANCES = "tst_cached_balances"
@@ -497,12 +497,12 @@ def create_save(
         if mode is not None:
             raise InvalidModeError("only a campaign can be played in dynasty mode")
         begun = state.mode or GameMode(kind="campaign")  # M50: a 2008 game keeps its start
-        state = replace(state, mode=replace(begun, length="dynasty"))
+        state = state.evolve(mode=replace(begun, length="dynasty"))
     if challenges and mode is None:  # M51 (63.2): a campaign's rules (a mode's are in its spec)
         from tst.sim.modes.challenges import validate as valid_challenges
 
         begun = state.mode or GameMode(kind="campaign")
-        state = replace(state, mode=replace(begun, challenges=valid_challenges(challenges)))
+        state = state.evolve(mode=replace(begun, challenges=valid_challenges(challenges)))
 
     save_dir.mkdir(parents=True, exist_ok=True)
     try:
@@ -581,7 +581,7 @@ def create_save(
 
 def ledger_balances(
     session: Session, through_turn: int | None = None
-) -> dict[tuple[int, AccountCode], Cents]:
+) -> dict[tuple[int, AccountCode, CurrencyCode], Cents]:
     """Balance per (company, account) over entries with turn <= through_turn (all if None).
 
     At the start of turn T no entries for T exist yet except turn-0 starting cash, so
@@ -601,8 +601,8 @@ def ledger_balances(
     if through_turn is not None:
         stmt = stmt.where(LedgerEntryRow.turn <= through_turn)
 
-    def compute() -> dict[tuple[int, AccountCode], Cents]:
-        return {(cid, acc): int(total) for cid, acc, total in session.execute(stmt)}
+    def compute() -> dict[tuple[int, AccountCode, CurrencyCode], Cents]:
+        return {(cid, acc, USD): int(total) for cid, acc, total in session.execute(stmt)}
 
     # M30: a screen's reads sum the ledger once per commit, not once per request
     return dict(read_memo(session, ("ledger_balances", through_turn), compute))

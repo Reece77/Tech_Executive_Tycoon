@@ -16,10 +16,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.kernel.money import Cents
+
 from tst.sim.data_models import Balance, GameData
-from tst.sim.ledger import AccountCode, LedgerEntry, apply_entries
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry, apply_entries
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents
 from tst.sim.power import disclosure, outages, paths, plants, ppa, queues, settle
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
@@ -37,7 +38,7 @@ def _unlocks(state: GameState, balance: Balance) -> tuple[GameState, list[LogIte
     if not new:
         return state, logs
     world = replace(state.power_world, unlocked=tuple(sorted({*done, *new})))
-    return replace(state, power_world=world), logs
+    return state.evolve(power_world=world), logs
 
 
 def power_start(
@@ -66,7 +67,7 @@ def power_end(
     state: GameState,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[LedgerEntry], list[LogItem]]:
     """The settlement, then (in December, from power.start) the year's disclosure (46.4)."""
     if data.power is None:

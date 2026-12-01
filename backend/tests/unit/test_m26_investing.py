@@ -44,7 +44,7 @@ from tst.sim.founder.models import (
     PERSONAL_ACCOUNTS,
     PUBLIC_SHARES,
 )
-from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerEntry
 from tst.sim.mna.models import Deal, TargetFile
 from tst.sim.mna.valuation import is_listed
 from tst.sim.rng import RngFactory
@@ -64,7 +64,7 @@ LOADED = load_all(DATA_DIR)
 B, D = LOADED.balance, LOADED.game_data
 CID = 1
 MILLION = 100_000_000  # cents
-BIG = {(CID, CASH): 10**13}
+BIG = {(CID, CASH, USD): 10**13}
 
 
 def _fid(state: GameState) -> int:
@@ -150,7 +150,7 @@ def test_a_join_posts_balanced_entries_in_both_books() -> None:
     fid = _fid(state)
     out = apply_action(state, JoinRound(fid, cid, MILLION), RngFactory(1), B, D, BIG, seq=1)
     (entry,) = out.ledger_entries
-    assert entry.company_id == cid
+    assert entry.entity_id == cid
     assert {line.account for line in entry.lines} == {CASH, COMMON_EQUITY}
     assert sum(line.amount for line in entry.lines) == 0
     for e in out.new_state.personal_book:
@@ -319,7 +319,7 @@ def test_backing_a_former_employee() -> None:
     cash = sum(
         line.amount
         for e in out.ledger_entries
-        if e.company_id == startup.id
+        if e.entity_id == startup.id
         for line in e.lines
         if line.account == CASH
     )
@@ -469,7 +469,7 @@ def test_rival_dividends_on_the_founders_shares() -> None:
     quarter_end = replace(state, turn=2)
     after, entries, logs = shares.dividends_month(quarter_end, BIG, B, D)
     (entry,) = entries
-    assert entry.company_id == rid
+    assert entry.entity_id == rid
     got = personal.book_balances(after.personal_book, fid)[DIVIDENDS]
     assert -got == entry.lines[0].amount > 0
     assert logs[0].template == "dividend_received"
@@ -579,7 +579,7 @@ def test_rounds_are_recorded_from_the_months_entries() -> None:
     state, cid = _startup(fresh_game(LOADED))
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=cid,
+        entity_id=cid,
         memo="Funding round",
         debit=CASH,
         credit=COMMON_EQUITY,

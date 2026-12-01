@@ -281,8 +281,7 @@ def award(
         else None
     )
     low = min((c.ratio for c in pool), default=1.0)
-    state = replace(
-        state,
+    state = state.evolve(
         tenders=tuple(
             replace(
                 t,
@@ -307,8 +306,7 @@ def award(
             assert player is not None
             status = "won" if player_won else "lost"
             terms = terms_of(player, low, tender, balance)
-        state = replace(
-            state,
+        state = state.evolve(
             gov_bids=tuple(
                 replace(b, status=status, terms=terms, reasons=reasons) if b.id == bid.id else b
                 for b in state.gov_bids

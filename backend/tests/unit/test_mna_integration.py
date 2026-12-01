@@ -12,7 +12,7 @@ from tests.helpers import fresh_game
 from tests.unit.test_hiring_phases import Game
 from tests.unit.test_mna_deals import BIG, _energy, _founder, _id, _reservation
 from tst.loader import LoadedData
-from tst.sim.ledger import CASH, INVESTMENT_SUBSIDIARIES, SALARIES
+from tst.sim.ledger import CASH, INVESTMENT_SUBSIDIARIES, SALARIES, USD
 from tst.sim.mna import integration
 from tst.sim.mna.deals import BidForCompany
 from tst.sim.mna.integration import SetDirective
@@ -53,7 +53,7 @@ def test_integrating_moves_products_people_and_lets_the_rest_go(loaded: LoadedDa
     assert all(staff[p].unit_id in units for p in key if p in staff)
     assert acq.pool_kept > 0 and acq.let_go > 0
     assert acq.pool_kept + acq.let_go >= round(pools)  # plus key people in other functions
-    assert game.balances[(1, SALARIES)] > 0  # severance (and a month's payroll)
+    assert game.balances[(1, SALARIES, USD)] > 0  # severance (and a month's payroll)
     assert acq.key_people == len(key) and len(state.acquired_people) <= len(key)
     assert all(p.until_turn == acq.closed_turn + 12 for p in state.acquired_people)
 
@@ -82,12 +82,12 @@ def test_a_brand_keeps_its_books_sweeps_cash_and_follows_its_directive(
     _energy(game)
     game.act(SetDirective(_founder(game), evernote, "harvest"))
     assert style(game.state, game.state.company(evernote)) == "cost_leader"
-    invested = game.balances[(1, INVESTMENT_SUBSIDIARIES)]
-    cash = game.balances[(1, CASH)]
+    invested = game.balances[(1, INVESTMENT_SUBSIDIARIES, USD)]
+    cash = game.balances[(1, CASH, USD)]
     game.turn()
-    swept = invested - game.balances[(1, INVESTMENT_SUBSIDIARIES)]
+    swept = invested - game.balances[(1, INVESTMENT_SUBSIDIARIES, USD)]
     if swept > 0:  # cash above 3 months of its costs went to the parent
-        assert game.balances[(1, CASH)] > cash - 10**9
+        assert game.balances[(1, CASH, USD)] > cash - 10**9
     assert all(p.brand for p in game.state.acquired_people)
 
 

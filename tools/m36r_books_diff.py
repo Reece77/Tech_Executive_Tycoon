@@ -24,7 +24,7 @@ def dump(seed: int, out: str) -> None:
         game.turn()
         assert game.last_result is not None
         for e in game.last_result.ledger_entries:
-            rows.append([e.turn, e.company_id, e.memo, [[x.account, x.amount] for x in e.lines]])
+            rows.append([e.turn, e.entity_id, e.memo, [[x.account, x.amount] for x in e.lines]])
     with open(out, "w", encoding="utf-8") as f:
         json.dump(rows, f)
 

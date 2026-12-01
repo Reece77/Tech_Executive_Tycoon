@@ -21,8 +21,8 @@ from dataclasses import replace
 from typing import Final
 
 import numpy as np
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geopolitics.tension import tension_at
 from tst.sim.geopolitics.world import enabled as world_enabled
@@ -77,8 +77,7 @@ def add_history(state: GameState, balance: Balance, data: GameData) -> GameState
             )
         )
         next_id += 1
-    return replace(
-        state,
+    return state.evolve(
         tenders=(*state.tenders, *out),
         government_world=replace(world, next_tender=next_id),
     )
@@ -118,7 +117,7 @@ def draw_year(state: GameState, rng: RngFactory, balance: Balance, data: GameDat
             b = gb.budgets
             rate = b.trend + b.tension * (tension - HALF) / HALF + b.noise * float(g.normal())
             growth.append((gov.key, year, rate))
-            state = replace(state, government_world=replace(world, growth=tuple(growth)))
+            state = state.evolve(government_world=replace(world, growth=tuple(growth)))
         made, next_id = _tenders_for(state, gov, year, g, next_id, balance, data)
         tenders += made
     world = replace(
@@ -127,7 +126,7 @@ def draw_year(state: GameState, rng: RngFactory, balance: Balance, data: GameDat
         drawn_year=year,
         next_tender=next_id,
     )
-    return replace(state, tenders=(*state.tenders, *tenders), government_world=world)
+    return state.evolve(tenders=(*state.tenders, *tenders), government_world=world)
 
 
 def _pick(g: np.random.Generator, shares: dict[str, float], keys: tuple[str, ...]) -> str:
@@ -217,4 +216,4 @@ def prune(state: GameState, balance: Balance) -> GameState:
     )
     if len(kept) == len(state.tenders):
         return state
-    return replace(state, tenders=kept)
+    return state.evolve(tenders=kept)

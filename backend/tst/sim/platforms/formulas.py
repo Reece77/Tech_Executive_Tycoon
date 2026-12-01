@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from tst.sim import dmath
-from tst.sim.money import exact
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.platforms.config import PlatformsBalance
 
 

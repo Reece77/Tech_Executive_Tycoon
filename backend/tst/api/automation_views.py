@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from simcore.kernel.money import Cents
+
 from tst.api.schemas.automation import (
     AreaOut,
     AssignmentOut,
@@ -25,7 +27,6 @@ from tst.sim.automation.plan import automate_everything, energy_left
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance
 from tst.sim.errors import InvalidActionError
-from tst.sim.money import Cents
 from tst.sim.state import GameState
 
 # The screen each area's header sits on (40.8): "Run by <name> (<role>) · Take back".
@@ -321,8 +322,9 @@ def record_out(state: GameState, person_id: int, data: LoadedData) -> RecordOut:
 
 def _record_kpis(state: GameState, company: int, person_id: int, b: Balance) -> list[str]:
     """M27b (40.3's record): each area they run, its KPIs at the latest month they ran it."""
+    from simcore.kernel.money import format_money
+
     from tst.sim.automation.kpis import LABELS, MONEY
-    from tst.sim.money import format_money
 
     out = []
     for o in state.owners_of(company):

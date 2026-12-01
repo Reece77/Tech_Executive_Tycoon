@@ -22,16 +22,17 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import Cents
+
 from tst.sim.actions import Action, LaunchProduct
 from tst.sim.actions.authority import guardrails_for
 from tst.sim.actions.products import launch_problems
 from tst.sim.data_models import Balance, GameData
-from tst.sim.ledger import AccountCode, LedgerEntry
+from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.config import CEO_SCOPES
 from tst.sim.markets_public.formulas import ceo_score
 from tst.sim.markets_public.models import Ceo, CeoDecision
-from tst.sim.money import Cents
 from tst.sim.org.authority import _cfo, _cmo, _coo, _cro, _cto, _Seat
 from tst.sim.org.ceo_rules import Undo
 from tst.sim.org.delegates import DelegateAction, DelegateRun, delegate_draws
@@ -184,7 +185,7 @@ def run_ceo(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     *,
     at_controls: bool = False,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:
@@ -248,7 +249,7 @@ def run_ceo(
             for i, (text, mistake) in enumerate(seat.notes):
                 did, ids = run.state.next_ids.take("ceo_decision")
                 run.state = with_ceo_decision(
-                    replace(run.state, next_ids=ids),
+                    run.state.evolve(next_ids=ids),
                     CeoDecision(
                         did,
                         company.id,
@@ -289,7 +290,7 @@ def run_ceo(
                 )
             )
     keep = state.turn - balance.ceo.memory_months
-    run.state = replace(
-        run.state, ceo_decisions=tuple(d for d in run.state.ceo_decisions if d.turn > keep)
+    run.state = run.state.evolve(
+        ceo_decisions=tuple(d for d in run.state.ceo_decisions if d.turn > keep)
     )
     return run.state, tuple(run.entries), tuple(run.logs), tuple(run.taken)

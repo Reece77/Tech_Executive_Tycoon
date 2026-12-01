@@ -13,6 +13,7 @@ from tst.sim.actions import apply_action
 from tst.sim.calendar import ym_to_turn
 from tst.sim.geopolitics import listing
 from tst.sim.geopolitics.models import Licence
+from tst.sim.ledger import USD
 from tst.sim.mining.actions import FoundSubsidiary
 from tst.sim.rng import RngFactory
 from tst.sim.state import CompanyState, GameState, with_licence, with_person_state
@@ -46,7 +47,7 @@ def _found(state: GameState, *, unrelated: bool) -> tuple[GameState, int]:
         RngFactory(1),
         data.balance,
         data.game_data,
-        {(player.id, "1000_cash"): 10**12},
+        {(player.id, "1000_cash", USD): 10**12},
         seq=1,
     )
     sub = next(c for c in out.new_state.companies if c.name == "Grey Chips")

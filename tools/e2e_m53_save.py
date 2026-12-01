@@ -20,6 +20,8 @@ Usage: uv run --project backend python tools/e2e_m53_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -100,10 +102,10 @@ def _state(mode: str, data: LoadedData) -> Game:
     )
     paid = sum(x.paid_cents for x in licences)
     player = game.state.player.id
-    game.balances[(player, "1540_spectrum_licences")] = (
-        game.balances.get((player, "1540_spectrum_licences"), 0) + paid
+    game.balances[(player, "1540_spectrum_licences", USD)] = (
+        game.balances.get((player, "1540_spectrum_licences", USD), 0) + paid
     )
-    game.balances[(player, "1000_cash")] -= paid
+    game.balances[(player, "1000_cash", USD)] -= paid
     game.state = replace(game.state, telecom=replace(t, licences=licences))
     if mode == "network":
         return game
@@ -126,8 +128,8 @@ def _state(mode: str, data: LoadedData) -> Game:
         status="live",
     )
     game.state = replace(with_facility(game.state, f), next_ids=ids)
-    game.balances[(player, "1500_ppe")] = game.balances.get((player, "1500_ppe"), 0) + capex
-    game.balances[(player, "1000_cash")] -= capex
+    game.balances[(player, "1500_ppe", USD)] = game.balances.get((player, "1500_ppe", USD), 0) + capex
+    game.balances[(player, "1000_cash", USD)] -= capex
     rec = RadioNetwork(fid, player, REGION, "g4", "huawei")
     t = game.state.telecom
     game.state = replace(game.state, telecom=replace(t, radios=(rec,)))

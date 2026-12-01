@@ -20,6 +20,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import times
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
@@ -37,7 +39,6 @@ from tst.sim.facilities.lifecycle import BuildQuote
 from tst.sim.group.assets import check_country, inbox_company, managed_facility, place
 from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import times
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_fab, with_facility
 

@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance, GameData
 from tst.sim.exploration.config import GeologyFile
 from tst.sim.exploration.draws import GEOLOGY_TURN, geology_draws
@@ -158,8 +158,8 @@ def supplier_licences(
 def with_geology(state: GameState, rng: RngFactory, balance: Balance, data: GameData) -> GameState:
     """A new game's geology (any start: campaign, Sandbox or scenario)."""
     blocks = generate_blocks(rng, balance, data)
-    return replace(
-        state, geo_blocks=blocks, supplier_licences=supplier_licences(rng, blocks, balance, data)
+    return state.evolve(
+        geo_blocks=blocks, supplier_licences=supplier_licences(rng, blocks, balance, data)
     )
 
 

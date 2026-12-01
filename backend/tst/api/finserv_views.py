@@ -4,6 +4,8 @@ no stress shock or catastrophe before it happens, no index beyond this month."""
 
 from __future__ import annotations
 
+from simcore.kernel.money import BP_DENOMINATOR, times
+
 from tst.api.schemas.finserv import (
     BankLoanOut,
     BankMonthOut,
@@ -36,7 +38,6 @@ from tst.sim.finserv.models import Bank
 from tst.sim.fx import hedges, rates
 from tst.sim.fx.cfo import foreign_share
 from tst.sim.fx.config import INDEX_SCALE
-from tst.sim.money import BP_DENOMINATOR, times
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState
 

@@ -11,7 +11,8 @@ and eras.yaml's base_growth."""
 
 from __future__ import annotations
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import CategoryDef, RegionalMarketsBalance
 from tst.sim.research.data import ErasFile, rate_in
 

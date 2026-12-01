@@ -9,8 +9,6 @@ founder's monthly energy.
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import EventsBalance
 from tst.sim.events.data import MODIFIER_STATS, Severity
 from tst.sim.events.models import Effect, Modifier
@@ -96,7 +94,7 @@ def start(
     if value == 0:
         return state
     modifier_id, ids = state.next_ids.take("modifier")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     return with_modifier(
         state,
         Modifier(
@@ -119,4 +117,4 @@ def expire(state: GameState) -> tuple[GameState, tuple[Modifier, ...]]:
     if not done:
         return state, ()
     gone = {m.id for m in done}
-    return replace(state, modifiers=tuple(m for m in state.modifiers if m.id not in gone)), done
+    return state.evolve(modifiers=tuple(m for m in state.modifiers if m.id not in gone)), done

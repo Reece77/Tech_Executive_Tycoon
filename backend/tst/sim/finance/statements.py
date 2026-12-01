@@ -11,6 +11,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
+from simcore.kernel.money import Cents
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import AccountType, Balance, GameData
 from tst.sim.hiring.phases import monthly_costs
@@ -25,7 +27,6 @@ from tst.sim.ledger import (
     NCI_SHARE,
     AccountCode,
 )
-from tst.sim.money import Cents
 from tst.sim.products.phases import projected_revenue
 from tst.sim.snapshot import runway_months
 from tst.sim.state import GameState

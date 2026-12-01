@@ -7,13 +7,14 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import BP_DENOMINATOR
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.family.config import READINESS
 from tst.sim.family.models import CHILD, TRUST_HOLDER, Family, FamilyMember, FamilyNote
 from tst.sim.finance.board import average_confidence
 from tst.sim.finance.captable import fd_shares
 from tst.sim.markets_public.formulas import ceo_score
-from tst.sim.money import BP_DENOMINATOR
 from tst.sim.people.models import Person
 from tst.sim.people.reveal import revealed_range
 from tst.sim.state import GameState, family_member, group_companies, listed_id, with_family

@@ -19,7 +19,7 @@ from tst.loader import LoadedData, load_all
 from tst.sim.actions.facilities import StaffFacility
 from tst.sim.calendar import ym_to_turn
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import CASH, PPE
+from tst.sim.ledger import CASH, PPE, USD
 from tst.sim.org.models import OrgUnit
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
@@ -50,7 +50,7 @@ def loaded() -> LoadedData:
 
 def game_at(seed: int, turn: int, scenario: str = "funded_spinout") -> Game:
     g = start_game(loaded(), seed, scenario)
-    g.balances[(PLAYER, "1000_cash")] = g.balances.get((PLAYER, "1000_cash"), 0) + RICH
+    g.balances[(PLAYER, "1000_cash", USD)] = g.balances.get((PLAYER, "1000_cash", USD), 0) + RICH
     g.state = replace(g.state, turn=turn)
     return g
 
@@ -61,7 +61,7 @@ def hire_unit(game: Game, name: str, n: int, skill: float = SKILL, seed: int = 1
     lg = loaded()
     role = lg.game_data.role("process_engineer")
     uid, ids = state.next_ids.take("unit")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     state = with_unit(
         state,
         OrgUnit(
@@ -79,7 +79,7 @@ def hire_unit(game: Game, name: str, n: int, skill: float = SKILL, seed: int = 1
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", 500 + uid * 1000 + i),
             lg.game_data,
@@ -150,8 +150,10 @@ def build(
                 capex_paid_cents=f.capex_cents,
             ),
         )
-        game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) - f.capex_cents
-        game.balances[(PLAYER, PPE)] = game.balances.get((PLAYER, PPE), 0) + f.capex_cents
+        game.balances[(PLAYER, CASH, USD)] = (
+            game.balances.get((PLAYER, CASH, USD), 0) - f.capex_cents
+        )
+        game.balances[(PLAYER, PPE, USD)] = game.balances.get((PLAYER, PPE, USD), 0) + f.capex_cents
     game.notes[f"staff:{fid}"] = uid
     return fid
 
@@ -179,7 +181,7 @@ def _add_staff(game: Game, uid: int, n: int, skill: float, seed: int) -> None:
     for i in range(n):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(state.turn, "misc", pid, i),
             lg.game_data,
@@ -307,8 +309,8 @@ def chip_game(
     lg = loaded()
     m12b_game, _ = m12b.device_company(seed, own_chip=True, start=ym_to_turn(*start))
     game = game_at(seed, ym_to_turn(*start))
-    state = replace(
-        m12b_game.state, save_meta=game.state.save_meta
+    state = m12b_game.state.evolve(
+        save_meta=game.state.save_meta
     )  # m12b's company, this module's balances
     chip = next(p for p in state.company_products(PLAYER) if p.category == "chips_mobile_soc")
     for c in state.production_contracts:

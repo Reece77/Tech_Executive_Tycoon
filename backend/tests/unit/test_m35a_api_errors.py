@@ -11,7 +11,7 @@ from tst.balance.game import Game, start_game
 from tst.balance.report import SCENARIO
 from tst.loader import LoadedData
 from tst.sim.events.models import GameEvent
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 
 
 def _game(loaded: LoadedData) -> Game:
@@ -20,7 +20,7 @@ def _game(loaded: LoadedData) -> Game:
 
 def test_a_founded_subsidiary_shows_on_the_mna_screen(loaded: LoadedData) -> None:
     game = _game(loaded)
-    game.balances[(game.state.player.id, CASH)] = 2 * SUB_CENTS  # the founding needs the cash
+    game.balances[(game.state.player.id, CASH, USD)] = 2 * SUB_CENTS  # the founding needs the cash
     cid = found(game, "Founded Sub")
     assert not any(a.target_id == cid for a in game.state.acquisitions)
     out = mna_out(game.state, game.balances, loaded)

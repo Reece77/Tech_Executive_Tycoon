@@ -22,7 +22,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
@@ -181,7 +182,7 @@ def draw_growth(state: GameState, rng: RngFactory, balance: Balance, data: GameD
         rows.append((year, ri, POLICIES, float(lo + (hi - lo) * g.random())))
         rows.append((year, ri, VOLUME, float(v.lo + (v.hi - v.lo) * g.random())))
     world = replace(world, growth=tuple(rows))
-    return replace(state, finserv=replace(state.finserv, world=world))
+    return state.evolve(finserv=replace(state.finserv, world=world))
 
 
 _ = LAST_YEAR

@@ -89,7 +89,7 @@ def _save(tmp_path: Path, loaded: LoadedData) -> Path:
         sync_state(session, old, new)
         cash = LedgerEntry.transfer(
             turn=new.turn - 1,
-            company_id=new.player.id,
+            entity_id=new.player.id,
             memo="Test funding",
             debit=CASH,
             credit=COMMON_EQUITY,

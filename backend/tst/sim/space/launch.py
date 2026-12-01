@@ -24,7 +24,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.products.models import Product
 from tst.sim.space.config import REUSE_LEVELS, ReuseLevel
@@ -84,7 +85,7 @@ def programme_month(state: GameState, balance: Balance) -> GameState:
     if not new:
         return state
     started = tuple(sorted((*state.space.reuse_started, *new)))
-    return replace(state, space=replace(state.space, reuse_started=started))
+    return state.evolve(space=replace(state.space, reuse_started=started))
 
 
 def build_cents(payload_kg: float, quality: float, flights: int, balance: Balance) -> float:

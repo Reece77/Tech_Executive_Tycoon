@@ -23,7 +23,7 @@ from tst.sim.exploration.pipeline import (
     StartStage,
     TakeLicence,
 )
-from tst.sim.ledger import CASH, DISPOSAL, EXPLORATION
+from tst.sim.ledger import CASH, DISPOSAL, EXPLORATION, USD
 from tst.sim.rng import RngFactory
 from tst.sim.state import life_of
 
@@ -115,7 +115,7 @@ def test_a_project_through_every_stage(loaded: LoadedData) -> None:
     run = _run(loaded)
     region, block = _deposit(run, "copper")
     me = run.founder
-    cash0 = run.balances[(1, CASH)]
+    cash0 = run.balances[(1, CASH, USD)]
     out = run.act(TakeLicence(me, region, block))
     assert out is not None
     pid = run.state.projects[0].id
@@ -170,15 +170,15 @@ def test_a_project_through_every_stage(loaded: LoadedData) -> None:
     p = xp.project_of(run.state, pid)
     assert p.status in ("permitted", "refused") and p.permit_turn is not None
     # every cent spent left the bank as exploration
-    assert cash0 - run.balances[(1, CASH)] == run.spent
+    assert cash0 - run.balances[(1, CASH, USD)] == run.spent
     assert run.spent == p.spent_cents  # nothing else was explored
     if p.status == "permitted":
         price = xp.sale_price_cents(run.state, p, loaded.balance, loaded.game_data)
         if price > 0:
-            before = run.balances[(1, CASH)]
+            before = run.balances[(1, CASH, USD)]
             assert run.act(SellProject(me, pid)) is not None
-            assert run.balances[(1, CASH)] - before == price
-            assert run.balances[(1, DISPOSAL)] == -price
+            assert run.balances[(1, CASH, USD)] - before == price
+            assert run.balances[(1, DISPOSAL, USD)] == -price
             assert xp.project_of(run.state, pid).status == "sold"
             assert any(x.block == block for x in run.state.supplier_licences)
 

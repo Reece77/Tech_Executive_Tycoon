@@ -13,6 +13,8 @@ check-timing's 2069 save this way (tests/integration/test_m60_perf.py).
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import argparse
 import shutil
 import sys
@@ -84,10 +86,10 @@ def main() -> int:
         m53._licence(game, first + 1, "mid", 100.0, 2_000_000_000_00),
     )
     paid = sum(x.paid_cents for x in licences)
-    game.balances[(player, "1540_spectrum_licences")] = (
-        game.balances.get((player, "1540_spectrum_licences"), 0) + paid
+    game.balances[(player, "1540_spectrum_licences", USD)] = (
+        game.balances.get((player, "1540_spectrum_licences", USD), 0) + paid
     )
-    game.balances[(player, "1000_cash")] -= paid
+    game.balances[(player, "1000_cash", USD)] -= paid
     game.state = replace(game.state, telecom=replace(t, licences=(*t.licences, *licences)))
     fid, ids = game.state.next_ids.take("facility")
     turn = game.state.turn
@@ -108,8 +110,8 @@ def main() -> int:
         status="live",
     )
     game.state = replace(with_facility(game.state, tower), next_ids=ids)
-    game.balances[(player, "1500_ppe")] = game.balances.get((player, "1500_ppe"), 0) + capex
-    game.balances[(player, "1000_cash")] -= capex
+    game.balances[(player, "1500_ppe", USD)] = game.balances.get((player, "1500_ppe", USD), 0) + capex
+    game.balances[(player, "1000_cash", USD)] -= capex
     t = game.state.telecom
     radio = RadioNetwork(fid, player, REGION, "g4", "huawei")
     game.state = replace(game.state, telecom=replace(t, radios=(*t.radios, radio)))
@@ -136,10 +138,10 @@ def main() -> int:
         capital_in_cents=BANK_CAPITAL,
     )
     game.state = replace(game.state, finserv=replace(fs, banks=(*fs.banks, bank)))
-    game.balances[(player, "1060_bank_reserves")] = (
-        game.balances.get((player, "1060_bank_reserves"), 0) + BANK_CAPITAL
+    game.balances[(player, "1060_bank_reserves", USD)] = (
+        game.balances.get((player, "1060_bank_reserves", USD), 0) + BANK_CAPITAL
     )
-    game.balances[(player, "1000_cash")] -= BANK_CAPITAL
+    game.balances[(player, "1000_cash", USD)] -= BANK_CAPITAL
     cloud = m38._product(game, "Arm Cloud", "b2b_saas", 5_000)
     m54._segments(game, cloud, {"smb": (5_000, 4_000.0)}, {"smb": (5_000, 4_000.0)})
     m38._launch(game, cloud)

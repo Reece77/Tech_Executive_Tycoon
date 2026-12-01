@@ -10,7 +10,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import (
     SCORE_MAX,

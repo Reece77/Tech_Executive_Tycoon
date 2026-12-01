@@ -19,7 +19,7 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv import banks, insurance
 from tst.sim.finserv.models import Bank, Insurer, Licence
-from tst.sim.ledger import DISPOSAL, LedgerEntry, LedgerLine
+from tst.sim.ledger import DISPOSAL, LedgerEntry, ledger_line
 from tst.sim.products.models import SELLING, Product
 from tst.sim.state import GameState
 
@@ -50,7 +50,7 @@ def on_integrate(
                     beta=fb.bank.default_beta,
                 )
                 fs = state.finserv
-                state = replace(state, finserv=replace(fs, banks=(*fs.banks, bank)))
+                state = state.evolve(finserv=replace(fs, banks=(*fs.banks, bank)))
         elif p.category == fb.insurance_category:
             fs = state.finserv
             ins = fs.insurer_of(acquirer) or Insurer(id=fs.next_id(), company_id=acquirer)
@@ -64,7 +64,7 @@ def on_integrate(
                 continue
             ins = replace(ins, licences=(*ins.licences, *new))
             others = tuple(i for i in fs.insurers if i.company_id != acquirer)
-            state = replace(state, finserv=replace(fs, insurers=(*others, ins)))
+            state = state.evolve(finserv=replace(fs, insurers=(*others, ins)))
     return state
 
 
@@ -90,11 +90,11 @@ def on_sale(
                 continue
             if b.status == "chartered" or b.assets_cents or b.deposits_cents:
                 lines = [
-                    LedgerLine(banks.DEPOSITS, b.deposits_cents),
-                    LedgerLine(banks.RESERVES, -b.reserves_cents),
-                    LedgerLine(banks.LOANS, -b.loans_cents),
-                    LedgerLine(banks.SECURITIES, -b.securities_cents),
-                    LedgerLine(DISPOSAL, b.assets_cents - b.deposits_cents),
+                    ledger_line(banks.DEPOSITS, b.deposits_cents),
+                    ledger_line(banks.RESERVES, -b.reserves_cents),
+                    ledger_line(banks.LOANS, -b.loans_cents),
+                    ledger_line(banks.SECURITIES, -b.securities_cents),
+                    ledger_line(DISPOSAL, b.assets_cents - b.deposits_cents),
                 ]
                 rows = tuple(x for x in lines if x.amount)
                 if rows:
@@ -107,12 +107,12 @@ def on_sale(
         and not _left(state, seller, fb.insurance_category)
     ):
         lines = [
-            LedgerLine(insurance.RESERVES, ins.reserves_cents),
-            LedgerLine(insurance.INVESTMENTS, -ins.investments_cents),
-            LedgerLine(DISPOSAL, ins.investments_cents - ins.reserves_cents),
+            ledger_line(insurance.RESERVES, ins.reserves_cents),
+            ledger_line(insurance.INVESTMENTS, -ins.investments_cents),
+            ledger_line(DISPOSAL, ins.investments_cents - ins.reserves_cents),
         ]
         rows = tuple(x for x in lines if x.amount)
         if rows:
             entries.append(LedgerEntry(state.turn, seller, "Insurer sold with its line", rows))
         fs = replace(fs, insurers=tuple(i for i in fs.insurers if i.company_id != seller))
-    return replace(state, finserv=fs), entries
+    return state.evolve(finserv=fs), entries

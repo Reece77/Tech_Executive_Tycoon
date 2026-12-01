@@ -18,6 +18,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final, Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.actions.hiring import Outcome, spend_energy
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
@@ -36,7 +38,6 @@ from tst.sim.ledger import (
     account_balance,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.press.names import rival_ceo_id
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
@@ -187,7 +188,7 @@ def answer_pitch(state: GameState, action: AnswerGroupPitch, balances: LedgerBal
     entries = (
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=owner,
+            entity_id=owner,
             memo=f"Capital for {name}",
             debit=INVESTMENT_SUBSIDIARIES,
             credit=CASH,
@@ -195,7 +196,7 @@ def answer_pitch(state: GameState, action: AnswerGroupPitch, balances: LedgerBal
         ),
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=pitch.company_id,
+            entity_id=pitch.company_id,
             memo=f"Capital from {state.company(owner).name}",
             debit=CASH,
             credit=COMMON_EQUITY,

@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.kernel.money import Cents
+
 from tst.api.schemas.people import AttributeOut, RangeOut
 from tst.api.schemas.rivals import (
     ApproachOut,
@@ -26,8 +28,7 @@ from tst.api.world_views import company_world
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
 from tst.sim.hiring.formulas import energy_cost
-from tst.sim.ledger import AccountCode
-from tst.sim.money import Cents
+from tst.sim.ledger import AccountCode, CurrencyCode
 from tst.sim.negotiation.deals import offer_band
 from tst.sim.people.formulas import potential_phrase
 from tst.sim.people.models import PA_KEY
@@ -77,7 +78,7 @@ RUNNING_WORDS = {
 TOP_SKILLS = 3  # tunable-exempt: skills shown per key person
 
 
-type Balances = Mapping[tuple[int, AccountCode], Cents]
+type Balances = Mapping[tuple[int, AccountCode, CurrencyCode], Cents]
 
 
 def player_segments(state: GameState) -> set[tuple[str, str]]:

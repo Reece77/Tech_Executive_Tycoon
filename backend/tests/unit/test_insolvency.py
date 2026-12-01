@@ -11,7 +11,7 @@ from tst.loader import LoadedData
 from tst.sim.actions import AcceptBridge
 from tst.sim.errors import FinanceRuleError, GameOverError
 from tst.sim.finance.statements import projected_net_burn
-from tst.sim.ledger import CASH, account_balance
+from tst.sim.ledger import CASH, USD, account_balance
 from tst.sim.state import stage_since
 
 FOUNDER = 1
@@ -88,7 +88,7 @@ def test_an_unaccepted_bridge_lapses(loaded: LoadedData) -> None:
     game = broke_game(loaded, "funded_spinout")
     game.turn()
     bridge = game.state.safes[0]
-    game.balances = {**game.balances, (1, CASH): 100_000_000}  # solvent again another way
+    game.balances = {**game.balances, (1, CASH, USD): 100_000_000}  # solvent again another way
     for _ in range(3):
         game.turn()
     assert game.state.safes[0].status == "lapsed"

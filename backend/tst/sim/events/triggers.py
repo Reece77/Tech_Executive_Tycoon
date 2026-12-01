@@ -9,13 +9,13 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
+from simcore.kernel import dmath
+from simcore.kernel.money import Cents
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance, GameData, TriggerBalance
 from tst.sim.events.formulas import below_strength, clamp01
 from tst.sim.finance.board import average_confidence
 from tst.sim.finance.statements import projected_runway
-from tst.sim.money import Cents
 from tst.sim.org.executives import acting_seats
 from tst.sim.org.morale import market_mid_for
 from tst.sim.org.rules import org_view

@@ -32,13 +32,12 @@ def loaded() -> LoadedData:
     return load_all(DATA_DIR)
 
 
+# M56 (SC-3): `--update-golden` and the `golden` fixture are sim-core's guard suite's.
+pytest_plugins = ["simcore_testing.plugin"]
+
+
 def pytest_addoption(parser: pytest.Parser) -> None:
-    parser.addoption(
-        "--update-golden",
-        action="store_true",
-        default=False,
-        help="Regenerate tests/golden/snapshots/*.json (record the reason in CHANGELOG.md)",
-    )
+    # --update-golden is sim-core's (simcore_testing.plugin, M56)
     parser.addoption(
         "--update-state-cache",
         action="store_true",

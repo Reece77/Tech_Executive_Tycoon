@@ -20,11 +20,12 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import GameEvent, QueuedEvent
 from tst.sim.ledger import CASH, GENERAL_ADMIN, OTHER_INCOME, PPE, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.space import draws
 from tst.sim.space.models import Constellation
@@ -46,7 +47,7 @@ def queue_failure(
     template = TEMPLATES[c.id % len(TEMPLATES)]
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=c.company_id,
@@ -67,7 +68,7 @@ def queue_failure(
         else x
         for x in state.space.constellations
     )
-    return replace(state, space=replace(state.space, constellations=cons))
+    return state.evolve(space=replace(state.space, constellations=cons))
 
 
 def _for_event(state: GameState, event: GameEvent) -> Constellation | None:
@@ -113,7 +114,7 @@ def space_step(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Constellation {c.name}: rush replacements",
                 debit=PPE,
                 credit=CASH,
@@ -135,7 +136,7 @@ def space_step(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Constellation {c.name}: insurer pays the claim",
                     debit=CASH,
                     credit=OTHER_INCOME,
@@ -148,10 +149,10 @@ def space_step(
         space, constellations=tuple(new if x.id == c.id else x for x in space.constellations)
     )
     log = inbox_item(turn, company, "space_failure_answered", step=step, constellation=c.name)
-    return replace(state, space=space), [e for e in entries if e.lines[0].amount], [log]
+    return state.evolve(space=space), [e for e in entries if e.lines[0].amount], [log]
 
 
 def _cost(turn: int, company: int, memo: str, cents: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company, memo=memo, debit=GENERAL_ADMIN, credit=CASH, amount=cents
+        turn=turn, entity_id=company, memo=memo, debit=GENERAL_ADMIN, credit=CASH, amount=cents
     )

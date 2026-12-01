@@ -16,7 +16,7 @@ from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.fabs.models import FabMonth
 from tst.sim.finance.models import FundingRound
-from tst.sim.ledger import CASH, apply_entries
+from tst.sim.ledger import CASH, USD, apply_entries
 from tst.sim.modes import scenarios as sc
 from tst.sim.modes.models import GameMode
 from tst.sim.platforms.models import Platform, PlatformRegion
@@ -93,14 +93,14 @@ def test_the_chipmaker_runs_a_mature_fab_on_its_books(loaded: LoadedData, starts
     assert fab.yield_ == loaded.balance.fab.yield_.mature
     crew = next(u for u in state.units if u.name == "Fab crew 1")
     assert facility.unit_id == crew.id
-    book = balances[(state.player.id, "1500_ppe")] + balances.get(
-        (state.player.id, "1510_accumulated_depreciation"), 0
+    book = balances[(state.player.id, "1500_ppe", USD)] + balances.get(
+        (state.player.id, "1510_accumulated_depreciation", USD), 0
     )
     assert book == facility.capex_cents - facility.depreciated_cents > 0
     # the fab is on the books against equity, not paid in cash (the fast start's cash is the
     # background's; start_mode posts the scenario's)
     background = loaded.balance.scenario["funded_spinout"].starting_cash_cents
-    assert balances[(state.player.id, CASH)] == background
+    assert balances[(state.player.id, CASH, USD)] == background
 
 
 def test_under_controls_is_a_chinese_foundry(loaded: LoadedData, starts) -> None:  # type: ignore[no-untyped-def]
@@ -148,7 +148,7 @@ def test_the_crash_needs_a_series_a_and_cash(loaded: LoadedData, starts) -> None
     raised = replace(state, rounds=(*state.rounds, a))
     assert _judge(raised, balances, loaded, final=False) is None  # judged at the deadline
     assert _judge(raised, balances, loaded, final=True) == "success"
-    broke = {**balances, (state.player.id, CASH): -1}
+    broke = {**balances, (state.player.id, CASH, USD): -1}
     assert _judge(raised, broke, loaded, final=True) == "failure"
 
 

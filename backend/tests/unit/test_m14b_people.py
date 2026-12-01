@@ -13,7 +13,7 @@ from tst.loader import load_all
 from tst.sim.actions import OpenSearch, ReplaceLeaver, apply_action
 from tst.sim.hiring import phases
 from tst.sim.hiring.recruit import interest_fee_cents, leadership_fit, replace_problem
-from tst.sim.ledger import CASH, RECRUITING
+from tst.sim.ledger import CASH, RECRUITING, USD
 from tst.sim.org.replace import replace_offers
 from tst.sim.people.reveal import revealed_range
 from tst.sim.press.names import rival_ceo_id
@@ -25,7 +25,7 @@ from tst.sim.state import GameState, feud_of, with_employment
 LOADED = load_all(DATA_DIR)
 B, D = LOADED.balance, LOADED.game_data
 CID = 1
-CASH_ = {(CID, CASH): 10**12}
+CASH_ = {(CID, CASH, USD): 10**12}
 
 
 def _rival(state: GameState) -> int:

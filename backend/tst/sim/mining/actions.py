@@ -12,7 +12,9 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final, Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, format_money
+
 from tst.sim.actions.hiring import Outcome, spend_energy
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
@@ -40,7 +42,7 @@ from tst.sim.ledger import (
     PPE,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import inbox_item
 from tst.sim.mining import formulas as mf
@@ -48,7 +50,6 @@ from tst.sim.mining import prices
 from tst.sim.mining.config import SAFETY, SUBTYPES
 from tst.sim.mining.draws import BUILD, OVERRUN, mining_draws
 from tst.sim.mining.models import Mine, MineDeal
-from tst.sim.money import exact, format_money
 from tst.sim.rivals.models import SUBSIDIARY_KEY
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
@@ -242,7 +243,7 @@ def mine_name(mine: Mine, data: GameData) -> str:
 
 def _pay(company_id: int, turn: int, memo: str, debit: str, cents: int) -> LedgerEntry:
     return LedgerEntry.transfer(
-        turn=turn, company_id=company_id, memo=memo, debit=debit, credit=CASH, amount=cents
+        turn=turn, entity_id=company_id, memo=memo, debit=debit, credit=CASH, amount=cents
     )
 
 
@@ -298,7 +299,7 @@ def found_subsidiary(
         parent_id=parent,
         rival_key=(SUBSIDIARY_KEY, founded),  # a stable identity for its streams (ADR-0013)
     )
-    state = replace(state, companies=(*state.companies, company))
+    state = state.evolve(companies=(*state.companies, company))
     state = place(state, "company", cid, action.country)
     state = with_ownership(
         state,
@@ -314,7 +315,7 @@ def found_subsidiary(
     entries = (
         LedgerEntry.transfer(
             turn=turn,
-            company_id=parent,
+            entity_id=parent,
             memo=f"Founded {name}",
             debit=INVESTMENT_SUBSIDIARIES,
             credit=CASH,
@@ -322,7 +323,7 @@ def found_subsidiary(
         ),
         LedgerEntry.transfer(
             turn=turn,
-            company_id=cid,
+            entity_id=cid,
             memo=f"Share capital from {state.company(parent).name}",
             debit=CASH,
             credit=COMMON_EQUITY,
@@ -391,26 +392,26 @@ def transfer_asset(
         book = mine.book_cents
         owed = mine.aro_cents - mine.aro_paid_cents
         cash = book - owed
-        lines_out = [LedgerLine(MINERAL_PROPERTIES, -book), LedgerLine(ARO, owed)]
-        lines_in = [LedgerLine(MINERAL_PROPERTIES, book), LedgerLine(ARO, -owed)]
+        lines_out = [ledger_line(MINERAL_PROPERTIES, -book), ledger_line(ARO, owed)]
+        lines_in = [ledger_line(MINERAL_PROPERTIES, book), ledger_line(ARO, -owed)]
         name = mine_name(mine, data)
     else:
         book = facility.book_value_cents
         cash = book
         lines_out = [
-            LedgerLine(PPE, -facility.capex_paid_cents),
-            LedgerLine(ACCUMULATED_DEPRECIATION, facility.depreciated_cents),
+            ledger_line(PPE, -facility.capex_paid_cents),
+            ledger_line(ACCUMULATED_DEPRECIATION, facility.depreciated_cents),
         ]
         lines_in = [
-            LedgerLine(PPE, facility.capex_paid_cents),
-            LedgerLine(ACCUMULATED_DEPRECIATION, -facility.depreciated_cents),
+            ledger_line(PPE, facility.capex_paid_cents),
+            ledger_line(ACCUMULATED_DEPRECIATION, -facility.depreciated_cents),
         ]
         name = f"facility #{facility.id}"
     if cash > 0 and company_cash(balances, to) < cash:
         raise InsufficientCashError(f"{receiver} needs {format_money(cash)} to pay book value")
     memo = f"Transfer at book value: {name}"
-    out = [line for line in [*lines_out, LedgerLine(CASH, cash)] if line.amount]
-    inn = [line for line in [*lines_in, LedgerLine(CASH, -cash)] if line.amount]
+    out = [line for line in [*lines_out, ledger_line(CASH, cash)] if line.amount]
+    inn = [line for line in [*lines_in, ledger_line(CASH, -cash)] if line.amount]
     if out:
         entries.append(LedgerEntry(turn, seller, f"{memo}, to {receiver}", tuple(out)))
     if inn:
@@ -556,7 +557,7 @@ def build_mine(
         raise InsufficientCashError(f"the first capex payment needs {format_money(round(first))}")
     state = spend_energy(state, action.actor_id, action.kind, balance, cost=mb.build_energy)
     fid, ids = state.next_ids.take("facility")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     turn = state.turn
     months = mf.construction_months(
         float(mining_draws(rng, turn, fid, BUILD).random()), span.lo, span.hi
@@ -616,7 +617,7 @@ def build_mine(
         entries = (
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Capitalized exploration: {xp.label_of(project)}",
                 debit=MINERAL_PROPERTIES,
                 credit=EXPLORATION,
@@ -787,7 +788,7 @@ def close_entries(state: GameState, mine: Mine, data: GameData) -> list[LedgerEn
     return [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=mine.company_id,
+            entity_id=mine.company_id,
             memo=f"Closure write-off: {mine_name(mine, data)}",
             debit=DEPLETION,
             credit=MINERAL_PROPERTIES,
@@ -864,7 +865,7 @@ def answer_rival_bid(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=bid.company_id,
+                entity_id=bid.company_id,
                 memo=f"Project sold: {xp.label_of(project)}",
                 debit=CASH,
                 credit=DISPOSAL,
@@ -890,10 +891,10 @@ def answer_rival_bid(
         owed = mine.aro_cents - mine.aro_paid_cents
         gain = bid.cents - (mine.book_cents - owed)
         lines = [
-            LedgerLine(CASH, bid.cents),
-            LedgerLine(ARO, owed),
-            LedgerLine(MINERAL_PROPERTIES, -mine.book_cents),
-            LedgerLine(DISPOSAL, -gain),
+            ledger_line(CASH, bid.cents),
+            ledger_line(ARO, owed),
+            ledger_line(MINERAL_PROPERTIES, -mine.book_cents),
+            ledger_line(DISPOSAL, -gain),
         ]
         entries.append(
             LedgerEntry(

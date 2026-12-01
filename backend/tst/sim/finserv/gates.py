@@ -17,7 +17,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv import insurance

@@ -18,7 +18,7 @@ from tst.sim.actions.commodities import SignCommodityContract, SignOfftake
 from tst.sim.calendar import ym_to_turn
 from tst.sim.commodities import commodity, offtake
 from tst.sim.hardware.models import ProductionMonth
-from tst.sim.ledger import CASH, PREPAID, apply_entries
+from tst.sim.ledger import CASH, PREPAID, USD, apply_entries
 from tst.sim.rng import RngFactory
 from tst.sim.setup import DEFAULT_FOUNDER, new_game
 
@@ -65,7 +65,7 @@ def test_offtake_ledger_balances(
     phone = next(p.id for p in state.products if p.name == "Phone")
     founder = state.founder_of(1)
     assert founder is not None
-    balances = {(1, CASH): RICH}
+    balances = {(1, CASH, USD): RICH}
     rng = RngFactory(seed)
     actions = [SignOfftake(founder.id, good, SUPPLIERS[good], years, volume, prepay)]
     if contract:
@@ -94,9 +94,9 @@ def test_offtake_ledger_balances(
         for e in (*entries, *more):
             assert sum(line.amount for line in e.lines) == 0  # ADR-0003
         balances = apply_entries(balances, [*entries, *more])
-        held = balances.get((1, PREPAID), 0)
+        held = balances.get((1, PREPAID, USD), 0)
         assert held >= 0
         assert held == sum(x.prepaid_left_cents for x in state.commodity_deals)
     assert all(x.status != "active" for x in state.commodity_deals)
-    assert balances.get((1, PREPAID), 0) == 0
+    assert balances.get((1, PREPAID, USD), 0) == 0
     assert len(state.commodity_deals) == signed

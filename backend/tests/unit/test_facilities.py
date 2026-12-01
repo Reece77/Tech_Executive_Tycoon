@@ -29,6 +29,7 @@ from tst.sim.ledger import (
     CASH,
     DEPRECIATION,
     PPE,
+    USD,
     LedgerBalances,
     apply_entries,
 )
@@ -38,7 +39,7 @@ from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_facility
 from tst.sim.turn import advance_turn
 
-RICH: LedgerBalances = {(1, CASH): 10**13}
+RICH: LedgerBalances = {(1, CASH, USD): 10**13}
 
 
 def _founder(state: GameState) -> int:
@@ -190,12 +191,12 @@ def test_build_pays_capex_then_depreciates(loaded: LoadedData) -> None:
     state, balances, entries = _run(state, loaded, 14)
     capex = [e for e in entries if e.memo.startswith("Capex")]
     assert len(capex) == 12 and all(e.lines[0].amount == 20_000_000 for e in capex)
-    assert balances[(1, PPE)] == 240_000_000
+    assert balances[(1, PPE, USD)] == 240_000_000
     dep = [e for e in entries if e.memo.startswith("Depreciation")]
     assert [e.turn for e in dep] == [12, 13]
     assert all(e.lines[0].amount == 4_000_000 for e in dep)  # $2.4M / 60
-    assert balances[(1, ACCUMULATED_DEPRECIATION)] == -8_000_000
-    assert balances[(1, DEPRECIATION)] == 8_000_000
+    assert balances[(1, ACCUMULATED_DEPRECIATION, USD)] == -8_000_000
+    assert balances[(1, DEPRECIATION, USD)] == 8_000_000
     ops = [line for e in entries if e.memo.startswith("Monthly costs") for line in e.lines]
     assert state.facilities[0].status == "live"
     del ops

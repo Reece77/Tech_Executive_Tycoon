@@ -7,10 +7,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from simcore.kernel.money import Cents
+
 from tst.sim.automation import chain, owners
 from tst.sim.automation.run import month_energy
 from tst.sim.data_models import Balance, GameData
-from tst.sim.money import Cents
 from tst.sim.state import GameState
 
 KIND_ORDER = {"seat": 0, "ceo": 1, "subsidiary_ceo": 1, "lead": 2}

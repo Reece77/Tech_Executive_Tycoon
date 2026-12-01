@@ -71,7 +71,7 @@ def stakes_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=stake.owner_id,
+                        entity_id=stake.owner_id,
                         memo=f"Share of {name}'s result",
                         debit=ASSOCIATES,
                         credit=ASSOCIATES_PROFIT,
@@ -88,7 +88,7 @@ def stakes_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=stake.owner_id,
+                        entity_id=stake.owner_id,
                         memo=f"Fair value of {name}",
                         debit=FINANCIAL_INVESTMENTS,
                         credit=FAIR_VALUE,

@@ -18,7 +18,7 @@ import itertools
 import json
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
@@ -49,7 +49,7 @@ def legacy_view(state: GameState) -> GameState:
     read as None (a standard campaign has no mode)."""
     mode = state.mode
     if mode is not None and mode == GameMode(kind="campaign", length="dynasty"):
-        return replace(state, mode=None)
+        return state.evolve(mode=None)
     return state
 
 
@@ -57,7 +57,7 @@ def _digest(digester: m30.Digester, game: Game) -> str:
     import hashlib
 
     state = digester.digest(legacy_view(game.state))
-    balances = digester.digest(game.balances)
+    balances = digester.digest(m30.balances_form(game.balances))
     digester.next_month()
     return hashlib.sha256(state + balances).hexdigest()[: m30.HEX]
 
@@ -181,7 +181,7 @@ def replay_pair(
     months: int,
     loaded: LoadedData,
     reference: LoadedData,
-    balances: Mapping[tuple[int, str], int] | None = None,
+    balances: Mapping[tuple[int, str, str], int] | None = None,
 ) -> tuple[list[str], list[str]]:
     """A short differential from one state: `months` months on `loaded` and on `reference`,
     each month's digest (M37's fields left out). The reference arm starts from its own copy,
@@ -328,7 +328,7 @@ def dynasty_run(seed: int, turns: int = END) -> DynastyResult:
     prices: dict[str, list[float]] = {k: [] for k in goods}
     rivals: dict[str, int] = {}
     markets: dict[int, dict[str, float]] = {}
-    balances_2039: dict[tuple[int, str], int] = {}
+    balances_2039: dict[tuple[int, str, str], int] = {}
     while game.state.turn < turns and not game.state.ended:
         script(game)
         game.turn()

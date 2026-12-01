@@ -30,6 +30,8 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import Cents, exact, times
+
 from tst.sim.actions import (
     Action,
     CreatePlan,
@@ -43,9 +45,8 @@ from tst.sim.finance import debt
 from tst.sim.finance.fundraising import next_series, series_problem
 from tst.sim.finance.statements import projected_net_burn
 from tst.sim.geo.offices import office_members
-from tst.sim.ledger import CASH, AccountCode, LedgerEntry, account_balance
+from tst.sim.ledger import CASH, AccountCode, CurrencyCode, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import Cents, exact, times
 from tst.sim.org.delegates import DelegateAction, DelegateRun, delegate_draws
 from tst.sim.org.divisions import support_pools
 from tst.sim.org.executives import acting_seats, true_score
@@ -414,7 +415,7 @@ def _propose(
     proposal = Proposal(
         pid, company, seat.a.seat, seat.holder, state.turn, kind, tuple(sorted(params)), text
     )
-    seat.run.state = with_proposal(replace(state, next_ids=ids), proposal)
+    seat.run.state = with_proposal(state.evolve(next_ids=ids), proposal)
     person = state.person(seat.holder)
     seat.run.logs.append(
         inbox_item(
@@ -439,7 +440,7 @@ def run_executives(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     *,
     at_controls: bool = False,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:
@@ -490,7 +491,7 @@ def run_executives(
         for text, mistake in seat.notes:
             did, ids = run.state.next_ids.take("exec_decision")
             run.state = with_exec_decision(
-                replace(run.state, next_ids=ids),
+                run.state.evolve(next_ids=ids),
                 ExecDecision(did, company, a.seat, holder, state.turn, text, mistake),
             )
             lines.append(f"{name} ({a.seat.upper()}) {text}{' (a misstep)' if mistake else ''}")

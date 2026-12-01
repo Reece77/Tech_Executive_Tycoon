@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import BP_DENOMINATOR, Cents
+
 from tst.api.schemas.org import (
     ChangePreviewOut,
     HiringPlanOut,
@@ -32,7 +34,6 @@ from tst.sim.data_models import ORG_TAGS, Balance
 from tst.sim.errors import SimError, UnknownPersonError
 from tst.sim.hiring.formulas import benefits_cents, monthly_salary_cents, pay_term
 from tst.sim.hiring.recruit import leadership_fit
-from tst.sim.money import BP_DENOMINATOR, Cents
 from tst.sim.org.delegates import activity_text, still_needed
 from tst.sim.org.divisions import is_scaleup
 from tst.sim.org.formulas import (

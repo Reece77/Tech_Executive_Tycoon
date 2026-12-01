@@ -41,7 +41,7 @@ from tst.sim.errors import GameOverError
 from tst.sim.finance.captable import founder_bp, open_round
 from tst.sim.finance.fundraising import series_problem
 from tst.sim.finance.insolvency import bridge_amount
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.rivals.models import PoachApproach
 
 SEEDS = range(1, 11)
@@ -108,7 +108,7 @@ def play(
             run.turn()
         except GameOverError:
             break
-        cash = run.balances.get((1, CASH), 0)
+        cash = run.balances.get((1, CASH, USD), 0)
         if cash < 0 and out.insolvent_turn is None:
             out.insolvent_turn = run.state.turn - 1
             out.deficit_cents = -cash

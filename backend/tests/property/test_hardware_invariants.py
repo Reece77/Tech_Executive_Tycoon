@@ -115,7 +115,7 @@ def test_phase_5_balances_and_respects_supply(
     revenue = -sum(
         line.amount
         for e in out.entries
-        if e.company_id == 1 and e.memo == "Revenue: Soc"
+        if e.entity_id == 1 and e.memo == "Revenue: Soc"
         for line in e.lines
         if line.account == REVENUE_SUBSCRIPTIONS
     )
@@ -124,7 +124,7 @@ def test_phase_5_balances_and_respects_supply(
     cogs = sum(
         line.amount
         for e in out.entries
-        if e.company_id == 1
+        if e.entity_id == 1
         for line in e.lines
         if line.account == COGS
     )

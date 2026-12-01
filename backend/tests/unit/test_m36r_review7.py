@@ -28,7 +28,7 @@ from tst.sim.commodities.offtake import spot_price
 from tst.sim.contracts.termination import TerminateContract
 from tst.sim.data_models import Balance
 from tst.sim.geopolitics.actions import SetGreyRoute
-from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerBalances, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerBalances, LedgerEntry, LedgerLine
 from tst.sim.mining.actions import FoundSubsidiary
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_commodity_deal, with_company, with_person_state
@@ -53,7 +53,7 @@ def _subsidiary_group(seed: int = 1) -> tuple[Game, int, int, int, int]:
     data = m22.loaded()
     game, pid = m22.accelerator_company(seed, data, ym_to_turn(2022, 10))
     game.state = with_company(game.state, replace(game.state.player, stage=3))
-    game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) + 2 * SUB_CENTS
+    game.balances[(PLAYER, CASH, USD)] = game.balances.get((PLAYER, CASH, USD), 0) + 2 * SUB_CENTS
     _energy(game)
     before = {c.id for c in game.state.companies}
     assert game.act(FoundSubsidiary(game.founder_id, "Minerals", "north_america", SUB_CENTS)), dict(
@@ -196,7 +196,7 @@ def test_an_approved_never_action_in_a_subsidiary_runs_as_the_founder(
     if kind == "terminate_contract":
         assert after[0] == "ended"
         (entry,) = out.ledger_entries  # the subsidiary's books, once
-        assert entry.company_id == sub
+        assert entry.entity_id == sub
     else:
         assert after == [(sub, "china", "grey")]
         assert out.ledger_entries == ()
@@ -298,7 +298,7 @@ def _supply_game() -> tuple[Game, int]:
     data = m22.loaded()
     game = start_game(data, 1, "funded_spinout")
     game.state = replace(game.state, turn=JAN_2026)
-    game.balances[(PLAYER, CASH)] = game.balances.get((PLAYER, CASH), 0) + 10**15
+    game.balances[(PLAYER, CASH, USD)] = game.balances.get((PLAYER, CASH, USD), 0) + 10**15
     (lead,) = add_staff_at(game, PLAYER, "procurement_manager", "senior", 1, skill=14.0)
     _energy(game)
     return game, lead
@@ -494,7 +494,7 @@ def _seller_fees(entries: list[LedgerEntry], company: int) -> int:
     return sum(
         line.amount
         for e in entries
-        if e.company_id == company
+        if e.entity_id == company
         for line in e.lines
         if line.account in (PLATFORM_FEES, INTERCOMPANY_PURCHASES)
     )
@@ -506,7 +506,7 @@ def _owner_fees(entries: list[LedgerEntry], company: int) -> int:
     return -sum(
         line.amount
         for e in entries
-        if e.company_id == company
+        if e.entity_id == company
         for line in e.lines
         if line.account in (PLATFORM_FEE_REVENUE, INTERCOMPANY_SALES)
     )
@@ -654,7 +654,7 @@ def test_group_os_licences_are_intercompany_and_eliminate(case: str, tmp_path: P
         return sum(
             line.amount
             for e in entries
-            if e.company_id == company
+            if e.entity_id == company
             for line in e.lines
             if line.account == account
         )
@@ -667,7 +667,7 @@ def test_group_os_licences_are_intercompany_and_eliminate(case: str, tmp_path: P
         types = {a.code: a.type for a in data.game_data.accounts}
         by: dict[int, list[tuple[int, str, int]]] = {}
         for e in entries:
-            by.setdefault(e.company_id, []).extend((e.turn, x.account, x.amount) for x in e.lines)
+            by.setdefault(e.entity_id, []).extend((e.turn, x.account, x.amount) for x in e.lines)
         members = [(by.get(c, []), state.turn - 1) for c in sorted(group - {PLAYER})]
         lines = consolidated_lines(by.get(PLAYER, []), members, types)
         for account in (

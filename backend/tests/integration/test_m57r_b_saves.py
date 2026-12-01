@@ -132,7 +132,7 @@ def test_a_save_from_a_newer_build_is_refused_untouched(
         "future", 3, "garage_bootstrap", company_name="F", data=loaded, save_dir=save_dir
     )
     _sql(path, "UPDATE alembic_version SET version_num = '0099_future'")
-    migrate._AT_HEAD.clear()
+    migrate.MIGRATOR._at_head.clear()  # M56: the memo is sim-core's Migrator's
     before = path.read_bytes()
     with pytest.raises(migrate.SaveTooNewError, match="newer version"):
         migrate.ensure_current(path)

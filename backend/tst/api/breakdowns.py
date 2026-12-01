@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from simcore.kernel.money import Cents, format_money
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,7 +19,6 @@ from tst.sim.finance.statements import projected_net_burn
 from tst.sim.hiring.phases import monthly_costs
 from tst.sim.ledger import CASH
 from tst.sim.modes.models import world_start_turn
-from tst.sim.money import Cents, format_money
 from tst.sim.products.models import Product
 from tst.sim.research.levels import IDENTITY, TechFactor
 from tst.sim.state import GameState

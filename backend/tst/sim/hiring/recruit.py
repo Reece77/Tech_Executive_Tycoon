@@ -3,8 +3,6 @@ search by interest, and leadership fit from revealed values only."""
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData
 from tst.sim.people.models import Person, RevealState
 from tst.sim.people.reveal import revealed_range
@@ -102,7 +100,7 @@ def record_departures(state: GameState, balance: Balance) -> GameState:
     kept = {d.person_id: d for d in state.departures if d.turn >= keep}
     for d in new:
         kept[d.person_id] = d
-    return replace(state, departures=tuple(kept[k] for k in sorted(kept)))
+    return state.evolve(departures=tuple(kept[k] for k in sorted(kept)))
 
 
 def skip_months(balance: Balance) -> int:

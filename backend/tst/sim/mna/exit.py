@@ -8,12 +8,13 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import exact, format_money
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.captable import fd_shares, person_shares
 from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna.models import Deal
-from tst.sim.money import exact, format_money
 from tst.sim.state import GameState, public_of, with_acquisition
 from tst.sim.world.models import WorldBid
 
@@ -63,8 +64,7 @@ def sell_company(
     bid = open_bid(state)
     if bid is not None and bid.rival_id == buyer:  # 41.4: the rival's own bid a share
         per_share = bid.price_cents
-        state = replace(
-            state,
+        state = state.evolve(
             world_bids=tuple(
                 replace(b, status="accepted") if b.id == bid.id else b for b in state.world_bids
             ),
@@ -95,7 +95,7 @@ def sell_company(
         mode="brand",
     )
     state, entries, acquisition = settle(
-        replace(state, next_ids=ids), deal, (), balances, balance, data
+        state.evolve(next_ids=ids), deal, (), balances, balance, data
     )
     founder = state.founder_of(company_id)
     staff = [e.person_id for e in state.staff(company_id)]
@@ -108,7 +108,7 @@ def sell_company(
     stake = person_shares(state, company_id, founder.id) if founder is not None else 0
     proceeds = stake * per_share
     meta = replace(state.save_meta, game_state=EXIT, ended_turn=state.turn)
-    state = replace(state, save_meta=meta)
+    state = state.evolve(save_meta=meta)
     log = inbox_item(
         state.turn,
         company_id,

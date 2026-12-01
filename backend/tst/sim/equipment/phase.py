@@ -68,7 +68,7 @@ def _deliver(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=order.company_id,
+                entity_id=order.company_id,
                 memo=f"{_supplier(data, order.generation)} tools into stock: {n}",
                 debit=stock.TOOLS_ACCOUNT,
                 credit=CASH,
@@ -156,7 +156,7 @@ def _learn_own(state: GameState) -> GameState:
         replace(t, tool_months=t.tool_months + months.get((t.company_id, t.generation), 0.0))
         for t in state.own_tools
     )
-    return replace(state, own_tools=lines)
+    return state.evolve(own_tools=lines)
 
 
 def equipment_month(
@@ -188,7 +188,7 @@ def equipment_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=o.company_id,
+                        entity_id=o.company_id,
                         memo="Tool prepayment forfeited: order lost to export controls",
                         debit=GENERAL_ADMIN,
                         credit=stock.TOOLS_ACCOUNT,

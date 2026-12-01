@@ -14,7 +14,7 @@ from tst.sim.actions import ChooseEvent, TakeLoan
 from tst.sim.decisions import Decisions
 from tst.sim.finance import debt
 from tst.sim.finance.statements import profit_and_loss
-from tst.sim.ledger import CASH, INTEREST, LedgerEntry
+from tst.sim.ledger import CASH, INTEREST, USD, LedgerEntry
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_company
 from tst.sim.turn import TurnContext, snapshot_and_month_end_report
@@ -29,9 +29,9 @@ def _month_end(
     Continue (prior: cash flow -$10,000, operating 0)."""
     state = fresh_game(loaded)
     state = with_company(state, replace(state.player, op_history=op_history))
-    opening = {(1, CASH): 50_000_000}
+    opening = {(1, CASH, USD): 50_000_000}
     entry = LedgerEntry.transfer(
-        turn=0, company_id=1, memo="Revenue", debit=CASH, credit=REVENUE, amount=revenue
+        turn=0, entity_id=1, memo="Revenue", debit=CASH, credit=REVENUE, amount=revenue
     )
     ctx = TurnContext(
         state=state,
@@ -74,12 +74,12 @@ def test_a_waiver_answered_before_continue_then_continue(loaded: LoadedData) -> 
     before = dict(game.balances)
     month = game.state.turn
     assert game.act(ChooseEvent(game.founder_id, event.id, "A"))
-    fee = game.balances.get((PLAYER, INTEREST), 0) - before.get((PLAYER, INTEREST), 0)
+    fee = game.balances.get((PLAYER, INTEREST, USD), 0) - before.get((PLAYER, INTEREST, USD), 0)
     assert fee > 0
     game.turn()
     lines = [
-        (month, account, game.balances.get((c, account), 0) - before.get((c, account), 0))
-        for (c, account) in set(game.balances) | set(before)
+        (month, account, game.balances.get((c, account, USD), 0) - before.get((c, account, USD), 0))
+        for (c, account, _) in set(game.balances) | set(before)
         if c == PLAYER
     ]
     types = {a.code: a.type for a in loaded.game_data.accounts}

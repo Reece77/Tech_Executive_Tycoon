@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel.money import times
 
 from tst.sim.calendar import ym_to_turn
 from tst.sim.data_models import FUNCTIONS, Balance, CategoryDef, EntrantDef, GameData
@@ -25,7 +26,6 @@ from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
 from tst.sim.log import LogItem
 from tst.sim.mna.style import style  # M14 (28.5): a kept brand's directive
 from tst.sim.modes.models import world_start_turn
-from tst.sim.money import times
 from tst.sim.products import formulas as pf
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.research.eras import annual_growth
@@ -73,7 +73,7 @@ def _record(
         product_id=product_id,
         detail=f"{company.name} {detail}",
     )
-    return with_rival_move(replace(state, next_ids=ids), move), move
+    return with_rival_move(state.evolve(next_ids=ids), move), move
 
 
 def record_move(
@@ -223,8 +223,7 @@ def sell_first_in(
         state = with_regional_segment(
             state, RegionalSegment(product_id, region, seg.segment, price, added_turn=state.turn)
         )
-    state = replace(
-        state,
+    state = state.evolve(
         product_segments=tuple(s for s in state.product_segments if s.product_id != product_id),
     )
     return with_product_region(state, ProductRegion(product_id, region, state.turn, state.turn))
@@ -278,7 +277,7 @@ def startup_funding(
     amount = times(monthly_cost, sb.raise_months)
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company.id,
+        entity_id=company.id,
         memo="Funding round",
         debit=CASH,
         credit=COMMON_EQUITY,
@@ -332,7 +331,7 @@ def found_company(
     (15.4). People come from `gen`, else stream people_gen keyed (company_id, 1)."""
     company_id = max(c.id for c in state.companies) + 1
     product_id, ids = state.next_ids.take("product")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     company = CompanyState(
         id=company_id,
         name=name,
@@ -389,7 +388,7 @@ def found_company(
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo="Founders' and angels' money",
         debit=CASH,
         credit=COMMON_EQUITY,

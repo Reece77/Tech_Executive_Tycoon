@@ -18,7 +18,9 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, format_money, times
+
 from tst.sim.commodities import costs as commodity_costs
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import QueuedEvent
@@ -37,7 +39,7 @@ from tst.sim.ledger import (
     MINERAL_PROPERTIES,
     ROYALTIES,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mining import formulas as mf
@@ -45,7 +47,6 @@ from tst.sim.mining import prices, risk
 from tst.sim.mining.actions import LINK, close_entries, closed, group_ids, mine_name
 from tst.sim.mining.draws import ACCIDENT, GRADE, PROTEST, mining_draws
 from tst.sim.mining.models import HISTORY_MONTHS, Mine, MineMonth
-from tst.sim.money import exact, format_money, times
 from tst.sim.power import grid
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_facility, with_mine, with_mine_deal, with_queued
@@ -143,7 +144,7 @@ def _construction(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=mine.company_id,
+                    entity_id=mine.company_id,
                     memo=f"Capex: {mine_name(mine, data)}",
                     debit=MINERAL_PROPERTIES,
                     credit=CASH,
@@ -291,7 +292,7 @@ def _reclaim(
     )
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=mine.company_id,
+        entity_id=mine.company_id,
         memo=f"Reclamation: {mine_name(mine, data)}",
         debit=ARO,
         credit=CASH,
@@ -365,7 +366,7 @@ def _operate(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Mine operations: {name}",
                 debit=COGS,
                 credit=CASH,
@@ -394,16 +395,16 @@ def _operate(
                         mine.buyer_id,
                         f"{name}: supplied in-group",
                         (
-                            LedgerLine(CASH, spot_value - paid),
-                            LedgerLine(COGS, -spot_value),
-                            LedgerLine(INTERCOMPANY_PURCHASES, paid),
+                            ledger_line(CASH, spot_value - paid),
+                            ledger_line(COGS, -spot_value),
+                            ledger_line(INTERCOMPANY_PURCHASES, paid),
                         ),
                     ),
                     LedgerEntry(
                         turn,
                         company,
                         f"{name}: supplied to {buyer}",
-                        (LedgerLine(CASH, paid), LedgerLine(INTERCOMPANY_SALES, -paid)),
+                        (ledger_line(CASH, paid), ledger_line(INTERCOMPANY_SALES, -paid)),
                     ),
                 ]
                 uses[mine.buyer_id][mine.commodity] = uses[mine.buyer_id].get(
@@ -442,7 +443,7 @@ def _operate(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"{name}: {deal.kind} with {deal.buyer}",
                     debit=CASH,
                     credit=COMMODITY_REVENUE,
@@ -458,7 +459,7 @@ def _operate(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"{name}: spot sales"
                     + (" inside the region (export ban)" if banned else ""),
                     debit=CASH,
@@ -473,7 +474,7 @@ def _operate(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Royalties: {name}",
                 debit=ROYALTIES,
                 credit=CASH,
@@ -486,7 +487,7 @@ def _operate(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"State partner's share: {name}",
                 debit=ROYALTIES,
                 credit=CASH,
@@ -502,7 +503,7 @@ def _operate(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Depletion: {name}",
                 debit=DEPLETION,
                 credit=MINERAL_PROPERTIES,
@@ -514,7 +515,7 @@ def _operate(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Reclamation provision: {name}",
                 debit=COGS,
                 credit=ARO,
@@ -629,7 +630,7 @@ def _company_region(state: GameState, company_id: int, data: GameData) -> str | 
 def _queue(state: GameState, template: str) -> GameState:
     qid, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=state.player.id,
@@ -661,7 +662,7 @@ def _accident(
     entries = [
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=mine.company_id,
+            entity_id=mine.company_id,
             memo=f"Fine: an accident at {mine_name(mine, data)}",
             debit=GENERAL_ADMIN,
             credit=CASH,

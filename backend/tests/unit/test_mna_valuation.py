@@ -10,7 +10,7 @@ import pytest
 from tests.helpers import fresh_game, rival_cash
 from tst.db.mna_io import from_data, to_data
 from tst.loader import LoadedData
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.mna import valuation as v
 from tst.sim.mna.models import AcquiredPerson, Acquisition, Deal, RivalListing, TargetFile
 from tst.sim.rng import RngFactory
@@ -50,7 +50,7 @@ def test_value_from_completed_months(loaded: LoadedData) -> None:
     assert value > 12 * monthly  # ARR x m with m > 1 (25.3)
     small = with_company(state, replace(company, mrr_history=(5_000_00,), op_history=()))
     acquihire = v.fundamental_value_cents(small, cid, balances, b, data)
-    cash = balances[(cid, CASH)]
+    cash = balances[(cid, CASH, USD)]
     assert acquihire == cash + round(v.builders(small, cid, data) * 150_000_00)
 
 

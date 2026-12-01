@@ -8,10 +8,10 @@ shares from customers, products' brand and the company's credibility. Never a hi
 from __future__ import annotations
 
 import math
-from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import LedgerBalances
 from tst.sim.modes.models import CompanyScore
@@ -213,7 +213,7 @@ def snapshot_scores(
         for c in state.ledger_companies()
         if c.alive
     )
-    return replace(state, scores=(*state.scores, *new))
+    return state.evolve(scores=(*state.scores, *new))
 
 
 def latest_score(state: GameState, company_id: int) -> CompanyScore | None:

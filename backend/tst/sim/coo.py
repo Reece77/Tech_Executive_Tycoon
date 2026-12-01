@@ -10,10 +10,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from simcore.kernel.money import Cents
+
 from tst.sim.data_models import LEVELS, Balance, GameData
 from tst.sim.finance.board import average_confidence
 from tst.sim.finance.statements import projected_runway
-from tst.sim.money import Cents
 from tst.sim.org.formulas import span_limit
 from tst.sim.org.rules import LEADERSHIP, org_view
 from tst.sim.people.models import Employment

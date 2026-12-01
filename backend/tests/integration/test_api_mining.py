@@ -77,7 +77,9 @@ def test_found_a_subsidiary_and_move_a_project(
     assert mine["revised_cents"] is None  # the overrun is hidden until the cost is revised
     with open_session(path) as session:
         books = ledger_balances(session)
-    group_cash = sum(v for (c, a), v in books.items() if a == "1000_cash" and c in (1, sub["id"]))
+    group_cash = sum(
+        v for (c, a, _), v in books.items() if a == "1000_cash" and c in (1, sub["id"])
+    )
     assert group_cash > 0
     assert sum(books.values()) == 0  # every posting balanced
 

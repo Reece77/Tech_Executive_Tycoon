@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.api.schemas.government import (
     ClearanceOut,
     DefenceRecordOut,
@@ -40,7 +42,6 @@ from tst.sim.government.data import (
 )
 from tst.sim.government.models import Bid, Tender
 from tst.sim.government.sourcing import HARDWARE_AREAS, LEVEL_LABEL, requirements
-from tst.sim.money import exact
 from tst.sim.state import GameState
 
 LIVE_BIDS: Final = ("submitted", "won", "lost", "disqualified")

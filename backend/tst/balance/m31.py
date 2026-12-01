@@ -42,6 +42,7 @@ from tst.sim.ledger import (
     PLATFORM_FEE_REVENUE,
     PLATFORM_FEES,
     REVENUE_SUBSCRIPTIONS,
+    USD,
     LedgerEntry,
 )
 from tst.sim.platforms import data as pdata
@@ -90,7 +91,7 @@ class SeedResult:
 def moved(seed: int, turn: int, data: LoadedData | None = None) -> Game:
     """A new game moved to `turn` with $50B (its platforms brought into being)."""
     game = start_game(data or loaded(), seed)
-    game.balances = {**game.balances, (1, CASH): game.cash + CASH_CENTS}
+    game.balances = {**game.balances, (1, CASH, USD): game.cash + CASH_CENTS}
     d = game.loaded
     game.state = pdata.materialise(replace(game.state, turn=turn), d.balance, d.game_data)
     return game
@@ -102,7 +103,7 @@ def played(seed: int) -> Game:
     game = start_game(loaded(), seed)
     while game.state.turn < START:
         game.turn()
-    game.balances = {**game.balances, (1, CASH): game.cash + CASH_CENTS}
+    game.balances = {**game.balances, (1, CASH, USD): game.cash + CASH_CENTS}
     return game
 
 
@@ -132,7 +133,7 @@ def _year(entries: Sequence[LedgerEntry], year: int, account: str, company: int)
     return sum(
         line.amount
         for e in entries
-        if e.company_id == company and pdata.year_of(e.turn) == year
+        if e.entity_id == company and pdata.year_of(e.turn) == year
         for line in e.lines
         if line.account == account
     )
@@ -167,7 +168,7 @@ def tipping(seed: int, cut: float, tools: float) -> float:
             )
         else:
             rows.append(row)
-    state = replace(state, platforms=(*state.platforms, challenger), platform_regions=tuple(rows))
+    state = state.evolve(platforms=(*state.platforms, challenger), platform_regions=tuple(rows))
     while state.turn <= CHALLENGE_END:
         state = platforms_month(state, rng, d.balance, d.game_data)
         state = replace(state, turn=state.turn + 1)
@@ -204,7 +205,7 @@ def own_store(seed: int) -> tuple[float, float]:
         units=CONTRACT_UNITS, price_millicents=1_300_000, signed_turn=state.turn,
         end_turn=ym_to_turn(FEE_YEAR, 12), city="shenzhen",
     )  # fmt: skip
-    state = with_production_contract(replace(state, next_ids=ids), contract)
+    state = with_production_contract(state.evolve(next_ids=ids), contract)
     os_product = replace(Product(
         id=LINE + 1, company_id=state.player.id, category="os", name="Own OS", status="live",
         quality=60.0, feature_points=0.0, brand=40.0, marketing_budget_cents=0,
@@ -212,8 +213,8 @@ def own_store(seed: int) -> tuple[float, float]:
     ))  # fmt: skip
     state = on_launch(with_product(state, os_product), os_product, gd)
     own = next(p for p in state.platforms if p.product_id == os_product.id)
-    state = replace(
-        state, device_runs=(*state.device_runs, DeviceRun(LINE, own.id, state.turn, android, 1.0))
+    state = state.evolve(
+        device_runs=(*state.device_runs, DeviceRun(LINE, own.id, state.turn, android, 1.0))
     )
     game.state = state
     kept: list[LedgerEntry] = []
@@ -249,8 +250,7 @@ def removal(seed: int) -> tuple[float, float]:
         replace(r, users=REMOVE_SHARE) if (r.platform_id, r.region) == (ios.id, home) else r
         for r in state.platform_regions
     )
-    game.state = replace(
-        state,
+    game.state = state.evolve(
         platform_regions=rows,
         platform_listings=(PlatformListing(APP, ios.id, home, "removed", state.turn),),
     )
@@ -308,7 +308,7 @@ def software(seed: int) -> int:
         state = _static(game.state, APP, "b2b_saas", "SaaS App", 70.0)
         state = with_product_segment(state, ProductSegment(APP, "smb", 5000, 50_000.0))
         if not platforms:
-            state = replace(state, platforms=(), platform_regions=(), device_runs=())
+            state = state.evolve(platforms=(), platform_regions=(), device_runs=())
         game.state = state
         kept: list[LedgerEntry] = []
         _play(game, SOFT_MONTHS, kept)
@@ -317,7 +317,7 @@ def software(seed: int) -> int:
             {
                 (e.turn, e.memo): tuple((x.account, x.amount) for x in e.lines)
                 for e in kept
-                if e.company_id == me
+                if e.entity_id == me
                 and PLATFORM_FEES not in {x.account for x in e.lines}
                 and not e.memo.startswith(CALIBRATION_MEMO)
             }

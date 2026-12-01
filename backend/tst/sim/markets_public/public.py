@@ -10,8 +10,9 @@ from collections.abc import Mapping
 from dataclasses import replace
 
 import numpy as np
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, times
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError
 from tst.sim.finance import macro
@@ -27,7 +28,6 @@ from tst.sim.markets_public.value import (
     fundamentals,
     growth_of,
 )
-from tst.sim.money import exact, times
 from tst.sim.press.moments import credibility, queue_moment
 from tst.sim.rivals.models import player_key
 from tst.sim.rng import RngFactory
@@ -188,7 +188,7 @@ def _listed_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo=f"Dividend: ${public.dividend_cents / pf.PCT:,.2f} a share",
                     debit=COMMON_EQUITY,
                     credit=CASH,
@@ -239,7 +239,7 @@ def _listed_month(
     state = with_public(state, public)
     state = with_share_month(state, ShareMonth(cid, turn, price, shares, mark))
     keep = turn - pb.history_months
-    state = replace(state, share_months=tuple(m for m in state.share_months if m.turn > keep))
+    state = state.evolve(share_months=tuple(m for m in state.share_months if m.turn > keep))
     state, ceo_logs = _ceo_board(state, cid, balance)
     logs += ceo_logs
     return state, entries, logs
@@ -442,8 +442,7 @@ def apply_public_step(
         state, entries, sold = sell_company(state, company_id, balance, data, balances)
         logs += sold
     elif step == "takeover_reject" and state.world_bids:  # 41.4 (M28): the bid is turned down
-        state = replace(
-            state,
+        state = state.evolve(
             world_bids=tuple(
                 replace(b, status="rejected") if b.status == "open" else b for b in state.world_bids
             ),
@@ -488,7 +487,7 @@ def _pending(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        company_id=cid,
+                        entity_id=cid,
                         memo="Proxy fight: advisers and solicitation",
                         debit=GENERAL_ADMIN,
                         credit=CASH,

@@ -87,7 +87,7 @@ def _foreign_months(
         return state
     keep = xb.history_months
     kept = tuple(m for m in state.fx.months if m.turn > state.turn - keep and m.turn != state.turn)
-    return replace(state, fx=replace(state.fx, months=(*kept, *months)))
+    return state.evolve(fx=replace(state.fx, months=(*kept, *months)))
 
 
 def after_sales(

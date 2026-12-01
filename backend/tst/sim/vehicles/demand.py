@@ -216,7 +216,7 @@ def world_month(state: GameState, rng: RngFactory, balance: Balance, data: GameD
             cumulative_gwh=base,
             base_cumulative_gwh=base,
         )
-        return replace(state, vehicle_world=world)
+        return state.evolve(vehicle_world=world)
     if turn < vb.start_turn:
         return state
     sc = vb.s_curve
@@ -233,7 +233,7 @@ def world_month(state: GameState, rng: RngFactory, balance: Balance, data: GameD
 
     gwh = cells.year_gwh(state, balance, data) / MONTHS
     world = replace(world, logit=tuple(out), cumulative_gwh=world.cumulative_gwh + gwh)
-    return replace(state, vehicle_world=world)
+    return state.evolve(vehicle_world=world)
 
 
 def battery_drop(state: GameState, balance: Balance, data: GameData) -> float:

@@ -4,10 +4,11 @@ region's industrial power index, North America 1.0 (so M12a's North American tun
 
 from __future__ import annotations
 
+from simcore.kernel.money import Cents
+
 from tst.sim.commodities import commodity
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.models import Facility
-from tst.sim.money import Cents
 from tst.sim.state import GameState
 
 

@@ -15,7 +15,7 @@ from tests.helpers import fresh_game
 from tst.loader import load_all
 from tst.sim.calendar import ym_to_turn
 from tst.sim.finance.insolvency import insolvency
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products import formulas as pf
 from tst.sim.rivals.startups import found_company, launch_ready, record_failures
 from tst.sim.rng import RngFactory
@@ -77,7 +77,7 @@ def test_a_startup_small_for_24_months_closes() -> None:
     state, cid = _startup(fresh_game(LOADED), "b2b_saas")
     staff = state.staff(cid)
     assert len(staff) >= sb.small_staff
-    balances = {(cid, CASH): 10**9}
+    balances = {(cid, CASH, USD): 10**9}
     kept, _ = insolvency(state, balances, B, D)
     assert kept.company(cid).alive and kept.company(cid).small_since_turn is None
     for e in staff[sb.small_staff - 1 :]:  # down to one fewer than small_staff
@@ -101,10 +101,10 @@ def test_growing_again_resets_the_small_count() -> None:
     small = state
     for e in staff[sb.small_staff - 1 :]:
         small = with_employment(small, replace(e, status="ended", end_turn=small.turn))
-    small, _ = insolvency(small, {(cid, CASH): 10**9}, B, D)
+    small, _ = insolvency(small, {(cid, CASH, USD): 10**9}, B, D)
     assert small.company(cid).small_since_turn == small.turn
     grown = replace(small, employments=state.employments)  # the team is back
-    grown, _ = insolvency(grown, {(cid, CASH): 10**9}, B, D)
+    grown, _ = insolvency(grown, {(cid, CASH, USD): 10**9}, B, D)
     assert grown.company(cid).small_since_turn is None
 
 

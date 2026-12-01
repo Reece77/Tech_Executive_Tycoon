@@ -8,8 +8,6 @@ nothing (50.6 target 1)."""
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import LedgerEntry
 from tst.sim.log import LogItem
@@ -35,7 +33,7 @@ def drift_january(state: GameState, rng: RngFactory, balance: Balance, data: Gam
         f = min(db.bounds[1], max(db.bounds[0], prev * (1 + db.sd * float(g.standard_normal()))))
         rows = [d for d in rows if not (d.regulator == reg.key and d.year < year - 1)]
         rows.append(Drift(reg.key, year, f))
-    return replace(state, med_drift=tuple(rows))
+    return state.evolve(med_drift=tuple(rows))
 
 
 def medical_month(

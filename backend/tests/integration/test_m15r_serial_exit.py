@@ -17,7 +17,7 @@ from tst.db.repository import ledger_balances, open_session, run_action, run_tur
 from tst.db.state_io import live_view, load_state
 from tst.loader import LoadedData
 from tst.sim.actions.events import ChooseEvent
-from tst.sim.ledger import CASH, GOODWILL, INVESTMENT_SUBSIDIARIES
+from tst.sim.ledger import CASH, GOODWILL, INVESTMENT_SUBSIDIARIES, USD
 from tst.sim.mna.exit import buyer_of, sale_of
 from tst.sim.modes.serial import FoundAgain, proceeds_cents
 from tst.sim.state import GameState, ceo_of, public_of
@@ -101,7 +101,7 @@ def test_the_buyer_pays_once_and_every_ledger_reconciles(
     types = {a.code: a.type for a in loaded.game_data.accounts}
     equity = sum(
         amount
-        for (cid, code), amount in played.opening.items()
+        for (cid, code, _), amount in played.opening.items()
         if cid == OLD and types[code] in ("asset", "liability")
     )
     assert lines.get(INVESTMENT_SUBSIDIARIES, 0) == equity
@@ -124,9 +124,9 @@ def test_the_buyer_pays_once_and_every_ledger_reconciles(
     with open_session(played.path) as session:
         for row in session.scalars(select(LedgerEntryRow)):
             assert sum(x.amount_cents for x in row.lines) == 0, row.memo
-    assert after[(buyer, GOODWILL)] - played.opening.get((buyer, GOODWILL), 0) == lines.get(
-        GOODWILL, 0
-    )
+    assert after[(buyer, GOODWILL, USD)] - played.opening.get(
+        (buyer, GOODWILL, USD), 0
+    ) == lines.get(GOODWILL, 0)
 
 
 def test_a_buyer_that_cannot_pay_is_refused(loaded: LoadedData) -> None:
@@ -136,7 +136,7 @@ def test_a_buyer_that_cannot_pay_is_refused(loaded: LoadedData) -> None:
     state = listed()
     buyer = buyer_of(state)
     assert buyer is not None
-    poor = {(buyer, CASH): 1_000_00}  # $1,000: far short of the price
+    poor = {(buyer, CASH, USD): 1_000_00}  # $1,000: far short of the price
     sold, entries, logs = apply_public_step(
         state, OLD, "takeover_accept", loaded.balance, loaded.game_data, poor
     )

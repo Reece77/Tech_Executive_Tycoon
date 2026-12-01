@@ -18,7 +18,8 @@ from dataclasses import replace
 from itertools import pairwise
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import TURN_ZERO, from_2010, turn_to_ym, ym_to_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.geo.formulas import price_ratio

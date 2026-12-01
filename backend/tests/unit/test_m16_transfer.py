@@ -27,8 +27,8 @@ def test_a_flow_supplies_in_group_and_consolidation_removes_it(loaded: LoadedDat
     game, a, b = _two_brands(loaded)
     game.act(SetTransferPrice(1, a, b, "compute", "cost_plus"))
     result = game.turn()
-    buyer = [e for e in result.ledger_entries if e.company_id == b and "supplied by" in e.memo]
-    seller = [e for e in result.ledger_entries if e.company_id == a and "supplied to" in e.memo]
+    buyer = [e for e in result.ledger_entries if e.entity_id == b and "supplied by" in e.memo]
+    seller = [e for e in result.ledger_entries if e.entity_id == a and "supplied to" in e.memo]
     assert len(buyer) == len(seller) == 1
     lines = {x.account: x.amount for x in buyer[0].lines}
     market = -lines[COMPUTE]
@@ -62,7 +62,7 @@ def test_an_unfair_price_with_minorities_raises_a_complaint(loaded: LoadedData) 
     assert any(q.template_id == COMPLAINT_TEMPLATE for q in game.state.queued)
     result = game.turn()
     legal = [e for e in result.ledger_entries if e.memo.startswith("Legal costs: a minority")]
-    assert len(legal) == 1 and legal[0].company_id == b
+    assert len(legal) == 1 and legal[0].entity_id == b
     # moving to market settles it at the next month end
     event = GameEvent(
         1, 1, game.state.turn, COMPLAINT_TEMPLATE, "finance", "critical", "group", 1.0

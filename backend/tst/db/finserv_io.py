@@ -8,7 +8,7 @@ translation marks are one row each (packed), since they change together."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import fields, is_dataclass, replace
+from dataclasses import fields, is_dataclass
 from typing import Any, Final
 
 from sqlalchemy import delete, insert, select
@@ -182,7 +182,7 @@ def load_finserv(
         walk=tuple(walk),
         **{k: tuple(v) for k, v in fx_found.items()},
     )
-    return replace(state, finserv=fs, fx=fx)
+    return state.evolve(finserv=fs, fx=fx)
 
 
 def sync_finserv(

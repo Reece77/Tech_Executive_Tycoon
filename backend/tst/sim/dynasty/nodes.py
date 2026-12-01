@@ -18,7 +18,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.calendar import ym_to_turn
 from tst.sim.dynasty.config import DynastyBalance
 from tst.sim.dynasty.draws import NODES, SERIES, gen

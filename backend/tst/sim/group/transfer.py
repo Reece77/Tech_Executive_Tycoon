@@ -17,6 +17,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final, Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.actions.hiring import Outcome
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
@@ -33,10 +35,9 @@ from tst.sim.ledger import (
     INTERCOMPANY_PURCHASES,
     INTERCOMPANY_SALES,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.state import (
     GameState,
     group_companies,
@@ -156,9 +157,9 @@ def transfer_month(
                     flow.buyer_id,
                     f"{flow.good.capitalize()} supplied by {seller}",
                     (
-                        LedgerLine(CASH, market - price),
-                        LedgerLine(account, -market),
-                        LedgerLine(INTERCOMPANY_PURCHASES, price),
+                        ledger_line(CASH, market - price),
+                        ledger_line(account, -market),
+                        ledger_line(INTERCOMPANY_PURCHASES, price),
                     ),
                 ),
                 LedgerEntry(
@@ -166,9 +167,9 @@ def transfer_month(
                     flow.seller_id,
                     f"{flow.good.capitalize()} supplied to {buyer}",
                     (
-                        LedgerLine(CASH, price - cost),
-                        LedgerLine(INTERCOMPANY_SALES, -price),
-                        LedgerLine(COGS, cost),
+                        ledger_line(CASH, price - cost),
+                        ledger_line(INTERCOMPANY_SALES, -price),
+                        ledger_line(COGS, cost),
                     ),
                 ),
             ]
@@ -213,7 +214,7 @@ def transfer_month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=held,
+                        entity_id=held,
                         memo="Legal costs: a minority complaint",
                         debit=GENERAL_ADMIN,
                         credit=CASH,
@@ -272,7 +273,7 @@ def _queue_complaint(state: GameState, due: int) -> GameState:
 
     qid, ids = state.next_ids.take("queued")
     return with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid,
             company_id=state.player.id,

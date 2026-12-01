@@ -6,8 +6,6 @@ always integrates. The same deal and closing code as the player's (28.6). Draws:
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.mna import antitrust, deals
@@ -64,7 +62,7 @@ def rival_deals(
             continue
         deal_id, ids = state.next_ids.take("deal")
         state = with_deal(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             Deal(
                 id=deal_id,
                 acquirer_id=buyer.id,

@@ -18,12 +18,13 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Final
 
+from simcore.kernel.money import Cents, exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.captable import fd_shares
-from tst.sim.ledger import CASH, AccountCode, account_balance
+from tst.sim.ledger import CASH, AccountCode, CurrencyCode, account_balance
 from tst.sim.markets_public import ipo
 from tst.sim.markets_public.public import TAKEOVER
-from tst.sim.money import Cents, exact
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, listed_id, public_of
 from tst.sim.world import draws
@@ -57,7 +58,7 @@ def bids_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, list[Item]]:
     wb = balance.world
     turn = state.turn
@@ -65,7 +66,7 @@ def bids_month(
         replace(b, status="lapsed") if b.status == "open" and turn - b.turn >= BID_MONTHS else b
         for b in state.world_bids
     )
-    state = replace(state, world_bids=lapsed)
+    state = state.evolve(world_bids=lapsed)
     if state.ended or any(b.status == "open" for b in state.world_bids):
         return state, []
     lid = listed_id(state)
@@ -90,8 +91,8 @@ def bids_month(
         if u >= wb.bids.monthly:
             continue
         bid_id = max((b.id for b in state.world_bids), default=0) + 1
-        state = replace(
-            state, world_bids=(*state.world_bids, WorldBid(bid_id, rival.id, turn, per_share))
+        state = state.evolve(
+            world_bids=(*state.world_bids, WorldBid(bid_id, rival.id, turn, per_share))
         )
         state = ipo.queue_public(state, lid, TAKEOVER, turn + 1)
         return state, [

@@ -21,6 +21,8 @@ Usage: uv run --project backend python tools/e2e_m20_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from collections.abc import Callable
 from dataclasses import replace
@@ -53,7 +55,7 @@ def _create(save_dir: Path, name: str, data: LoadedData, turn: int) -> Path:
     )
     entry = LedgerEntry.transfer(
         turn=0,
-        company_id=1,
+        entity_id=1,
         memo="E2E funding",
         debit=CASH,
         credit=COMMON_EQUITY,
@@ -73,9 +75,9 @@ def _edit(path: Path, data: LoadedData, step: Callable[[Game], None]) -> None:
     with open_session(path) as session, session.begin():
         before = load_state(session)
         game = Game(data, before, dict(ledger_balances(session)))
-        ppe = game.balances.get((1, PPE), 0)
+        ppe = game.balances.get((1, PPE, USD), 0)
         step(game)
-        built = game.balances.get((1, PPE), 0) - ppe
+        built = game.balances.get((1, PPE, USD), 0) - ppe
         sync_state(session, before, replace(game.state, turn=before.turn))
         booked = game.notes.get("depreciation", 0)
         for memo, debit, credit, amount in (
@@ -87,7 +89,7 @@ def _edit(path: Path, data: LoadedData, step: Callable[[Game], None]) -> None:
                     entry_to_row(
                         LedgerEntry.transfer(
                             turn=before.turn,
-                            company_id=1,
+                            entity_id=1,
                             memo=memo,
                             debit=debit,
                             credit=credit,

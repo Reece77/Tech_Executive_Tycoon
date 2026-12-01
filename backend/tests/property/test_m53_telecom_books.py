@@ -16,7 +16,7 @@ from tests.helpers import fresh_game
 from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.facilities import lifecycle
-from tst.sim.ledger import CASH, PPE, SPECTRUM
+from tst.sim.ledger import CASH, PPE, SPECTRUM, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.rng import RngFactory
 from tst.sim.state import with_product, with_segments
@@ -73,7 +73,7 @@ def test_telecom_books_balance(
     b, d = loaded.balance, loaded.game_data
     state = replace(fresh_game(loaded), turn=ym_to_turn(2020, 10))
     founder = state.founder_of(PLAYER).id  # type: ignore[union-attr]
-    balances = {(PLAYER, CASH): 10**16}
+    balances = {(PLAYER, CASH, USD): 10**16}
     for action in (
         BuildTowers(founder, NA, sites, "g4", "ericsson"),
         BuildFibre(founder, NA, homes),

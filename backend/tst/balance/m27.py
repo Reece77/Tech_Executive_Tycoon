@@ -110,7 +110,7 @@ def _one_owner(game: Game) -> None:
     """Every area to one CEO (score 15), written directly with no scopes of its own."""
     (pid,) = add_staff(game, "operations_manager", "exec", 1, skill=GOOD)
     ceo = Ceo(1, PLAYER, pid, game.state.turn, ())
-    game.state = replace(game.state, ceos=(*game.state.ceos, ceo))
+    game.state = game.state.evolve(ceos=(*game.state.ceos, ceo))
     for area in game.loaded.balance.automation.areas:
         _energy(game)
         game.act(SetAreaOwner(game.founder_id, area, pid))

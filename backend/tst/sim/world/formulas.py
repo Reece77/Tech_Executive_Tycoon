@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import math
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.world.config import WorldBalance
 
 

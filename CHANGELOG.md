@@ -24,6 +24,13 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M56 the shared core (engineering, SC-3; `docs/tasks/M56-shared-core.md`): TST runs on sim-core `v0.3.0` (`simcore[db,llm]`, pinned by tag) with **no change to any result**: golden snapshots, M30's state cache and every digest fixture are unchanged, never re-recorded.
+  - Streams on sim-core's table (TST's 55 own rows, `board` the alias of `governance`, ids 4, 5, 15, 16, 18 kept); money, dmath and the generic errors are sim-core's (TST's copies deleted; `times_over` and `ceil_div` in `tst/sim/money_ext.py` until sim-core 0.4).
+  - The ledger is sim-core's: TST's two-book `Chart`, `LedgerEntry.entity_id`, the division in `LedgerLine.dims`, balances keyed (company, account, "USD"). Migration `0023_geo.py`'s import of `BP_DENOMINATOR` now names `simcore.kernel.money` (Reece, 2026-11-29; the same constant).
+  - `GameState` is a sim-core `CoreState` with its 224 fields in 45 registered sub-states (reads as before; writes with `state.evolve(...)`, `replace` or `dataclasses.replace`); the calls inside the twelve phases are 72 steps registered in sim-core's slots, in today's order.
+  - M30's digest reads sim-core's types in their recorded form (PM ruling 2026-11-29): the state as the recorded `GameState`, sim-core's line as TST's old line, balances by (company, account); anything else raises. The fixture files are untouched.
+  - `tst/db/{session,backup,migrate}.py` and `tst/llm/` bind `simcore_db` and `simcore_llm`; the golden `--update-golden` option and the stream call-site check are `simcore_testing`'s.
+
 - M57 v6 balance and polish (lane C, closes v6; no migration; golden snapshots unchanged; `docs/tasks/M57-v6-balance-and-polish.md`'s decisions):
   - **AI-first scripts survive** (V3.ai.survival met, decision 1, a script fix): `ai_regions` and `integrator_ai` sell to mid-market and enterprise, bridge a short runway with a SAFE before a Series B and raise one; bankrupt on 3 of 10 seeds each (10 before). V3.ai is measurable (+0.0 pts) and carried to v7.
   - **Forwards run to 24 months** (decision 3, ADR-0025 amendment; `fx.term_months` [1, 24]): 64.6 target 5's 80% hedge cuts yearly profit's spread 14.3% (seeds 1-10; 3.3% with 12) and 17.8% (11-40); the Currency screen's programme and the CFO delegate hedge as far ahead as a forward runs.

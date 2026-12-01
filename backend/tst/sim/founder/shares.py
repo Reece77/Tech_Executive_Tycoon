@@ -29,6 +29,8 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final, Literal
 
+from simcore.kernel.money import exact, exact_product, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError
 from tst.sim.finance.captable import person_shares
@@ -51,7 +53,6 @@ from tst.sim.founder.wealth import post, share_price_cents
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerBalances, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.ipo import PUBLIC_HOLDERS, QUARTER_MONTHS
-from tst.sim.money import exact, exact_product, times
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
@@ -241,7 +242,7 @@ def _move_own(
             return with_cap_entry(state, replace(first, shares=first.shares + shares))
         entry_id, ids = state.next_ids.take("cap_entry")
         return with_cap_entry(
-            replace(state, next_ids=ids),
+            state.evolve(next_ids=ids),
             CapEntry(entry_id, company_id, "person", "common", shares, state.turn, person_id),
         )
     left = shares
@@ -261,7 +262,7 @@ def _move_own(
         return with_cap_entry(state, replace(first, shares=first.shares + shares))
     entry_id, ids = state.next_ids.take("cap_entry")
     return with_cap_entry(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         CapEntry(entry_id, company_id, "group", "common", shares, state.turn, name=PUBLIC_HOLDERS),
     )
 
@@ -421,8 +422,7 @@ def finding(
         )
     ]
     if removed:
-        state = replace(
-            state,
+        state = state.evolve(
             save_meta=replace(state.save_meta, game_state="founder_removed", ended_turn=state.turn),
         )
         logs.append(
@@ -465,7 +465,7 @@ def dividends_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=h.company_id,
+                entity_id=h.company_id,
                 memo="Dividend on the shares a rival's founder holds",
                 debit=COMMON_EQUITY,
                 credit=CASH,

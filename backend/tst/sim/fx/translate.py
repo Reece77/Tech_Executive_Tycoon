@@ -20,6 +20,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
+from simcore.kernel.money import round_half_even
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.fx.models import PriceMark
@@ -27,8 +29,7 @@ from tst.sim.fx.rates import enabled, index_at
 from tst.sim.geo.formulas import lease_rent_cents
 from tst.sim.geo.offices import office_of
 from tst.sim.hiring.formulas import benefits_cents, monthly_salary_cents
-from tst.sim.ledger import CASH, RENT, SALARIES, LedgerEntry, LedgerLine
-from tst.sim.money import round_half_even
+from tst.sim.ledger import CASH, RENT, SALARIES, LedgerEntry, ledger_line
 from tst.sim.products.models import SELLING
 from tst.sim.state import CompanyState, GameState
 
@@ -89,7 +90,7 @@ def update_marks(state: GameState, balance: Balance, data: GameData) -> GameStat
     out = tuple(marks)
     if out == state.fx.marks:
         return state
-    return replace(state, fx=replace(state.fx, marks=out))
+    return state.evolve(fx=replace(state.fx, marks=out))
 
 
 def fx_prices(state: GameState, balance: Balance, data: GameData) -> dict[Key, int]:
@@ -217,13 +218,13 @@ def cost_entries(state: GameState, balance: Balance, data: GameData) -> list[Led
         rent = sum(c.rent_delta_cents for c in costs)
         if not staff and not rent:
             continue
-        lines = [LedgerLine(a, v) for a, v in ((SALARIES, staff), (RENT, rent)) if v]
+        lines = [ledger_line(a, v) for a, v in ((SALARIES, staff), (RENT, rent)) if v]
         entries.append(
             LedgerEntry(
                 turn=state.turn,
-                company_id=company.id,
+                entity_id=company.id,
                 memo="Currency translation: local salaries and rent",
-                lines=(*lines, LedgerLine(CASH, -(staff + rent))),
+                lines=(*lines, ledger_line(CASH, -(staff + rent))),
             )
         )
     return entries

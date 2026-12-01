@@ -14,8 +14,8 @@ from fractions import Fraction
 from typing import Final
 
 import numpy as np
+from simcore.kernel import dmath
 
-from tst.sim import dmath
 from tst.sim.calendar import format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import MeetingRuleError

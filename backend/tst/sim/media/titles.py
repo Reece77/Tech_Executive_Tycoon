@@ -39,7 +39,9 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.facilities.config import month_to_turn
@@ -49,7 +51,6 @@ from tst.sim.media import draws
 from tst.sim.media.config import KindBalance, _year_share
 from tst.sim.media.data import MONTHS, TINY, end_year_at, file
 from tst.sim.media.models import CreativeLead, Title
-from tst.sim.money import exact, times
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
@@ -367,7 +368,7 @@ def _release(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=title.company_id,
+                    entity_id=title.company_id,
                     memo=f"Content write-down: {title.name}",
                     debit=AMORTIZATION,
                     credit=CONTENT,
@@ -437,7 +438,7 @@ def month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=state.turn,
-                            company_id=title.company_id,
+                            entity_id=title.company_id,
                             memo=f"Content in production: {title.name}",
                             debit=CONTENT,
                             credit=CASH,
@@ -455,7 +456,7 @@ def month(
             entries += more
         out.append(title)
     media = replace(state.media, titles=tuple(out))
-    return replace(state, media=media), entries, logs
+    return state.evolve(media=media), entries, logs
 
 
 def _fee_entries(title: Title, fees: Fees, state: GameState, entries: list[LedgerEntry]) -> int:
@@ -478,7 +479,7 @@ def _fee_entries(title: Title, fees: Fees, state: GameState, entries: list[Ledge
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=title.company_id,
+                entity_id=title.company_id,
                 memo=f"Store fees{' (group store)' if inner else ''}: {title.name}",
                 debit=INTERCOMPANY_PURCHASES if inner else STORE_FEES,
                 credit=CASH,
@@ -489,7 +490,7 @@ def _fee_entries(title: Title, fees: Fees, state: GameState, entries: list[Ledge
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=owner,
+                    entity_id=owner,
                     memo=f"Store fees earned: {title.name}",
                     debit=CASH,
                     credit=INTERCOMPANY_SALES if inner else PLATFORM_FEE_REVENUE,
@@ -524,7 +525,7 @@ def _released_month(
                     entries.append(
                         LedgerEntry.transfer(
                             turn=state.turn,
-                            company_id=title.company_id,
+                            entity_id=title.company_id,
                             memo=f"Live-service updates: {title.name}",
                             debit=OPERATIONS,
                             credit=CASH,
@@ -543,7 +544,7 @@ def _released_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=title.company_id,
+                entity_id=title.company_id,
                 memo=f"Content revenue: {title.name}",
                 debit=CASH,
                 credit=CONTENT_REVENUE,
@@ -559,7 +560,7 @@ def _released_month(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=title.company_id,
+                entity_id=title.company_id,
                 memo=f"Content amortization: {title.name}",
                 debit=AMORTIZATION,
                 credit=CONTENT,
@@ -584,7 +585,7 @@ def cancel(title: Title, state: GameState) -> tuple[Title, list[LedgerEntry]]:
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=title.company_id,
+                entity_id=title.company_id,
                 memo=f"Content write-off: {title.name}",
                 debit=AMORTIZATION,
                 credit=CONTENT,

@@ -25,14 +25,16 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import BP_DENOMINATOR, times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv.data import MONTHS, file, team_skill
 from tst.sim.finserv.demand import network_volume_dollars, rails_share
 from tst.sim.finserv.models import PaymentsMonth
-from tst.sim.ledger import CASH, LedgerEntry, LedgerLine
-from tst.sim.money import BP_DENOMINATOR, times, times_over
+from tst.sim.ledger import CASH, LedgerEntry, ledger_line
+from tst.sim.money_ext import times_over
 from tst.sim.products.models import SELLING, Product
 from tst.sim.state import GameState
 
@@ -127,16 +129,16 @@ def acquiring_entries(
     entries = []
     for cid in sorted(set(fees) | set(fraud)):
         lines = [
-            LedgerLine(INTERCHANGE_FEES, fees.get(cid, 0)),
-            LedgerLine(FRAUD, fraud.get(cid, 0)),
-            LedgerLine(CASH, -(fees.get(cid, 0) + fraud.get(cid, 0))),
+            ledger_line(INTERCHANGE_FEES, fees.get(cid, 0)),
+            ledger_line(FRAUD, fraud.get(cid, 0)),
+            ledger_line(CASH, -(fees.get(cid, 0) + fraud.get(cid, 0))),
         ]
         rows = tuple(x for x in lines if x.amount)
         if rows:
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo="Interchange, network fees and fraud",
                     lines=rows,
                 )
@@ -156,7 +158,7 @@ def networks_month(state: GameState, balance: Balance, data: GameData) -> GameSt
         out.append(
             replace(n, acceptance=n.acceptance + pb.acceptance_adjust * (target - n.acceptance))
         )
-    return replace(state, finserv=replace(state.finserv, networks=tuple(out)))
+    return state.evolve(finserv=replace(state.finserv, networks=tuple(out)))
 
 
 def months(

@@ -16,7 +16,7 @@ from tst.sim.errors import FinservRuleError
 from tst.sim.finserv import banks
 from tst.sim.finserv.actions import ApplyCharter, BankCapital, apply_finserv
 from tst.sim.finserv.models import Bank, SecurityLot
-from tst.sim.ledger import CASH, LedgerEntry
+from tst.sim.ledger import CASH, USD, LedgerEntry
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
@@ -108,7 +108,7 @@ def _applying(loaded: LoadedData) -> tuple[GameState, dict[tuple[int, str], int]
     b, d = loaded.balance, loaded.game_data
     state = banking_line(replace(fresh_game(loaded), turn=ym_to_turn(2019, 1)), 0.0, 0.0)
     founder = state.founder_of(PLAYER).id  # type: ignore[union-attr]
-    cash = {(PLAYER, CASH): 10**12}
+    cash = {(PLAYER, CASH, USD): 10**12}
     out = apply_finserv(state, ApplyCharter(founder, NA), cash, b, d)
     return out.state, cash
 

@@ -39,7 +39,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact
+
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import (
@@ -50,10 +52,9 @@ from tst.sim.ledger import (
     GENERAL_ADMIN,
     REVENUE_SUBSCRIPTIONS,
     LedgerEntry,
-    LedgerLine,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.robotics import draws
 from tst.sim.robotics.config import CityDef, CityServiceDef
@@ -244,7 +245,7 @@ def december_rivals(
             break
     if len(added) == len(state.robotics_world.rival_cities):
         return state
-    return replace(state, robotics_world=replace(state.robotics_world, rival_cities=tuple(added)))
+    return state.evolve(robotics_world=replace(state.robotics_world, rival_cities=tuple(added)))
 
 
 # --- The player's zones -------------------------------------------------------------------------
@@ -369,7 +370,9 @@ def breakeven_rides(c: CityDef, balance: Balance, car_cents: float) -> float:
 
 
 def _post(turn: int, company: int, memo: str, debit: str, amount: int) -> LedgerEntry:
-    return LedgerEntry(turn, company, memo, (LedgerLine(debit, amount), LedgerLine(CASH, -amount)))
+    return LedgerEntry(
+        turn, company, memo, (ledger_line(debit, amount), ledger_line(CASH, -amount))
+    )
 
 
 def zones_month(
@@ -443,7 +446,7 @@ def zones_month(
                     turn,
                     company,
                     f"Rides: {name}",
-                    (LedgerLine(CASH, revenue), LedgerLine(REVENUE_SUBSCRIPTIONS, -revenue)),
+                    (ledger_line(CASH, revenue), ledger_line(REVENUE_SUBSCRIPTIONS, -revenue)),
                 )
             )
         for memo, cents in (
@@ -458,7 +461,7 @@ def zones_month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=company,
+                    entity_id=company,
                     memo=f"Depreciation: robotaxis in {c.label}",
                     debit=DEPRECIATION,
                     credit=ACCUMULATED_DEPRECIATION,
@@ -501,8 +504,7 @@ def zones_month(
                 logs += more_logs
         out.append(zone)
     old = [m for m in state.zone_months if m.turn != turn and m.turn > turn - keep]
-    state = replace(
-        state,
+    state = state.evolve(
         zones=tuple(out),
         zone_months=tuple(sorted((*old, *months), key=lambda m: (m.zone_id, m.turn))),
     )
@@ -543,5 +545,5 @@ def _incident(
     incident = RoboIncident(turn, zone.id, zone.company_id, zone.city, serious, cost, until)
     keep = balance.robotics.history_months
     recent = tuple(i for i in state.robo_incidents if i.turn > turn - keep)
-    state = replace(state, robo_incidents=(*recent, incident))
+    state = state.evolve(robo_incidents=(*recent, incident))
     return state, zone, entries, logs

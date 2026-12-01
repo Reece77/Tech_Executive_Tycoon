@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance import macro
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
@@ -17,7 +19,6 @@ from tst.sim.markets_public.value import growth_of, margin_of
 from tst.sim.mna import formulas as mf
 from tst.sim.mna.draws import fixed_draws
 from tst.sim.mna.models import RivalListing
-from tst.sim.money import exact
 from tst.sim.people.models import FOUNDER_ROLE
 from tst.sim.rivals.models import ENTRANT_KEY, INCUMBENT_KEY, stream_key
 from tst.sim.rng import RngFactory

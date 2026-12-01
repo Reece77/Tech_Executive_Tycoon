@@ -11,7 +11,7 @@ from tst import scenario_files as sf
 from tst.balance import m52
 from tst.balance.game import Game
 from tst.loader import LoadedData
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.modes import custom
 from tst.sim.modes.custom_config import CustomScenario
 from tst.sim.rng import text_key
@@ -78,7 +78,7 @@ def test_rivals_removed_richer_and_better(games: tuple[Game, Game]) -> None:
     assert edited.state.company(ms).failed_turn == edited.state.turn
     assert original.state.company(_company(original, "Microsoft")).failed_turn is None
     oracle = _company(edited, "Oracle")
-    assert edited.balances[(oracle, CASH)] == 2 * original.balances[(oracle, CASH)]
+    assert edited.balances[(oracle, CASH, USD)] == 2 * original.balances[(oracle, CASH, USD)]
     sf_e, sf_o = _company(edited, "Salesforce"), _company(original, "Salesforce")
     q_e = [p.quality for p in edited.state.company_products(sf_e)]
     q_o = [p.quality for p in original.state.company_products(sf_o)]

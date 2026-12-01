@@ -342,7 +342,7 @@ def regulation_out(
     me = owner_of(state, state.player.id)
     group = {c.id for c in group_companies(state, me)}
     fines = (
-        sum(v for (cid, acct), v in balances.items() if cid in group and acct == FINES)
+        sum(v for (cid, acct, _), v in balances.items() if cid in group and acct == FINES)
         if balances is not None
         else 0
     )

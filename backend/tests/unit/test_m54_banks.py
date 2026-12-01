@@ -14,7 +14,7 @@ from tst.sim.errors import FinservRuleError
 from tst.sim.finserv import banks, phase
 from tst.sim.finserv.actions import ApplyCharter, PartnerBank, SetBank, apply_finserv
 from tst.sim.finserv.models import Bank, SecurityLot
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_product, with_segments
@@ -58,7 +58,7 @@ def test_a_charter_needs_a_fintech_or_banking_line_and_takes_its_months(
     b, d = loaded.balance, loaded.game_data
     state = replace(fresh_game(loaded), turn=ym_to_turn(2019, 1))
     founder = state.founder_of(PLAYER).id  # type: ignore[union-attr]
-    cash = {(PLAYER, CASH): 10**12}
+    cash = {(PLAYER, CASH, USD): 10**12}
     with pytest.raises(FinservRuleError):
         apply_finserv(state, ApplyCharter(founder, NA), cash, b, d)
     state = banking_line(state, 0.0, 0.0)
@@ -85,7 +85,7 @@ def test_partner_bank_shares_interest_without_capital(loaded: LoadedData) -> Non
             x.amount
             for e in entries
             for x in e.lines
-            if x.account == CASH and e.company_id == PLAYER
+            if x.account == CASH and e.entity_id == PLAYER
         )
     bank = state.finserv.banks[0]
     assert bank.status == "partner" and bank.deposits_cents > 0
@@ -107,7 +107,7 @@ def test_a_chartered_bank_balances_and_earns_a_margin(loaded: LoadedData) -> Non
         state, entries, _ = phase.after_sales(s, rng, b, d)
         for e in entries:
             assert sum(x.amount for x in e.lines) == 0
-            if e.company_id == PLAYER:
+            if e.entity_id == PLAYER:
                 for x in e.lines:
                     net[x.account] = net.get(x.account, 0) + x.amount
     bank = state.finserv.banks[0]

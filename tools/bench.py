@@ -231,14 +231,14 @@ def _checkpoint(path: Path) -> None:
 
 
 def digest(path: Path) -> str:
-    from tst.balance.m30 import Digester
+    from tst.balance.m30 import Digester, balances_form
     from tst.db import repository
 
     with repository.open_session(path) as session:
         state = repository.load_state(session)
         balances = dict(repository.ledger_balances(session, state.turn))
     d = Digester()
-    return (d.digest(state) + d.digest(balances)).hex()[:16]
+    return (d.digest(state) + d.digest(balances_form(balances))).hex()[:16]
 
 
 @dataclass(slots=True)

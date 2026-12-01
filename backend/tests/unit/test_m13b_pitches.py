@@ -14,7 +14,7 @@ from tests.unit.test_hiring_phases import Game
 from tests.unit.test_m10c_executives import EXEC, _company, _give
 from tst.loader import LoadedData
 from tst.sim.actions.authority import AnswerPitch, SetPitchPolicy
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.org import pitches
 from tst.sim.org.authority import run_executives
 from tst.sim.org.formulas import pitch_chance
@@ -37,7 +37,7 @@ def _run(loaded: LoadedData, state: GameState, seed: int, *, at_controls: bool =
         RngFactory(seed),
         loaded.balance,
         loaded.game_data,
-        {(1, CASH): CASH_CENTS},
+        {(1, CASH, USD): CASH_CENTS},
         at_controls=at_controls,
     )
 
@@ -269,7 +269,7 @@ def test_the_ceo_pitches_across_the_functions_it_runs(loaded: LoadedData) -> Non
         RngFactory(seed),
         loaded.balance,
         loaded.game_data,
-        {(1, CASH): 10**12},
+        {(1, CASH, USD): 10**12},
         at_controls=True,
     )
     mine = [p for p in out.pending_pitches(1) if p.person_id == CEO]

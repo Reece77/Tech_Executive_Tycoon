@@ -25,12 +25,12 @@ import itertools
 from collections.abc import Mapping, Sequence
 
 import numpy as np
+from simcore.kernel.money import BP_DENOMINATOR
 
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData, Role, Tag
 from tst.sim.geo.formulas import pay_multiplier_bp, talent_bonus
 from tst.sim.geo.models import ANYWHERE
-from tst.sim.money import BP_DENOMINATOR
 from tst.sim.people.formulas import current_ability, pa_gap_mean, salary_expectation_cents
 from tst.sim.people.models import HiddenTraits, Person, Personality, Skills
 from tst.sim.rng import RngFactory

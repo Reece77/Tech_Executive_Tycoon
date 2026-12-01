@@ -47,7 +47,7 @@ def new_game(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Opening capital of the telecom business",
                     debit=CASH,
                     credit=COMMON_EQUITY,
@@ -96,7 +96,7 @@ def _replacements_live(state: GameState) -> GameState:
             cap = f.capacity if f is not None else 0
             r = replace(r, replaced=min(cap, r.replaced + done[r.facility_id]))
         radios.append(r)
-    return replace(state, telecom=replace(t, radios=tuple(radios)))
+    return state.evolve(telecom=replace(t, radios=tuple(radios)))
 
 
 def after_sales(
@@ -139,7 +139,7 @@ def _g6_month(state: GameState, rng: RngFactory, balance: Balance) -> GameState:
     year = round(w.lo + (w.hi - w.lo) * g.random())
     month = int(g.integers(1, MONTHS + 1))
     world = replace(t.world, g6_turn=ym_to_turn(year, month))
-    return replace(state, telecom=replace(t, world=world))
+    return state.evolve(telecom=replace(t, world=world))
 
 
 def _network_months(state: GameState, balance: Balance, data: GameData) -> GameState:
@@ -211,7 +211,7 @@ def _network_months(state: GameState, balance: Balance, data: GameData) -> GameS
         cash=tuple(out_cash),
         paid_back=tuple(sorted((c, r, turn) for (c, r), turn in paid_back.items())),
     )
-    return replace(state, telecom=t)
+    return state.evolve(telecom=t)
 
 
 def demand_month(

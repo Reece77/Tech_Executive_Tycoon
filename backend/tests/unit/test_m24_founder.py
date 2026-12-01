@@ -38,7 +38,7 @@ from tst.sim.founder.models import (
     PersonalEntry,
 )
 from tst.sim.founder.phase import founder_month
-from tst.sim.ledger import CASH, LOBBYING, LedgerEntry, LedgerLine
+from tst.sim.ledger import CASH, LOBBYING, USD, LedgerEntry, LedgerLine
 from tst.sim.markets_public.public import public_float
 from tst.sim.modes.models import CompanyScore
 from tst.sim.press.models import PressMoment
@@ -58,7 +58,7 @@ LOADED = load_all(DATA_DIR)
 B, D = LOADED.balance, LOADED.game_data
 CID = 1
 MILLION = 100_000_000  # cents
-BIG = {(CID, CASH): 10**13}
+BIG = {(CID, CASH, USD): 10**13}
 
 
 def _fid(state: GameState) -> int:
@@ -83,7 +83,7 @@ def test_personal_entries_refuse_company_accounts_and_company_entries_refuse_9xx
         PersonalEntry(0, 1, "x", "exit", (LedgerLine(CASH, 5), LedgerLine(PERSONAL_INCOME, -5)))
     with pytest.raises(UnbalancedEntryError):
         LedgerEntry.transfer(
-            turn=0, company_id=1, memo="x", debit=PERSONAL_CASH, credit=CASH, amount=5
+            turn=0, entity_id=1, memo="x", debit=PERSONAL_CASH, credit=CASH, amount=5
         )
     with pytest.raises(UnbalancedEntryError):  # unbalanced
         PersonalEntry(

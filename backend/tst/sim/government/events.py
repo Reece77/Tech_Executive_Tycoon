@@ -61,8 +61,7 @@ def government_step(
                 )
             )
     elif step == "withdraw" and record.contract_id is not None:
-        state = replace(
-            state,
+        state = state.evolve(
             gov_contracts=tuple(
                 replace(c, status="terminated", month=None) if c.id == record.contract_id else c
                 for c in state.gov_contracts
@@ -77,15 +76,14 @@ def government_step(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=cid,
+                entity_id=cid,
                 memo="Ethics board for defence work",
                 debit=BIDS_CLEARANCES,
                 credit=CASH,
                 amount=rb.board_cents,
             )
         )
-    state = replace(
-        state,
+    state = state.evolve(
         defence_records=tuple(
             replace(r, letter_turn=None) if r.company_id == cid else r
             for r in state.defence_records

@@ -13,7 +13,9 @@ import math
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import exact, format_money, times
+
 from tst.sim.actions.hiring import Outcome, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import (
@@ -37,7 +39,6 @@ from tst.sim.exploration.models import (
 )
 from tst.sim.ledger import CASH, DISPOSAL, EXPLORATION, LedgerBalances, LedgerEntry
 from tst.sim.log import inbox_item
-from tst.sim.money import exact, format_money, times
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     CompanyState,
@@ -242,7 +243,7 @@ def _pay(
     return (
         LedgerEntry.transfer(
             turn=state.turn,
-            company_id=company_id,
+            entity_id=company_id,
             memo=memo,
             debit=EXPLORATION,
             credit=CASH,
@@ -276,12 +277,12 @@ def project_of(state: GameState, project_id: int) -> Project:
 
 def with_project(state: GameState, project: Project) -> GameState:
     others = tuple(p for p in state.projects if p.id != project.id)
-    return replace(state, projects=tuple(sorted((*others, project), key=lambda p: p.id)))
+    return state.evolve(projects=tuple(sorted((*others, project), key=lambda p: p.id)))
 
 
 def with_study(state: GameState, study: DeskStudy) -> GameState:
     others = tuple(d for d in state.desk_studies if d.id != study.id)
-    return replace(state, desk_studies=tuple(sorted((*others, study), key=lambda d: d.id)))
+    return state.evolve(desk_studies=tuple(sorted((*others, study), key=lambda d: d.id)))
 
 
 def _next_id(items: tuple[DeskStudy, ...] | tuple[Project, ...]) -> int:
@@ -681,7 +682,7 @@ def sell_project(
     state = _energy(state, action.actor_id, action.kind, balance, balance.exploration.sale.energy)
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=project.company_id,
+        entity_id=project.company_id,
         memo=f"Exploration project sold to {buyer[1]}: {label_of(project)}",
         debit=CASH,
         credit=DISPOSAL,
@@ -703,7 +704,7 @@ def sell_project(
             key=lambda x: (x.region, x.block),
         )
     )
-    state = replace(state, supplier_licences=licences)
+    state = state.evolve(supplier_licences=licences)
     log = inbox_item(
         state.turn,
         project.company_id,

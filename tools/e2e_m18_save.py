@@ -52,7 +52,7 @@ def explorer(save_dir: Path, name: str, data: LoadedData) -> Path:
             entry_to_row(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=1,
+                    entity_id=1,
                     memo="E2E funding for exploration",
                     debit=CASH,
                     credit=COMMON_EQUITY,

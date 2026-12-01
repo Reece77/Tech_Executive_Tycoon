@@ -68,7 +68,7 @@ def history_mismatches(seed: int) -> int:
     bad = 0
     for turn in range(LAST_HISTORY + 1):
         state = replace(state, turn=turn)
-        state = replace(state, supply=commodity.months(state, rng, b, d))
+        state = state.evolve(supply=commodity.months(state, rng, b, d))
         for g in d.commodity_history.goods:
             month = state.good_month(g.key)
             assert month is not None
@@ -146,7 +146,7 @@ def _margin_2022(seed: int, hedge: bool) -> tuple[float, int]:
             )
             assert signed, f"the {good} offtake was refused"
     year = (m12b.YEARS - 1) * m12b.MONTHS_PER_YEAR  # 2022, as M12b's device_run
-    before: dict[tuple[int, str], int] = {}
+    before: dict[tuple[int, str, str], int] = {}
     for t in range(1, m12b.YEARS * m12b.MONTHS_PER_YEAR):
         if t == year:
             before = dict(g.balances)
@@ -201,7 +201,7 @@ def future_run(seed: int) -> FutureRun:
     longest: dict[str, int] = {}
     for turn in range(LAST_HISTORY, END + 1):
         state = replace(state, turn=turn)
-        state = replace(state, supply=commodity.months(state, rng, b, d))
+        state = state.evolve(supply=commodity.months(state, rng, b, d))
         for g in state.supply:
             if commodity.is_power(g.good):
                 continue

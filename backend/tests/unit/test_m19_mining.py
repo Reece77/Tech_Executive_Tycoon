@@ -24,6 +24,7 @@ from tst.sim.ledger import (
     INVESTMENT_SUBSIDIARIES,
     MINERAL_PROPERTIES,
     ROYALTIES,
+    USD,
     LedgerEntry,
 )
 from tst.sim.mining import phase as mp
@@ -54,7 +55,7 @@ def _sum(entries: list[LedgerEntry], account: str, company: int | None = None) -
     return sum(
         x.amount
         for e in entries
-        if company is None or e.company_id == company
+        if company is None or e.entity_id == company
         for x in e.lines
         if x.account == account
     )
@@ -88,8 +89,8 @@ def test_found_a_subsidiary(loaded: LoadedData) -> None:
     assert sub.id in {c.id for c in group_companies(run.state, listed_id(run.state))}
     held = owner_at(run.state, sub.id)
     assert held is not None and held.owner_id == m19.PLAYER
-    assert run.balances[(sub.id, CASH)] == SUB_CENTS
-    assert run.balances[(m19.PLAYER, INVESTMENT_SUBSIDIARIES)] == SUB_CENTS
+    assert run.balances[(sub.id, CASH, USD)] == SUB_CENTS
+    assert run.balances[(m19.PLAYER, INVESTMENT_SUBSIDIARIES, USD)] == SUB_CENTS
     _balanced(run)
     assert run.act(FoundSubsidiary(run.founder, "ironbark mining", "africa", SUB_CENTS)) is None
 
@@ -106,13 +107,13 @@ def test_transfer_a_project_and_a_mine_at_book_value(loaded: LoadedData) -> None
         run.month()
     mine = m19.mine_of(run, mine.id)
     book = mine.book_cents
-    before = run.balances[(sub, CASH)]
+    before = run.balances[(sub, CASH, USD)]
     assert run.act(TransferAsset(run.founder, sub, facility_id=mine.id)) is not None, run.log
     assert m19.mine_of(run, mine.id).company_id == sub
     assert run.state.facility(mine.id).company_id == sub  # type: ignore[union-attr]
-    assert run.balances[(sub, MINERAL_PROPERTIES)] == book
-    assert run.balances[(m19.PLAYER, MINERAL_PROPERTIES)] == 0
-    assert run.balances[(sub, CASH)] == before - book
+    assert run.balances[(sub, MINERAL_PROPERTIES, USD)] == book
+    assert run.balances[(m19.PLAYER, MINERAL_PROPERTIES, USD)] == 0
+    assert run.balances[(sub, CASH, USD)] == before - book
     _balanced(run)
 
 
@@ -161,12 +162,12 @@ def test_running_closing_and_reclamation(loaded: LoadedData) -> None:
     assert run.act(CloseMine(run.founder, mine.id)) is not None, run.log
     closed = m19.mine_of(run, mine.id)
     assert closed.status == "closed" and closed.book_cents == 0
-    assert run.balances[(m19.PLAYER, MINERAL_PROPERTIES)] == 0
+    assert run.balances[(m19.PLAYER, MINERAL_PROPERTIES, USD)] == 0
     months = loaded.balance.mining.reclamation_months
     for _ in range(months + 2):
         run.month()
     done = m19.mine_of(run, mine.id)
-    assert done.aro_paid_cents == owed and run.balances.get((m19.PLAYER, ARO), 0) == 0
+    assert done.aro_paid_cents == owed and run.balances.get((m19.PLAYER, ARO, USD), 0) == 0
     _balanced(run)
 
 

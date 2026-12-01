@@ -8,13 +8,13 @@ from fractions import Fraction
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from simcore.kernel.money import BP_DENOMINATOR
 
 from tests.helpers import fresh_game, make_person, with_employee
 from tst.loader import LoadedData
 from tst.sim.events.effects import apply_choice
 from tst.sim.events.formulas import cash_base_cents, clamp_effect, share_value
 from tst.sim.events.models import Effect, EventChoice, GameEvent
-from tst.sim.money import BP_DENOMINATOR
 
 EMPLOYEE = 2
 

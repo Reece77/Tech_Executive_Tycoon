@@ -4,7 +4,6 @@ dataclass fields in a JSON `data` column (tst.db.mna_io)."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import delete, insert, select
@@ -65,8 +64,7 @@ def load_exploration(
             select(DrillHoleRow).order_by(DrillHoleRow.project_id, DrillHoleRow.n)
         )
     )
-    return replace(
-        state,
+    return state.evolve(
         geo_blocks=blocks,
         supplier_licences=licences,
         desk_studies=studies,

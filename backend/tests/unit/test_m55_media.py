@@ -12,6 +12,7 @@ from tst.loader import LoadedData
 from tst.sim.actions import GreenlightTitle, OverruleLead, SetMediaLine, apply_action
 from tst.sim.calendar import ym_to_turn
 from tst.sim.errors import MediaRuleError
+from tst.sim.ledger import USD
 from tst.sim.media import ads, draws, social, streaming, talent, titles
 from tst.sim.media.models import CreativeLead, LeadOffer, Title
 from tst.sim.products.models import Product, ProductSegment
@@ -225,7 +226,7 @@ def test_greenlight_refuses_out_of_range_budgets_and_consumer_ad_pricing_waits(
     b, d = loaded.balance, loaded.game_data
     state = fresh_game(loaded, seed=3)
     founder = _founder(state)
-    ledger = {(PLAYER, "1000_cash"): 10**12}
+    ledger = {(PLAYER, "1000_cash", USD): 10**12}
 
     def act(s: GameState, action: object) -> object:
         return apply_action(s, action, RngFactory(1), b, d, ledger, seq=1)  # type: ignore[arg-type]

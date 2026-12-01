@@ -19,6 +19,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final, Literal
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import (
     ACCUMULATED_DEPRECIATION,
@@ -34,7 +36,6 @@ from tst.sim.ledger import (
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.medical import data as md
 from tst.sim.medical.config import FINDINGS
-from tst.sim.money import exact
 from tst.sim.pharma import data as pd
 from tst.sim.pharma import draws
 from tst.sim.pharma.demand import KINDS
@@ -66,10 +67,10 @@ def build(
         ready_turn=state.turn + spec.build_months,
         capex_cents=capex,
     )
-    state = replace(state, pharma_plants=(*state.pharma_plants, plant))
+    state = state.evolve(pharma_plants=(*state.pharma_plants, plant))
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=company_id,
+        entity_id=company_id,
         memo=f"{spec.label} ({region})",
         debit=PPE,
         credit=CASH,
@@ -120,7 +121,7 @@ def plant_entries(state: GameState, balance: Balance, data: GameData) -> list[Le
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=p.company_id,
+                entity_id=p.company_id,
                 memo=f"{spec.label}: running",
                 debit=COGS,
                 credit=CASH,
@@ -131,7 +132,7 @@ def plant_entries(state: GameState, balance: Balance, data: GameData) -> list[Le
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"{spec.label}: quality",
                     debit=QUALITY_REGULATORY,
                     credit=CASH,
@@ -143,7 +144,7 @@ def plant_entries(state: GameState, balance: Balance, data: GameData) -> list[Le
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"{spec.label}: depreciation",
                     debit=DEPRECIATION,
                     credit=ACCUMULATED_DEPRECIATION,
@@ -209,12 +210,12 @@ def month(
                 fine = round(year_revenue(state, cid) * ib.consent_fine_share)
             iid = max((x.id for x in state.pharma_inspections), default=0) + 1
             rec = Inspection(iid, cid, reg.key, turn, finding, until, fine)
-            state = replace(state, pharma_inspections=(*state.pharma_inspections, rec))
+            state = state.evolve(pharma_inspections=(*state.pharma_inspections, rec))
             if fine > 0:
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=cid,
+                        entity_id=cid,
                         memo=f"Consent decree: {reg.name}",
                         debit=FINES,
                         credit=CASH,
@@ -244,11 +245,10 @@ def month(
         cost = round(last * sb.recall_cost_share)
         block = turn + sb.recall_block_months
         rid = max((r.id for r in state.pharma_recalls), default=0) + 1
-        state = replace(
-            state, pharma_recalls=(*state.pharma_recalls, Recall(rid, p.id, turn, cost, block))
+        state = state.evolve(
+            pharma_recalls=(*state.pharma_recalls, Recall(rid, p.id, turn, cost, block))
         )
-        state = replace(
-            state,
+        state = state.evolve(
             pharma_drugs=tuple(
                 replace(d, blocked_until=block) if d.programme_id == p.id else d
                 for d in state.pharma_drugs
@@ -258,7 +258,7 @@ def month(
             entries.append(
                 LedgerEntry.transfer(
                     turn=turn,
-                    company_id=p.company_id,
+                    entity_id=p.company_id,
                     memo=f"Recall: {p.name}",
                     debit=RECALLS,
                     credit=CASH,

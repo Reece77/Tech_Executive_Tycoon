@@ -27,10 +27,10 @@ def test_a_fee_before_continue_stays_below_operating(loaded: LoadedData, tmp_pat
     with repository.open_session(path) as session:
         turn = repository.load_state(session).turn
     fee = LedgerEntry.transfer(
-        turn=turn, company_id=1, memo="Event: waiver", debit=INTEREST, credit=CASH, amount=FEE
+        turn=turn, entity_id=1, memo="Event: waiver", debit=INTEREST, credit=CASH, amount=FEE
     )
     cost = LedgerEntry.transfer(
-        turn=turn, company_id=1, memo="Event: costs", debit=GENERAL_ADMIN, credit=CASH, amount=COSTS
+        turn=turn, entity_id=1, memo="Event: costs", debit=GENERAL_ADMIN, credit=CASH, amount=COSTS
     )
     with repository.open_session(path) as session, session.begin():
         session.add(entry_to_row(fee))

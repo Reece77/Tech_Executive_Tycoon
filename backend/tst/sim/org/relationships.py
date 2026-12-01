@@ -152,7 +152,7 @@ def relationships_month(state: GameState, balance: Balance) -> GameState:
         return state  # as it was: keep the tuple for caches and the save
     out = tuple(merge(kept, fresh, key=_KEY)) if fresh else tuple(kept)
     _MOVING[:] = [(out, frozenset(still))]
-    return replace(state, relationships=out)  # only the player has pairs
+    return state.evolve(relationships=out)  # only the player has pairs
 
 
 # relationships_month's memo: the pairs it returned (in key order) and those off their start
@@ -185,7 +185,7 @@ def _rebuilt(
             continue
         value = relationship_step(found.value, found.start, pushes.get(key, 0.0), cfg)
         built.append(found if value == found.value else replace(found, value=value))
-    return replace(state, relationships=tuple(built))
+    return state.evolve(relationships=tuple(built))
 
 
 def unit_mate_values(state: GameState, view: OrgView, person_id: int) -> list[float]:

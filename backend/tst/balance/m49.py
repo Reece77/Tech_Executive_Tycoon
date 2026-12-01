@@ -28,7 +28,7 @@ import os
 import statistics
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Final
 
 from tst.balance.game import PLAYER, Game, start_game
@@ -288,11 +288,10 @@ def _device(game: Game) -> int:
         created_turn=state.turn - 24,
         launched_turn=state.turn - 12,
     )
-    state = replace(with_product(state, product), next_ids=ids)
+    state = (with_product(state, product)).evolve(next_ids=ids)
     segment = cat.markets[0].segment
     state = with_product_segment(state, ProductSegment(pid, segment, RECALL_PRICE, RECALL_USERS))
-    state = replace(
-        state,
+    state = state.evolve(
         med_designs=(*state.med_designs, Design(pid, "glucose_monitoring")),
         med_clearances=(
             *state.med_clearances,

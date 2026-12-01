@@ -36,7 +36,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+from simcore.kernel.money import times
+
 from tst.sim.calendar import turn_to_ym, ym_to_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.hiring.models import PersonState
@@ -45,7 +47,6 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.media import draws
 from tst.sim.media.data import MONTHS, file, region_index
 from tst.sim.media.models import CreativeLead, LeadOffer, RivalBonus, Title, WorldDraw
-from tst.sim.money import times
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment, Person
 from tst.sim.people.reveal import new_reveal_state
@@ -142,7 +143,7 @@ def pool_month(state: GameState, balance: Balance) -> GameState:
         kept += [LeadOffer(year=year, n=n, turn=state.turn) for n in range(tb.pool_size)]
     if tuple(kept) == state.media.offers:
         return state
-    return replace(state, media=replace(state.media, offers=tuple(kept)))
+    return state.evolve(media=replace(state.media, offers=tuple(kept)))
 
 
 def sign(
@@ -157,7 +158,7 @@ def sign(
     """Sign an offer's lead to an overall deal (module docstring)."""
     person_id, ids = state.next_ids.take("person")
     emp_id, ids = ids.take("employment")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     c = candidate(offer, rng, balance, data, person_id=person_id)
     fee = offer_fee_cents(c, balance)
     tb = balance.media.talent
@@ -212,13 +213,13 @@ def sign(
         for o in state.media.offers
     )
     media = replace(state.media, leads=(*state.media.leads, lead), offers=offers)
-    state = replace(state, media=media)
+    state = state.evolve(media=media)
     entries = []
     if upfront:
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company_id,
+                entity_id=company_id,
                 memo=f"Overall deal (up front): {person.first_name} {person.last_name}",
                 debit=SALARIES,
                 credit=CASH,
@@ -230,7 +231,7 @@ def sign(
 
 def with_lead(state: GameState, lead: CreativeLead) -> GameState:
     leads = tuple(lead if x.person_id == lead.person_id else x for x in state.media.leads)
-    return replace(state, media=replace(state.media, leads=leads))
+    return state.evolve(media=replace(state.media, leads=leads))
 
 
 def _walk_to(state: GameState, balance: Balance, data: GameData) -> int | None:
@@ -268,15 +269,15 @@ def walk(
 
         value = title_value_cents(balance.media.kind("series"), balance)
         bonus = RivalBonus(company_id=to, value_cents=value, turn=state.turn)
-        state = replace(
-            state, media=replace(state.media, rival_bonus=(*state.media.rival_bonus, bonus))
+        state = state.evolve(
+            media=replace(state.media, rival_bonus=(*state.media.rival_bonus, bonus))
         )
     if title is not None:
         titles = tuple(
             replace(t, walked_turn=state.turn) if t.id == title.id else t
             for t in state.media.titles
         )
-        state = replace(state, media=replace(state.media, titles=titles))
+        state = state.evolve(media=replace(state.media, titles=titles))
     person = state.person(lead.person_id)
     rival = state.company(to) if to is not None else None
     log = inbox_item(
@@ -315,7 +316,7 @@ def react(
     state = with_person_state(state, replace(ps, morale=morale))
     title = replace(title, grievance=title.grievance + lost)
     titles = tuple(title if t.id == title.id else t for t in state.media.titles)
-    state = replace(state, media=replace(state.media, titles=titles))
+    state = state.evolve(media=replace(state.media, titles=titles))
     logs: list[LogItem] = []
     person = state.person(lead.person_id)
     name = f"{person.first_name} {person.last_name}"
@@ -409,7 +410,7 @@ def region_year_month(
             rows.append(WorldDraw(STRIKE_MONTHS, year, region, float(months)))
         rows.append(WorldDraw(LAW, year, region, u_law))
         rows.append(WorldDraw(FINE, year, region, u_fine))
-    return replace(state, media=replace(state.media, draws=tuple(rows)))
+    return state.evolve(media=replace(state.media, draws=tuple(rows)))
 
 
 def seeded_strike_on(state: GameState, region: str, data: GameData) -> bool:

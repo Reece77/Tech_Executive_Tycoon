@@ -6,10 +6,11 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
+from simcore.kernel.money import Cents
+
 from tst.sim.automation.owners import area_def
 from tst.sim.data_models import Balance, GameData
-from tst.sim.ledger import CASH, AccountCode, account_balance
-from tst.sim.money import Cents
+from tst.sim.ledger import CASH, AccountCode, CurrencyCode, account_balance
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState, credibility_of
 
@@ -141,7 +142,7 @@ def _research_cents(state: GameState, company: int, data: GameData) -> int:
 
 def kpi_value(
     state: GameState,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     key: str,
     b: Balance,
     data: GameData,
@@ -296,7 +297,7 @@ def chain_kpi(state: GameState, company: int, key: str, b: Balance, data: GameDa
 
 def kpi_values(
     state: GameState,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
     area: str,
     b: Balance,
     data: GameData,

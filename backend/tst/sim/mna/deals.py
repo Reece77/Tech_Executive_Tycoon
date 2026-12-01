@@ -12,6 +12,9 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
+from simcore.kernel.money import exact as rational
+from simcore.kernel.money import format_money
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import MnaRuleError
 from tst.sim.ledger import (
@@ -22,16 +25,14 @@ from tst.sim.ledger import (
     INVESTMENT_SUBSIDIARIES,
     LedgerBalances,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.mna import formulas as mf
 from tst.sim.mna import valuation
 from tst.sim.mna.draws import fixed_draws, mna_draws
 from tst.sim.mna.models import OPEN_DEALS, PROBLEMS, Deal, Mode, Problem, TargetFile
-from tst.sim.money import exact as rational
-from tst.sim.money import format_money
 from tst.sim.rivals.models import player_key, stream_key
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
@@ -270,7 +271,7 @@ def start_diligence(
     name = state.company(action.target_id).name
     entry = LedgerEntry.transfer(
         turn=state.turn,
-        company_id=acquirer_id,
+        entity_id=acquirer_id,
         memo=f"Due diligence: {name}",
         debit=GENERAL_ADMIN,
         credit=CASH,
@@ -389,7 +390,7 @@ def make_offer(
             found = replace(found, blocked_until=state.turn + mb.tender.block_months)
             entry = LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=acquirer_id,
+                entity_id=acquirer_id,
                 memo=f"Failed tender for {name}: fees",
                 debit=GENERAL_ADMIN,
                 credit=CASH,
@@ -552,7 +553,7 @@ def _accept(
     from tst.sim.mna import antitrust
 
     deal_id, ids = state.next_ids.take("deal")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     deal = Deal(
         id=deal_id,
         acquirer_id=acquirer_id,
@@ -664,19 +665,19 @@ def closing_entries(
     equity = sum(amount for _, amount in lines)
     cash_part = cash_part_cents(deal.price_cents, deal.cash_share)
     stock_part = deal.price_cents - cash_part
-    paid = [LedgerLine(CASH, -cash_part), LedgerLine(COMMON_EQUITY, -stock_part)]
-    goodwill = LedgerLine(GOODWILL, mf.goodwill_cents(deal.price_cents, equity))
+    paid = [ledger_line(CASH, -cash_part), ledger_line(COMMON_EQUITY, -stock_part)]
+    goodwill = ledger_line(GOODWILL, mf.goodwill_cents(deal.price_cents, equity))
     if deal.mode == "brand":
-        acquired = [LedgerLine(INVESTMENT_SUBSIDIARIES, equity)]
+        acquired = [ledger_line(INVESTMENT_SUBSIDIARIES, equity)]
     else:
-        acquired = [LedgerLine(code, amount) for code, amount in lines]
+        acquired = [ledger_line(code, amount) for code, amount in lines]
     entries = [
         LedgerEntry(
             state.turn,
             acquirer,
             f"Acquisition of {name}",
             tuple(x for x in (*acquired, goodwill, *paid) if x.amount != 0)
-            or (LedgerLine(CASH, 0), LedgerLine(GOODWILL, 0)),
+            or (ledger_line(CASH, 0), ledger_line(GOODWILL, 0)),
         )
     ]
     if deal.mode != "brand" and lines:
@@ -686,8 +687,8 @@ def closing_entries(
                 target,
                 f"Sold to {state.company(acquirer).name}",
                 (
-                    *(LedgerLine(code, -amount) for code, amount in lines),
-                    LedgerLine(COMMON_EQUITY, equity),
+                    *(ledger_line(code, -amount) for code, amount in lines),
+                    ledger_line(COMMON_EQUITY, equity),
                 ),
             )
         )
@@ -712,7 +713,7 @@ def issue_shares(state: GameState, deal: Deal) -> GameState:
         return with_cap_entry(state, replace(entry, shares=entry.shares + shares))
     entry_id, ids = state.next_ids.take("cap_entry")
     return with_cap_entry(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         CapEntry(
             entry_id,
             deal.acquirer_id,

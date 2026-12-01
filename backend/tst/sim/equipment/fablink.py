@@ -28,6 +28,8 @@ import math
 from dataclasses import dataclass, replace
 from typing import Final
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.equipment import controls as ec
 from tst.sim.equipment import data as ed
@@ -38,7 +40,6 @@ from tst.sim.equipment.config import EPS
 from tst.sim.equipment.models import FabTools, ToolOrder
 from tst.sim.fabs.models import Fab
 from tst.sim.ledger import PPE, LedgerEntry
-from tst.sim.money import times
 from tst.sim.state import GameState
 
 POINTS: Final = 100.0  # tunable-exempt: yield points per unit of yield
@@ -201,7 +202,7 @@ def commit(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company_id,
+                    entity_id=company_id,
                     memo="Tools from stock into a fab",
                     debit=PPE,
                     credit=stock.TOOLS_ACCOUNT,
@@ -215,7 +216,7 @@ def commit(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company_id,
+                    entity_id=company_id,
                     memo="Own lithography tools into a fab",
                     debit=PPE,
                     credit=stock.TOOLS_ACCOUNT,
@@ -227,7 +228,7 @@ def commit(
         order = _order(
             state, company_id, facility_id, p.generation, p.to_order, country, p.price_cents, prepay
         )
-        state = replace(state, tool_orders=(*state.tool_orders, order))
+        state = state.evolve(tool_orders=(*state.tool_orders, order))
     return state, entries
 
 
@@ -245,14 +246,13 @@ def add_fab_tools(
         out.append(x)
     if not found:
         out.append(FabTools(facility_id, generation, tools, "own" if source == "own" else "asml"))
-    return replace(state, fab_tools=tuple(out))
+    return state.evolve(fab_tools=tuple(out))
 
 
 def retire_other_generations(state: GameState, facility_id: int, generation: str) -> GameState:
     """A conversion to another generation's node leaves the old tools idle (M33 decision: they
     are part of the old capex, depreciating as before)."""
-    return replace(
-        state,
+    return state.evolve(
         fab_tools=tuple(
             x for x in state.fab_tools if x.facility_id != facility_id or x.generation == generation
         ),

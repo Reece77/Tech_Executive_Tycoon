@@ -79,7 +79,7 @@ def start_research(
         start_turn=state.turn,
         end_turn=state.turn + rv.months - 1,
     )
-    state = with_research_project(replace(state, next_ids=ids), project)
+    state = with_research_project(state.evolve(next_ids=ids), project)
     state = _scale_builders(state, company.id, 1 + rv.pool_cost)
     return state, f"started {levels.domain_def(data, domain).label} research"
 

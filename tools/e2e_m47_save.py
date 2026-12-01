@@ -17,6 +17,8 @@ Usage: uv run --project backend python tools/e2e_m47_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import json
 import sys
 from dataclasses import replace
@@ -70,7 +72,7 @@ def _played(data: LoadedData) -> Game:
     ))  # fmt: skip
     while game.state.turn < ym_to_turn(YEAR, 1):
         game.turn()
-    cash = (game.state.player.id, CASH)
+    cash = (game.state.player.id, CASH, USD)
     game.balances = {**game.balances, cash: game.balances.get(cash, 0) + EXTRA_CASH}
     game.state = with_company(game.state, replace(game.state.player, stage=STAGE))
     return game
@@ -120,7 +122,7 @@ def fresh(save_dir: Path, name: str, data: LoadedData) -> str:
     )
     entry = LedgerEntry.transfer(
         turn=0,
-        company_id=1,
+        entity_id=1,
         memo="Fixture funding",
         debit=CASH,
         credit=COMMON_EQUITY,

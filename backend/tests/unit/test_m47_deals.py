@@ -16,7 +16,7 @@ from tst.sim.actions.commodities import SignCommodityContract
 from tst.sim.calendar import ym_to_turn
 from tst.sim.commodities import offtake
 from tst.sim.government.models import Contract
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.negotiation import deals, engine
 from tst.sim.negotiation.models import BP
 from tst.sim.pharma import licensing
@@ -25,7 +25,7 @@ from tst.sim.rivals.models import PoachApproach
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
-RICH = {(1, CASH): 10**14}
+RICH = {(1, CASH, USD): 10**14}
 
 
 def _apply(state: GameState, action: object, loaded: LoadedData) -> GameState:

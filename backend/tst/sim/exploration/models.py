@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final, Literal
 
-from tst.sim import dmath
+from simcore.kernel import dmath
 
 type ProjectStatus = Literal["active", "permitted", "refused", "sold", "relinquished", "lapsed"]
 type StageKey = Literal[

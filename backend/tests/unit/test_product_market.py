@@ -18,7 +18,7 @@ from tests.helpers import (
 )
 from tst.loader import LoadedData
 from tst.sim.decisions import Decisions
-from tst.sim.ledger import CASH, COMPUTE, MARKETING, REVENUE_SUBSCRIPTIONS
+from tst.sim.ledger import CASH, COMPUTE, MARKETING, REVENUE_SUBSCRIPTIONS, USD
 from tst.sim.products import formulas as f
 from tst.sim.products.phases import (
     brand_and_demand,
@@ -40,7 +40,7 @@ def turn(state: GameState, loaded: LoadedData, seed: int = 4) -> TurnResult:
         RngFactory(seed),
         loaded.balance,
         loaded.game_data,
-        {(1, CASH): CASH_START},
+        {(1, CASH, USD): CASH_START},
     )
 
 
@@ -157,7 +157,7 @@ def test_incumbents_keep_books(loaded: LoadedData) -> None:
     state = fresh_game(loaded)
     result = turn(state, loaded)
     ids = {c.id for c in state.companies}
-    assert {e.company_id for e in result.ledger_entries} == ids
+    assert {e.entity_id for e in result.ledger_entries} == ids
     assert [s.company_id for s in result.snapshot.companies] == sorted(ids)
 
 

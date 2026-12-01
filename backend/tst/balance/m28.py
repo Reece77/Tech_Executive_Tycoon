@@ -97,7 +97,7 @@ def _month_lines(game: Game, result: TurnResult, turn: int) -> dict[str, list[st
         for i in result.log_items
     ] + [f"{r.template_id}|{r.company_id}" for r in result.event_requests]
     out["books"] = [
-        f"{e.company_id}|{e.memo}|" + ",".join(f"{x.account}:{x.amount}" for x in e.lines)
+        f"{e.entity_id}|{e.memo}|" + ",".join(f"{x.account}:{x.amount}" for x in e.lines)
         for e in result.ledger_entries
     ]
     return out

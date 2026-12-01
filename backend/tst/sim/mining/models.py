@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final, Literal
 
-from tst.sim.money import exact
+from simcore.kernel.money import exact
 
 type MineStatus = Literal["building", "producing", "care", "restarting", "seized", "closed"]
 type CloseReason = Literal["depleted", "chosen", "sold_to_state", "seized", "sold"]

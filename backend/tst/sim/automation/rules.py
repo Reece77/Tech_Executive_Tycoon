@@ -14,6 +14,7 @@ from dataclasses import replace
 from typing import Final
 
 import numpy as np
+from simcore.kernel.money import exact
 
 from tst.sim.actions import CreatePlan, SellCapacity, SetPrice, StopProject
 from tst.sim.automation import owners
@@ -24,7 +25,6 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import SimError
 from tst.sim.ledger import CASH, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import exact
 from tst.sim.org.formulas import decision_quality
 from tst.sim.org.models import PitchKind
 from tst.sim.products.models import SELLING
@@ -279,7 +279,7 @@ def pitch_move(
     pick = ranked[0] if right or len(ranked) == 1 else ranked[1]
     mistake = not right and len(ranked) > 1
     pitch = pitches.make_pitch(state, company, seat, owner.person_id, pick, b)
-    state = with_pitch(replace(state, next_ids=state.next_ids.take("pitch")[1]), pitch)
+    state = with_pitch(state.evolve(next_ids=state.next_ids.take("pitch")[1]), pitch)
     run.state = state
     person = state.person(owner.person_id)
     name = f"{person.first_name} {person.last_name}"

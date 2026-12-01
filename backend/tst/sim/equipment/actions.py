@@ -12,6 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.kernel.money import times
+
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.equipment import controls as ec
@@ -26,7 +28,6 @@ from tst.sim.geopolitics import world
 from tst.sim.group.assets import inbox_company
 from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.log import inbox_item
-from tst.sim.money import times
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_facility
 
@@ -132,13 +133,13 @@ def order_tools(
     lead = eq.lead(state, order, balance, data)
     state = spend_energy(state, action.actor_id, "order_tools", balance, cost=qb.energy)
     order = replace(order, prepaid_cents=prepay)
-    state = replace(state, tool_orders=(*state.tool_orders, order))
+    state = state.evolve(tool_orders=(*state.tool_orders, order))
     entries: tuple[LedgerEntry, ...] = ()
     if prepay:
         entries = (
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=company,
+                entity_id=company,
                 memo=f"Tool prepayment: {g.label}",
                 debit=stock.TOOLS_ACCOUNT,
                 credit=CASH,
@@ -219,8 +220,7 @@ def prepay_order(
         state, action.actor_id, "prepay_order", balance, cost=balance.equipment.queue.energy
     )
     held = 0 if order.facility_id is not None else cents
-    state = replace(
-        state,
+    state = state.evolve(
         tool_orders=tuple(
             replace(o, prepaid=True, prepaid_cents=held) if o.id == order.id else o
             for o in state.tool_orders
@@ -240,7 +240,7 @@ def prepay_order(
         entries = (
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=payer,
+                entity_id=payer,
                 memo=f"Tool prepayment: {_label(data, order.generation)}",
                 debit=stock.TOOLS_ACCOUNT,
                 credit=CASH,
@@ -286,7 +286,7 @@ def start_litho(
         cost=balance.equipment.programme.start_energy,
     )
     prog = ep.start(state, company, action.stage, funding, rng, balance, data)
-    state = replace(state, programmes=(*state.programmes, prog))
+    state = state.evolve(programmes=(*state.programmes, prog))
     p = ed.equipment_file(data).stage(action.stage)
     ref = ep.reference_cents(p, balance)
     log = inbox_item(
@@ -316,7 +316,7 @@ def set_funding(state: GameState, action: SetLithoFunding, balance: Balance) -> 
     funding = _funding(balance, action.funding)
     new = replace(prog, funding=funding)
     return Outcome(
-        replace(state, programmes=tuple(new if p is prog else p for p in state.programmes))
+        state.evolve(programmes=tuple(new if p is prog else p for p in state.programmes))
     )
 
 
@@ -328,7 +328,7 @@ def stop_litho(state: GameState, action: StopLitho, balance: Balance) -> Outcome
     )
     new = replace(prog, status="stopped", ended_turn=state.turn)
     return Outcome(
-        replace(state, programmes=tuple(new if p is prog else p for p in state.programmes))
+        state.evolve(programmes=tuple(new if p is prog else p for p in state.programmes))
     )
 
 

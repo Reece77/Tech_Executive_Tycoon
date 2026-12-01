@@ -7,9 +7,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from simcore.kernel.money import exact, times
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
-from tst.sim.money import exact, times
 from tst.sim.regulation.config import CaseDef, RegimeDef, RegulationFile, RegulatorDef
 from tst.sim.state import GameState, derived
 

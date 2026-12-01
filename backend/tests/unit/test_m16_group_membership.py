@@ -30,6 +30,7 @@ from tst.sim.ledger import (
     DISPOSAL,
     GOODWILL,
     INVESTMENT_SUBSIDIARIES,
+    USD,
     LedgerEntry,
     apply_entries,
 )
@@ -226,16 +227,16 @@ class Books(Game):
         super().__init__(loaded, state, cash=cash)
         self.lines: dict[int, list[Line]] = {}
         opening = dict(self.balances)
-        for (cid, account), amount in opening.items():  # cash raised as equity, as new_game
+        for (cid, account, _), amount in opening.items():  # cash raised as equity, as new_game
             self.lines.setdefault(cid, []).extend(
                 [(0, account, amount), (0, COMMON_EQUITY, -amount)]
             )
-            key = (cid, COMMON_EQUITY)
+            key = (cid, COMMON_EQUITY, USD)
             self.balances[key] = self.balances.get(key, 0) - amount
 
     def post(self, entries: Sequence[LedgerEntry]) -> None:
         for e in entries:
-            self.lines.setdefault(e.company_id, []).extend(
+            self.lines.setdefault(e.entity_id, []).extend(
                 (e.turn, x.account, x.amount) for x in e.lines
             )
         self.balances = apply_entries(self.balances, entries)
@@ -315,7 +316,7 @@ def test_a_failed_brand_leaves_with_a_disposal_and_history_stays(loaded: LoadedD
     last = game.state.turn - 1
     sheets = {t: fs.balance_sheet(game.consolidated(1), types, t) for t in range(last + 1)}
     pnls = {t: fs.profit_and_loss(game.consolidated(1), types, t, t) for t in range(last + 1)}
-    investment = game.balances[(1, INVESTMENT_SUBSIDIARIES)]
+    investment = game.balances[(1, INVESTMENT_SUBSIDIARIES, USD)]
     state, _ = fail_rival(game.state, game.state.company(a), 1, 1)
     game.state = state
     game.turn()
@@ -325,10 +326,10 @@ def test_a_failed_brand_leaves_with_a_disposal_and_history_stays(loaded: LoadedD
     assert [c.id for c in group_companies(game.state, 1)] == [1, b]
     assert a in {c.id for c in group_companies(game.state, 1, turn=last)}  # its past stays
     # the parent wrote off its investment in A (and A's goodwill)
-    assert game.balances[(1, INVESTMENT_SUBSIDIARIES)] < investment
-    assert game.balances[(1, DISPOSAL)] > 0
+    assert game.balances[(1, INVESTMENT_SUBSIDIARIES, USD)] < investment
+    assert game.balances[(1, DISPOSAL, USD)] > 0
     kept = next(o for o in game.state.ownerships if o.company_id == b)
-    assert game.balances[(1, INVESTMENT_SUBSIDIARIES)] == carrying_cents(
+    assert game.balances[(1, INVESTMENT_SUBSIDIARIES, USD)] == carrying_cents(
         kept, game.balances, loaded.game_data
     )  # exactly B's investment is left
     lines = game.consolidated(1)
@@ -364,8 +365,8 @@ def test_selling_a_parent_with_brands_brings_them_into_the_buyers_group(
         resolved_turn=state.turn,
         mode="brand",
     )
-    game.balances[(buyer, CASH)] = game.balances.get((buyer, CASH), 0) + 20_000_000_000_00
-    game.balances[(buyer, COMMON_EQUITY)] -= 20_000_000_000_00
+    game.balances[(buyer, CASH, USD)] = game.balances.get((buyer, CASH, USD), 0) + 20_000_000_000_00
+    game.balances[(buyer, COMMON_EQUITY, USD)] -= 20_000_000_000_00
     game.lines.setdefault(buyer, []).extend(
         [(0, CASH, 20_000_000_000_00), (0, COMMON_EQUITY, -20_000_000_000_00)]
     )

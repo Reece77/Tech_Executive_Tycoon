@@ -25,6 +25,8 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Final
 
+from simcore.kernel.money import exact
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.government import draws
 from tst.sim.government.config import LEVELS, Level
@@ -38,9 +40,14 @@ from tst.sim.government.models import (
     Tender,
 )
 from tst.sim.government.sourcing import cleared_facility, cleared_staff
-from tst.sim.ledger import CASH, CONTRACT_COSTS, GOVERNMENT_REVENUE, LedgerEntry, LedgerLine
+from tst.sim.ledger import (
+    CASH,
+    CONTRACT_COSTS,
+    GOVERNMENT_REVENUE,
+    LedgerEntry,
+    ledger_line,
+)
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money import exact
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
@@ -69,8 +76,7 @@ def start(
         awards=tender.awards,
         clearance=tender.clearance,
     )
-    state = replace(
-        state,
+    state = state.evolve(
         gov_contracts=(*state.gov_contracts, contract),
         government_world=replace(world, next_contract=world.next_contract + 1),
     )
@@ -80,8 +86,7 @@ def start(
         and area.controlled
         and not any(c.product_id == bid.product_id for c in state.controlled_products)
     ):
-        state = replace(
-            state,
+        state = state.evolve(
             controlled_products=(
                 *state.controlled_products,
                 ControlledProduct(bid.product_id, bid.company_id, begin),
@@ -195,11 +200,11 @@ def month(
             entries.append(
                 LedgerEntry(
                     turn=turn,
-                    company_id=c.company_id,
+                    entity_id=c.company_id,
                     memo=f"Government contract {c.id}",
                     lines=(
-                        LedgerLine(CASH, rev_c, div),
-                        LedgerLine(GOVERNMENT_REVENUE, -rev_c, div),
+                        ledger_line(CASH, rev_c, div),
+                        ledger_line(GOVERNMENT_REVENUE, -rev_c, div),
                     ),
                 )
             )
@@ -207,9 +212,12 @@ def month(
             entries.append(
                 LedgerEntry(
                     turn=turn,
-                    company_id=c.company_id,
+                    entity_id=c.company_id,
                     memo=f"Government contract {c.id} delivery",
-                    lines=(LedgerLine(CONTRACT_COSTS, cost_c, div), LedgerLine(CASH, -cost_c, div)),
+                    lines=(
+                        ledger_line(CONTRACT_COSTS, cost_c, div),
+                        ledger_line(CASH, -cost_c, div),
+                    ),
                 )
             )
         out.append(
@@ -223,4 +231,4 @@ def month(
                 month=ContractMonth(turn, rev_c, cost_c, month_perf),
             )
         )
-    return replace(state, gov_contracts=tuple(out)), entries, logs
+    return state.evolve(gov_contracts=tuple(out)), entries, logs

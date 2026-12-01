@@ -9,6 +9,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from simcore.kernel.money import format_money
 from sqlalchemy import ColumnElement, and_, func, or_, select, update
 from sqlalchemy.orm import Session
 
@@ -16,7 +17,6 @@ from tst.db.models import InboxItemRow
 from tst.sim.data_models import InboxTemplate
 from tst.sim.errors import NotFoundError
 from tst.sim.log import LogItem
-from tst.sim.money import format_money
 from tst.sim.state import GameState
 
 MONEY_SUFFIX = "_cents"

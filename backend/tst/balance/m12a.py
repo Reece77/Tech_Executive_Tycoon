@@ -30,7 +30,7 @@ from tst.sim.facilities import compute, goods
 from tst.sim.facilities import formulas as ff
 from tst.sim.facilities.models import Facility
 from tst.sim.hiring.models import PersonState
-from tst.sim.ledger import COMPUTE, DEPRECIATION, REVENUE_SUBSCRIPTIONS
+from tst.sim.ledger import COMPUTE, DEPRECIATION, REVENUE_SUBSCRIPTIONS, USD
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
 from tst.sim.products.models import Product, ProductSegment
@@ -95,7 +95,7 @@ def live_facility(
         ),
         status="live",
     )
-    return with_facility(replace(state, next_ids=ids), facility)
+    return with_facility(state.evolve(next_ids=ids), facility)
 
 
 def staff(state: GameState, loaded: LoadedData, people: int, seed: int) -> GameState:
@@ -110,7 +110,7 @@ def staff(state: GameState, loaded: LoadedData, people: int, seed: int) -> GameS
     for i in range(people):
         pid, ids = state.next_ids.take("person")
         eid, ids = ids.take("employment")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         person = generate_person(
             rng.stream(0, "misc", i),
             loaded.game_data,
@@ -159,13 +159,13 @@ def product(
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    state = replace(with_product(state, p), next_ids=ids)
+    state = (with_product(state, p)).evolve(next_ids=ids)
     return with_product_segment(state, ProductSegment(pid, segment, price, customers)), pid
 
 
 def _game(seed: int, turn: int) -> Game:
     g = start_game(_loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, "1000_cash")] = g.balances.get((PLAYER, "1000_cash"), 0) + RICH
+    g.balances[(PLAYER, "1000_cash", USD)] = g.balances.get((PLAYER, "1000_cash", USD), 0) + RICH
     g.state = replace(g.state, turn=turn)
     return g
 
@@ -273,13 +273,13 @@ def _ai_margin_2023(own: bool, price_factor: float) -> tuple[float, float]:
         state = staff(state, loaded, -(-units // 200), 1)
     g.state = state
     accounts = (REVENUE_SUBSCRIPTIONS, COMPUTE, DEPRECIATION)
-    before = {acc: g.balances.get((PLAYER, acc), 0) for acc in accounts}
+    before = {acc: g.balances.get((PLAYER, acc, USD), 0) for acc in accounts}
     for _ in range(MONTHS_PER_YEAR):
         seg = g.state.product_segment(pid, "enterprise")
         assert seg is not None
         g.state = with_product_segment(g.state, replace(seg, customers=T4_CUSTOMERS))
         g.turn()
-    moved = {acc: g.balances.get((PLAYER, acc), 0) - before[acc] for acc in accounts}
+    moved = {acc: g.balances.get((PLAYER, acc, USD), 0) - before[acc] for acc in accounts}
     revenue = -moved[REVENUE_SUBSCRIPTIONS]
     cost = moved[COMPUTE] + moved[DEPRECIATION]
     return (revenue - cost) / revenue, cost / MONTHS_PER_YEAR / units

@@ -24,6 +24,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
+from simcore.kernel.money import Cents, exact
+
 from tst.sim.chips import chips
 from tst.sim.commodities import costs
 from tst.sim.data_models import Balance, GameData
@@ -35,8 +37,7 @@ from tst.sim.geopolitics import supply as geo_supply
 from tst.sim.hardware import formulas as hf
 from tst.sim.hardware.models import ProductionContract, ProductionMonth
 from tst.sim.hardware.supply import delivered_share
-from tst.sim.ledger import CASH, COGS, GENERAL_ADMIN, LedgerEntry, LedgerLine
-from tst.sim.money import Cents, exact
+from tst.sim.ledger import CASH, COGS, GENERAL_ADMIN, LedgerEntry, ledger_line
 from tst.sim.products.models import SELLING, Product
 from tst.sim.state import (
     GameState,
@@ -380,9 +381,9 @@ def _entry(
 ) -> LedgerEntry:
     return LedgerEntry(
         turn=turn,
-        company_id=company,
+        entity_id=company,
         memo=memo,
-        lines=(LedgerLine(debit, amount, d), LedgerLine(CASH, -amount, d)),
+        lines=(ledger_line(debit, amount, d), ledger_line(CASH, -amount, d)),
     )
 
 
@@ -489,7 +490,7 @@ def settle(
     entries += more
     state, more = _plants_month(state, plan, cm_sold, balance, data)
     entries += more
-    state = replace(state, production=tuple(rows))
+    state = state.evolve(production=tuple(rows))
     if state.fabs:  # M21 (38.2): own starts, foundry slots and the fabs' month
         state, more = fab_plants.settle_fabs(state, fab_used, balance, data, fab_buyers)
         entries += more

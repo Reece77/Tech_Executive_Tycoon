@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from tests.helpers import fresh_game, rival_cash, with_product
 from tst.loader import LoadedData
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.org import pitches
 
 CASH_CENTS = 50_000_000_000_00
@@ -15,7 +15,7 @@ def _state(loaded: LoadedData):  # type: ignore[no-untyped-def]
     state = with_product(
         fresh_game(loaded), customers={"mid_market": 100.0}, prices={"mid_market": 4000}
     )
-    balances = {**rival_cash(state, loaded), (1, CASH): CASH_CENTS}
+    balances = {**rival_cash(state, loaded), (1, CASH, USD): CASH_CENTS}
     return state, balances
 
 
@@ -47,7 +47,7 @@ def _startups(loaded: LoadedData):  # type: ignore[no-untyped-def]
     for name in ("Zoho", "SAP"):
         company = next(c for c in state.companies if c.name == name)
         state = with_company(state, replace(company, is_startup=True))
-    return state, {**balances, (1, CASH): CPO_CASH}
+    return state, {**balances, (1, CASH, USD): CPO_CASH}
 
 
 def _targets(state, ranked) -> set[str]:  # type: ignore[no-untyped-def]
@@ -89,7 +89,7 @@ def test_acquisitions_never_auto_approve(loaded: LoadedData) -> None:
     state = with_product(state, customers={"mid_market": 100.0}, prices={"mid_market": 4000})
     state = _give(state, "cpo", b)
     state = with_pitch_policy(state, PitchPolicy(1, auto_approve_cents=10**15))
-    balances = {**rival_cash(state, loaded), (1, CASH): CASH_CENTS}
+    balances = {**rival_cash(state, loaded), (1, CASH, USD): CASH_CENTS}
     assert pitches.candidates(state, 1, ("acquisition",), CASH_CENTS, b, d, balances, seat="ceo")
     chance = pitch_chance(state.person(EXEC).personality["ambition"], b.pitch)
     seed = next(

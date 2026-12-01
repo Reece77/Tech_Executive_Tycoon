@@ -29,7 +29,8 @@ import math
 from dataclasses import dataclass, replace
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.equipment import data as ed
 from tst.sim.equipment.config import EPS, MONTHS, ProgrammeDef
@@ -214,7 +215,7 @@ def month(
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                company_id=prog.company_id,
+                entity_id=prog.company_id,
                 memo=f"Lithography programme: {p.label}",
                 debit=RESEARCH,
                 credit=CASH,
@@ -251,7 +252,7 @@ def month(
                 prog = replace(prog, status="failed", ended_turn=state.turn)
                 ended.append((prog, "failed"))
         out.append(prog)
-    return replace(state, programmes=tuple(out), own_tools=tuple(lines)), entries, ended
+    return state.evolve(programmes=tuple(out), own_tools=tuple(lines)), entries, ended
 
 
 # --- own tools -----------------------------------------------------------------------------------
@@ -311,7 +312,7 @@ def produce(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=x.company_id,
+                    entity_id=x.company_id,
                     memo=f"Own lithography tools made: {made} {p.label}",
                     debit=stock.TOOLS_ACCOUNT,
                     credit=CASH,
@@ -319,4 +320,4 @@ def produce(
                 )
             )
         lines.append(replace(x, made=x.made + made, carry=carry - made))
-    return replace(state, own_tools=tuple(lines)), entries
+    return state.evolve(own_tools=tuple(lines)), entries

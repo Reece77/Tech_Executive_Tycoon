@@ -61,7 +61,7 @@ def replace_leaver(
         replace_of=action.person_id,
         level=left.level,
     )
-    state = with_plan(replace(state, next_ids=ids), plan)
+    state = with_plan(state.evolve(next_ids=ids), plan)
     ps = state.person_state(recruiter)
     if ps.energy is None:
         state = with_person_state(state, replace(ps, energy=balance.delegates.energy_per_month))

@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
+from simcore.kernel.money import format_money
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -51,7 +52,6 @@ from tst.db.repository import DELEGATE_SOURCE, PLAYER_SOURCE
 from tst.db.state_io import has_table
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn, turn_to_ym
-from tst.sim.money import format_money
 from tst.sim.state import GameState
 
 CATEGORIES = ("people", "products", "finance", "rivals", "events")

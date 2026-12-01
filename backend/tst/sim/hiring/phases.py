@@ -11,6 +11,8 @@ import math
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.kernel.money import Cents, times
+
 from tst.sim.data_models import LEVELS, Balance, GameData
 from tst.sim.events.modifiers import founder_factor
 from tst.sim.facilities.lifecycle import operating_lines
@@ -46,13 +48,13 @@ from tst.sim.ledger import (
     RENT,
     SALARIES,
     AccountCode,
+    CurrencyCode,
     LedgerEntry,
-    LedgerLine,
     account_balance,
+    ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.modes.rankings import hiring_bonus
-from tst.sim.money import Cents, times
 from tst.sim.org.divisions import division_of_unit, is_scaleup
 from tst.sim.org.executives import exec_energy_holders
 from tst.sim.org.morale import morale_terms
@@ -234,7 +236,7 @@ def _hire(
     if candidate is not None and candidate.channel == "poach":
         state = leave_rival(state, person.id, balance, data)  # M5 (15.6)
     emp_id, ids = state.next_ids.take("employment")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     joins = state.unit(offer.unit_id) if offer.unit_id is not None else None
     hire = Employment(
         id=emp_id,
@@ -266,9 +268,9 @@ def _hire(
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo=f"Recruiter fee: {_name(person)}",
-                    lines=(LedgerLine(RECRUITING, fee, d), LedgerLine(CASH, -fee, d)),
+                    lines=(ledger_line(RECRUITING, fee, d), ledger_line(CASH, -fee, d)),
                 )
             )
     state, moved = _relocate(state, hire, balance, data)
@@ -328,9 +330,9 @@ def _relocate(
     d = division_of_unit(units, hire.unit_id)
     entry = LedgerEntry(
         turn=state.turn,
-        company_id=company.id,
+        entity_id=company.id,
         memo=f"Relocation: {_name(person)} to {data.city(city).label}",
-        lines=(LedgerLine(RECRUITING, fee, d), LedgerLine(CASH, -fee, d)),
+        lines=(ledger_line(RECRUITING, fee, d), ledger_line(CASH, -fee, d)),
     )
     return state, [entry]
 
@@ -482,7 +484,7 @@ def payroll(
             amount for _, account, amount in costs if account in (SALARIES, BENEFITS)
         )
         lines = [
-            LedgerLine(account, amount, division)
+            ledger_line(account, amount, division)
             for _, account, amount, division in monthly_cost_lines(state, company.id, balance, data)
             if amount
         ]
@@ -491,9 +493,9 @@ def payroll(
             entries.append(
                 LedgerEntry(
                     turn=state.turn,
-                    company_id=company.id,
+                    entity_id=company.id,
                     memo="Monthly costs: " + ", ".join(memo for memo, _, amount in costs if amount),
-                    lines=(*lines, LedgerLine(CASH, -total)),
+                    lines=(*lines, ledger_line(CASH, -total)),
                 )
             )
     return tuple(entries), payroll_by_company
@@ -507,8 +509,8 @@ def morale_and_departures(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    opening: Mapping[tuple[int, AccountCode], Cents],
-    current: Mapping[tuple[int, AccountCode], Cents],
+    opening: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
+    current: Mapping[tuple[int, AccountCode, CurrencyCode], Cents],
 ) -> tuple[GameState, tuple[LogItem, ...]]:
     """Morale update (stream morale), then resignation (resign) or retirement (retire) rolls
     for active employees, by person id. The founder is excluded (formulas.md sections 9-10).
@@ -789,7 +791,7 @@ def candidate_batches(
         role = data.role(search.role)
         if search.interest is None:
             first, ids = state.next_ids.take_many("person", count)
-            state = replace(state, next_ids=ids)
+            state = state.evolve(next_ids=ids)
             people = generate_pool(
                 gen,
                 data,
@@ -813,7 +815,7 @@ def candidate_batches(
             )
             kept = [p for p in pool if search.interest in p.interests][:count]
             first, ids = state.next_ids.take_many("person", len(kept))
-            state = replace(state, next_ids=ids)
+            state = state.evolve(next_ids=ids)
             people = tuple(replace(p, id=first + i) for i, p in enumerate(kept))
             count = len(people)
         scout = actor.skills["judgment_of_talent"] if actor is not None else 0.0

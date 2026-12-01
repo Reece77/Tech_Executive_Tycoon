@@ -13,6 +13,7 @@ from tests.helpers import fresh_game, make_person, with_employee, with_product
 from tests.unit.test_m13_public import LISTED
 from tst.loader import load_all
 from tst.sim.events.models import GameEvent
+from tst.sim.ledger import USD
 from tst.sim.press import moments, promises
 from tst.sim.press.models import Credibility, PressMoment, Promise
 from tst.sim.press.shares import shown_quality
@@ -274,5 +275,5 @@ def test_layoffs_moment_at_ten_percent() -> None:
 def _fire(state: GameState, actor: int, person: int):  # type: ignore[no-untyped-def]
     from tst.sim.actions import Fire, apply_action
 
-    cash = {(CID, "1000_cash"): 10**10}
+    cash = {(CID, "1000_cash", USD): 10**10}
     return apply_action(state, Fire(actor, person), RngFactory(1), B, D, cash, seq=person)

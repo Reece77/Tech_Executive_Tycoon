@@ -10,10 +10,10 @@ test_rival_balance.py: rivals now act, formulas.md 15.7.)
 from __future__ import annotations
 
 import pytest
+from simcore.kernel.money import format_money
 
 from tests.balance_scripts import earn_and_burn
 from tst.loader import LoadedData
-from tst.sim.money import format_money
 from tst.sim.state import GameState
 
 FIRST_REVENUE_BY = 10

@@ -4,7 +4,6 @@ save's mode and the rankings, each kept as a JSON `data` column."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -44,8 +43,8 @@ def load_modes(
         from_data(Venture, r.data, company_id=r.company_id)
         for r in session.scalars(select(VentureRow).order_by(VentureRow.company_id))
     )
-    return replace(
-        state, scores=scores, mode=mode, rankings=rankings, quarter_marks=marks, ventures=ventures
+    return state.evolve(
+        scores=scores, mode=mode, rankings=rankings, quarter_marks=marks, ventures=ventures
     )
 
 

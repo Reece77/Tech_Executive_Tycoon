@@ -94,7 +94,7 @@ def add_partner(
 ) -> tuple[GameState, Person]:
     state, index = _next_index(state)
     person_id, ids = state.next_ids.take("person")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     gen = member_stream(rng, state.turn, founder.id, index)
     partner = generate_partner(gen, founder, state.turn, person_id, balance, data)
     state = add_member_person(state, partner, rng, balance, data)
@@ -134,7 +134,7 @@ def add_child(
 ) -> tuple[GameState, Person]:
     state, index = _next_index(state)
     person_id, ids = state.next_ids.take("person")
-    state = replace(state, next_ids=ids)
+    state = state.evolve(next_ids=ids)
     head = parents[0]
     gen = member_stream(rng, state.turn, head.id, index)
     child = generate_child(gen, parents, age, state.turn, person_id, balance, data)

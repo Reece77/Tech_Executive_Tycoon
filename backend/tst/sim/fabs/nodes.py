@@ -17,7 +17,8 @@ import math
 from dataclasses import dataclass
 from typing import Final
 
-from tst.sim import dmath
+from simcore.kernel import dmath
+
 from tst.sim.dynasty.nodes import successors
 from tst.sim.fabs.config import FabBalance, FoundryDef, NodesFile
 from tst.sim.fabs.draws import FUTURE, GROWTH, LAG, fab_draws, node_window_draw

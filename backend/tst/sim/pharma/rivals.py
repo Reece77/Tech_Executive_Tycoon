@@ -20,12 +20,11 @@ make no product decisions (rivals.holds)."""
 
 from __future__ import annotations
 
-from dataclasses import replace
+from simcore.kernel import dmath
+from simcore.kernel.money import times
 
-from tst.sim import dmath
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, COMMON_EQUITY, DRUG_SALES, LedgerEntry
-from tst.sim.money import times
 from tst.sim.pharma import ceilings, draws
 from tst.sim.pharma import data as pd
 from tst.sim.pharma.config import AREAS, MODALITIES, PharmaRival, RivalDrug
@@ -209,7 +208,7 @@ def month(
         entries.append(
             LedgerEntry.transfer(
                 turn=turn,
-                company_id=cid,
+                entity_id=cid,
                 memo="Drug sales",
                 debit=CASH,
                 credit=DRUG_SALES,
@@ -223,7 +222,7 @@ def month(
                 entries.append(
                     LedgerEntry.transfer(
                         turn=turn,
-                        company_id=cid,
+                        entity_id=cid,
                         memo="Pharmaceutical costs",
                         debit=account,
                         credit=CASH,
@@ -280,7 +279,7 @@ def january(state: GameState, rng: RngFactory, balance: Balance, data: GameData)
                 )
             )
             next_id += 1
-    return replace(state, pharma_seeded=tuple(rows))
+    return state.evolve(pharma_seeded=tuple(rows))
 
 
 def _initials(name: str) -> str:
@@ -300,7 +299,7 @@ def opening_cash(state: GameState, balance: Balance, data: GameData) -> tuple[Le
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=cid,
+                    entity_id=cid,
                     memo="Opening capital of the drug business",
                     debit=CASH,
                     credit=COMMON_EQUITY,

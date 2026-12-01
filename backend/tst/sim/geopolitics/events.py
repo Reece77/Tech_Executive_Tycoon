@@ -163,14 +163,12 @@ def queue(state: GameState, template: str, rule_key: str, due: int) -> GameState
     company = state.player.id
     qid, ids = state.next_ids.take("queued")
     state = with_queued(
-        replace(state, next_ids=ids),
+        state.evolve(next_ids=ids),
         QueuedEvent(
             id=qid, company_id=company, template_id=template, due_turn=due, source_event_id=None
         ),
     )
-    return replace(
-        state, geo_notices=(*state.geo_notices, Notice(due, company, template, rule_key))
-    )
+    return state.evolve(geo_notices=(*state.geo_notices, Notice(due, company, template, rule_key)))
 
 
 def announce(
@@ -251,7 +249,7 @@ def _lobby(
     record = influence_of(state, company_id, region) or Influence(company_id, region)
     state = with_influence(state, replace(record, value=min(100.0, record.value + lb.influence)))
     entry = LedgerEntry.transfer(
-        turn=state.turn, company_id=company_id, memo=why, debit=LOBBYING, credit=CASH, amount=cents
+        turn=state.turn, entity_id=company_id, memo=why, debit=LOBBYING, credit=CASH, amount=cents
     )
     return state, [entry] if cents > 0 else []
 
@@ -276,7 +274,7 @@ def geopolitics_step(
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
-                    company_id=company,
+                    entity_id=company,
                     memo="Entity-list appeal",
                     debit=LOBBYING,
                     credit=CASH,
@@ -285,8 +283,7 @@ def geopolitics_step(
             )
             won = listing.appeal_won(state, company, balance)  # M23a: the stable key
             if won:
-                state = replace(
-                    state,
+                state = state.evolve(
                     entity_listings=tuple(
                         x
                         for x in state.entity_listings

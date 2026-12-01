@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from tst.sim.money import format_money
+from simcore.kernel.money import format_money
+
 from tst.sim.negotiation import engine
 from tst.sim.negotiation.config import NegotiationBalance
 from tst.sim.negotiation.models import BP, Move, Negotiation, TermSpec

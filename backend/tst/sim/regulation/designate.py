@@ -20,7 +20,6 @@ data; a company already designated under a regime is not tested again."""
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import Final
 
 from tst.sim.calendar import MONTHS_PER_YEAR
@@ -128,7 +127,7 @@ def december(
             year_ago = state.turn - MONTHS_PER_YEAR
             if r >= 1 and warned and min(warned) <= year_ago:
                 g = Designation(regime.key, owner, state.turn, state.turn + regime.comply_months)
-                state = replace(state, designations=(*state.designations, g))
+                state = state.evolve(designations=(*state.designations, g))
                 logs.append(
                     inbox_item(
                         state.turn, owner, "regulation_designated", link_kind=LINK,
@@ -137,7 +136,7 @@ def december(
                 )  # fmt: skip
             elif not warned or max(warned) <= year_ago:
                 w = DesignationWarning(regime.key, owner, state.turn)
-                state = replace(state, designation_warnings=(*state.designation_warnings, w))
+                state = state.evolve(designation_warnings=(*state.designation_warnings, w))
                 logs.append(
                     inbox_item(
                         state.turn, owner, "regulation_designation_warning", link_kind=LINK,

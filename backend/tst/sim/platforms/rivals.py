@@ -88,7 +88,7 @@ def _owners(state: GameState, rng: RngFactory, balance: Balance, data: GameData)
         if move and weak and float(draws.gen(rng, state.turn, draws.OWNER, p.id).random()) < COIN:
             move = 0.0
         out.append(replace(p, fee=pf.clamp(current + move, lo, hi)) if move else p)
-    return replace(state, platforms=tuple(out))
+    return state.evolve(platforms=tuple(out))
 
 
 def _oems(state: GameState, rng: RngFactory, balance: Balance, data: GameData) -> GameState:
@@ -135,7 +135,7 @@ def _oems(state: GameState, rng: RngFactory, balance: Balance, data: GameData) -
             < pb.rivals.licence_switch
         ):
             runs[i] = DeviceRun(run.product_id, best.id, state.turn, run.platform_id, 1.0)
-    return replace(state, device_runs=tuple(runs))
+    return state.evolve(device_runs=tuple(runs))
 
 
 def _stores(state: GameState, rng: RngFactory, balance: Balance, data: GameData) -> GameState:
@@ -163,4 +163,4 @@ def _stores(state: GameState, rng: RngFactory, balance: Balance, data: GameData)
                 RivalStore(p.id, region, name, max(0.0, fee - STORE_DISCOUNT), state.turn)
             )
             break
-    return replace(state, rival_stores=tuple(stores))
+    return state.evolve(rival_stores=tuple(stores))

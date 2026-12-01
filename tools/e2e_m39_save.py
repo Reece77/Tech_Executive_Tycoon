@@ -20,6 +20,8 @@ Usage: uv run --project backend python tools/e2e_m39_save.py <mode> <save dir> <
 
 from __future__ import annotations
 
+from tst.sim.ledger import USD
+
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -64,7 +66,7 @@ def _played(data: LoadedData) -> Game:
     ))  # fmt: skip
     while game.state.turn < ym_to_turn(YEAR, 1):
         game.turn()
-    cash = (game.state.player.id, CASH)
+    cash = (game.state.player.id, CASH, USD)
     game.balances = {**game.balances, cash: game.balances.get(cash, 0) + EXTRA_CASH}
     game.state = with_company(game.state, replace(game.state.player, stage=STAGE))
     return game
@@ -158,7 +160,7 @@ def _edit(save_dir: Path, name: str, data: LoadedData, mode: str) -> int:
         )
         for e in entries:
             for line in e.lines:
-                key = (e.company_id, line.account)
+                key = (e.entity_id, line.account, line.currency)
                 game.balances[key] = game.balances.get(key, 0) + line.amount
         n = 1
     m38._write(path, game.state, game.balances, balances)

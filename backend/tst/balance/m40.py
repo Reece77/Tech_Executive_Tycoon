@@ -40,7 +40,7 @@ from tst.loader import LoadedData, load_all
 from tst.sim.calendar import format_turn, ym_to_turn
 from tst.sim.facilities.models import Facility
 from tst.sim.geo.models import ProductRegion, RegionalSegment
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.research.models import ResearchLead
 from tst.sim.space import launch
@@ -85,7 +85,7 @@ def _world_bytes(seed: int) -> bytes:
     if cached is not None and cached.exists():
         return cached.read_bytes()
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < START:
         g.turn()
     out = pickle.dumps((g.state, g.balances))
@@ -109,7 +109,7 @@ def reuse_months(state: GameState) -> tuple[int, float]:
     b = loaded().balance
     rnd = b.rnd
     spec = LaunchSpec(product_id=0, company_id=PLAYER, payload_kg=PAYLOAD, reuse="full")
-    s = replace(state, space=replace(state.space, reuse_started=((PLAYER, state.turn),)))
+    s = state.evolve(space=replace(state.space, reuse_started=((PLAYER, state.turn),)))
     lead = 0.0
     for month in range(1, 30 * 12):
         lead += rnd.rate * TEAM_OUTPUT / (1 + lead / rnd.half)
@@ -157,7 +157,7 @@ def _line(state: GameState, category: str, name: str) -> tuple[GameState, int]:
         for r in regions
         for s in segs
     )
-    state = replace(with_product(state, p), next_ids=ids)
+    state = (with_product(state, p)).evolve(next_ids=ids)
     state = with_segments(state, list(segs), list(regional))
     for r in regions:
         state = with_product_region(state, ProductRegion(pid, r, state.turn, state.turn))
@@ -194,7 +194,7 @@ def constellation_start(g: Game, own_vehicle: bool = False) -> int:
         spec = LaunchSpec(
             product_id=vehicle, company_id=PLAYER, payload_kg=PAYLOAD, reuse="recovery"
         )
-        s = replace(s, space=replace(s.space, launch_specs=(spec,)))
+        s = s.evolve(space=replace(s.space, launch_specs=(spec,)))
         s = with_facility(s, _plant(s, 10**6 + 2, b.space.site_kind, 2))
     s = with_facility(s, _plant(s, 10**6 + 1, b.space.plant_kind, 25))
     lic = tuple(
@@ -218,7 +218,7 @@ def constellation_start(g: Game, own_vehicle: bool = False) -> int:
         vehicle_product_id=vehicle,
         created_turn=s.turn,
     )
-    g.state = replace(s, space=replace(s.space, constellations=(c,), licences=lic))
+    g.state = s.evolve(space=replace(s.space, constellations=(c,), licences=lic))
     return c.id
 
 

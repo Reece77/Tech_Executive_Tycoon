@@ -32,6 +32,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from simcore.kernel.money import BP_DENOMINATOR
+
 from tst.sim.data_models import AccountType
 from tst.sim.ledger import (
     COMMON_EQUITY,
@@ -43,7 +45,6 @@ from tst.sim.ledger import (
     NCI,
     NCI_SHARE,
 )
-from tst.sim.money import BP_DENOMINATOR
 
 type Line = tuple[int, str, int]  # (turn, account, amount): the statements' input
 BALANCE_SHEET = ("asset", "liability")

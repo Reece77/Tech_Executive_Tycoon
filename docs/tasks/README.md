@@ -95,6 +95,7 @@ Each brief is a self-contained prompt for a coding agent. Hand one brief to Clau
 | [M60-v6-performance.md](M60-v6-performance.md) | v6 performance (lane A): every month under 1,000 ms runner-adjusted to 2100 (Reece's rule, PM ruling 2026-11-28) with identical results; closes M37's and M52's timing misses | M57r |
 | [M50b-the-2000-start.md](M50b-the-2000-start.md) | The 2000 start (lane B; done 2026-11-28): the dot-com peak and bust, 2000's rivals and categories, every series back to 2000; 2008 and 2010 games unchanged | M57r |
 | [M57-v6-balance-and-polish.md](M57-v6-balance-and-polish.md) | v6 balance and polish (lane C, merges last): every known miss closed or owned by v7, the three v6 strategies, polish, then v6.1.0 | M57r |
+| [M56-shared-core.md](M56-shared-core.md) | The shared core (engineering, single lane; SC-3): TST on sim-core 0.3's kernel and registries (streams, money, the ledger and its chart, the state as registered sub-states, the turn's calls in the twelve slots, persistence and LLM helpers) with every result unchanged | M57 |
 
 Briefs for M2 onward are written after the previous milestone's retrospective, so they reflect what was actually built.
 

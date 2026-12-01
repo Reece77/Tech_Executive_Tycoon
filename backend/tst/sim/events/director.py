@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 import numpy as np
+from simcore.kernel.money import Cents
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.data import (
@@ -29,7 +30,6 @@ from tst.sim.events.render import loan_names, placeholder_names, render
 from tst.sim.events.triggers import TriggerHit, crisis_hits, triggers
 from tst.sim.founder.persona import public_words
 from tst.sim.markets_public.describe import public_names
-from tst.sim.money import Cents
 from tst.sim.org.rules import org_view
 from tst.sim.press.moments import queue_moment
 from tst.sim.press.names import press_names
@@ -431,7 +431,7 @@ def direct(
     for template, targets, severity, strength, trigger, thread, queued in queue:
         tone: Tone = "light" if int(gen.integers(0, BP)) < ev.light_tone_chance_bp else "grounded"
         event_id, ids = state.next_ids.take("event")
-        state = replace(state, next_ids=ids)
+        state = state.evolve(next_ids=ids)
         names = placeholder_names(
             state,
             data,
@@ -452,7 +452,7 @@ def direct(
         spec = template.storyline
         if spec is not None and thread is None:  # step 1 opens a storyline
             storyline_id, ids = state.next_ids.take("storyline")
-            state = replace(state, next_ids=ids)
+            state = state.evolve(next_ids=ids)
             thread = Storyline(
                 id=storyline_id,
                 company_id=cid,

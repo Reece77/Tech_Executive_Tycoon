@@ -10,7 +10,7 @@ import pytest
 
 from tst.balance import m19
 from tst.loader import LoadedData
-from tst.sim.ledger import EXPLORATION
+from tst.sim.ledger import EXPLORATION, USD
 from tst.sim.mining.actions import BuildMine, CloseMine
 from tst.sim.state import GameState, with_mine
 
@@ -42,7 +42,7 @@ def test_repeated_rebuilds_deplete_the_deposit_once(loaded: LoadedData, tmp_path
     original = mine.hidden_ore_mt
     project_spend = mine.moved_cents
     assert project_spend > 0
-    exploration = run.balances.get((m19.PLAYER, EXPLORATION), 0)
+    exploration = run.balances.get((m19.PLAYER, EXPLORATION, USD), 0)
     for lifetime, share in enumerate((0.1, 0.25, 0.45), start=2):
         now = m19.mine_of(run, mine.id)
         extracted = original * share  # the deposit's cumulative extraction so far
@@ -56,7 +56,7 @@ def test_repeated_rebuilds_deplete_the_deposit_once(loaded: LoadedData, tmp_path
         lifetimes = [m for m in run.state.mines if m.project_id == now.project_id]
         assert len(lifetimes) == lifetime
         assert sum(m.moved_cents for m in lifetimes) == project_spend
-        assert run.balances.get((m19.PLAYER, EXPLORATION), 0) == exploration
+        assert run.balances.get((m19.PLAYER, EXPLORATION, USD), 0) == exploration
 
 
 # --- Finding 2's check on mines and refineries ------------------------------------------------
@@ -105,12 +105,12 @@ def test_the_founder_staffs_and_sells_a_subsidiarys_refinery() -> None:
     assert game.act(TransferAsset(game.founder_id, sub, facility_id=fid)), dict(game.refused)
     _energy(game)
     assert game.act(StaffFacility(game.founder_id, fid, None)), dict(game.refused)
-    sub_cash, player_cash = game.balances.get((sub, CASH), 0), game.cash
+    sub_cash, player_cash = game.balances.get((sub, CASH, USD), 0), game.cash
     _energy(game)
     assert game.act(SellFacility(game.founder_id, fid)), dict(game.refused)
     f = game.state.facility(fid)
     assert f is not None and f.status == "closed"
-    assert game.balances.get((sub, CASH), 0) > sub_cash and game.cash == player_cash
+    assert game.balances.get((sub, CASH, USD), 0) > sub_cash and game.cash == player_cash
 
 
 # --- Finding 3: a fab's foundry contracts move with it --------------------------------------------
@@ -146,7 +146,7 @@ def test_a_transferred_fabs_foundry_contracts_are_its_new_owners(tmp_path: Path)
     player = game.state.player.id
 
     def sales(cid: int) -> int:
-        return game.balances.get((cid, "4420_foundry_sales"), 0)
+        return game.balances.get((cid, "4420_foundry_sales", USD), 0)
 
     before = sales(player)
     m21.play(game)
@@ -170,10 +170,10 @@ def test_a_transferred_fabs_foundry_contracts_are_its_new_owners(tmp_path: Path)
     assert again.company_id == sub
     q = ct.quote(cold, "foundry", contract.id, b, d)
     assert q.company_id == sub and q.fee_cents > 0
-    sub_cash, player_cash = game.balances.get((sub, CASH), 0), game.cash
+    sub_cash, player_cash = game.balances.get((sub, CASH, USD), 0), game.cash
     _energy(game)
     assert game.act(TerminateContract(game.founder_id, "foundry", contract.id)), game.refused
-    assert sub_cash - game.balances.get((sub, CASH), 0) == q.cash_cents
+    assert sub_cash - game.balances.get((sub, CASH, USD), 0) == q.cash_cents
     assert game.cash == player_cash
 
 
@@ -225,10 +225,11 @@ def test_mixed_contracted_and_spot_revenue_matches_a_rational_reference() -> Non
     """Contracted and spot revenue are summed exactly and rounded once at posting."""
     from fractions import Fraction
 
+    from simcore.kernel.money import exact
+
     from tst.balance import m21
     from tst.sim.fabs import foundry
     from tst.sim.fabs import market as fm
-    from tst.sim.money import exact
 
     posted, contracted, spot, revenue = _foundry_month(9_700.0)
     assert contracted == 100.0 and spot > 0

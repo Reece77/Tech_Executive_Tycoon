@@ -41,7 +41,7 @@ from tst.balance.game import PLAYER, Game, start_game
 from tst.loader import LoadedData, load_all
 from tst.sim.calendar import turn_to_ym, ym_to_turn
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import CASH
+from tst.sim.ledger import CASH, USD
 from tst.sim.products.models import Product
 from tst.sim.research.models import ResearchLead
 from tst.sim.robotics import automation
@@ -78,7 +78,7 @@ def loaded() -> LoadedData:
 def _world_bytes(seed: int) -> bytes:
     """The seed's world to December 2025, the player doing nothing (history holds)."""
     g = start_game(loaded(), seed, "funded_spinout")
-    g.balances[(PLAYER, CASH)] = g.balances.get((PLAYER, CASH), 0) + RICH
+    g.balances[(PLAYER, CASH, USD)] = g.balances.get((PLAYER, CASH, USD), 0) + RICH
     while g.state.turn < START:
         g.turn()
     return pickle.dumps((g.state, g.balances))
@@ -125,7 +125,9 @@ def automation_cut(state: GameState, region: str) -> float:
 
 def _revenue(g: Game, names: set[str]) -> int:
     ids = {c.id for c in g.state.companies if c.name in names}
-    return -sum(v for (cid, acct), v in g.balances.items() if cid in ids and acct.startswith("4"))
+    return -sum(
+        v for (cid, acct, _), v in g.balances.items() if cid in ids and acct.startswith("4")
+    )
 
 
 def _product(state: GameState, category: str, name: str, quality: float) -> tuple[GameState, int]:
@@ -143,7 +145,7 @@ def _product(state: GameState, category: str, name: str, quality: float) -> tupl
         created_turn=state.turn,
         launched_turn=state.turn,
     )
-    return replace(with_product(state, p), next_ids=ids), pid
+    return (with_product(state, p)).evolve(next_ids=ids), pid
 
 
 def taxi_run(g: Game, cars: int, incident: bool) -> list[tuple[float, int, int, bool]]:
@@ -171,14 +173,14 @@ def taxi_run(g: Game, cars: int, incident: bool) -> list[tuple[float, int, int, 
             * rt.car_cents_for_zone(s, Zone(1, 0, 0, "", "large", "", 0), b, loaded().game_data)
         ),
     )
-    g.state = replace(s, zones=(zone,), depots=(Depot(depot.id, PLAYER, "san_francisco"),))
+    g.state = s.evolve(zones=(zone,), depots=(Depot(depot.id, PLAYER, "san_francisco"),))
     out = []
     days = b.robotics.robotaxi.days_per_month
     for month in range(TAXI_MONTHS):
         if incident and month == INCIDENT_MONTH:
             z = g.state.zones[0]
             state, z, _, _ = rt._incident(g.state, z, True, "Ride", b)
-            g.state = replace(state, zones=(z,))
+            g.state = state.evolve(zones=(z,))
         g.turn()
         z = g.state.zones[0]
         m = z.month

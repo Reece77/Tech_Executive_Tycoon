@@ -19,8 +19,6 @@ their revenue cannot compound past it.
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from tst.sim.data_models import Balance, GameData
 from tst.sim.markets import saturation
 from tst.sim.pharma import data as pd
@@ -79,7 +77,7 @@ def month(state: GameState, balance: Balance, data: GameData) -> GameState:
                 if under and now * lvl > ceiling:  # the final clamp (M43r, review 9 finding 6)
                     lvl = ceiling / now
             rows.append(MarketLevel(area.category, region, lvl))
-    return replace(state, pharma_markets=tuple(rows))
+    return state.evolve(pharma_markets=tuple(rows))
 
 
 def world_factor(state: GameState, balance: Balance, data: GameData) -> float:
