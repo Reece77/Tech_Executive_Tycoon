@@ -54,7 +54,13 @@
 
 ## Decisions made
 
-(filled in by the session)
+1. **Reece's answer to the navigation map (2026-12-02): "Defaults"**, on all four questions of `docs/ui/navigation.md` (published as a page on 2026-12-01):
+   - the 30 destinations in 8 groups, as shown;
+   - new paths with a redirect for every old route;
+   - Saves and Settings move to the top bar's menu;
+   - `1`–`9`, `0` stay; `G` + a group's letter and `[` / `]` for tabs are added.
+2. **What M64 adopts of the map, and what M66 does** (session, 2026-12-02). M64 changes the side bar to the 30 destinations and 8 groups (each destination links to its first open tab's current path; the current destination's tabs show beneath it), adds the keys, and keeps the redirect table in `nav.ts` as data with a unit test that every route of `App.tsx` has a home in the map. The new paths and their live redirects arrive with M66, screen by screen: switching paths now would change the URLs that four existing Playwright flows assert (`finance/captable`, `finance/fundraising`, `products/mines?mine=`, `competitors/world-news`), and the brief requires the flows unchanged. Saves and Settings move to the top bar's menu now; their routes are unchanged.
+3. **The audit's server error** (History's timeline on a long game, `history_views.py:324`) is outside M64's lane (the API's history views, not search): reported, not fixed here.
 
 ## Follow-ups
 

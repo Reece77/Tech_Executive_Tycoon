@@ -1,6 +1,6 @@
 # Navigation map (M64 sub-task 2)
 
-**Status: PROPOSED (2026-12-01), waiting for Reece's answer.** Nothing below is adopted until he answers; his answer goes into the brief's "Decisions made" (`docs/tasks/M64-interface-audit.md`). M64 adopts only the pilots (People, Products, Competitors) and `nav.ts`; M66 moves every other screen.
+**Status: ACCEPTED (2026-12-02): Reece answered "Defaults" to all four questions below.** What M64 adopts and what M66 does is in the brief's "Decisions made" (`docs/tasks/M64-interface-audit.md`): M64 regroups the side bar and adds the keys; the new paths and their redirects go live with M66.
 
 Built from the audit (`docs/ui/audit.md`): 69 routes, 53 navigation entries in 8 groups, 57 screen files today.
 
