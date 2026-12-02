@@ -728,7 +728,7 @@ exec_authority: # executives with authority (formulas.md 24, M10c)
   defaults: # guardrails a seat starts with when given authority (24.1); the player changes them
     cto: { headcount_cap: 30, max_salary_ratio_bp: 11000, protected_units: [] } # builders; offer x ask in bp
     cro: { headcount_cap: 20, price_band_pct: 10, max_salary_ratio_bp: 11000 } # sellers; +- % of the player's last price
-    cmo: { marketing_pct_of_revenue: 15 } # % of last month's revenue spent on marketing in total
+    cmo: { marketing_pct_of_revenue: 10 } # % of last month's revenue spent on marketing in total (M61: 15 -> 10 for 30.7 V4: a CMO at 15% on top of the founder's own split carried most of ceo / steady_regions 1.53x; 1.30x at 10% on seeds 1-10)
     coo: { coverage_target: 1.0, lease_approval_rent_cents: 0, max_salary_ratio_bp: 11000 } # support coverage; rent above which a lease is only proposed
     cfo: { runway_months: 9, repay_above_months: 24, hedge_pct: 0 } # months of burn: propose a round or loan below the first; repay debt early with cash above the second. M54 (64.4): hedge_pct, % of each month's net foreign revenue the CFO hedges 12 months ahead (0 = none; at most fx.cfo_limit_share)
     cpo: { headcount_cap: 12, categories: [], protected_products: [] } # M13b (27.1): builders a new product's team may total; category keys it may enter ([] = any); product ids it may not sunset
