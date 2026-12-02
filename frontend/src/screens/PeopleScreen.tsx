@@ -1,4 +1,4 @@
-import { Button, NativeSelect, TextInput, UnstyledButton } from '@mantine/core';
+import { Button, NativeSelect, UnstyledButton } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -6,14 +6,14 @@ import { TalkFlags } from '../components/OneToOnePanel';
 import { useOpenTalk, useTalks, type TalkPerson } from '../hooks/talks';
 import { AttributeRange } from '../components/AttributeRange';
 import { DataTable } from '../components/DataTable';
-import { ViewsMenu } from '../components/ViewsMenu';
-import { TABLE_SEARCH_ATTR } from '../hooks/useGameHotkeys';
 import { useTableViews } from '../hooks/useTableViews';
 import { KpiTile } from '../components/KpiTile';
 import { MoraleBar } from '../components/MoraleBar';
 import { LeadershipFit } from '../components/LeadershipFit';
 import { LeadsChip } from '../components/OrgNode';
-import { LoadError, Loading, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading } from '../components/ScreenState';
+import { PageLayout } from '../components/PageLayout';
+import { useUnlockedKeys } from '../hooks/onboarding';
 import { StatusChip } from '../components/StatusChip';
 import {
   useNewGameMeta,
@@ -29,6 +29,11 @@ import { statusOf } from '../lib/status';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 type View = 'overview' | 'skills';
+// M64 (docs/ui/navigation.md): the People destination's tabs
+const PEOPLE_TABS = [
+  { key: 'roster', label: 'Roster', path: 'people', unlock: null },
+  { key: 'family', label: 'Family', path: 'people/family', unlock: 'family' },
+] as const;
 const helper = createColumnHelper<GameTableFeatures, Person>();
 const TOP_SKILLS = 3;
 
@@ -271,7 +276,6 @@ function PeopleBody({
   overview: Overview;
 }) {
   const [view, setView] = useState<View>('overview');
-  const [filter, setFilter] = useState('');
   const [unitFilter, setUnitFilter] = useState('');
   const talks = useTalks(saveId); // M49: who is flagged; the roster loads without it
   const talkPeople = useMemo(
@@ -286,16 +290,10 @@ function PeopleBody({
     () => (view === 'overview' ? overviewColumns(saveId, talkPeople) : skillColumns(saveId, meta)),
     [view, saveId, meta, talkPeople],
   );
-  const data = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    const inUnit = unitFilter
-      ? people.filter((p) => (p.org?.unit_name ?? '') === unitFilter)
-      : people;
-    if (!q) return inUnit;
-    return inUnit.filter(
-      (p) => p.name.toLowerCase().includes(q) || (p.role_label ?? '').toLowerCase().includes(q),
-    );
-  }, [people, filter, unitFilter]);
+  const data = useMemo(
+    () => (unitFilter ? people.filter((p) => (p.org?.unit_name ?? '') === unitFilter) : people),
+    [people, unitFilter],
+  );
   const views = useTableViews(`people.${view}`);
   const table = useTable({
     features: gameTableFeatures,
@@ -304,13 +302,71 @@ function PeopleBody({
     getRowId: (p) => String(p.person_id),
     ...views.tableProps,
   });
+  const unlocked = useUnlockedKeys(saveId);
+  const tabs = PEOPLE_TABS.filter(
+    (t) => t.unlock === null || unlocked === null || unlocked.has(t.unlock),
+  );
 
   const interestLabel = new Map(meta.interests.map((i) => [i.key, i.label]));
   const team = overview.team;
   return (
-    <>
-      <ScreenTitle
-        aside={
+    <PageLayout
+      title="People"
+      subtitle={`${team.headcount} staff`}
+      tabs={tabs.map((t) => ({ key: t.key, label: t.label, to: `/game/${saveId}/${t.path}` }))}
+      activeTab="roster"
+      tabsLabel="People"
+      summary={
+        <>
+          <KpiTile
+            term="kpi.headcount"
+            label="Headcount"
+            value={String(team.headcount)}
+            note={team.on_notice ? `${team.on_notice} on notice` : 'None on notice'}
+            testId="people-headcount"
+          />
+          <KpiTile
+            term="kpi.people_cost"
+            label="Monthly people cost"
+            value={formatMoneyWhole(team.people_cost_cents)}
+            note="Salaries, benefits, office"
+            testId="people-cost"
+          />
+          <KpiTile
+            term="kpi.avg_morale"
+            label="Average morale"
+            value={team.avg_morale === null ? 'n/a' : formatWhole(team.avg_morale)}
+            note="Employees only"
+            testId="people-morale"
+          />
+          <KpiTile
+            term="kpi.mission"
+            label="Company mission"
+            small
+            value={overview.mission.map((k) => interestLabel.get(k) ?? k).join(' · ') || 'None'}
+            note="Shared interests lift morale"
+          />
+        </>
+      }
+      testId="people-page"
+    >
+      <DataTable
+        table={table}
+        label="Roster"
+        rowTestId="person-row"
+        empty="No one matches the filter."
+        views={views}
+        filter={{
+          label: 'Filter by name or role',
+          placeholder: 'Name or role  ( / )',
+          match: (p, words) =>
+            words.every(
+              (w) =>
+                p.name.toLowerCase().includes(w) || (p.role_label ?? '').toLowerCase().includes(w),
+            ),
+          byColumn: true,
+        }}
+        toolbar={
           <>
             <div
               role="group"
@@ -340,9 +396,7 @@ function PeopleBody({
                 </UnstyledButton>
               ))}
             </div>
-            <ViewsMenu table={table} views={views} label="People" />
             <NativeSelect
-              ml="auto"
               w={180}
               aria-label="Filter by unit"
               data-testid="unit-filter"
@@ -350,62 +404,13 @@ function PeopleBody({
               onChange={(e) => setUnitFilter(e.currentTarget.value)}
               data={[{ value: '', label: 'All units' }, ...unitNames]}
             />
-            <TextInput
-              w={200}
-              type="search"
-              placeholder="Name or role  ( / )"
-              aria-label="Filter by name or role"
-              {...{ [TABLE_SEARCH_ATTR]: '' }}
-              leftSection={<span style={{ fontSize: 12 }}>Filter</span>}
-              leftSectionWidth={48}
-              value={filter}
-              onChange={(e) => setFilter(e.currentTarget.value)}
-            />
           </>
         }
-      >
-        People
-      </ScreenTitle>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-        <KpiTile
-          term="kpi.headcount"
-          label="Headcount"
-          value={String(team.headcount)}
-          note={team.on_notice ? `${team.on_notice} on notice` : 'None on notice'}
-          testId="people-headcount"
-        />
-        <KpiTile
-          term="kpi.people_cost"
-          label="Monthly people cost"
-          value={formatMoneyWhole(team.people_cost_cents)}
-          note="Salaries, benefits, office"
-          testId="people-cost"
-        />
-        <KpiTile
-          term="kpi.avg_morale"
-          label="Average morale"
-          value={team.avg_morale === null ? 'n/a' : formatWhole(team.avg_morale)}
-          note="Employees only"
-          testId="people-morale"
-        />
-        <KpiTile
-          term="kpi.mission"
-          label="Company mission"
-          small
-          value={overview.mission.map((k) => interestLabel.get(k) ?? k).join(' · ') || 'None'}
-          note="Shared interests lift morale"
-        />
-      </div>
-      <DataTable
-        table={table}
-        label="Roster"
-        rowTestId="person-row"
-        empty="No one matches the filter."
       />
       <p className="tst-muted" style={{ margin: 0, fontSize: 12 }}>
         Skill values are ranges until you know someone well; colors follow the range midpoint: grey
         1–5, white 6–10, green 11–15, gold 16–20.
       </p>
-    </>
+    </PageLayout>
   );
 }

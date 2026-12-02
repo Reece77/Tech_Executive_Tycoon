@@ -8,27 +8,28 @@ import { matchOptions, type Option } from './palette';
 // inbox tabs.
 
 describe('side bar', () => {
+  // M64: destinations in groups (docs/ui/navigation.md); a destination is open with any tab.
+  const paths = (unlocked: Set<string> | null) =>
+    sideGroups(unlocked).flatMap((g) => g.destinations.map((d) => d.path));
   it('hides locked screens and empty groups', () => {
     const groups = sideGroups(new Set());
-    const paths = groups.flatMap((g) => g.screens.map((s) => s.path));
-    expect(paths).toContain('inbox');
-    expect(paths).toContain('products/markets');
-    expect(paths).not.toContain('products/fabs');
+    expect(paths(new Set())).toContain('inbox');
+    expect(paths(new Set())).toContain('products/markets');
+    expect(paths(new Set())).not.toContain('products/fabs');
     expect(groups.map((g) => g.key)).not.toContain('chain');
-    expect(groups.map((g) => g.key)).not.toContain('automation');
+    expect(groups.map((g) => g.key)).not.toContain('industries');
   });
 
   it('shows a screen once it unlocks, and everything while loading', () => {
     const chain = sideGroups(new Set(['fabs'])).find((g) => g.key === 'chain');
-    expect(chain?.screens.map((s) => s.path)).toEqual(['products/fabs']);
+    expect(chain?.destinations.map((d) => d.path)).toEqual(['products/fabs']);
     const people = (unlocked: Set<string>) =>
       sideGroups(unlocked)
         .find((g) => g.key === 'people')
-        ?.screens.map((s) => s.path);
+        ?.destinations.flatMap((d) => d.open.map((t) => t.path));
     expect(people(new Set())).not.toContain('people/family'); // M36: only with a family
     expect(people(new Set(['family']))).toContain('people/family');
-    const all = sideGroups(null).flatMap((g) => g.screens);
-    expect(all.length).toBe(SCREENS.filter((s) => s.side).length);
+    expect(paths(null)).toHaveLength(30);
   });
 
   it('keeps hotkeys 1-9 and 0 on the first ten screens', () => {
@@ -50,9 +51,11 @@ describe('breadcrumbs', () => {
       { label: 'People', path: 'people' },
       { label: 'Ana Ruiz', path: null },
     ]);
-    expect(crumbs('products/fabs', names)).toEqual([
-      { label: 'Products', path: 'products' },
-      { label: 'Fabs', path: null },
+    // M64: a screen's destination heads its crumbs (Fabs is the Chips destination's first tab)
+    expect(crumbs('products/fabs', names)).toEqual([{ label: 'Chips', path: null }]);
+    expect(crumbs('products/equipment', names)).toEqual([
+      { label: 'Chips', path: 'products/fabs' },
+      { label: 'Equipment', path: null },
     ]);
     expect(crumbs('inbox', names)).toEqual([{ label: 'Inbox', path: null }]);
     expect(screenOf('finance/captable')?.label).toBe('Cap table');

@@ -35,6 +35,13 @@ declare module '@tanstack/react-table' {
   /* eslint-enable @typescript-eslint/no-unused-vars */
 }
 
+/** A column's header as text: its string header, else its id (M64: the views and columns
+ * menus and the filter's column scope). */
+export function headerText(column: { id: string; columnDef: { header?: unknown } }): string {
+  const h = column.columnDef.header;
+  return typeof h === 'string' && h ? h : column.id;
+}
+
 /** The glossary id of a column header: `meta.term`, else the column id. */
 export function columnTerm(column: {
   id: string;

@@ -24,6 +24,13 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M64 interface audit and information architecture (lane B, v7 round 1; no migration, no engine change; golden snapshots and M30's state cache unchanged; `docs/tasks/M64-interface-audit.md`'s decisions):
+  - **The audit** (`docs/ui/audit.md`): every one of the 69 routes with its purpose, data, tables, links, unlock, overlaps, consistency problems and a verdict, and 83 screenshots at 1440 × 900 (`docs/ui/screens/`, made by `docs/ui/shoot.mjs` from the practice saves). It found History's timeline failing on long games (a follow-up for the API).
+  - **The navigation map** (`docs/ui/navigation.md`; Reece, 2026-12-02: the defaults): 53 side-bar entries become 30 destinations in 7 groups (Desk, People, Products, Industries, Supply chain, Finance, World), the open destination's tabs beneath it; Saves joins Settings in the top bar; breadcrumbs follow destinations. Every route has a home on the map (`ROUTE_HOMES`); the new paths and their redirects go live with M66.
+  - **Shared pieces** (`docs/ui/components.md`): `PageLayout`; the table's toolbar (filter by every column or one, column chooser, the screen's controls) beside M7b's saved views; money, number, percentage, ratio and Explain cells through `format.ts`; `EmptyState` and Try again on load errors.
+  - **Search and keys:** `GET /api/saves/{id}/search` (read-only; people, products, facilities, rivals and news the player can see; a paired-state hidden-value test) behind the command palette; `G` then a group's letter, `[` and `]` for tabs, all listed under `?`.
+  - **Pilots:** People, Products and Competitors on `PageLayout` and the toolbar, their flows unchanged.
+
 - M56 the shared core (engineering, SC-3; `docs/tasks/M56-shared-core.md`): TST runs on sim-core `v0.3.0` (`simcore[db,llm]`, pinned by tag) with **no change to any result**: golden snapshots, M30's state cache and every digest fixture are unchanged, never re-recorded.
   - Streams on sim-core's table (TST's 55 own rows, `board` the alias of `governance`, ids 4, 5, 15, 16, 18 kept); money, dmath and the generic errors are sim-core's (TST's copies deleted; `times_over` and `ceil_div` in `tst/sim/money_ext.py` until sim-core 0.4).
   - The ledger is sim-core's: TST's two-book `Chart`, `LedgerEntry.entity_id`, the division in `LedgerLine.dims`, balances keyed (company, account, "USD"). Migration `0023_geo.py`'s import of `BP_DENOMINATOR` now names `simcore.kernel.money` (Reece, 2026-11-29; the same constant).

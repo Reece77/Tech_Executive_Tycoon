@@ -17,6 +17,8 @@ function isActivatingTarget(target: EventTarget | null): boolean {
 export interface ExtraHotkeys {
   onHoliday?: () => void; // H (M7b)
   onHelp?: () => void; // ? shows every shortcut (M7b)
+  onGroup?: (letter: string) => void; // G then a group's letter (M64)
+  onTab?: (by: -1 | 1) => void; // [ and ] step through a destination's tabs (M64)
 }
 
 /** The search box of the table on screen (M7b: `/` focuses it). */
@@ -31,13 +33,16 @@ export function focusTableSearch(): boolean {
 }
 
 /** Space/Enter -> Continue; 1-9 and 0 -> jump to the Nth left-nav screen; H -> Holiday;
- *  / -> the table search; ? -> the shortcut list. */
+ *  / -> the table search; ? -> the shortcut list; G then a letter -> that group (M64); [ and ]
+ *  -> the previous and next tab (M64). After G, the next key is the group's letter, whatever it
+ *  is (no timer): G then a key that names no group does nothing. */
 export function useGameHotkeys(
   onContinue: () => void,
   onJump: (index: number) => void,
   extra: ExtraHotkeys = {},
 ) {
   const handlers = useRef({ onContinue, onJump, extra });
+  const afterG = useRef(false);
   useEffect(() => {
     handlers.current = { onContinue, onJump, extra };
   });
@@ -46,6 +51,23 @@ export function useGameHotkeys(
     function onKeyDown(event: KeyboardEvent) {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       if (isTypingTarget(event.target)) return;
+      if (afterG.current) {
+        afterG.current = false;
+        if (/^[a-z]$/i.test(event.key)) {
+          event.preventDefault();
+          handlers.current.extra.onGroup?.(event.key.toUpperCase());
+        }
+        return;
+      }
+      if ((event.key === 'g' || event.key === 'G') && handlers.current.extra.onGroup) {
+        afterG.current = true;
+        event.preventDefault();
+        return;
+      }
+      if (event.key === '[' || event.key === ']') {
+        handlers.current.extra.onTab?.(event.key === '[' ? -1 : 1);
+        return;
+      }
       if (event.key === ' ' || event.key === 'Enter') {
         if (isActivatingTarget(event.target)) return;
         event.preventDefault();

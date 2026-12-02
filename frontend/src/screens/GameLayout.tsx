@@ -15,9 +15,9 @@ import { TopBar } from '../components/TopBar';
 import { UnlockToasts } from '../components/UnlockToast';
 import { useAdvance, useEvents, useFinanceSummary, useHoliday, useOverview } from '../hooks/api';
 import { useContinueUntil } from '../hooks/modes';
-import { usePalette } from '../hooks/onboarding';
+import { usePalette, useUnlockedKeys } from '../hooks/onboarding';
 import { useGameHotkeys } from '../hooks/useGameHotkeys';
-import { answerHref, NAV_ITEMS } from '../lib/nav';
+import { answerHref, groupJump, NAV_ITEMS, tabStep } from '../lib/nav';
 import { usePaletteHotkey } from '../lib/palette';
 import { pushRecent } from '../lib/recent';
 import { installReadOnlyGuard, setReadOnly, useSetAside } from '../lib/setAside';
@@ -28,6 +28,8 @@ export function GameLayout() {
   const { saveId = '' } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const here = location.pathname.replace(`/game/${saveId}/`, '');
+  const unlocked = useUnlockedKeys(saveId);
   const overview = useOverview(saveId);
   const summary = useFinanceSummary(saveId);
   const advance = useAdvance(saveId);
@@ -60,7 +62,6 @@ export function GameLayout() {
     () => new Map((palette.data?.entries ?? []).map((e) => [e.path, e] as const)),
     [palette.data],
   );
-  const here = location.pathname.replace(`/game/${saveId}/`, '');
   useEffect(() => {
     const entry = names.get(here);
     if (entry) pushRecent(saveId, { label: entry.label, path: entry.path, kind: entry.kind });
@@ -95,7 +96,19 @@ export function GameLayout() {
       const item = NAV_ITEMS[index];
       if (item) void navigate(`/game/${saveId}/${item.path}`);
     },
-    { onHoliday, onHelp: () => setHelpOpen(true) },
+    {
+      onHoliday,
+      onHelp: () => setHelpOpen(true),
+      // M64 (docs/ui/navigation.md): G + a group's letter, and [ ] through a destination's tabs
+      onGroup: (letter) => {
+        const to = groupJump(letter, here, unlocked);
+        if (to) void navigate(`/game/${saveId}/${to}`);
+      },
+      onTab: (by) => {
+        const to = tabStep(here, by, unlocked);
+        if (to) void navigate(`/game/${saveId}/${to}`);
+      },
+    },
   );
 
   return (
