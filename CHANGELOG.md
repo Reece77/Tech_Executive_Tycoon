@@ -24,6 +24,9 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M61 v7 balance pass one (lane A; `docs/tasks/M61-v7-balance-pass-one.md`'s decisions):
+  - **State fixtures re-recorded** (CI weekly `record-fixture` parts, run 46810989835 on d02ef2b): `m37_pre_2040_hashes.json` and `m32_history.json` because M56's move onto sim-core changed the state digest (both fail on `main` from turn 0: nightly 46749348582), and with them `m45_dynasty_hashes.json`, because M61's balance changes (the CMO's default marketing at 10% of revenue, the acquirer's revenue-and-10%-of-cash rule) move the dynasty runs from 2056 (turns 561-595). M30's state cache and the golden snapshots are unchanged.
+
 - M64 interface audit and information architecture (lane B, v7 round 1; no migration, no engine change; golden snapshots and M30's state cache unchanged; `docs/tasks/M64-interface-audit.md`'s decisions):
   - **The audit** (`docs/ui/audit.md`): every one of the 69 routes with its purpose, data, tables, links, unlock, overlaps, consistency problems and a verdict, and 83 screenshots at 1440 × 900 (`docs/ui/screens/`, made by `docs/ui/shoot.mjs` from the practice saves). It found History's timeline failing on long games (a follow-up for the API).
   - **The navigation map** (`docs/ui/navigation.md`; Reece, 2026-12-02: the defaults): 53 side-bar entries become 30 destinations in 7 groups (Desk, People, Products, Industries, Supply chain, Finance, World), the open destination's tabs beneath it; Saves joins Settings in the top bar; breadcrumbs follow destinations. Every route has a home on the map (`ROUTE_HOMES`); the new paths and their redirects go live with M66.
