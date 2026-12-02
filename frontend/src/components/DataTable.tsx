@@ -1,18 +1,42 @@
+import { NativeSelect, TextInput } from '@mantine/core';
 import type { ReactTable, RowData } from '@tanstack/react-table';
-import { useLayoutEffect, useRef, useState, type HTMLAttributes, type UIEvent } from 'react';
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+  type UIEvent,
+} from 'react';
+import { TABLE_SEARCH_ATTR } from '../hooks/useGameHotkeys';
 import {
   ROW_PX,
   VIEW_PX,
   columnTerm,
+  headerText,
   rowWindow,
   WINDOW_FROM,
   type GameTableFeatures,
 } from '../lib/table';
+import { filterText, queryWords, rowMatches } from '../lib/tableFilter';
 import type { TableViewsApi } from '../hooks/useTableViews';
+import { ColumnsMenu } from './ColumnsMenu';
 import { Term } from './Term';
 import { ViewsMenu } from './ViewsMenu';
 
 const ARROWS = { asc: ' ▲', desc: ' ▼' } as const;
+
+/** The filter box above a table (M64). Without `match`, a row matches when every word of the
+ * query appears in one of its visible cells' values (or the chosen column's, with `byColumn`). */
+export interface TableFilter<T> {
+  label?: string; // the box's accessible name
+  placeholder?: string;
+  match?: (row: T, words: string[]) => boolean;
+  byColumn?: boolean; // a select to search one column instead of all
+  testId?: string;
+  initial?: string; // the query the box opens with (e.g. from the URL)
+}
 
 interface Props<T extends RowData> {
   table: ReactTable<GameTableFeatures, T>;
@@ -22,6 +46,9 @@ interface Props<T extends RowData> {
   empty?: string;
   rowProps?: (row: T) => HTMLAttributes<HTMLTableRowElement>; // e.g. draggable rows (Org)
   views?: TableViewsApi; // saved column views (M7b): the menu shows above the table
+  filter?: TableFilter<T>; // M64: a filter box above the table (`/` focuses it)
+  columnsMenu?: boolean; // M64: a column chooser for a table without saved views
+  toolbar?: ReactNode; // M64: the screen's own controls, left of the filter
 }
 
 /** Table markup for a TanStack table: header click sorts, wide tables scroll in the panel. */
@@ -33,8 +60,33 @@ export function DataTable<T extends RowData>({
   empty,
   rowProps,
   views,
+  filter,
+  columnsMenu,
+  toolbar,
 }: Props<T>) {
-  const rows = table.getRowModel().rows;
+  const [query, setQuery] = useState(filter?.initial ?? '');
+  const [scope, setScope] = useState('');
+  const allRows = table.getRowModel().rows;
+  const words = queryWords(query);
+  const visibleColumns = table.getVisibleLeafColumns();
+  const scopeOptions = useMemo(
+    () =>
+      visibleColumns
+        .filter((c) => c.accessorFn !== undefined && headerText(c) !== c.id)
+        .map((c) => ({ value: c.id, label: headerText(c) })),
+    [visibleColumns],
+  );
+  const rows =
+    !filter || words.length === 0
+      ? allRows
+      : allRows.filter((row) => {
+          if (filter.match && !scope) return filter.match(row.original, words);
+          const cells = row
+            .getVisibleCells()
+            .filter((c) => (scope ? c.column.id === scope : true))
+            .map((c) => filterText(c.getValue()));
+          return rowMatches(cells, words);
+        });
   const windowed = rows.length > WINDOW_FROM;
   const wrap = useRef<HTMLDivElement>(null);
   const firstRow = useRef<HTMLTableRowElement>(null);
@@ -102,7 +154,9 @@ export function DataTable<T extends RowData>({
           {rows.length === 0 ? (
             <tr>
               <td className="tst-muted" colSpan={columns}>
-                {empty ?? 'Nothing to show.'}
+                {words.length > 0 && allRows.length > 0
+                  ? `No rows match “${query.trim()}”.`
+                  : (empty ?? 'Nothing to show.')}
               </td>
             </tr>
           ) : (
@@ -139,11 +193,43 @@ export function DataTable<T extends RowData>({
       </table>
     </div>
   );
-  if (!views) return body;
+  const chooser = views ? (
+    <ViewsMenu table={table} views={views} label={label} />
+  ) : columnsMenu ? (
+    <ColumnsMenu table={table} label={label} />
+  ) : null;
+  if (!chooser && !filter && !toolbar) return body;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <ViewsMenu table={table} views={views} label={label} />
+      <div className="tst-table-toolbar">
+        {toolbar}
+        <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', alignItems: 'center' }}>
+          {filter?.byColumn && (
+            <NativeSelect
+              w={150}
+              aria-label={`Search in a column of ${label}`}
+              value={scope}
+              onChange={(e) => setScope(e.currentTarget.value)}
+              data={[{ value: '', label: 'Every column' }, ...scopeOptions]}
+              data-testid="table-filter-scope"
+            />
+          )}
+          {filter && (
+            <TextInput
+              w={220}
+              type="search"
+              placeholder={filter.placeholder ?? 'Filter  ( / )'}
+              aria-label={filter.label ?? `Filter ${label}`}
+              {...{ [TABLE_SEARCH_ATTR]: '' }}
+              leftSection={<span style={{ fontSize: 12 }}>Filter</span>}
+              leftSectionWidth={48}
+              value={query}
+              onChange={(e) => setQuery(e.currentTarget.value)}
+              data-testid={filter.testId ?? 'table-filter'}
+            />
+          )}
+          {chooser}
+        </div>
       </div>
       {body}
     </div>

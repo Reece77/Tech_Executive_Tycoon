@@ -117,3 +117,17 @@ export function scoreNote(s: {
   ].join(', ');
   return s.last_december == null ? parts : `${parts}; last December ${s.last_december}`;
 }
+
+/** M64: a count with thousands separators, fixed to the en-US grouping so every screen reads
+ * the same ("1,367,560"); `digits` decimal places (default none). */
+export function formatCount(value: number, digits = 0): string {
+  return value.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+/** M64: a share as a percentage: 0.153 -> "15.3%" (`digits` places, default 1). */
+export function formatPercent(share: number, digits = 1): string {
+  return `${(share * 100).toFixed(digits)}%`;
+}
