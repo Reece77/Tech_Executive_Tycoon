@@ -11,6 +11,7 @@ export interface PageTab {
   label: string;
   to?: string; // a tab with its own URL (a link); without it, `onSelect` switches the view
   count?: number;
+  testId?: string; // default page-tab-<key>
 }
 
 export function PageLayout({
@@ -66,7 +67,7 @@ export function PageLayout({
                 role="tab"
                 aria-selected={selected}
                 className="tst-tab"
-                data-testid={`page-tab-${t.key}`}
+                data-testid={t.testId ?? `page-tab-${t.key}`}
               >
                 {body}
               </Link>
@@ -78,7 +79,7 @@ export function PageLayout({
                 aria-selected={selected}
                 className="tst-tab"
                 onClick={() => onSelectTab?.(t.key)}
-                data-testid={`page-tab-${t.key}`}
+                data-testid={t.testId ?? `page-tab-${t.key}`}
                 style={{
                   background: 'transparent',
                   borderTop: 0,

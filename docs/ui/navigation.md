@@ -6,7 +6,7 @@ Built from the audit (`docs/ui/audit.md`): 69 routes, 53 navigation entries in 8
 
 ## The shape
 
-- **30 destinations in 8 groups** (today: 53 entries). A destination is one side-bar entry; its tabs are the old screens it absorbs, each with its own URL (`/<destination>/<tab>`), so a tab can be bookmarked, linked from the inbox and found by search.
+- **30 destinations in 7 groups** (today: 53 entries in 8 groups). The page shown to Reece said 8 groups by a counting slip; the groups and destinations it listed, and Reece approved, are these seven. A destination is one side-bar entry; its tabs are the old screens it absorbs, each with its own URL (`/<destination>/<tab>`), so a tab can be bookmarked, linked from the inbox and found by search.
 - **Progressive unlocking (M29) is unchanged:** a destination shows once any of its tabs is open; a tab shows once its system is open. "Show everything" opens them all.
 - **Saves and Settings leave the side bar** for the top bar's menu (they are not about the company). Achievements, Scenarios, the editor and mods stay on the main menu.
 - **Search-only:** the guides (`guide/<key>`) and detail pages (a person, a product, a rival, a plant, a car line, a programme) are reached from their tables, the inbox and global search, as now.
@@ -100,7 +100,7 @@ The side bar's top bar menu keeps **Saves** (`saves`) and **Settings** (`setting
 
 ## Questions for Reece
 
-1. **The 30 destinations and 8 groups above:** approve, or change any? (Default: as above.)
+1. **The 30 destinations and groups above (seven; the question said 8):** approve, or change any? (Default: as above.)
 2. **New paths with redirects** (as above), or keep every old path and only regroup the side bar? (Default: new paths: the brief asks for a redirect for every old route, and paths such as `products/pharma` mislead once Health is its own destination.)
 3. **Saves and Settings to the top bar's menu**, out of the side bar? (Default: yes.)
 4. **Keyboard:** keep `1`–`0` as today and add `G` + letter for groups? (Default: yes; digits stay because flows and habits use them.)
