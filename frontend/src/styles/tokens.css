@@ -254,6 +254,16 @@ a {
   color: var(--tst-text);
   font-weight: 600;
 }
+/* M64: the open destination's tabs, beneath it in the side bar. */
+.tst-navtab {
+  padding: 5px 12px 5px 46px;
+  font-size: 13px;
+  min-height: 24px;
+}
+.tst-navtab[aria-current='page'] {
+  background: transparent;
+  color: var(--tst-accent);
+}
 .tst-navlink[data-dimmed='true'] {
   color: var(--tst-muted);
 }

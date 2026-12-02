@@ -308,6 +308,18 @@ export function TopBar({
             Settings
           </Button>
         )}
+        {overview && (
+          // M64: Saves and Settings sit in the top bar, out of the side bar (key 0 still jumps)
+          <Button
+            component={Link}
+            to={`/game/${overview.save_id}/saves`}
+            variant="default"
+            h={44}
+            data-testid="saves-button"
+          >
+            Saves
+          </Button>
+        )}
         {onHoliday && (
           <Button
             variant="default"
