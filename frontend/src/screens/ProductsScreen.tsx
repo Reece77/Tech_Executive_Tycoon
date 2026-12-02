@@ -5,7 +5,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { KpiTile } from '../components/KpiTile';
 import { LifecycleChip } from '../components/LifecycleChip';
-import { LoadError, Loading, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading } from '../components/ScreenState';
+import { PageLayout } from '../components/PageLayout';
 import {
   useCategories,
   useCreateProduct,
@@ -31,6 +32,19 @@ import { useTableViews } from '../hooks/useTableViews';
 
 const helper = createColumnHelper<GameTableFeatures, Product>();
 
+// M64: the screens Products linked to before the map; Research is now a tab, Markets, Hardware
+// and Cloud destinations of their own (docs/ui/navigation.md). Kept as one line of links.
+const RELATED: readonly (readonly [string, string, string])[] = [
+  ['products/infrastructure', 'Infrastructure', 'infrastructure-link'],
+  ['products/hardware', 'Hardware', 'hardware-link'],
+  ['products/markets', 'Markets', 'markets-link'],
+  ['products/exploration', 'Exploration', 'exploration-link'],
+  ['products/mines', 'Mines', 'mines-link'],
+  ['products/refineries', 'Refineries', 'refineries-link'],
+  ['products/fabs', 'Fabs', 'fabs-link'],
+  ['competitors/world', 'World', 'world-link'],
+];
+
 export function ProductsScreen() {
   const { saveId = '' } = useParams();
   const products = useProducts(saveId);
@@ -50,87 +64,44 @@ export function ProductsScreen() {
     );
   }
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <>
+    <PageLayout
+      title="Products"
+      subtitle={`${products.data.length} product${products.data.length === 1 ? '' : 's'}`}
+      tabs={[
+        { key: 'portfolio', label: 'Portfolio', to: `/game/${saveId}/products` },
+        // Products always linked Research (before M64 too); its screen explains how it opens
+        {
+          key: 'research',
+          label: 'Research',
+          to: `/game/${saveId}/products/research`,
+          testId: 'research-link',
+        },
+      ]}
+      activeTab="portfolio"
+      tabsLabel="Products"
+      actions={
+        <>
+          <span className="tst-muted" style={{ fontSize: 13 }}>
+            Related:
+          </span>
+          {RELATED.map(([path, label, testId]) => (
             <Link
-              to={`/game/${saveId}/products/markets`}
+              key={path}
+              to={`/game/${saveId}/${path}`}
               style={{ fontSize: 13 }}
-              data-testid="markets-link"
+              data-testid={testId}
             >
-              Markets
+              {label}
             </Link>
-            <Link
-              to={`/game/${saveId}/products/research`}
-              style={{ fontSize: 13 }}
-              data-testid="research-link"
-            >
-              Research
-            </Link>
-            <Link
-              to={`/game/${saveId}/products/infrastructure`}
-              style={{ fontSize: 13 }}
-              data-testid="infrastructure-link"
-            >
-              Infrastructure
-            </Link>
-            <Link
-              to={`/game/${saveId}/products/hardware`}
-              style={{ fontSize: 13 }}
-              data-testid="hardware-link"
-            >
-              Hardware
-            </Link>
-            <Link
-              to={`/game/${saveId}/products/exploration`}
-              style={{ fontSize: 13 }}
-              data-testid="exploration-link"
-            >
-              Exploration
-            </Link>
-            <Link
-              to={`/game/${saveId}/competitors/world`}
-              style={{ fontSize: 13 }}
-              data-testid="world-link"
-            >
-              World
-            </Link>
-            <Link
-              to={`/game/${saveId}/products/refineries`}
-              style={{ fontSize: 13 }}
-              data-testid="refineries-link"
-            >
-              Refineries
-            </Link>
-            <Link
-              to={`/game/${saveId}/products/fabs`}
-              style={{ fontSize: 13 }}
-              data-testid="fabs-link"
-            >
-              Fabs
-            </Link>
-            <Link
-              to={`/game/${saveId}/products/mines`}
-              style={{ fontSize: 13 }}
-              data-testid="mines-link"
-            >
-              Mines
-            </Link>
-            <Button
-              variant="default"
-              style={{ marginLeft: 'auto' }}
-              onClick={() => setCreating(true)}
-              data-testid="new-product"
-            >
-              New product · {meta.data.energy_costs.create_product}
-            </Button>
-          </>
-        }
-      >
-        Products
-      </ScreenTitle>
-      <PortfolioTiles portfolio={portfolio.data} />
+          ))}
+          <Button variant="default" onClick={() => setCreating(true)} data-testid="new-product">
+            New product · {meta.data.energy_costs.create_product}
+          </Button>
+        </>
+      }
+      summary={<PortfolioTiles portfolio={portfolio.data} />}
+      testId="products-page"
+    >
       <PortfolioTable saveId={saveId} products={products.data} />
       <p className="tst-muted" style={{ margin: 0, fontSize: 12 }}>
         Scores run 0–100. Development pace shows how fast the assigned team is working against the
@@ -145,13 +116,13 @@ export function ProductsScreen() {
           initialSegment={params.get('segment')}
         />
       )}
-    </>
+    </PageLayout>
   );
 }
 
 function PortfolioTiles({ portfolio: p }: { portfolio: Portfolio }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+    <div style={{ display: 'contents' }}>
       <KpiTile
         term="kpi.mrr"
         label="Monthly revenue (MRR)"
@@ -342,6 +313,7 @@ function PortfolioTable({ saveId, products }: { saveId: string; products: Produc
       label="Your products"
       rowTestId="product-row"
       empty="No products yet. Create one with New product."
+      filter={{ byColumn: true, placeholder: 'Product or category  ( / )' }}
     />
   );
 }

@@ -3,11 +3,12 @@
 // Counter with a raise (the raise dialog shows the new band) and Let them decide.
 import { Button } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { RaiseDialog } from '../components/PersonOrg';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { PageLayout } from '../components/PageLayout';
 import {
   useApproaches,
   useNews,
@@ -42,56 +43,38 @@ export function CompetitorsScreen() {
   const r = rivals.data;
   const month = news.data.months[0];
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <>
-            <span className="tst-muted" style={{ fontSize: 13 }} data-testid="rival-counts">
-              {r.established} established · {r.startups_alive} startups alive · {r.startups_failed}{' '}
-              failed
-            </span>
-            <Link to={`/game/${saveId}/competitors/rankings`} data-testid="rankings-link">
-              Rankings
-            </Link>
-            <Link to={`/game/${saveId}/competitors/world`} data-testid="world-link">
-              World
-            </Link>
-            <Link to={`/game/${saveId}/competitors/world-news`} data-testid="world-news-link">
-              World news
-            </Link>
-            <div
-              role="group"
-              aria-label="Filter rivals"
-              style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}
-            >
-              {VIEWS.map((v) => (
-                <Button
-                  key={v.key}
-                  size="sm"
-                  variant={view === v.key ? 'filled' : 'default'}
-                  aria-pressed={view === v.key}
-                  onClick={() => setView(v.key)}
-                >
-                  {v.label}
-                </Button>
-              ))}
-            </div>
-          </>
-        }
-      >
-        Competitors
-      </ScreenTitle>
-      {approaches.data.map((a) => (
-        <ApproachPanel key={a.approach_id} saveId={saveId} approach={a} />
-      ))}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-        <section aria-label="Rivals" style={{ flex: '3 1 640px', minWidth: 0 }}>
-          <RivalTable saveId={saveId} rows={r.rivals} />
-        </section>
-        <Panel
-          title="Market news"
-          style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 8 }}
-        >
+    <PageLayout
+      title="Competitors"
+      subtitle={
+        <span data-testid="rival-counts">
+          {r.established} established · {r.startups_alive} startups alive · {r.startups_failed}{' '}
+          failed
+        </span>
+      }
+      tabs={[
+        { key: 'rivals', label: 'Rivals', to: `/game/${saveId}/competitors` },
+        {
+          key: 'rankings',
+          label: 'Rankings',
+          to: `/game/${saveId}/competitors/rankings`,
+          testId: 'rankings-link',
+        },
+        {
+          key: 'news',
+          label: 'News',
+          to: `/game/${saveId}/competitors/world-news`,
+          testId: 'world-news-link',
+        },
+      ]}
+      activeTab="rivals"
+      tabsLabel="Competitors"
+      actions={
+        <Link to={`/game/${saveId}/competitors/world`} data-testid="world-link">
+          Geopolitics
+        </Link>
+      }
+      side={
+        <Panel title="Market news" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {(news.data?.headlines ?? []).length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {(news.data?.headlines ?? []).map((h) => (
@@ -126,12 +109,46 @@ export function CompetitorsScreen() {
             Earlier months in the inbox
           </Link>
         </Panel>
-      </div>
-    </>
+      }
+      testId="competitors-page"
+    >
+      {approaches.data.map((a) => (
+        <ApproachPanel key={a.approach_id} saveId={saveId} approach={a} />
+      ))}
+      <section aria-label="Rivals">
+        <RivalTable
+          saveId={saveId}
+          rows={r.rivals}
+          toolbar={
+            <div role="group" aria-label="Filter rivals" style={{ display: 'flex', gap: 8 }}>
+              {VIEWS.map((v) => (
+                <Button
+                  key={v.key}
+                  size="sm"
+                  variant={view === v.key ? 'filled' : 'default'}
+                  aria-pressed={view === v.key}
+                  onClick={() => setView(v.key)}
+                >
+                  {v.label}
+                </Button>
+              ))}
+            </div>
+          }
+        />
+      </section>
+    </PageLayout>
   );
 }
 
-function RivalTable({ saveId, rows }: { saveId: string; rows: RivalRow[] }) {
+function RivalTable({
+  saveId,
+  rows,
+  toolbar,
+}: {
+  saveId: string;
+  rows: RivalRow[];
+  toolbar?: ReactNode;
+}) {
   const columns = useMemo(
     () =>
       helper.columns([
@@ -212,6 +229,8 @@ function RivalTable({ saveId, rows }: { saveId: string; rows: RivalRow[] }) {
       label="Rivals"
       rowTestId="rival-row"
       empty="No rivals in this view."
+      toolbar={toolbar}
+      filter={{ byColumn: true, placeholder: 'Rival, style or market  ( / )' }}
     />
   );
 }

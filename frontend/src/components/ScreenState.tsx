@@ -1,4 +1,4 @@
-import { Alert, Center, Loader } from '@mantine/core';
+import { Alert, Button, Center, Loader } from '@mantine/core';
 import type { CSSProperties, ReactNode } from 'react';
 
 /** Loading and error states shared by every screen. */
@@ -10,11 +10,50 @@ export function Loading({ label = 'Loading' }: { label?: string }) {
   );
 }
 
-export function LoadError({ title, error }: { title: string; error: Error | null }) {
+/** A failed load: what failed, the server's message, and (M64) Try again when the screen can
+ * refetch. */
+export function LoadError({
+  title,
+  error,
+  onRetry,
+}: {
+  title: string;
+  error: Error | null;
+  onRetry?: () => void;
+}) {
   return (
     <Alert color="red" title={title} role="alert">
-      {error?.message ?? 'Unknown error'}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+        <span>{error?.message ?? 'Unknown error'}</span>
+        {onRetry && (
+          <Button size="compact-sm" variant="white" color="red" onClick={onRetry}>
+            Try again
+          </Button>
+        )}
+      </div>
     </Alert>
+  );
+}
+
+/** M64: an empty state that says what is missing and what to do about it (docs/ui/components.md):
+ * one line of title, an optional sentence, and an optional action. */
+export function EmptyState({
+  title,
+  children,
+  action,
+  testId,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+  testId?: string;
+}) {
+  return (
+    <div className="tst-empty" data-testid={testId ?? 'empty-state'}>
+      <strong>{title}</strong>
+      {children && <span>{children}</span>}
+      {action && <div>{action}</div>}
+    </div>
   );
 }
 

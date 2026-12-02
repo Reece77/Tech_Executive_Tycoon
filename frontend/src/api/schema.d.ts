@@ -7844,6 +7844,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Search
+         * @description People, products, facilities, rivals and news matching every word of `q`.
+         */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta/scenarios": {
         parameters: {
             query?: never;
@@ -15239,6 +15259,43 @@ export interface components {
             speaker: string;
             /** Steps */
             steps: components["schemas"]["tst__api__schemas__onboarding__StepOut"][];
+        };
+        /** GlobalSearchOut */
+        GlobalSearchOut: {
+            /** Query */
+            query: string;
+            /**
+             * Total
+             * @description Matches before the limit
+             */
+            total: number;
+            /**
+             * Results
+             * @description Best first: names starting with the query, then people, products, facilities, rivals and news
+             */
+            results: components["schemas"]["GlobalSearchResultOut"][];
+        };
+        /** GlobalSearchResultOut */
+        GlobalSearchResultOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "person" | "product" | "facility" | "rival" | "news";
+            /** Id */
+            id: number;
+            /** Label */
+            label: string;
+            /**
+             * Detail
+             * @description A role, a category, a place, 'Rival' or a news item's date
+             */
+            detail: string;
+            /**
+             * Path
+             * @description The route under /game/<save>/
+             */
+            path: string;
         };
         /**
          * GlossaryOut
@@ -56108,6 +56165,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlobalSearchOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
         };

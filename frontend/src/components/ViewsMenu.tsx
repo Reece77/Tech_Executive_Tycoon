@@ -2,15 +2,10 @@ import { Button, Checkbox, Menu, Modal, TextInput } from '@mantine/core';
 import type { ReactTable, RowData } from '@tanstack/react-table';
 import { useState } from 'react';
 import { DEFAULT_VIEW, sortSummary, type TableViewsApi } from '../hooks/useTableViews';
-import type { GameTableFeatures } from '../lib/table';
+import { headerText, type GameTableFeatures } from '../lib/table';
 
 // The "Views for <table>" menu (M7b, wireframe: Tooltips, views and the COO): the built-in
 // Default and saved views with their sort, "Save current as…", and Columns (show, hide, move).
-
-function headerText(column: { id: string; columnDef: { header?: unknown } }): string {
-  const h = column.columnDef.header;
-  return typeof h === 'string' && h ? h : column.id;
-}
 
 export function ViewsMenu<T extends RowData>({
   table,

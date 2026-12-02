@@ -254,6 +254,16 @@ a {
   color: var(--tst-text);
   font-weight: 600;
 }
+/* M64: the open destination's tabs, beneath it in the side bar. */
+.tst-navtab {
+  padding: 5px 12px 5px 46px;
+  font-size: 13px;
+  min-height: 24px;
+}
+.tst-navtab[aria-current='page'] {
+  background: transparent;
+  color: var(--tst-accent);
+}
 .tst-navlink[data-dimmed='true'] {
   color: var(--tst-muted);
 }
@@ -434,4 +444,82 @@ a {
 }
 .tst-crumbs a:hover {
   color: var(--tst-text);
+}
+
+/* M64: the shared table's toolbar (filter, column scope, views or columns menu). */
+.tst-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* M64: PageLayout (docs/ui/components.md): header, tabs, summary strip, main and side. */
+.tst-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.tst-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.tst-page-head h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.tst-page-sub {
+  color: var(--tst-muted);
+  font-size: 13px;
+}
+.tst-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.tst-page-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tst-page-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.tst-page-body--side {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.tst-page-main,
+.tst-page-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .tst-page-body--side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* M64: the shared empty state. */
+.tst-empty {
+  border: 1px dashed var(--tst-border);
+  border-radius: var(--tst-radius);
+  padding: 16px;
+  color: var(--tst-text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tst-empty strong {
+  color: var(--tst-text);
+  font-weight: 600;
 }

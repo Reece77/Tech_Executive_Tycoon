@@ -1,13 +1,17 @@
 import { Modal, TextInput } from '@mantine/core';
+import { useDebouncedValue } from '@mantine/hooks';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { usePalette, useUnlockedKeys, type PaletteEntry } from '../hooks/onboarding';
-import { isOpen, SCREENS } from '../lib/nav';
+import { useUnlockedKeys } from '../hooks/onboarding';
+import { useSearch, type SearchResult } from '../hooks/search';
+import { destinationOf, isOpen, SCREENS } from '../lib/nav';
 import { matchOptions, type Option } from '../lib/palette';
 import { pushRecent, readRecent } from '../lib/recent';
 
-// The command palette (M29, 42.4): Ctrl+K (or Cmd+K) jumps to any open screen, person,
-// product, facility or rival by name. With nothing typed it lists recent items.
+// The command palette (M29, 42.4; M64 global search): Ctrl+K (or Cmd+K) jumps to any open
+// screen, matched here by its name or its destination's, or to a person, product, facility,
+// rival or news item, found by the read-only /search route. With nothing typed it lists recent
+// items.
 
 const MAX_SHOWN = 12;
 const KIND_LABELS: Record<string, string> = {
@@ -16,9 +20,11 @@ const KIND_LABELS: Record<string, string> = {
   product: 'Product',
   facility: 'Facility',
   rival: 'Rival',
+  news: 'News',
 };
+const SEARCH_DEBOUNCE_MS = 120; // typing pause before the server search (a display delay)
 
-function toOption(e: PaletteEntry): Option {
+function toOption(e: SearchResult): Option {
   return { key: `${e.kind}-${e.id}`, label: e.label, detail: e.detail, kind: e.kind, path: e.path };
 }
 
@@ -48,24 +54,31 @@ export function CommandPalette({
 function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void }) {
   const navigate = useNavigate();
   const unlocked = useUnlockedKeys(saveId);
-  const palette = usePalette(saveId);
   const [query, setQuery] = useState('');
+  const [debounced] = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
+  const search = useSearch(saveId, debounced);
   const [index, setIndex] = useState(0);
   const [recent] = useState(() => readRecent(saveId));
 
-  const options = useMemo<Option[]>(() => {
-    const screens = SCREENS.filter((s) => isOpen(s, unlocked)).map((s) => ({
-      key: `screen-${s.path}`,
-      label: s.label,
-      detail: 'Screen',
-      kind: 'screen',
-      path: s.path,
-    }));
-    return [...screens, ...(palette.data?.entries ?? []).map(toOption)];
-  }, [palette.data, unlocked]);
-
+  const screens = useMemo<Option[]>(
+    () =>
+      SCREENS.filter((s) => isOpen(s, unlocked)).map((s) => {
+        const d = destinationOf(s.path);
+        return {
+          key: `screen-${s.path}`,
+          label: s.label,
+          detail: d && d.label !== s.label ? `Screen · ${d.label}` : 'Screen',
+          kind: 'screen',
+          path: s.path,
+        };
+      }),
+    [unlocked],
+  );
+  // Screens first (matched here), then the server's results for the same words.
+  const found =
+    search.data && search.data.query === query.trim() ? search.data.results.map(toOption) : [];
   const shown: Option[] = query.trim()
-    ? matchOptions(options, query).slice(0, MAX_SHOWN)
+    ? [...matchOptions(screens, query), ...found].slice(0, MAX_SHOWN)
     : recent.map((r) => ({ key: `recent-${r.path}`, ...r, detail: KIND_LABELS[r.kind] ?? '' }));
 
   const go = (o: Option) => {
@@ -78,9 +91,9 @@ function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void 
     <>
       <TextInput
         data-autofocus
-        placeholder="A screen, person, product, facility or rival"
+        placeholder="A screen, person, product, facility, rival or news"
         value={query}
-        aria-label="Search screens, people, products, facilities and rivals"
+        aria-label="Search screens, people, products, facilities, rivals and news"
         data-testid="palette-input"
         onChange={(e) => {
           setQuery(e.currentTarget.value);
@@ -128,13 +141,13 @@ function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void 
           >
             <span>{o.label}</span>
             <span className="tst-muted" style={{ fontSize: 12 }}>
-              {o.kind === 'screen' ? 'Screen' : `${KIND_LABELS[o.kind] ?? o.kind} · ${o.detail}`}
+              {o.kind === 'screen' ? o.detail : `${KIND_LABELS[o.kind] ?? o.kind} · ${o.detail}`}
             </span>
           </button>
         ))}
         {query.trim() && shown.length === 0 && (
           <p className="tst-muted" style={{ margin: '8px', fontSize: 13 }}>
-            {palette.isPending ? 'Loading…' : 'Nothing matches.'}
+            {search.isFetching || debounced !== query ? 'Searching…' : 'Nothing matches.'}
           </p>
         )}
       </div>
