@@ -12,6 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final
 
+from simcore.kernel.money import times
+
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidModeError
 from tst.sim.ledger import LedgerBalances
@@ -222,7 +224,7 @@ def apply_start(state: GameState, key: str, data: GameData) -> GameState:
     for seg in state.segments_of(rival.id):
         mine = spec.segments.get(seg.segment)
         if mine is not None:
-            price = round(mine.price_dollars * CENTS_A_DOLLAR * cut.share)
+            price = times(round(mine.price_dollars * CENTS_A_DOLLAR), cut.share)
             state = with_product_segment(state, replace(seg, price_cents=price))
     if cut.quality is not None:
         from tst.sim.state import with_product

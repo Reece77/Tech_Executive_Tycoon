@@ -76,6 +76,8 @@
    Final table (`tst.balance.m65.run_table`, 4 workers): found_and_ship 10/10 sensible, 0/10 passive; series_a 10/10, 0/10; rival_war 10/10, 0/10; scale_to_ipo 10/10, 0/10; first_acquisition 10/10, 0/10. The guard is nightly (`tests/balance/test_m65_balance.py`); unit tests play chapter 1 on seed 1 both ways.
 10. **History's crash** was verified on the audit's own save (`tools/v6_save.py ... audit --strategy full_integrator --turns 200 --seed 1`): HTTP 500 before the fix, 200 with 4,695 rows after.
 
+11. **An inherited miss (CLAUDE.md section 9 rule 3):** `check (timing)`'s M60 late-month budget is red on `main` itself: run 47185755916 on b6e86ef (M65's base) failed `test_a_late_v6_month[2100]` (adjusted worst 1,044 ms against 1,000 ms). On M65's branch (run 47204055737 on 03716cc) the 2069 month read 1,033 ms worst and 2100 passed. M65 changes nothing in a normal month (the tutorial's checks run only in tutorial saves; What next and the cards are read by the API, not the turn), so the reading is the runner's variance around a budget `main` already misses. It is not M65's to fix; the next performance or engineering milestone owns it.
+
 ## Follow-ups
 
 1. `import tst.sim.fx.cfo` on its own fails with a circular import (`tst.sim.fx.actions` ↔ `tst.sim.actions`); it works once `tst.sim.actions` is loaded, as in the API and the turn. M65's What next test imports `tst.sim.actions` first. A fix belongs to the currency system's owner.

@@ -8,6 +8,7 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from simcore.kernel.money import times
 
 from tst.balance import m65
 from tst.loader import LoadedData
@@ -58,7 +59,7 @@ def test_the_rival_war_start_undercuts_the_player(loaded: LoadedData) -> None:
     for seg in a.segments_of(ra.id):
         mine = spec.segments.get(seg.segment)
         if mine is not None:
-            assert seg.price_cents == round(mine.price_dollars * 100 * ch.undercut.share)
+            assert seg.price_cents == times(round(mine.price_dollars * 100), ch.undercut.share)
 
 
 @settings(max_examples=40, deadline=None)
