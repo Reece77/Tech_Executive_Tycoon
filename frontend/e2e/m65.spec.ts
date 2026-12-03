@@ -26,19 +26,27 @@ async function stepDone(page: Page, key: string): Promise<boolean> {
   return (await page.getByTestId(`coach-step-${key}`).getAttribute('data-done')) === 'true';
 }
 
-/** Recruitment: a software engineer's job post if none is open, then offers (after an
- * interview) to everyone it found, at a little over their ask. */
+/** Recruitment: a software engineer's job post. */
+async function openSearch(page: Page, save: string) {
+  await page.goto(`/game/${save}/recruitment`);
+  await page.getByTestId('search-role').click();
+  await page.getByRole('option', { name: 'Software engineer', exact: true }).click();
+  await page.getByTestId('open-search').click();
+  await expect(page.getByTestId('search-row').first()).toBeVisible();
+}
+
+/** Offers (after an interview) to everyone the newest search found, at a little over their
+ * ask; a new job post once every search has run dry. */
 async function recruit(page: Page, save: string) {
   await page.goto(`/game/${save}/recruitment`);
-  const open = page.getByTestId('search-row').filter({ hasText: /pending|candidate/ });
+  const rows = page.getByTestId('search-row');
+  await expect(rows.first()).toBeVisible(); // the list has loaded (one search at least)
+  const open = rows.filter({ hasText: /pending|candidate/ });
   if ((await open.count()) === 0) {
-    await page.getByTestId('search-role').click();
-    await page.getByRole('option', { name: 'Software engineer', exact: true }).click();
-    await page.getByTestId('open-search').click();
-    await expect(page.getByTestId('search-row').first()).toBeVisible();
+    await openSearch(page, save);
     return;
   }
-  await open.first().getByTestId('select-search').click();
+  await open.last().getByTestId('select-search').click();
   await offerToAll(page, 1.05);
 }
 
@@ -75,7 +83,10 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
   await page.getByTestId('set-price').click();
   await expect(page.getByTestId('price-preview')).toBeHidden();
 
-  for (let month = 0; month < MAX_MONTHS; month++) {
+  await openSearch(page, save);
+  await continueMonth(page);
+
+  for (let month = 1; month < MAX_MONTHS; month++) {
     await page.goto(`/game/${save}/overview`);
     await expect(coach).toBeVisible();
     if ((await page.getByTestId('coach-result').count()) > 0) break;
@@ -116,9 +127,8 @@ test('(b) a guided game shows the Telecom card once, and Guides replays it', asy
   const save = `m65-telecom-${stamp}`;
   tool('telecom', save);
   await page.goto(`/game/${save}/overview`);
-  const card = page.getByTestId('first-unlock-card');
+  const card = page.getByRole('dialog', { name: 'Telecom is open' });
   await expect(card).toBeVisible({ timeout: 30_000 });
-  await expect(card).toContainText('Telecom is open');
   await expect(page.getByTestId('card-telecom')).toContainText('Spectrum licences');
   await expect(page.getByTestId('card-telecom')).toContainText('A first step');
   await expect(page.getByTestId('card-guide')).toHaveAttribute(
@@ -142,11 +152,18 @@ test('(c) expert shows no card, and Settings switches the help level', async ({ 
   await page.request.put(`/api/saves/${save}/help-level`, { data: { level: 'expert' } });
   await page.goto(`/game/${save}/overview`);
   await expect(page.getByTestId('game-date')).not.toHaveText('…');
-  await expect(page.getByTestId('first-unlock-card')).toHaveCount(0);
+  await expect(page.getByTestId('card-telecom')).toHaveCount(0);
   await page.goto(`/game/${save}/settings`);
   const level = page.getByTestId('settings-help-level');
   await expect(level).toBeVisible();
-  await level.getByText('Guided', { exact: true }).click();
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.request().method() === 'PUT' && r.url().endsWith('/help-level') && r.ok(),
+    ),
+    level.getByText('Guided', { exact: true }).click(),
+  ]);
   await page.goto(`/game/${save}/overview`);
-  await expect(page.getByTestId('first-unlock-card')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('dialog', { name: 'Telecom is open' })).toBeVisible({
+    timeout: 30_000,
+  });
 });
