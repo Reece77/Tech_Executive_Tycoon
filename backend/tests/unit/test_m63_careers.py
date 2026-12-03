@@ -180,9 +180,7 @@ def test_reasons_keep_two_years_and_rank_by_size() -> None:
     state, pid = _staffed()
     old = ReasonLog(pid, (ReasonEntry(state.turn - 30, "pay", -5.0),))
     state = state.evolve(careers=replace(state.careers, reasons=(old,)))
-    state = add_reasons(
-        state, [(pid, "manager", -2.0), (pid, "pay", 1.0), (pid, "fit", 0.1)], B
-    )
+    state = add_reasons(state, [(pid, "manager", -2.0), (pid, "pay", 1.0), (pid, "fit", 0.1)], B)
     log = state.careers.reason_log(pid)
     assert log is not None
     assert [e.key for e in log.entries] == ["manager", "pay"]  # trimmed; 0.1 under the floor

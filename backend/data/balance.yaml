@@ -4062,15 +4062,16 @@ talks: # 61: press interviews, crisis conferences and one-to-ones (M49, v6 lane 
     trait_weight: # move -> (personality trait, weight): x (1 + weight x (trait - 10.5) / 9.5) on the move's effect (A)
       praise: [ego, 0.4]
       promise_promotion: [ambition, 0.6]
+      promise: [ambition, 0.6] # M63 (68.5): the promise for their stated wish, as a promotion's
       push_harder: [ambition, -0.8]
       warn: [ego, 0.5]
       listen: [loyalty, 0.3]
       offer_raise: [loyalty, -0.3]
     trait_band: [0.5, 1.5] # the personality factor's bounds
-    effects: { listen: 0.4, promise_promotion: 0.6, offer_raise: 0.5, offer_equity: 0.5, reassign: 0.2, push_harder: -0.2, praise: 0.4, warn: -0.4, neutral: 0.0 } # move -> strength on morale's question (A)
+    effects: { listen: 0.4, promise_promotion: 0.6, offer_raise: 0.5, offer_equity: 0.5, reassign: 0.2, push_harder: -0.2, praise: 0.4, warn: -0.4, promise: 0.6, neutral: 0.0 } # move -> strength on morale's question (A; M63 added promise, the stated wish's promise, as promise_promotion)
     topic_effects: # where a topic's question takes a move differently (A)
-      ambition: { promise_promotion: 0.8, reassign: 0.5, listen: 0.3, push_harder: 0.1 }
-      approach: { listen: 0.3, offer_raise: 0.8, offer_equity: 0.7, promise_promotion: 0.7, praise: 0.3, push_harder: -0.6, warn: -0.8, reassign: 0.2 }
+      ambition: { promise_promotion: 0.8, reassign: 0.5, listen: 0.3, push_harder: 0.1, promise: 0.8 }
+      approach: { listen: 0.3, offer_raise: 0.8, offer_equity: 0.7, promise_promotion: 0.7, praise: 0.3, push_harder: -0.6, warn: -0.8, reassign: 0.2, promise: 0.7 }
       burnout: { listen: 0.6, reassign: 0.7, push_harder: -0.9, praise: 0.2 }
   promises: # 61.2: a promotion promised in a one-to-one, tracked
     months: 12 # months to give the promotion (61.3 target 3)

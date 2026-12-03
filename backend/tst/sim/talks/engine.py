@@ -47,6 +47,8 @@ def check_moves(
         ok = True
         if kind in ("promise", "promise_promotion"):
             ok = bool(q.offer) and talk.offer is not None
+            if kind == "promise_promotion" and talk.offer is not None:
+                ok = ok and talk.offer.kind == "promotion"  # M63: the promotion move promotes
         elif kind == "attack_rival":
             ok = bool(q.rival)
         elif kind == "offer_equity":

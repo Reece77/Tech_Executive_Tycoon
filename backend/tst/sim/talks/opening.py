@@ -392,17 +392,11 @@ def open_one_to_one(
             morale_facts,
         ),
     ]
-    up = LADDER[LADDER.index(e.level) + 1] if e.level in LADDER[:-1] else ""
-    offer = (
-        PromiseOffer(
-            "promotion",
-            f"a promotion to {up} within {tb.promises.months} months",
-            person_id=person_id,
-            months=tb.promises.months,
-        )
-        if up
-        else None
-    )
+    from tst.sim.people.person_offers import person_offer, stated_facts
+
+    # M63 (68.5): the promise on offer answers the wish they have stated (a promotion before
+    # they have said anything, as M49's talks did); none while one is open to them
+    offer = person_offer(state, person_id, balance, data)
     interests = (f"their interests: {', '.join(revealed_interests)}",) if revealed_interests else ()
     questions.append(
         Question(
@@ -410,7 +404,7 @@ def open_one_to_one(
             "ambition",
             "Where they want to go",
             "Where do you see yourself going here?",
-            (f"{name} is {e.level} {role_label}", *interests),
+            (f"{name} is {e.level} {role_label}", *interests, *stated_facts(state, person_id)),
             offer.words if offer else "",
         )
     )
