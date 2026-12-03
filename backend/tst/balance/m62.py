@@ -143,8 +143,8 @@ def decade(game: Game, result: SeedResult) -> None:
             result.right_weak += weak.archetype == key
     ids = sorted(c for c in held if c in core_of and c in prices)
     can = {c for c in ids if months.get(c, 0) >= RESEARCH_MONTHS}
-    for c in sorted(can):
-        result.research_share.setdefault(held[c], []).append(running[c] / months[c])
+    for cid in sorted(can):
+        result.research_share.setdefault(held[cid], []).append(running[cid] / months[cid])
     for i, a in enumerate(ids):
         for o in ids[i + 1 :]:
             if core_of[a] != core_of[o] or held[a] == held[o]:
