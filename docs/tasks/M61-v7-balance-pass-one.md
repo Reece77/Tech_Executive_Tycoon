@@ -125,8 +125,23 @@ Each re-read on M61's code (nightly 46791283425, weekly 46791286162) and owned b
 
 New rows carried at M61's readings (red on main too; Reece, 2026-12-02): V4.T1.3 (0.893x), V5.T1.ev_integrator (0.705x), V5.T1.space_and_defence (0.896x), M50.T2.rounds (a 7.4% rise), all M67; V1 and V2.wins (6 of 10), M67.
 
+### 5. Close-out (sub-task 5)
+
+- **M64's search endpoint (rule 8):** the ten-year API test had no sample for `/api/saves/{save_id}/search`, which M64 added. Shard 4 of the nightly therefore failed on M61's branch and on main alike. Lane B has merged, so M61 added the sample (`{"q": "a"}`).
+- **Final runs on 9620c04:**
+  - Pull request #126: `check`, `e2e` and `determinism` green.
+  - Weekly 47025622752 on 28d6217, whose engine is the same: green, with known misses only.
+  - Nightly 47051254541: shards 2-5 and `balance` green; shards 1 and 6 cancelled at the 180-minute limit with no failure logged first.
+  - Main's own scheduled nightly on 10a9131 (47021164446): shards 2, 4 and 5 failed and shard 1 was cancelled. So M61's branch is no worse (rule 3).
+- **Timing (rule 6):** `check (timing)` failed on single slow samples, three times on 9620c04. The pull request's re-run then passed.
+  - The M60 guards' adjusted medians stayed at 846-877 ms.
+  - `test_mna_perf` (M14) is not adjusted for runner speed. It read 1,038 ms on a runner measured 2.19 times slower than the reference, which is 474 ms per reference unit.
+  - On the same per-unit measure, main reads 440-492 ms (10a9131, dca4502, 6c80f56) and M61's branch 440-488 ms (28d6217, 2c69095).
+  - Main fails the same way: ff4b42e's first attempt failed this job. So no turn got slower, and nothing was profiled.
+
 ## Follow-ups
 
 - M67: ev_integrator's car line (the vehicles economy), research_heavy's wins against 21.8 target 2, M31 T3's own store (4.1%), litho_bet and space_and_defence at their floors.
 - M62: V5.cells and V5.cats through rival founding, without raising `max_alive` (it lifts V4).
 - The turn-time guards (M60 2069 and 2100, M52's 2101 month) sit within a few percent of 1,000 ms on CI runners, and identical code reads 894 ms and 1,035 ms: a guard that needs a steadier runner adjustment.
+- `test_mna_perf` (M14's two M&A turn-time checks) compares raw time with its 1 s limit, so a runner about 2.1 times slow fails it on unchanged code. Adjusting it by M60's workload would change how M14's target is measured: Reece's decision.
