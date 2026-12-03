@@ -31,6 +31,7 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
   - **Rival Intelligence** (Competitors -> Intelligence): the analysts' guess at each rival's strategy, with confidence, the moves read and the stance; true strategies and relation scores never reach the API or a prompt (paired-state test).
   - **Targets** (seeds 1-10): price gap 24%, research-share gap 38%, a price war on 10 of 10 seeds, a bid remembered on 10 of 10, the guess right 65% (61% with weak analysts).
   - **Known misses:** V5.cells and V5.cats closed (weekly 47197650772: 99% and 98% of cells, no category-decade empty in more than 2 runs).
+  - **M50b's identity fixture re-recorded** (`tests/fixtures/m50b_identity_hashes.json`): the state digest now holds M62's `rival_strategy` group. With that group left out, all eight 2008 and 2010 runs equal the old fixture month for month (nothing in M62 acts before 2026), checked before writing.
   - **Schema** 72 (`strategy_record`, migration `0072_m62`); stream `strategy` (77). Golden snapshots and M30's state cache unchanged (everything is gated from 2026).
 
 - M61 v7 balance pass one (lane A; `docs/tasks/M61-v7-balance-pass-one.md`'s decisions):
