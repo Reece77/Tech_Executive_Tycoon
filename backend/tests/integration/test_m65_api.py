@@ -99,7 +99,12 @@ def test_a_chapter_save_has_its_steps_and_coach(client: TestClient, save_dir: Pa
     assert [s["done"] for s in out["chapter"]["steps"]] == [False, False, False]
     assert out["coach"] == out["chapter"]["steps"][0]["hint"]
     assert out["next_chapter"] == "series_a"
+    # the coach replaces Getting started in a chapter
+    assert client.get(f"/api/saves/{save}/getting-started").json()["visible"] is False
     assert client.get(f"/api/saves/{save}/help-level").json() == {"level": "guided"}
+    client.put(f"/api/saves/{save}/help-level", json={"level": "expert"})
+    quiet = client.get(f"/api/saves/{save}/tutorial").json()
+    assert quiet["coach"] is None and quiet["chapter"]["steps"]
     # an ordinary game is not a tutorial
     other = _create(client, "plain")
     assert client.get(f"/api/saves/{other}/tutorial").json() == {

@@ -149,11 +149,13 @@ def get_save_tutorial(save_id: str, settings: SettingsDep, data: DataDep) -> Tut
     after = tutorial.next_chapter(data.game_data, ch.key)
     rival = tutorial.rival_of(state, data.game_data)
     result = state.mode.result
+    guided = level_of(load_ui(settings.resolved_save_dir()), save_id) == "guided"
     return TutorialSaveOut(
         in_tutorial=True,
         chapter=chapter_out(ch, number, done, _before(data), {t.step.key: t.done for t in ticks}),
         intro=ch.intro,
-        coach=tutorial.coach_line(ch, ticks) if result is None else None,
+        # expert: the steps and the verdict stay, the coach is silent (M65 design 5)
+        coach=tutorial.coach_line(ch, ticks) if result is None and guided else None,
         months_left=max(0, deadline_turn(ch) - state.turn + 1),
         result=result,
         next_chapter=after.key.removeprefix(TUTORIAL_PREFIX) if after is not None else None,
