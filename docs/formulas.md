@@ -4668,3 +4668,7 @@ Each month in phase 8, before morale, each ambition `k` has a satisfaction `s_k`
 ### 68.10 What the API may show
 
 Stated wishes and when they were said; promises, their deadlines and status; a mentor pair; morale reasons; a unit's chemistry and a predicted change as bands from labels; a contract talk's opening, ranges as revealed, rounds and debrief (§58.6); whether an approach was told. Never the true ambitions, a reservation, loyalty, the true relationship values or chemistry's value.
+
+- **Chemistry as shown:** the same formula as 68.4 with each pair's relationship replaced by the value its shown label stands for (`chemistry.label_points`: hostile -60, strained -35, neutral 0, good 40, close 75), so the estimate moves only when a label does. It is shown as a band (`chemistry.bands`: poor below -0.4, weak below -0.1, neutral, good from 0.1, strong from 0.4) and as an output change in whole percent (`100 x max_effect x c`), now and in a year if nobody joins or leaves (each pair's months together + 12).
+- **A mentor pair as shown:** its effect is a word from the pair's relationship label (`chemistry.mentor_bands`: hurts, little, some, good, strong), never M_pair.
+- **An approach as shown:** only a told approach (68.7) is listed, counted on the Competitors screen or answered by a counter or a talk; its screen estimate is §15.6's band without 68.7's ambition terms or the memory of a broken promise.
