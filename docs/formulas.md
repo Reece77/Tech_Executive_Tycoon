@@ -4599,7 +4599,7 @@ A rival holds one **archetype** at a time: `cost_leader`, `premium_innovator`, `
 | entry rule | enter a segment (15.3), a region (19.6) | weight `× a.entry` |
 | acquisition appetite | 28.6's quarterly purchase | `mna.rival_rate × a.acquisition` (at most 1) |
 | capex share | a feature or quality push's builder growth | `rivals.push_pool_growth × a.capex` |
-| marketing share | a brand push's added marketing | `rivals.brand_push_marketing × a.marketing` |
+| marketing share | the brand push's weight (15.3) | weight `× a.marketing` |
 | poach appetite | the poach action's weight; M63 reads it | weight `× a.poach_appetite` |
 | reactions | 67.4 | monthly probabilities `a.price_war`, `a.copy`, `a.buy_threat` |
 | founding | 67.7 | `a.founds_in`: `hot`, `empty` or `any` |

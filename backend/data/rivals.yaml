@@ -8,12 +8,13 @@
 # - price_factor: the price it aims at, x the segment's reference price (15.3's entry price, and
 #   from 2026 the target its price cuts and rises steer toward: 67.2)
 # - actions: x the personality's weight on each 15.3 action (missing = 1)
-#   (price_cut, price_rise, feature_push, quality_push, brand_push, enter_segment, cut_costs, poach)
+#   (price_cut, price_rise, feature_push, quality_push, cut_costs; entering is `entry`'s,
+#   brand pushes `marketing`'s, poaching `poach_appetite`'s)
 # - research: x rnd.rival.weights (21.6): the research share
 # - entry: x the weight of entering a segment or a region (15.3, 19.6): the entry rule
 # - acquisition: x mna.rival_rate (28.6): the acquisition appetite
 # - capex: x the builder pool growth of a feature or quality push (15.3): the capex share
-# - marketing: x the marketing added by a brand push (15.3): the marketing share
+# - marketing: x the brand push's weight (15.3): the marketing share
 # - poach_appetite: x the weight of the poach action; M63 reads it for whom a rival targets (67.4)
 # - price_war, copy, buy_threat: the monthly probability of each reaction once its trigger holds
 #   (67.4), before relations (67.5); 0 = never
@@ -23,7 +24,7 @@ archetypes:
   cost_leader:
     label: Cost leader
     price_factor: 0.75
-    actions: { price_cut: 1.6, price_rise: 0.4, feature_push: 0.8, quality_push: 0.7, brand_push: 0.7, cut_costs: 1.4 }
+    actions: { price_cut: 1.6, price_rise: 0.4, feature_push: 0.8, quality_push: 0.7, cut_costs: 1.4 }
     research: 0.5
     entry: 1.1
     acquisition: 0.8
@@ -37,7 +38,7 @@ archetypes:
   premium_innovator:
     label: Premium innovator
     price_factor: 1.30
-    actions: { price_cut: 0.4, price_rise: 1.5, feature_push: 1.3, quality_push: 1.5, brand_push: 1.2 }
+    actions: { price_cut: 0.4, price_rise: 1.5, feature_push: 1.3, quality_push: 1.5 }
     research: 1.8
     entry: 0.8
     acquisition: 0.7
@@ -51,7 +52,7 @@ archetypes:
   fast_follower:
     label: Fast follower
     price_factor: 0.90
-    actions: { price_cut: 1.1, feature_push: 1.3, enter_segment: 1.3 }
+    actions: { price_cut: 1.1, feature_push: 1.3 }
     research: 0.8
     entry: 1.5
     acquisition: 0.9
@@ -65,7 +66,7 @@ archetypes:
   consolidator:
     label: Consolidator
     price_factor: 1.00
-    actions: { price_cut: 0.9, enter_segment: 0.9 }
+    actions: { price_cut: 0.9 }
     research: 0.8
     entry: 0.8
     acquisition: 3.0
@@ -93,7 +94,7 @@ archetypes:
   platform_builder:
     label: Platform builder
     price_factor: 0.95
-    actions: { enter_segment: 1.4, brand_push: 1.3, feature_push: 1.2, price_rise: 0.8 }
+    actions: { feature_push: 1.2, price_rise: 0.8 }
     research: 1.1
     entry: 1.4
     acquisition: 1.3
@@ -107,7 +108,7 @@ archetypes:
   harvester:
     label: Harvester
     price_factor: 1.15
-    actions: { price_cut: 0.5, price_rise: 1.6, feature_push: 0.4, quality_push: 0.4, brand_push: 0.6, enter_segment: 0.4, cut_costs: 1.6 }
+    actions: { price_cut: 0.5, price_rise: 1.6, feature_push: 0.4, quality_push: 0.4, cut_costs: 1.6 }
     research: 0.3
     entry: 0.4
     acquisition: 0.5

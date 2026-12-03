@@ -30,15 +30,13 @@ ARCHETYPES: Final[tuple[Archetype, ...]] = (
 )
 type FoundsIn = Literal["hot", "empty", "any"]
 PERSONALITIES: Final = ("aggressive", "fast_follower", "premium", "cost_leader")  # 15.1
-ACTION_KEYS: Final = (  # 15.3's actions an archetype may weight
+ACTION_KEYS: Final = (  # 15.3's actions an archetype weights in `actions` (entering is `entry`'s,
+    # brand pushes `marketing`'s, poaching `poach_appetite`'s)
     "price_cut",
     "price_rise",
     "feature_push",
     "quality_push",
-    "brand_push",
-    "enter_segment",
     "cut_costs",
-    "poach",
 )
 
 
@@ -59,7 +57,7 @@ class ArchetypeDef(_Frozen):
     entry: float = Field(ge=0)  # x enter_segment's and enter_region's weight
     acquisition: float = Field(ge=0)  # x mna.rival_rate (28.6)
     capex: float = Field(ge=0)  # x a push's builder pool growth
-    marketing: float = Field(ge=0)  # x a brand push's added marketing
+    marketing: float = Field(ge=0)  # x the brand push's weight
     poach_appetite: float = Field(ge=0)  # x the poach action's weight; read by M63
     price_war: float = Field(ge=0, le=1)  # a month, once the trigger holds (67.4)
     copy_: float = Field(ge=0, le=1, alias="copy")
