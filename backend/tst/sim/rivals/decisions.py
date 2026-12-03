@@ -602,7 +602,9 @@ def act(
         return state, f"{verb} {seg_label} prices {pct}% on {product.name}"
     if c.action in ("feature_push", "quality_push") and product is not None:
         state = _effect(state, company.id, c.action, product.id, balance)
-        growth = rv.push_pool_growth * (arch.capex if arch is not None else 1.0)
+        lever = arch.capex if arch is not None else 1.0  # money-exact: ratio (a lever)
+        # money-exact: ratio: the builder pool's growth share x the archetype's lever
+        growth = rv.push_pool_growth * lever
         state = _grow_builders(state, company.id, growth)
         what = "feature" if c.action == "feature_push" else "quality"
         return state, f"started a {what} push on {product.name}"

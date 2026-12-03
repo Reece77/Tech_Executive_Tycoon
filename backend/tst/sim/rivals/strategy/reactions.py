@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
+import numpy as np
 from simcore.kernel.money import times
 
 from tst.sim.data_models import Balance, CategoryDef, GameData
@@ -63,10 +64,16 @@ def relation_factor(state: GameState, a: int, b: int, balance: Balance) -> float
     return (1 + rb.grudge * max(0.0, -s) / PERCENT) * (1 - rb.ally * max(0.0, s) / PERCENT)
 
 
-def _draw(rng: RngFactory, state: GameState, company: CompanyState, index: int) -> float:
+def _gen(
+    rng: RngFactory, state: GameState, company: CompanyState, index: int
+) -> np.random.Generator:
+    """The reaction's generator: stream `strategy`'s (1, *rival key, month, index)."""
     key = stream_key(company.id, company.rival_key)
-    gen = rng.stream(state.turn, "strategy", REACTION_FAMILY, *key, state.turn, index)
-    return float(gen.random())
+    return rng.stream(state.turn, "strategy", REACTION_FAMILY, *key, state.turn, index)
+
+
+def _draw(rng: RngFactory, state: GameState, company: CompanyState, index: int) -> float:
+    return float(_gen(rng, state, company, index).random())
 
 
 def _record(
@@ -364,7 +371,8 @@ def threat(
     from tst.sim.mna.integration import can_integrate
 
     bt = balance.strategy.buy_threat
-    if _last_buy(state).get(company.id, -(10**9)) > state.turn - bt.cooldown:
+    never = -(10**9)  # tunable-exempt: a turn before any bid
+    if _last_buy(state).get(company.id, never) > state.turn - bt.cooldown:
         return None
     core = main_category(state, company.id)
     if core is None:
@@ -390,7 +398,7 @@ def threat(
             continue
         price = deals.reservation_cents(state, target_id, balances, balance, data)
         cash = account_balance(balances, company.id, CASH)
-        keep = bt.cash_months * deals.monthly_costs_cents(state, company.id, balance, data)
+        keep = times(deals.monthly_costs_cents(state, company.id, balance, data), bt.cash_months)
         if price <= 0 or cash - price < keep:  # money-exact: ratio: a threshold
             continue
         share, _ = antitrust.combined_share(state, company.id, target_id, balance, data)
@@ -473,7 +481,7 @@ def react(
     if arch.price_war > 0:
         target = war_target(state, company, balance, data)
         if target is not None:
-            p = arch.price_war * mult
+            p = arch.price_war * mult  # money-exact: ratio (a monthly chance)
             p *= relation_factor(state, company.id, target.other.company_id, balance)
             if _draw(rng, state, company, PRICE_WAR) < min(1.0, p):
                 state, move = start_price_war(state, company, target, balance, data)
@@ -481,8 +489,7 @@ def react(
     if arch.copy_ > 0:
         source = copy_source(state, company, balance, data)
         if source is not None:
-            key = stream_key(company.id, company.rival_key)
-            gen = rng.stream(state.turn, "strategy", REACTION_FAMILY, *key, state.turn, COPY)
+            gen = _gen(rng, state, company, COPY)
             if float(gen.random()) < min(1.0, arch.copy_ * mult):
                 return plan_copy(state, company, source, float(gen.random()), balance), moves
     if arch.buy_threat > 0 and company.rival_key[:1] != (2,) and not company.is_startup:

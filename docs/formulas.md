@@ -4581,7 +4581,7 @@ Reece (2026-11-21): **an editor** to make custom scenarios from a starting compa
 
 ## 67. Rivals with strategies (M62; v7)
 
-Rivals play like opponents, not formulas: each holds a multi-year strategy that it revises, reacts to the player and to the others, and remembers what was done to it. The player learns all of it only through what a real executive could observe. Code: `tst/sim/rivals/strategy/`; data: `rivals.yaml`; dials: `strategy.*` and `relations.*`; stream `strategy` (77).
+Rivals play like opponents, not formulas: each holds a multi-year strategy that it revises, reacts to the player and to the others, and remembers what was done to it. The player learns all of it only through what a real executive could observe. Code: `tst/sim/rivals/strategy/`; data: `rivals.yaml`; dials: `strategy.*` and `relations.*`; streams `strategy` (77, the reactions), `strategy_review` (79) and `strategy_guess` (80).
 
 **Nothing in 67 acts before `strategy.from_turn`** (January 2026), so the history to December 2025 is unchanged (67.8 target 0); the relations ledger records from the first month, but nothing reads it before then. A game with M51's Hard rivals challenge plays 67 from its first month (67.9).
 

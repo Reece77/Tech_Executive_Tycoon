@@ -6,8 +6,9 @@ pruned."""
 
 from __future__ import annotations
 
-import math
 from dataclasses import replace
+
+from simcore.kernel import dmath
 
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
@@ -61,11 +62,15 @@ def reprice(
             for seg in state.segments_of(product.id):
                 if not seg.price_cents or in_war(state, product.id, seg.segment):
                     continue
-                target = category.market(seg.segment).reference_price_cents * arch.price_factor
+                ref = category.market(seg.segment).reference_price_cents
+                # money-exact: estimate: only the target's log ratio to the price is used
+                target = ref * arch.price_factor
                 if target <= 0:
                     continue
-                # money-exact: ratio: a log-space step toward the target price, rounded to cents
-                price = round(seg.price_cents * math.exp(step * math.log(target / seg.price_cents)))
+                # money-exact: ratio: a log-space step toward the target, rounded to cents once
+                factor = dmath.exp(step * dmath.log(target / seg.price_cents))
+                # money-exact: rate: the new price, rounded to cents once
+                price = round(seg.price_cents * factor)
                 if price != seg.price_cents:
                     state = with_product_segment(state, replace(seg, price_cents=max(1, price)))
     return state

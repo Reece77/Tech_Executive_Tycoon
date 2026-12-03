@@ -166,11 +166,16 @@ OWN_ROWS: Final = MappingProxyType(
         # yearly growth; (4, year, n) the n-th creative lead on offer that year (the person, then
         # creative, vision and the hidden ego and loyalty)
         "media": 76,
-        # M62 (formulas.md 67): (0, year, *rival key) the yearly review's switch draw and its
-        # choice of the next strategy; (1, *rival key, month, reaction index) a reaction's draw
-        # (price war 0, copy 1, buy a threat 2); (2, year, *rival key) the analysts' guess noise
-        # for that rival that year. Keys are stable rival keys (`stream_key`, review 10 ruling 3)
+        # M62 (formulas.md 67): (1, *rival key, month, reaction index) a reaction's draw (price
+        # war 0, copy 1 then the copy's launch delay, buy a threat 2, research programme 3).
+        # Keys are stable rival keys (`stream_key`, review 10 ruling 3)
         "strategy": 77,
+        # M62: (0, year, *rival key) the yearly review's switch draw, then its choice of the next
+        # strategy (78 is M63's `careers`)
+        "strategy_review": 79,
+        # M62: (2, year, *rival key) the analysts' guess noise for that rival that year, drawn
+        # with January's turn (67.6)
+        "strategy_guess": 80,
     }
 )
 

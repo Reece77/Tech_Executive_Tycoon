@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel import dmath
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance
 from tst.sim.rivals.strategy.models import (
@@ -95,7 +97,7 @@ def observed_score(
         if {e.actor_id, e.other_id} != {a, b}:
             continue
         januaries = turn // MONTHS_PER_YEAR - e.turn // MONTHS_PER_YEAR
-        total += float(getattr(rb.events, e.kind)) * (1 - rb.decay) ** max(0, januaries)
+        total += float(getattr(rb.events, e.kind)) * dmath.pow(1 - rb.decay, max(0, januaries))
     return max(-SCALE, min(SCALE, total))
 
 
@@ -109,8 +111,8 @@ def stance(value: float, balance: Balance) -> str:
     if value <= warm:
         return STANCES[2]
     if value <= allied:
-        return STANCES[3]
-    return STANCES[4]
+        return STANCES[3]  # tunable-exempt: index of 'warm'
+    return STANCES[4]  # tunable-exempt: index of 'allied'
 
 
 # --- Price wars (67.4) -----------------------------------------------------------------------

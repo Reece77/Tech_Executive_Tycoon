@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from simcore.kernel import dmath
+
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
 from tst.sim.rivals.models import stream_key
@@ -95,7 +97,7 @@ def price_position(state: GameState, company_id: int, data: GameData) -> float |
                 continue
             ref = category.market(seg.segment).reference_price_cents
             if ref > 0:
-                logs.append(math.log(seg.price_cents / ref))  # money-exact: ratio
+                logs.append(dmath.log(seg.price_cents / ref))  # money-exact: ratio
     return sum(logs) / len(logs) if logs else None
 
 
@@ -127,9 +129,10 @@ def scores(
             for k, base in gb.base.items()
         }
         total = sum(weights.values())
-        s = sum(n * math.log(weights[k] / total) for k, n in moves.items() if k in weights)
+        s = sum(n * dmath.log(weights[k] / total) for k, n in moves.items() if k in weights)
         if position is not None:
-            s -= gb.price_weight * (position - math.log(arch.price_factor)) ** 2
+            gap = position - dmath.log(arch.price_factor)  # money-exact: ratio (log price position)
+            s -= gb.price_weight * gap * gap
         out[key] = s + e
     return out
 
@@ -152,10 +155,10 @@ def guess(
     if data.rivals is None or n < gb.min_moves:
         return Guess(None, None, n)
     skill = max(1.0, analyst_skill(state, balance) if skill is None else skill)
-    sd = gb.noise_sd * (gb.mid_skill / skill) ** gb.skill_power
+    sd = gb.noise_sd * dmath.pow(gb.mid_skill / skill, gb.skill_power)
     january = state.turn - state.turn % MONTHS_PER_YEAR  # one reading a year (67.6)
     key = stream_key(company.id, company.rival_key)
-    gen = rng.stream(january, "strategy", GUESS_FAMILY, year_of(january), *key)
+    gen = rng.stream(january, "strategy_guess", GUESS_FAMILY, year_of(january), *key)
     noise = [float(gen.normal(0.0, sd)) for _ in data.rivals.archetypes]
     s = scores(moves, price_position(state, company.id, data), noise, balance, data)
     ranked = sorted(s, key=lambda k: (-s[k], k))

@@ -98,7 +98,7 @@ def review_one(
     }
     fit = weights.get(current, 0.0) / max(weights.values())
     key = stream_key(company.id, company.rival_key)
-    gen = rng.stream(state.turn, "strategy", REVIEW_FAMILY, year_of(state.turn), *key)
+    gen = rng.stream(state.turn, "strategy_review", REVIEW_FAMILY, year_of(state.turn), *key)
     if float(gen.random()) >= switch_chance(bad_years, new_ceo, fit, balance):
         return record
     chosen = next_archetype(current, weights, float(gen.random()))

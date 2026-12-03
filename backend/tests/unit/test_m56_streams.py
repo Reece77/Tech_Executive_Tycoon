@@ -40,7 +40,10 @@ def _digest(factory: type, name: str) -> str:
 
 
 def test_own_rows_are_the_recorded_ones_plus_media() -> None:
-    assert dict(OWN_ROWS) == {**SPEC["streams"], "media": 76}
+    # M62 appended `strategy` (77), `strategy_review` (79) and `strategy_guess` (80), drawn only
+    # by tst/sim/rivals/strategy/ (tests/unit/test_m62_reactions.py and test_m62_guess.py)
+    m62 = {"strategy": 77, "strategy_review": 79, "strategy_guess": 80}
+    assert dict(OWN_ROWS) == {**SPEC["streams"], "media": 76, **m62}
     assert SPEC["aliases"] == {"board": "governance"} and SPEC["legacy_reserved"] is True
 
 
