@@ -10,6 +10,7 @@ import { Sparkline } from '../components/Sparkline';
 import { useGameOver, useOverview, type GameOver } from '../hooks/api';
 import { formatMoneyWhole, formatMonths } from '../lib/format';
 import { formatFraction } from '../lib/finance';
+import { CoachPanel } from './onboarding/CoachPanel';
 
 const LINKS = [
   { label: 'Statements', path: 'finance/statements' },
@@ -236,6 +237,7 @@ export function GameOverScreen() {
           )}
           <ScenarioScorePanel g={g} />
         </div>
+        <CoachPanel saveId={saveId} />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           <KpiTile
             term="kpi.lasted"

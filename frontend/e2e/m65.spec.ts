@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { continueMonth, offerToAll } from './helpers.ts';
+import { answerBlocking, continueMonth, offerToAll } from './helpers.ts';
 
 // M65: onboarding and the tutorial. (a) The tutorial's first chapter played from the new-game
 // screen to its verdict through the interface: a job post, interviews and offers on
@@ -22,6 +22,27 @@ function tool(...args: string[]): void {
     ['run', '--project', 'backend', 'python', 'tools/e2e_m65_save.py', args[0], saveDir, args[1]],
     { cwd: resolve(process.cwd(), '..'), shell: process.platform === 'win32' },
   );
+}
+
+/** Continue a month; the month the chapter is decided ends the game on its result page. */
+async function advance(page: Page): Promise<'playing' | 'over'> {
+  await answerBlocking(page);
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.request().method() === 'POST' &&
+        /^\/api\/saves\/[^/]+\/advance$/.test(new URL(r.url()).pathname) &&
+        r.status() !== 409,
+    ),
+    page.getByTestId('continue').click(),
+  ]);
+  expect(response.ok(), `Continue was refused: ${response.status()}`).toBe(true);
+  const played = (await response.json()) as { date_label: string };
+  const result = page.getByTestId('scenario-result');
+  await expect(
+    page.getByTestId('game-date').filter({ hasText: played.date_label }).or(result),
+  ).toBeVisible({ timeout: 30_000 });
+  return (await result.count()) > 0 ? 'over' : 'playing';
 }
 
 async function stepDone(page: Page, key: string): Promise<boolean> {
@@ -96,10 +117,10 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
   await openSearch(page, save);
   await continueMonth(page);
 
-  for (let month = 1; month < MAX_MONTHS; month++) {
+  let state: 'playing' | 'over' = 'playing';
+  for (let month = 1; month < MAX_MONTHS && state === 'playing'; month++) {
     await page.goto(`/game/${save}/overview`);
     await expect(coach).toBeVisible();
-    if ((await page.getByTestId('coach-result').count()) > 0) break;
     if (!(await stepDone(page, 'hire_two'))) await recruit(page, save);
     await page.goto(productUrl);
     const status = page.getByTestId('product-status');
@@ -118,10 +139,12 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
         await expect(page.getByTestId('save-marketing')).toBeDisabled();
       }
     }
-    await continueMonth(page);
+    state = await advance(page);
   }
 
-  await page.goto(`/game/${save}/overview`);
+  // the result page carries the chapter's verdict, its achievement and the way on
+  expect(state).toBe('over');
+  await expect(page.getByTestId('scenario-result')).toHaveAttribute('data-result', 'success');
   await expect(page.getByTestId('coach-result')).toHaveAttribute('data-result', 'success');
   await expect(page.getByTestId('coach-result')).toContainText('Shipped');
   for (const key of ['hire_two', 'ship', 'customers']) expect(await stepDone(page, key)).toBe(true);
