@@ -30,7 +30,13 @@ from tst.sim.errors import NotFoundError
 from tst.sim.facilities.lifecycle import facility_name
 from tst.sim.state import GameState, company_cash
 from tst.sim.whatnext import what_next
-from tst.ui_settings import Onboarding, dismiss_checklist, load_ui, save_onboarding
+from tst.ui_settings import (
+    Onboarding,
+    dismiss_checklist,
+    level_of,
+    load_ui,
+    save_onboarding,
+)
 
 router = APIRouter(prefix="/api/saves/{save_id}", tags=["onboarding"])
 settings_router = APIRouter(prefix="/api/settings/ui", tags=["settings"])
@@ -117,7 +123,8 @@ def get_getting_started(save_id: str, settings: SettingsDep, data: DataDep) -> G
     steps = unlocks.getting_started(state, data.balance, data.game_data)
     months_left = max(0, unlocks.FIRST_YEAR_MONTHS - (state.turn - state.player.founded_turn))
     visible = (
-        ob.guided_first_year
+        level_of(load_ui(settings.resolved_save_dir()), save_id) == "guided"  # M65
+        and ob.guided_first_year
         and save_id not in ob.dismissed_checklists
         and unlocks.first_year(state)
         and state.save_meta.game_state == "active"

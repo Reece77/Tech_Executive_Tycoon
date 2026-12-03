@@ -1,0 +1,253 @@
+"""The tutorial campaign (M65): five chapters, each played as a scenario game (63.1) whose
+`GameMode.scenario` is "tutorial/<key>". Its goal is a checklist: every step holds at once,
+judged each month by 63.1's judge (`scenarios.reached`, goal kind "tutorial"); the deadline
+judges it either way.
+
+Pure and read-only except `apply_start`, which sets chapter 3's scripted rival price once at
+the start (an existing rival price lever; no stream, no new rule). The coach's lines are
+written text from `tutorial.yaml`, never the LLM."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from typing import Final
+
+from tst.sim.data_models import Balance, GameData
+from tst.sim.errors import InvalidModeError
+from tst.sim.ledger import LedgerBalances
+from tst.sim.modes.tutorial_config import TUTORIAL_PREFIX, TutorialChapter, TutorialStep
+from tst.sim.products.models import SELLING, Product
+from tst.sim.state import GameState, public_of, with_product_segment
+
+CENTS_A_DOLLAR: Final = 100  # tunable-exempt: cents in a dollar
+MONTHS_A_YEAR: Final = 12  # tunable-exempt: calendar
+
+
+def is_tutorial_key(key: str | None) -> bool:
+    return key is not None and key.startswith(TUTORIAL_PREFIX)
+
+
+def chapter_key(key: str) -> str:
+    """ "found_and_ship" or "tutorial/found_and_ship" -> "tutorial/found_and_ship"."""
+    return key if is_tutorial_key(key) else TUTORIAL_PREFIX + key
+
+
+def chapter(data: GameData, key: str) -> TutorialChapter:
+    found = data.tutorial_chapter(chapter_key(key))
+    if found is None:
+        raise InvalidModeError(f"no tutorial chapter {key!r}")
+    return found
+
+
+def of_state(state: GameState, data: GameData) -> TutorialChapter | None:
+    """The chapter a save plays, or None outside the tutorial."""
+    mode = state.mode
+    if mode is None or mode.kind != "scenario" or not is_tutorial_key(mode.scenario):
+        return None
+    assert mode.scenario is not None
+    return data.tutorial_chapter(mode.scenario)
+
+
+def next_chapter(data: GameData, key: str) -> TutorialChapter | None:
+    """The chapter after `key`, which completing it unlocks; None after the last."""
+    keys = [c.key for c in data.tutorial]
+    i = keys.index(chapter_key(key))
+    return data.tutorial[i + 1] if i + 1 < len(keys) else None
+
+
+# --- The steps -------------------------------------------------------------------------------
+
+
+def _live(state: GameState, cid: int) -> list[Product]:
+    return [p for p in state.company_products(cid) if p.status in SELLING]
+
+
+def _first(state: GameState, ch: TutorialChapter) -> Product | None:
+    """The chapter's first product (its start's), by name."""
+    if not ch.products:
+        return None
+    name = ch.products[0].name
+    return next((p for p in state.company_products(state.player.id) if p.name == name), None)
+
+
+def customers(state: GameState, cid: int) -> float:
+    return sum(s.customers for p in _live(state, cid) for s in state.segments_of(p.id))
+
+
+def _regions(state: GameState, cid: int) -> int:
+    """Regions a product of the company sells in: home, and each launched region (19.5)."""
+    mine = {p.id for p in _live(state, cid)}
+    if not mine:
+        return 0
+    away = {r.region for r in state.product_regions if r.product_id in mine and r.live(state.turn)}
+    return 1 + len(away)
+
+
+def step_done(
+    step: TutorialStep,
+    ch: TutorialChapter,
+    state: GameState,
+    start_turn: int,
+    balance: Balance,
+) -> bool:
+    """Whether one step holds now. Pure: reads only what the player can see."""
+    cid = state.player.id
+    kind = step.check
+    if kind == "hires":
+        hired = [e for e in state.staff(cid) if not state.person(e.person_id).is_founder]
+        return len(hired) >= (step.n or 0)
+    if kind == "launched":
+        return any(p.launched_turn is not None for p in state.company_products(cid))
+    if kind == "customers":
+        return customers(state, cid) >= (step.n or 0)
+    if kind == "marketing":
+        return any(p.marketing_budget_cents > 0 for p in _live(state, cid))
+    if kind in ("price_changed", "responded", "customers_growth"):
+        return _first_product_step(step, ch, state)
+    if kind == "round":
+        return any(
+            r.series == step.series
+            and r.status == "closed"
+            and (r.closed_turn if r.closed_turn is not None else 0) >= start_turn
+            for r in state.company_rounds(cid)
+        )
+    if kind == "arr_gate":
+        assert step.series is not None
+        gates = balance.finance.round.gate_arr_cents
+        gate = next(v for k, v in gates.items() if k == step.series)
+        history = state.company(cid).mrr_history
+        return (history[-1] if history else 0) * MONTHS_A_YEAR >= gate
+    if kind == "regions":
+        return _regions(state, cid) >= (step.n or 0)
+    if kind == "seat":
+        assert step.seat is not None
+        return state.seat_holder(cid, step.seat) is not None
+    if kind == "board":
+        from tst.sim.finance.board import average_confidence
+
+        confidence = average_confidence(state, cid)
+        return confidence is not None and confidence >= balance.ipo.board_min_confidence
+    if kind == "listed":
+        return public_of(state, cid) is not None
+    closed = [a for a in state.acquisitions if a.acquirer_id == cid and a.closed_turn >= start_turn]
+    if kind == "acquired":
+        return bool(closed)
+    return any(a.mode == "integrate" for a in closed)  # integrated
+
+
+def _first_product_step(step: TutorialStep, ch: TutorialChapter, state: GameState) -> bool:
+    product = _first(state, ch)
+    if product is None:
+        return False
+    spec = ch.products[0]
+    if step.check == "customers_growth":
+        start = sum(s.customers for s in spec.segments.values())
+        now = sum(s.customers for s in state.segments_of(product.id))
+        return now >= (step.ratio or 0) * start
+    segments = {
+        s.segment: s.price_cents for s in state.segments_of(product.id) if s.price_cents is not None
+    }
+    start_price = {k: round(v.price_dollars * CENTS_A_DOLLAR) for k, v in spec.segments.items()}
+    if step.check == "price_changed":
+        return any(segments.get(k, v) != v for k, v in start_price.items())
+    # responded: a lower price, marketing, or a segment it did not sell to at the start
+    lower = any(segments.get(k, v) < v for k, v in start_price.items())
+    niche = any(k not in start_price for k in segments)
+    return lower or niche or product.marketing_budget_cents > 0
+
+
+@dataclass(frozen=True, slots=True)
+class StepState:
+    step: TutorialStep
+    done: bool
+
+
+def steps(
+    state: GameState, balance: Balance, data: GameData
+) -> tuple[TutorialChapter, tuple[StepState, ...]] | None:
+    """The chapter's steps, each ticked from state now; None outside the tutorial."""
+    ch = of_state(state, data)
+    if ch is None or state.mode is None:
+        return None
+    start = state.mode.start_turn
+    return ch, tuple(StepState(s, step_done(s, ch, state, start, balance)) for s in ch.steps)
+
+
+def reached(
+    state: GameState,
+    _balances: LedgerBalances,
+    data: GameData,
+    start_turn: int,
+    balance: Balance,
+) -> bool:
+    """The chapter's goal (63.1's judge, goal kind "tutorial"): every step at once."""
+    ch = of_state(state, data)
+    if ch is None:
+        return False
+    return all(step_done(s, ch, state, start_turn, balance) for s in ch.steps)
+
+
+def coach_line(ch: TutorialChapter, done: tuple[StepState, ...]) -> str:
+    """The coach's line now: the first step not yet done, else the closing line."""
+    for s in done:
+        if not s.done:
+            return s.step.hint
+    return "Every step is done: the chapter completes at this month's end."
+
+
+# --- The start -------------------------------------------------------------------------------
+
+
+def apply_start(state: GameState, key: str, data: GameData) -> GameState:
+    """Chapter 3's scripted rival (`undercut`): the rival product with the most customers in
+    the first product's category, priced at `share` of the player's start price in every
+    segment both sell to (and at `quality`, if given). Other chapters: unchanged."""
+    ch = chapter(data, key)
+    if ch.undercut is None or not ch.products:
+        return state
+    spec = ch.products[0]
+    rivals = [
+        p
+        for p in state.products
+        if p.company_id != state.player.id and p.category == spec.category and p.status in SELLING
+    ]
+    if not rivals:
+        return state
+
+    def shared(p: Product) -> float:
+        return sum(s.customers for s in state.segments_of(p.id) if s.segment in spec.segments)
+
+    rival = max(rivals, key=lambda p: (shared(p), -p.id))
+    cut = ch.undercut
+    for seg in state.segments_of(rival.id):
+        mine = spec.segments.get(seg.segment)
+        if mine is not None:
+            price = round(mine.price_dollars * CENTS_A_DOLLAR * cut.share)
+            state = with_product_segment(state, replace(seg, price_cents=price))
+    if cut.quality is not None:
+        from tst.sim.state import with_product
+
+        state = with_product(state, replace(rival, quality=max(rival.quality, cut.quality)))
+    return state
+
+
+def rival_of(state: GameState, data: GameData) -> Product | None:
+    """Chapter 3's rival as the coach names it: the cheapest rival product in the first
+    product's category, else None."""
+    ch = of_state(state, data)
+    if ch is None or ch.undercut is None or not ch.products:
+        return None
+    category = ch.products[0].category
+    rivals = [
+        p
+        for p in state.products
+        if p.company_id != state.player.id and p.category == category and p.status in SELLING
+    ]
+    if not rivals:
+        return None
+
+    def low(p: Product) -> int:
+        prices = [s.price_cents for s in state.segments_of(p.id) if s.price_cents is not None]
+        return min(prices) if prices else 0
+
+    return min(rivals, key=lambda p: (low(p), p.id))

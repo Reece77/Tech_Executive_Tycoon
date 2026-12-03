@@ -235,6 +235,7 @@ def create_save(body: CreateSaveIn, settings: SettingsDep, data: DataDep) -> Sav
         if body.historical is not None or body.sandbox is not None or body.challenges:
             raise InvalidModeError("a custom scenario brings its own start and rules")
         spec = sf.read(settings.resolved_save_dir(), body.custom, data.balance, data.game_data)
+    mode = _mode_spec(body, data, settings) if spec is None else _custom_mode(spec)
     path = repository.create_save(
         body.name,
         seed,
@@ -246,7 +247,7 @@ def create_save(body: CreateSaveIn, settings: SettingsDep, data: DataDep) -> Sav
         hq_city=body.hq_city,
         data=data,
         save_dir=settings.resolved_save_dir(),
-        mode=_mode_spec(body, data) if spec is None else _custom_mode(spec),
+        mode=mode,
         family=(
             FamilySpec(body.family.setting, tuple(body.family.child_ages))
             if body.family is not None
@@ -257,7 +258,12 @@ def create_save(body: CreateSaveIn, settings: SettingsDep, data: DataDep) -> Sav
         challenges=tuple(body.challenges),  # M51 (63.2): a campaign's (a mode's are in its spec)
         custom=spec,
     )
-    return _save_out(saves_db.describe(path))
+    out = _save_out(saves_db.describe(path))
+    if body.help_level is not None:  # M65: guided unless chosen otherwise (UI state, not saved)
+        from tst.ui_settings import set_level
+
+        set_level(settings.resolved_save_dir(), out.save_id, body.help_level)
+    return out
 
 
 def _custom_mode(spec: CustomScenario) -> ModeSpec:
@@ -267,9 +273,23 @@ def _custom_mode(spec: CustomScenario) -> ModeSpec:
     return mode_spec(spec, sf.sha256(spec))
 
 
-def _mode_spec(body: CreateSaveIn, data: LoadedData) -> ModeSpec | None:
-    """A Sandbox or historical scenario start (M15b, 30.2-30.3), else None (a campaign)."""
+def _mode_spec(body: CreateSaveIn, data: LoadedData, settings: SettingsDep) -> ModeSpec | None:
+    """A Sandbox or historical scenario start (M15b, 30.2-30.3), a tutorial chapter (M65),
+    else None (a campaign)."""
+    from tst.sim.modes import tutorial
     from tst.sim.modes.scenarios import scenario_spec
+
+    if body.historical is not None and tutorial.is_tutorial_key(body.historical):
+        raise InvalidModeError("a tutorial chapter is started with `tutorial`")
+    if body.tutorial is not None:  # M65: a chapter's start, once the chapter before is done
+        from tst.api.routers.tutorial import chapter_unlocked
+
+        if body.historical is not None or body.sandbox is not None or body.challenges:
+            raise InvalidModeError("a tutorial chapter brings its own start and rules")
+        tutorial.chapter(data.game_data, body.tutorial)  # unknown: InvalidModeError
+        if not chapter_unlocked(data, settings.resolved_save_dir(), body.tutorial):
+            raise InvalidModeError("complete the chapter before this one first")
+        return scenario_spec(tutorial.chapter_key(body.tutorial), data.game_data)
 
     if body.sandbox is not None and body.historical is not None:
         raise InvalidModeError("choose a Sandbox or a scenario, not both")
