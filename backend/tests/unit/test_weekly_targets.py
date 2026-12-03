@@ -40,10 +40,14 @@ def _targets() -> dict[str, str]:
 
 
 def _scheduled() -> set[str]:
+    """The `weekly` job's default parts and (M59b) the `judge` job's, which run the long v4 and
+    M43 shards' targets on their played runs in every scheduled weekly."""
     text = (ROOT / ".github" / "workflows" / "weekly.yml").read_text(encoding="utf-8")
     found = re.search(r"inputs\.parts \|\| '(\[.*?\])'", text)
     assert found, "weekly.yml's default parts list"
-    return set(yaml.safe_load(found[1]))
+    judge = yaml.safe_load(text)["jobs"]["judge"]
+    assert "inputs.parts" in judge["if"], "the judge runs on a scheduled (full) weekly"
+    return set(yaml.safe_load(found[1])) | set(judge["strategy"]["matrix"]["part"])
 
 
 def test_every_weekly_test_file_runs_in_a_scheduled_weekly_target() -> None:
