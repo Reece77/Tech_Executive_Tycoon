@@ -4195,3 +4195,6 @@ chemistry: # 68.4: a unit's chemistry from its pairs. A = an assumption, tuned o
   span: 50 # relationship that counts as full chemistry (16.7)
   settle_months: 12 # months together for a pair's full weight
   max_effect: 0.10 # output moves within +/- this (68.9 target 4)
+  label_points: { hostile: -60, strained: -35, neutral: 0, good: 40, close: 75 } # 68.10: the value a shown label stands for in the player's estimate (relationship points; 16.7's bands' middles)
+  bands: [-0.4, -0.1, 0.1, 0.4] # 68.10: the estimate's c shown as poor, weak (below the first two), neutral, good, strong (from the last)
+  mentor_bands: { hostile: hurts, strained: little, neutral: some, good: good, close: strong } # 68.10: a mentor pair's shown effect by their relationship's label

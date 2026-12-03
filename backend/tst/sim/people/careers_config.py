@@ -214,3 +214,17 @@ class ChemistryBalance(_Frozen):
     span: float = Field(gt=0)  # relationship that counts as full chemistry
     settle_months: int = Field(ge=1)  # months together for a pair's full weight
     max_effect: float = Field(ge=0, lt=1)  # output moves within +/- this
+    # 68.10: the player's estimate, from the labels they see (never the true values)
+    label_points: dict[str, float]  # relationship label -> the value it stands for
+    bands: tuple[float, float, float, float]  # shown c: poor / weak / neutral / good / strong
+    mentor_bands: dict[str, str]  # relationship label -> a mentor pair's shown effect
+
+    @model_validator(mode="after")
+    def _check(self) -> ChemistryBalance:
+        from tst.sim.people.relationships import LABELS
+
+        if set(self.label_points) != set(LABELS) or set(self.mentor_bands) != set(LABELS):
+            raise ValueError(f"chemistry.label_points and mentor_bands need exactly {LABELS}")
+        if list(self.bands) != sorted(self.bands):
+            raise ValueError("chemistry.bands rise")
+        return self

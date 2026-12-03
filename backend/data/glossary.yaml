@@ -1122,3 +1122,6 @@ terms:
   media.ad_tier: "A cheaper plan with ads (from November 2022): about 40% of subscribers take it at 55% of the price and watch ads sold in the ad market."
   media.cash: "A service's cumulative cash since launch: revenue and ad revenue less its own titles' production, licences, hosting, royalties, moderation and marketing."
 
+  careers.members: "How many people the unit has, its leader included."
+  careers.chemistry: "How well the unit's people work together, estimated from the relationship labels you see and how long they have worked side by side: poor, weak, neutral, good or strong."
+  careers.output: "About how much the unit's chemistry moves its output, at most 10% either way. An estimate from the labels you see."
