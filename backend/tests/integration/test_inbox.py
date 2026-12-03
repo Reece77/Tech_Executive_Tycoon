@@ -321,6 +321,7 @@ def test_every_emitted_template_renders(loaded: LoadedData) -> None:
     items += _m11_items(loaded)
     items += _m14b_items(loaded)
     items += _m50b_items(loaded)
+    items += _m63_items()
     for item in items:
         if item.template is None:
             continue
@@ -637,3 +638,20 @@ def _m50b_items(loaded: LoadedData) -> list[LogItem]:
     state = replace(m50.start(1, 2000).state, turn=ym_to_turn(2004, 2))
     _, logs = arrive_history_eras(state, loaded.game_data, loaded.balance)
     return list(logs)
+
+
+def _m63_items() -> list[LogItem]:
+    """M63 (68.5): a raise promise kept, and a key person's broken promise with their reaction
+    (a raise request comes from the scripted games' own months)."""
+    from tests.unit import test_m63_promises as m63
+    from tst.sim.actions.org import GiveRaise
+    from tst.sim.press import promises
+    from tst.sim.rng import RngFactory
+
+    after, pid, p = m63._promised("money")
+    raised = m63._apply(after, GiveRaise(m63._founder(after), pid, 11_000_000))
+    _, kept = promises.check(raised, RngFactory(1), m63.B, m63.D)
+    due = replace(after, turn=p.deadline_turn)  # type: ignore[attr-defined]
+    key = m63.B.model_copy(update={"promises": m63.B.promises.model_copy(update={"key_ca": 0.0})})
+    _, broken = promises.check(due, RngFactory(1), key, m63.D)
+    return [*kept, *broken]

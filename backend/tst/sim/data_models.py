@@ -2234,6 +2234,10 @@ INBOX_TEMPLATE_KEYS = (
     "promise_broken",
     "rival_statement",  # M14b (29.4)
     "replace_started",  # M14b (29.5)
+    "raise_request",  # M63 (68.3)
+    "person_promise_kept",  # M63 (68.5)
+    "person_promise_broken",
+    "promise_broken_reaction",
 )
 
 
