@@ -51,8 +51,12 @@ test('(a) a contract talk at renewal', async ({ page }) => {
   await page.getByTestId('open-negotiation-contract').click();
   await expect(page.getByTestId('negotiation-subject')).toContainText('renewal');
   await expect(page.getByTestId('negotiation-status')).toContainText('open');
-  await page.getByTestId('negotiation-skip').click();
-  await expect(page.getByTestId('negotiation-status')).toContainText(/Skipped|Agreed/);
+  const [skipped] = await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith('/skip') && r.request().method() === 'POST'),
+    page.getByTestId('negotiation-skip').click(),
+  ]);
+  expect(skipped.ok(), await skipped.text()).toBeTruthy();
+  await expect(page.getByTestId('negotiation-status')).toContainText('Skipped');
   await page.goto(`/game/${save}/people/${renewal}`);
   await expect(page.getByTestId('career-contract')).toContainText('Runs to');
   await expect(page.getByTestId('renewal-due')).toHaveCount(0);
