@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from tests.helpers import fresh_game
 from tst.loader import LoadedData
+from tst.sim.rivals.startups import alive_startups, found_startups
 from tst.sim.rivals.strategy.archetypes import archetype_key
 from tst.sim.rivals.strategy.founding import (
     EMPTY,
@@ -13,7 +14,6 @@ from tst.sim.rivals.strategy.founding import (
     last_launches,
     order,
 )
-from tst.sim.rivals.startups import alive_startups, found_startups
 from tst.sim.rng import RngFactory
 
 JAN_2026 = 192
@@ -36,7 +36,10 @@ def test_a_category_without_launches_is_empty_and_draws_premium_innovators(
         seen = last.get(key)
         assert c.empty == (seen is None or state.turn - seen >= fb.empty_months)
         if c.empty:
-            assert c.archetype == EMPTY and c.mult in (fb.empty_mult, fb.empty_mult * fb.crowded_mult)
+            assert c.archetype == EMPTY and c.mult in (
+                fb.empty_mult,
+                fb.empty_mult * fb.crowded_mult,
+            )
 
 
 def test_empty_categories_come_first_in_their_order() -> None:

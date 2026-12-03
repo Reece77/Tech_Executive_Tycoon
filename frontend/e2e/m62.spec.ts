@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { api } from './helpers';
+import { api } from './helpers.ts';
 
 // M62 flows (formulas.md 67): (a) the Rival Intelligence screen shows each strategic rival's
 // analysts' guess, its stance toward you and its moves; (b) a price war in the news after the
