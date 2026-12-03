@@ -51,6 +51,9 @@ SUM: Final = 1_000_000_000  # a cents term's median for the scripts ($10M)
 BANDS: Final[dict[str, tuple[float, float]]] = {"strong": (0.10, 0.25), "weak": (-0.15, 0.0)}
 WALKS: Final = 0.30  # target 3: at least this share of deals lost
 SKIP_GAP: Final = 0.01  # target 1: the median gap to today's price
+# 58.5 is measured over M47's eleven kinds; later kinds have their own targets (M63's
+# contract talks: formulas.md 68.9 target 5, tst/balance/m63.py)
+M47_KINDS: Final = DEAL_KINDS[: DEAL_KINDS.index("licence_out") + 1]
 
 
 @cache
@@ -155,7 +158,7 @@ def play(script: str, seeds: Sequence[int] = SEEDS, deals: int = DEALS) -> list[
     fn, score = SCRIPTS[script]
     skill = engine.skill_factor({k: score for k in b.skill.weights}, b)
     out = []
-    for kind in DEAL_KINDS:
+    for kind in M47_KINDS:
         shares: list[float] = []
         walked = beyond = 0
         for seed in seeds:

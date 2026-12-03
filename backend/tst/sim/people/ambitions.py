@@ -73,7 +73,7 @@ def draw_ambitions(
 ) -> tuple[str, ...]:
     """68.1: one or two ambitions, first the stronger pick."""
     gen = career_gen(rng, DRAW_TURN, AMBITION_FAMILY, person.id)
-    u0, u1, u2 = (float(x) for x in gen.random(3))
+    u0, u1, u2 = (float(x) for x in gen.random(3))  # tunable-exempt: three uniforms
     ws = weights(person, age, cfg)
     every = list(range(len(AMBITIONS)))
     first = _pick(ws, u1, every)
