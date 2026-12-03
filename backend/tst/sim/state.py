@@ -116,7 +116,6 @@ from tst.sim.markets_public.models import (
     ShareMonth,
 )
 from tst.sim.media.models import MediaState
-from tst.sim.people.careers import CareersState
 from tst.sim.medical.models import (
     Adoption,
     Clearance,
@@ -150,6 +149,7 @@ from tst.sim.org.models import (
     Proposal,
     WorkPolicy,
 )
+from tst.sim.people.careers import CareersState
 from tst.sim.people.models import Employment, Person, RevealState
 from tst.sim.people.relationships import Relationship
 from tst.sim.pharma import models as pharma

@@ -85,6 +85,7 @@ from tst.sim.org.relationships import relationships_month
 from tst.sim.org.replace import replace_offers
 from tst.sim.org.rules import manager_terms, org_view
 from tst.sim.org.upkeep import detach_departed
+from tst.sim.people.career_phase import careers_month
 from tst.sim.people.growth import grow_person
 from tst.sim.pharma import month as pharma_month
 from tst.sim.platforms import month as platform_month
@@ -906,12 +907,15 @@ def p8_people(ctx: TurnContext) -> TurnContext:
     )
     state = ctx.state.evolve(people=people)
     state = relationships_month(state, ctx.balance)  # before morale, which reads W_rel (M6)
+    # M63 (68.1, 68.3): career records, promotions, launches, raise requests; before morale,
+    # which reads W_amb
+    state, careers = careers_month(state, ctx.rng, ctx.balance, ctx.data)
     state, departures = phases.morale_and_departures(
         state, ctx.rng, ctx.balance, ctx.data, ctx.opening_balances, ctx.balances
     )
     state, reveals = phases.monthly_tag_reveals(state, ctx.rng, ctx.balance, ctx.data)
     state = phases.employed_month(state, ctx.balance, ctx.data)
-    return replace(ctx, state=state).log(*departures, *reveals)
+    return replace(ctx, state=state).log(*careers, *departures, *reveals)
 
 
 def market_and_macro_update(ctx: TurnContext) -> TurnContext:

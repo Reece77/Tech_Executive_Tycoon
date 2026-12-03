@@ -266,6 +266,10 @@ def _one_to_one(
     if a.equity_bp:
         state = _grant(state, pid, int(a.equity_bp))
     state = bump_morale(state, pid, float(a.morale))
+    if a.morale:  # M63 (68.8): every morale change has a reason
+        from tst.sim.people.reasons import add_reason
+
+        state = add_reason(state, pid, "one_to_one", float(a.morale), balance)
     if a.loyalty:
         person = state.person(pid)
         loyalty = person.personality["loyalty"] + float(a.loyalty)

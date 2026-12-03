@@ -471,7 +471,12 @@ def give_raise(state: GameState, action: GiveRaise, balance: Balance) -> Outcome
     state = with_employment(
         state, replace(employment, salary_cents=action.salary_cents, last_raise_turn=last)
     )
-    return Outcome(bump_morale(state, action.person_id, change))
+    state = bump_morale(state, action.person_id, change)
+    if change:  # M63 (68.8): every morale change has a reason
+        from tst.sim.people.reasons import add_reason
+
+        state = add_reason(state, action.person_id, "raise", change, balance)
+    return Outcome(state)
 
 
 def next_level(level: str) -> str | None:
@@ -493,6 +498,9 @@ def promote(
     state = spend_energy(state, action.actor_id, "promote", balance)
     state = with_employment(state, replace(employment, level=level))
     state = bump_morale(state, action.person_id, balance.org.promote_morale)
+    from tst.sim.people.reasons import add_reason  # M63 (68.8)
+
+    state = add_reason(state, action.person_id, "promoted", balance.org.promote_morale, balance)
     if state.family is not None and data is not None:  # M36 (45.4): staff see a family promotion
         from tst.sim.family.answers import promotion_reaction
 

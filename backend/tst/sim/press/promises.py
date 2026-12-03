@@ -409,6 +409,10 @@ def _resolve_talk(
         if ps.morale is not None:
             morale = max(0.0, min(float(MORALE_MAX), ps.morale + sign * tp.kept_morale))
             state = with_person_state(state, replace(ps, morale=morale))
+        from tst.sim.people.reasons import add_reason  # M63 (68.8)
+
+        key = "promise_kept" if kept else "promise_broken"
+        state = add_reason(state, pid, key, sign * tp.kept_morale, balance)
         person = state.person(pid)
         loyalty = person.personality["loyalty"] + sign * tp.kept_loyalty
         state = with_person(
