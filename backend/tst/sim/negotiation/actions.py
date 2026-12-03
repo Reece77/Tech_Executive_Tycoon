@@ -70,6 +70,7 @@ class WalkAway:
     deal_kind: DealKind
     deal_id: int  # the target, candidate, approach, contract, event or asset (0 for a quote)
     cooldown_months: int
+    occasion: str = ""  # M63 (68.6): a contract talk's occasion
     kind: Literal["negotiation_walk_away"] = "negotiation_walk_away"
 
 
@@ -226,6 +227,10 @@ def _walk(
         return choose_event(
             state, ChooseEvent(action.actor_id, action.deal_id, choice), balance, data, balances
         )
+    elif kind == "contract":  # M63 (68.6)
+        from tst.sim.people.contracts import walk_contract
+
+        state = walk_contract(state, action.deal_id, action.occasion, balance)
     elif kind == "licence_in":
         assets = tuple(
             replace(a, until_turn=turn) if a.id == action.deal_id else a

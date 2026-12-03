@@ -3911,6 +3911,7 @@ negotiation: # 58: negotiations by conversation (M47, v6 lane A). The engine own
     settlement: 0.15
     licence_in: 0.12
     licence_out: 0.12
+    contract: 0.10 # unused: a contract's zone is 68.6's reservation and careers.contract.spread (M63)
   spread_jitter: 0.30 # share; a deal's half-width is the kind's x (1 +/- this) by a draw (A)
   min_spread_bp: 100 # basis points of the median; the narrowest half-width a zone has (A)
   patience: [3, 8] # rounds before the counterpart walks, drawn uniformly (58.2)
