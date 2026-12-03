@@ -36,6 +36,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 
 from tst.db.automation_io import load_automation, sync_automation
+from tst.db.careers_io import load_careers, sync_careers
 from tst.db.commodity_io import load_commodities, sync_commodities
 from tst.db.dynasty_io import load_dynasty, sync_dynasty
 from tst.db.equipment_io import load_equipment, sync_equipment
@@ -621,6 +622,7 @@ def load_state(session: Session) -> GameState:
     state = load_telecom(session, state, has_table)  # M53 (0067_m53)
     state = load_finserv(session, state, has_table)  # M54 (0069_m54)
     state = load_media(session, state, has_table)  # M55 (0070_m55)
+    state = load_careers(session, state, has_table)  # M63 (0072_m63)
     state = load_government(session, state, has_table)  # M44 (0064_m44)
     state = load_regulation(session, state, has_table)  # M34 (0055)
     state = load_medical(session, state, has_table)  # M41 (0058)
@@ -2318,6 +2320,7 @@ def sync_state(session: Session, old: GameState | None, new: GameState) -> None:
     sync_telecom(session, old, new, has_table)  # M53 (0067_m53)
     sync_finserv(session, old, new, has_table)  # M54 (0069_m54)
     sync_media(session, old, new, has_table)  # M55 (0070_m55)
+    sync_careers(session, old, new, has_table)  # M63 (0072_m63)
     sync_government(session, old, new, has_table)  # M44 (0064_m44)
     sync_regulation(session, old, new, has_table)  # M34 (0055)
     sync_medical(session, old, new, has_table)  # M41 (0058)

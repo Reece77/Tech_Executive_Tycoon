@@ -116,6 +116,7 @@ from tst.sim.markets_public.models import (
     ShareMonth,
 )
 from tst.sim.media.models import MediaState
+from tst.sim.people.careers import CareersState
 from tst.sim.medical.models import (
     Adoption,
     Clearance,
@@ -817,6 +818,13 @@ class MediaSub:
 
 
 @dataclass(frozen=True, slots=True)
+class CareersSub:
+    """GameState's `careers` sub-state (M63, formulas.md 68)."""
+
+    careers: CareersState = field(default_factory=CareersState)
+
+
+@dataclass(frozen=True, slots=True)
 class GovernmentSub:
     """GameState's `government` sub-state (M56)."""
 
@@ -1056,6 +1064,7 @@ class StateChanges(TypedDict, total=False):
     fx: FxState
     finserv: FinservState
     media: MediaState
+    careers: CareersState
     tenders: tuple[Tender, ...]
     gov_bids: tuple[Bid, ...]
     protests: tuple[Protest, ...]
@@ -1118,6 +1127,7 @@ class GameState(CoreState):
     _g_fx: FxSub = field(init=False, repr=False, compare=False)
     _g_finserv: FinservSub = field(init=False, repr=False, compare=False)
     _g_media: MediaSub = field(init=False, repr=False, compare=False)
+    _g_careers: CareersSub = field(init=False, repr=False, compare=False)
     _g_government: GovernmentSub = field(init=False, repr=False, compare=False)
     _g_ids: IdsSub = field(init=False, repr=False, compare=False)
     # M30: values derived from this state (indexes, groups), computed once each. Not part of
@@ -1345,6 +1355,7 @@ class GameState(CoreState):
         fx: FxState = ...,
         finserv: FinservState = ...,
         media: MediaState = ...,
+        careers: CareersState = ...,
         tenders: tuple[Tender, ...] = ...,
         gov_bids: tuple[Bid, ...] = ...,
         protests: tuple[Protest, ...] = ...,
@@ -2254,6 +2265,10 @@ class GameState(CoreState):
         return self._g_media.media
 
     @property
+    def careers(self) -> CareersState:
+        return self._g_careers.careers
+
+    @property
     def tenders(self) -> tuple[Tender, ...]:
         return self._g_government.tenders
 
@@ -3076,6 +3091,7 @@ STATE_FIELDS: Final = (
     "fx",
     "finserv",
     "media",
+    "careers",
     "tenders",
     "gov_bids",
     "protests",
@@ -3131,6 +3147,7 @@ GROUPS: Final = (
     "fx",
     "finserv",
     "media",
+    "careers",
     "government",
     "ids",
 )
@@ -3178,6 +3195,7 @@ GROUP_TYPES: Final[tuple[type, ...]] = (
     FxSub,
     FinservSub,
     MediaSub,
+    CareersSub,
     GovernmentSub,
     IdsSub,
 )
@@ -3401,6 +3419,7 @@ GROUP_FIELDS: Final = tuple(
             "fx": "fx",
             "finserv": "finserv",
             "media": "media",
+            "careers": "careers",
             "tenders": "government",
             "gov_bids": "government",
             "protests": "government",
@@ -3637,6 +3656,7 @@ FIELD_GROUP: Final[Mapping[str, int]] = MappingProxyType(
             "fx": "fx",
             "finserv": "finserv",
             "media": "media",
+            "careers": "careers",
             "tenders": "government",
             "gov_bids": "government",
             "protests": "government",

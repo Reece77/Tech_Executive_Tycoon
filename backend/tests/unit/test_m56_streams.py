@@ -40,7 +40,8 @@ def _digest(factory: type, name: str) -> str:
 
 
 def test_own_rows_are_the_recorded_ones_plus_media() -> None:
-    assert dict(OWN_ROWS) == {**SPEC["streams"], "media": 76}
+    # M63 appended `careers` (78), drawn only by M63 (tests/unit/test_m63_careers.py pins it)
+    assert dict(OWN_ROWS) == {**SPEC["streams"], "media": 76, "careers": 78}
     assert SPEC["aliases"] == {"board": "governance"} and SPEC["legacy_reserved"] is True
 
 

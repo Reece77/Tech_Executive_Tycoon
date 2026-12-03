@@ -83,6 +83,12 @@ from tst.sim.modes.config import (
 from tst.sim.modes.custom_config import EditorBalance
 from tst.sim.negotiation.config import LlmBalance, NegotiationBalance
 from tst.sim.org.voice_data import Voice
+from tst.sim.people.careers_config import (
+    CareersBalance,
+    ChemistryBalance,
+    MentoringBalance,
+    PromisesBalance,
+)
 from tst.sim.pharma.config import PharmaBalance, PharmaFile
 from tst.sim.platforms.config import PlatformsBalance, PlatformsFile
 from tst.sim.power.config import PowerFile
@@ -1454,6 +1460,10 @@ class Balance(_Frozen):
     llm: LlmBalance  # M47 (ADR-0023): the conversations' own monthly LLM cap
     meetings: MeetingsBalance  # M48 (formulas.md 59): board meetings, earnings calls, investor days
     talks: TalksBalance  # M49 (formulas.md 61): interviews, crisis conferences, one-to-ones
+    careers: CareersBalance  # M63 (formulas.md 68): ambitions, contract talks, reasons
+    promises: PromisesBalance  # M63 (68.5): promises to a person
+    mentoring: MentoringBalance  # M63 (68.4): mentor pairs
+    chemistry: ChemistryBalance  # M63 (68.4): a unit's chemistry
 
     @model_validator(mode="after")
     def _check_difficulties(self) -> Balance:

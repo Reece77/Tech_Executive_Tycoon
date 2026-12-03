@@ -166,6 +166,11 @@ OWN_ROWS: Final = MappingProxyType(
         # yearly growth; (4, year, n) the n-th creative lead on offer that year (the person, then
         # creative, vision and the hidden ego and loyalty)
         "media": 76,
+        # M63 (formulas.md 68): (0, person id) at turn 0, a person's ambitions; (1, person id,
+        # month, kind) a reaction or decision draw (0 the stated wish, 1 a raise request, 2 a
+        # broken promise's reaction); (2, rival company id, person id, month) whether a person
+        # tells the player of a rival's approach. 77 is M62's `strategy`
+        "careers": 78,
     }
 )
 

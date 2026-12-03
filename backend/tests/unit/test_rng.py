@@ -123,6 +123,7 @@ def test_stream_ids_are_unique_and_append_only() -> None:
         "finserv": 74,  # M54
         "fx": 75,  # M54
         "media": 76,  # M55
+        "careers": 78,  # M63
         "misc": 99,
     }
 
