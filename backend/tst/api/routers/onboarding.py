@@ -28,6 +28,7 @@ from tst.sim.calendar import format_turn
 from tst.sim.coo import coo_of
 from tst.sim.errors import NotFoundError
 from tst.sim.facilities.lifecycle import facility_name
+from tst.sim.modes import tutorial
 from tst.sim.state import GameState, company_cash
 from tst.sim.whatnext import what_next
 from tst.ui_settings import (
@@ -124,6 +125,7 @@ def get_getting_started(save_id: str, settings: SettingsDep, data: DataDep) -> G
     months_left = max(0, unlocks.FIRST_YEAR_MONTHS - (state.turn - state.player.founded_turn))
     visible = (
         level_of(load_ui(settings.resolved_save_dir()), save_id) == "guided"  # M65
+        and tutorial.of_state(state, data.game_data) is None  # a chapter has its coach instead
         and ob.guided_first_year
         and save_id not in ob.dismissed_checklists
         and unlocks.first_year(state)
