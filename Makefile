@@ -1,6 +1,6 @@
 # Root tasks. Recipes avoid shell-specific syntax so they run under sh and cmd.exe.
 
-.PHONY: weekly-v4-a weekly-v4-b weekly-v4-c weekly-v4-systems weekly-m43-a1 weekly-m43-a2 weekly-m43-b1 weekly-m43-b2 weekly-m43-c1 weekly-m43-c2 weekly-m43-d1 weekly-m43-d2 weekly-m43-d3 weekly-m43-d4 weekly-m43-t6 weekly-v6-strategies weekly-v6-s1-4 weekly-v6-s5-8 weekly-v6-s9-12 weekly-v6-s13-16 weekly-v6-s17-20 weekly-v1 weekly-v5 weekly-v6 weekly-v3-shocks weekly-v3-integration weekly-v3-long weekly-v6-integrator weekly-m37 weekly-m45 weekly-m52 weekly-m52-2100 weekly-m27b check-timing timing-saves timing-save-2069 timing-save-2100 check check-fast playtest quickstart-saves check-ci-1 check-ci-2 check-ci-3 check-ci-4 balance nightly nightly-ci check-durations-ci test-durations check-backend check-backend-fast check-frontend check-api dev gen-api golden fmt e2e e2e-shard record-fixture weekly-v2-table m46-lift m46-board-trace
+.PHONY: weekly-play weekly-v4-a weekly-v4-b weekly-v4-c weekly-v4-systems weekly-m43-a1 weekly-m43-a2 weekly-m43-b1 weekly-m43-b2 weekly-m43-c1 weekly-m43-c2 weekly-m43-d1 weekly-m43-d2 weekly-m43-d3 weekly-m43-d4 weekly-m43-t6 weekly-v6-strategies weekly-v6-s1-4 weekly-v6-s5-8 weekly-v6-s9-12 weekly-v6-s13-16 weekly-v6-s17-20 weekly-v1 weekly-v5 weekly-v6 weekly-v3-shocks weekly-v3-integration weekly-v3-long weekly-v6-integrator weekly-m37 weekly-m45 weekly-m52 weekly-m52-2100 weekly-m27b check-timing timing-saves timing-save-2069 timing-save-2100 check check-fast playtest quickstart-saves check-ci-1 check-ci-2 check-ci-3 check-ci-4 balance nightly nightly-ci check-durations-ci test-durations check-backend check-backend-fast check-frontend check-api dev gen-api golden fmt e2e e2e-shard record-fixture weekly-v2-table m46-lift m46-board-trace
 
 check: check-backend check-api check-frontend check-timing
 
@@ -55,12 +55,13 @@ balance:
 nightly:
 	cd backend && uv run pytest -q -n auto -m "nightly and not weekly" -s
 
-# CI's nightly matrix (M10d; six shards from M46): shard SHARD of NIGHTLY_SHARDS, balanced by
-# tests/durations.json. Each shard prints every test's duration (--durations=0), the numbers
-# tools/nightly_durations.py merges into the durations file to rebalance the shards.
-NIGHTLY_SHARDS ?= 6
+# CI's nightly matrix (M10d; six shards from M46; M59b: ten, each in two parts): shard SHARD of
+# NIGHTLY_SHARDS (backend/tests/nightly_shards.py). The shard's pooled tests (their own process
+# pool) run one at a time with the whole runner, then its single-core tests run under xdist
+# (tools/nightly_shard.py); each test's seconds and CPU seconds go to DURATIONS_OUT.
+NIGHTLY_SHARDS ?= 10
 nightly-ci:
-	cd backend && uv run pytest -q -n auto -m "nightly and not weekly" -s --durations=0 --shard $(SHARD)/$(NIGHTLY_SHARDS) $(if $(DURATIONS_OUT),--durations-out $(DURATIONS_OUT))
+	uv run --project backend python tools/nightly_shard.py $(SHARD) $(NIGHTLY_SHARDS) $(if $(DURATIONS_OUT),--times-out $(DURATIONS_OUT))
 
 # M59: the nightly's measurement of the `check` tests, shard SHARD of four, each test's
 # duration written to DURATIONS_OUT (tools/ci_durations.py merges the shards).
@@ -132,16 +133,26 @@ weekly-m52:
 weekly-m52-2100:
 	cd backend && uv run pytest -q -n 0 -s -m weekly tests/balance/test_m52_balance.py::test_66_4_target_4_sandbox_to_2100
 
+# M59b: CI plays the long v4 and v5 shards' runs in two jobs each (weekly.yml's `play` jobs:
+# `make weekly-play MODULE=v4 SEEDS=1-10 PART=1/2` saves every second run of the shard's plan to
+# $(V4_OUT)/play-v4-1-10-1of2.json; tools/weekly_play.py), and the shard's own target then judges
+# them: PLAYED passes the saved files as TST_V4_LOAD / TST_V5_LOAD when there are any, so locally,
+# with none, each target plays its runs itself as before.
+PLAYED = $(if $(wildcard $(1)/play-$(2)-$(3)-*.json),$(4)="$(wildcard $(1)/play-$(2)-$(3)-*.json)")
+PLAY_OUT = $(if $(filter v4,$(MODULE)),$(V4_OUT),$(V5_OUT))
+weekly-play:
+	uv run --project backend python tools/weekly_play.py $(MODULE) --seeds $(SEEDS) --part $(PART) --out $(PLAY_OUT)/play-$(MODULE)-$(SEEDS)-$(subst /,of,$(PART)).json
+
 # M35b's v4 targets (tst.balance.v4; CI: weekly.yml): the four v4 scripts and every comparison
 # played to December 2039, in three seed shards (each saves its runs: tools/v4_targets.py --load
 # combines them), and T5's own targets of M31-M34 on the combined code.
 V4_OUT ?= /tmp/tst-v4
 weekly-v4-a:
-	mkdir -p $(V4_OUT) && cd backend && TST_V4_SEEDS=1-10 TST_V4_SAVE=$(V4_OUT)/v4-1-10.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v4_balance.py
+	mkdir -p $(V4_OUT) && cd backend && TST_V4_SEEDS=1-10 $(call PLAYED,$(V4_OUT),v4,1-10,TST_V4_LOAD) TST_V4_SAVE=$(V4_OUT)/v4-1-10.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v4_balance.py
 weekly-v4-b:
-	mkdir -p $(V4_OUT) && cd backend && TST_V4_SEEDS=11-20 TST_V4_SAVE=$(V4_OUT)/v4-11-20.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v4_balance.py
+	mkdir -p $(V4_OUT) && cd backend && TST_V4_SEEDS=11-20 $(call PLAYED,$(V4_OUT),v4,11-20,TST_V4_LOAD) TST_V4_SAVE=$(V4_OUT)/v4-11-20.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v4_balance.py
 weekly-v4-c:
-	mkdir -p $(V4_OUT) && cd backend && TST_V4_SEEDS=21-30 TST_V4_SAVE=$(V4_OUT)/v4-21-30.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v4_balance.py
+	mkdir -p $(V4_OUT) && cd backend && TST_V4_SEEDS=21-30 $(call PLAYED,$(V4_OUT),v4,21-30,TST_V4_LOAD) TST_V4_SAVE=$(V4_OUT)/v4-21-30.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v4_balance.py
 weekly-v4-systems:
 	uv run --project backend python tools/m31_targets.py
 	uv run --project backend python tools/m32_targets.py
@@ -155,17 +166,17 @@ V5_OUT ?= /tmp/tst-v5
 # five seeds a 30-year job and two or three a dynasty job: a 10-seed shard ran past GitHub's
 # job limit on the real-listings IPO floor (M43)
 weekly-m43-a1:
-	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=1-5 TST_V5_SAVE=$(V5_OUT)/v5-1-5.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
+	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=1-5 $(call PLAYED,$(V5_OUT),v5,1-5,TST_V5_LOAD) TST_V5_SAVE=$(V5_OUT)/v5-1-5.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
 weekly-m43-a2:
-	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=6-10 TST_V5_SAVE=$(V5_OUT)/v5-6-10.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
+	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=6-10 $(call PLAYED,$(V5_OUT),v5,6-10,TST_V5_LOAD) TST_V5_SAVE=$(V5_OUT)/v5-6-10.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
 weekly-m43-b1:
-	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=11-15 TST_V5_SAVE=$(V5_OUT)/v5-11-15.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
+	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=11-15 $(call PLAYED,$(V5_OUT),v5,11-15,TST_V5_LOAD) TST_V5_SAVE=$(V5_OUT)/v5-11-15.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
 weekly-m43-b2:
-	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=16-20 TST_V5_SAVE=$(V5_OUT)/v5-16-20.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
+	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=16-20 $(call PLAYED,$(V5_OUT),v5,16-20,TST_V5_LOAD) TST_V5_SAVE=$(V5_OUT)/v5-16-20.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
 weekly-m43-c1:
-	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=21-25 TST_V5_SAVE=$(V5_OUT)/v5-21-25.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
+	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=21-25 $(call PLAYED,$(V5_OUT),v5,21-25,TST_V5_LOAD) TST_V5_SAVE=$(V5_OUT)/v5-21-25.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
 weekly-m43-c2:
-	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=26-30 TST_V5_SAVE=$(V5_OUT)/v5-26-30.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
+	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=26-30 $(call PLAYED,$(V5_OUT),v5,26-30,TST_V5_LOAD) TST_V5_SAVE=$(V5_OUT)/v5-26-30.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
 weekly-m43-d1:
 	mkdir -p $(V5_OUT) && cd backend && TST_V5_SEEDS=1-3 TST_V5_DYNASTY=1 TST_V5_SAVE=$(V5_OUT)/v5-dynasty-1-3.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v5_balance.py
 weekly-m43-d2:

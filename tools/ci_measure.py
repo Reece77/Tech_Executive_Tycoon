@@ -10,7 +10,9 @@ Reads the last RUNS completed runs of `nightly.yml` and `weekly.yml` through the
 - weekly: each job's minutes (a weekly job is one make target, a test or a tool).
 
 Prints markdown tables (the slowest TOP tests and every job) and, with --out, writes the
-per-test medians as JSON. A cancelled shard's unfinished tests are measured only by the runs
+per-test medians as JSON; with --weekly-out, each weekly job's slowest minutes over the runs read
+(backend/tests/weekly_times.json, which the shard guard reads; read only runs since the weekly's
+jobs last changed, e.g. `--runs 1` after the change). A cancelled shard's unfinished tests are measured only by the runs
 that reached them. A developer tool: it needs `gh` and network access, and is not run by CI.
 """
 
@@ -45,9 +47,8 @@ def runs(workflow: str, n: int) -> list[dict]:  # type: ignore[type-arg]
     for r in data["workflow_runs"]:
         if r["conclusion"] in ("success", "failure", "cancelled"):
             jobs = gh_json(f"repos/{REPO}/actions/runs/{r['id']}/jobs?per_page=100")["jobs"]
-            if any(j["started_at"] and j["name"] not in ("changed",) for j in jobs):
-                if any(_minutes(j) > 5 for j in jobs):  # a skipped scheduled run has no work
-                    out.append({**r, "jobs": jobs})
+            if any(_minutes(j) > 5 for j in jobs):  # a skipped scheduled run has no work
+                out.append({**r, "jobs": jobs})
         if len(out) == n:
             break
     return out
@@ -68,7 +69,9 @@ def nightly_tests(rs: list[dict]) -> dict[str, list[float]]:  # type: ignore[typ
         for a in arts:
             if not a["name"].startswith("durations-backend-nightly") or a["expired"]:
                 continue
-            with zipfile.ZipFile(io.BytesIO(gh_bytes(f"repos/{REPO}/actions/artifacts/{a['id']}/zip"))) as z:
+            with zipfile.ZipFile(
+                io.BytesIO(gh_bytes(f"repos/{REPO}/actions/artifacts/{a['id']}/zip"))
+            ) as z:
                 for name in z.namelist():
                     for test, s in json.loads(z.read(name)).items():
                         seen[test].append(float(s))
@@ -77,7 +80,6 @@ def nightly_tests(rs: list[dict]) -> dict[str, list[float]]:  # type: ignore[typ
 
 def job_table(title: str, rs: list[dict]) -> str:  # type: ignore[type-arg]
     by_job: dict[str, list[tuple[float, str]]] = defaultdict(list)
-    limit = {}
     for r in rs:
         for j in r["jobs"]:
             if j["started_at"] and j["name"] not in ("changed", "durations"):
@@ -93,7 +95,6 @@ def job_table(title: str, rs: list[dict]) -> str:  # type: ignore[type-arg]
         ms = [m for m, _ in xs]
         cells = ", ".join(f"{m:.0f}{'' if c == 'success' else ' ' + c}" for m, c in xs)
         lines.append(f"| {name} | {statistics.median(ms):.0f} | {max(ms):.0f} | {cells} |")
-    del limit
     return "\n".join(lines)
 
 
@@ -106,9 +107,8 @@ def test_table(seen: dict[str, list[float]], top: int) -> str:
         "| --- | ---: | ---: | ---: | ---: |",
     ]
     for test, xs in rows[:top]:
-        lines.append(
-            f"| `{test}` | {statistics.median(xs):.0f} | {min(xs):.0f} | {max(xs):.0f} | {len(xs)} |"
-        )
+        med = statistics.median(xs)
+        lines.append(f"| `{test}` | {med:.0f} | {min(xs):.0f} | {max(xs):.0f} | {len(xs)} |")
     total = sum(statistics.median(xs) for xs in seen.values())
     lines.append("")
     lines.append(f"Sum of medians: {total:.0f} s ({total / 3600:.1f} test-hours).")
@@ -120,6 +120,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("--runs", type=int, default=5)
     p.add_argument("--top", type=int, default=20)
     p.add_argument("--out", type=Path)
+    p.add_argument("--weekly-out", type=Path)
     a = p.parse_args(argv)
     nightly = runs("nightly.yml", a.runs)
     weekly = runs("weekly.yml", a.runs)
@@ -129,9 +130,18 @@ def main(argv: list[str]) -> int:
     print(job_table("Nightly", nightly))
     print()
     print(job_table("Weekly", weekly))
+    if a.weekly_out:
+        slowest: dict[str, float] = {}
+        for r in weekly:
+            for j in r["jobs"]:
+                if j["started_at"]:
+                    slowest[j["name"]] = max(slowest.get(j["name"], 0.0), round(_minutes(j), 1))
+        a.weekly_out.write_text(json.dumps(dict(sorted(slowest.items())), indent=1) + "\n")
     if a.out:
         a.out.write_text(
-            json.dumps({t: round(statistics.median(x), 2) for t, x in sorted(seen.items())}, indent=1)
+            json.dumps(
+                {t: round(statistics.median(x), 2) for t, x in sorted(seen.items())}, indent=1
+            )
             + "\n"
         )
     return 0

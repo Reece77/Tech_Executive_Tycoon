@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import os
+import resource
 from collections import defaultdict
+from collections.abc import Generator
 from pathlib import Path
 
 import pytest
 
+from tests import nightly_shards
 from tst.loader import LoadedData, load_all
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -62,6 +65,24 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         help="Write the durations of the tests this run measured to this JSON file (M59: the "
         "nightly's fresh durations, merged by tools/ci_durations.py)",
     )
+    parser.addoption(
+        "--nightly-shard",
+        default=None,
+        help="M59b: run one of the nightly's N shards, as K/N (tests/nightly_shards.py)",
+    )
+    parser.addoption(
+        "--nightly-part",
+        choices=("pooled", "serial"),
+        default=None,
+        help="M59b: with --nightly-shard, only its pooled tests (run with -n 0) or its "
+        "single-core tests (-n auto --dist loadfile)",
+    )
+    parser.addoption(
+        "--times-out",
+        default=None,
+        help="M59b: write each test's seconds and CPU seconds (this process and its reaped "
+        "children: a test's process pool) to this JSON file, as tests/nightly_times.json",
+    )
 
 
 # On the 2-core CI runner a test costs about 0.93x its local duration plus 1.2 s (fixtures,
@@ -85,6 +106,27 @@ def shard_of(nodeids: list[str], durations: dict[str, float], shards: int) -> di
     return shard
 
 
+# M59b: each `nightly` test's module-scoped fixtures, stashed before -m deselects them, for the
+# nightly's groups (tests/nightly_shards.py) and its shard guard (tests/unit/test_ci_shards.py)
+NIGHTLY_LINKS = pytest.StashKey[dict[str, list[str]]]()
+SHARED_SCOPES = ("class", "module", "package")
+
+
+def nightly_links(item: pytest.Item) -> list[str] | None:
+    """A `nightly` test's class-, module- and package-scoped fixtures (None: not nightly)."""
+    if not item.get_closest_marker("nightly") or item.get_closest_marker("weekly"):
+        return None
+    info = getattr(item, "_fixtureinfo", None)
+    defs = info.name2fixturedefs if info is not None else {}
+    return sorted(n for n, d in defs.items() if d and d[-1].scope in SHARED_SCOPES)
+
+
+def pytest_itemcollected(item: pytest.Item) -> None:
+    links = nightly_links(item)
+    if links is not None:
+        item.config.stash.setdefault(NIGHTLY_LINKS, {})[item.nodeid] = links
+
+
 # The markers CI's `check` leaves out (the Makefile's check-ci-N; `timing` runs alone).
 CHECK_SKIPS = ("nightly", "timing", "weekly")
 CHECK_TESTS = pytest.StashKey[list[str]]()
@@ -97,6 +139,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     config.stash[CHECK_TESTS] = [
         i.nodeid for i in items if not any(i.get_closest_marker(m) for m in CHECK_SKIPS)
     ]
+    _nightly_shard(config, items)
     spec = config.getoption("--shard")
     if spec is None:
         return
@@ -110,11 +153,60 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     items[:] = keep
 
 
+def _nightly_shard(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """M59b: keep the tests of nightly shard K/N's part (tests/nightly_shards.py)."""
+    spec = config.getoption("--nightly-shard")
+    if spec is None:
+        return
+    k, n = (int(x) for x in spec.split("/"))
+    if not 1 <= k <= n:
+        raise pytest.UsageError(f"--nightly-shard must be K/N with 1 <= K <= N, got {spec}")
+    seen = config.stash.get(NIGHTLY_LINKS, {})
+    links = {i.nodeid: seen.get(i.nodeid, []) for i in items}
+    split = nightly_shards.plan(nightly_shards.groups(links), nightly_shards.load_times(), n)
+    part = config.getoption("--nightly-part")
+
+    def kept(i: pytest.Item) -> bool:
+        if split.shard[i.nodeid] != k - 1:
+            return False
+        return part is None or split.pooled[i.nodeid] == (part == "pooled")
+
+    config.hook.pytest_deselected(items=[i for i in items if not kept(i)])
+    items[:] = [i for i in items if kept(i)]
+
+
 _DURATIONS: defaultdict[str, float] = defaultdict(float)
+_CPU: defaultdict[str, float] = defaultdict(float)
+_CPU_START = pytest.StashKey[float]()
+
+
+def _cpu_seconds() -> float:
+    """This process's CPU seconds and its reaped children's (a test's process pool)."""
+    own = resource.getrusage(resource.RUSAGE_SELF)
+    kids = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return own.ru_utime + own.ru_stime + kids.ru_utime + kids.ru_stime
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    item.stash[_CPU_START] = _cpu_seconds()
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(
+    item: pytest.Item, call: pytest.CallInfo[None]
+) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    report = yield
+    if call.when == "teardown" and _CPU_START in item.stash:
+        report.user_properties.append(("cpu_s", _cpu_seconds() - item.stash[_CPU_START]))
+    return report
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
     _DURATIONS[report.nodeid] += report.duration
+    for name, value in report.user_properties:
+        if name == "cpu_s":
+            _CPU[report.nodeid] += float(value)
 
 
 def pytest_sessionfinish(session: pytest.Session) -> None:
@@ -128,3 +220,11 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
     if out:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Path(out).write_text(json.dumps(rounded, indent=1) + "\n")
+    times = config.getoption("--times-out")
+    if times:
+        measured = {
+            n: {"s": round(d, 2), "cpu": round(_CPU.get(n, 0.0), 2)}
+            for n, d in sorted(_DURATIONS.items())
+        }
+        Path(times).parent.mkdir(parents=True, exist_ok=True)
+        Path(times).write_text(json.dumps(measured, indent=1) + "\n")
