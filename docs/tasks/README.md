@@ -98,6 +98,10 @@ Each brief is a self-contained prompt for a coding agent. Hand one brief to Clau
 | [M56-shared-core.md](M56-shared-core.md) | The shared core (engineering, single lane; SC-3): TST on sim-core 0.3's kernel and registries (streams, money, the ledger and its chart, the state as registered sub-states, the turn's calls in the twelve slots, persistence and LLM helpers) with every result unchanged | M57 |
 | [M61-v7-balance-pass-one.md](M61-v7-balance-pass-one.md) | v7 balance pass one (lane A): every nightly and weekly check green, every known miss met or owned by a named v7 milestone, no band widened | M57 |
 | [M64-interface-audit.md](M64-interface-audit.md) | Interface audit and information architecture (lane B): every route audited, a navigation map of about 30 destinations, DataTable, PageLayout, global search, keyboard navigation, three pilot screens | M57 |
+| [M62-rivals-with-strategies.md](M62-rivals-with-strategies.md) | Rivals with strategies (v7, lane A): archetypes, yearly reviews, reactions, relations memory, rival founding, the Rival Intelligence screen (formulas §67) | M61, M56 |
+| [M63-people-depth.md](M63-people-depth.md) | People depth (v7, lane A2): ambitions, promises, mentoring, chemistry, contract talks, poaching both ways, morale reasons (formulas §68) | M61, M56 |
+| [M65-onboarding-and-tutorial.md](M65-onboarding-and-tutorial.md) | Onboarding and the tutorial campaign (v7, lane B): Tutorial, Guided and Expert; five chapters; first-unlock cards for every system; History's crash fix | M64 |
+| [M59b-nightly-at-scale.md](M59b-nightly-at-scale.md) | The nightly at scale (engineering): every nightly and weekly job inside its limit, turn-time guards with a stable verdict | M61 |
 
 Briefs for M2 onward are written after the previous milestone's retrospective, so they reflect what was actually built.
 
