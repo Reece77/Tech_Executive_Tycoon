@@ -32,6 +32,7 @@ OFFER_RATIO = 1.2  # offers at 1.2 x the ask, as the golden script
 # Sample inputs for GET routes with required query parameters (the quotes): each is opened too
 # (product manager, 2026-11-09). Sizes are each kind's smallest (balance.yaml facility.kinds).
 QUERY_SAMPLES: dict[str, dict[str, str | int]] = {
+    "/api/saves/{save_id}/search": {"q": "a"},  # M64's global search (M61: its sample)
     "/api/saves/{save_id}/refineries/quote": {
         "recipe": "silicon_smelter",
         "region": "north_america",
