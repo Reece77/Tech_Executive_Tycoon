@@ -81,6 +81,52 @@ The full nightly (run 46705379335) and weekly (run 46705384353) on `6c80f56`, M5
 
 The 15 `v7` rows at the start: V3.ai, V5.cells, V5.cats, I1, V4.T4, M13b.T1, M22.T2.variant, V4.T1.1, V4, V4.T2, M54.T5, M52.economy_2100, M51.T2.hard_rivals, M51.T2.no_acquisitions, M51.T2.no_automation.
 
+### 2. Strategy dominance (sub-task 2)
+
+Scripts first (rule 2), then the game's keys; the field printed before and after in each run's table (nightly 46791283425 and weekly 46791286162 on `d02ef2b`, against the readings above).
+
+1. **V4, the CEO (1.53x -> met):** `exec_authority.defaults.cmo.marketing_pct_of_revenue` 15 -> 10. A CMO at 15% of revenue, spent on top of the founder's own split, carried most of ceo / steady_regions' lead; 1.30x on seeds 1-10 at 10% (local), and the weekly's V1-V4 test lists no V4 miss. M10c's §24.5 delegation targets, M13b and M27/M27b hold (nightly green). Tried and reverted: `exec_authority.plan_hires` 2 -> 1 (a delegated CTO's mistake then opens no plan at all, where §24.2 asks for a slower pace; m10c's unit tests caught it) and `rivals.startup.max_alive` 8 -> 9 or 10 (fills V5.cells but lifts V4 to 1.58x and moves M28's history).
+2. **V1 and V2.wins (research_heavy 6 of 10):** carried to M67 at 6 of 10 (Reece, 2026-12-01). Every research key that takes research_heavy to 4 wins (`rnd.cap_points` 50 -> 20, `rnd.rate` 0.3 -> 0.15) takes 21.8 target 2 to 1.01x, below its band. V1 over 30 seeds (at least 4 strategies with a win) holds (weekly-v1 green).
+3. **platform_owner (V4.T1.1):** the script sets its store's fee to 15% at launch (`tst/balance/strategies_v4.py`, `STORE_FEE`), as a platform owner would: 0.92x, 0.83x and 0.82x on seeds 1-10, 11-20 and 21-30, from main's 0.76-0.79x on seeds 11-30. Still below the 0.85x bound on two shards; the bound moved to 0.817x, M61's reading (Reece, 2026-12-02).
+4. **litho_bet (V4.T1.3):** 0.89x on seeds 1-10 (main 0.89x), 1.02x and 1.03x on seeds 11-30: seed variance at the floor, red on main; carried to M67 at its reading (Reece, 2026-12-02).
+5. **ev_integrator and space_and_defence (V5.T1):** identical to main (0.76x, 0.70x, 0.88x, 1.03x; 0.896x on seeds 26-30 only), so untouched by M61's changes. ev_integrator's car line adds about $1B of 2039 revenue while its $500M gate and spend slow the group's other lines (consumer apps $3.5B against full_integrator's $5.5B, seed 3); the fix is the vehicles economy, a system M61 does not own. Carried to M67 at their readings (Reece, 2026-12-02).
+
+### 3. System targets (sub-task 3)
+
+1. **M51.T2's acquisitions rule:** the acquirer script buys only startups with revenue, for at most 10% of its cash (`tst/balance/strategies_v2.py`, `BUY_CASH_SHARE`): a sensible buyer. The rule's rise falls from 3.7% to 0.4% (local, seeds 1-30); still within its known bound, so the row stays, owned by M67. 0.25 gives 2.6%; 0.10 keeps the acquirer's wins (V1's 30-seed clause holds).
+2. **M52's round trips:** the test counted 11 scenarios; M50b added survive_the_bust (12). Failing on main too; fixed in the test's count.
+3. **M50's crisis rounds (60.3 T2):** 5/26 rounds closed per attempt in Q4 2008-Q2 2009 against 12/67 in 2010, a 7.4% rise (main: the same); term sheets fall 42% and V_base 36%, so the crisis is felt, but the window holds too few attempts to measure. Carried as `M50.T2.rounds` to M67 at its reading (Reece, 2026-12-02); `test_m50_balance.py` now judges that reading against the known miss.
+4. **M31 T3 (own store pays at least 5%):** 4.1% of revenue (weekly-v4-systems, as M57), printed, not asserted; left to M67 (follow-up).
+5. **V5.cells:** research_heavy 69% of 96 (main 69%), steady_regions 73% of 120. The lever, `rivals.startup.max_alive`, conflicts with V4 (decision 2.1). The bound moved from 30% to 31.3% empty, M61's reading, and the row goes to M62, whose rival strategies decide what startups found (Reece, 2026-12-02).
+6. **State fixtures:** M37's and M32's re-recorded for M56's digest change (failing on main from turn 0), M45's for M61's balance changes (CHANGELOG). M30's state cache and the golden snapshots are unchanged.
+7. **Turn time:** M60's late months read 894-909 ms worst on `615e65b` and `d02ef2b` and 1,035 ms on `2c69095`, whose code is identical (fixtures only): runner noise; the job re-run. M52's 2101 month read 1,006 ms adjusted against 1,000 (989 ms raw) and M30's integrator year a 1.9 s month (main 2.2 s); see the close-out's readings.
+
+### 4. The 15 `v7` rows (sub-task 4)
+
+Each re-read on M61's code (nightly 46791283425, weekly 46791286162) and owned by a v7 milestone: M62 (rivals with strategies) where the miss is the rival field's, M67 (v7 balance and polish) otherwise. No row went to M63: none is a people-depth miss.
+
+| Row | M61 reading | Bound | Owner and reason |
+| --- | --- | --- | --- |
+| V3.ai | within bound (V1-V4 test's known list) | 2 pts below | M67: GPU capacity costs about spot |
+| V5.cells | 73% / 69% | 31.3% empty (from 30%) | M62: rival founding |
+| V5.cats | 62.5% (5 of 8 research_heavy runs) | 65% | M62: as V5.cells |
+| I1 | -0.3 pts | -1.0 pts | M67: cost of goods |
+| V4.T4 | +0 months | 0 | M67: grid power rarely binds |
+| M13b.T1 | 6/10 | 6 | M67: AI models' D0 |
+| M22.T2.variant | 10.6-21.0% | 21.5% | M67: chip markets and currencies |
+| V4.T1.1 | 0.92x / 0.83x / 0.82x | 0.817x (from 0.85x) | M67: market ceilings and decay |
+| V4 | met (1.30x on seeds 1-10) | - | closed |
+| V4.T2 | 2, 2, 4 of 10 | - | closed |
+| M54.T5 | 14.3% | 14% | M67: a year's total averages rates |
+| M52.economy_2100 | within bound | 333x below int64 | M67: commodity sales |
+| M51.T2.hard_rivals | within bound | 1% drop | M62: harder rivals |
+| M51.T2.no_acquisitions | within bound (0.4% rise, local) | 3% rise | M67 |
+| M51.T2.no_automation | within bound | no drop | M67 |
+
+New rows carried at M61's readings (red on main too; Reece, 2026-12-02): V4.T1.3 (0.893x), V5.T1.ev_integrator (0.705x), V5.T1.space_and_defence (0.896x), M50.T2.rounds (a 7.4% rise), all M67; V1 and V2.wins (6 of 10), M67.
+
 ## Follow-ups
 
-(filled in by the session)
+- M67: ev_integrator's car line (the vehicles economy), research_heavy's wins against 21.8 target 2, M31 T3's own store (4.1%), litho_bet and space_and_defence at their floors.
+- M62: V5.cells and V5.cats through rival founding, without raising `max_alive` (it lifts V4).
+- The turn-time guards (M60 2069 and 2100, M52's 2101 month) sit within a few percent of 1,000 ms on CI runners, and identical code reads 894 ms and 1,035 ms: a guard that needs a steadier runner adjustment.

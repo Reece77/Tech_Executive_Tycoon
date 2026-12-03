@@ -25,6 +25,8 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 ## Unreleased
 
 - M61 v7 balance pass one (lane A; `docs/tasks/M61-v7-balance-pass-one.md`'s decisions):
+  - **Balance:** a CMO's default marketing is 10% of revenue (was 15%), which closes 30.7 V4 (the CEO 1.53x -> 1.30x of steady_regions); the platform_owner script sets a 15% store fee; the acquirer script buys only startups with revenue for at most 10% of its cash; M52's round-trip test counts M50b's twelfth scenario.
+  - **Known misses:** every v7 row re-read and owned by M62 (V5.cells, V5.cats, M51.T2.hard_rivals) or M67 (the rest); V4 and V4.T2 closed; V1, V2.wins, V4.T1.3, V5.T1.ev_integrator, V5.T1.space_and_defence and M50.T2.rounds carried at M61's readings by Reece's decision (red on `main` too); V5.cells' and V4.T1.1's bounds moved to M61's readings (Reece, 2026-12-02). `test_m50_balance.py` judges the crisis-rounds reading against its known miss.
   - **State fixtures re-recorded** (CI weekly `record-fixture` parts, run 46810989835 on d02ef2b): `m37_pre_2040_hashes.json` and `m32_history.json` because M56's move onto sim-core changed the state digest (both fail on `main` from turn 0: nightly 46749348582), and with them `m45_dynasty_hashes.json`, because M61's balance changes (the CMO's default marketing at 10% of revenue, the acquirer's revenue-and-10%-of-cash rule) move the dynasty runs from 2056 (turns 561-595). M30's state cache and the golden snapshots are unchanged.
 
 - M64 interface audit and information architecture (lane B, v7 round 1; no migration, no engine change; golden snapshots and M30's state cache unchanged; `docs/tasks/M64-interface-audit.md`'s decisions):
