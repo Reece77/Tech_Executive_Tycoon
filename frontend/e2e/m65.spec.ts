@@ -9,6 +9,8 @@ import { continueMonth, offerToAll } from './helpers.ts';
 // and Continue until the coach says the chapter is complete. (b) A guided game shows Telecom's
 // first-unlock card once, with its guide, and Guides replays it. (c) Expert shows no card.
 
+test.use({ actionTimeout: 30_000 }); // a blocked click fails with its reason, not the test's limit
+
 const stamp = Date.now();
 const MAX_MONTHS = 24; // the chapter's deadline: January 2010 to December 2011
 
