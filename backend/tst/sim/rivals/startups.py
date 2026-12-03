@@ -86,14 +86,26 @@ def record_move(
 def found_startups(
     state: GameState, rng: RngFactory, balance: Balance, data: GameData
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[RivalMove, ...]]:
-    """Phase 9: each category may found a startup (15.4), by categories.yaml order."""
+    """Phase 9: each category may found a startup (15.4), by categories.yaml order; from
+    strategy.from_turn by 67.7's climate (empty categories first, weighted chances)."""
     sb = balance.rivals.startup
     entries: list[LedgerEntry] = []
     moves: list[RivalMove] = []
     mood = climate(state, data)
-    for index, category in enumerate(data.categories):
-        if len(alive_startups(state, data)) >= sb.max_alive:  # entrants do not count (18.7)
-            break
+    from tst.sim.rivals.strategy import founding  # M62 (67.7)
+
+    climates = founding.climates(state, balance, data)
+    keys = [c.key for c in data.categories]
+    extra = balance.strategy.founding.empty_extra if climates else 0
+    for index in founding.order(list(range(len(keys))), keys, climates):
+        category = data.categories[index]
+        weather = climates.get(category.key)
+        cap = sb.max_alive + (extra if weather is not None and weather.empty else 0)
+        alive = len(alive_startups(state, data))
+        if alive >= cap:  # entrants do not count (18.7)
+            if not climates:
+                break
+            continue
         if category.capacity_market:  # M12a (22.3): selling capacity needs data centres
             continue
         if category.sells_units or category.assembly_market:  # M12b (26): scheduled only
@@ -113,6 +125,8 @@ def found_startups(
         gen = rng.stream(state.turn, "rival_spawn", index)
         growth = annual_growth(state, data, category.key)  # with era boosts (M11, 21.4)
         chance = sb.found_rate * mood * (1 + growth)
+        if weather is not None:
+            chance *= weather.mult
         if float(gen.random()) >= chance:
             continue
         taken = {c.name for c in state.companies}
@@ -143,6 +157,7 @@ def found_startups(
             rival_key=startup_key(state, index),
         )
         product_id = state.company_products(company.id)[0].id
+        state = founding.founded_as(state, company.id, weather)
         entries.append(entry)
         region = founding_region(state, rng, company, category, balance, data)
         state = sell_first_in(state, company, product_id, region, balance, data)
