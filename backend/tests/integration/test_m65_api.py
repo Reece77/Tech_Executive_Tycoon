@@ -140,3 +140,24 @@ def test_cards_cover_every_system_and_show_once(client: TestClient) -> None:
     assert r.status_code == 200
     expert = _create(client, "cards-e", help_level="expert")
     assert client.get(f"/api/saves/{expert}/cards").json()["pending"] == []
+
+
+def test_cards_show_only_where_the_player_chose_guided(client: TestClient, save_dir: Path) -> None:
+    """A save without a chosen level (made before M65, or by a tool) shows no card; once the
+    player chooses Guided, a system announced in the last three months shows once."""
+    from tst.db import unlocks as unlocks_db
+    from tst.db.repository import open_session
+    from tst.sim import unlocks
+
+    save = _create(client, "unasked")
+    with open_session(save_dir / f"{save}.tst.sqlite") as session, session.begin():
+        state = read_state(session)
+        offices = unlocks.BY_KEY["offices"]
+        session.add(unlocks_db._row(state.player.id, state.turn, offices, "a test"))
+    assert client.get(f"/api/saves/{save}/help-level").json()["level"] == "guided"
+    assert client.get(f"/api/saves/{save}/cards").json()["pending"] == []
+    client.put(f"/api/saves/{save}/help-level", json={"level": "guided"})
+    pending = client.get(f"/api/saves/{save}/cards").json()["pending"]
+    assert [c["key"] for c in pending] == ["offices"]
+    after = client.post(f"/api/saves/{save}/cards/seen", json={"keys": ["offices"]}).json()
+    assert after["pending"] == []

@@ -159,6 +159,24 @@ test('(b) a guided game shows the Telecom card once, and Guides replays it', asy
   test.setTimeout(180_000);
   const save = `m65-telecom-${stamp}`;
   tool('telecom', save);
+  // a tool's save has no chosen level, and shows no card until the player chooses Guided
+  await page.goto(`/game/${save}/overview`);
+  await expect(page.getByTestId('game-date')).toHaveText('Jan 2018');
+  await expect(page.getByTestId('card-telecom')).toHaveCount(0);
+  await page.goto(`/game/${save}/settings`);
+  const level = page.getByTestId('settings-help-level');
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.request().method() === 'PUT' && r.url().endsWith('/help-level') && r.ok(),
+    ),
+    level.getByText('Expert', { exact: true }).click(),
+  ]);
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.request().method() === 'PUT' && r.url().endsWith('/help-level') && r.ok(),
+    ),
+    level.getByText('Guided', { exact: true }).click(),
+  ]);
   await page.goto(`/game/${save}/overview`);
   const card = page.getByRole('dialog', { name: 'Telecom is open' });
   await expect(card).toBeVisible({ timeout: 30_000 });

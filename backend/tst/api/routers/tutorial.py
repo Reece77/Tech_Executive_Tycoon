@@ -171,10 +171,15 @@ def get_save_tutorial(save_id: str, settings: SettingsDep, data: DataDep) -> Tut
     "/api/saves/{save_id}/cards", response_model=CardsOut, responses=ERRORS, operation_id="getCards"
 )
 def get_cards(save_id: str, settings: SettingsDep, data: DataDep) -> CardsOut:
-    """Every card, and those to show now: in a guided game, a system announced in the last
-    three months whose card was never shown, and conversations after the first one."""
+    """Every card, and those to show now: in a game whose player chose Guided, a system
+    announced in the last three months whose card was never shown, and conversations after
+    the first one."""
     ui = load_ui(settings.resolved_save_dir())
     level = level_of(ui, save_id)
+    # Cards follow a level the player chose (New game, Settings). A save made before M65 or by
+    # a tool keeps M29's guidance and shows none until a level is set: a card is a modal, and
+    # an unasked-for one would stand in front of whatever the player came to the save to do.
+    chosen = save_id in ui.onboarding.levels
     seen = set(ui.onboarding.cards_seen.get(save_id, ()))
     with repository.read_session(_path(settings, save_id)) as session:
         state = repository.read_state(session)
@@ -204,7 +209,7 @@ def get_cards(save_id: str, settings: SettingsDep, data: DataDep) -> CardsOut:
             unlocked=is_open,
         )
         cards.append(card)
-        if level != "guided" or key in seen or not is_open:
+        if level != "guided" or not chosen or key in seen or not is_open:
             continue
         fresh = (
             key in announced and announced[key].turn >= state.turn - CARD_MONTHS
