@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { answerBlocking, continueMonth, offerToAll, pressContinue } from './helpers.ts';
+import { continueMonth, offerToAll } from './helpers.ts';
 
 // M65: onboarding and the tutorial. (a) The tutorial's first chapter played from the new-game
 // screen to its verdict through the interface: a job post, interviews and offers on
@@ -24,35 +24,13 @@ function tool(...args: string[]): void {
   );
 }
 
-/** Go to a game screen, and read and close any first-unlock card the month brought (a guided
- * game shows each once; chapter 1 opens Platforms when the product launches). */
-async function visit(page: Page, path: string) {
-  await Promise.all([
-    page.waitForResponse(
-      (r) => r.request().method() === 'GET' && /\/cards$/.test(new URL(r.url()).pathname),
-    ),
-    page.goto(path),
-  ]);
-  await closeCards(page);
-}
-
-/** Read and close the first-unlock cards on screen, one after another. */
-async function closeCards(page: Page) {
-  const card = page.getByRole('dialog').filter({ has: page.getByTestId('card-close') });
-  for (let i = 0; i < 10 && (await card.isVisible()); i++) {
-    const title = (await card.getByRole('heading').first().textContent()) ?? '';
-    await card.getByTestId('card-close').click();
-    await expect(page.getByRole('dialog', { name: title })).toHaveCount(0);
-  }
-}
-
 async function stepDone(page: Page, key: string): Promise<boolean> {
   return (await page.getByTestId(`coach-step-${key}`).getAttribute('data-done')) === 'true';
 }
 
 /** Recruitment: a software engineer's job post. */
 async function openSearch(page: Page, save: string) {
-  await visit(page, `/game/${save}/recruitment`);
+  await page.goto(`/game/${save}/recruitment`);
   await page.getByTestId('search-role').click();
   await page.getByRole('option', { name: 'Software engineer', exact: true }).click();
   await page.getByTestId('open-search').click();
@@ -62,7 +40,7 @@ async function openSearch(page: Page, save: string) {
 /** Offers (after an interview) to everyone the newest search found, at a little over their
  * ask; a new job post once every search has run dry. */
 async function recruit(page: Page, save: string) {
-  await visit(page, `/game/${save}/recruitment`);
+  await page.goto(`/game/${save}/recruitment`);
   const rows = page.getByTestId('search-row');
   await expect(rows.first()).toBeVisible(); // the list has loaded (one search at least)
   const open = rows.filter({ hasText: /pending|candidate/ });
@@ -76,6 +54,14 @@ async function recruit(page: Page, save: string) {
 
 test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) => {
   test.setTimeout(900_000);
+  // A guided player reads each first-unlock card as it comes (chapter 1 opens Platforms when the
+  // product launches) and closes it: whenever a card covers what the flow clicks next.
+  await page.addLocatorHandler(
+    page.getByRole('dialog').filter({ has: page.getByTestId('card-close') }),
+    async (card) => {
+      await card.getByTestId('card-close').click();
+    },
+  );
   await page.goto('/new');
   await page.getByTestId('way-tutorial').click();
   await expect(page.getByTestId('chapter-found_and_ship')).toHaveAttribute('aria-pressed', 'true');
@@ -111,11 +97,11 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
   await continueMonth(page);
 
   for (let month = 1; month < MAX_MONTHS; month++) {
-    await visit(page, `/game/${save}/overview`);
+    await page.goto(`/game/${save}/overview`);
     await expect(coach).toBeVisible();
     if ((await page.getByTestId('coach-result').count()) > 0) break;
     if (!(await stepDone(page, 'hire_two'))) await recruit(page, save);
-    await visit(page, productUrl);
+    await page.goto(productUrl);
     const status = page.getByTestId('product-status');
     await expect(status).not.toHaveText('');
     if ((await status.textContent())?.startsWith('In development')) {
@@ -132,12 +118,10 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
         await expect(page.getByTestId('save-marketing')).toBeDisabled();
       }
     }
-    await answerBlocking(page); // may reload the page, and a card with it
-    await closeCards(page);
-    await pressContinue(page);
+    await continueMonth(page);
   }
 
-  await visit(page, `/game/${save}/overview`);
+  await page.goto(`/game/${save}/overview`);
   await expect(page.getByTestId('coach-result')).toHaveAttribute('data-result', 'success');
   await expect(page.getByTestId('coach-result')).toContainText('Shipped');
   for (const key of ['hire_two', 'ship', 'customers']) expect(await stepDone(page, key)).toBe(true);
