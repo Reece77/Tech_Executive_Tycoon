@@ -3091,7 +3091,6 @@ STATE_FIELDS: Final = (
     "fx",
     "finserv",
     "media",
-    "careers",
     "tenders",
     "gov_bids",
     "protests",
@@ -3102,6 +3101,7 @@ STATE_FIELDS: Final = (
     "defence_records",
     "government_world",
     "next_ids",
+    "careers",  # M63: fields added after M56 follow the recorded order (test_m56_substates)
 )
 GROUPS: Final = (
     "save",

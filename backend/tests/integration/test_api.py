@@ -314,13 +314,13 @@ EXPLORATION_FORBIDDEN_NAMES = frozenset(
 # M28 (41.9): never a rival's valuation of anyone, a facility's cost position (only its band),
 # a cycle's level, depth or months, a facility's mothball counters or the world's balance factor
 # (caught above as `factor`).
-# formulas.md 68.10 (M63): never a person's true ambitions, a contract's reservation or market
-# value behind it, the chance they tell of an approach, or chemistry's or a mentor pair's value.
+# formulas.md 68.10 (M63): never a contract's reservation, the chance a person tells of an
+# approach, or chemistry's or a mentor pair's value. A person's true `ambitions` aren't listed by
+# name (a balance section the editor withholds bears it) and a market value is public (a
+# regulation threshold); test_m63_hidden.py's paired states guard both (Reece, 2026-12-03).
 CAREER_FORBIDDEN_NAMES = frozenset(
     {
-        "ambitions",
         "reservation_share",
-        "market_value_cents",
         "tell_chance",
         "chemistry_value",
         "pair_factor",

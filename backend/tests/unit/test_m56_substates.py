@@ -42,13 +42,19 @@ def _state(turn: int = 3) -> GameState:
     )
 
 
+# Sub-states added after M56, in the order they were added (Reece, 2026-12-03: append-only)
+ADDED = ["careers"]  # M63
+
+
 def test_the_recorded_field_order_is_kept() -> None:
-    assert list(STATE_FIELDS) == RECORDED
+    """The recorded fields come first, in their order; a later milestone's sub-state only after
+    them, listed in ADDED."""
+    assert list(STATE_FIELDS) == RECORDED + ADDED
 
 
 def test_every_field_but_the_turn_is_in_exactly_one_registered_group() -> None:
     grouped = [name for names in GROUP_FIELDS for name in names]
-    assert sorted(grouped) == sorted(n for n in RECORDED if n != "turn")
+    assert sorted(grouped) == sorted(n for n in RECORDED + ADDED if n != "turn")
     assert len(grouped) == len(set(grouped))
     assert isinstance(SUBSTATES, SubStateRegistry)
     assert [s.key for s in SUBSTATES.specs] == sorted(GROUPS)
