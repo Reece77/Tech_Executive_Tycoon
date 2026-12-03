@@ -29,7 +29,7 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
   - **Reactions:** price wars against an undercutting competitor, copies of breakout products, buying threats and research programmes; relations remember hostile bids, poaching, wars and deals, decay each January, and bend reactions and negotiations (bounded).
   - **Founding by strategy:** startups are founded first in empty categories and after breakouts.
   - **Rival Intelligence** (Competitors -> Intelligence): the analysts' guess at each rival's strategy, with confidence, the moves read and the stance; true strategies and relation scores never reach the API or a prompt (paired-state test).
-  - **Targets** (seeds 1-10): price gap 24%, research-share gap 46%, a price war on 10 of 10 seeds, a bid remembered on 10 of 10, the guess right 65% (62% with weak analysts).
+  - **Targets** (seeds 1-10): price gap 24%, research-share gap 38%, a price war on 10 of 10 seeds, a bid remembered on 10 of 10, the guess right 65% (61% with weak analysts).
   - **Known misses:** V5.cells and V5.cats closed (weekly 47197650772: 99% and 98% of cells, no category-decade empty in more than 2 runs).
   - **Schema** 72 (`strategy_record`, migration `0072_m62`); stream `strategy` (77). Golden snapshots and M30's state cache unchanged (everything is gated from 2026).
 

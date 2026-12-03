@@ -76,7 +76,7 @@
 5. **Share gain of a new product:** a product with less history than the window counts its whole share as its gain (it read 0 for six months, so an undercut never triggered a war).
 6. **Research:** target 1's research share is measured only over months in which a rival had a research domain (21.6: most rivals can't research), for rivals with at least 12 such months. A research-led archetype also starts a programme each month with chance `strategy.research_rate` (0.5; 1.0 during tuning, lowered because at 1.0 a rival pulled a dynasty-years era, brain-computer interfaces, to December 2039 in M43r's same-code replay, whose reference arm has M37's era gate moved away: rule 2) x (research lever - 1), in its neediest domain; the research candidate's need is multiplied by min(1, research lever). Research levers: cost_leader 0.4, fast_follower and consolidator 0.6, vertical 1.3, platform 1.4.
 7. **Prices:** each January a strategic rival moves its priced home segments `reposition.yearly` = 0.5 of the log gap toward reference x price_factor (not in a price war). Price factors: fast_follower 0.85, consolidator 1.05, vertical 1.12, harvester 1.20; action weights retuned in `rivals.yaml` so moves tell archetypes apart.
-8. **The guess (67.6):** each archetype's expected move mix is `base_k x m_a,k / sum`, with `guess.base` the move-kind shares of a rival at levers 1 (read from seed 1's decade), plus the observed price position at `price_weight` 300; `noise_sd` 0.8 at average skill. Readings: 65% average, 62% weak (seeds 1-10, 9,405 readings).
+8. **The guess (67.6):** each archetype's expected move mix is `base_k x m_a,k / sum`, with `guess.base` the move-kind shares of a rival at levers 1 (read from seed 1's decade), plus the observed price position at `price_weight` 300; `noise_sd` 0.8 at average skill. Readings: 65% average, 61% weak (seeds 1-10, 9,325 readings).
 9. **Targets 2 and 3** are set up by injection in `tst/balance/m62.py`: the player's copy of the largest cost leader's core product at 80% of its price (`place_undercut`, also used by the e2e save), and a `hostile_bid` relation event (`relate`) for the largest strategic rival.
 10. **Screen:** Rival Intelligence is a tab of the Competitors destination (`competitors/intelligence`), keeping the nav at 30 destinations.
 11. **Sub-tasks 3 and 4** were committed together (relations feed the reactions' chances).
@@ -86,11 +86,11 @@
 
 | Target | Reading | Band |
 |---|---|---|
-| T1 price | median gap 24% over 2,364 pairs | >= 15% |
-| T1 research | median gap 46% | >= 30% |
+| T1 price | median gap 24% over 2,384 pairs | >= 15% |
+| T1 research | median gap 38% (46% at research_rate 1.0) | >= 30% |
 | T2 | price war within 12 months on 10 of 10 seeds | >= 6 |
 | T3 | below neutral 3 years after a bid on 10 of 10 (score -16.9) | >= 7 |
-| T4 | right 65% average, 62% weak | 60-85%, weak lower |
+| T4 | right 65% average, 61% weak (9,325 readings) | 60-85%, weak lower |
 
 ## Follow-ups
 
