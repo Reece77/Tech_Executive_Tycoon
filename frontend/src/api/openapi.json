@@ -7823,6 +7823,79 @@
         }
       }
     },
+    "/api/saves/{save_id}/intelligence": {
+      "get": {
+        "tags": [
+          "rivals"
+        ],
+        "summary": "Rival Intelligence",
+        "description": "Each strategic rival: observed moves, statements, the stance and your analysts' guess.",
+        "operationId": "getRivalIntelligence",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntelligenceOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/events": {
       "get": {
         "tags": [
@@ -56626,6 +56699,153 @@
         ],
         "title": "InsuranceScreenOut"
       },
+      "IntelRivalOut": {
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "title": "Company Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Label",
+            "description": "Its core category (most customers)"
+          },
+          "is_startup": {
+            "type": "boolean",
+            "title": "Is Startup"
+          },
+          "guess": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guess",
+            "description": "The analysts' guess at its strategy; None: too few moves"
+          },
+          "guess_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guess Label"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "low, medium or high"
+          },
+          "moves_read": {
+            "type": "integer",
+            "title": "Moves Read",
+            "description": "Observed moves the guess read (67.6's window)"
+          },
+          "stance": {
+            "type": "string",
+            "title": "Stance",
+            "description": "hostile, cool, neutral, warm or allied, from observed events"
+          },
+          "stance_events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Stance Events",
+            "description": "The observed events behind the stance"
+          },
+          "recent_moves": {
+            "items": {
+              "$ref": "#/components/schemas/RivalMoveOut"
+            },
+            "type": "array",
+            "title": "Recent Moves"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/RivalStatementOut"
+            },
+            "type": "array",
+            "title": "Statements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "name",
+          "category_label",
+          "is_startup",
+          "guess",
+          "guess_label",
+          "confidence",
+          "moves_read",
+          "stance",
+          "stance_events",
+          "recent_moves",
+          "statements"
+        ],
+        "title": "IntelRivalOut"
+      },
+      "IntelligenceOut": {
+        "properties": {
+          "analysts": {
+            "type": "integer",
+            "title": "Analysts",
+            "description": "Staff whose strategy skill the guess reads (at most 3)"
+          },
+          "window_months": {
+            "type": "integer",
+            "title": "Window Months"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyOut"
+            },
+            "type": "array",
+            "title": "Strategies",
+            "description": "Every strategy a guess may name"
+          },
+          "rivals": {
+            "items": {
+              "$ref": "#/components/schemas/IntelRivalOut"
+            },
+            "type": "array",
+            "title": "Rivals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysts",
+          "window_months",
+          "strategies",
+          "rivals"
+        ],
+        "title": "IntelligenceOut"
+      },
       "InvestingRulesOut": {
         "properties": {
           "join_energy": {
@@ -75771,7 +75991,7 @@
           "tag": {
             "type": "string",
             "title": "Tag",
-            "description": "Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed"
+            "description": "Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed, Price war, Bid"
           },
           "detail": {
             "type": "string",
@@ -76325,6 +76545,34 @@
           "share"
         ],
         "title": "RivalShareOut"
+      },
+      "RivalStatementOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "speaker",
+          "text"
+        ],
+        "title": "RivalStatementOut"
       },
       "RivalsOut": {
         "properties": {
@@ -82589,6 +82837,24 @@
           "started_label"
         ],
         "title": "StorylineOut"
+      },
+      "StrategyOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "StrategyOut"
       },
       "StreamingOut": {
         "properties": {

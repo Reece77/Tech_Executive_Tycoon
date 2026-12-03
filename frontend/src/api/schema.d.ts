@@ -1663,6 +1663,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/intelligence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rival Intelligence
+         * @description Each strategic rival: observed moves, statements, the stance and your analysts' guess.
+         */
+        get: operations["getRivalIntelligence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/events": {
         parameters: {
             query?: never;
@@ -16772,6 +16792,68 @@ export interface components {
              */
             catastrophes: components["schemas"]["CatastropheOut"][];
         };
+        /** IntelRivalOut */
+        IntelRivalOut: {
+            /** Company Id */
+            company_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Category Label
+             * @description Its core category (most customers)
+             */
+            category_label: string | null;
+            /** Is Startup */
+            is_startup: boolean;
+            /**
+             * Guess
+             * @description The analysts' guess at its strategy; None: too few moves
+             */
+            guess: string | null;
+            /** Guess Label */
+            guess_label: string | null;
+            /**
+             * Confidence
+             * @description low, medium or high
+             */
+            confidence: string | null;
+            /**
+             * Moves Read
+             * @description Observed moves the guess read (67.6's window)
+             */
+            moves_read: number;
+            /**
+             * Stance
+             * @description hostile, cool, neutral, warm or allied, from observed events
+             */
+            stance: string;
+            /**
+             * Stance Events
+             * @description The observed events behind the stance
+             */
+            stance_events: string[];
+            /** Recent Moves */
+            recent_moves: components["schemas"]["RivalMoveOut"][];
+            /** Statements */
+            statements: components["schemas"]["RivalStatementOut"][];
+        };
+        /** IntelligenceOut */
+        IntelligenceOut: {
+            /**
+             * Analysts
+             * @description Staff whose strategy skill the guess reads (at most 3)
+             */
+            analysts: number;
+            /** Window Months */
+            window_months: number;
+            /**
+             * Strategies
+             * @description Every strategy a guess may name
+             */
+            strategies: components["schemas"]["StrategyOut"][];
+            /** Rivals */
+            rivals: components["schemas"]["IntelRivalOut"][];
+        };
         /** InvestingRulesOut */
         InvestingRulesOut: {
             /** Join Energy */
@@ -24740,7 +24822,7 @@ export interface components {
             date_label: string;
             /**
              * Tag
-             * @description Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed
+             * @description Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed, Price war, Bid
              */
             tag: string;
             /** Detail */
@@ -24974,6 +25056,17 @@ export interface components {
              * @description Its share of the region's EV buyers now
              */
             share: number;
+        };
+        /** RivalStatementOut */
+        RivalStatementOut: {
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Speaker */
+            speaker: string;
+            /** Text */
+            text: string;
         };
         /** RivalsOut */
         RivalsOut: {
@@ -27529,6 +27622,13 @@ export interface components {
             status: string;
             /** Started Label */
             started_label: string;
+        };
+        /** StrategyOut */
+        StrategyOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /** StreamingOut */
         StreamingOut: {
@@ -36101,6 +36201,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CounterPreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getRivalIntelligence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelligenceOut"];
                 };
             };
             /** @description Bad Request */

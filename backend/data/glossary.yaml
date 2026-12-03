@@ -96,6 +96,8 @@ terms:
   competes: "The markets where the rival sells against you."
   staff_estimate: "People the rival has, as far as you can tell."
   money: "How well funded the rival looks, in words."
+  guess: "Your analysts' reading of the rival's strategy from its moves and list prices over the last three years, with how sure they are. It can be wrong, more often with weak analysts (M62)."
+  moves_read: "How many of the rival's moves your analysts read for their guess (M62)."
   last: "The rival's latest move you know of."
   running_now: "What the rival is doing with the product now: a price cut, a marketing push and so on."
 

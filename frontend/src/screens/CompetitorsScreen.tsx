@@ -54,6 +54,12 @@ export function CompetitorsScreen() {
       tabs={[
         { key: 'rivals', label: 'Rivals', to: `/game/${saveId}/competitors` },
         {
+          key: 'intelligence',
+          label: 'Intelligence',
+          to: `/game/${saveId}/competitors/intelligence`,
+          testId: 'intelligence-link',
+        },
+        {
           key: 'rankings',
           label: 'Rankings',
           to: `/game/${saveId}/competitors/rankings`,

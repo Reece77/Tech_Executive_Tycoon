@@ -38,6 +38,7 @@ from tst.api.routers import (
     hardware,
     history,
     holiday,
+    intelligence,
     investing,
     living,
     media,
@@ -135,6 +136,7 @@ def create_app() -> FastAPI:
     app.include_router(products.router)
     app.include_router(finance.router)
     app.include_router(rivals.router)
+    app.include_router(intelligence.router)  # M62
     app.include_router(events.router)
     app.include_router(holiday.router)
     app.include_router(history.router)
