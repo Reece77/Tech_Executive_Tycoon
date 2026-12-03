@@ -13,6 +13,12 @@ How the pull-request checks run (M59). Locally nothing changes: `make check`, `m
 | `e2e.yml` (pull requests into main, pushes to main, on demand) | `e2e (shard N/4)` | `make e2e-shard SHARD=N`: `playwright test --shard=N/4`, with its own API, launcher, Vite server and save folder | 45 min |
 | | **`e2e`** | needs the four shards; fails unless all succeeded | 5 min |
 | `determinism.yml` | `digests (...)`, `compare` | unchanged | |
+| `nightly.yml` (nightly, on demand; M59b) | `nightly (balance)` | `make balance`, alone | 180 min |
+| | `nightly (nightly-ci SHARD=N)`, N = 1-10 | `make nightly-ci SHARD=N`: the shard's pooled tests one at a time (`-n 0`), then its single-core tests (`-n auto --dist loadfile`) | 180 min |
+| | `durations (check N/4)`, `durations (e2e N/4)`, `durations` | the `check` tests and Playwright files measured on CI, merged into the `durations` artifact | 45, 60, 10 min |
+| `weekly.yml` (Sundays, on demand; M59b) | `weekly (X)` | `make X`, one long target a job | 360 min |
+| | `weekly play (S K/2)` | `make weekly-play`: half of a long v4 or M43 shard's runs, saved as an artifact | 360 min |
+| | `weekly (S)` (the judge) | `make S` on the two halves' runs (`TST_V4_LOAD` / `TST_V5_LOAD`) | 360 min |
 | `timing-saves.yml` (pushes to main, on demand) | `timing save (2069)`, `timing save (2100)` | `make timing-save-N`: builds one late v6 save and keeps it in the Actions cache (M60) | 180 min |
 
 The rulesets require the summary jobs: `check` ("Main protection") and `e2e` ("Main"), so adding
@@ -58,6 +64,41 @@ A save built a few commits back is still a 2069 or 2100 world: migrations bring 
 the engine plays it on. Locally, `make timing-saves` builds both into `TIMING_SAVE_DIR`
 (`/tmp/tst-timing`), and `make check-timing` uses them from then on.
 
+## The nightly's shards (M59b)
+
+Most nightly tests start a process pool of `os.cpu_count()` workers (`TST_BALANCE_JOBS`). Under
+`-n auto` four of them shared the 4-vCPU runner (sixteen processes on four cores), so a test took
+three to four times as long as alone: `test_balance_targets` 100-127 minutes inside a shard against
+28-55 for `make balance`, the same runs alone, and shards 1, 5 and 6 reached the 180-minute limit.
+
+`backend/tests/nightly_shards.py` splits the `nightly` tests into `NIGHTLY_SHARDS` (Makefile, 10)
+shards of two parts each, which `tools/nightly_shard.py` runs one after the other:
+
+- **pooled**: the tests whose CPU seconds are at least 1.5x their wall seconds, one at a time
+  (`-n 0`), each with the whole runner for its pool;
+- **serial**: the single-core tests, `-n auto --dist loadfile`.
+
+Each test's seconds and CPU seconds come from `backend/tests/nightly_times.json`, which the nightly
+measures as it runs (`--times-out`; the `durations` artifact's `backend/tests/nightly_times.json`).
+A test missing from it counts as pooled at the mean. Tests sharing a class-, module- or
+package-scoped fixture, or a module-level cache named in `TOGETHER`, stay on one shard, so a
+cache is built once, as when they were measured. Groups go heaviest first to the shard whose
+predicted time grows least: pooled seconds add up, the serial part takes its seconds over four
+workers or its heaviest file, whichever is longer.
+
+## The weekly's long shards (M59b)
+
+The v4 shards (`weekly-v4-a`, `-b`, `-c`: ten seeds each) and M43's 30-year v5 shards
+(`weekly-m43-a1` to `-c2`: five each) took up to 306 of their 360 minutes. Each now plays its runs
+in two `play` jobs (`make weekly-play MODULE=v4 SEEDS=1-10 PART=1/2`, `tools/weekly_play.py`:
+every second run of the shard's plan, saved with `v4.save` / `v5.save`) and a judge job, named as
+the shard's job was, runs the shard's own target on the two halves: the Makefile's `PLAYED` passes
+the saved files as `TST_V4_LOAD` / `TST_V5_LOAD`, and the test judges exactly the shard's runs (it
+fails, naming them, if a run is missing or doubled). The engine is deterministic (ADR-0002), so a
+run played in another job is the run the test would have played. Locally, with no saved halves,
+`make weekly-v4-a` plays its runs itself as before; so does a shard named in a dispatch's `parts`
+input (the play and judge jobs run only on a full weekly).
+
 ## The guard
 
 `backend/tests/unit/test_ci_shards.py` predicts each shard's job minutes from the durations files
@@ -65,7 +106,12 @@ and the workflows' matrix sizes and limits:
 
 - check: 1.7 minutes plus the shard's other work, plus 0.248 x its weighted minutes (fitted on
   main's d6d61fb: 116.6 weighted minutes a shard ran pytest in 28.9);
-- e2e: 3.2 minutes plus the shard's summed file times.
+- e2e: 3.2 minutes plus the shard's summed file times;
+- nightly (M59b): 3 minutes plus the shard's predicted seconds (`nightly_shards.plan`), from the
+  Makefile's `NIGHTLY_SHARDS` and `nightly.yml`'s limit; a nightly test without a measured time is
+  a warning;
+- weekly (M59b): each job's slowest recent minutes from `backend/tests/weekly_times.json`
+  (`tools/ci_measure.py --weekly-out`); a job without a time is a warning.
 
 Over 70% of the limit the slowest shard is a warning (the GitHub job summary and a pytest
 warning); over 90% the test fails. A spec file without a measured time is a warning.
@@ -81,8 +127,17 @@ When the guard warns:
    guard (CI pytest minutes / predicted weighted minutes).
 2. **Playwright:** take `frontend/e2e/durations.json` from the latest nightly's `durations`
    artifact (every file measured on CI with no fixture cache) and commit it.
-3. If a balanced shard is still over 70%, add a shard: the matrix in the workflow, `check-ci-N`
-   (or `E2E_SHARDS`) in the Makefile, the `--shard N/M` in each `check-ci-N`. The summary job keeps
-   the required check's name, so no ruleset change is needed.
+3. **Nightly:** take `backend/tests/nightly_times.json` from the latest nightly's `durations`
+   artifact and commit it. **Weekly:** `python tools/ci_measure.py --runs 1 --weekly-out
+   backend/tests/weekly_times.json` after a full weekly (read only runs since the weekly's jobs
+   last changed) and commit it.
+4. If a balanced shard is still over 70%, add a shard: the matrix in the workflow, `check-ci-N`
+   (or `E2E_SHARDS`, or `NIGHTLY_SHARDS` with nightly.yml's `nightly-ci SHARD=N` entries) in the
+   Makefile, the `--shard N/M` in each `check-ci-N`. The summary job keeps the required check's
+   name, so no ruleset change is needed. A weekly job over 70% splits as the v4 shards do (more
+   `play` parts, or a new played shard).
+
+To read every nightly and weekly test's CI time from the last runs: `python tools/ci_measure.py
+--runs 5` (the `gh` CLI; M59b sub-task 1).
 
 Never lengthen a limit, skip or retry a test to make a shard fit (CLAUDE.md section 8).
