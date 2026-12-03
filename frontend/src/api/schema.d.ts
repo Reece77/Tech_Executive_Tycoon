@@ -30101,7 +30101,7 @@ export interface components {
             text: string;
             /**
              * Link Kind
-             * @description finance | event | product | person | org | recruitment | board | rival | guide
+             * @description finance | event | product | person | org | recruitment | board | rival | guide | automation | screen (M65: a systems key's own screen)
              */
             link_kind: string;
             /** Link Id */

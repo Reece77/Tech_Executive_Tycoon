@@ -46,7 +46,10 @@ class WhatNextItemOut(BaseModel):
     key: str
     text: str
     link_kind: str = Field(
-        description="finance | event | product | person | org | recruitment | board | rival | guide"
+        description=(
+            "finance | event | product | person | org | recruitment | board | rival | guide"
+            " | automation | screen (M65: a systems key's own screen)"
+        )
     )
     link_id: int | None
     link_key: str | None = Field(description="The systems key of a guide link")

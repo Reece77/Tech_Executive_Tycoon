@@ -88825,7 +88825,7 @@
           "link_kind": {
             "type": "string",
             "title": "Link Kind",
-            "description": "finance | event | product | person | org | recruitment | board | rival | guide"
+            "description": "finance | event | product | person | org | recruitment | board | rival | guide | automation | screen (M65: a systems key's own screen)"
           },
           "link_id": {
             "anyOf": [
