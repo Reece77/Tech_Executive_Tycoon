@@ -36,15 +36,16 @@ def category_share(state: GameState, company_id: int, category: str) -> float:
 
 
 def share_changes(state: GameState, window: int) -> dict[tuple[int, str], float]:
-    """Each product-segment's share now less `window` months ago (15.3's memory); missing
-    without that much history."""
+    """Each product-segment's share now less `window` months ago (15.3's memory); a product
+    with less history than that gained its whole share (it had none before it sold)."""
     shares = state.segment_shares
 
     def index() -> dict[tuple[int, str], float]:
         return {
-            (s.product_id, s.segment): s.history[-1] - s.history[-1 - window]
+            (s.product_id, s.segment): s.history[-1]
+            - (s.history[-1 - window] if len(s.history) > window else 0.0)
             for s in shares
-            if len(s.history) > window
+            if s.history
         }
 
     return from_inputs(shares, ("strategy_share_changes", window), index)
