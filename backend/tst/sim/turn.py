@@ -87,6 +87,7 @@ from tst.sim.org.rules import manager_terms, org_view
 from tst.sim.org.upkeep import detach_departed
 from tst.sim.people.career_phase import careers_month
 from tst.sim.people.growth import grow_person
+from tst.sim.people.mentoring import lapse_pairs, mentee_factor
 from tst.sim.pharma import month as pharma_month
 from tst.sim.platforms import month as platform_month
 from tst.sim.power import phase as power
@@ -894,11 +895,18 @@ def people_updates(ctx: TurnContext) -> TurnContext:
 
 @_step("people")
 def p8_people(ctx: TurnContext) -> TurnContext:
+    # M63 (68.4): mentor pairs whose people left or moved out of the levels end first
+    pre = lapse_pairs(ctx.state, ctx.balance, ctx.data)
+    if pre is not ctx.state:
+        ctx = replace(ctx, state=pre)
     mentoring: dict[int, float] = {}
     for company in ctx.state.companies:
         view = org_view(ctx.state, company.id)
         for person_id in view.unit_of:
             mentoring[person_id] = manager_terms(ctx.state, view, person_id, ctx.balance).growth
+    for pair in ctx.state.careers.mentors:  # M63 (68.4): x M_pair on the mentee's growth
+        if pair.mentee_id in mentoring:
+            mentoring[pair.mentee_id] *= mentee_factor(ctx.state, pair.mentee_id, ctx.balance)
     people = tuple(
         grow_person(p, ctx.turn, ctx.rng, ctx.data, ctx.balance, mentoring[p.id])
         if p.id in mentoring

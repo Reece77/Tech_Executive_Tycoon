@@ -388,6 +388,8 @@ from tst.sim.negotiation.actions import (
 )
 from tst.sim.org import ceo_rules
 from tst.sim.org.models import Proposal
+from tst.sim.people.mentoring import ACTION_TYPES as MENTORING_ACTION_TYPES
+from tst.sim.people.mentoring import AssignMentor, EndMentoring, apply_mentoring
 from tst.sim.pharma.actions import ACTION_TYPES as PHARMA_ACTION_TYPES
 from tst.sim.pharma.actions import PharmaAction, apply_pharma
 from tst.sim.platforms.actions import ACTION_TYPES as PLATFORM_ACTION_TYPES
@@ -524,6 +526,8 @@ type Action = (
     | NegotiationAction  # M47
     | MeetingOutcome  # M48
     | TalkOutcome  # M49
+    | AssignMentor  # M63
+    | EndMentoring  # M63
 )
 
 ACTION_TYPES: dict[str, type[Any]] = {
@@ -555,6 +559,7 @@ ACTION_TYPES: dict[str, type[Any]] = {
     **NEGOTIATION_ACTION_TYPES,  # M47 (58.4)
     **MEETING_ACTION_TYPES,  # M48 (59)
     **TALK_ACTION_TYPES,  # M49 (61)
+    **MENTORING_ACTION_TYPES,  # M63 (68.4)
     "form_holding": FormHolding,  # M16 (31.2-31.7)
     "set_mandate": SetMandate,
     "replace_subsidiary_ceo": ReplaceSubsidiaryCeo,
@@ -1165,6 +1170,8 @@ def apply_action(
             out = apply_meeting(state, action, balance, data)
         case TalkOutcome():  # M49 (61)
             out = apply_talk(state, action, rng, balance, data)
+        case AssignMentor() | EndMentoring():  # M63 (68.4)
+            out = apply_mentoring(state, action, balance, data)
         case ComplyDuties() | AnswerOrder():  # M34 (48)
             out = apply_regulation(state, action, ledger_balances, balance, data)
         case OrderTools() | PrepayOrder() | StartLitho() | SetLithoFunding() | StopLitho():

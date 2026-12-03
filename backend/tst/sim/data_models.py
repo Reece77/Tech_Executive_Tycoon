@@ -403,6 +403,8 @@ ENERGY_ACTIONS = (
     "remove_executive",  # M8 (18.3)
     "set_product_division",  # M8 (18.1)
     "set_shared_services",  # M8 (18.4)
+    "assign_mentor",  # M63 (68.4)
+    "end_mentoring",  # M63 (68.4)
 )
 CHANNELS = ("network", "job_post", "recruiter")  # formulas.md section 7
 HIRING_LEVELS = ("junior", "mid", "senior", "staff")
