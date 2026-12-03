@@ -24,6 +24,13 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M65 onboarding and the tutorial campaign (lane B, v7; no migration; golden snapshots and M30's state cache unchanged; `docs/tasks/M65-onboarding-and-tutorial.md`'s decisions):
+  - **History's crash:** the timeline loads on long games (a logged decision with an empty money field, such as an offer with no salary, failed it with HTTP 500).
+  - **Three ways in:** New game (on M64's `PageLayout`) offers the Tutorial, Guided and Expert; the help level is kept per save beside the saves and changeable in Settings → Help in this game.
+  - **The tutorial:** five chapters (Found and ship, Grow to a Series A, Your first rival war, Scale to an IPO, A conglomerate's first acquisition), each a scenario game with its own prepared start, steps ticked from state and a written coach on the Overview; completing one opens the next and earns its achievement (a tutorial set, outside M25's, kept in M51's results file), and all five earn Graduate. Each is completed by a sensible script on 10 of seeds 1-10 and by a passive one on none (nightly guard). `tools/tutorial_saves.py` builds the chapters' saves.
+  - **First-unlock cards** for every system that unlocks and for conversations: what it is, why it matters now, a first step, its Guide and an Explain; shown once in a guided game and replayable from Guides.
+  - **What next** gains a line for each v3-v6 system the player is in (regulation, platforms, fabs, power, telecom, currency, banks, media, family), from visible state.
+
 - M61 v7 balance pass one (lane A; `docs/tasks/M61-v7-balance-pass-one.md`'s decisions):
   - **Balance:** a CMO's default marketing is 10% of revenue (was 15%), which closes 30.7 V4 (the CEO 1.53x -> 1.30x of steady_regions); the platform_owner script sets a 15% store fee; the acquirer script buys only startups with revenue for at most 10% of its cash; M52's round-trip test counts M50b's twelfth scenario.
   - **Known misses:** every v7 row re-read and owned by M62 (V5.cells, V5.cats, M51.T2.hard_rivals) or M67 (the rest); V4 and V4.T2 closed; V1, V2.wins, V4.T1.3, V5.T1.ev_integrator, V5.T1.space_and_defence and M50.T2.rounds carried at M61's readings by Reece's decision (red on `main` too); V5.cells' and V4.T1.1's bounds moved to M61's readings (Reece, 2026-12-02). `test_m50_balance.py` judges the crisis-rounds reading against its known miss.
