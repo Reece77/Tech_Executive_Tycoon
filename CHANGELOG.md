@@ -24,6 +24,14 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M62 rivals with strategies (lane A; `docs/tasks/M62-rivals-with-strategies.md`, formulas §67):
+  - **Rivals have strategies** from January 2026 (or the first month with Hard rivals): seven archetypes with lever weights, real companies' 2010 strategies sourced in `rivals.yaml`, a yearly review that can switch strategy after bad years or a new leader, and January repricing toward each archetype's price position.
+  - **Reactions:** price wars against an undercutting competitor, copies of breakout products, buying threats and research programmes; relations remember hostile bids, poaching, wars and deals, decay each January, and bend reactions and negotiations (bounded).
+  - **Founding by strategy:** startups are founded first in empty categories and after breakouts.
+  - **Rival Intelligence** (Competitors -> Intelligence): the analysts' guess at each rival's strategy, with confidence, the moves read and the stance; true strategies and relation scores never reach the API or a prompt (paired-state test).
+  - **Targets** (seeds 1-10): price gap 24%, research-share gap 46%, a price war on 10 of 10 seeds, a bid remembered on 10 of 10, the guess right 65% (62% with weak analysts).
+  - **Schema** 72 (`strategy_record`, migration `0072_m62`); stream `strategy` (77). Golden snapshots and M30's state cache unchanged (everything is gated from 2026).
+
 - M61 v7 balance pass one (lane A; `docs/tasks/M61-v7-balance-pass-one.md`'s decisions):
   - **Balance:** a CMO's default marketing is 10% of revenue (was 15%), which closes 30.7 V4 (the CEO 1.53x -> 1.30x of steady_regions); the platform_owner script sets a 15% store fee; the acquirer script buys only startups with revenue for at most 10% of its cash; M52's round-trip test counts M50b's twelfth scenario.
   - **Known misses:** every v7 row re-read and owned by M62 (V5.cells, V5.cats, M51.T2.hard_rivals) or M67 (the rest); V4 and V4.T2 closed; V1, V2.wins, V4.T1.3, V5.T1.ev_integrator, V5.T1.space_and_defence and M50.T2.rounds carried at M61's readings by Reece's decision (red on `main` too); V5.cells' and V4.T1.1's bounds moved to M61's readings (Reece, 2026-12-02). `test_m50_balance.py` judges the crisis-rounds reading against its known miss.

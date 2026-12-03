@@ -94,4 +94,7 @@
 
 ## Follow-ups
 
-(filled in by the session)
+- The guess's `base` move shares were read from seed 1's decade; if later milestones change the move mix (M63's poaching, M67's tuning), re-read them so target 4 stays in band.
+- Targets 2 and 3 are set up by injection (`place_undercut`, `relate`); a scripted player who prices and bids through the API would test the same path end to end.
+- `tools/m62_targets.py` is not a nightly guard yet; the next balance milestone (M67) could add it at seeds 1-30.
+- Many rivals never get a research domain (21.6), so research divergence rests on the minority that do; widening the tech tree's rival domains is a design question for v7's R&D work.
