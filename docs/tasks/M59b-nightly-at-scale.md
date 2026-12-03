@@ -30,7 +30,102 @@
 
 ## Decisions made
 
-(filled in by the session)
+### Sub-task 1: the measurement (2026-12-03)
+
+`tools/ci_measure.py --runs 5` (the `gh` CLI; not run by CI) read the last five completed nightly and
+weekly runs. Nightly test seconds come from each shard's `durations-backend-nightly-*` artifact.
+Every nightly test runs with `-n auto` (4 xdist workers on the public repo's 4-vCPU runner) while 58 of
+the 132 start a process pool of `os.cpu_count()` workers themselves, so up to 16 processes share four
+cores: `test_balance_targets` took 100-127 minutes inside a shard and `make balance`, the same runs
+alone, 28-55. The seconds below are those contended times.
+
+#### Nightly: the slowest 20 of 132 tests (seconds, CI)
+
+| Test | Median | Min | Max | Runs |
+| --- | ---: | ---: | ---: | ---: |
+| `tests/balance/test_m37_balance.py::test_52_5_targets_2_to_4` | 7829 | 7247 | 8411 | 2 |
+| `tests/balance/test_m51_balance.py::test_63_4_targets_1_and_2` | 6822 | 6152 | 7492 | 2 |
+| `tests/balance/test_balance_targets.py::test_balance_targets` | 6315 | 5999 | 7619 | 3 |
+| `tests/balance/test_m32_balance.py::test_targets_2_to_5` | 5351 | 5025 | 6375 | 3 |
+| `tests/balance/test_m55_balance.py::test_65_8_targets_2_to_5` | 4991 | 4756 | 6485 | 5 |
+| `tests/balance/test_m37_balance.py::test_52_5_target_1_nothing_moves_before_2040[standard]` | 4925 | 4037 | 6875 | 5 |
+| `tests/balance/test_m36_balance.py::test_45_8_targets` | 4665 | 3597 | 5166 | 5 |
+| `tests/balance/test_m37_balance.py::test_52_5_target_1_same_code_differential[standard]` | 4393 | 3711 | 6465 | 5 |
+| `tests/balance/test_m20_balance.py::test_36_5_targets` | 4185 | 3840 | 4942 | 3 |
+| `tests/balance/test_m37_balance.py::test_52_5_target_1_same_code_differential[dynasty]` | 4093 | 3154 | 4354 | 5 |
+| `tests/balance/test_m26_balance.py::test_37_6_targets` | 3892 | 3625 | 5105 | 5 |
+| `tests/balance/test_m53_balance.py::test_62_5_targets_2_to_4` | 3836 | 3075 | 5277 | 5 |
+| `tests/balance/test_m37_balance.py::test_52_5_target_1_nothing_moves_before_2040[dynasty]` | 3494 | 3465 | 4457 | 5 |
+| `tests/balance/test_m14_balance.py::test_28_9_targets` | 3479 | 2802 | 4849 | 5 |
+| `tests/balance/test_m11_balance.py::test_21_8_targets` | 3452 | 2633 | 3862 | 5 |
+| `tests/integration/test_event_balance.py::test_event_balance` | 2959 | 2394 | 4110 | 5 |
+| `tests/balance/test_m27_balance.py::test_40_10_targets` | 2905 | 2373 | 4128 | 5 |
+| `tests/unit/test_hiring_phases.py::test_acceptance_gap_over_1000_seeded_offers` | 2828 | 2499 | 3583 | 5 |
+| `tests/balance/test_m32_balance.py::test_history_holds_on_every_seed` | 2692 | 2184 | 3668 | 5 |
+| `tests/balance/test_m37_balance.py::test_a_short_dynasty_run_repeats` | 2419 | 2112 | 3629 | 5 |
+
+Sum of medians: 148631 s (41.3 test-hours).
+
+#### Nightly: job minutes, last 5 runs (6197d27, 9620c04, 28d6217, 10a9131, d02ef2b)
+
+| Job | Median | Max | Runs (minutes, conclusion) |
+| --- | ---: | ---: | --- |
+| nightly (nightly-ci SHARD=1) | 180 | 180 | 166, 180 cancelled, 180 cancelled, 180 cancelled, 137 |
+| nightly (nightly-ci SHARD=6) | 132 | 180 | 180 cancelled, 180 cancelled, 105, 109, 132 |
+| nightly (nightly-ci SHARD=4) | 116 | 161 | 146, 104, 116 failure, 94 failure, 161 failure |
+| nightly (nightly-ci SHARD=2) | 148 | 161 | 157, 114, 116, 161 failure, 148 failure |
+| nightly (nightly-ci SHARD=5) | 121 | 157 | 121, 150, 114, 157 failure, 115 failure |
+| nightly (nightly-ci SHARD=3) | 85 | 127 | 73, 75, 127, 90, 85 |
+| nightly (balance) | 32 | 55 | 32, 32, 28, 48, 55 |
+| durations (e2e 4/4) | 26 | 36 | 26, 26, 36, 26, 22 |
+| durations (e2e 1/4) | 29 | 34 | 24, 34, 34, 29, 21 |
+| durations (e2e 2/4) | 28 | 34 | 26, 34, 31, 28, 27 |
+| durations (e2e 3/4) | 22 | 32 | 22, 32, 20, 21, 24 |
+| durations (check 2/4) | 19 | 30 | 19, 26, 15, 30, 19 |
+| durations (check 3/4) | 20 | 27 | 21, 20, 16, 16, 27 |
+| durations (check 1/4) | 17 | 26 | 23, 17, 14, 26, 17 |
+| durations (check 4/4) | 17 | 18 | 18, 15, 17, 17, 14 |
+
+#### Weekly: job minutes, last 5 runs (28d6217, d02ef2b, d02ef2b, eeeae13, 6c80f56)
+
+| Job | Median | Max | Runs (minutes, conclusion) |
+| --- | ---: | ---: | --- |
+| weekly (weekly-v4-a) | 214 | 306 | 212, 306 failure, 217 failure, 181 failure |
+| weekly (weekly-v4-c) | 303 | 306 | 306, 301 failure, 171, 306 failure |
+| weekly (weekly-v4-b) | 219 | 244 | 225, 212 failure, 244 cancelled, 184 failure |
+| weekly (weekly-m43-a2) | 222 | 229 | 223, 198 failure, 229 failure, 220 failure |
+| weekly (weekly-m43-b1) | 217 | 223 | 220, 155, 223 failure, 214 |
+| weekly (weekly-m43-c1) | 209 | 222 | 203, 222 failure, 214, 132 failure |
+| weekly (weekly-m43-b2) | 213 | 220 | 191, 211, 220 failure, 215 |
+| weekly (weekly-m43-c2) | 180 | 220 | 162, 197 failure, 220, 132 failure |
+| weekly (weekly-v6-s1-4) | 175 | 180 | 175, 180, 132, 175 |
+| weekly (weekly-v6-s13-16) | 154 | 180 | 179, 128, 102, 180 |
+| weekly (weekly-v6-s17-20) | 133 | 174 | 174, 123, 143, 111 |
+| weekly (weekly-v3-integration) | 165 | 172 | 172, 172, 158 failure, 126 |
+| weekly (weekly-v6-s9-12) | 117 | 171 | 126, 108, 171, 95 |
+| weekly (weekly-m43-a1) | 131 | 152 | 120, 152 failure, 131 failure, 130 failure |
+| weekly (weekly-m43-d1) | 110 | 126 | 126, 96, 124, 82 |
+| weekly (weekly-m43-d2) | 118 | 125 | 119, 118, 125, 75 |
+| weekly (weekly-v6-s5-8) | 108 | 123 | 106, 123, 109, 107 |
+| weekly (weekly-v4-systems) | 94 | 99 | 69, 99, 99, 90 |
+| weekly (weekly-v1) | 93 | 93 | 93, 93, 88 failure, 93 |
+| weekly (weekly-m43-d4) | 64 | 80 | 60, 61, 67, 80 |
+| weekly (weekly-m43-d3) | 62 | 79 | 66, 55, 57, 79 |
+| weekly (weekly-v3-long) | 58 | 67 | 66, 36, 49, 67 |
+| weekly (weekly-v1to4) | 41 | 53 | 37, 45, 53 failure, 37 failure |
+| weekly (weekly-m52) | 43 | 53 | 43, 35 failure, 53, 43 |
+| weekly (weekly-m37) | 44 | 52 | 44, 52, 44, 35 |
+| weekly (weekly-m52-2100) | 42 | 50 | 42, 43, 50, 36 |
+| weekly (weekly-m27b) | 44 | 44 | 44, 37, 44, 44 |
+| weekly (weekly-v5) | 24 | 37 | 24, 23 failure, 25, 37 failure |
+| weekly (weekly-m45) | 27 | 34 | 21, 32 failure, 21 failure, 34 |
+| weekly (record-fixture FIXTURE=m45) | 29 | 29 | 29 |
+| weekly (weekly-v6-integrator) | 26 | 28 | 28, 21 failure, 28, 24 failure |
+| weekly (record-fixture FIXTURE=m37) | 17 | 17 | 17 |
+| weekly (record-fixture FIXTURE=m32) | 11 | 11 | 11 |
+| weekly (weekly-v6) | 7 | 9 | 6, 9, 6 failure, 9 |
+| weekly (weekly-v3-shocks) | 2 | 3 | 2, 3, 2, 3 |
+
 
 ## Follow-ups
 
