@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from fractions import Fraction
 from typing import Any, Final
 
 from simcore.kernel.money import format_money, times
@@ -572,7 +573,51 @@ def deal_for(
     data: GameData,
 ) -> Deal:
     """The deal as the engine prices it today. Raises NegotiationRuleError if it cannot be
-    talked about now (the deal's own rules)."""
+    talked about now (the deal's own rules). M62 (67.5): from strategy.from_turn, the relation
+    with a counterpart company moves its terms (`relation_shift`)."""
+    deal = _deal_for(state, kind, params, rng, balances, balance, data)
+    return replace(deal, ref=relation_shift(state, deal.ref, balance))
+
+
+def relation_shift(state: GameState, ref: DealRef, balance: Balance) -> DealRef:
+    """67.5: an ally gives the player relations.negotiation x s / 100 of each term's median
+    (and zone) in the player's favour; a grudge takes it the other way. At most
+    relations.negotiation either way; none before strategy.from_turn or without a company."""
+    from tst.sim.rivals.strategy.archetypes import active
+    from tst.sim.rivals.strategy.ledger import SCALE, score
+
+    other = ref.counterpart.company_id
+    if other is None or not active(state, balance):
+        return ref
+    s = score(state, state.player.id, other)
+    if s == 0:
+        return ref
+    shift = Fraction(str(balance.relations.negotiation)) * Fraction(str(s)) / Fraction(SCALE)
+
+    def moved(value: int, term: TermSpec) -> int:
+        factor = 1 - shift if term.wants == "lower" else 1 + shift
+        return max(1, round(Fraction(value) * factor))
+
+    medians = tuple(moved(m, t) for m, t in zip(ref.medians, ref.terms, strict=True))
+    zones = (
+        None
+        if ref.zones is None
+        else tuple(
+            (moved(a, t), moved(r, t)) for (a, r), t in zip(ref.zones, ref.terms, strict=True)
+        )
+    )
+    return replace(ref, medians=medians, zones=zones)
+
+
+def _deal_for(
+    state: GameState,
+    kind: DealKind,
+    params: Params,
+    rng: RngFactory,
+    balances: LedgerBalances,
+    balance: Balance,
+    data: GameData,
+) -> Deal:
     try:
         match kind:
             case "acquisition":

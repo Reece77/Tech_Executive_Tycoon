@@ -148,3 +148,40 @@ def prune(state: GameState, balance: Balance) -> GameState:
     if wars == st.wars and copies == st.copies:
         return state
     return _with(state, replace(st, wars=wars, copies=copies))
+
+
+# --- Deals the ledger observes (67.5) ---------------------------------------------------------
+
+
+def observe_deals(state: GameState, balance: Balance) -> GameState:
+    """Phase 2: deals signed this month between two companies move their relation: a research
+    licence (21.5) or a drug licence or platform deal (55.2) `licence`, a co-development
+    partnership (55.2) `joint_venture`, a foundry contract with a named chip designer in the
+    game (38.2) `supply_deal`, each from the side that signed it; and a rival's key person
+    poached this month (15.6, phase 1) `poaching`, from the company they joined."""
+    turn = state.turn
+    found: list[tuple[int, int, RelationKind]] = []
+    for e in state.employments:
+        if e.end_turn == turn and e.end_reason == "poached":
+            joined = state.employment_of(e.person_id)
+            if joined is not None and joined.company_id != e.company_id:
+                found.append((joined.company_id, e.company_id, "poaching"))
+    for lic in state.licenses:
+        if lic.turn == turn:
+            found.append((lic.licensee_id, lic.licensor_id, "licence"))
+    for deal in state.pharma_deals:
+        if deal.turn != turn or deal.counterparty_id is None:
+            continue
+        if deal.kind == "co_develop":
+            found.append((deal.company_id, deal.counterparty_id, "joint_venture"))
+        elif deal.kind in ("in_license", "out_license", "platform"):
+            found.append((deal.company_id, deal.counterparty_id, "licence"))
+    if state.foundry_contracts:
+        names = {c.name: c.id for c in state.companies}
+        for contract in state.foundry_contracts:
+            customer = names.get(contract.customer)
+            if contract.signed_turn == turn and customer is not None:
+                found.append((contract.company_id, customer, "supply_deal"))
+    for actor, other, kind in found:
+        state = relate(state, actor, other, kind, balance)
+    return state

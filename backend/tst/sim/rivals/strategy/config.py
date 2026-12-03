@@ -144,6 +144,7 @@ class CopyBalance(_Frozen):
     quality: float = Field(ge=0)  # its quality x the breakout's
     feature_share: float = Field(ge=0, le=1)  # of the market's expected features at launch
     cooldown: int = Field(ge=0)  # months before the same rival copies again
+    per_breakout: int = Field(ge=1)  # rivals that may copy one breakout
 
 
 class BuyThreatBalance(_Frozen):

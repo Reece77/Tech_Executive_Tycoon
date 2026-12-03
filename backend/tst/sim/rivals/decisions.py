@@ -760,6 +760,44 @@ def held(state: GameState, company: CompanyState, balance: Balance, data: GameDa
     )
 
 
+def _decide(
+    state: GameState,
+    company: CompanyState,
+    c: Candidate,
+    rng: RngFactory,
+    balance: Balance,
+    data: GameData,
+    moves: list[RivalMove],
+    logs: list[LogItem],
+) -> GameState:
+    """Apply the month's chosen action and record its move (15.3); a poaching approach is a
+    relation event (M62, 67.5)."""
+    state, words = act(state, company, c, balance, data, rng)
+    if not words:
+        return state
+    move_id, ids = state.next_ids.take("rival_move")
+    move = RivalMove(
+        id=move_id,
+        company_id=company.id,
+        turn=state.turn,
+        action=c.action,
+        product_id=c.product_id,
+        segment=c.segment,
+        detail=f"{company.name} {words}",
+    )
+    state = with_rival_move(state.evolve(next_ids=ids), move)
+    moves.append(move)
+    if c.action == "poach":
+        made = max(state.approaches, key=lambda a: a.id)
+        logs.append(approach_note(state, made))
+        from tst.sim.rivals.strategy.ledger import relate
+
+        target = state.employment_of(made.person_id)
+        if target is not None:
+            state = relate(state, company.id, target.company_id, "poaching", balance)
+    return state
+
+
 def rival_month(
     state: GameState,
     rng: RngFactory,
@@ -791,26 +829,16 @@ def rival_month(
             if failed:
                 chosen = (Candidate("cut_costs", 1.0), 1.0)
             company = state.company(company.id)
-        if chosen is None:
-            continue
-        c, _ = chosen
-        state, words = act(state, company, c, balance, data, rng)
-        if not words:
-            continue
-        move_id, ids = state.next_ids.take("rival_move")
-        move = RivalMove(
-            id=move_id,
-            company_id=company.id,
-            turn=state.turn,
-            action=c.action,
-            product_id=c.product_id,
-            segment=c.segment,
-            detail=f"{company.name} {words}",
-        )
-        state = with_rival_move(state.evolve(next_ids=ids), move)
-        moves.append(move)
-        if c.action == "poach":
-            logs.append(approach_note(state, max(state.approaches, key=lambda a: a.id)))
+        if chosen is not None:
+            state = _decide(state, company, chosen[0], rng, balance, data, moves, logs)
+        arch = levers(state, company, balance, data)  # M62 (67.4): the month's reactions
+        if arch is not None:
+            from tst.sim.rivals.strategy.reactions import react
+
+            state, reacted = react(
+                state, state.company(company.id), arch, rng, balances, balance, data
+            )
+            moves += reacted
     return state, tuple(moves), tuple(logs), tuple(entries)
 
 

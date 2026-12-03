@@ -634,14 +634,15 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
     months: 12 # months a price war lasts (it ends early if the rival's price is back at target)
     cooldown: 12 # months before the same rival starts another
   copy: # 67.4: a breakout (share growth over a threshold) copied by followers and platforms
-    growth: 0.06 # share points a product gained over rivals.window_turns
-    min_share: 0.10 # to at least this share of its segment's served customers
+    growth: 0.010 # share points a product gained over rivals.window_turns (shares move ~0.01 in 6 months at most in 2026-29 seed runs)
+    min_share: 0.08 # to at least this share of its segment's served customers
     delay: [12, 24] # months from the decision to launch (67.1: 12-24 months late)
     quality: 0.85 # the copy's quality x the breakout's
     feature_share: 0.8 # of the market's expected features at launch
     cooldown: 36 # months before the same rival copies again
+    per_breakout: 2 # rivals that may copy one breakout (the first to decide; a copier's own core category is a startup one)
   buy_threat: # 67.4: consolidators buy a startup or small rival growing in their core
-    gain: 0.02 # share points the threat gained over rivals.window_turns in the buyer's core category
+    gain: 0.006 # share points the threat gained over rivals.window_turns in the buyer's core category
     size: 0.25 # its revenue at most this x the buyer's
     cash_months: 12 # months of the buyer's costs left in cash after paying
     cooldown: 12 # months
