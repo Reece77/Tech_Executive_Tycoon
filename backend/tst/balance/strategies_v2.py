@@ -119,11 +119,17 @@ def buy_private(game: Game, target: int, mode: str = "integrate") -> tuple[int, 
 
 
 BUY_CASH_MONTHS: Final = 18  # the acquirer buys when cash covers this many months (M14)
+# M61 (CLAUDE.md 9 rule 2, a script fix): a sensible acquirer buys a business, not a pre-revenue
+# team, and keeps most of its cash for its own growth: the target sells (last month's MRR above
+# zero) and its estimate is at most this share of cash (M14's arm spent up to half: in year 3 a
+# $1.5M pre-revenue startup took about 30% of a $5M company's cash before its Series B)
+BUY_CASH_SHARE: Final = 0.10
 
 
 def acquire_yearly(game: Game) -> int | None:
-    """Once a year, when cash covers 18 months: one startup in the player's categories,
-    integrated (M14's acquirer). The bought company's id, or None."""
+    """Once a year, when cash covers 18 months: one startup in the player's categories that
+    sells, priced at most BUY_CASH_SHARE of cash, integrated (M14's acquirer; M61). The bought
+    company's id, or None."""
     if game.state.turn % 12 != 0 or game.state.turn == 0:
         return None
     b, g = game.loaded.balance, game.loaded.game_data
@@ -136,6 +142,8 @@ def acquire_yearly(game: Game) -> int | None:
         for c in game.state.rivals()
         if c.is_startup
         and c.parent_id is None
+        and c.mrr_history
+        and c.mrr_history[-1] > 0
         and any(p.category in mine for p in game.state.company_products(c.id))
     ]
     ranked = sorted(
@@ -144,7 +152,7 @@ def acquire_yearly(game: Game) -> int | None:
     )
     for c in ranked:
         estimate = deals.estimate_cents(game.state, PLAYER, c.id, game.balances, b, g)
-        if estimate * 2 > game.cash:
+        if estimate > BUY_CASH_SHARE * game.cash:
             continue
         if buy_private(game, c.id) is not None:
             return c.id

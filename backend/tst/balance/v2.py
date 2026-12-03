@@ -137,6 +137,7 @@ def ten_year_rows(results: Sequence[RunResult]) -> list[Row]:
             detail or "-",
             f"each <= {cap:g}/{seeds}",
             most <= cap,
+            score=most * 10 / seeds,  # M61: wins out of 10 (known_misses), as V2.wins'
         )
     )
     ratio = _ratio(results, "research_heavy")

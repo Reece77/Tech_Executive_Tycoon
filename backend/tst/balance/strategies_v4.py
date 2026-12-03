@@ -6,9 +6,10 @@ numbers describe the scripts, not the game, so they live here rather than in bal
 
 - **platform_owner** (44): devices_regions (M23b's device line and SoC on contracts) with its
   own operating system, built by a small team from 2012 and launched by 2014 (its store founds
-  with it, 44.1). The phone runs it from the line's first month (SetDevicePlatform), and from
-  January 2018 the OS is licensed to other makers at half Android's licence. It answers the
-  regulators as M34's "default" player does (cooperates with an inquiry, defends the case).
+  with it, 44.1, its fee set to 15% at once: M61). The phone runs it from the line's first
+  month (SetDevicePlatform), and from January 2018 the OS is licensed to other makers at half
+  Android's licence. It answers the regulators as M34's "default" player does (cooperates with
+  an inquiry, defends the case).
 - **compliant_platform** (48): platform_owner, but it settles early (M34's "compliant"
   answers: commitments at an inquiry) and pays for influence (32.5): $500k a month of lobbying
   in its home region and in Europe from the month its platform has users (2026).
@@ -80,6 +81,10 @@ OS_LATEST: Final = ym_to_turn(2013, 1)  # ... and by this month whatever the run
 OS_RUNWAY: Final = 12  # months of runway (or profitable) the build needs before OS_LATEST
 LICENCE_FROM: Final = ym_to_turn(2018, 1)
 LICENCE_SHARE: Final = 0.5  # x Android's licence a unit: cheaper than Android draws OEMs (44.1)
+# M61 (CLAUDE.md 9 rule 2, a script fix): a challenger store sets its fee below the industry's
+# 30% from launch, as a sensible entrant draws developers (44.2's (1 - fee) ^ fee_exp): on seeds
+# 11 and 18 platform_owner's December 2039 ARR rose $20.8B -> $28.0B and $17.8B -> $32.6B
+STORE_FEE: Final = 0.15
 # M34's answers (events/regulation.yaml): A cooperates with an inquiry and defends the case; the
 # compliant player's B at an inquiry offers commitments (a settlement); a structural order is
 # appealed (C) by both
@@ -147,6 +152,15 @@ def _run_on_own(game: Game, platform_id: int) -> None:
         _mark(game, "device_on_os")
 
 
+def _store_fee(game: Game, platform_id: int) -> None:
+    """The own store's standard fee at STORE_FEE, once (M61)."""
+    if "store_fee" in game.notes:
+        return
+    refill_energy(game)
+    if game.act(SetPlatformRules(game.founder_id, platform_id, fee=STORE_FEE)):
+        game.notes["store_fee"] = game.state.turn
+
+
 def _license(game: Game, platform_id: int) -> None:
     if game.state.turn < LICENCE_FROM:
         return
@@ -181,6 +195,7 @@ def _platform_owner(game: Game, answers: dict[str, str]) -> None:
     platform = own_platform(game)
     if platform is not None:
         _run_on_own(game, platform)
+        _store_fee(game, platform)
         _license(game, platform)
     answer_regulators(game, answers)
 
