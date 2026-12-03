@@ -52,6 +52,7 @@ def make(save_dir: Path, name: str, data: LoadedData) -> str:
         return state
 
     _edit(path, staffed)
+    fixtures.finish(path, data)  # the knowledge records the person view reads
     return json.dumps(found)
 
 
