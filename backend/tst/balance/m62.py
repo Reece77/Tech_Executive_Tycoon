@@ -4,7 +4,9 @@ Each seed plays the do-nothing game to January 2026 (where 67 begins; target 0 i
 1's history, tests/balance/test_m28_history.py), then three branches from that state:
 
 - the decade: 2026-2035 played on, read each month for research and each January for prices
-  and the analysts' guess at average and weak skill (targets 1 and 4);
+  and the analysts' guess at average and weak skill (targets 1 and 4). A rival's research share
+  counts the months it had a research domain (21.6's needs: only rivals in a tech-tree domain
+  can research), and pairs compare rivals with at least a year of such months;
 - the undercut: the player sells a copy of a cost leader's product in its core category at 80%
   of its price; a price war against the player within 12 months (target 2);
 - the bid: the player makes a hostile bid for a rival (its relation event, 67.5); the relation
@@ -25,7 +27,7 @@ from typing import Final
 from tst.balance.game import PLAYER, Game
 from tst.balance.m28 import loaded
 from tst.sim.calendar import MONTHS_PER_YEAR
-from tst.sim.research.rivals import researching
+from tst.sim.research.rivals import research_needs, researching
 from tst.sim.rivals.setup import main_category
 from tst.sim.rivals.strategy.archetypes import archetype_key, eligible
 from tst.sim.rivals.strategy.guess import guess, observed_index
@@ -47,6 +49,7 @@ DIVERGE_RESEARCH: Final = 0.30
 BITE_SEEDS: Final = 6
 MEMORY_SEEDS: Final = 7
 FAIR: Final = (0.60, 0.85)
+RESEARCH_MONTHS: Final = 12  # months with a research domain for a rival's research share
 
 
 @dataclass
@@ -62,6 +65,7 @@ class SeedResult:
     right_weak: int = 0
     guesses: int = 0
     switches: int = 0
+    research_share: dict[str, list[float]] = field(default_factory=dict)  # by archetype
 
 
 def _copy(game: Game) -> Game:
@@ -110,8 +114,9 @@ def decade(game: Game, result: SeedResult) -> None:
             key = archetype_key(state, c, data)
             if key is None:
                 continue
-            months[c.id] = months.get(c.id, 0) + 1
-            running[c.id] = running.get(c.id, 0) + researching(state, c.id)
+            if research_needs(state, c, b, data):  # a month it could research (21.6)
+                months[c.id] = months.get(c.id, 0) + 1
+                running[c.id] = running.get(c.id, 0) + researching(state, c.id)
             if held.get(c.id, key) != key:
                 result.switches += 1
             held[c.id] = key
@@ -136,15 +141,19 @@ def decade(game: Game, result: SeedResult) -> None:
             result.guesses += 1
             result.right_average += avg.archetype == key
             result.right_weak += weak.archetype == key
-    ids = sorted(c for c in held if c in core_of and c in prices and months.get(c))
+    ids = sorted(c for c in held if c in core_of and c in prices)
+    can = {c for c in ids if months.get(c, 0) >= RESEARCH_MONTHS}
+    for c in sorted(can):
+        result.research_share.setdefault(held[c], []).append(running[c] / months[c])
     for i, a in enumerate(ids):
         for o in ids[i + 1 :]:
             if core_of[a] != core_of[o] or held[a] == held[o]:
                 continue
             pa, po = statistics.median(prices[a]), statistics.median(prices[o])
             result.price_gaps.append(abs(pa - po) / min(pa, po))
-            ra, ro = running[a] / months[a], running[o] / months[o]
-            result.research_gaps.append(abs(ra - ro))
+            if a in can and o in can:  # both could research for a year or more
+                ra, ro = running[a] / months[a], running[o] / months[o]
+                result.research_gaps.append(abs(ra - ro))
 
 
 def place_undercut(game: Game) -> bool:

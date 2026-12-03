@@ -126,6 +126,7 @@ class RepositionBalance(_Frozen):
 
     band: float = Field(ge=0)  # no need while price / target is within 1 +- band
     span: float = Field(gt=0)  # beyond the band, the gap for need 1
+    yearly: float = Field(ge=0, le=1)  # share of the log gap to target closed each January
 
 
 class PriceWarBalance(_Frozen):
@@ -174,6 +175,7 @@ class GuessBalance(_Frozen):
     skill_power: float = Field(ge=0)  # noise sd x (mid_skill / skill) ^ this
     analysts: int = Field(ge=1)  # the best this many strategy skills of the player's staff
     price_weight: float = Field(ge=0)  # weight of the observed price position
+    base: dict[str, float]  # each observed move kind's share for a rival at levers 1 (67.6)
     confidence: Range  # shown as low below lo, high above hi (the score margin)
 
 
@@ -189,6 +191,7 @@ class StrategyBalance(_Frozen):
     founding: FoundingBalance
     guess: GuessBalance
     moves_kept: int = Field(ge=1)  # months of reaction records kept
+    research_rate: float = Field(ge=0, le=1)  # monthly start chance per research-lever point > 1
     hard_rivals_mult: float = Field(ge=1)  # x every reaction's chance with Hard rivals (67.9)
 
 

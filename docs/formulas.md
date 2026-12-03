@@ -4595,7 +4595,7 @@ A rival holds one **archetype** at a time: `cost_leader`, `premium_innovator`, `
 | --- | --- | --- |
 | price factor | 15.3's entry price; 67.2's price target | `p_ref × a.price_factor` (replacing `rivals.price_factor[personality]`) |
 | actions | 15.3's weights | `w(action) = w_personality(action) × a.actions[action]` (missing = 1) |
-| research share | 21.6's research weight | `rnd.rival.weights[personality] × a.research` |
+| research share | 21.6's research weight and need; the research programme | `rnd.rival.weights[personality] × a.research`, need `× min(1, a.research)`; and, with no research running and a research domain, a programme start each month with chance `strategy.research_rate × max(0, a.research − 1)` in its domain of highest need (ties by domain; stream `strategy`, key `(1, *rival key, month, 3)`), news as 21.6's |
 | entry rule | enter a segment (15.3), a region (19.6) | weight `× a.entry` |
 | acquisition appetite | 28.6's quarterly purchase | `mna.rival_rate × a.acquisition` (at most 1) |
 | capex share | a feature or quality push's builder growth | `rivals.push_pool_growth × a.capex` |
@@ -4613,7 +4613,7 @@ From `from_turn`, each priced home segment's price cut and price rise needs (15.
 - `need(price_cut) = max(need, clamp((r − 1 − band) / span))`;
 - `need(price_rise) = max(need, clamp((1 − band − r) / span))`, and 0 while the segment is in a price war (67.4).
 
-(`strategy.reposition.band` 0.10, `span` 0.30.) A cost leader drifts toward 0.75 × p_ref and a premium innovator toward 1.30 ×, which is 67.8 target 1's divergence.
+(`strategy.reposition.band` 0.10, `span` 0.30.) And each January, after the review (67.3), every live product's priced home segments close `reposition.yearly` of the log gap to `T`: `price ← round(price × (T / price)^yearly)`, none in a price war. A cost leader settles toward 0.75 × p_ref and a premium innovator toward 1.30 ×, which is 67.8 target 1's divergence and what analysts read (67.6).
 
 ### 67.3 The yearly review
 
@@ -4652,9 +4652,9 @@ Under World, beside Competitors: for each rival, its observed moves (market news
 
 **The guess** reads only observed moves over `guess.window` months (`n_k`: price cuts, price rises, feature, quality and brand pushes, entries, cost cuts, poaching approaches, research starts, price wars, copies, completed acquisitions) and the observed price position `x = mean ln(price / p_ref)` over its priced home segments. Each archetype *a* scores
 
-`S_a = Σ_k n_k ln(m_a,k / Σ_j m_a,j) − price_weight × (x − ln a.price_factor)² + ε_a`
+`S_a = Σ_k n_k ln(e_a,k) − price_weight × (x − ln a.price_factor)² + ε_a`, `e_a,k = base_k m_a,k / Σ_j base_j m_a,j`
 
-with `m_a,k` the archetype's published lever weight for move kind *k* (`actions`, `entry`, `research`, `poach_appetite`, `price_war`, `copy`, `acquisition`) and `ε_a ~ N(0, σ)`, `σ = noise_sd × (mid_skill / skill) ^ skill_power` (stream `strategy`, key `(2, year, *rival key)`, one draw per archetype in rivals.yaml order), *skill* the mean of the best `guess.analysts` strategy attributes among the player's staff. The guess is the best `S_a`; its confidence is low, medium or high by the margin over the second against `guess.confidence`. Fewer than `guess.min_moves` moves: "not enough to go on". The guess can be wrong, and is wrong more often with weak analysts. The true archetype, the switch draws and the relation scores never reach the API or a prompt (paired-state test, review 10's standard).
+with `base_k` the move kind's share for an average rival (`guess.base`, published) and `m_a,k` the archetype's published lever weight for move kind *k* (`actions`, `marketing`, `entry`, `research`, `poach_appetite`, `price_war`, `copy`, `acquisition`) and `ε_a ~ N(0, σ)`, `σ = noise_sd × (mid_skill / skill) ^ skill_power` (stream `strategy`, key `(2, year, *rival key)`, one draw per archetype in rivals.yaml order), *skill* the mean of the best `guess.analysts` strategy attributes among the player's staff. The guess is the best `S_a`; its confidence is low, medium or high by the margin over the second against `guess.confidence`. Fewer than `guess.min_moves` moves: "not enough to go on". The guess can be wrong, and is wrong more often with weak analysts. The true archetype, the switch draws and the relation scores never reach the API or a prompt (paired-state test, review 10's standard).
 
 ### 67.7 Rival founding by strategy
 

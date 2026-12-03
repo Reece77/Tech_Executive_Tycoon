@@ -427,8 +427,11 @@ def candidates(
     ranked = sorted(out, key=lambda c: (c.product_id or 0, c.segment or "", order[c.action]))
     # Region entry (M9, 19.6) comes after v1's candidates, so their draws are unchanged;
     # research (M11, 21.6) after those, one candidate per domain, its domain in `segment`.
+    # M62 (67.1): below 1, the research lever also scales the need (a lead gap matters less
+    # to a strategy that does not compete on technology)
+    damp = 1.0 if arch is None else min(1.0, arch.research)
     research = [
-        Candidate(RESEARCH, n.need, None, n.domain)
+        Candidate(RESEARCH, n.need * damp, None, n.domain)
         for n in research_needs(state, company, balance, data)
     ]
     return ranked + region_candidates(state, company, months, balance, data) + research

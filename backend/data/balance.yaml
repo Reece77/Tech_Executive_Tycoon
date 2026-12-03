@@ -626,6 +626,7 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
   reposition: # 67.2: price cuts and rises steer toward the archetype's price_factor x p_ref
     band: 0.10 # fraction; no need while price / target is within 1 +- band
     span: 0.30 # fraction beyond the band for need 1
+    yearly: 0.5 # each January a strategic rival's home list prices close this share of the (log) gap to its target, its price-war segments left alone, so a strategy shows in its prices (67.8 targets 1 and 4)
   price_war: # 67.4: a rival losing ground to a lower price in its core category
     undercut: 0.12 # fraction; a competitor priced at least this far below the rival's price
     gain: 0.004 # share points the competitor gained over rivals.window_turns
@@ -655,13 +656,17 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
   guess: # 67.6: the player's analysts' guess at a rival's strategy, from observed moves only
     window: 36 # months of observed moves read
     min_moves: 3 # fewer observed moves: "not enough to go on"
-    noise_sd: 0.9 # sd of each archetype's score noise with average analysts (tuned for 67.8 target 4)
+    noise_sd: 0.8 # sd of each archetype's score noise with average analysts (tuned for 67.8 target 4)
     mid_skill: 10.5 # attribute points of average analysts
     skill_power: 1.0 # noise sd x (mid_skill / skill) ^ this
     analysts: 3 # the best this many strategy skills among the player's staff
-    price_weight: 2.0 # weight of the observed price position against the moves
-    confidence: [0.5, 1.5] # score margin: low below, high above, medium between
+    price_weight: 300 # weight of the observed price position against the moves (M62 tuning: 2 -> 300; adjacent price targets are ~0.07 apart in log, so a squared gap of 0.005 weighs ~1.5)
+    # each observed move kind's share of a rival's moves at levers 1: what analysts expect of an
+    # average rival (2026-35 do-nothing seed runs, M62), x the archetype's lever for its share
+    base: { quality_push: 0.33, research: 0.12, price_rise: 0.13, marketing: 0.09, feature_push: 0.10, price_cut: 0.10, entry: 0.05, cut_costs: 0.03, price_war: 0.02, copy: 0.01, acquisition: 0.01, poach_appetite: 0.01 }
+    confidence: [1.0, 3.0] # score margin: low below, high above, medium between
   moves_kept: 120 # months of price-war and copy records kept
+  research_rate: 1.0 # 67.1: a research-led archetype with no research running starts one a month with this chance x (its research lever - 1) (premium innovator 1.8: 0.8 a month; M62 tuning 0.5 -> 1.0), so research share follows the strategy (67.8 target 1)
   hard_rivals_mult: 2.0 # x every reaction's chance in a Hard rivals game (67.9), which plays 67 from its first month
 relations: # 67.5: a ledger of relations between companies, -100 to +100 (M62)
   decay: 0.25 # share of the score lost each January (toward 0)

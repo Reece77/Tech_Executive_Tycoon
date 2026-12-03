@@ -9,6 +9,7 @@ is the same generator's next draw. Poaching is M63's (`poaching.py`); M62 sets i
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from fractions import Fraction
 
 from simcore.kernel.money import times
 
@@ -27,6 +28,8 @@ from tst.sim.rng import RngFactory
 from tst.sim.state import (
     CompanyState,
     GameState,
+    derived,
+    from_inputs,
     ultimate_owner,
     with_deal,
     with_product,
@@ -35,7 +38,7 @@ from tst.sim.state import (
 )
 
 REACTION_FAMILY = 1  # tunable-exempt: stream strategy's key family of reactions
-PRICE_WAR, COPY, BUY_THREAT = 0, 1, 2  # tunable-exempt: each reaction's index in its key
+PRICE_WAR, COPY, BUY_THREAT, PROGRAMME = 0, 1, 2, 3  # tunable-exempt: each draw's index in its key
 PERCENT = 100  # tunable-exempt: the relation's scale
 
 
@@ -116,7 +119,7 @@ def war_target(
     from tst.sim.rivals.decisions import _rivals_in
 
     changes = share_changes(state, balance.rivals.window_turns)
-    owner = ultimate_owner(state, company.id)
+    owner: int | None = None  # looked up once a competitor qualifies (M60's budget)
     best: tuple[tuple[float, int, str, int], WarTarget] | None = None
     for product in sorted(state.company_products(company.id), key=lambda p: p.id):
         if product.status != "live" or product.category != core:
@@ -133,7 +136,11 @@ def war_target(
                 if oseg.price_cents > ceiling:
                     continue
                 gain = changes.get((other.id, seg.segment), 0.0)
-                if gain < pw.gain or ultimate_owner(state, other.company_id) == owner:
+                if gain < pw.gain:
+                    continue
+                if owner is None:
+                    owner = ultimate_owner(state, company.id)
+                if ultimate_owner(state, other.company_id) == owner:
                     continue
                 rank = (-gain, product.id, seg.segment, other.id)
                 if best is None or rank < best[0]:
@@ -295,6 +302,52 @@ def launch_copies(
 # --- Buy a threat ----------------------------------------------------------------------------
 
 
+def _last_buy(state: GameState) -> dict[int, int]:
+    """Each company's latest buy-a-threat month (an index per move list, M60's budget)."""
+    moves = state.rival_moves
+
+    def index() -> dict[int, int]:
+        out: dict[int, int] = {}
+        for m in moves:
+            if m.action == "buy_threat":
+                out[m.company_id] = max(out.get(m.company_id, m.turn), m.turn)
+        return out
+
+    return from_inputs(moves, "strategy_last_buy", index)
+
+
+def _gainers(state: GameState, balance: Balance) -> dict[str, dict[int, float]]:
+    """By category, each company's largest window gain of >= buy_threat.gain on a live product
+    (an index per state, M60's budget)."""
+    floor = balance.strategy.buy_threat.gain
+
+    def index() -> dict[str, dict[int, float]]:
+        out: dict[str, dict[int, float]] = {}
+        for (product_id, _segment), gain in share_changes(
+            state, balance.rivals.window_turns
+        ).items():
+            if gain < floor:
+                continue
+            product = state.product(product_id)
+            if product is None or product.status != "live":
+                continue
+            row = out.setdefault(product.category, {})
+            row[product.company_id] = max(row.get(product.company_id, 0.0), gain)
+        return out
+
+    return derived(state, "strategy_gainers", index)
+
+
+def _revenue(state: GameState, company_id: int) -> Fraction:
+    """28.1's monthly revenue, memoised per state (M60's budget: rivals' checks repeat it)."""
+    from tst.sim.rivals.setup import monthly_revenue_cents
+
+    memo: dict[int, Fraction] = derived(state, "strategy_revenue", dict)
+    if company_id not in memo:
+        memo[company_id] = monthly_revenue_cents(state, company_id)
+    return memo[company_id]
+
+
 def threat(
     state: GameState,
     company: CompanyState,
@@ -309,30 +362,18 @@ def threat(
     antitrust clears it (28.6)."""
     from tst.sim.mna import antitrust, deals
     from tst.sim.mna.integration import can_integrate
-    from tst.sim.rivals.setup import monthly_revenue_cents
 
     bt = balance.strategy.buy_threat
-    if any(
-        m.company_id == company.id
-        and m.action == "buy_threat"
-        and m.turn > state.turn - bt.cooldown
-        for m in state.rival_moves
-    ):
+    if _last_buy(state).get(company.id, -(10**9)) > state.turn - bt.cooldown:
         return None
     core = main_category(state, company.id)
     if core is None:
         return None
-    changes = share_changes(state, balance.rivals.window_turns)
+    gains = _gainers(state, balance).get(core, {})
+    if not gains:
+        return None
     owner = ultimate_owner(state, company.id)
-    gains: dict[int, float] = {}
-    for (product_id, _segment), gain in changes.items():
-        if gain < bt.gain:
-            continue
-        product = state.product(product_id)
-        if product is None or product.category != core or product.status != "live":
-            continue
-        gains[product.company_id] = max(gains.get(product.company_id, 0.0), gain)
-    own_revenue = monthly_revenue_cents(state, company.id)
+    own_revenue: Fraction | None = None  # computed once a target qualifies (M60's budget)
     for target_id in sorted(gains, key=lambda c: (-gains[c], c)):
         target = state.company(target_id)
         if target.is_player or not target.alive or target.parent_id is not None:
@@ -343,8 +384,9 @@ def threat(
             state, target_id, balance
         ):
             continue
-        # money-exact: ratio: revenue against the buyer's
-        if monthly_revenue_cents(state, target_id) > bt.size * own_revenue:
+        if own_revenue is None:
+            own_revenue = _revenue(state, company.id)
+        if _revenue(state, target_id) > own_revenue * Fraction(str(bt.size)):
             continue
         price = deals.reservation_cents(state, target_id, balances, balance, data)
         cash = account_balance(balances, company.id, CASH)
@@ -381,6 +423,34 @@ def buy(
     return _record(state, company, "buy_threat", f"agreed to buy {target.name}", None)
 
 
+# --- The research programme (67.1) -----------------------------------------------------------
+
+
+def research_programme(
+    state: GameState,
+    company: CompanyState,
+    arch: ArchetypeDef,
+    rng: RngFactory,
+    balance: Balance,
+    data: GameData,
+) -> tuple[GameState, tuple[RivalMove, ...]]:
+    """A research-led archetype with no research running starts one this month with chance
+    strategy.research_rate x (a.research - 1), in its domain of highest need (ties by domain);
+    21.6's research action otherwise, news included."""
+    from tst.sim.research.rivals import research_needs, researching, start_research
+
+    rate = balance.strategy.research_rate * max(0.0, arch.research - 1)
+    if rate <= 0 or researching(state, company.id):
+        return state, ()
+    needs = research_needs(state, company, balance, data)
+    if not needs or _draw(rng, state, company, PROGRAMME) >= min(1.0, rate):
+        return state, ()
+    domain = min(needs, key=lambda n: (-n.need, n.domain)).domain
+    state, detail = start_research(state, company, domain, balance, data)
+    state, move = _record(state, company, "research", detail, None, domain)
+    return state, (move,)
+
+
 # --- The month (67.4) ------------------------------------------------------------------------
 
 
@@ -393,9 +463,12 @@ def react(
     balance: Balance,
     data: GameData,
 ) -> tuple[GameState, tuple[RivalMove, ...]]:
-    """A strategic rival's copies due this month launch; then at most one reaction fires, the
-    first in order whose trigger holds and whose draw is under its chance."""
+    """A strategic rival's copies due this month launch and its research programme may start
+    (67.1); then at most one reaction fires, the first in order whose trigger holds and whose
+    draw is under its chance."""
     state, moves = launch_copies(state, company, arch, balance, data)
+    state, started = research_programme(state, company, arch, rng, balance, data)
+    moves = (*moves, *started)
     mult = reaction_mult(state, balance)
     if arch.price_war > 0:
         target = war_target(state, company, balance, data)

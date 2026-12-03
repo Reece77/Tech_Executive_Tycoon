@@ -116,15 +116,18 @@ def scores(
     balance: Balance,
     data: GameData,
 ) -> dict[str, float]:
-    """S_a = sum_k n_k ln(m_a,k / sum_j m_a,j) - price_weight (x - ln a.price_factor)^2 + e_a."""
+    """S_a = sum_k n_k ln(e_a,k) - price_weight (x - ln a.price_factor)^2 + e_a, with
+    e_a,k = base_k m_a,k / sum_j base_j m_a,j the move mix the archetype's levers give."""
     assert data.rivals is not None
     gb = balance.strategy.guess
-    names = sorted(set(LEVER_OF_MOVE.values()))
     out: dict[str, float] = {}
     for (key, arch), e in zip(data.rivals.archetypes.items(), noise, strict=True):
-        weights = {n: max(lever(arch, n), 1e-6) for n in names}  # tunable-exempt: log floor
+        weights = {
+            k: max(base * lever(arch, k), 1e-6)  # tunable-exempt: log floor
+            for k, base in gb.base.items()
+        }
         total = sum(weights.values())
-        s = sum(n * math.log(weights[k] / total) for k, n in moves.items())
+        s = sum(n * math.log(weights[k] / total) for k, n in moves.items() if k in weights)
         if position is not None:
             s -= gb.price_weight * (position - math.log(arch.price_factor)) ** 2
         out[key] = s + e
