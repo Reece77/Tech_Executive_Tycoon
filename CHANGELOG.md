@@ -24,6 +24,14 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M63 people depth (lane A2; `docs/tasks/M63-people-depth.md`, formulas §68):
+  - **People want things:** each person has one or two hidden ambitions (title, money, impact, autonomy, learning, stability, family time) that one-to-ones reveal as stated wishes; progress toward them moves morale.
+  - **Promises:** promise a role, a raise, a project, a team or time off in a one-to-one, with a deadline; kept ones build trust and loyalty, broken ones cost both and are remembered, and a key person's reaction reaches the inbox.
+  - **Mentoring and chemistry:** pair a senior with a junior in the same skill family; a team's chemistry, from its pairs and time together, moves its output within +/- 10%, shown as a band with next year's.
+  - **Contract talks:** salary negotiated as a new conversation kind (`contract`) at hire, renewal, a raise request and a counter-offer against a poach, with template mode and skip.
+  - **Poaching both ways:** whether someone listens to a rival depends on morale, ambitions, loyalty and the offer; you see an approach only if they tell you (loyal people do) or when they resign.
+  - **Morale reasons:** every change has a stated reason; the person's Career panel lists the top three now and over the year.
+  - **Golden snapshots regenerated** (`tests/golden`): M63 adds the careers sub-state, ambition, mentoring and chemistry terms in morale and output, and the told-or-not draw for rivals' approaches, which change every seed's month-by-month state from turn 0.
 - M61 v7 balance pass one (lane A; `docs/tasks/M61-v7-balance-pass-one.md`'s decisions):
   - **Balance:** a CMO's default marketing is 10% of revenue (was 15%), which closes 30.7 V4 (the CEO 1.53x -> 1.30x of steady_regions); the platform_owner script sets a 15% store fee; the acquirer script buys only startups with revenue for at most 10% of its cash; M52's round-trip test counts M50b's twelfth scenario.
   - **Known misses:** every v7 row re-read and owned by M62 (V5.cells, V5.cats, M51.T2.hard_rivals) or M67 (the rest); V4 and V4.T2 closed; V1, V2.wins, V4.T1.3, V5.T1.ev_integrator, V5.T1.space_and_defence and M50.T2.rounds carried at M61's readings by Reece's decision (red on `main` too); V5.cells' and V4.T1.1's bounds moved to M61's readings (Reece, 2026-12-02). `test_m50_balance.py` judges the crisis-rounds reading against its known miss.

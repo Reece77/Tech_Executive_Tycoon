@@ -54,8 +54,19 @@
 
 ## Decisions made
 
-(filled in by the session)
+- **Targets (68.9), seeds 1-10, steady, 72 months** (`python -m tst.balance.m63`): 1. 96% of 84 leavers had a negative reason in their year's top three (>= 70%); 2. a broken promise x2.42 a key person's 12-month leaving rate, median of 26 (>= x2); 3. a good pair's mentee gained x1.52 the unpaired CA in 12 months, 7 pairs (>= x1.2); 4. unit output x0.993 to x1.035 (within +/- 10%); 5. median |agreed / V - 1| 0.06 over 245 renewal talks (<= 0.10). All met at the first reading: no key tuned. Target 6 (V1-V5) is the nightly suites, dispatched on the branch.
+- **Target 2's measure** follows M49's 61.3: a hazard ratio from each key person's state with and without a broken promise (the morale cost, its memory and the loyalty cost through the leave formula), not a count of leavers, which ten seeds can't resolve.
+- **Target 3's pair** is planted at month 24: the mentee with most room (PA - CA), the best mentor `check_pair` accepts, mentoring 16 and a relationship of 40 (a good pair); the paired and unpaired runs fork from one state.
+- **Ambitions** are drawn at turn 0 from `(0, person id)` whenever first needed (a stored record, a candidate or a rival's person), so an old save's people get theirs without moving any other draw.
+- **Contract talks** negotiate the salary; equity, title and term are the package the player sets before the talk (they move the reservation, 68.6). A hire or poach talk agrees through the existing offer action with the default term; renewal, raise and counter through `agree_contract`. Skip lands at the zone's midpoint (ADR-0023). `negotiation.spread.contract` is kept for symmetry with the other kinds, but the zone comes from the reservation and `careers.contract.spread`.
+- **Poaching both ways:** an approach the person didn't tell of stays hidden everywhere (approaches list, counter preview, rival moves, news, logs) until they resign; the note of whether they told is kept for the person's life. The screen's poach estimate shows only what the player can see (no ambition or memory terms).
+- **Chemistry** applies to product teams (units with members) and is shown as a band estimated from the labels the player sees (`chemistry.label_points`), never from relationship values; a mentor pair's effect is a band from its label.
+- **A broken promise's reaction** to a key person follows their temperament, so `careers (1, person id, month, 2)` is reserved, not drawn (ADR-0013's row says so).
+- **M62's `poach_appetite`:** M62 had not merged when M63 merged; poaching keeps the current appetite and the M62 session connects it.
 
 ## Follow-ups
 
-(filled in by the session)
+- M62 to feed `poach_appetite` into `approach_probability` when it merges.
+- Equity and title as negotiated terms in a contract talk (now a package set before the talk).
+- Chemistry for functions and seats as well as product teams.
+- A "predicted chemistry if X joins" preview on the hiring screen (the team view predicts the next year with today's members).
