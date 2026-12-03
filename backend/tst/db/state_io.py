@@ -198,6 +198,7 @@ from tst.db.refining_io import load_refining, sync_refining
 from tst.db.regulation_io import load_regulation, sync_regulation
 from tst.db.robotics_io import load_robotics, sync_robotics
 from tst.db.space_io import load_space, sync_space
+from tst.db.strategy_io import load_strategy, sync_strategy
 from tst.db.telecom_io import load_telecom, sync_telecom
 from tst.db.vehicle_io import load_vehicles, sync_vehicles
 from tst.db.world_io import load_world, sync_world
@@ -621,6 +622,7 @@ def load_state(session: Session) -> GameState:
     state = load_telecom(session, state, has_table)  # M53 (0067_m53)
     state = load_finserv(session, state, has_table)  # M54 (0069_m54)
     state = load_media(session, state, has_table)  # M55 (0070_m55)
+    state = load_strategy(session, state, has_table)  # M62 (0072_m62)
     state = load_government(session, state, has_table)  # M44 (0064_m44)
     state = load_regulation(session, state, has_table)  # M34 (0055)
     state = load_medical(session, state, has_table)  # M41 (0058)
@@ -2318,6 +2320,7 @@ def sync_state(session: Session, old: GameState | None, new: GameState) -> None:
     sync_telecom(session, old, new, has_table)  # M53 (0067_m53)
     sync_finserv(session, old, new, has_table)  # M54 (0069_m54)
     sync_media(session, old, new, has_table)  # M55 (0070_m55)
+    sync_strategy(session, old, new, has_table)  # M62 (0072_m62)
     sync_government(session, old, new, has_table)  # M44 (0064_m44)
     sync_regulation(session, old, new, has_table)  # M34 (0055)
     sync_medical(session, old, new, has_table)  # M41 (0058)

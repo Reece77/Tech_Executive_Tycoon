@@ -42,13 +42,17 @@ def _state(turn: int = 3) -> GameState:
     )
 
 
+# Fields later milestones added, appended after the recorded ones in the order they came (M62)
+ADDED: list[str] = ["rival_strategy"]
+
+
 def test_the_recorded_field_order_is_kept() -> None:
-    assert list(STATE_FIELDS) == RECORDED
+    assert list(STATE_FIELDS) == RECORDED + ADDED
 
 
 def test_every_field_but_the_turn_is_in_exactly_one_registered_group() -> None:
     grouped = [name for names in GROUP_FIELDS for name in names]
-    assert sorted(grouped) == sorted(n for n in RECORDED if n != "turn")
+    assert sorted(grouped) == sorted(n for n in RECORDED + ADDED if n != "turn")
     assert len(grouped) == len(set(grouped))
     assert isinstance(SUBSTATES, SubStateRegistry)
     assert [s.key for s in SUBSTATES.specs] == sorted(GROUPS)

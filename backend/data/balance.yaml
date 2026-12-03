@@ -613,6 +613,70 @@ rivals:
   headcount_round: 10 # people; estimated headcounts above 100 are rounded to this (15.5)
   headcount_round_above: 100
 
+strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever weights and the real companies' 2010 strategies are rivals.yaml's; these are the dials. Nothing here acts before from_turn (67.8 target 0). A = an assumption for gameplay, tuned only for 67.8
+  from_turn: 192 # turn; January 2026: strategies, reviews, reactions and founding by strategy start here (a Hard rivals challenge from the first month, 67.9)
+  review: # 67.3: each January a rival scores its strategy against its year and may switch
+    switch_base: 0.04 # probability a year (A: a strategy lasts about 25 years unless it fails)
+    two_bad_years: 0.25 # probability added after two bad years running (A)
+    new_ceo: 0.20 # probability added in the year a new leader took over (A; 52.3's successions)
+    bad_growth: 0.0 # fraction a year; revenue growth below this is a bad year
+    bad_share: 0.03 # share points of its core category lost over the year: a bad year
+    min_years: 3 # years; no switch within this many years of the last (A)
+    misfit: 0.05 # probability added x (1 - affinity of the current archetype for the leader's personality / its best) (A)
+  reposition: # 67.2: price cuts and rises steer toward the archetype's price_factor x p_ref
+    band: 0.10 # fraction; no need while price / target is within 1 +- band
+    span: 0.30 # fraction beyond the band for need 1
+  price_war: # 67.4: a rival losing ground to a lower price in its core category
+    undercut: 0.12 # fraction; a competitor priced at least this far below the rival's price
+    gain: 0.004 # share points the competitor gained over rivals.window_turns
+    match: 1.0 # the rival prices at the competitor's price x this
+    floor: 0.80 # but at most a 20% cut in one move
+    months: 12 # months a price war lasts (it ends early if the rival's price is back at target)
+    cooldown: 12 # months before the same rival starts another
+  copy: # 67.4: a breakout (share growth over a threshold) copied by followers and platforms
+    growth: 0.06 # share points a product gained over rivals.window_turns
+    min_share: 0.10 # to at least this share of its segment's served customers
+    delay: [12, 24] # months from the decision to launch (67.1: 12-24 months late)
+    quality: 0.85 # the copy's quality x the breakout's
+    feature_share: 0.8 # of the market's expected features at launch
+    cooldown: 36 # months before the same rival copies again
+  buy_threat: # 67.4: consolidators buy a startup or small rival growing in their core
+    gain: 0.02 # share points the threat gained over rivals.window_turns in the buyer's core category
+    size: 0.25 # its revenue at most this x the buyer's
+    cash_months: 12 # months of the buyer's costs left in cash after paying
+    cooldown: 12 # months
+  founding: # 67.7: startups founded by the strategies of those active in a category
+    empty_months: 36 # months without a rival launch: an empty category, which draws premium innovators
+    empty_mult: 3.0 # x the category's founding chance (V5.cells, V5.cats)
+    hot_mult: 1.5 # x the founding chance of a hot category (a breakout in it, 67.4), which draws fast followers
+    crowded_mult: 0.5 # x the chance where a startup is already alive in the category
+    empty_extra: 2 # startup places beyond rivals.startup.max_alive that only empty categories may use
+  guess: # 67.6: the player's analysts' guess at a rival's strategy, from observed moves only
+    window: 36 # months of observed moves read
+    min_moves: 3 # fewer observed moves: "not enough to go on"
+    noise_sd: 0.9 # sd of each archetype's score noise with average analysts (tuned for 67.8 target 4)
+    mid_skill: 10.5 # attribute points of average analysts
+    skill_power: 1.0 # noise sd x (mid_skill / skill) ^ this
+    analysts: 3 # the best this many strategy skills among the player's staff
+    price_weight: 2.0 # weight of the observed price position against the moves
+    confidence: [0.5, 1.5] # score margin: low below, high above, medium between
+  moves_kept: 120 # months of price-war and copy records kept
+  hard_rivals_mult: 2.0 # x every reaction's chance in a Hard rivals game (67.9), which plays 67 from its first month
+relations: # 67.5: a ledger of relations between companies, -100 to +100 (M62)
+  decay: 0.25 # share of the score lost each January (toward 0)
+  events: # points; hostile acts lower, deals raise (A)
+    hostile_bid: -40
+    poaching: -10
+    price_war: -20
+    joint_venture: 25
+    supply_deal: 15
+    licence: 15
+  bands: [-40, -10, 10, 40] # hostile below the first, cool, neutral, warm, allied from the last
+  grudge: 1.0 # price war chance x (1 + grudge x max(0, -score) / 100)
+  ally: 0.8 # price war chance x (1 - ally x max(0, score) / 100)
+  negotiation: 0.04 # share of a deal's median the other side gives (or asks) at +-100 (bounded)
+  memory_years: 10 # years an observed event is kept
+
 events: # event director, effect caps, storylines (formulas.md 16; ADR-0005, ADR-0011)
   count_weights: [0.08, 0.40, 0.38, 0.14] # probability of 0, 1, 2, 3 events a month (16.1; tuned in M6.9 from [0.15, 0.50, 0.28, 0.07])
   category_repeat_factor: 0.5 # weight multiplier for a category used last month (16.1)
