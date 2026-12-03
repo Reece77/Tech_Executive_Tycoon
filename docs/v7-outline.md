@@ -38,6 +38,7 @@ Six versions added systems faster than balance and interface kept up. On `main` 
 | **M62** | **Rivals with strategies:** archetypes, yearly reviews, reactions, memory, the Rival Intelligence screen | A | 2 | after M56 |
 | **M63** | **People depth:** ambitions, promises, mentoring, chemistry, contract talks, poaching, morale reasons | A | 2 | after M56, beside M62 |
 | **M65** | **Onboarding and the tutorial campaign** | B | 2 | after M64 |
+| **M59b** | **The nightly at scale:** nightly and weekly jobs inside their limits; stable turn-time verdicts | engineering | 2 | after M61 (M61 found three shards cancelled at 180 minutes) |
 | **M66** | **Screen consolidation:** apply M64's map to every screen | B | 3 | after M64, M62 and M63 (new screens land first) |
 | **M67** | **v7 balance and polish; closes v7;** release v7.0.0 | — | 3 | last |
 

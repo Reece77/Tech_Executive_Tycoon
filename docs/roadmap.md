@@ -133,6 +133,7 @@ All of v6 is built and merged: the first balance pass (M46), negotiations, meeti
 | M62, rivals with strategies | A | 2 |
 | M63, people depth | A | 2 |
 | M65, onboarding and the tutorial campaign | B | 2 |
+| M59b, the nightly at scale | engineering | 2 |
 | M66, screen consolidation | B | 3 |
 | M67, v7 balance and polish; releases v7.0.0 | — | 3 |
 
