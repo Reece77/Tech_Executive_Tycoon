@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.calibration import MONTH_S, adjusted, calibrate, runner_note
+from tests.calibration import MONTH_S, time_months
 from tests.helpers import answer_critical
 from tests.integration.test_product_perf import TurnTime
 from tst.db import migrate
@@ -34,15 +34,7 @@ WARM_UP = 2
 MONTHS = 10
 
 
-def test_a_2100_month(tmp_path: Path, loaded: LoadedData) -> None:
-    source = Path(os.environ["TST_M52_SAVE"])
-    path = tmp_path / source.name
-    shutil.copy(source, path)
-    migrate.ensure_current(path)
-    with open_session(path) as session:
-        state = load_state(session)
-    assert state.turn >= ym_to_turn(2100, 12) and not state.ended, state.turn
-    assert state.mode is not None and state.mode.length == "endless"
+def _months(path: Path, loaded: LoadedData) -> list[float]:
     for _ in range(WARM_UP):
         answer_critical(path, loaded)
         run_turn(path, loaded)
@@ -52,17 +44,36 @@ def test_a_2100_month(tmp_path: Path, loaded: LoadedData) -> None:
         start = time.perf_counter()
         run_turn(path, loaded)
         months.append(time.perf_counter() - start)
-    median, worst = statistics.median(months), max(months)
-    workload = calibrate()
-    mid, top = adjusted(median, workload), adjusted(worst, workload)
+    return months
+
+
+def test_a_2100_month(tmp_path: Path, loaded: LoadedData) -> None:
+    source = Path(os.environ["TST_M52_SAVE"])
+    copies = iter(range(1, 100))
+
+    def copy() -> Path:  # M59b: each run from a fresh copy of the save, so the same months
+        folder = tmp_path / f"run{next(copies)}"
+        folder.mkdir()
+        path = folder / source.name
+        shutil.copy(source, path)
+        migrate.ensure_current(path)
+        return path
+
+    first_copy = copy()
+    with open_session(first_copy) as session:
+        state = load_state(session)
+    shutil.rmtree(first_copy.parent)
+    assert state.turn >= ym_to_turn(2100, 12) and not state.ended, state.turn
+    assert state.mode is not None and state.mode.length == "endless"
+    t = time_months(copy, lambda path: _months(path, loaded))
     report = (
         f"M52: from {state.turn} ({len(state.companies)} companies) a 2101 month "
-        f"{median * 1000:.0f} ms median, {worst * 1000:.0f} ms at most "
-        f"({[round(m * 1000) for m in months]}); {runner_note(median, workload)}; guard: "
-        f"adjusted median {mid * 1000:.0f} ms and worst {top * 1000:.0f} ms against "
+        f"{statistics.median(t.raw) * 1000:.0f} ms median, {max(t.raw) * 1000:.0f} ms at most "
+        f"of each month's median wall time; {t.note()}; guard: adjusted median "
+        f"{t.median * 1000:.0f} ms and worst {t.worst * 1000:.0f} ms against "
         f"{MONTH_S * 1000:.0f} ms"
     )
     print(report)
     warnings.warn(TurnTime(report), stacklevel=1)
-    assert mid < MONTH_S, report
-    assert top < MONTH_S, report
+    assert t.median < MONTH_S, report
+    assert t.worst < MONTH_S, report
