@@ -57,8 +57,12 @@ class MentorPair:
 
 @dataclass(frozen=True, slots=True)
 class ApproachNote:
+    """Kept for good (an answered approach leaves state, its rival move stays in history)."""
+
     approach_id: int
     told: bool
+    rival_id: int = 0
+    made_turn: int = 0
 
 
 @dataclass(frozen=True, slots=True)

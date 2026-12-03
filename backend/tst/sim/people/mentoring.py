@@ -11,14 +11,16 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from typing import Final, Literal
+from typing import TYPE_CHECKING, Final, Literal
 
-from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError
 from tst.sim.people.careers import MentorPair
 from tst.sim.people.relationships import pair_key, relationship_start
 from tst.sim.state import GameState, from_all
+
+if TYPE_CHECKING:
+    from tst.sim.actions.hiring import Outcome
 
 TEMPERAMENT: Final = "temperament"
 MENTORING: Final = "mentoring"
@@ -133,6 +135,8 @@ def _with_pairs(state: GameState, pairs: list[MentorPair]) -> GameState:
 def apply_mentoring(
     state: GameState, action: AssignMentor | EndMentoring, balance: Balance, data: GameData
 ) -> Outcome:
+    from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
+
     company_id = acting_company(state, action.actor_id)
     pairs = list(state.careers.mentors)
     if isinstance(action, EndMentoring):
@@ -197,10 +201,10 @@ def chemistry_factors(
 
     if not state.company(company_id).is_player:
         return {}
+    cfg = balance.chemistry
 
     def compute() -> dict[int | None, float]:
         view = org_view(state, company_id)
-        cfg = balance.chemistry
         sums: dict[int | None, float] = {}
         for r in state.relationships:
             if r.a not in view.unit_of or r.b not in view.unit_of:
@@ -219,6 +223,6 @@ def chemistry_factors(
 
     return from_all(
         (state.relationships, state.employments, state.units, state.holdings, state.people),
-        ("m63_chemistry", company_id, state.turn, balance.chemistry),
+        ("m63_chemistry", company_id, state.turn, cfg.span, cfg.settle_months, cfg.max_effect),
         compute,
     )

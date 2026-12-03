@@ -19,16 +19,18 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from typing import Any, Final, Literal
+from typing import TYPE_CHECKING, Any, Final, Literal
 
 from simcore.kernel.money import Cents, format_money
 
-from tst.sim.actions.hiring import Outcome, acting_company
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import NegotiationRuleError
 from tst.sim.people.careers_config import OCCASIONS
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
+
+if TYPE_CHECKING:
+    from tst.sim.actions.hiring import Outcome
 
 type Params = Mapping[str, Any]
 type Occasion = Literal["hire", "renewal", "raise", "counter", "poach"]
@@ -197,7 +199,8 @@ def reservation_share(
     cfg = balance.careers.contract
     ambitions = ambitions_of(state, pid, rng, balance)
     person = state.person(pid)
-    morale = state.person_state(pid).morale if occasion in EMPLOYEE_OCCASIONS else None
+    # an employee's morale here, a poach candidate's at the rival (68.7); a hire has none
+    morale = state.person_state(pid).morale if occasion != "hire" else None
     mood = cfg.morale_weight * (cfg.morale_mid - (morale if morale is not None else cfg.morale_mid))
     loyalty = -cfg.loyalty_weight * (person.personality["loyalty"] - MID_TRAIT) / TRAIT_SPAN
     money = cfg.money_premium if "money" in ambitions else 0.0
@@ -271,6 +274,7 @@ def _set_term(state: GameState, pid: int, term: int, balance: Balance) -> GameSt
 def apply_contract(
     state: GameState, action: AgreeContract, balance: Balance, data: GameData
 ) -> Outcome:
+    from tst.sim.actions.hiring import Outcome, acting_company
     from tst.sim.actions.org import GiveRaise, Promote, give_raise, promote
     from tst.sim.log import inbox_item
     from tst.sim.negotiation.actions import pending_approach

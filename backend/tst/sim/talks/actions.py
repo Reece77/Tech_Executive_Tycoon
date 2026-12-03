@@ -289,7 +289,14 @@ def _one_to_one(
         state = state_wish(state, pid, rng, balance)
     if a.approach_id is not None and a.retain_chance:
         approach = next((x for x in state.approaches if x.id == a.approach_id), None)
-        if approach is None or approach.person_id != pid or approach.status != "pending":
+        from tst.sim.people.approaches import known
+
+        if (
+            approach is None
+            or approach.person_id != pid
+            or approach.status != "pending"
+            or not known(state, approach.id)
+        ):
             raise TalkRuleError("no rival approach to answer")
         gen = talk_gen(
             rng,

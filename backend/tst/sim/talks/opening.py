@@ -23,6 +23,7 @@ from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import TalkRuleError
 from tst.sim.events.models import GameEvent
+from tst.sim.people.approaches import known
 from tst.sim.people.generator import draw_name
 from tst.sim.press import moments
 from tst.sim.press.config import PROMISE_KINDS
@@ -159,7 +160,10 @@ def person_subject(state: GameState, person_id: int) -> Subject:
         (
             a
             for a in state.approaches
-            if a.person_id == person_id and a.status == "pending" and a.made_turn < state.turn
+            if a.person_id == person_id
+            and a.status == "pending"
+            and a.made_turn < state.turn
+            and known(state, a.id)  # M63 (68.7)
         ),
         None,
     )

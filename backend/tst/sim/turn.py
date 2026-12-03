@@ -85,6 +85,7 @@ from tst.sim.org.relationships import relationships_month
 from tst.sim.org.replace import replace_offers
 from tst.sim.org.rules import manager_terms, org_view
 from tst.sim.org.upkeep import detach_departed
+from tst.sim.people.approaches import decide_told, visible_moves
 from tst.sim.people.career_phase import careers_month
 from tst.sim.people.growth import grow_person
 from tst.sim.people.mentoring import lapse_pairs, mentee_factor
@@ -333,7 +334,7 @@ def p1_notices_offers_rounds(ctx: TurnContext) -> TurnContext:
     joining = state
     state = join_rivals(state)  # people who took a rival's offer join it (M5, 15.6)
     state, leaked = leaks(joining, state, ctx.balance, ctx.data)  # researchers' know-how (21.5)
-    state, answered = answer_approaches(state, ctx.rng, ctx.balance)  # M5 (15.6)
+    state, answered = answer_approaches(state, ctx.rng, ctx.balance, ctx.data)  # M5 (15.6)
     state = settle_leavers(state)  # leavers' unvested options return to the pool (14.2)
     state, detached = detach_departed(state, ctx.data)
     state, vacated = vacate_departed(state)  # a departed nominee's seat empties (14.6, M4c)
@@ -397,6 +398,12 @@ def p2_rivals(ctx: TurnContext) -> TurnContext:
     state, moves, approached, raised = rival_month(
         ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data
     )
+    # M63 (68.7): each approach is told to the player or not; an untold one has no inbox item
+    state, untold = decide_told(state, ctx.rng, ctx.balance)
+    if untold:
+        approached = tuple(
+            x for x in approached if x.template != "rival_approach" or x.link_id not in untold
+        )
     ctx = replace(ctx, state=state, rival_moves=ctx.rival_moves + moves).post(*raised)
     return ctx.put("p2_approached", approached)
 
@@ -1053,7 +1060,8 @@ def p11_month_end(ctx: TurnContext) -> TurnContext:
         snapshot=TurnSnapshot(turn=ctx.turn, companies=tuple(snaps)),
         product_months=products.month_history(ctx.state, ctx.flows, ctx.data, ctx.balance),
     )
-    return ctx.log(*items, *market_news(state, ctx.rival_moves))  # M5 (15.5)
+    news = tuple(visible_moves(state, ctx.rival_moves))  # M63 (68.7): untold approaches
+    return ctx.log(*items, *market_news(state, news))  # M5 (15.5)
 
 
 def _rival_op_history(

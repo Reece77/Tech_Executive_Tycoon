@@ -85,8 +85,10 @@ ACTION_TYPES: Final[dict[str, type]] = {
 
 def pending_approach(state: GameState, approach_id: int) -> PoachApproach:
     approach = next((a for a in state.approaches if a.id == approach_id), None)
-    if approach is None or approach.status != "pending":
-        raise NegotiationRuleError(f"no open approach {approach_id}")
+    from tst.sim.people.approaches import known
+
+    if approach is None or approach.status != "pending" or not known(state, approach_id):
+        raise NegotiationRuleError(f"no open approach {approach_id}")  # M63: untold, too
     employment = state.employment_of(approach.person_id)
     if employment is None or employment.company_id != state.player.id:
         raise NegotiationRuleError("that person no longer works for you")
