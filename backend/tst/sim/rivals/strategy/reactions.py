@@ -345,6 +345,24 @@ def _gainers(state: GameState, balance: Balance) -> dict[str, dict[int, float]]:
     return derived(state, "strategy_gainers", index)
 
 
+def _top_gain(state: GameState, balance: Balance) -> dict[str, float]:
+    """By category, the largest window gain of any live product-segment (an index per state:
+    a reaction whose trigger needs a gain above this skips its draw, M60's budget)."""
+
+    def index() -> dict[str, float]:
+        out: dict[str, float] = {}
+        for (product_id, _segment), gain in share_changes(
+            state, balance.rivals.window_turns
+        ).items():
+            product = state.product(product_id)
+            if product is None or product.status != "live":
+                continue
+            out[product.category] = max(out.get(product.category, gain), gain)
+        return out
+
+    return derived(state, "strategy_top_gain", index)
+
+
 def _revenue(state: GameState, company_id: int) -> Fraction:
     """28.1's monthly revenue, memoised per state (M60's budget: rivals' checks repeat it)."""
     from tst.sim.rivals.setup import monthly_revenue_cents
@@ -479,9 +497,12 @@ def react(
     moves = (*moves, *started)
     mult = reaction_mult(state, balance)
     # Each reaction's draw is a pure function of its own key, so it is drawn before its
-    # trigger is searched, and the search runs only when the draw could pass (M60's budget;
-    # the same reactions fire as when the trigger came first)
-    if arch.price_war > 0:
+    # trigger is searched, and the search runs only when the draw could pass; a draw is made
+    # only when a cheap necessary condition of its trigger holds (M60's budget; the same
+    # reactions fire as when the trigger came first)
+    core = main_category(state, company.id)
+    top = _top_gain(state, balance).get(core, 0.0) if core is not None else 0.0
+    if arch.price_war > 0 and top >= balance.strategy.price_war.gain:
         u = _draw(rng, state, company, PRICE_WAR)
         p = arch.price_war * mult  # money-exact: ratio (a monthly chance)
         # the relation factor is at most 1 + grudge (a score of -100); the margin keeps float
@@ -493,7 +514,7 @@ def react(
             if u < min(1.0, p):
                 state, move = start_price_war(state, company, target, balance, data)
                 return state, (*moves, move)
-    if arch.copy_ > 0:
+    if arch.copy_ > 0 and breakouts(state, balance):
         gen = _gen(rng, state, company, COPY)
         if float(gen.random()) < min(1.0, arch.copy_ * mult):
             source = copy_source(state, company, balance, data)
@@ -503,6 +524,7 @@ def react(
         arch.buy_threat > 0
         and company.rival_key[:1] != (2,)
         and not company.is_startup
+        and top >= balance.strategy.buy_threat.gain
         and _draw(rng, state, company, BUY_THREAT) < min(1.0, arch.buy_threat * mult)
     ):
         found = threat(state, company, balances, balance, data)
