@@ -67,6 +67,7 @@ ENTERPRISE = "enterprise"  # the segment of "first enterprise customer"
 NOT_HISTORY: frozenset[str] = frozenset(
     {
         "candidates_arrived",  # a search's batch: the hire is the History line
+        "raise_request",  # M63 (68.3): the raise or the contract talk is the History line
         "offer_declined",
         "fired",  # the departure shows as employee_left
         "tag_revealed",
@@ -144,6 +145,9 @@ INBOX_CATEGORY: dict[str, str] = {
     "promise_made": "events",  # M14b (29.2), into History by the M15b audit
     "promise_kept": "events",
     "promise_broken": "events",
+    "person_promise_kept": "people",  # M63 (68.5): a promise to one person
+    "person_promise_broken": "people",
+    "promise_broken_reaction": "people",
     "rival_statement": "rivals",  # M14b (29.4)
     "exit_sale": "finance",  # M14 (28.6)
     # M12a: data centres, contracts, Cloud hosting and outages (22.6)
