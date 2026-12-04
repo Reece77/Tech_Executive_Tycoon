@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { answerBlocking, continueMonth, offerToAll } from './helpers.ts';
+import { answerBlocking, closeCards, continueMonth, offerToAll } from './helpers.ts';
 
 // M65: onboarding and the tutorial. (a) The tutorial's first chapter played from the new-game
 // screen to its verdict through the interface: a job post, interviews and offers on
@@ -77,12 +77,7 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
   test.setTimeout(900_000);
   // A guided player reads each first-unlock card as it comes (chapter 1 opens Platforms when the
   // product launches) and closes it: whenever a card covers what the flow clicks next.
-  await page.addLocatorHandler(
-    page.getByRole('dialog').filter({ has: page.getByTestId('card-close') }),
-    async (card) => {
-      await card.getByTestId('card-close').click();
-    },
-  );
+  await closeCards(page);
   await page.goto('/new');
   await page.getByTestId('way-tutorial').click();
   await expect(page.getByTestId('chapter-found_and_ship')).toHaveAttribute('aria-pressed', 'true');

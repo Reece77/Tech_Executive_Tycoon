@@ -9,6 +9,7 @@ export interface SetupOptions {
 
 /** Create a game through the setup screen with the default founder; lands on the Inbox. */
 export async function setupGame(page: Page, opts: SetupOptions): Promise<string> {
+  await closeCards(page);
   await page.goto('/new');
   await page.getByTestId('company-name-input').fill(opts.company);
   if (opts.scenario) await page.getByTestId(`scenario-${opts.scenario}`).click();
@@ -24,6 +25,18 @@ export async function setupGame(page: Page, opts: SetupOptions): Promise<string>
   await start.click();
   await expect(page).toHaveURL(/\/game\/[^/]+\/inbox$/);
   return new URL(page.url()).pathname.split('/')[2];
+}
+
+/** A game made on the New game screen is Guided (M65), so a system's first-unlock card opens
+ * as a dialog the month the system opens. A guided player reads it and closes it; flows about
+ * something else close it whenever it covers what they click next. */
+export async function closeCards(page: Page): Promise<void> {
+  await page.addLocatorHandler(
+    page.getByRole('dialog').filter({ has: page.getByTestId('card-close') }),
+    async (card) => {
+      await card.getByTestId('card-close').click();
+    },
+  );
 }
 
 /** Answer every open major and critical event with its first choice through the API, as a
