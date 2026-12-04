@@ -272,3 +272,47 @@ def test_a_relation_moves_an_acquisitions_terms_by_at_most_four_percent(
     s = getattr(b.relations.events, kind)
     assert moved == round(base * (1 - b.relations.negotiation * s / 100))
     assert abs(moved - base) <= b.relations.negotiation * base + 1
+
+
+# --- Research programme (67.1) ----------------------------------------------------------------
+
+
+def _programme_domains(loaded: LoadedData, margin: float) -> list[tuple[str, str]]:
+    """(rival, domain) for each research programme started in January 2026 when every
+    research-led start is sure, with research_margin `margin`."""
+    from tst.sim.research.rivals import research_needs
+    from tst.sim.rivals.strategy.reactions import research_programme
+
+    data = loaded.game_data
+    strategy = loaded.balance.strategy.model_copy(
+        update={"research_rate": 10.0, "research_margin": margin}
+    )
+    b = loaded.balance.model_copy(update={"strategy": strategy})
+    state = fresh_game(loaded).evolve(turn=JAN_2026)
+    started = []
+    for company in sorted(state.companies, key=lambda c: c.id):
+        arch = levers(state, company, b, data)
+        if arch is None or arch.research <= 1 or not research_needs(state, company, b, data):
+            continue
+        _, moves = research_programme(state, company, arch, RngFactory(5), b, data)
+        started += [(company.name, m.segment or "") for m in moves if m.action == "research"]
+    return started
+
+
+def test_a_research_programme_stops_short_of_the_next_era(loaded: LoadedData) -> None:
+    """67.1 (M62 decision 19): a programme starts only where the rival's level is more than
+    strategy.research_margin below its domain's next era's threshold, so it never pulls an era
+    (a dynasty-years one included) forward itself; a domain with no era left is unbounded."""
+    from tst.sim.research import levels
+
+    state = fresh_game(loaded).evolve(turn=JAN_2026)
+    open_eras = {
+        d
+        for d in levels.domain_keys(loaded.game_data)
+        if any(state.era_arrival(e.key) is None for e in levels.eras_in(loaded.game_data, d))
+    }
+    free = _programme_domains(loaded, 0.0)
+    assert {d for _, d in free} & open_eras  # rivals with room start toward an era
+    bounded = _programme_domains(loaded, 1e6)
+    assert not {d for _, d in bounded} & open_eras  # none with an era still to come
+    assert set(bounded) <= set(free)
