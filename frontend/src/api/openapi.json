@@ -35392,7 +35392,7 @@
           "tutorial"
         ],
         "summary": "Get Cards",
-        "description": "Every card, and those to show now: in a guided game, a system announced in the last\nthree months whose card was never shown, and conversations after the first one.",
+        "description": "Every card, and those to show now: in a game whose player chose Guided, a system\nannounced in the last three months whose card was never shown, and conversations after\nthe first one.",
         "operationId": "getCards",
         "parameters": [
           {

@@ -7913,8 +7913,9 @@ export interface paths {
         };
         /**
          * Get Cards
-         * @description Every card, and those to show now: in a guided game, a system announced in the last
-         *     three months whose card was never shown, and conversations after the first one.
+         * @description Every card, and those to show now: in a game whose player chose Guided, a system
+         *     announced in the last three months whose card was never shown, and conversations after
+         *     the first one.
          */
         get: operations["getCards"];
         put?: never;
