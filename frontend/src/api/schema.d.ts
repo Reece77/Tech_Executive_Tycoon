@@ -5695,6 +5695,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/people/{person_id}/career": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Career
+         * @description Stated wishes, promises, mentor, morale reasons and the contract (68.10).
+         */
+        get: operations["getCareer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/org/chemistry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chemistry
+         * @description Each unit's chemistry as bands estimated from the labels you see (68.4, 68.10).
+         */
+        get: operations["getChemistry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/people/{person_id}/mentor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign Mentor */
+        post: operations["assignMentor"];
+        /** End Mentoring */
+        delete: operations["endMentoring"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/world-news": {
         parameters: {
             query?: never;
@@ -8853,6 +8911,11 @@ export interface components {
              */
             unit_id: number | null;
         };
+        /** AssignMentorIn */
+        AssignMentorIn: {
+            /** Mentor Id */
+            mentor_id: number;
+        };
         /** AssignedUnitOut */
         AssignedUnitOut: {
             /**
@@ -10082,6 +10145,54 @@ export interface components {
              * @default false
              */
             restart?: boolean;
+        };
+        /** CareerOut */
+        CareerOut: {
+            /** Person Id */
+            person_id: number;
+            /**
+             * Stated
+             * @description The wishes they have stated, in words
+             */
+            stated: string[];
+            /** Stated Turn */
+            stated_turn: number | null;
+            /** Promises */
+            promises: components["schemas"]["PersonPromiseOut"][];
+            mentor: components["schemas"]["MentorOut"] | null;
+            /** Mentees */
+            mentees: components["schemas"]["MentorOut"][];
+            /**
+             * Reasons Now
+             * @description This month's top three morale reasons
+             */
+            reasons_now: components["schemas"]["ReasonOut"][];
+            /**
+             * Reasons Year
+             * @description The last twelve months' top three
+             */
+            reasons_year: components["schemas"]["ReasonOut"][];
+            /**
+             * Contract Until
+             * @description The turn their contract's term ends
+             */
+            contract_until: number | null;
+            /** Contract Ends */
+            contract_ends: string | null;
+            /** Renewal Due */
+            renewal_due: boolean;
+            /** Raise Asked Turn */
+            raise_asked_turn: number | null;
+            /**
+             * Approach Id
+             * @description A rival's approach they told you of
+             */
+            approach_id: number | null;
+            /**
+             * Occasions
+             * @description Contract talks open now: renewal | raise | counter (68.6)
+             */
+            occasions: string[];
         };
         /** CaseOut */
         CaseOut: {
@@ -18926,6 +19037,25 @@ export interface components {
             /** On */
             on: boolean;
         };
+        /** MentorOut */
+        MentorOut: {
+            /**
+             * Person Id
+             * @description The mentor (on a mentee's page) or the mentee
+             */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Start Turn */
+            start_turn: number;
+            /** Since */
+            since: string;
+            /**
+             * Effect
+             * @description hurts | little | some | good | strong, from their label
+             */
+            effect: string;
+        };
         /** MessageOut */
         MessageOut: {
             /** Title */
@@ -19681,7 +19811,7 @@ export interface components {
         NegotiationOpenIn: {
             /**
              * Kind
-             * @description acquisition | hire | retention | supplier | offtake | foundry | ppa | government | settlement | licence_in | licence_out
+             * @description acquisition | hire | retention | supplier | offtake | foundry | ppa | government | settlement | licence_in | licence_out | contract
              */
             kind: string;
             /**
@@ -21502,6 +21632,29 @@ export interface components {
             active_effects: components["schemas"]["ActiveEffectOut"][];
             /** @description An executive's pitch record, once they have pitched (M13b) */
             pitch_record?: components["schemas"]["PitchRecordOut"] | null;
+        };
+        /** PersonPromiseOut */
+        PersonPromiseOut: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @description promotion | raise | project | team | time_off | mentor
+             */
+            kind: string;
+            /** Words */
+            words: string;
+            /** Made Turn */
+            made_turn: number;
+            /** Deadline Turn */
+            deadline_turn: number;
+            /** Deadline */
+            deadline: string;
+            /**
+             * Status
+             * @description open | kept | broken
+             */
+            status: string;
         };
         /** PersonRecordOut */
         PersonRecordOut: {
@@ -23906,6 +24059,18 @@ export interface components {
              * @description (board confidence - 50) / divisor
              */
             board: number;
+        };
+        /** ReasonOut */
+        ReasonOut: {
+            /** Key */
+            key: string;
+            /** Words */
+            words: string;
+            /**
+             * Points
+             * @description Morale points, signed, to one decimal
+             */
+            points: number;
         };
         /** RecallOut */
         RecallOut: {
@@ -28481,7 +28646,7 @@ export interface components {
         TalkMoveIn: {
             /**
              * Kind
-             * @description interview: bold_claim | measured | deflect | apologise | promise | attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn
+             * @description interview: bold_claim | measured | deflect | apologise | promise | attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn | promise (M63: the promise for their stated wish)
              */
             kind: string;
         };
@@ -29690,6 +29855,35 @@ export interface components {
                 [key: string]: components["schemas"]["TableViews"];
             };
             onboarding?: components["schemas"]["Onboarding"];
+        };
+        /** UnitChemistryOut */
+        UnitChemistryOut: {
+            /**
+             * Unit Id
+             * @description None: people reporting to the company's root
+             */
+            unit_id: number | null;
+            /** Name */
+            name: string;
+            /** Members */
+            members: number;
+            /**
+             * Band
+             * @description poor | weak | neutral | good | strong, from labels
+             */
+            band: string;
+            /**
+             * Band Next Year
+             * @description The same in a year if nobody joins or leaves
+             */
+            band_next_year: string;
+            /**
+             * Effect Pct
+             * @description Estimated output change, percent, from labels
+             */
+            effect_pct: number;
+            /** Effect Pct Next Year */
+            effect_pct_next_year: number;
         };
         /** UnitCostOut */
         UnitCostOut: {
@@ -49325,6 +49519,245 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TalkOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getCareer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getChemistry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitChemistryOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    assignMentor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignMentorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    endMentoring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgActionOut"];
                 };
             };
             /** @description Bad Request */

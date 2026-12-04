@@ -34,6 +34,7 @@ ONE_TO_ONE_MOVES: Final = (
     "push_harder",
     "praise",
     "warn",
+    "promise",  # M63 (68.5): the promise for the person's stated wish
     "neutral",
 )
 MOVES: Final[dict[str, tuple[str, ...]]] = {
@@ -65,8 +66,9 @@ PRESS_TOPICS: Final = ("subject", "future", "rival", "harm")
 
 # Crisis subjects without a press moment (61.1): append only.
 CRISIS_SOURCES: Final = ("recall", "robotaxi", "press")
-# The only one-to-one promise the engine tracks (61.2); raises and equity execute at once.
-TALK_PROMISE_KINDS: Final = ("promotion",)
+# The one-to-one promises the engine tracks (61.2; M63 68.5 added the rest); raises and equity
+# offered in the talk itself execute at once.
+TALK_PROMISE_KINDS: Final = ("promotion", "raise", "project", "team", "time_off", "mentor")
 PERSONALITY: Final = ("ego", "ambition", "loyalty")
 
 

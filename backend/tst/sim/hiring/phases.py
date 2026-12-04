@@ -531,9 +531,16 @@ def morale_and_departures(
     from tst.sim.press.promises import leave_mult as promise_leave_mult
 
     broken = promise_leave_mult(state, balance)
+    # M63 (68.5): a broken promise remembered x promises.leave_mult (the larger of the two)
+    from tst.sim.people.promises import broken_lately
+    from tst.sim.people.reasons import add_reasons, drift_key, term_values
+
+    for pid in broken_lately(state, balance):
+        broken[pid] = max(broken.get(pid, 1.0), balance.promises.leave_mult)
+    drift: list[tuple[int, str, float]] = []  # M63 (68.8): the month's morale reasons
     for employment, person in _employees(state):
         company = state.company(employment.company_id)
-        target = morale_terms(
+        terms = morale_terms(
             state,
             views[company.id],
             employment,
@@ -543,7 +550,8 @@ def morale_and_departures(
             account_balance(current, company.id, CASH),
             supports[company.id],
             crowds[company.id],
-        ).target
+        )
+        target = terms.target
         ps = state.person_state(person.id)
         start = morale_cfg.new_hire if ps.morale is None else ps.morale
         gen = rng.stream(state.turn, "morale", person.id)
@@ -551,6 +559,11 @@ def morale_and_departures(
             gen.normal(0.0, morale_noise_sd(person.personality["temperament"], morale_cfg))
         )
         morale = morale_step(start, target, noise, morale_cfg)
+        if company.is_player:
+            delta = morale - start
+            drift.append(
+                (person.id, drift_key(term_values(terms), terms.ambition_key, delta), delta)
+            )
         # applied once after the loop: morale reads only the person's own state, and a
         # replace per person rebuilt every state (M14 turn time: 440 x 440)
         moved.append(replace(ps, morale=morale))
@@ -601,6 +614,7 @@ def morale_and_departures(
             )
         )
     state = with_person_states(state, moved)
+    state = add_reasons(state, drift, balance)
     return state, tuple(logs)
 
 

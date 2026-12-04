@@ -1,4 +1,4 @@
-"""Loading and syncing M62's records (formulas.md 67; migration 0072_m62). Every collection of
+"""Loading and syncing M62's records (formulas.md 67; migration 0073_m62). Every collection of
 `GameState.rival_strategy` lives in `strategy_record`, one row a record (`kind` = the
 StrategyState field), its fields in `data`; a changed collection is rewritten whole."""
 
@@ -36,7 +36,7 @@ STRIDE: Final = 1_000_000  # tunable-exempt: row numbers kind_index x STRIDE + p
 def load_strategy(
     session: Session, state: GameState, has_table: Callable[[Session, Any], bool]
 ) -> GameState:
-    """Every strategy record (0072_m62); a save from before M62 has none: every rival holds
+    """Every strategy record (0073_m62); a save from before M62 has none: every rival holds
     its 2010 strategy and no relations."""
     if not has_table(session, StrategyRecordRow):
         return state

@@ -7,7 +7,7 @@ How the pull-request checks run (M59). Locally nothing changes: `make check`, `m
 
 | Workflow | Job | Runs | Limit |
 | --- | --- | --- | --- |
-| `check.yml` (every push and pull request) | `check (shard N/4)`, N = 1-4 | `make check-ci-N`: a quarter of the backend tests (`-n auto`, `--shard N/4`), plus ruff and mypy (1), the API sync (2) or the front end's lint, types and tests (3) | 30 min |
+| `check.yml` (every push and pull request) | `check (shard N/6)`, N = 1-6 (four until M63) | `make check-ci-N`: a sixth of the backend tests (`-n auto`, `--shard N/6`), plus ruff and mypy (1), the API sync (2) or the front end's lint, types and tests (3) | 30 min |
 | | `check (timing)` | `make check-timing`: the 9 turn-time budgets, `-n 0`, alone on their runner, with the late v6 saves restored from the cache (M60) | 30 min |
 | | **`check`** | needs the five above; fails unless all succeeded | 5 min |
 | `e2e.yml` (pull requests into main, pushes to main, on demand) | `e2e (shard N/4)` | `make e2e-shard SHARD=N`: `playwright test --shard=N/4`, with its own API, launcher, Vite server and save folder | 45 min |
@@ -63,8 +63,10 @@ the engine plays it on. Locally, `make timing-saves` builds both into `TIMING_SA
 `backend/tests/unit/test_ci_shards.py` predicts each shard's job minutes from the durations files
 and the workflows' matrix sizes and limits:
 
-- check: 1.7 minutes plus the shard's other work, plus 0.248 x its weighted minutes (fitted on
-  main's d6d61fb: 116.6 weighted minutes a shard ran pytest in 28.9);
+- check: 1.7 minutes plus the shard's other work, plus 0.416 x its weighted minutes (refitted by
+  M63 on the slowest of four shards of 63.7 weighted minutes, CI run 47289044021: at least 26.5
+  minutes of pytest; 0.248 from main's d6d61fb before, which predicted 18 minutes for shards that
+  ran 24 to over 30 on M65's main and M63's branch);
 - e2e: 3.2 minutes plus the shard's summed file times.
 
 Over 70% of the limit the slowest shard is a warning (the GitHub job summary and a pytest

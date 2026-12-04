@@ -42,11 +42,13 @@ def _state(turn: int = 3) -> GameState:
     )
 
 
-# Fields later milestones added, appended after the recorded ones in the order they came (M62)
-ADDED: list[str] = ["rival_strategy"]
+# Sub-states added after M56, in the order they were added (Reece, 2026-12-03: append-only)
+ADDED = ["careers", "rival_strategy"]  # M63, M62
 
 
 def test_the_recorded_field_order_is_kept() -> None:
+    """The recorded fields come first, in their order; a later milestone's sub-state only after
+    them, listed in ADDED."""
     assert list(STATE_FIELDS) == RECORDED + ADDED
 
 

@@ -25426,6 +25426,335 @@
         }
       }
     },
+    "/api/saves/{save_id}/people/{person_id}/career": {
+      "get": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "Get Career",
+        "description": "Stated wishes, promises, mentor, morale reasons and the contract (68.10).",
+        "operationId": "getCareer",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/org/chemistry": {
+      "get": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "Get Chemistry",
+        "description": "Each unit's chemistry as bands estimated from the labels you see (68.4, 68.10).",
+        "operationId": "getChemistry",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnitChemistryOut"
+                  },
+                  "title": "Response Getchemistry"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/people/{person_id}/mentor": {
+      "post": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "Assign Mentor",
+        "operationId": "assignMentor",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignMentorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "End Mentoring",
+        "operationId": "endMentoring",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/world-news": {
       "get": {
         "tags": [
@@ -37675,6 +38004,19 @@
         ],
         "title": "AssignIn"
       },
+      "AssignMentorIn": {
+        "properties": {
+          "mentor_id": {
+            "type": "integer",
+            "title": "Mentor Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mentor_id"
+        ],
+        "title": "AssignMentorIn"
+      },
       "AssignedUnitOut": {
         "properties": {
           "unit_id": {
@@ -40532,6 +40874,149 @@
         },
         "type": "object",
         "title": "CareIn"
+      },
+      "CareerOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "stated": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Stated",
+            "description": "The wishes they have stated, in words"
+          },
+          "stated_turn": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stated Turn"
+          },
+          "promises": {
+            "items": {
+              "$ref": "#/components/schemas/PersonPromiseOut"
+            },
+            "type": "array",
+            "title": "Promises"
+          },
+          "mentor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MentorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mentees": {
+            "items": {
+              "$ref": "#/components/schemas/MentorOut"
+            },
+            "type": "array",
+            "title": "Mentees"
+          },
+          "reasons_now": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonOut"
+            },
+            "type": "array",
+            "title": "Reasons Now",
+            "description": "This month's top three morale reasons"
+          },
+          "reasons_year": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonOut"
+            },
+            "type": "array",
+            "title": "Reasons Year",
+            "description": "The last twelve months' top three"
+          },
+          "contract_until": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Until",
+            "description": "The turn their contract's term ends"
+          },
+          "contract_ends": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Ends"
+          },
+          "renewal_due": {
+            "type": "boolean",
+            "title": "Renewal Due"
+          },
+          "raise_asked_turn": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raise Asked Turn"
+          },
+          "approach_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approach Id",
+            "description": "A rival's approach they told you of"
+          },
+          "occasions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Occasions",
+            "description": "Contract talks open now: renewal | raise | counter (68.6)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "stated",
+          "stated_turn",
+          "promises",
+          "mentor",
+          "mentees",
+          "reasons_now",
+          "reasons_year",
+          "contract_until",
+          "contract_ends",
+          "renewal_due",
+          "raise_asked_turn",
+          "approach_id",
+          "occasions"
+        ],
+        "title": "CareerOut"
       },
       "CaseOut": {
         "properties": {
@@ -61962,6 +62447,41 @@
         ],
         "title": "MentorIn"
       },
+      "MentorOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id",
+            "description": "The mentor (on a mentee's page) or the mentee"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "start_turn": {
+            "type": "integer",
+            "title": "Start Turn"
+          },
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
+          "effect": {
+            "type": "string",
+            "title": "Effect",
+            "description": "hurts | little | some | good | strong, from their label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "start_turn",
+          "since",
+          "effect"
+        ],
+        "title": "MentorOut"
+      },
       "MessageOut": {
         "properties": {
           "title": {
@@ -63997,7 +64517,7 @@
           "kind": {
             "type": "string",
             "title": "Kind",
-            "description": "acquisition | hire | retention | supplier | offtake | foundry | ppa | government | settlement | licence_in | licence_out"
+            "description": "acquisition | hire | retention | supplier | offtake | foundry | ppa | government | settlement | licence_in | licence_out | contract"
           },
           "params": {
             "additionalProperties": {
@@ -68217,6 +68737,51 @@
           "active_effects"
         ],
         "title": "PersonProfileOut"
+      },
+      "PersonPromiseOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "promotion | raise | project | team | time_off | mentor"
+          },
+          "words": {
+            "type": "string",
+            "title": "Words"
+          },
+          "made_turn": {
+            "type": "integer",
+            "title": "Made Turn"
+          },
+          "deadline_turn": {
+            "type": "integer",
+            "title": "Deadline Turn"
+          },
+          "deadline": {
+            "type": "string",
+            "title": "Deadline"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "open | kept | broken"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "words",
+          "made_turn",
+          "deadline_turn",
+          "deadline",
+          "status"
+        ],
+        "title": "PersonPromiseOut"
       },
       "PersonRecordOut": {
         "properties": {
@@ -73900,6 +74465,30 @@
           "board"
         ],
         "title": "ReadinessOut"
+      },
+      "ReasonOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "words": {
+            "type": "string",
+            "title": "Words"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points",
+            "description": "Morale points, signed, to one decimal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "words",
+          "points"
+        ],
+        "title": "ReasonOut"
       },
       "RecallOut": {
         "properties": {
@@ -84981,7 +85570,7 @@
           "kind": {
             "type": "string",
             "title": "Kind",
-            "description": "interview: bold_claim | measured | deflect | apologise | promise | attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn"
+            "description": "interview: bold_claim | measured | deflect | apologise | promise | attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn | promise (M63: the promise for their stated wish)"
           }
         },
         "type": "object",
@@ -87821,6 +88410,60 @@
         },
         "type": "object",
         "title": "UISettings"
+      },
+      "UnitChemistryOut": {
+        "properties": {
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id",
+            "description": "None: people reporting to the company's root"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "band": {
+            "type": "string",
+            "title": "Band",
+            "description": "poor | weak | neutral | good | strong, from labels"
+          },
+          "band_next_year": {
+            "type": "string",
+            "title": "Band Next Year",
+            "description": "The same in a year if nobody joins or leaves"
+          },
+          "effect_pct": {
+            "type": "integer",
+            "title": "Effect Pct",
+            "description": "Estimated output change, percent, from labels"
+          },
+          "effect_pct_next_year": {
+            "type": "integer",
+            "title": "Effect Pct Next Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "name",
+          "members",
+          "band",
+          "band_next_year",
+          "effect_pct",
+          "effect_pct_next_year"
+        ],
+        "title": "UnitChemistryOut"
       },
       "UnitCostOut": {
         "properties": {

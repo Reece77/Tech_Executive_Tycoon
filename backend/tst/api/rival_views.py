@@ -30,6 +30,7 @@ from tst.sim.calendar import format_turn
 from tst.sim.hiring.formulas import energy_cost
 from tst.sim.ledger import AccountCode, CurrencyCode
 from tst.sim.negotiation.deals import offer_band
+from tst.sim.people.approaches import visible_moves
 from tst.sim.people.formulas import potential_phrase
 from tst.sim.people.models import PA_KEY
 from tst.sim.people.reveal import revealed_range
@@ -111,7 +112,7 @@ def stance(state: GameState, company_id: int, data: LoadedData) -> tuple[str, st
     mine = player_segments(state)
     since = state.turn - data.balance.rivals.stance_turns
     products = {p.id: p for p in state.products}
-    for m in reversed(state.rival_moves):
+    for m in reversed(visible_moves(state, state.rival_moves)):  # M63 (68.7)
         if m.company_id != company_id or m.turn <= since:
             continue
         product = products.get(m.product_id or -1)

@@ -70,6 +70,7 @@ class WalkAway:
     deal_kind: DealKind
     deal_id: int  # the target, candidate, approach, contract, event or asset (0 for a quote)
     cooldown_months: int
+    occasion: str = ""  # M63 (68.6): a contract talk's occasion
     kind: Literal["negotiation_walk_away"] = "negotiation_walk_away"
 
 
@@ -84,8 +85,10 @@ ACTION_TYPES: Final[dict[str, type]] = {
 
 def pending_approach(state: GameState, approach_id: int) -> PoachApproach:
     approach = next((a for a in state.approaches if a.id == approach_id), None)
-    if approach is None or approach.status != "pending":
-        raise NegotiationRuleError(f"no open approach {approach_id}")
+    from tst.sim.people.approaches import known
+
+    if approach is None or approach.status != "pending" or not known(state, approach_id):
+        raise NegotiationRuleError(f"no open approach {approach_id}")  # M63: untold, too
     employment = state.employment_of(approach.person_id)
     if employment is None or employment.company_id != state.player.id:
         raise NegotiationRuleError("that person no longer works for you")
@@ -226,6 +229,10 @@ def _walk(
         return choose_event(
             state, ChooseEvent(action.actor_id, action.deal_id, choice), balance, data, balances
         )
+    elif kind == "contract":  # M63 (68.6)
+        from tst.sim.people.contracts import walk_contract
+
+        state = walk_contract(state, action.deal_id, action.occasion, balance)
     elif kind == "licence_in":
         assets = tuple(
             replace(a, until_turn=turn) if a.id == action.deal_id else a

@@ -28,7 +28,8 @@ class TalkMoveIn(BaseModel):
     kind: str = Field(
         description="interview: bold_claim | measured | deflect | apologise | promise | "
         "attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | "
-        "promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn"
+        "promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn | "
+        "promise (M63: the promise for their stated wish)"
     )
 
 

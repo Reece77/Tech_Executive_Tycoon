@@ -149,6 +149,7 @@ from tst.sim.org.models import (
     Proposal,
     WorkPolicy,
 )
+from tst.sim.people.careers import CareersState
 from tst.sim.people.models import Employment, Person, RevealState
 from tst.sim.people.relationships import Relationship
 from tst.sim.pharma import models as pharma
@@ -818,6 +819,13 @@ class MediaSub:
 
 
 @dataclass(frozen=True, slots=True)
+class CareersSub:
+    """GameState's `careers` sub-state (M63, formulas.md 68)."""
+
+    careers: CareersState = field(default_factory=CareersState)
+
+
+@dataclass(frozen=True, slots=True)
 class GovernmentSub:
     """GameState's `government` sub-state (M56)."""
 
@@ -1065,6 +1073,7 @@ class StateChanges(TypedDict, total=False):
     fx: FxState
     finserv: FinservState
     media: MediaState
+    careers: CareersState
     tenders: tuple[Tender, ...]
     gov_bids: tuple[Bid, ...]
     protests: tuple[Protest, ...]
@@ -1128,6 +1137,7 @@ class GameState(CoreState):
     _g_fx: FxSub = field(init=False, repr=False, compare=False)
     _g_finserv: FinservSub = field(init=False, repr=False, compare=False)
     _g_media: MediaSub = field(init=False, repr=False, compare=False)
+    _g_careers: CareersSub = field(init=False, repr=False, compare=False)
     _g_government: GovernmentSub = field(init=False, repr=False, compare=False)
     _g_ids: IdsSub = field(init=False, repr=False, compare=False)
     _g_strategy: StrategySub = field(init=False, repr=False, compare=False)  # M62
@@ -1356,6 +1366,7 @@ class GameState(CoreState):
         fx: FxState = ...,
         finserv: FinservState = ...,
         media: MediaState = ...,
+        careers: CareersState = ...,
         tenders: tuple[Tender, ...] = ...,
         gov_bids: tuple[Bid, ...] = ...,
         protests: tuple[Protest, ...] = ...,
@@ -2266,6 +2277,10 @@ class GameState(CoreState):
         return self._g_media.media
 
     @property
+    def careers(self) -> CareersState:
+        return self._g_careers.careers
+
+    @property
     def rival_strategy(self) -> StrategyState:
         return self._g_strategy.rival_strategy
 
@@ -3102,7 +3117,8 @@ STATE_FIELDS: Final = (
     "defence_records",
     "government_world",
     "next_ids",
-    # M62: fields added after M56's recording, appended in the order they came
+    "careers",  # M63: fields added after M56 follow the recorded order (test_m56_substates)
+    # M62: appended after M63's careers, in the order they merged
     "rival_strategy",
 )
 GROUPS: Final = (
@@ -3149,6 +3165,7 @@ GROUPS: Final = (
     "fx",
     "finserv",
     "media",
+    "careers",
     "government",
     "ids",
     "strategy",
@@ -3197,6 +3214,7 @@ GROUP_TYPES: Final[tuple[type, ...]] = (
     FxSub,
     FinservSub,
     MediaSub,
+    CareersSub,
     GovernmentSub,
     IdsSub,
     StrategySub,
@@ -3421,6 +3439,7 @@ GROUP_FIELDS: Final = tuple(
             "fx": "fx",
             "finserv": "finserv",
             "media": "media",
+            "careers": "careers",
             "tenders": "government",
             "gov_bids": "government",
             "protests": "government",
@@ -3658,6 +3677,7 @@ FIELD_GROUP: Final[Mapping[str, int]] = MappingProxyType(
             "fx": "fx",
             "finserv": "finserv",
             "media": "media",
+            "careers": "careers",
             "tenders": "government",
             "gov_bids": "government",
             "protests": "government",

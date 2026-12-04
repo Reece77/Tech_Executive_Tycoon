@@ -32,6 +32,8 @@ MORALE_MAX = 100  # tunable-exempt: the morale scale
 TIMED = ("ship", "beat", "research")
 MEETING_KINDS = ("commitment", "guidance")  # M48 (59): made in a board meeting or on a call
 TALK_KINDS = ("promotion",)  # M49 (61.2): promised to one person in a one-to-one; private
+# M63 (68.5): the other promises to a person (tst.sim.people.promises judges them)
+PERSON_KINDS = ("raise", "project", "team", "time_off", "mentor")
 LADDER = ("junior", "mid", "senior", "staff", "principal")  # 13.8's promotion ladder
 QUARTER = 3  # tunable-exempt: months in a quarter
 HALF = 0.5  # tunable-exempt: ambition is half the target's distance, half the deadline's
@@ -50,6 +52,10 @@ def promise_words(state: GameState, p: Promise, data: GameData) -> str:
     name = product.name if product is not None else "the product"
     if p.kind in MEETING_KINDS:
         return meeting_words(p)
+    if p.kind in PERSON_KINDS:
+        from tst.sim.people.promises import promise_words as person_words
+
+        return person_words(state, p)
     if p.kind in TALK_KINDS:
         return talk_words(state, p)
     match p.kind:
@@ -224,6 +230,10 @@ def make(
 def verdict(state: GameState, p: Promise) -> str | None:
     """'kept', 'broken' or None (still open), from displayed values only."""
     due = state.turn >= p.deadline_turn
+    if p.kind in PERSON_KINDS:
+        from tst.sim.people.promises import verdict as person_verdict
+
+        return person_verdict(state, p)
     if p.kind in TALK_KINDS:
         return _promoted(state, p)
     if p.kind in MEETING_KINDS:  # M48 (59): judged at the quarter's end on displayed figures
@@ -290,8 +300,14 @@ def check(
         result = verdict(state, p)
         if result is None:
             continue
+        if p.kind in PERSON_KINDS:  # M63 (68.5): private, no reminder, so no press draw
+            from tst.sim.people.promises import resolve_person
+
+            state, logged = resolve_person(state, p, result, balance, data)
+            logs += logged
+            continue
         if p.kind in TALK_KINDS:  # M49: private, no reminder, so no press draw
-            state, logged = _resolve_talk(state, p, result, balance)
+            state, logged = _resolve_talk(state, p, result, balance, data)
             logs += logged
             continue
         if p.kind in MEETING_KINDS:  # M48: no reminder, so no press draw
@@ -328,8 +344,12 @@ def resolve(
     words = promise_words(state, p, data)
     if p.kind in MEETING_KINDS:
         return _resolve_meeting(state, p, result, words, balance)
+    if p.kind in PERSON_KINDS:
+        from tst.sim.people.promises import resolve_person
+
+        return resolve_person(state, p, result, balance, data)
     if p.kind in TALK_KINDS:
-        return _resolve_talk(state, p, result, balance)
+        return _resolve_talk(state, p, result, balance, data)
     if result == "kept":
         cf = moments.cred_factor(state, cid, balance)
         state = moments.brand_modifier(
@@ -392,7 +412,7 @@ def _resolve_meeting(
 
 
 def _resolve_talk(
-    state: GameState, p: Promise, result: str, balance: Balance
+    state: GameState, p: Promise, result: str, balance: Balance, data: GameData | None = None
 ) -> tuple[GameState, list[LogItem]]:
     """M49 (61.2): a promotion promised in a one-to-one. Kept, the person's morale and loyalty
     rise; broken, they fall by `broken_mult` x as much (and 61.3's higher chance of leaving
@@ -409,6 +429,10 @@ def _resolve_talk(
         if ps.morale is not None:
             morale = max(0.0, min(float(MORALE_MAX), ps.morale + sign * tp.kept_morale))
             state = with_person_state(state, replace(ps, morale=morale))
+        from tst.sim.people.reasons import add_reason  # M63 (68.8)
+
+        key = "promise_kept" if kept else "promise_broken"
+        state = add_reason(state, pid, key, sign * tp.kept_morale, balance)
         person = state.person(pid)
         loyalty = person.personality["loyalty"] + sign * tp.kept_loyalty
         state = with_person(
@@ -416,8 +440,16 @@ def _resolve_talk(
         )
     status: PromiseStatus = "kept" if kept else "broken"
     words = talk_words(state, p)
+    reacted: list[LogItem] = []
+    if data is not None:  # M63 (68.5): trust, and a key person's reaction
+        from tst.sim.people.promises import consequences
+
+        state, reacted = consequences(
+            state, pid, p.company_id, kept, words, balance, data, morale=0.0, loyalty=0.0
+        )
     state = with_promise(state, replace(p, status=status, resolved_turn=state.turn))
     return state, [
+        *reacted,
         inbox_item(
             state.turn,
             p.company_id,
@@ -425,7 +457,7 @@ def _resolve_talk(
             link_kind="person",
             link_id=pid,
             promise=words,
-        )
+        ),
     ]
 
 

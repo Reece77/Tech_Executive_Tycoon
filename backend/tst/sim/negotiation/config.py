@@ -22,6 +22,7 @@ type DealKind = Literal[
     "settlement",
     "licence_in",
     "licence_out",
+    "contract",  # M63 (68.6)
 ]
 DEAL_KINDS: Final[tuple[DealKind, ...]] = (
     "acquisition",
@@ -35,6 +36,7 @@ DEAL_KINDS: Final[tuple[DealKind, ...]] = (
     "settlement",
     "licence_in",
     "licence_out",
+    "contract",  # M63 (68.6)
 )
 
 # The closed move set of 58.3 (`neutral` is what an unrecognised or invalid scoring becomes).

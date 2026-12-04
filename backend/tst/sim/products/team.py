@@ -148,12 +148,18 @@ def product_team(
     units = assigned_units(state, product)
     mods = modifiers(state, view, balance, data, estimate=estimate)  # M8 (18.5); None for v1
     cid = product.company_id
+    # M63 (68.4): each unit's chemistry and each mentor's time, the player's companies only
+    from tst.sim.people.mentoring import chemistry_factors, mentor_load
+
+    chemistry = chemistry_factors(state, cid, balance)
+    load = mentor_load(state, balance) if chemistry else {}
     for unit_id in units:
-        unit_output = mf.unit_factor(state, cid, unit_id, "builder_output")  # M10b (23.2)
-        unit_selling = mf.unit_factor(state, cid, unit_id, "seller_capacity")
+        chem = chemistry.get(unit_id, 1.0)
+        unit_output = mf.unit_factor(state, cid, unit_id, "builder_output") * chem  # M10b (23.2)
+        unit_selling = mf.unit_factor(state, cid, unit_id, "seller_capacity") * chem
         for person_id in view.members.get(unit_id, ()):
             person = state.person(person_id)
-            m = f.morale_factor(state.person_state(person_id).morale, pb)
+            m = f.morale_factor(state.person_state(person_id).morale, pb) * load.get(person_id, 1.0)
             if person.is_founder:
                 function = "builder"
             else:
@@ -184,7 +190,7 @@ def product_team(
                 mkt = f.marketing_skill(
                     skills["marketing"], skills["communication"], skills["design"]
                 )
-                marketers.append(Contributor(person_id, f.contribution(mkt, m)))
+                marketers.append(Contributor(person_id, f.contribution(mkt, m) * chem))
     regions = builder_regions(state, product, builders, balance, data)
 
     def ev(stat: str) -> float:  # event modifiers on the product and company (M10b, 23.2)

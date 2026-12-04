@@ -1,4 +1,4 @@
-"""M62 (0072_m62): every rival-strategy record is written and read back exactly, and a
+"""M62 (0073_m62): every rival-strategy record is written and read back exactly, and a
 collection that changes is rewritten whole."""
 
 from __future__ import annotations
