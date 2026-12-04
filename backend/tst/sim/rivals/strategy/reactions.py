@@ -528,8 +528,14 @@ def react(
     # trigger is searched, and the search runs only when the draw could pass; a draw is made
     # only when a cheap necessary condition of its trigger holds (M60's budget; the same
     # reactions fire as when the trigger came first)
-    core = main_category(state, company.id)
-    top = _top_gain(state, balance).get(core, 0.0) if core is not None else 0.0
+    # its core category is looked up only when some category's top gain could trigger a
+    # reaction that reads it (the same `top` wherever it is read)
+    gains = _top_gain(state, balance)
+    floor = min(balance.strategy.price_war.gain, balance.strategy.buy_threat.gain)
+    top = 0.0
+    if (arch.price_war > 0 or arch.buy_threat > 0) and max(gains.values(), default=0.0) >= floor:
+        core = main_category(state, company.id)
+        top = gains.get(core, 0.0) if core is not None else 0.0
     if arch.price_war > 0 and top >= balance.strategy.price_war.gain:
         u = _draw(rng, state, company, PRICE_WAR)
         p = arch.price_war * mult  # money-exact: ratio (a monthly chance)

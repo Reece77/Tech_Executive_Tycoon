@@ -99,10 +99,7 @@ def _served_home(state: GameState, category: str, segment: str) -> float:
     (M60: each rival's candidates summed them again; the same values in the same order)."""
 
     def index() -> dict[tuple[str, str], float]:
-        return {
-            k: sum(s.customers for _, s in v)
-            for k, v in derived(state, "live_priced_by_segment", _live_priced(state)).items()
-        }
+        return {k: sum(s.customers for _, s in v) for k, v in _live_priced_index(state).items()}
 
     return derived(state, "served_home", index).get((category, segment), 0)
 
@@ -121,19 +118,22 @@ def _served_abroad(state: GameState, category: str, segment: str, region: str) -
             out.setdefault((r.region, r.segment), []).append(r)
         return {k: tuple(v) for k, v in out.items()}
 
-    def total() -> float:
-        rows = from_inputs(segments, "regional_segments_by_region", grouped).get(
-            (region, segment), ()
-        )
-        return sum(
-            r.customers
-            for r in rows
-            if (p := state.product(r.product_id)) is not None
-            and p.category == category
-            and p.status == "live"
-        )
+    def totals() -> dict[tuple[str, str, str], float]:
+        # M62: every key at once per tuple pair (a price reaction replaces the segments, and
+        # each key was summed again); each key's terms in the same order, summed by `sum`
+        terms: dict[tuple[str, str, str], list[float]] = {}
+        for (r_region, r_segment), rows in from_inputs(
+            segments, "regional_segments_by_region", grouped
+        ).items():
+            for r in rows:
+                p = state.product(r.product_id)
+                if p is not None and p.status == "live":
+                    terms.setdefault((p.category, r_segment, r_region), []).append(r.customers)
+        return {k: sum(v) for k, v in terms.items()}
 
-    return from_all((segments, state.products), ("served_abroad", category, segment, region), total)
+    return from_all((segments, state.products), "served_abroad", totals).get(
+        (category, segment, region), 0
+    )
 
 
 def region_candidates(
@@ -264,9 +264,7 @@ def _rivals_in(
     """Live products priced in the category's segment, in the state's product order, from an
     index built once per state (M45: each rival's candidates scanned every product)."""
 
-    return derived(state, "live_priced_by_segment", _live_priced(state)).get(
-        (category, segment), ()
-    )
+    return _live_priced_index(state).get((category, segment), ())
 
 
 def _live_priced(
@@ -283,6 +281,16 @@ def _live_priced(
         return {k: tuple(v) for k, v in out.items()}
 
     return index
+
+
+def _live_priced_index(
+    state: GameState,
+) -> dict[tuple[str, str], tuple[tuple[Product, ProductSegment], ...]]:
+    """`_live_priced` kept while the products and their segments are the same tuples (M62: a
+    rival's reaction replaces the state, often neither); the same rows in the same order."""
+    return from_all(
+        (state.products, state.product_segments), "live_priced_by_segment", _live_priced(state)
+    )
 
 
 def player_target(
@@ -453,13 +461,31 @@ def _moves_of(state: GameState, company_id: int) -> tuple[RivalMove, ...]:
     (M37: scanning every rival's moves for every candidate grew with the dynasty years'
     entrants; the same moves, so the same answers)."""
 
-    def index() -> dict[int, tuple[RivalMove, ...]]:
-        out: dict[int, list[RivalMove]] = {}
-        for m in state.rival_moves:
-            out.setdefault(m.company_id, []).append(m)
-        return {k: tuple(v) for k, v in out.items()}
+    moves = state.rival_moves
+    return derived(state, "rival_moves_by_company", lambda: _moves_index(moves)).get(company_id, ())
 
-    return derived(state, "rival_moves_by_company", index).get(company_id, ())
+
+# M62: the last moves tuple indexed and its index. A month's rivals each add a move, so each
+# new state's moves are the last ones plus a few: those are added to a copy of the last index
+# in place of a scan of every move (the same tuples in the same order). One atomic slot.
+_LAST_MOVES: tuple[tuple[RivalMove, ...], dict[int, tuple[RivalMove, ...]]] = ((), {})
+
+
+def _moves_index(moves: tuple[RivalMove, ...]) -> dict[int, tuple[RivalMove, ...]]:
+    global _LAST_MOVES
+    last, index = _LAST_MOVES
+    n = len(last)
+    if n and len(moves) >= n and moves[:n] == last:
+        out = dict(index)
+        for m in moves[n:]:
+            out[m.company_id] = (*out.get(m.company_id, ()), m)
+    else:
+        grouped: dict[int, list[RivalMove]] = {}
+        for m in moves:
+            grouped.setdefault(m.company_id, []).append(m)
+        out = {k: tuple(v) for k, v in grouped.items()}
+    _LAST_MOVES = (moves, out)
+    return out
 
 
 def _cooling(state: GameState, company_id: int, c: Candidate, balance: Balance) -> bool:
@@ -480,17 +506,28 @@ def _cooling(state: GameState, company_id: int, c: Candidate, balance: Balance) 
         ):
             return True
     if c.action in PUSHES:
-        return any(
-            e.company_id == company_id and e.kind == c.action and e.product_id == c.product_id
-            for e in state.rival_effects
-            if e.end_turn >= state.turn
-        )
+        return (company_id, c.action, c.product_id) in _active_effects(state)
     if c.action == "cut_costs":
-        return any(
-            e.company_id == company_id and e.kind == "cut_costs" and e.end_turn >= state.turn
-            for e in state.rival_effects
-        )
+        return (company_id, "cut_costs", None) in _active_effects(state)
     return False
+
+
+def _active_effects(state: GameState) -> frozenset[tuple[int, str, int | None]]:
+    """The (company, kind, product) of every effect still running this month, and (company,
+    "cut_costs", None) for each company cutting costs (M62: each push candidate scanned every
+    effect; kept while the effects tuple and the month are the same, the same answers)."""
+    effects, turn = state.rival_effects, state.turn
+
+    def index() -> frozenset[tuple[int, str, int | None]]:
+        out: set[tuple[int, str, int | None]] = set()
+        for e in effects:
+            if e.end_turn >= turn:
+                out.add((e.company_id, e.kind, e.product_id))
+                if e.kind == "cut_costs":
+                    out.add((e.company_id, "cut_costs", None))
+        return frozenset(out)
+
+    return from_inputs(effects, ("rival_active_effects", turn), index)
 
 
 def choose(
