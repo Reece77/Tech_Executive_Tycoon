@@ -33,7 +33,7 @@ To play the development version from the repository instead (for development; th
 - Want it on the desktop? Double-click **Make desktop shortcut** once.
 - If something goes wrong, `saves/launcher.log` says what happened, and the error page names the step that failed.
 
-In the game: press **Space** to Continue a month, **Ctrl+K** to jump to any screen, person, product, facility or rival by name, and **?** for every shortcut. New screens appear in the side bar as your company reaches them (Settings → Show everything turns that off), and a Getting started checklist on the Overview walks you through the first year.
+In the game: press **Space** to Continue a month, **Ctrl+K** to jump to any screen, person, product, facility or rival by name, and **?** for every shortcut. New screens appear in the side bar as your company reaches them (Settings → Show everything turns that off), and a Getting started checklist on the Overview walks you through the first year. New game offers three ways in: the **Tutorial** (five short chapters with a coach), **Guided** (a card explaining each system the first time it opens) and **Expert** (no cards or checklist; change it any time in Settings).
 
 On macOS or Linux, run `make dev` and open http://localhost:5173.
 
@@ -51,6 +51,7 @@ On macOS or Linux, run `make dev` and open http://localhost:5173.
 | `Make desktop shortcut.cmd` | Adds a Tech Startup Tycoon shortcut to the Windows desktop (M29) |
 | `packaging/`, `backend/tst/desktop/` | The installed game (M58): the PyInstaller spec, the Inno Setup installer, the release smoke test, and the window's entry point (`python -m tst.desktop`) |
 | `docs/ui/` | The interface (M64): the audit of every screen with screenshots, the navigation map, and the shared components' guide |
+| `backend/data/tutorial.yaml`, `backend/data/unlock_cards.yaml`, `tools/tutorial_saves.py` | Onboarding (M65): the tutorial's five chapters, the first-unlock cards for every system, and the chapters' prepared saves |
 | `docs/ci.md` | How CI runs: the `check` and `e2e` shards, the fixture cache, the shard guard and rebalancing (M59) |
 | `.github/workflows/release.yml` | Builds, smoke-tests and publishes the Windows installer to GitHub Releases (M58) |
 

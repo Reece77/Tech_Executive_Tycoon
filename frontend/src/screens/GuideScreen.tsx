@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
 import { useUnlocks } from '../hooks/onboarding';
 import { GUIDES } from '../lib/guides';
+import { CardReplay } from './onboarding/FirstUnlockCard';
 
 // A guide page per system (M29, 42.1): /game/<save>/guide/<key>, and /guide for them all.
 export function GuideScreen() {
@@ -26,6 +27,7 @@ export function GuideScreen() {
               </span>
             </div>
           ))}
+          <CardReplay saveId={saveId} />
         </Panel>
       </>
     );
@@ -53,6 +55,7 @@ export function GuideScreen() {
           {' · '}
           <Link to={`/game/${saveId}/guide`}>Every guide</Link>
         </p>
+        <CardReplay saveId={saveId} cardKey={system.key} />
       </Panel>
     </>
   );

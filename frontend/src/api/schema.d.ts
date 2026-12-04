@@ -7884,6 +7884,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tutorial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tutorial
+         * @description The five chapters, which are open, and the tutorial's achievements.
+         */
+        get: operations["getTutorial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/tutorial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Save Tutorial
+         * @description The save's chapter: its steps ticked from state, the coach's line and the verdict.
+         */
+        get: operations["getSaveTutorial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cards
+         * @description Every card, and those to show now: in a game whose player chose Guided, a system
+         *     announced in the last three months whose card was never shown, and conversations after
+         *     the first one.
+         */
+        get: operations["getCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/cards/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cards Seen
+         * @description Cards the player has read: never shown again unprompted.
+         */
+        post: operations["markCardsSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/help-level": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Help Level */
+        get: operations["getHelpLevel"];
+        /**
+         * Put Help Level
+         * @description Guided (cards, Getting started, the coach) or expert (none of them; Guides and Explain
+         *     stay). UI state beside the saves, never in one.
+         */
+        put: operations["setHelpLevel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta/scenarios": {
         parameters: {
             query?: never;
@@ -9913,6 +10017,64 @@ export interface components {
             /** Unit Cost Cents */
             unit_cost_cents: number;
         };
+        /** CardOut */
+        CardOut: {
+            /**
+             * Key
+             * @description A systems key, or 'conversations'
+             */
+            key: string;
+            /** Label */
+            label: string;
+            /** What */
+            what: string;
+            /** Why */
+            why: string;
+            /**
+             * Reason
+             * @description Why it opened, from the unlock (systems only)
+             */
+            reason: string | null;
+            /** First Step */
+            first_step: string;
+            /**
+             * Explain
+             * @description A company Explain metric the card opens
+             */
+            explain: string | null;
+            /** Explain Where */
+            explain_where: string;
+            /**
+             * Guide
+             * @description The Guide entry's key (systems only)
+             */
+            guide: string | null;
+            /** Unlocked */
+            unlocked: boolean;
+        };
+        /** CardsOut */
+        CardsOut: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "guided" | "expert";
+            /**
+             * Pending
+             * @description Cards to show now, first first (guided only)
+             */
+            pending: components["schemas"]["CardOut"][];
+            /**
+             * Cards
+             * @description Every card, for Guides to replay
+             */
+            cards: components["schemas"]["CardOut"][];
+        };
+        /** CardsSeenIn */
+        CardsSeenIn: {
+            /** Keys */
+            keys: string[];
+        };
         /** CareIn */
         CareIn: {
             /**
@@ -10398,6 +10560,39 @@ export interface components {
             level_mix: {
                 [key: string]: number;
             };
+        };
+        /** ChapterOut */
+        ChapterOut: {
+            /**
+             * Key
+             * @description The chapter key, as CreateSaveIn.tutorial takes it
+             */
+            key: string;
+            /** Number */
+            number: number;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /** Year */
+            year: number;
+            /** Goal */
+            goal: string;
+            /** Deadline Label */
+            deadline_label: string;
+            /** Steps */
+            steps: components["schemas"]["TutorialStepOut"][];
+            /**
+             * Unlocked
+             * @description Chapter 1, or the chapter before it completed
+             */
+            unlocked: boolean;
+            /**
+             * Completed
+             * @description Completed in any save (the results file)
+             */
+            completed: boolean;
+            achievement: components["schemas"]["TutorialAchievementOut"];
         };
         /** ChargingAccessIn */
         ChargingAccessIn: {
@@ -11681,6 +11876,16 @@ export interface components {
              * @description M51 (63.2): challenge rules (keys from /api/meta challenges), for any campaign, Sandbox or scenario
              */
             challenges?: string[];
+            /**
+             * Tutorial
+             * @description M65: a tutorial chapter's key (/api/tutorial); it must be open. Its own start and goal, like a historical scenario
+             */
+            tutorial?: string | null;
+            /**
+             * Help Level
+             * @description M65: guided (first-unlock cards, Getting started) or expert (none); omit for guided. Changeable in Settings
+             */
+            help_level?: ("guided" | "expert") | null;
             /**
              * Custom
              * @description M52 (66.2): a custom scenario's name in saves/scenarios; its own rules and challenges apply (`challenges` must then be empty)
@@ -15328,7 +15533,7 @@ export interface components {
             };
         };
         /** @enum {string} */
-        GoalKind: "arr" | "customers" | "solvent_margin" | "unit_share" | "profit_no_down_round" | "solvent_series" | "platform_share" | "vehicles_year" | "fab_catch_up" | "node_volume" | "family_succession";
+        GoalKind: "arr" | "customers" | "solvent_margin" | "unit_share" | "profit_no_down_round" | "solvent_series" | "platform_share" | "vehicles_year" | "fab_catch_up" | "node_volume" | "family_succession" | "tutorial";
         /** GoalSpec */
         GoalSpec: {
             kind: components["schemas"]["GoalKind"];
@@ -16070,6 +16275,16 @@ export interface components {
             settled_cents: number;
             /** Programme */
             programme: boolean;
+        };
+        /** @enum {string} */
+        HelpLevel: "guided" | "expert";
+        /** HelpLevelIO */
+        HelpLevelIO: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "guided" | "expert";
         };
         /** HireBanksIn */
         HireBanksIn: {
@@ -20189,6 +20404,20 @@ export interface components {
              * @description Save ids whose Getting started was dismissed
              */
             dismissed_checklists?: string[];
+            /**
+             * Levels
+             * @description Save id -> guided or expert (missing: guided)
+             */
+            levels?: {
+                [key: string]: components["schemas"]["HelpLevel"];
+            };
+            /**
+             * Cards Seen
+             * @description Save id -> the first-unlock cards already shown
+             */
+            cards_seen?: {
+                [key: string]: string[];
+            };
         };
         /** OnboardingSettings */
         OnboardingSettings: {
@@ -29383,6 +29612,77 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** TutorialAchievementOut */
+        TutorialAchievementOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /** Earned */
+            earned: boolean;
+        };
+        /** TutorialOut */
+        TutorialOut: {
+            /** Chapters */
+            chapters: components["schemas"]["ChapterOut"][];
+            graduate: components["schemas"]["TutorialAchievementOut"];
+        };
+        /**
+         * TutorialSaveOut
+         * @description A save's tutorial chapter, or `in_tutorial` false.
+         */
+        TutorialSaveOut: {
+            /** In Tutorial */
+            in_tutorial: boolean;
+            chapter?: components["schemas"]["ChapterOut"] | null;
+            /** Intro */
+            intro?: string | null;
+            /**
+             * Coach
+             * @description The coach's line now
+             */
+            coach?: string | null;
+            /** Months Left */
+            months_left?: number | null;
+            /** Result */
+            result?: ("success" | "failure") | null;
+            /**
+             * Next Chapter
+             * @description The chapter a success unlocks (its key), if any
+             */
+            next_chapter?: string | null;
+            /** Next Label */
+            next_label?: string | null;
+            /**
+             * Rival Name
+             * @description Chapter 3's rival, by name
+             */
+            rival_name?: string | null;
+        };
+        /** TutorialStepOut */
+        TutorialStepOut: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+            /**
+             * Hint
+             * @description The coach's line while this is the next step
+             */
+            hint: string;
+            /**
+             * Screen
+             * @description A systems key the step links to
+             */
+            screen: string;
+            /**
+             * Done
+             * @description Ticked from the save's state; null outside a save
+             */
+            done: boolean | null;
+        };
         /** UISettings */
         UISettings: {
             /** Tables */
@@ -29902,7 +30202,7 @@ export interface components {
             text: string;
             /**
              * Link Kind
-             * @description finance | event | product | person | org | recruitment | board | rival | guide
+             * @description finance | event | product | person | org | recruitment | board | rival | guide | automation | screen (M65: a systems key's own screen)
              */
             link_kind: string;
             /** Link Id */
@@ -56348,6 +56648,324 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GlobalSearchOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getTutorial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorialOut"];
+                };
+            };
+        };
+    };
+    getSaveTutorial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorialSaveOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    markCardsSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardsSeenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getHelpLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpLevelIO"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    setHelpLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpLevelIO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpLevelIO"];
                 };
             };
             /** @description Bad Request */

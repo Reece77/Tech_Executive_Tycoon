@@ -78,6 +78,7 @@ from tst.sim.media.config import MediaFile
 from tst.sim.medical.config import MedicalFile
 from tst.sim.mining.config import NationalizationHistory
 from tst.sim.modes.config import HistoricalScenario
+from tst.sim.modes.tutorial_config import TUTORIAL_PREFIX, TutorialFile
 from tst.sim.org.voice_data import VoicesFile
 from tst.sim.pharma.config import PharmaFile
 from tst.sim.platforms.config import PlatformsFile
@@ -156,6 +157,7 @@ FINSERV_FILE = "finance_services.yaml"  # M54 (formulas.md 64.1-64.3, 64.5)
 FX_FILE = "fx_history.yaml"  # M54 (formulas.md 64.4, ADR-0025)
 MEDIA_FILE = "media.yaml"  # M55 (formulas.md 65)
 RIVALS_FILE = "rivals.yaml"  # M62 (formulas.md 67)
+TUTORIAL_FILE = "tutorial.yaml"  # M65: the tutorial campaign's chapters
 EVENTS_DIR = "events"  # M6: event templates, one file per category (formulas.md 16.4)
 DATA_FILES = (
     ACCOUNTS_FILE,
@@ -208,6 +210,7 @@ DATA_FILES = (
     SUPPLIERS_FILE,
     TAGS_FILE,
     TECH_FILE,
+    TUTORIAL_FILE,
 )
 
 
@@ -294,6 +297,12 @@ def _read(path: Path) -> tuple[Any, bytes]:
         return yaml.load(raw, Loader=_UniqueKeyLoader), raw
     except yaml.YAMLError as exc:
         raise DataLoadError(f"{path.name}: invalid YAML: {exc}") from exc
+
+
+def _tutorial(file: TutorialFile) -> TutorialFile:
+    """M65: each chapter keyed "tutorial/<key>", the key its scenario game is played under."""
+    chapters = tuple(c.model_copy(update={"key": TUTORIAL_PREFIX + c.key}) for c in file.chapters)
+    return file.model_copy(update={"chapters": chapters})
 
 
 def _validate[M: BaseModel](model: type[M], data: Any, file: str) -> M:
@@ -1217,6 +1226,7 @@ def load_all(
     rivals = _validate(RivalsFile, parsed[RIVALS_FILE], RIVALS_FILE)
     tariffs = with_vehicle_tariffs(tariffs, vehicles)  # M38 (49.5): cars join 39.3's schedules
     medical = _validate(MedicalFile, parsed[MEDICAL_FILE], MEDICAL_FILE)
+    tutorial = _tutorial(_validate(TutorialFile, parsed[TUTORIAL_FILE], TUTORIAL_FILE))
     game_data = _validate(
         GameData,
         {
@@ -1224,6 +1234,8 @@ def load_all(
             "personal_accounts": personal_accounts,
             "scenarios": scenarios,
             "historical": historical,
+            "tutorial": tutorial.chapters,  # M65
+            "tutorial_graduate": tutorial.graduate,
             "skills": skills.skills,
             "personality": personality.personality,
             "hidden": personality.hidden,

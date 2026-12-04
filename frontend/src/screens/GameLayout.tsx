@@ -13,6 +13,7 @@ import { ScreenErrorBoundary } from '../components/ScreenErrorBoundary';
 import { ShortcutHelp } from '../components/ShortcutHelp';
 import { TopBar } from '../components/TopBar';
 import { UnlockToasts } from '../components/UnlockToast';
+import { FirstUnlockCards } from './onboarding/FirstUnlockCard';
 import { useAdvance, useEvents, useFinanceSummary, useHoliday, useOverview } from '../hooks/api';
 import { useContinueUntil } from '../hooks/modes';
 import { usePalette, useUnlockedKeys } from '../hooks/onboarding';
@@ -130,6 +131,7 @@ export function GameLayout() {
       {cooOpen && <CooPanel saveId={saveId} onClose={() => setCooOpen(false)} />}
       <AchievementToasts saveId={saveId} />
       <UnlockToasts saveId={saveId} />
+      <FirstUnlockCards saveId={saveId} />
       <CommandPalette saveId={saveId} opened={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <HolidayStrip saveId={saveId} />
       {holidayOpen && holiday.data && (
