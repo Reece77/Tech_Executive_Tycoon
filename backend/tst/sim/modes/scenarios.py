@@ -508,6 +508,10 @@ def reached(
     """Whether the goal holds now. `final`: the deadline's judgement, for the goals judged
     only then (solvency and profit)."""
     cid = state.player.id
+    if goal.kind == "tutorial":  # M65: a tutorial chapter's checklist, every step at once
+        from tst.sim.modes import tutorial
+
+        return tutorial.reached(state, balances, data, start_turn, balance)
     if goal.kind == "arr":
         return _arr_cents(state, cid) >= (goal.arr_dollars or 0) * CENTS_A_DOLLAR
     if goal.kind == "customers":

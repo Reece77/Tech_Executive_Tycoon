@@ -12,6 +12,9 @@ import { useDebouncedValue } from '@mantine/hooks';
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ChallengePicker } from '../components/ChallengePicker';
+import { PageLayout } from '../components/PageLayout';
+import { TutorialStart, WayIn, type Way } from './onboarding/WayIn';
+import type { HelpLevel } from '../hooks/tutorial';
 import { ModePicker, type ModeChoice } from '../components/ModePicker';
 import { useMods } from '../hooks/mods';
 import { LoadError, Loading } from '../components/ScreenState';
@@ -101,6 +104,9 @@ function CardGrid({ min, children, label }: { min: number; children: ReactNode; 
 export function NewGameScreen() {
   const meta = useNewGameMeta();
   const scenarios = useScenarios();
+  const [params] = useSearchParams();
+  // M65: the three ways in; a scenario opened from the Scenarios screen is a guided game
+  const [way, setWay] = useState<Way>(params.get('way') === 'tutorial' ? 'tutorial' : 'guided');
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header
@@ -134,22 +140,43 @@ export function NewGameScreen() {
           gap: 16,
         }}
       >
-        {meta.error || scenarios.error ? (
-          <LoadError
-            title="Could not load the setup options"
-            error={meta.error ?? scenarios.error}
-          />
-        ) : meta.isPending || scenarios.isPending ? (
-          <Loading />
-        ) : (
-          <SetupForm meta={meta.data} scenarios={scenarios.data} />
-        )}
+        <PageLayout
+          title="New game"
+          subtitle="Choose how you want to start: learn by playing, a guided game or no help at all."
+          testId="new-game"
+        >
+          <WayIn value={way} onChange={setWay} />
+          {meta.error || scenarios.error ? (
+            <LoadError
+              title="Could not load the setup options"
+              error={meta.error ?? scenarios.error}
+              onRetry={() => {
+                void meta.refetch();
+                void scenarios.refetch();
+              }}
+            />
+          ) : meta.isPending || scenarios.isPending ? (
+            <Loading />
+          ) : way === 'tutorial' ? (
+            <TutorialStart scenarios={scenarios.data} />
+          ) : (
+            <SetupForm meta={meta.data} scenarios={scenarios.data} helpLevel={way} />
+          )}
+        </PageLayout>
       </main>
     </div>
   );
 }
 
-function SetupForm({ meta, scenarios }: { meta: NewGameMeta; scenarios: Scenario[] }) {
+function SetupForm({
+  meta,
+  scenarios,
+  helpLevel,
+}: {
+  meta: NewGameMeta;
+  scenarios: Scenario[];
+  helpLevel: HelpLevel;
+}) {
   const navigate = useNavigate();
   const create = useCreateSave();
   const rules = meta.founder_rules;
@@ -263,6 +290,7 @@ function SetupForm({ meta, scenarios }: { meta: NewGameMeta; scenarios: Scenario
         campaign_length: mode.kind === 'campaign' ? length : 'standard',
         start_year: mode.kind === 'campaign' ? startYear : 2010,
         challenges,
+        help_level: helpLevel, // M65
       },
       { onSuccess: (save) => void navigate(`/game/${save.save_id}`) },
     );

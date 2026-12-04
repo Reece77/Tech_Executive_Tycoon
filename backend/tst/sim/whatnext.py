@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from simcore.kernel.money import Cents
 
+from tst.sim.calendar import MONTHS_PER_YEAR as MONTHS
 from tst.sim.coo import Issue, briefing
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.debt import covenants
@@ -26,9 +27,9 @@ MAX_ITEMS = 5  # tunable-exempt: the panel's length, fixed by the spec (42.3)
 class Item:
     key: str  # risk_event | risk_covenant | runway | proposal | pitch | <briefing key> | unlock
     text: str
-    link_kind: str  # a coo LinkKind, or "proposal", "pitch", "guide"
+    link_kind: str  # a coo LinkKind, or "proposal", "pitch", "guide", "screen" (M65)
     link_id: int | None = None
-    link_key: str | None = None  # a systems key for "guide"
+    link_key: str | None = None  # a systems key for "guide" and "screen"
 
 
 def _risk(state: GameState, cash: Cents, balance: Balance) -> Item | None:
@@ -99,6 +100,184 @@ def automation_items(state: GameState, balance: Balance) -> list[Item]:
     ]
 
 
+# --- M65: one line per v3-v6 system, from what the player can see -----------------------------
+
+
+def _region(data: GameData, key: str) -> str:
+    try:
+        return data.region(key).label
+    except KeyError:
+        return key
+
+
+def _screen(key: str, text: str, system: str) -> Item:
+    return Item(key, text, "screen", link_key=system)
+
+
+def _regulation(state: GameState, cid: int, data: GameData) -> Item | None:
+    from tst.sim.regulation import data as rdata
+
+    for case in sorted(state.reg_cases, key=lambda c: c.id):
+        if case.company_id == cid and case.outcome == "open":
+            name = rdata.file(data).regulator(case.regulator).name
+            return _screen(
+                "regulation_case",
+                f"{name}'s case about {case.market} is open: see where it stands.",
+                "regulation",
+            )
+    designated = {d.regime for d in state.designations if d.company_id == cid}
+    for w in sorted(state.designation_warnings, key=lambda w: (w.turn, w.regime)):
+        # a warning is repeated each December while the company stays near the test
+        if w.company_id == cid and w.regime not in designated and w.turn > state.turn - MONTHS:
+            regime = next(r for r in rdata.file(data).regimes if r.key == w.regime)
+            return _screen(
+                "regulation_warning",
+                f"You were warned you may be designated under {regime.name}: "
+                "check how close you are to its test.",
+                "regulation",
+            )
+    return None
+
+
+def _platforms(state: GameState, cid: int) -> Item | None:
+    mine = {p.id for p in state.products if p.company_id == cid}
+    if any(x.product_id in mine and x.status == "removed" for x in state.platform_listings):
+        return _screen(
+            "platform_removed",
+            "A product of yours was removed from a store: appeal or change it.",
+            "platforms",
+        )
+    return None
+
+
+def _fabs(state: GameState, cid: int) -> Item | None:
+    for fab in sorted(state.fabs, key=lambda f: f.facility_id):
+        if fab.company_id == cid and fab.tools > 0 and fab.tools_turn is None:
+            return _screen(
+                "fab_tools",
+                f"Your {fab.node} fab waits for its EUV tools: see the order queue.",
+                "equipment",
+            )
+    return None
+
+
+def _power(state: GameState, cid: int, data: GameData) -> Item | None:
+    sites = {f.region for f in state.facilities if f.company_id == cid and f.status == "live"}
+    covered = {p.region for p in state.ppas if p.company_id == cid and p.status == "active"}
+    hit = sorted({o.region for o in state.grid_outages if o.turn == state.turn - 1} & sites)
+    for region in hit:
+        if region not in covered:
+            return _screen(
+                "power_outage",
+                f"A grid outage hit your sites in {_region(data, region)} last month: "
+                "a power contract or a plant of your own protects them.",
+                "power",
+            )
+    return None
+
+
+def _telecom(state: GameState, cid: int, data: GameData) -> Item | None:
+    t = state.telecom
+    built = {r.region for r in t.radios if r.company_id == cid}
+    for lic in sorted(t.licences, key=lambda x: x.id):
+        if lic.company_id == cid and lic.status == "active" and lic.region not in built:
+            return _screen(
+                "telecom_idle",
+                f"You hold spectrum in {_region(data, lic.region)} with no network on it: "
+                "build one before its coverage obligation falls due.",
+                "telecom",
+            )
+    return None
+
+
+def _currency(state: GameState, cid: int, balance: Balance, data: GameData) -> Item | None:
+    if data.fx is None:
+        return None
+    from tst.sim.fx.cfo import foreign_share
+
+    fx = state.fx
+    hedged = any(h.company_id == cid and h.status == "open" for h in fx.hedges) or any(
+        p.company_id == cid for p in fx.programmes
+    )
+    share = foreign_share(state, cid)
+    if not hedged and share >= balance.fx.unlock_share:
+        return _screen(
+            "currency_unhedged",
+            f"{share:.0%} of your revenue is earned abroad and none of it is hedged.",
+            "currency",
+        )
+    return None
+
+
+def _banks(state: GameState, cid: int, balance: Balance, data: GameData) -> Item | None:
+    if data.finserv is None:
+        return None
+    from tst.sim.finserv import banks
+
+    for bank in sorted(state.finserv.banks, key=lambda b: b.id):
+        if bank.company_id != cid or bank.status != "chartered":
+            continue
+        if bank.restricted or banks.ratio(bank, data) < banks.requirement(
+            bank, state.turn, data, balance
+        ):
+            return _screen(
+                "bank_capital",
+                f"Your bank in {_region(data, bank.region)} is below its capital requirement: "
+                "add capital or slow its lending.",
+                "finserv",
+            )
+    return None
+
+
+def _media(state: GameState, cid: int) -> Item | None:
+    for title in sorted(state.media.titles, key=lambda t: t.id):
+        if (
+            title.company_id == cid
+            and title.stage == "development"
+            and title.lead_person_id is None
+        ):
+            return _screen(
+                "media_lead",
+                f"{title.name} has no creative lead: sign one before it goes further.",
+                "studio",
+            )
+    return None
+
+
+def _family(state: GameState, balance: Balance) -> Item | None:
+    family = state.family
+    if family is None:
+        return None
+    if family.succession_open is not None:
+        return _screen("family_succession", "A succession choice is waiting for you.", "family")
+    if family.partner_since is not None and family.relationship < balance.family.strain_below:
+        return _screen(
+            "family_strain",
+            "Your relationship is under strain: give your family more time.",
+            "family",
+        )
+    return None
+
+
+def system_items(state: GameState, balance: Balance, data: GameData) -> list[Item]:
+    """M65: at most one line for each v3-v6 system the player is in, from its visible state
+    (cases and warnings, store removals, fab tools, grid outages, idle spectrum, unhedged
+    revenue, bank capital, titles without a lead, family strain)."""
+    cid = state.player.id
+    found = (
+        _regulation(state, cid, data),
+        _platforms(state, cid),
+        _fabs(state, cid),
+        _power(state, cid, data),
+        _telecom(state, cid, data),
+        _currency(state, cid, balance, data),
+        _banks(state, cid, balance, data),
+        _media(state, cid),
+        _family(state, balance),
+    )
+    return [i for i in found if i is not None]
+
+
 def what_next(
     state: GameState,
     cash: Cents,
@@ -122,6 +301,7 @@ def what_next(
             continue  # the same event, already first
         items.append(_from_issue(issue))
     items += automation_items(state, balance)  # M27a (40.8; M29 follow-up 4)
+    items += system_items(state, balance, data)  # M65
     for system in unlocked_now:
         items.append(
             Item(

@@ -81,6 +81,11 @@ from tst.sim.modes.config import (
     StoryBalance,
 )
 from tst.sim.modes.custom_config import EditorBalance
+from tst.sim.modes.tutorial_config import (
+    TUTORIAL_PREFIX,
+    TutorialAchievement,
+    TutorialChapter,
+)
 from tst.sim.negotiation.config import LlmBalance, NegotiationBalance
 from tst.sim.org.voice_data import Voice
 from tst.sim.pharma.config import PharmaBalance, PharmaFile
@@ -2234,6 +2239,9 @@ class GameData(_Frozen):
     personal_accounts: tuple[Account, ...] = ()  # M24 (32.2): the founder's own book
     scenarios: tuple[Scenario, ...]
     historical: tuple[HistoricalScenario, ...] = ()  # M15b (30.3): scenarios.yaml's historical
+    # M65: tutorial.yaml's chapters, keyed "tutorial/<key>" (never listed with `historical`)
+    tutorial: tuple[TutorialChapter, ...] = ()
+    tutorial_graduate: TutorialAchievement | None = None
     skills: tuple[SkillDef, ...]
     personality: tuple[TraitDef, ...]
     hidden: tuple[HiddenTraitDef, ...]
@@ -2543,7 +2551,13 @@ class GameData(_Frozen):
         return [r.key for r in self.regions]
 
     def historical_scenario(self, key: str) -> HistoricalScenario | None:
+        if key.startswith(TUTORIAL_PREFIX):  # M65: a tutorial chapter is played as a scenario
+            return self.tutorial_chapter(key)
         return next((h for h in self.historical if h.key == key), None)
+
+    def tutorial_chapter(self, key: str) -> TutorialChapter | None:
+        """M65: a chapter by its "tutorial/<key>" key."""
+        return next((c for c in self.tutorial if c.key == key), None)
 
     def scenario(self, scenario_id: str) -> Scenario | None:
         for scenario in self.scenarios:

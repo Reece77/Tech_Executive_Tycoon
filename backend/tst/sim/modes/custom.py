@@ -168,6 +168,9 @@ def _check_goal(out: list[str], spec: CustomScenario, ed: EditorBalance, data: G
     goal: GoalSpec | None = spec.goal
     if goal is None or spec.deadline is None:
         return
+    if goal.kind not in GOAL_FIELDS:  # M65: "tutorial" is the tutorial chapters' own
+        out.append(f"the goal {goal.kind!r} is not a scenario goal")
+        return
     missing = [f for f in GOAL_FIELDS[goal.kind] if getattr(goal, f) is None]
     if missing:
         out.append(f"the goal {goal.kind!r} needs {', '.join(missing)}")

@@ -95,6 +95,16 @@ class CreateSaveIn(BaseModel):
         description="M51 (63.2): challenge rules (keys from /api/meta challenges), for any "
         "campaign, Sandbox or scenario",
     )
+    tutorial: str | None = Field(
+        default=None,
+        description="M65: a tutorial chapter's key (/api/tutorial); it must be open. Its own "
+        "start and goal, like a historical scenario",
+    )
+    help_level: Literal["guided", "expert"] | None = Field(
+        default=None,
+        description="M65: guided (first-unlock cards, Getting started) or expert (none); "
+        "omit for guided. Changeable in Settings",
+    )
     custom: str | None = Field(
         default=None,
         description="M52 (66.2): a custom scenario's name in saves/scenarios; its own rules "
