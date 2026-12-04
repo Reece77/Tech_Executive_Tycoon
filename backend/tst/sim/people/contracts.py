@@ -204,6 +204,7 @@ def reservation_share(
     mood = cfg.morale_weight * (cfg.morale_mid - (morale if morale is not None else cfg.morale_mid))
     loyalty = -cfg.loyalty_weight * (person.personality["loyalty"] - MID_TRAIT) / TRAIT_SPAN
     money = cfg.money_premium if "money" in ambitions else 0.0
+    # money-exact: ratio (an equity grant's worth as a share of salary)
     package_part = package.equity_bp / PCT_BP * cfg.equity_value
     if package.title:
         package_part += cfg.title_value[1 if "title" in ambitions else 0]

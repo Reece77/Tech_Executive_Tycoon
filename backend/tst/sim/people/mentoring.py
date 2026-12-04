@@ -188,6 +188,7 @@ def unit_chemistry(state: GameState, members: tuple[int, ...], balance: Balance)
     for r in state.relationships:
         if r.a in inside and r.b in inside:
             together = min(1.0, max(0, state.turn - r.since_turn) / cfg.settle_months)
+            # money-exact: ratio (a relationship's value over its span, not money)
             total += max(-1.0, min(1.0, r.value / cfg.span)) * together
     return total / n
 
@@ -213,6 +214,7 @@ def chemistry_factors(
             if view.unit_of[r.b] != unit:
                 continue
             together = min(1.0, max(0, state.turn - r.since_turn) / cfg.settle_months)
+            # money-exact: ratio (a relationship's value over its span, not money)
             sums[unit] = sums.get(unit, 0.0) + max(-1.0, min(1.0, r.value / cfg.span)) * together
         out: dict[int | None, float] = {}
         for unit, members in view.members.items():

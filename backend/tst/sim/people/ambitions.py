@@ -186,7 +186,8 @@ def facts_for(
         months_at_level=turn - record.level_since,
         pay_ratio=pay_ratio,
         raised_lately=last_raise is not None and turn - last_raise < YEAR,
-        months_since_launch=turn - (record.last_launch_turn or record.joined_turn),
+        months_since_launch=turn
+        - (record.joined_turn if record.last_launch_turn is None else record.last_launch_turn),
         leads_or_remote=remote or leads_unit(state, record.person_id, employment.company_id),
         remote=remote,
         crowded=crowded,
