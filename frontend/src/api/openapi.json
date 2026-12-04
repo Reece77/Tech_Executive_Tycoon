@@ -35620,6 +35620,410 @@
         }
       }
     },
+    "/api/tutorial": {
+      "get": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Get Tutorial",
+        "description": "The five chapters, which are open, and the tutorial's achievements.",
+        "operationId": "getTutorial",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorialOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/tutorial": {
+      "get": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Get Save Tutorial",
+        "description": "The save's chapter: its steps ticked from state, the coach's line and the verdict.",
+        "operationId": "getSaveTutorial",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorialSaveOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/cards": {
+      "get": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Get Cards",
+        "description": "Every card, and those to show now: in a game whose player chose Guided, a system\nannounced in the last three months whose card was never shown, and conversations after\nthe first one.",
+        "operationId": "getCards",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/cards/seen": {
+      "post": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Cards Seen",
+        "description": "Cards the player has read: never shown again unprompted.",
+        "operationId": "markCardsSeen",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardsSeenIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/help-level": {
+      "get": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Get Help Level",
+        "operationId": "getHelpLevel",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpLevelIO"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Put Help Level",
+        "description": "Guided (cards, Getting started, the coach) or expert (none of them; Guides and Explain\nstay). UI state beside the saves, never in one.",
+        "operationId": "setHelpLevel",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpLevelIO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpLevelIO"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/meta/scenarios": {
       "get": {
         "tags": [
@@ -40251,6 +40655,142 @@
         ],
         "title": "CarMonthOut"
       },
+      "CardOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "A systems key, or 'conversations'"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why it opened, from the unlock (systems only)"
+          },
+          "first_step": {
+            "type": "string",
+            "title": "First Step"
+          },
+          "explain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explain",
+            "description": "A company Explain metric the card opens"
+          },
+          "explain_where": {
+            "type": "string",
+            "title": "Explain Where"
+          },
+          "guide": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guide",
+            "description": "The Guide entry's key (systems only)"
+          },
+          "unlocked": {
+            "type": "boolean",
+            "title": "Unlocked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "what",
+          "why",
+          "reason",
+          "first_step",
+          "explain",
+          "explain_where",
+          "guide",
+          "unlocked"
+        ],
+        "title": "CardOut"
+      },
+      "CardsOut": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "guided",
+              "expert"
+            ],
+            "title": "Level"
+          },
+          "pending": {
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "type": "array",
+            "title": "Pending",
+            "description": "Cards to show now, first first (guided only)"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "type": "array",
+            "title": "Cards",
+            "description": "Every card, for Guides to replay"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "pending",
+          "cards"
+        ],
+        "title": "CardsOut"
+      },
+      "CardsSeenIn": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Keys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "title": "CardsSeenIn"
+      },
       "CareIn": {
         "properties": {
           "restart": {
@@ -41486,6 +42026,74 @@
           "level_mix"
         ],
         "title": "ChannelOut"
+      },
+      "ChapterOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "The chapter key, as CreateSaveIn.tutorial takes it"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal"
+          },
+          "deadline_label": {
+            "type": "string",
+            "title": "Deadline Label"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TutorialStepOut"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "unlocked": {
+            "type": "boolean",
+            "title": "Unlocked",
+            "description": "Chapter 1, or the chapter before it completed"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed",
+            "description": "Completed in any save (the results file)"
+          },
+          "achievement": {
+            "$ref": "#/components/schemas/TutorialAchievementOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "number",
+          "label",
+          "description",
+          "year",
+          "goal",
+          "deadline_label",
+          "steps",
+          "unlocked",
+          "completed",
+          "achievement"
+        ],
+        "title": "ChapterOut"
       },
       "ChargingAccessIn": {
         "properties": {
@@ -44358,6 +44966,34 @@
             "type": "array",
             "title": "Challenges",
             "description": "M51 (63.2): challenge rules (keys from /api/meta challenges), for any campaign, Sandbox or scenario"
+          },
+          "tutorial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tutorial",
+            "description": "M65: a tutorial chapter's key (/api/tutorial); it must be open. Its own start and goal, like a historical scenario"
+          },
+          "help_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guided",
+                  "expert"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help Level",
+            "description": "M65: guided (first-unlock cards, Getting started) or expert (none); omit for guided. Changeable in Settings"
           },
           "custom": {
             "anyOf": [
@@ -53475,7 +54111,8 @@
           "vehicles_year",
           "fab_catch_up",
           "node_volume",
-          "family_succession"
+          "family_succession",
+          "tutorial"
         ]
       },
       "GoalSpec": {
@@ -55324,6 +55961,30 @@
           "programme"
         ],
         "title": "HedgeOut"
+      },
+      "HelpLevel": {
+        "type": "string",
+        "enum": [
+          "guided",
+          "expert"
+        ]
+      },
+      "HelpLevelIO": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "guided",
+              "expert"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "title": "HelpLevelIO"
       },
       "HireBanksIn": {
         "properties": {
@@ -65404,6 +66065,25 @@
             "type": "array",
             "title": "Dismissed Checklists",
             "description": "Save ids whose Getting started was dismissed"
+          },
+          "levels": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/HelpLevel"
+            },
+            "type": "object",
+            "title": "Levels",
+            "description": "Save id -> guided or expert (missing: guided)"
+          },
+          "cards_seen": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Cards Seen",
+            "description": "Save id -> the first-unlock cards already shown"
           }
         },
         "type": "object",
@@ -87250,6 +87930,205 @@
         ],
         "title": "TrendPointOut"
       },
+      "TutorialAchievementOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "earned": {
+            "type": "boolean",
+            "title": "Earned"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "description",
+          "earned"
+        ],
+        "title": "TutorialAchievementOut"
+      },
+      "TutorialOut": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOut"
+            },
+            "type": "array",
+            "title": "Chapters"
+          },
+          "graduate": {
+            "$ref": "#/components/schemas/TutorialAchievementOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chapters",
+          "graduate"
+        ],
+        "title": "TutorialOut"
+      },
+      "TutorialSaveOut": {
+        "properties": {
+          "in_tutorial": {
+            "type": "boolean",
+            "title": "In Tutorial"
+          },
+          "chapter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChapterOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "coach": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach",
+            "description": "The coach's line now"
+          },
+          "months_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Left"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "failure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "next_chapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Chapter",
+            "description": "The chapter a success unlocks (its key), if any"
+          },
+          "next_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Label"
+          },
+          "rival_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rival Name",
+            "description": "Chapter 3's rival, by name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_tutorial"
+        ],
+        "title": "TutorialSaveOut",
+        "description": "A save's tutorial chapter, or `in_tutorial` false."
+      },
+      "TutorialStepOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint",
+            "description": "The coach's line while this is the next step"
+          },
+          "screen": {
+            "type": "string",
+            "title": "Screen",
+            "description": "A systems key the step links to"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done",
+            "description": "Ticked from the save's state; null outside a save"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "text",
+          "hint",
+          "screen",
+          "done"
+        ],
+        "title": "TutorialStepOut"
+      },
       "UISettings": {
         "properties": {
           "tables": {
@@ -88589,7 +89468,7 @@
           "link_kind": {
             "type": "string",
             "title": "Link Kind",
-            "description": "finance | event | product | person | org | recruitment | board | rival | guide"
+            "description": "finance | event | product | person | org | recruitment | board | rival | guide | automation | screen (M65: a systems key's own screen)"
           },
           "link_id": {
             "anyOf": [

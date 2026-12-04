@@ -56,6 +56,10 @@ class TableViews(BaseModel):
         return self
 
 
+type HelpLevel = Literal["guided", "expert"]  # M65: expert shows no cards, coach or checklist
+GUIDED: HelpLevel = "guided"
+
+
 class Onboarding(BaseModel):
     """M29 (42.1-42.4). `stop_on`: the lowest severity that stops Continue and is a holiday's
     default stop; critical always stops, minor never does."""
@@ -67,6 +71,13 @@ class Onboarding(BaseModel):
     stop_for_approvals: bool = True
     dismissed_checklists: list[str] = Field(
         default_factory=list, description="Save ids whose Getting started was dismissed"
+    )
+    # M65: each save's help level (guided by default) and the first-unlock cards it has shown
+    levels: dict[str, HelpLevel] = Field(
+        default_factory=dict, description="Save id -> guided or expert (missing: guided)"
+    )
+    cards_seen: dict[str, list[str]] = Field(
+        default_factory=dict, description="Save id -> the first-unlock cards already shown"
     )
 
 
@@ -106,8 +117,13 @@ def save_onboarding(save_dir: Path, onboarding: Onboarding) -> UISettings:
     """Replace the onboarding options; the table views stay as they are (M29)."""
     with _lock:
         settings = load_ui(save_dir)
+        kept = settings.onboarding
         settings.onboarding = onboarding.model_copy(
-            update={"dismissed_checklists": settings.onboarding.dismissed_checklists}
+            update={
+                "dismissed_checklists": kept.dismissed_checklists,
+                "levels": kept.levels,  # M65: per save, set apart
+                "cards_seen": kept.cards_seen,
+            }
         )
         _write(save_dir, settings)
     return settings
@@ -119,5 +135,31 @@ def dismiss_checklist(save_dir: Path, save_id: str) -> UISettings:
         settings = load_ui(save_dir)
         if save_id not in settings.onboarding.dismissed_checklists:
             settings.onboarding.dismissed_checklists.append(save_id)
+            _write(save_dir, settings)
+    return settings
+
+
+def level_of(settings: UISettings, save_id: str) -> HelpLevel:
+    """M65: a save's help level; guided unless set to expert."""
+    return settings.onboarding.levels.get(save_id, GUIDED)
+
+
+def set_level(save_dir: Path, save_id: str, level: HelpLevel) -> UISettings:
+    """M65: a save's help level, chosen at New game and changeable in Settings."""
+    with _lock:
+        settings = load_ui(save_dir)
+        settings.onboarding.levels[save_id] = level
+        _write(save_dir, settings)
+    return settings
+
+
+def mark_cards_seen(save_dir: Path, save_id: str, keys: list[str]) -> UISettings:
+    """M65: first-unlock cards shown once each (replayable from Guides, which marks nothing)."""
+    with _lock:
+        settings = load_ui(save_dir)
+        seen = settings.onboarding.cards_seen.setdefault(save_id, [])
+        added = [k for k in keys if k not in seen]
+        if added:
+            seen.extend(added)
             _write(save_dir, settings)
     return settings

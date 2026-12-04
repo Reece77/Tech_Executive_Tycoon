@@ -241,6 +241,10 @@ def start_mode(
         from tst.sim.modes.scenarios import apply_start
 
         world, extra = apply_start(world, spec.scenario, rng, balance, data)
+        from tst.sim.modes import tutorial
+
+        if tutorial.is_tutorial_key(spec.scenario):  # M65: chapter 3's scripted rival
+            world = tutorial.apply_start(world, spec.scenario, data)
     if custom is not None:  # M52 (66.1): rivals, markets, world and rules
         from tst.sim.modes.custom import apply_overrides
 

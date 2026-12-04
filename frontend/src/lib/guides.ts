@@ -341,6 +341,8 @@ export function whatNextHref(saveId: string, item: WhatNextItem): string {
       return `${base}/finance/board`;
     case 'guide':
       return `${base}/guide/${item.link_key ?? ''}`;
+    case 'screen': // M65: a system's own screen
+      return `${base}/${(item.link_key && GUIDES[item.link_key]?.path) || 'overview'}`;
     case 'recruitment':
     case 'org':
     case 'finance':

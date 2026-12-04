@@ -311,6 +311,13 @@ def _bank(key: Any, data: LoadedData) -> str:
         return "the banks"
 
 
+def _num(p: dict[str, Any], key: str) -> int:
+    """A logged payload's whole number; 0 when the key is missing or null (M65 sub-task 0: a
+    long game's `make_offer` held `salary_cents: null`, and `int(None)` failed History)."""
+    value = p.get(key)
+    return int(value) if value is not None else 0
+
+
 def _describe(
     kind: str, p: dict[str, Any], names: _Names, data: LoadedData
 ) -> tuple[str, str, int | None, int | None]:
@@ -325,7 +332,9 @@ def _describe(
         "close_search": "Closed a search",
         "interview": f"Interviewed {who}",
         "reference_check": f"Checked {who}'s references",
-        "make_offer": f"Offered {who} {format_money(int(p.get('salary_cents', 0)))} a year",
+        "make_offer": f"Offered {who} {format_money(_num(p, 'salary_cents'))} a year"
+        if p.get("salary_cents") is not None
+        else f"Made {who} an offer",
         "withdraw_offer": "Withdrew an offer",
         "fire": f"Fired {who}",
         "create_unit": f"Created the {p.get('unit_kind', 'unit')} {p.get('name', '')}".strip(),
@@ -337,7 +346,7 @@ def _describe(
         else f"Removed the leader of {names.unit(p.get('unit_id'))}",
         "move_person": f"Moved {who} to {names.unit(p.get('unit_id'))}",
         "set_policy": f"Set {names.unit(p.get('unit_id'))} to {p.get('policy') or 'inherit'} work",
-        "give_raise": f"Raised {who}'s salary to {format_money(int(p.get('salary_cents', 0)))}",
+        "give_raise": f"Raised {who}'s salary to {format_money(_num(p, 'salary_cents'))}",
         "promote": f"Promoted {who}",
         "create_plan": f"Started a hiring plan for {_role(p.get('role'), data)}",
         "update_plan": "Changed a hiring plan",
@@ -346,24 +355,24 @@ def _describe(
         "scout_search": "Scouted a search's candidates",
         "create_product": f"Started building {p.get('name', 'a product')}",
         "set_price": f"Set {prod}'s {str(p.get('segment', '')).replace('_', ' ')} price to "
-        f"{format_money(int(p.get('price_cents', 0)))}",
+        f"{format_money(_num(p, 'price_cents'))}",
         "add_segment": f"Took {prod} into {str(p.get('segment', '')).replace('_', ' ')}",
         "assign_unit": f"Put {names.unit(p.get('unit_id'))} on {prod}",
         "unassign_unit": f"Took {names.unit(p.get('unit_id'))} off its product",
         "set_marketing": f"Set {prod}'s marketing to "
-        f"{format_money(int(p.get('budget_cents', 0)))} a month",
+        f"{format_money(_num(p, 'budget_cents'))} a month",
         "launch_product": f"Launched {prod}",
         "sunset_product": f"Sunset {prod}",
         "cancel_product": f"Cancelled {prod}",
-        "raise_safe": f"Raised a SAFE: {format_money(int(p.get('amount_cents', 0)))} at a "
-        f"{format_money(int(p.get('cap_cents', 0)))} cap",
+        "raise_safe": f"Raised a SAFE: {format_money(_num(p, 'amount_cents'))} at a "
+        f"{format_money(_num(p, 'cap_cents'))} cap",
         "start_round": f"Started a {p.get('series', '')} round for "
-        f"{format_money(int(p.get('target_cents', 0)))}",
+        f"{format_money(_num(p, 'target_cents'))}",
         "accept_term_sheet": "Accepted a term sheet",
         "accept_bridge": "Accepted a bridge from your investors",
         "name_nominee": f"Named {who} to the board",
         "take_loan": f"Signed {str(p.get('instrument', 'a loan')).replace('_', ' ')} for "
-        f"{format_money(int(p.get('amount_cents', 0)))}",
+        f"{format_money(_num(p, 'amount_cents'))}",
         "repay_loan": "Repaid a loan early",
         # M10c (24.1): authority and the answers to executives' proposals
         "set_authority": f"{'Gave' if p.get('enabled') else 'Withdrew'} the "
@@ -381,12 +390,11 @@ def _describe(
         "license_out": f"Licensed {_domain(p.get('domain'), data)} know-how out",
         # M13 (25): the IPO, guidance, capital actions and the CEO
         "hire_banks": f"Hired {_bank(p.get('bank'), data)} for the IPO",
-        "set_guidance": f"Guided quarterly revenue of "
-        f"{format_money(int(p.get('revenue_cents', 0)))}",
-        "buyback": f"Bought back shares for {format_money(int(p.get('amount_cents', 0)))}",
+        "set_guidance": f"Guided quarterly revenue of {format_money(_num(p, 'revenue_cents'))}",
+        "buyback": f"Bought back shares for {format_money(_num(p, 'amount_cents'))}",
         "declare_dividend": f"Declared a dividend of "
-        f"{format_money(int(p.get('per_share_cents', 0)))} a share",
-        "secondary_offering": f"Sold {int(p.get('shares', 0)):,} new shares",
+        f"{format_money(_num(p, 'per_share_cents'))} a share",
+        "secondary_offering": f"Sold {_num(p, 'shares'):,} new shares",
         "appoint_ceo": f"Appointed {who} CEO and stepped up to Chair",
         "dismiss_ceo": "Dismissed the CEO",
         "set_ceo_authority": "Changed the CEO's authority",

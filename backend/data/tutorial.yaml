@@ -1,0 +1,286 @@
+# The tutorial campaign (M65): five chapters, each a historical-scenario start (scenarios.yaml's
+# `historical` fields, formulas.md 30.3 and 63.1) with a checklist goal. A chapter is played as a
+# scenario game keyed "tutorial/<key>" and is complete when every step holds at once at a month's
+# end, on or before its deadline. The coach's lines (`intro`, each step's `hint`) are written
+# text shown as they are, never the LLM. Completing a chapter unlocks the next and earns its
+# achievement (a tutorial set, outside achievements.yaml). Tuning: a sensible script completes
+# each on at least 9 of seeds 1-10 and a passive one on none (tst/balance/m65.py, the brief's
+# Decisions made). Step checks: tst/sim/modes/tutorial_config.py.
+
+chapters:
+  - key: found_and_ship
+    label: "1. Found and ship"
+    description: >-
+      January 2010. You, an idea and $1M of savings and angel money. Hire a team, build a
+      product and win your first hundred customers.
+    intro: >-
+      Welcome. Every company starts the same way: people, a product, customers. Open
+      Recruitment and start a search for a software engineer; interview the candidates before
+      you make an offer, because an interview narrows what you know of their skills.
+    year: 2010
+    background: ex_big_tech_founders
+    cash_dollars: 1000000
+    stage: 1
+    goal: { kind: tutorial, text: "Hire two people, ship a product and reach 100 customers" }
+    deadline: [2011, 12]
+    steps:
+      - key: hire_two
+        text: Hire two people, interviewing them first
+        hint: >-
+          Open Recruitment, start a job post for a software engineer, then interview the
+          candidates who arrive next month and offer the best one their asking salary. Do it
+          twice: builders first.
+        screen: recruitment
+        check: hires
+        n: 2
+      - key: ship
+        text: Build and launch a product
+        hint: >-
+          On Products, create a B2B SaaS product, set a price in each segment, and put the
+          root team on it from Org. Launch as soon as it clears the launch bars.
+        screen: products
+        check: launched
+      - key: customers
+        text: Reach 100 customers
+        hint: >-
+          Customers come from your product's quality, price and awareness. A little marketing
+          on the product page brings them faster; keep the team building.
+        screen: products
+        check: customers
+        n: 100
+    achievement:
+      key: tutorial_found_and_ship
+      label: Shipped
+      description: Completed the tutorial's first chapter.
+
+  - key: series_a
+    label: "2. Grow to a Series A"
+    description: >-
+      January 2011. A live B2B product, four staff and a price set by guesswork. Fix the price,
+      market it, raise a seed and grow to the Series A's revenue bar.
+    intro: >-
+      Your product sells, but it is priced far below what customers pay for software like it.
+      Price is the quickest lever you have: set it near the market's reference price, then
+      spend on marketing so more people hear of you.
+    year: 2011
+    background: ex_big_tech_founders
+    cash_dollars: 600000
+    stage: 1
+    staff:
+      - { role: software_engineer, level: mid, count: 3 }
+      - { role: account_executive, level: mid, count: 1 }
+    products:
+      - name: Ledgerline
+        category: b2b_saas
+        quality: 45
+        features: 80
+        brand: 8
+        segments: { smb: { price_dollars: 20, customers: 300 }, mid_market: { price_dollars: 300, customers: 10 } }
+    goal: { kind: tutorial, text: "Reprice, market, raise a seed and reach $1M ARR" }
+    deadline: [2013, 12]
+    steps:
+      - key: reprice
+        text: Change your product's price
+        hint: >-
+          Open Ledgerline on Products and set each segment's price near its reference price
+          (shown beside it). Cheap is not a strategy: it leaves money on the table.
+        screen: products
+        check: price_changed
+      - key: market
+        text: Spend on marketing
+        hint: >-
+          Set a monthly marketing budget on the product page. Awareness grows month by month,
+          and customers follow it.
+        screen: products
+        check: marketing
+      - key: seed
+        text: Raise a seed round
+        hint: >-
+          On Finance, start a seed round. Investors send term sheets over the next months;
+          accept the best. A live product makes a seed easier to raise.
+        screen: finance
+        check: round
+        series: seed
+      - key: arr
+        text: Reach the Series A's ARR bar ($1M)
+        hint: >-
+          Keep hiring builders and sellers while your runway allows, and keep marketing at a
+          share of revenue. ARR is a year of this month's recurring revenue.
+        screen: overview
+        check: arr_gate
+        series: a
+    achievement:
+      key: tutorial_series_a
+      label: Series A ready
+      description: Completed the tutorial's second chapter.
+
+  - key: rival_war
+    label: "3. Your first rival war"
+    description: >-
+      January 2013. A growing SaaS company, until a rival cuts its prices far below yours.
+      Answer with price, marketing or a new niche, and grow anyway.
+    intro: >-
+      A rival has just cut its prices well below yours, and some of your customers will
+      notice. Open Competitors to see who it is. You can match on price, out-market them, or
+      move into a segment they do not serve; doing nothing loses customers month by month.
+    year: 2013
+    background: ex_big_tech_founders
+    cash_dollars: 2500000
+    stage: 2
+    staff:
+      - { role: software_engineer, level: mid, count: 4 }
+      - { role: software_engineer, level: senior, count: 1 }
+      - { role: account_executive, level: mid, count: 2 }
+      - { role: marketer, level: mid, count: 1 }
+    products:
+      - name: Brightdesk
+        category: b2b_saas
+        quality: 50
+        features: 150
+        brand: 15
+        segments: { smb: { price_dollars: 50, customers: 1500 }, mid_market: { price_dollars: 800, customers: 40 } }
+    undercut: { share: 0.5, quality: 60 }
+    goal: { kind: tutorial, text: "Answer the rival and grow your customers by 60%" }
+    deadline: [2013, 12]
+    steps:
+      - key: respond
+        text: Answer the rival
+        hint: >-
+          Lower a price on Brightdesk, set a marketing budget, or take it into a segment the
+          rival does not sell to. Any of them is an answer; the best mix depends on your cash.
+        screen: competitors
+        check: responded
+      - key: grow
+        text: Grow Brightdesk's customers by 60% within the year
+        hint: >-
+          Hold your answer and keep building: quality and features win customers back over
+          months. Watch the market share on Markets.
+        screen: markets
+        check: customers_growth
+        ratio: 1.6
+    achievement:
+      key: tutorial_rival_war
+      label: Held the line
+      description: Completed the tutorial's third chapter.
+
+  - key: scale_to_ipo
+    label: "4. Scale to an IPO"
+    description: >-
+      January 2016. A scale-up with $15M of ARR and a board. Open a second region, appoint a
+      COO, keep the board behind you and take the company public.
+    intro: >-
+      Public markets want scale, growth and a company that runs without you in every
+      meeting. Take your product into a second region, put a COO in the seat, and once the
+      revenue bar is cleared hire the banks from Finance.
+    year: 2016
+    background: funded_spinout
+    cash_dollars: 30000000
+    stage: 3
+    staff:
+      - { role: software_engineer, level: mid, count: 18 }
+      - { role: software_engineer, level: senior, count: 6 }
+      - { role: product_manager, level: mid, count: 3 }
+      - { role: account_executive, level: mid, count: 8 }
+      - { role: sales_representative, level: mid, count: 6 }
+      - { role: marketer, level: mid, count: 4 }
+      - { role: operations_manager, level: senior, count: 2 }
+      - { role: finance_manager, level: senior, count: 1 }
+    products:
+      - name: Atlasboard
+        category: b2b_saas
+        quality: 65
+        features: 320
+        brand: 40
+        segments: { smb: { price_dollars: 60, customers: 9000 }, mid_market: { price_dollars: 1000, customers: 600 } }
+    goal: { kind: tutorial, text: "A second region, a COO, the board's backing and an IPO" }
+    deadline: [2018, 12]
+    steps:
+      - key: region
+        text: Sell in a second region
+        hint: >-
+          On Atlasboard's page, launch it in a second region. A region takes a few months to
+          go live; an office there helps your sellers.
+        screen: products
+        check: regions
+        n: 2
+      - key: coo
+        text: Appoint a COO
+        hint: >-
+          From stage 3 executive seats cost you while they are empty. On Org, appoint a senior
+          operations manager to the COO seat.
+        screen: org
+        check: seat
+        seat: coo
+      - key: board
+        text: Keep the board's confidence at 50 or more
+        hint: >-
+          The board must back an IPO. Growth and results lift its confidence; misses and
+          surprises cost it. See the board on Finance.
+        screen: finance
+        check: board
+      - key: ipo
+        text: List the company
+        hint: >-
+          Once ARR clears the IPO bar and revenue has grown for a year, hire the banks on
+          Finance and follow the IPO's steps as they reach your inbox.
+        screen: finance
+        check: listed
+    achievement:
+      key: tutorial_scale_to_ipo
+      label: Ringing the bell
+      description: Completed the tutorial's fourth chapter.
+
+  - key: first_acquisition
+    label: "5. A conglomerate's first acquisition"
+    description: >-
+      January 2019. A well-funded company with cash to spend. Find a startup worth buying,
+      agree a price and fold it into your company.
+    intro: >-
+      Buying is faster than building when a startup already has the product and people you
+      need. On Competitors, open a small company in your markets, study it with due
+      diligence, then negotiate: a conversation with its founder settles the price.
+    year: 2019
+    background: funded_spinout
+    cash_dollars: 300000000
+    stage: 3
+    staff:
+      - { role: software_engineer, level: mid, count: 20 }
+      - { role: software_engineer, level: senior, count: 6 }
+      - { role: product_manager, level: mid, count: 3 }
+      - { role: account_executive, level: mid, count: 8 }
+      - { role: marketer, level: mid, count: 4 }
+      - { role: operations_manager, level: senior, count: 1 }
+      - { role: finance_manager, level: senior, count: 1 }
+    products:
+      - name: Northwind
+        category: b2b_saas
+        quality: 65
+        features: 350
+        brand: 40
+        segments: { smb: { price_dollars: 60, customers: 10000 }, mid_market: { price_dollars: 1000, customers: 700 } }
+    goal: { kind: tutorial, text: "Buy a company and integrate it" }
+    deadline: [2020, 12]
+    steps:
+      - key: buy
+        text: Close an acquisition
+        hint: >-
+          On Competitors, pick a startup small enough to integrate, start due diligence, then
+          make an offer or negotiate one. Closing takes a few months after the offer is agreed.
+        screen: competitors
+        check: acquired
+      - key: integrate
+        text: Integrate what you bought
+        hint: >-
+          Choose Integrate with the offer: its products and key people move into your company.
+          Keep an eye on morale while the cultures settle.
+        screen: competitors
+        check: integrated
+    achievement:
+      key: tutorial_first_acquisition
+      label: Dealmaker
+      description: Completed the tutorial's fifth chapter.
+
+graduate:
+  key: tutorial_graduate
+  label: Graduate
+  description: Completed every chapter of the tutorial.

@@ -12,6 +12,7 @@ import { LoadError, Loading, ScreenTitle } from '../components/ScreenState';
 import { useLlmSettings, useSaves, useUpdateLlmSettings, type LlmSettings } from '../hooks/api';
 import { useDesktop, useSetApiKey, type Desktop } from '../hooks/desktop';
 import { useOnboardingSettings, useUpdateOnboardingSettings } from '../hooks/onboarding';
+import { useHelpLevel, useSetHelpLevel } from '../hooks/tutorial';
 import { formatMoney } from '../lib/format';
 
 /** Settings (M6 wireframe): AI writing (Claude or offline templates, this calendar month's
@@ -38,6 +39,7 @@ export function SettingsScreen() {
       />
       {desktop?.desktop && <ApiKey d={desktop} />}
       <Onboarding />
+      {saveId && <HelpLevelPanel saveId={saveId} />}
       <section
         className="tst-panel"
         style={{ padding: '20px 24px', maxWidth: 760, marginTop: 16 }}
@@ -400,6 +402,40 @@ function Onboarding() {
           />
         </div>
       )}
+    </section>
+  );
+}
+
+/** M65: guided or expert for this game, as chosen at New game, changeable any time. Expert hides
+ * first-unlock cards, Getting started and the tutorial's coach; Guides and Explain stay. */
+function HelpLevelPanel({ saveId }: { saveId: string }) {
+  const level = useHelpLevel(saveId);
+  const set = useSetHelpLevel(saveId);
+  return (
+    <section
+      className="tst-panel"
+      style={{ padding: '20px 24px', maxWidth: 760, marginTop: 16 }}
+      aria-label="Help in this game"
+      data-testid="settings-help-level"
+    >
+      <h2 className="tst-ptitle" style={{ marginTop: 0 }}>
+        Help in this game
+      </h2>
+      <SegmentedControl
+        value={level.data ?? 'guided'}
+        disabled={level.isPending || set.isPending}
+        onChange={(v) => set.mutate(v === 'expert' ? 'expert' : 'guided')}
+        data={[
+          { value: 'guided', label: 'Guided' },
+          { value: 'expert', label: 'Expert' },
+        ]}
+        data-testid="setting-help-level"
+      />
+      <p className="tst-muted" style={{ fontSize: 12, margin: '6px 0 0' }}>
+        Guided shows a card the first time each system opens, the Getting started checklist and, in
+        a tutorial chapter, the coach. Expert shows none of them; Guides and Explain stay a click
+        away.
+      </p>
     </section>
   );
 }

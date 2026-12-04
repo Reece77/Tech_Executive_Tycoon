@@ -182,6 +182,9 @@ type GoalKind = Literal[
     # judged at the deadline: a child of the first head runs the company as its head (not a
     # professional CEO, 45.5), and the family holds control (family.control_bp, 45.6)
     "family_succession",
+    # M65: the tutorial's checklist, every step at once (tst.sim.modes.tutorial); a tutorial
+    # chapter's own, never a scenarios.yaml or custom goal
+    "tutorial",
 ]
 
 

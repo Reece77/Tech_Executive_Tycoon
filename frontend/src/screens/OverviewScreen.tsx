@@ -11,6 +11,7 @@ import {
   WhatNextPanel,
 } from '../components/OnboardingPanels';
 import { PressPanels } from '../components/PressPanels';
+import { CoachPanel } from './onboarding/CoachPanel';
 import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
 import { useOverview, type Overview, type OverviewBreakdowns } from '../hooks/api';
 import {
@@ -82,6 +83,7 @@ export function OverviewScreen() {
       <ScreenTitle>Overview</ScreenTitle>
       {/* M29 (42.2-42.4): one Overview */}
       <OverviewAlerts saveId={saveId} overview={data} />
+      <CoachPanel saveId={saveId} />
       <GettingStartedPanel saveId={saveId} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' }}>
         <div style={{ flex: '2 1 420px', display: 'grid' }}>
