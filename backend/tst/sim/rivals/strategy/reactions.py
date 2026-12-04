@@ -8,6 +8,7 @@ is the same generator's next draw. Poaching is M63's (`poaching.py`); M62 sets i
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
@@ -17,6 +18,7 @@ from simcore.kernel.money import times
 from tst.sim.data_models import Balance, CategoryDef, GameData
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.products.models import Product, ProductSegment
+from tst.sim.research import levels
 from tst.sim.research.history_eras import category_open
 from tst.sim.rivals.models import RivalMove, stream_key
 from tst.sim.rivals.setup import main_category
@@ -464,20 +466,43 @@ def research_programme(
     data: GameData,
 ) -> tuple[GameState, tuple[RivalMove, ...]]:
     """A research-led archetype with no research running starts one this month with chance
-    strategy.research_rate x (a.research - 1), in its domain of highest need (ties by domain);
-    21.6's research action otherwise, news included."""
+    strategy.research_rate x (a.research - 1), in its domain of highest need (ties by domain)
+    among those where its level is more than strategy.research_margin below the threshold of
+    the domain's next era not yet here, dynasty years' included; 21.6's research action
+    otherwise, news included. A programme so never pulls an era forward itself."""
     from tst.sim.research.rivals import research_needs, researching, start_research
 
     rate = balance.strategy.research_rate * max(0.0, arch.research - 1)
     if rate <= 0 or researching(state, company.id):
         return state, ()
-    needs = research_needs(state, company, balance, data)
-    if not needs or _draw(rng, state, company, PROGRAMME) >= min(1.0, rate):
+    if _draw(rng, state, company, PROGRAMME) >= min(1.0, rate):
+        return state, ()
+    margin = balance.strategy.research_margin
+    needs = [
+        n
+        for n in research_needs(state, company, balance, data)
+        if levels.level(state, data, balance, company.id, n.domain) + margin
+        < _next_threshold(state, data, balance, n.domain)
+    ]
+    if not needs:
         return state, ()
     domain = min(needs, key=lambda n: (-n.need, n.domain)).domain
     state, detail = start_research(state, company, domain, balance, data)
     state, move = _record(state, company, "research", detail, None, domain)
     return state, (move,)
+
+
+def _next_threshold(state: GameState, data: GameData, balance: Balance, domain: str) -> float:
+    """The lowest 21.4 threshold of the domain's eras not yet here (infinite when all are);
+    M37's gate is not read, so the bound is the same with dynasty years shifted."""
+    return min(
+        (
+            levels.threshold(data, balance, e)
+            for e in levels.eras_in(data, domain)
+            if state.era_arrival(e.key) is None
+        ),
+        default=math.inf,
+    )
 
 
 # --- The month (67.4) ------------------------------------------------------------------------

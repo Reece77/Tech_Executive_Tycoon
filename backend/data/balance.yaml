@@ -667,6 +667,7 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
     confidence: [1.0, 3.0] # score margin: low below, high above, medium between
   moves_kept: 120 # months of price-war and copy records kept
   research_rate: 0.5 # 67.1: a research-led archetype with no research running starts one a month with this chance x (its research lever - 1) (premium innovator 1.8: 0.4 a month; M62 tuning 0.5 -> 1.0 -> 0.5: at 1.0 rivals pulled a dynasty-years era to December 2039 in M43r's reference arm), so research share follows the strategy (67.8 target 1)
+  research_margin: 15 # lead points: a programme starts only in a domain where the rival's level is more than this below the threshold of the domain's next era not yet here (dynasty years' included), so a programme never pulls an era forward itself; one project adds at most about 6 x 1.6 + a 5-point breakthrough (M62: without it, research-led rivals held device leads near 60 and, in M37's reference arm, pulled brain-computer interfaces to 2028)
   hard_rivals_mult: 2.0 # x every reaction's chance in a Hard rivals game (67.9), which plays 67 from its first month
 relations: # 67.5: a ledger of relations between companies, -100 to +100 (M62)
   decay: 0.25 # share of the score lost each January (toward 0)

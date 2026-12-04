@@ -4595,7 +4595,7 @@ A rival holds one **archetype** at a time: `cost_leader`, `premium_innovator`, `
 | --- | --- | --- |
 | price factor | 15.3's entry price; 67.2's price target | `p_ref × a.price_factor` (replacing `rivals.price_factor[personality]`) |
 | actions | 15.3's weights | `w(action) = w_personality(action) × a.actions[action]` (missing = 1) |
-| research share | 21.6's research weight and need; the research programme | `rnd.rival.weights[personality] × a.research`, need `× min(1, a.research)`; and, with no research running and a research domain, a programme start each month with chance `strategy.research_rate × max(0, a.research − 1)` in its domain of highest need (ties by domain; stream `strategy`, key `(1, *rival key, month, 3)`), news as 21.6's |
+| research share | 21.6's research weight and need; the research programme | `rnd.rival.weights[personality] × a.research`, need `× min(1, a.research)`; and, with no research running and a research domain, a programme start each month with chance `strategy.research_rate × max(0, a.research − 1)` in its domain of highest need when that need is above 0 (ties by domain; stream `strategy`, key `(1, *rival key, month, 3)`), news as 21.6's |
 | entry rule | enter a segment (15.3), a region (19.6) | weight `× a.entry` |
 | acquisition appetite | 28.6's quarterly purchase | `mna.rival_rate × a.acquisition` (at most 1) |
 | capex share | a feature or quality push's builder growth | `rivals.push_pool_growth × a.capex` |
