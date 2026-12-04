@@ -30,6 +30,7 @@ from tst.sim.state import (
     CompanyState,
     GameState,
     derived,
+    from_all,
     from_inputs,
     ultimate_owner,
     with_deal,
@@ -342,7 +343,8 @@ def _gainers(state: GameState, balance: Balance) -> dict[str, dict[int, float]]:
             row[product.company_id] = max(row.get(product.company_id, 0.0), gain)
         return out
 
-    return derived(state, "strategy_gainers", index)
+    key = ("strategy_gainers", balance.rivals.window_turns, floor)
+    return from_all((state.segment_shares, state.products), key, index)
 
 
 def _top_gain(state: GameState, balance: Balance) -> dict[str, float]:
@@ -360,7 +362,8 @@ def _top_gain(state: GameState, balance: Balance) -> dict[str, float]:
             out[product.category] = max(out.get(product.category, gain), gain)
         return out
 
-    return derived(state, "strategy_top_gain", index)
+    key = ("strategy_top_gain", balance.rivals.window_turns)
+    return from_all((state.segment_shares, state.products), key, index)
 
 
 def _revenue(state: GameState, company_id: int) -> Fraction:

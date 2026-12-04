@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from tst.sim.data_models import Balance
 from tst.sim.products.models import SELLING
-from tst.sim.state import GameState, derived, from_inputs
+from tst.sim.state import GameState, derived, from_all, from_inputs
 
 
 def _customers(state: GameState) -> dict[str, dict[int, float]]:
@@ -91,4 +91,7 @@ def breakouts(state: GameState, balance: Balance) -> tuple[Breakout, ...]:
             out.append(Breakout(product_id, product.company_id, product.category, segment, gain))
         return tuple(sorted(out, key=lambda b: (-b.gain, b.product_id, b.segment)))
 
-    return derived(state, "strategy_breakouts", compute)
+    # kept while the share history and the products are the same objects (M60's budget: a
+    # rival's move makes a new state, not new shares)
+    key = ("strategy_breakouts", balance.rivals.window_turns, cb.growth, cb.min_share)
+    return from_all((state.segment_shares, state.products), key, compute)
