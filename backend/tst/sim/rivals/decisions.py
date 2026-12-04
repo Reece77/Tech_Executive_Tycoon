@@ -209,13 +209,22 @@ def remember_shares(state: GameState, balance: Balance) -> GameState:
 
 
 def share_change(state: GameState, product_id: int, segment: str, window: int) -> float | None:
-    """Share now minus share `window` months ago; None without that much history."""
-    for s in state.segment_shares:
-        if s.product_id == product_id and s.segment == segment:
-            if len(s.history) <= window:
-                return None
-            return s.history[-1] - s.history[-1 - window]
-    return None
+    """Share now minus share `window` months ago; None without that much history. From an
+    index kept per shares tuple (M62: each rival scanned every row for every segment); the
+    first row per product-segment, as the scan found it."""
+    shares = state.segment_shares
+
+    def index() -> dict[tuple[int, str], float | None]:
+        out: dict[tuple[int, str], float | None] = {}
+        for s in shares:
+            key = (s.product_id, s.segment)
+            if key not in out:
+                out[key] = (
+                    None if len(s.history) <= window else s.history[-1] - s.history[-1 - window]
+                )
+        return out
+
+    return from_inputs(shares, ("share_change", window), index).get((product_id, segment))
 
 
 # --- Costs and cash ---------------------------------------------------------------------------
@@ -351,6 +360,7 @@ def candidates(
     player = state.player.id
     player_products = [p for p in state.company_products(player) if p.status == "live"]
     arch = levers(state, company, balance, data)  # M62 (67.2): prices steer toward its target
+    target: list[int | None] = []  # player_target, found at most once a call
     for product in sorted(state.company_products(company.id), key=lambda p: p.id):
         if product.status != "live":
             continue
@@ -426,7 +436,9 @@ def candidates(
                 ),
                 default=0.0,
             )
-            has_target = gain > 0 and player_target(state, balance, data) is not None
+            if gain > 0 and not target:  # the state is the same for every segment: once
+                target.append(player_target(state, balance, data))
+            has_target = gain > 0 and target[0] is not None
             out.append(
                 Candidate("poach", f.need_poach(gain, has_target, need), product.id, seg_key)
             )
