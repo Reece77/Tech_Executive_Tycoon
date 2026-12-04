@@ -478,25 +478,35 @@ def react(
     state, started = research_programme(state, company, arch, rng, balance, data)
     moves = (*moves, *started)
     mult = reaction_mult(state, balance)
+    # Each reaction's draw is a pure function of its own key, so it is drawn before its
+    # trigger is searched, and the search runs only when the draw could pass (M60's budget;
+    # the same reactions fire as when the trigger came first)
     if arch.price_war > 0:
-        target = war_target(state, company, balance, data)
+        u = _draw(rng, state, company, PRICE_WAR)
+        p = arch.price_war * mult  # money-exact: ratio (a monthly chance)
+        # the relation factor is at most 1 + grudge (a score of -100); the margin keeps float
+        # rounding from skipping a war that would fire
+        ceiling = p * (1 + balance.relations.grudge) * (1 + 1e-9)  # tunable-exempt: rounding
+        target = war_target(state, company, balance, data) if u < min(1.0, ceiling) else None
         if target is not None:
-            p = arch.price_war * mult  # money-exact: ratio (a monthly chance)
             p *= relation_factor(state, company.id, target.other.company_id, balance)
-            if _draw(rng, state, company, PRICE_WAR) < min(1.0, p):
+            if u < min(1.0, p):
                 state, move = start_price_war(state, company, target, balance, data)
                 return state, (*moves, move)
     if arch.copy_ > 0:
-        source = copy_source(state, company, balance, data)
-        if source is not None:
-            gen = _gen(rng, state, company, COPY)
-            if float(gen.random()) < min(1.0, arch.copy_ * mult):
+        gen = _gen(rng, state, company, COPY)
+        if float(gen.random()) < min(1.0, arch.copy_ * mult):
+            source = copy_source(state, company, balance, data)
+            if source is not None:
                 return plan_copy(state, company, source, float(gen.random()), balance), moves
-    if arch.buy_threat > 0 and company.rival_key[:1] != (2,) and not company.is_startup:
+    if (
+        arch.buy_threat > 0
+        and company.rival_key[:1] != (2,)
+        and not company.is_startup
+        and _draw(rng, state, company, BUY_THREAT) < min(1.0, arch.buy_threat * mult)
+    ):
         found = threat(state, company, balances, balance, data)
-        if found is not None and _draw(rng, state, company, BUY_THREAT) < min(
-            1.0, arch.buy_threat * mult
-        ):
+        if found is not None:
             state, move = buy(state, company, *found)
             return state, (*moves, move)
     return state, moves
