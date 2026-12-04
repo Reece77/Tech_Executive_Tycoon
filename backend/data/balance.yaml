@@ -4151,10 +4151,10 @@ careers: # 68: people depth (M63, v7 lane A2): ambitions, stated wishes, progres
     spread: 0.10 # the aspiration is R x (1 + this) (share; 58.2's zones) (A)
     walk_morale: 4.0 # morale points a walked-out renewal or raise talk costs (A)
   poach: # 68.7: a rival's approach, the person's side
-    money_weight: 2.0 # +score x (offer / salary - 1) with money among the ambitions (A)
-    title_pull: 0.5 # +score with title and title_months or more at their level (A)
-    stability_hold: 0.5 # -score with stability (A)
-    unmet_pull: 0.3 # +score x max(0, -s) for each other ambition (A)
+    money_weight: 1.0 # +score x (offer / salary - 1) with money among the ambitions (A; 2.0 -> 1.0: M8's support guard, rule 2)
+    title_pull: 0.25 # +score with title and title_months or more at their level (A; 0.5 -> 0.25)
+    stability_hold: 0.25 # -score with stability (A; 0.5 -> 0.25)
+    unmet_pull: 0.15 # +score x max(0, -s) for each other ambition (A; 0.3 -> 0.15)
     tell_base: 0.75 # chance the person tells the player of an approach (A)
     tell_loyalty: 0.25 # ...plus this x (loyalty - 10.5) / 9.5 (A)
     tell_trust: 0.2 # ...plus this x trust / 100 (A)
@@ -4179,7 +4179,7 @@ promises: # 68.5: promises to a person made in a one-to-one (promotion keeps tal
   memory_years: 2 # years a broken promise is remembered
   memory_morale: 3.0 # morale points off the target while remembered (A)
   leave_mult: 2.0 # x the resignation chance while remembered (68.9 target 2) (A)
-  memory_pull: 0.75 # + a rival approach's score while remembered (A)
+  memory_pull: 0.375 # + a rival approach's score while remembered (A; 0.75 -> 0.375)
   key_ca: 120 # a key person from this current ability (also seat holders and unit leads)
 mentoring: # 68.4: mentor pairs. A = an assumption, tuned only for 68.9 target 3
   max_mentees: 2 # mentees a mentor takes at most
