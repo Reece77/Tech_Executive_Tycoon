@@ -31,11 +31,20 @@ export async function setupGame(page: Page, opts: SetupOptions): Promise<string>
  * as a dialog the month the system opens. A guided player reads it and closes it; flows about
  * something else close it whenever it covers what they click next. */
 export async function closeCards(page: Page): Promise<void> {
+  // Two systems opening in one month show two cards, one after the other: each call closes the
+  // card in front and waits for it to be marked seen; Playwright calls again if the next one
+  // takes its place (so the handler does not wait for the dialog to go).
   await page.addLocatorHandler(
     page.getByRole('dialog').filter({ has: page.getByTestId('card-close') }),
     async (card) => {
-      await card.getByTestId('card-close').click();
+      await Promise.all([
+        page.waitForResponse(
+          (r) => r.request().method() === 'POST' && r.url().endsWith('/cards/seen'),
+        ),
+        card.getByTestId('card-close').first().click(),
+      ]);
     },
+    { noWaitAfter: true },
   );
 }
 
