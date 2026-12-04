@@ -59,7 +59,7 @@ test('(b) a price war in the news after undercutting a cost leader', async ({ pa
   await page.goto(`/game/${save}/competitors/${rival.company_id}`);
   await expect(page.getByText(/started a price war on/).first()).toBeVisible();
   await page.goto(`/game/${save}/competitors/intelligence`);
-  await page.getByRole('textbox').first().fill(rival.name);
+  await page.getByTestId('table-filter').fill(rival.name);
   await page
     .getByTestId('intel-row')
     .filter({ hasText: rival.name })
