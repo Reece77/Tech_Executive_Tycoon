@@ -7,7 +7,7 @@ How the pull-request checks run (M59). Locally nothing changes: `make check`, `m
 
 | Workflow | Job | Runs | Limit |
 | --- | --- | --- | --- |
-| `check.yml` (every push and pull request) | `check (shard N/6)`, N = 1-6 (four until M63) | `make check-ci-N`: a sixth of the backend tests (`-n auto`, `--shard N/6`), plus ruff and mypy (1), the API sync (2) or the front end's lint, types and tests (3) | 30 min |
+| `check.yml` (every push and pull request) | `check (shard N/8)`, N = 1-8 (six until M62, four until M63) | `make check-ci-N`: an eighth of the backend tests (`-n auto`, `--shard N/8`), plus ruff and mypy (1), the API sync (2) or the front end's lint, types and tests (3) | 30 min |
 | | `check (timing)` | `make check-timing`: the 9 turn-time budgets, `-n 0`, alone on their runner, with the late v6 saves restored from the cache (M60) | 30 min |
 | | **`check`** | needs the five above; fails unless all succeeded | 5 min |
 | `e2e.yml` (pull requests into main, pushes to main, on demand) | `e2e (shard N/4)` | `make e2e-shard SHARD=N`: `playwright test --shard=N/4`, with its own API, launcher, Vite server and save folder | 45 min |
