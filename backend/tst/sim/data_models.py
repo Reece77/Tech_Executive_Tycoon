@@ -88,6 +88,12 @@ from tst.sim.modes.tutorial_config import (
 )
 from tst.sim.negotiation.config import LlmBalance, NegotiationBalance
 from tst.sim.org.voice_data import Voice
+from tst.sim.people.careers_config import (
+    CareersBalance,
+    ChemistryBalance,
+    MentoringBalance,
+    PromisesBalance,
+)
 from tst.sim.pharma.config import PharmaBalance, PharmaFile
 from tst.sim.platforms.config import PlatformsBalance, PlatformsFile
 from tst.sim.power.config import PowerFile
@@ -402,6 +408,8 @@ ENERGY_ACTIONS = (
     "remove_executive",  # M8 (18.3)
     "set_product_division",  # M8 (18.1)
     "set_shared_services",  # M8 (18.4)
+    "assign_mentor",  # M63 (68.4)
+    "end_mentoring",  # M63 (68.4)
 )
 CHANNELS = ("network", "job_post", "recruiter")  # formulas.md section 7
 HIRING_LEVELS = ("junior", "mid", "senior", "staff")
@@ -1459,6 +1467,10 @@ class Balance(_Frozen):
     llm: LlmBalance  # M47 (ADR-0023): the conversations' own monthly LLM cap
     meetings: MeetingsBalance  # M48 (formulas.md 59): board meetings, earnings calls, investor days
     talks: TalksBalance  # M49 (formulas.md 61): interviews, crisis conferences, one-to-ones
+    careers: CareersBalance  # M63 (formulas.md 68): ambitions, contract talks, reasons
+    promises: PromisesBalance  # M63 (68.5): promises to a person
+    mentoring: MentoringBalance  # M63 (68.4): mentor pairs
+    chemistry: ChemistryBalance  # M63 (68.4): a unit's chemistry
 
     @model_validator(mode="after")
     def _check_difficulties(self) -> Balance:
@@ -2227,6 +2239,10 @@ INBOX_TEMPLATE_KEYS = (
     "promise_broken",
     "rival_statement",  # M14b (29.4)
     "replace_started",  # M14b (29.5)
+    "raise_request",  # M63 (68.3)
+    "person_promise_kept",  # M63 (68.5)
+    "person_promise_broken",
+    "promise_broken_reaction",
 )
 
 

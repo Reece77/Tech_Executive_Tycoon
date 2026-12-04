@@ -16,6 +16,7 @@ from tst.api.app import create_app
 from tst.config import Settings, get_settings
 from tst.db import migrate
 from tst.db.custom_io import CustomScenarioMismatchError, stored_custom
+from tst.db.models import SCHEMA_VERSION
 from tst.db.repository import create_save
 from tst.loader import LoadedData
 from tst.profile import results
@@ -116,7 +117,7 @@ def test_0071_sets_a_late_start_saves_start_month(tmp_path: Path, loaded: Loaded
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT start_turn, schema_version FROM save_meta").fetchone() == (
             60,
-            71,
+            SCHEMA_VERSION,  # the head: 0071 or any later migration (M63: 0072)
         )
     with closing(sqlite3.connect(plain)) as conn:
         assert conn.execute("SELECT start_turn FROM save_meta").fetchone() == (0,)

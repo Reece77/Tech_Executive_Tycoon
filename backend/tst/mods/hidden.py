@@ -25,6 +25,8 @@ WITHHELD_NAMES: Final = frozenset(
         "range_factor",
         "sensitivity",
         "team_factor",
+        # M63 (68.10): how a person's hidden ambitions are drawn (balance.yaml careers.ambitions)
+        "ambitions",
         "acceptance_probability",
         "affinity",
         "anthropic_api_key",

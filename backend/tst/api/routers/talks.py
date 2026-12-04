@@ -33,6 +33,7 @@ from tst.conversations.talk_view import PublicMove
 from tst.db import repository
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
+from tst.sim.people.approaches import known
 from tst.sim.press.promises import TALK_KINDS, talk_words
 from tst.sim.state import GameState
 
@@ -116,7 +117,7 @@ def _people(state: GameState, data: LoadedData, held: dict[int, str]) -> list[Ta
     approached = {
         a.person_id: state.company(a.rival_id).name
         for a in state.approaches
-        if a.status == "pending" and a.made_turn < state.turn
+        if a.status == "pending" and a.made_turn < state.turn and known(state, a.id)
     }
     out = []
     for e in sorted(state.staff(cid), key=lambda e: e.person_id):

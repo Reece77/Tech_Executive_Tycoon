@@ -354,6 +354,18 @@ templates:
   promotion_kept: # M49 (61.2)
     title: "Promise kept: {promise}"
     body: "You said you would {promise}, and you did. Their morale and loyalty rise."
+  raise_request: # M63 (68.3)
+    title: "{name} has asked for a raise"
+    body: "{name} feels underpaid and has asked to talk about their pay. Open contract talks from their page within {months} months, or the request lapses and their morale falls."
+  promise_broken_reaction: # M63 (68.5): a key person
+    title: "{name} took the broken promise badly"
+    body: "You promised to {promise}, and it has not happened. {name} {reaction}. They will remember it for {years} years."
+  person_promise_kept: # M63 (68.5)
+    title: "Promise kept: {promise}"
+    body: "You said you would {promise}, and you did. Their morale, loyalty and trust in you rise."
+  person_promise_broken: # M63 (68.5)
+    title: "Promise broken: {promise}"
+    body: "You said you would {promise}, and it has not happened. Their morale, loyalty and trust in you fall sharply, and they will remember it."
   promotion_broken: # M49 (61.2)
     title: "Promise broken: {promise}"
     body: "You said you would {promise}, and it has not happened. Their morale and loyalty fall, and they are more likely to leave."

@@ -36,6 +36,7 @@ from tst.sim.negotiation.actions import (
 )
 from tst.sim.negotiation.config import DealKind
 from tst.sim.negotiation.models import BP, Counterpart, DealRef, TermSpec
+from tst.sim.people.contracts import AgreeContract
 from tst.sim.pharma.actions import LicenseAsset, OutLicense
 from tst.sim.power.actions import SignPpa
 from tst.sim.rng import RngFactory
@@ -54,6 +55,7 @@ type Agreement = (
     | AgreeSettlement
     | LicenseAsset
     | OutLicense
+    | AgreeContract
 )
 
 PRICE: Final = "price"  # tunable-exempt: the one term's key
@@ -562,6 +564,40 @@ def _licence_out(state: GameState, params: Params, balance: Balance, data: GameD
     return Deal("licence_out", params, ref, 0)
 
 
+def _contract(
+    state: GameState, params: Params, rng: RngFactory, balance: Balance, data: GameData
+) -> Deal:
+    """68.6: salary a year against the person's reservation (HIDDEN, the zone only)."""
+    from tst.sim.people import contracts as pc
+    from tst.sim.people.careers_config import OCCASIONS
+
+    occasion, pid, package, _v, r = pc.reservation_cents(state, params, rng, balance, data)
+    aspiration = r + times(r, balance.careers.contract.spread)
+    person = state.person(pid)
+    name = _person_name(state, pid)
+    e = state.employment_of(pid)
+    role_key = e.role if e is not None and occasion in pc.EMPLOYEE_OCCASIONS else person.role
+    role = data.role(role_key).label.lower() if role_key else "employee"
+    level = e.level if e is not None and occasion in pc.EMPLOYEE_OCCASIONS else person.level
+    ref = DealRef(
+        kind="contract",
+        key=(OCCASIONS.index(occasion), pid),
+        subject=f"Contract: {name} ({occasion})",
+        terms=(_cents("Salary a year", "lower"),),
+        medians=((aspiration + r) // 2,),
+        counterpart=Counterpart(
+            name,
+            f"{level or ''} {role}".strip(),
+            state.player.name,
+            f"person:{pid}",
+            person_id=pid,
+        ),
+        facts=pc.contract_facts(state, occasion, pid, package, balance),
+        zones=((aspiration, r),),
+    )
+    return Deal("contract", params, ref, pid)
+
+
 def deal_for(
     state: GameState,
     kind: DealKind,
@@ -597,6 +633,8 @@ def deal_for(
                 return _licence_in(state, params, data)
             case "licence_out":
                 return _licence_out(state, params, balance, data)
+            case "contract":  # M63 (68.6)
+                return _contract(state, params, rng, balance, data)
     except NegotiationRuleError:
         raise
     except SimError as exc:  # the deal's own rule (a quote it refuses, a missing good)
@@ -676,11 +714,30 @@ def agreement(deal: Deal, terms: tuple[int, ...], actor_id: int, base: float) ->
                 bool(p.get("co_develop", False)),
                 upfront_cents=v,
             )
+        case "contract":  # M63 (68.6): a hire agrees by its offer, an employee by contract
+            occasion = str(p.get("occasion", ""))
+            if occasion in ("hire", "poach"):
+                return MakeOffer(
+                    actor_id, deal.deal_id, v, int(p.get("equity_bp", 0) or 0), agreed=True
+                )
+            return AgreeContract(
+                actor_id,
+                deal.deal_id,
+                occasion,
+                v,
+                int(p.get("equity_bp", 0) or 0),
+                bool(p.get("title", False)),
+                int(p.get("term", 0) or 0),
+                int(p.get("approach_id", 0) or 0),
+            )
     raise NegotiationRuleError(f"unknown deal kind {deal.kind!r}")
 
 
 def walk_away(deal: Deal, actor_id: int, balance: Balance) -> WalkAway:
-    return WalkAway(actor_id, deal.kind, deal.deal_id, balance.negotiation.cooldown_months)
+    occasion = str(deal.params.get("occasion", "")) if deal.kind == "contract" else ""
+    return WalkAway(
+        actor_id, deal.kind, deal.deal_id, balance.negotiation.cooldown_months, occasion
+    )
 
 
 def negotiator(state: GameState, balance: Balance) -> tuple[dict[str, float], tuple[str, ...]]:
