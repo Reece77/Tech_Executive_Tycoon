@@ -6,15 +6,8 @@ import { destinationOf, hotkeyOf, screenOf, sideGroups } from '../lib/nav';
 // with its G + letter key. A destination links to its first open tab; the destination on screen
 // lists its open tabs beneath it. Locked screens are hidden (42.1) until they unlock or Settings'
 // Show everything is on; a destination with no open tab, and a group with none, are left out.
-export function LeftNav({
-  saveId,
-  unread,
-  onSearch,
-}: {
-  saveId: string;
-  unread: number;
-  onSearch?: () => void;
-}) {
+// M66: search moved to the top bar.
+export function LeftNav({ saveId, unread }: { saveId: string; unread: number }) {
   const unlocked = useUnlockedKeys(saveId);
   const { pathname } = useLocation();
   const here = pathname.replace(`/game/${saveId}/`, '');
@@ -22,24 +15,6 @@ export function LeftNav({
   const screen = screenOf(here)?.path;
   return (
     <nav className="tst-nav" aria-label="Game screens">
-      {onSearch && (
-        <button
-          type="button"
-          className="tst-navlink"
-          onClick={onSearch}
-          data-testid="palette-open"
-          style={{
-            border: '1px solid var(--tst-rule)',
-            background: 'transparent',
-            cursor: 'pointer',
-          }}
-        >
-          Go to…
-          <span className="tst-muted" style={{ marginLeft: 'auto', fontSize: 11 }}>
-            Ctrl+K
-          </span>
-        </button>
-      )}
       {sideGroups(unlocked).map((group) => (
         <div key={group.key} className="tst-navgroup" data-testid={`nav-group-${group.key}`}>
           <div

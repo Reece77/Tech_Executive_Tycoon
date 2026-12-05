@@ -1,4 +1,4 @@
-import { Button, Loader } from '@mantine/core';
+import { Button, Loader, Menu } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { FinanceSummary, Overview } from '../hooks/api';
@@ -18,6 +18,8 @@ interface Props {
   untilRunning?: boolean;
   onHoliday?: () => void;
   onCoo?: () => void;
+  onSearch?: () => void; // M66: the command palette (Ctrl+K)
+  onHelp?: () => void; // M66: the shortcut list, from the menu
 }
 
 const BADGE = {
@@ -28,6 +30,7 @@ const BADGE = {
   borderRadius: 4,
   padding: '4px 10px',
   textDecoration: 'none',
+  whiteSpace: 'nowrap',
 } as const;
 
 /** Orange while cash is negative (M4b); links to the bridge offer when one is open. */
@@ -39,7 +42,7 @@ function InsolventBadge({ saveId, summary }: { saveId: string; summary?: Finance
     : `Cash is below zero${months ? ` at ${months} month end${months === 1 ? '' : 's'} in a row` : ''}. Three in a row is bankruptcy.`;
   return (
     <Link
-      to={`/game/${saveId}/finance/fundraising`}
+      to={`/game/${saveId}/capital/fundraising`}
       style={BADGE}
       title={title}
       data-testid="insolvent-badge"
@@ -51,7 +54,7 @@ function InsolventBadge({ saveId, summary }: { saveId: string; summary?: Finance
 
 function Stat({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       <span className="tst-ptitle" style={{ margin: 0, fontSize: 11, fontWeight: 400 }}>
         {label}
       </span>
@@ -74,12 +77,12 @@ export function EnergyMeter({
   const tip = adjustments.length ? adjustments.map((a) => a.label).join('\n') : undefined;
   return (
     <div
-      style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 140 }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 104, flexShrink: 0 }}
       title={tip}
       data-testid="energy-meter"
     >
       <span className="tst-ptitle" style={{ margin: 0, fontSize: 11, fontWeight: 400 }}>
-        Founder energy{' '}
+        <span title="Founder energy">Energy</span>{' '}
         <span className="tst-num" style={{ color: 'var(--tst-text)' }} data-testid="energy">
           {energy} / {max}
         </span>
@@ -124,7 +127,7 @@ export function StressMeter({ stress }: { stress: Stress }) {
       : 'var(--tst-accent)';
   return (
     <div
-      style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 120 }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 84, flexShrink: 0 }}
       title={tip}
       data-testid="stress-meter"
       data-burnout={stress.burnout}
@@ -175,6 +178,8 @@ export function TopBar({
   untilRunning = false,
   onHoliday,
   onCoo,
+  onSearch,
+  onHelp,
 }: Props) {
   const ended = overview !== undefined && overview.game_state !== 'active';
   const blocked = blocking + proposals > 0;
@@ -185,115 +190,110 @@ export function TopBar({
       : '',
   ].filter(Boolean);
   const blockText = `Answer ${parts.join(' and ')} first`;
+  // M66: one row at 1440 wide (docs/ui/audit.md finding 1): the company, the month's figures,
+  // then search, the COO, Settings, Until needed, Continue and the menu (Holiday, Saves, the
+  // main menu, the shortcuts). Nothing wraps; the company name gives way first.
   return (
-    <header
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 24,
-        padding: '12px 20px',
-        background: 'var(--tst-panel)',
-        borderBottom: '1px solid var(--tst-border)',
-      }}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <header className="tst-topbar" data-testid="top-bar">
+      <div className="tst-topbar-company">
         <Link
           to="/"
           style={{
             color: 'var(--tst-text)',
             textDecoration: 'none',
-            fontSize: 16,
+            fontSize: 15,
             fontWeight: 700,
           }}
+          className="tst-ellipsis"
           data-testid="company-name"
           title="Back to saved games"
         >
           {overview?.company_name ?? '…'}
         </Link>
-        <span className="tst-muted" style={{ fontSize: 12 }} data-testid="stage">
+        <span className="tst-muted tst-ellipsis" style={{ fontSize: 11 }} data-testid="stage">
           {overview ? `Stage ${overview.stage} · ${overview.stage_label}` : ' '}
         </span>
       </div>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 28,
-          marginLeft: 'auto',
-          alignItems: 'center',
-        }}
-      >
-        <Stat label="Date">
-          <span className="tst-num" style={{ fontSize: 15 }} data-testid="game-date">
-            {overview?.date_label ?? '…'}
+      <Stat label="Date">
+        <span className="tst-num tst-topbar-value" data-testid="game-date">
+          {overview?.date_label ?? '…'}
+        </span>
+      </Stat>
+      <Stat label={<Term term="kpi.cash">Cash</Term>}>
+        {overview ? (
+          <OverviewTip saveId={overview.save_id} which="cash" title="Last month's change in cash">
+            <span
+              className="tst-num tst-topbar-value"
+              style={{ color: overview.cash_cents < 0 ? 'var(--tst-warn)' : undefined }}
+              data-testid="top-cash"
+            >
+              {formatMoneyWhole(overview.cash_cents)}
+            </span>
+          </OverviewTip>
+        ) : (
+          <span className="tst-num tst-topbar-value" data-testid="top-cash">
+            …
           </span>
-        </Stat>
-        <Stat label={<Term term="kpi.cash">Cash</Term>}>
-          {overview ? (
-            <OverviewTip saveId={overview.save_id} which="cash" title="Last month's change in cash">
-              <span
-                className="tst-num"
-                style={{
-                  fontSize: 15,
-                  color: overview.cash_cents < 0 ? 'var(--tst-warn)' : undefined,
-                }}
-                data-testid="top-cash"
-              >
-                {formatMoneyWhole(overview.cash_cents)}
-              </span>
-            </OverviewTip>
-          ) : (
-            <span className="tst-num" style={{ fontSize: 15 }} data-testid="top-cash">
-              …
-            </span>
-          )}
-        </Stat>
-        {overview && !ended && overview.cash_cents < 0 && (
-          <InsolventBadge saveId={overview.save_id} summary={summary} />
         )}
-        {overview && !ended && (overview.deals_due ?? 0) > 0 && (
-          // an M14 follow-up (M15b): a review, closing or blocked deal is one click away
-          <Link
-            to={`/game/${overview.save_id}/finance/deals`}
-            data-testid="top-deals"
-            style={{ fontSize: 13 }}
+      </Stat>
+      <Stat label={<Term term="kpi.runway">Runway</Term>}>
+        {overview ? (
+          <OverviewTip saveId={overview.save_id} which="runway" title="Runway">
+            <span
+              className="tst-num tst-topbar-value"
+              style={{ color: overview.runway_low ? 'var(--tst-warn)' : undefined }}
+              data-testid="top-runway"
+            >
+              {formatRunway(overview.runway_months)}
+            </span>
+          </OverviewTip>
+        ) : (
+          <span className="tst-num tst-topbar-value" data-testid="top-runway">
+            …
+          </span>
+        )}
+      </Stat>
+      {overview && !ended && (
+        <EnergyMeter
+          energy={overview.energy.energy}
+          max={overview.energy.max}
+          adjustments={overview.energy.adjustments}
+        />
+      )}
+      {overview?.stress && !ended && <StressMeter stress={overview.stress} />}
+      {overview && !ended && overview.cash_cents < 0 && (
+        <InsolventBadge saveId={overview.save_id} summary={summary} />
+      )}
+      {overview && !ended && (overview.deals_due ?? 0) > 0 && (
+        // an M14 follow-up (M15b): a review, closing or blocked deal is one click away
+        <Link
+          to={`/game/${overview.save_id}/group/deals`}
+          data-testid="top-deals"
+          style={{ fontSize: 13, whiteSpace: 'nowrap' }}
+        >
+          Deals: {overview.deals_due} due
+        </Link>
+      )}
+      {ended && overview && (
+        <Link to={`/game/${overview.save_id}/over`} style={BADGE} data-testid="game-over-badge">
+          {overview.game_state === 'campaign_end' ? 'Campaign summary' : 'Game over'}
+        </Link>
+      )}
+      <div className="tst-topbar-actions">
+        {onSearch && (
+          <Button
+            variant="default"
+            size="sm"
+            onClick={onSearch}
+            title="Search and go to any screen (Ctrl+K)"
+            data-testid="palette-open"
           >
-            Deals: {overview.deals_due} due
-          </Link>
-        )}
-        <Stat label={<Term term="kpi.runway">Runway</Term>}>
-          {overview ? (
-            <OverviewTip saveId={overview.save_id} which="runway" title="Runway">
-              <span
-                className="tst-num"
-                style={{ fontSize: 15, color: overview.runway_low ? 'var(--tst-warn)' : undefined }}
-                data-testid="top-runway"
-              >
-                {formatRunway(overview.runway_months)}
-              </span>
-            </OverviewTip>
-          ) : (
-            <span className="tst-num" style={{ fontSize: 15 }} data-testid="top-runway">
-              …
-            </span>
-          )}
-        </Stat>
-        {overview && !ended && (
-          <EnergyMeter
-            energy={overview.energy.energy}
-            max={overview.energy.max}
-            adjustments={overview.energy.adjustments}
-          />
-        )}
-        {overview?.stress && !ended && <StressMeter stress={overview.stress} />}
-        {ended && overview && (
-          <Link to={`/game/${overview.save_id}/over`} style={BADGE} data-testid="game-over-badge">
-            {overview.game_state === 'campaign_end' ? 'Campaign summary' : 'Game over'}
-          </Link>
+            Search
+            <span className="tst-kbd-hint">Ctrl K</span>
+          </Button>
         )}
         {overview && onCoo && (
-          <Button variant="default" h={44} onClick={onCoo} data-testid="coo-button">
+          <Button variant="default" size="sm" onClick={onCoo} data-testid="coo-button">
             Ask COO
           </Button>
         )}
@@ -302,40 +302,16 @@ export function TopBar({
             component={Link}
             to={`/game/${overview.save_id}/settings`}
             variant="default"
-            h={44}
+            size="sm"
             data-testid="settings-button"
           >
             Settings
           </Button>
         )}
-        {overview && (
-          // M64: Saves and Settings sit in the top bar, out of the side bar (key 0 still jumps)
-          <Button
-            component={Link}
-            to={`/game/${overview.save_id}/saves`}
-            variant="default"
-            h={44}
-            data-testid="saves-button"
-          >
-            Saves
-          </Button>
-        )}
-        {onHoliday && (
-          <Button
-            variant="default"
-            h={44}
-            onClick={onHoliday}
-            disabled={!overview || advancing || ended || blocked || away}
-            title="Skip quiet months: Continue until something needs you"
-            data-testid="holiday-button"
-          >
-            Holiday <span style={{ fontWeight: 400, opacity: 0.75, marginLeft: 6 }}>· H</span>
-          </Button>
-        )}
         {onContinueUntil && (
           <Button
             variant="default"
-            h={44}
+            size="sm"
             onClick={onContinueUntil}
             disabled={!overview || advancing || untilRunning || ended || blocked || away}
             title="Play months until something needs you, up to a year"
@@ -345,23 +321,73 @@ export function TopBar({
             <Term term="continue_until">Until needed</Term>
           </Button>
         )}
-        <Button
-          size="md"
-          radius="md"
-          h={44}
-          px={28}
-          onClick={onContinue}
-          disabled={!overview || advancing || ended || blocked || away}
-          title={blocked ? blockText : undefined}
-          leftSection={advancing ? <Loader size="xs" color="dark" /> : undefined}
-          data-testid="continue"
-        >
-          Continue <span style={{ fontWeight: 400, opacity: 0.75, marginLeft: 6 }}>· Space</span>
-        </Button>
-        {blocked && (
-          <span style={{ fontSize: 12, color: 'var(--tst-warn)' }} data-testid="continue-blocked">
-            {eventsHref ? <Link to={eventsHref}>{blockText}</Link> : blockText}
-          </span>
+        <div className="tst-topbar-continue">
+          <Button
+            size="sm"
+            radius="md"
+            px={18}
+            onClick={onContinue}
+            disabled={!overview || advancing || ended || blocked || away}
+            title={blocked ? blockText : undefined}
+            leftSection={advancing ? <Loader size="xs" color="dark" /> : undefined}
+            data-testid="continue"
+          >
+            Continue <span className="tst-kbd-hint">Space</span>
+          </Button>
+          {blocked && (
+            <span className="tst-topbar-blocked" data-testid="continue-blocked">
+              {eventsHref ? <Link to={eventsHref}>{blockText}</Link> : blockText}
+            </span>
+          )}
+        </div>
+        {overview && (
+          <Menu position="bottom-end" withinPortal>
+            <Menu.Target>
+              <Button variant="default" size="sm" data-testid="top-menu" aria-label="Menu">
+                Menu ▾
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {onHoliday && (
+                <Menu.Item
+                  onClick={onHoliday}
+                  disabled={!overview || advancing || ended || blocked || away}
+                  rightSection={<span className="tst-muted">H</span>}
+                  data-testid="holiday-button"
+                >
+                  Holiday: skip quiet months
+                </Menu.Item>
+              )}
+              <Menu.Item
+                component={Link}
+                to={`/game/${overview.save_id}/saves`}
+                rightSection={<span className="tst-muted">0</span>}
+                data-testid="saves-button"
+              >
+                Saves
+              </Menu.Item>
+              <Menu.Item
+                component={Link}
+                to={`/game/${overview.save_id}/settings`}
+                data-testid="menu-settings"
+              >
+                Settings
+              </Menu.Item>
+              {onHelp && (
+                <Menu.Item
+                  onClick={onHelp}
+                  rightSection={<span className="tst-muted">?</span>}
+                  data-testid="menu-shortcuts"
+                >
+                  Keyboard shortcuts
+                </Menu.Item>
+              )}
+              <Menu.Divider />
+              <Menu.Item component={Link} to="/" data-testid="menu-main">
+                Main menu
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
         )}
       </div>
     </header>

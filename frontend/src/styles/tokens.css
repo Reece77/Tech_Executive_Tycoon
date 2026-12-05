@@ -167,6 +167,71 @@ a {
   border-top: 1px solid var(--tst-border);
 }
 
+/* The top bar (M66): one row at 1440 wide. The company name gives way first (ellipsis); below
+   1100 px the actions may wrap under the figures. */
+.tst-topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 16px;
+  background: var(--tst-panel);
+  border-bottom: 1px solid var(--tst-border);
+}
+
+.tst-topbar-company {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 0 1 220px;
+}
+
+.tst-topbar-value {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.tst-topbar-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.tst-topbar-continue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.tst-topbar-blocked {
+  font-size: 11px;
+  color: var(--tst-warn);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.tst-kbd-hint {
+  font-weight: 400;
+  opacity: 0.7;
+  margin-left: 6px;
+  font-size: 11px;
+}
+
+.tst-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .tst-topbar {
+    flex-wrap: wrap;
+  }
+}
+
 /* Shell (M23c, playtest 5): the top bar and the side navigation stay put while the working
    pane scrolls on its own, at every width. The shell fills the window; only the nav and the
    main pane scroll. On narrow windows the nav becomes a strip under the top bar. */

@@ -127,6 +127,8 @@ export function GameLayout() {
         untilRunning={until.isPending}
         onHoliday={onHoliday}
         onCoo={() => setCooOpen(true)}
+        onSearch={() => setPaletteOpen(true)}
+        onHelp={() => setHelpOpen(true)}
       />
       {cooOpen && <CooPanel saveId={saveId} onClose={() => setCooOpen(false)} />}
       <AchievementToasts saveId={saveId} />
@@ -145,11 +147,7 @@ export function GameLayout() {
       {!ended && !away && <CriticalEventModal saveId={saveId} />}
       {!ended && !away && <SetAsideBanner saveId={saveId} />}
       <div className="tst-shell-body">
-        <LeftNav
-          saveId={saveId}
-          unread={overview.data?.unread_inbox ?? 0}
-          onSearch={() => setPaletteOpen(true)}
-        />
+        <LeftNav saveId={saveId} unread={overview.data?.unread_inbox ?? 0} />
         <main className="tst-main" data-testid="working-pane">
           <Breadcrumbs saveId={saveId} />
           <RunBy />
