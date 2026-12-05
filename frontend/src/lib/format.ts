@@ -131,3 +131,20 @@ export function formatCount(value: number, digits = 0): string {
 export function formatPercent(share: number, digits = 1): string {
   return `${(share * 100).toFixed(digits)}%`;
 }
+
+/** M66: a change with its sign: 3 -> "+3", -1.25 -> "-1.3" (`digits` places), 0 -> "0". */
+export function formatSigned(value: number, digits = 0): string {
+  const text = formatCount(Math.abs(value), digits);
+  if (Number(text.replace(/,/g, '')) === 0) return formatCount(0, digits);
+  return `${value < 0 ? '-' : '+'}${text}`;
+}
+
+/** M66: a value the API already gives in percent: 15.3 -> "15.3%" (`digits` places). */
+export function formatPercentValue(value: number, digits = 1): string {
+  return `${formatCount(value, digits)}%`;
+}
+
+/** M66: a change in a share with its sign: 0.012 -> "+1.2%", -0.05 -> "-5.0%". */
+export function formatSignedPercent(share: number, digits = 1): string {
+  return `${formatSigned(share * 100, digits)}%`;
+}

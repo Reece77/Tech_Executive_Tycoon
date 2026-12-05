@@ -9,6 +9,9 @@ import {
   formatRunway,
   humanize,
   parseDollars,
+  formatPercentValue,
+  formatSigned,
+  formatSignedPercent,
 } from './format';
 
 describe('display helpers', () => {
@@ -79,5 +82,20 @@ describe('parseDollars', () => {
     ['', 0],
   ])('%s -> %i cents', (text, cents) => {
     expect(parseDollars(text)).toBe(cents);
+  });
+});
+
+describe('M66 helpers', () => {
+  it('signs changes and keeps zero plain', () => {
+    expect(formatSigned(3)).toBe('+3');
+    expect(formatSigned(-1.25, 1)).toBe('-1.3');
+    expect(formatSigned(0.04, 1)).toBe('0.0');
+    expect(formatSigned(12345)).toBe('+12,345');
+  });
+  it('formats percent values and signed shares', () => {
+    expect(formatPercentValue(15.3)).toBe('15.3%');
+    expect(formatPercentValue(1234.5, 0)).toBe('1,235%');
+    expect(formatSignedPercent(0.012)).toBe('+1.2%');
+    expect(formatSignedPercent(-0.05)).toBe('-5.0%');
   });
 });
