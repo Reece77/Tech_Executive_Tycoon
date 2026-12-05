@@ -371,6 +371,9 @@ def make_offer(
         cap = valuation.market_cap_cents(state, target, balances, balance, data) or 0
         premium = mf.premium_over(price, cap)
         if action.hostile:
+            from tst.sim.rivals.strategy.ledger import relate  # M62 (67.5): a grudge
+
+            state = relate(state, acquirer_id, target, "hostile_bid", balance)
             if state.company(acquirer_id).is_player:  # 29.4: a hostile bid feeds the feud
                 from tst.sim.rivals.characters import add_feud
 

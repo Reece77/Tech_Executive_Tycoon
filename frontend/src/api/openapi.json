@@ -7823,6 +7823,79 @@
         }
       }
     },
+    "/api/saves/{save_id}/intelligence": {
+      "get": {
+        "tags": [
+          "rivals"
+        ],
+        "summary": "Rival Intelligence",
+        "description": "Each strategic rival: observed moves, statements, the stance and your analysts' guess.",
+        "operationId": "getRivalIntelligence",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntelligenceOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/events": {
       "get": {
         "tags": [
@@ -25353,6 +25426,335 @@
         }
       }
     },
+    "/api/saves/{save_id}/people/{person_id}/career": {
+      "get": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "Get Career",
+        "description": "Stated wishes, promises, mentor, morale reasons and the contract (68.10).",
+        "operationId": "getCareer",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/org/chemistry": {
+      "get": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "Get Chemistry",
+        "description": "Each unit's chemistry as bands estimated from the labels you see (68.4, 68.10).",
+        "operationId": "getChemistry",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnitChemistryOut"
+                  },
+                  "title": "Response Getchemistry"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/people/{person_id}/mentor": {
+      "post": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "Assign Mentor",
+        "operationId": "assignMentor",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignMentorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "End Mentoring",
+        "operationId": "endMentoring",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/world-news": {
       "get": {
         "tags": [
@@ -35291,6 +35693,410 @@
         }
       }
     },
+    "/api/tutorial": {
+      "get": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Get Tutorial",
+        "description": "The five chapters, which are open, and the tutorial's achievements.",
+        "operationId": "getTutorial",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorialOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/tutorial": {
+      "get": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Get Save Tutorial",
+        "description": "The save's chapter: its steps ticked from state, the coach's line and the verdict.",
+        "operationId": "getSaveTutorial",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorialSaveOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/cards": {
+      "get": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Get Cards",
+        "description": "Every card, and those to show now: in a game whose player chose Guided, a system\nannounced in the last three months whose card was never shown, and conversations after\nthe first one.",
+        "operationId": "getCards",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/cards/seen": {
+      "post": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Cards Seen",
+        "description": "Cards the player has read: never shown again unprompted.",
+        "operationId": "markCardsSeen",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardsSeenIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/help-level": {
+      "get": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Get Help Level",
+        "operationId": "getHelpLevel",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpLevelIO"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "tutorial"
+        ],
+        "summary": "Put Help Level",
+        "description": "Guided (cards, Getting started, the coach) or expert (none of them; Guides and Explain\nstay). UI state beside the saves, never in one.",
+        "operationId": "setHelpLevel",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpLevelIO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpLevelIO"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/meta/scenarios": {
       "get": {
         "tags": [
@@ -37197,6 +38003,19 @@
           "unit_id"
         ],
         "title": "AssignIn"
+      },
+      "AssignMentorIn": {
+        "properties": {
+          "mentor_id": {
+            "type": "integer",
+            "title": "Mentor Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mentor_id"
+        ],
+        "title": "AssignMentorIn"
       },
       "AssignedUnitOut": {
         "properties": {
@@ -39909,6 +40728,142 @@
         ],
         "title": "CarMonthOut"
       },
+      "CardOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "A systems key, or 'conversations'"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why it opened, from the unlock (systems only)"
+          },
+          "first_step": {
+            "type": "string",
+            "title": "First Step"
+          },
+          "explain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explain",
+            "description": "A company Explain metric the card opens"
+          },
+          "explain_where": {
+            "type": "string",
+            "title": "Explain Where"
+          },
+          "guide": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guide",
+            "description": "The Guide entry's key (systems only)"
+          },
+          "unlocked": {
+            "type": "boolean",
+            "title": "Unlocked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "what",
+          "why",
+          "reason",
+          "first_step",
+          "explain",
+          "explain_where",
+          "guide",
+          "unlocked"
+        ],
+        "title": "CardOut"
+      },
+      "CardsOut": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "guided",
+              "expert"
+            ],
+            "title": "Level"
+          },
+          "pending": {
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "type": "array",
+            "title": "Pending",
+            "description": "Cards to show now, first first (guided only)"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "type": "array",
+            "title": "Cards",
+            "description": "Every card, for Guides to replay"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "pending",
+          "cards"
+        ],
+        "title": "CardsOut"
+      },
+      "CardsSeenIn": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Keys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "title": "CardsSeenIn"
+      },
       "CareIn": {
         "properties": {
           "restart": {
@@ -39919,6 +40874,149 @@
         },
         "type": "object",
         "title": "CareIn"
+      },
+      "CareerOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "stated": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Stated",
+            "description": "The wishes they have stated, in words"
+          },
+          "stated_turn": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stated Turn"
+          },
+          "promises": {
+            "items": {
+              "$ref": "#/components/schemas/PersonPromiseOut"
+            },
+            "type": "array",
+            "title": "Promises"
+          },
+          "mentor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MentorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mentees": {
+            "items": {
+              "$ref": "#/components/schemas/MentorOut"
+            },
+            "type": "array",
+            "title": "Mentees"
+          },
+          "reasons_now": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonOut"
+            },
+            "type": "array",
+            "title": "Reasons Now",
+            "description": "This month's top three morale reasons"
+          },
+          "reasons_year": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonOut"
+            },
+            "type": "array",
+            "title": "Reasons Year",
+            "description": "The last twelve months' top three"
+          },
+          "contract_until": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Until",
+            "description": "The turn their contract's term ends"
+          },
+          "contract_ends": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Ends"
+          },
+          "renewal_due": {
+            "type": "boolean",
+            "title": "Renewal Due"
+          },
+          "raise_asked_turn": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raise Asked Turn"
+          },
+          "approach_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approach Id",
+            "description": "A rival's approach they told you of"
+          },
+          "occasions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Occasions",
+            "description": "Contract talks open now: renewal | raise | counter (68.6)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "stated",
+          "stated_turn",
+          "promises",
+          "mentor",
+          "mentees",
+          "reasons_now",
+          "reasons_year",
+          "contract_until",
+          "contract_ends",
+          "renewal_due",
+          "raise_asked_turn",
+          "approach_id",
+          "occasions"
+        ],
+        "title": "CareerOut"
       },
       "CaseOut": {
         "properties": {
@@ -41001,6 +42099,74 @@
           "level_mix"
         ],
         "title": "ChannelOut"
+      },
+      "ChapterOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "The chapter key, as CreateSaveIn.tutorial takes it"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal"
+          },
+          "deadline_label": {
+            "type": "string",
+            "title": "Deadline Label"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TutorialStepOut"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "unlocked": {
+            "type": "boolean",
+            "title": "Unlocked",
+            "description": "Chapter 1, or the chapter before it completed"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed",
+            "description": "Completed in any save (the results file)"
+          },
+          "achievement": {
+            "$ref": "#/components/schemas/TutorialAchievementOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "number",
+          "label",
+          "description",
+          "year",
+          "goal",
+          "deadline_label",
+          "steps",
+          "unlocked",
+          "completed",
+          "achievement"
+        ],
+        "title": "ChapterOut"
       },
       "ChargingAccessIn": {
         "properties": {
@@ -43873,6 +45039,34 @@
             "type": "array",
             "title": "Challenges",
             "description": "M51 (63.2): challenge rules (keys from /api/meta challenges), for any campaign, Sandbox or scenario"
+          },
+          "tutorial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tutorial",
+            "description": "M65: a tutorial chapter's key (/api/tutorial); it must be open. Its own start and goal, like a historical scenario"
+          },
+          "help_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guided",
+                  "expert"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help Level",
+            "description": "M65: guided (first-unlock cards, Getting started) or expert (none); omit for guided. Changeable in Settings"
           },
           "custom": {
             "anyOf": [
@@ -52990,7 +54184,8 @@
           "vehicles_year",
           "fab_catch_up",
           "node_volume",
-          "family_succession"
+          "family_succession",
+          "tutorial"
         ]
       },
       "GoalSpec": {
@@ -54840,6 +56035,30 @@
         ],
         "title": "HedgeOut"
       },
+      "HelpLevel": {
+        "type": "string",
+        "enum": [
+          "guided",
+          "expert"
+        ]
+      },
+      "HelpLevelIO": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "guided",
+              "expert"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "title": "HelpLevelIO"
+      },
       "HireBanksIn": {
         "properties": {
           "bank": {
@@ -56625,6 +57844,153 @@
           "catastrophes"
         ],
         "title": "InsuranceScreenOut"
+      },
+      "IntelRivalOut": {
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "title": "Company Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Label",
+            "description": "Its core category (most customers)"
+          },
+          "is_startup": {
+            "type": "boolean",
+            "title": "Is Startup"
+          },
+          "guess": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guess",
+            "description": "The analysts' guess at its strategy; None: too few moves"
+          },
+          "guess_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guess Label"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "low, medium or high"
+          },
+          "moves_read": {
+            "type": "integer",
+            "title": "Moves Read",
+            "description": "Observed moves the guess read (67.6's window)"
+          },
+          "stance": {
+            "type": "string",
+            "title": "Stance",
+            "description": "hostile, cool, neutral, warm or allied, from observed events"
+          },
+          "stance_events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Stance Events",
+            "description": "The observed events behind the stance"
+          },
+          "recent_moves": {
+            "items": {
+              "$ref": "#/components/schemas/RivalMoveOut"
+            },
+            "type": "array",
+            "title": "Recent Moves"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/RivalStatementOut"
+            },
+            "type": "array",
+            "title": "Statements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "name",
+          "category_label",
+          "is_startup",
+          "guess",
+          "guess_label",
+          "confidence",
+          "moves_read",
+          "stance",
+          "stance_events",
+          "recent_moves",
+          "statements"
+        ],
+        "title": "IntelRivalOut"
+      },
+      "IntelligenceOut": {
+        "properties": {
+          "analysts": {
+            "type": "integer",
+            "title": "Analysts",
+            "description": "Staff whose strategy skill the guess reads (at most 3)"
+          },
+          "window_months": {
+            "type": "integer",
+            "title": "Window Months"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyOut"
+            },
+            "type": "array",
+            "title": "Strategies",
+            "description": "Every strategy a guess may name"
+          },
+          "rivals": {
+            "items": {
+              "$ref": "#/components/schemas/IntelRivalOut"
+            },
+            "type": "array",
+            "title": "Rivals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysts",
+          "window_months",
+          "strategies",
+          "rivals"
+        ],
+        "title": "IntelligenceOut"
       },
       "InvestingRulesOut": {
         "properties": {
@@ -61081,6 +62447,41 @@
         ],
         "title": "MentorIn"
       },
+      "MentorOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id",
+            "description": "The mentor (on a mentee's page) or the mentee"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "start_turn": {
+            "type": "integer",
+            "title": "Start Turn"
+          },
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
+          "effect": {
+            "type": "string",
+            "title": "Effect",
+            "description": "hurts | little | some | good | strong, from their label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "start_turn",
+          "since",
+          "effect"
+        ],
+        "title": "MentorOut"
+      },
       "MessageOut": {
         "properties": {
           "title": {
@@ -63116,7 +64517,7 @@
           "kind": {
             "type": "string",
             "title": "Kind",
-            "description": "acquisition | hire | retention | supplier | offtake | foundry | ppa | government | settlement | licence_in | licence_out"
+            "description": "acquisition | hire | retention | supplier | offtake | foundry | ppa | government | settlement | licence_in | licence_out | contract"
           },
           "params": {
             "additionalProperties": {
@@ -64884,6 +66285,25 @@
             "type": "array",
             "title": "Dismissed Checklists",
             "description": "Save ids whose Getting started was dismissed"
+          },
+          "levels": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/HelpLevel"
+            },
+            "type": "object",
+            "title": "Levels",
+            "description": "Save id -> guided or expert (missing: guided)"
+          },
+          "cards_seen": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Cards Seen",
+            "description": "Save id -> the first-unlock cards already shown"
           }
         },
         "type": "object",
@@ -67317,6 +68737,51 @@
           "active_effects"
         ],
         "title": "PersonProfileOut"
+      },
+      "PersonPromiseOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "promotion | raise | project | team | time_off | mentor"
+          },
+          "words": {
+            "type": "string",
+            "title": "Words"
+          },
+          "made_turn": {
+            "type": "integer",
+            "title": "Made Turn"
+          },
+          "deadline_turn": {
+            "type": "integer",
+            "title": "Deadline Turn"
+          },
+          "deadline": {
+            "type": "string",
+            "title": "Deadline"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "open | kept | broken"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "words",
+          "made_turn",
+          "deadline_turn",
+          "deadline",
+          "status"
+        ],
+        "title": "PersonPromiseOut"
       },
       "PersonRecordOut": {
         "properties": {
@@ -73001,6 +74466,30 @@
         ],
         "title": "ReadinessOut"
       },
+      "ReasonOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "words": {
+            "type": "string",
+            "title": "Words"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points",
+            "description": "Morale points, signed, to one decimal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "words",
+          "points"
+        ],
+        "title": "ReasonOut"
+      },
       "RecallOut": {
         "properties": {
           "turn": {
@@ -75771,7 +77260,7 @@
           "tag": {
             "type": "string",
             "title": "Tag",
-            "description": "Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed"
+            "description": "Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed, Price war, Bid"
           },
           "detail": {
             "type": "string",
@@ -76325,6 +77814,34 @@
           "share"
         ],
         "title": "RivalShareOut"
+      },
+      "RivalStatementOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "speaker",
+          "text"
+        ],
+        "title": "RivalStatementOut"
       },
       "RivalsOut": {
         "properties": {
@@ -82590,6 +84107,24 @@
         ],
         "title": "StorylineOut"
       },
+      "StrategyOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "StrategyOut"
+      },
       "StreamingOut": {
         "properties": {
           "services": {
@@ -84035,7 +85570,7 @@
           "kind": {
             "type": "string",
             "title": "Kind",
-            "description": "interview: bold_claim | measured | deflect | apologise | promise | attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn"
+            "description": "interview: bold_claim | measured | deflect | apologise | promise | attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn | promise (M63: the promise for their stated wish)"
           }
         },
         "type": "object",
@@ -86661,6 +88196,205 @@
         ],
         "title": "TrendPointOut"
       },
+      "TutorialAchievementOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "earned": {
+            "type": "boolean",
+            "title": "Earned"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "description",
+          "earned"
+        ],
+        "title": "TutorialAchievementOut"
+      },
+      "TutorialOut": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOut"
+            },
+            "type": "array",
+            "title": "Chapters"
+          },
+          "graduate": {
+            "$ref": "#/components/schemas/TutorialAchievementOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chapters",
+          "graduate"
+        ],
+        "title": "TutorialOut"
+      },
+      "TutorialSaveOut": {
+        "properties": {
+          "in_tutorial": {
+            "type": "boolean",
+            "title": "In Tutorial"
+          },
+          "chapter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChapterOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "coach": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach",
+            "description": "The coach's line now"
+          },
+          "months_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Left"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "failure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "next_chapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Chapter",
+            "description": "The chapter a success unlocks (its key), if any"
+          },
+          "next_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Label"
+          },
+          "rival_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rival Name",
+            "description": "Chapter 3's rival, by name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_tutorial"
+        ],
+        "title": "TutorialSaveOut",
+        "description": "A save's tutorial chapter, or `in_tutorial` false."
+      },
+      "TutorialStepOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint",
+            "description": "The coach's line while this is the next step"
+          },
+          "screen": {
+            "type": "string",
+            "title": "Screen",
+            "description": "A systems key the step links to"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done",
+            "description": "Ticked from the save's state; null outside a save"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "text",
+          "hint",
+          "screen",
+          "done"
+        ],
+        "title": "TutorialStepOut"
+      },
       "UISettings": {
         "properties": {
           "tables": {
@@ -86676,6 +88410,60 @@
         },
         "type": "object",
         "title": "UISettings"
+      },
+      "UnitChemistryOut": {
+        "properties": {
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id",
+            "description": "None: people reporting to the company's root"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "band": {
+            "type": "string",
+            "title": "Band",
+            "description": "poor | weak | neutral | good | strong, from labels"
+          },
+          "band_next_year": {
+            "type": "string",
+            "title": "Band Next Year",
+            "description": "The same in a year if nobody joins or leaves"
+          },
+          "effect_pct": {
+            "type": "integer",
+            "title": "Effect Pct",
+            "description": "Estimated output change, percent, from labels"
+          },
+          "effect_pct_next_year": {
+            "type": "integer",
+            "title": "Effect Pct Next Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "name",
+          "members",
+          "band",
+          "band_next_year",
+          "effect_pct",
+          "effect_pct_next_year"
+        ],
+        "title": "UnitChemistryOut"
       },
       "UnitCostOut": {
         "properties": {
@@ -87946,7 +89734,7 @@
           "link_kind": {
             "type": "string",
             "title": "Link Kind",
-            "description": "finance | event | product | person | org | recruitment | board | rival | guide"
+            "description": "finance | event | product | person | org | recruitment | board | rival | guide | automation | screen (M65: a systems key's own screen)"
           },
           "link_id": {
             "anyOf": [

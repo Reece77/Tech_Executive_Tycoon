@@ -1663,6 +1663,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/intelligence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rival Intelligence
+         * @description Each strategic rival: observed moves, statements, the stance and your analysts' guess.
+         */
+        get: operations["getRivalIntelligence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/events": {
         parameters: {
             query?: never;
@@ -5675,6 +5695,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/people/{person_id}/career": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Career
+         * @description Stated wishes, promises, mentor, morale reasons and the contract (68.10).
+         */
+        get: operations["getCareer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/org/chemistry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chemistry
+         * @description Each unit's chemistry as bands estimated from the labels you see (68.4, 68.10).
+         */
+        get: operations["getChemistry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/people/{person_id}/mentor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign Mentor */
+        post: operations["assignMentor"];
+        /** End Mentoring */
+        delete: operations["endMentoring"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/world-news": {
         parameters: {
             query?: never;
@@ -7864,6 +7942,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tutorial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tutorial
+         * @description The five chapters, which are open, and the tutorial's achievements.
+         */
+        get: operations["getTutorial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/tutorial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Save Tutorial
+         * @description The save's chapter: its steps ticked from state, the coach's line and the verdict.
+         */
+        get: operations["getSaveTutorial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cards
+         * @description Every card, and those to show now: in a game whose player chose Guided, a system
+         *     announced in the last three months whose card was never shown, and conversations after
+         *     the first one.
+         */
+        get: operations["getCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/cards/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cards Seen
+         * @description Cards the player has read: never shown again unprompted.
+         */
+        post: operations["markCardsSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/help-level": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Help Level */
+        get: operations["getHelpLevel"];
+        /**
+         * Put Help Level
+         * @description Guided (cards, Getting started, the coach) or expert (none of them; Guides and Explain
+         *     stay). UI state beside the saves, never in one.
+         */
+        put: operations["setHelpLevel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta/scenarios": {
         parameters: {
             query?: never;
@@ -8728,6 +8910,11 @@ export interface components {
              * @description Null for the company root
              */
             unit_id: number | null;
+        };
+        /** AssignMentorIn */
+        AssignMentorIn: {
+            /** Mentor Id */
+            mentor_id: number;
         };
         /** AssignedUnitOut */
         AssignedUnitOut: {
@@ -9893,6 +10080,64 @@ export interface components {
             /** Unit Cost Cents */
             unit_cost_cents: number;
         };
+        /** CardOut */
+        CardOut: {
+            /**
+             * Key
+             * @description A systems key, or 'conversations'
+             */
+            key: string;
+            /** Label */
+            label: string;
+            /** What */
+            what: string;
+            /** Why */
+            why: string;
+            /**
+             * Reason
+             * @description Why it opened, from the unlock (systems only)
+             */
+            reason: string | null;
+            /** First Step */
+            first_step: string;
+            /**
+             * Explain
+             * @description A company Explain metric the card opens
+             */
+            explain: string | null;
+            /** Explain Where */
+            explain_where: string;
+            /**
+             * Guide
+             * @description The Guide entry's key (systems only)
+             */
+            guide: string | null;
+            /** Unlocked */
+            unlocked: boolean;
+        };
+        /** CardsOut */
+        CardsOut: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "guided" | "expert";
+            /**
+             * Pending
+             * @description Cards to show now, first first (guided only)
+             */
+            pending: components["schemas"]["CardOut"][];
+            /**
+             * Cards
+             * @description Every card, for Guides to replay
+             */
+            cards: components["schemas"]["CardOut"][];
+        };
+        /** CardsSeenIn */
+        CardsSeenIn: {
+            /** Keys */
+            keys: string[];
+        };
         /** CareIn */
         CareIn: {
             /**
@@ -9900,6 +10145,54 @@ export interface components {
              * @default false
              */
             restart?: boolean;
+        };
+        /** CareerOut */
+        CareerOut: {
+            /** Person Id */
+            person_id: number;
+            /**
+             * Stated
+             * @description The wishes they have stated, in words
+             */
+            stated: string[];
+            /** Stated Turn */
+            stated_turn: number | null;
+            /** Promises */
+            promises: components["schemas"]["PersonPromiseOut"][];
+            mentor: components["schemas"]["MentorOut"] | null;
+            /** Mentees */
+            mentees: components["schemas"]["MentorOut"][];
+            /**
+             * Reasons Now
+             * @description This month's top three morale reasons
+             */
+            reasons_now: components["schemas"]["ReasonOut"][];
+            /**
+             * Reasons Year
+             * @description The last twelve months' top three
+             */
+            reasons_year: components["schemas"]["ReasonOut"][];
+            /**
+             * Contract Until
+             * @description The turn their contract's term ends
+             */
+            contract_until: number | null;
+            /** Contract Ends */
+            contract_ends: string | null;
+            /** Renewal Due */
+            renewal_due: boolean;
+            /** Raise Asked Turn */
+            raise_asked_turn: number | null;
+            /**
+             * Approach Id
+             * @description A rival's approach they told you of
+             */
+            approach_id: number | null;
+            /**
+             * Occasions
+             * @description Contract talks open now: renewal | raise | counter (68.6)
+             */
+            occasions: string[];
         };
         /** CaseOut */
         CaseOut: {
@@ -10378,6 +10671,39 @@ export interface components {
             level_mix: {
                 [key: string]: number;
             };
+        };
+        /** ChapterOut */
+        ChapterOut: {
+            /**
+             * Key
+             * @description The chapter key, as CreateSaveIn.tutorial takes it
+             */
+            key: string;
+            /** Number */
+            number: number;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /** Year */
+            year: number;
+            /** Goal */
+            goal: string;
+            /** Deadline Label */
+            deadline_label: string;
+            /** Steps */
+            steps: components["schemas"]["TutorialStepOut"][];
+            /**
+             * Unlocked
+             * @description Chapter 1, or the chapter before it completed
+             */
+            unlocked: boolean;
+            /**
+             * Completed
+             * @description Completed in any save (the results file)
+             */
+            completed: boolean;
+            achievement: components["schemas"]["TutorialAchievementOut"];
         };
         /** ChargingAccessIn */
         ChargingAccessIn: {
@@ -11661,6 +11987,16 @@ export interface components {
              * @description M51 (63.2): challenge rules (keys from /api/meta challenges), for any campaign, Sandbox or scenario
              */
             challenges?: string[];
+            /**
+             * Tutorial
+             * @description M65: a tutorial chapter's key (/api/tutorial); it must be open. Its own start and goal, like a historical scenario
+             */
+            tutorial?: string | null;
+            /**
+             * Help Level
+             * @description M65: guided (first-unlock cards, Getting started) or expert (none); omit for guided. Changeable in Settings
+             */
+            help_level?: ("guided" | "expert") | null;
             /**
              * Custom
              * @description M52 (66.2): a custom scenario's name in saves/scenarios; its own rules and challenges apply (`challenges` must then be empty)
@@ -15308,7 +15644,7 @@ export interface components {
             };
         };
         /** @enum {string} */
-        GoalKind: "arr" | "customers" | "solvent_margin" | "unit_share" | "profit_no_down_round" | "solvent_series" | "platform_share" | "vehicles_year" | "fab_catch_up" | "node_volume" | "family_succession";
+        GoalKind: "arr" | "customers" | "solvent_margin" | "unit_share" | "profit_no_down_round" | "solvent_series" | "platform_share" | "vehicles_year" | "fab_catch_up" | "node_volume" | "family_succession" | "tutorial";
         /** GoalSpec */
         GoalSpec: {
             kind: components["schemas"]["GoalKind"];
@@ -16051,6 +16387,16 @@ export interface components {
             /** Programme */
             programme: boolean;
         };
+        /** @enum {string} */
+        HelpLevel: "guided" | "expert";
+        /** HelpLevelIO */
+        HelpLevelIO: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "guided" | "expert";
+        };
         /** HireBanksIn */
         HireBanksIn: {
             /** Bank */
@@ -16771,6 +17117,68 @@ export interface components {
              * @description Those that have happened
              */
             catastrophes: components["schemas"]["CatastropheOut"][];
+        };
+        /** IntelRivalOut */
+        IntelRivalOut: {
+            /** Company Id */
+            company_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Category Label
+             * @description Its core category (most customers)
+             */
+            category_label: string | null;
+            /** Is Startup */
+            is_startup: boolean;
+            /**
+             * Guess
+             * @description The analysts' guess at its strategy; None: too few moves
+             */
+            guess: string | null;
+            /** Guess Label */
+            guess_label: string | null;
+            /**
+             * Confidence
+             * @description low, medium or high
+             */
+            confidence: string | null;
+            /**
+             * Moves Read
+             * @description Observed moves the guess read (67.6's window)
+             */
+            moves_read: number;
+            /**
+             * Stance
+             * @description hostile, cool, neutral, warm or allied, from observed events
+             */
+            stance: string;
+            /**
+             * Stance Events
+             * @description The observed events behind the stance
+             */
+            stance_events: string[];
+            /** Recent Moves */
+            recent_moves: components["schemas"]["RivalMoveOut"][];
+            /** Statements */
+            statements: components["schemas"]["RivalStatementOut"][];
+        };
+        /** IntelligenceOut */
+        IntelligenceOut: {
+            /**
+             * Analysts
+             * @description Staff whose strategy skill the guess reads (at most 3)
+             */
+            analysts: number;
+            /** Window Months */
+            window_months: number;
+            /**
+             * Strategies
+             * @description Every strategy a guess may name
+             */
+            strategies: components["schemas"]["StrategyOut"][];
+            /** Rivals */
+            rivals: components["schemas"]["IntelRivalOut"][];
         };
         /** InvestingRulesOut */
         InvestingRulesOut: {
@@ -18629,6 +19037,25 @@ export interface components {
             /** On */
             on: boolean;
         };
+        /** MentorOut */
+        MentorOut: {
+            /**
+             * Person Id
+             * @description The mentor (on a mentee's page) or the mentee
+             */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Start Turn */
+            start_turn: number;
+            /** Since */
+            since: string;
+            /**
+             * Effect
+             * @description hurts | little | some | good | strong, from their label
+             */
+            effect: string;
+        };
         /** MessageOut */
         MessageOut: {
             /** Title */
@@ -19384,7 +19811,7 @@ export interface components {
         NegotiationOpenIn: {
             /**
              * Kind
-             * @description acquisition | hire | retention | supplier | offtake | foundry | ppa | government | settlement | licence_in | licence_out
+             * @description acquisition | hire | retention | supplier | offtake | foundry | ppa | government | settlement | licence_in | licence_out | contract
              */
             kind: string;
             /**
@@ -20107,6 +20534,20 @@ export interface components {
              * @description Save ids whose Getting started was dismissed
              */
             dismissed_checklists?: string[];
+            /**
+             * Levels
+             * @description Save id -> guided or expert (missing: guided)
+             */
+            levels?: {
+                [key: string]: components["schemas"]["HelpLevel"];
+            };
+            /**
+             * Cards Seen
+             * @description Save id -> the first-unlock cards already shown
+             */
+            cards_seen?: {
+                [key: string]: string[];
+            };
         };
         /** OnboardingSettings */
         OnboardingSettings: {
@@ -21191,6 +21632,29 @@ export interface components {
             active_effects: components["schemas"]["ActiveEffectOut"][];
             /** @description An executive's pitch record, once they have pitched (M13b) */
             pitch_record?: components["schemas"]["PitchRecordOut"] | null;
+        };
+        /** PersonPromiseOut */
+        PersonPromiseOut: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @description promotion | raise | project | team | time_off | mentor
+             */
+            kind: string;
+            /** Words */
+            words: string;
+            /** Made Turn */
+            made_turn: number;
+            /** Deadline Turn */
+            deadline_turn: number;
+            /** Deadline */
+            deadline: string;
+            /**
+             * Status
+             * @description open | kept | broken
+             */
+            status: string;
         };
         /** PersonRecordOut */
         PersonRecordOut: {
@@ -23596,6 +24060,18 @@ export interface components {
              */
             board: number;
         };
+        /** ReasonOut */
+        ReasonOut: {
+            /** Key */
+            key: string;
+            /** Words */
+            words: string;
+            /**
+             * Points
+             * @description Morale points, signed, to one decimal
+             */
+            points: number;
+        };
         /** RecallOut */
         RecallOut: {
             /** Turn */
@@ -24740,7 +25216,7 @@ export interface components {
             date_label: string;
             /**
              * Tag
-             * @description Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed
+             * @description Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed, Price war, Bid
              */
             tag: string;
             /** Detail */
@@ -24974,6 +25450,17 @@ export interface components {
              * @description Its share of the region's EV buyers now
              */
             share: number;
+        };
+        /** RivalStatementOut */
+        RivalStatementOut: {
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Speaker */
+            speaker: string;
+            /** Text */
+            text: string;
         };
         /** RivalsOut */
         RivalsOut: {
@@ -27530,6 +28017,13 @@ export interface components {
             /** Started Label */
             started_label: string;
         };
+        /** StrategyOut */
+        StrategyOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** StreamingOut */
         StreamingOut: {
             /** Services */
@@ -28152,7 +28646,7 @@ export interface components {
         TalkMoveIn: {
             /**
              * Kind
-             * @description interview: bold_claim | measured | deflect | apologise | promise | attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn
+             * @description interview: bold_claim | measured | deflect | apologise | promise | attack_rival | no_comment; crisis: those and take_responsibility; one-to-one: listen | promise_promotion | offer_raise | offer_equity | reassign | push_harder | praise | warn | promise (M63: the promise for their stated wish)
              */
             kind: string;
         };
@@ -29283,6 +29777,77 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** TutorialAchievementOut */
+        TutorialAchievementOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /** Earned */
+            earned: boolean;
+        };
+        /** TutorialOut */
+        TutorialOut: {
+            /** Chapters */
+            chapters: components["schemas"]["ChapterOut"][];
+            graduate: components["schemas"]["TutorialAchievementOut"];
+        };
+        /**
+         * TutorialSaveOut
+         * @description A save's tutorial chapter, or `in_tutorial` false.
+         */
+        TutorialSaveOut: {
+            /** In Tutorial */
+            in_tutorial: boolean;
+            chapter?: components["schemas"]["ChapterOut"] | null;
+            /** Intro */
+            intro?: string | null;
+            /**
+             * Coach
+             * @description The coach's line now
+             */
+            coach?: string | null;
+            /** Months Left */
+            months_left?: number | null;
+            /** Result */
+            result?: ("success" | "failure") | null;
+            /**
+             * Next Chapter
+             * @description The chapter a success unlocks (its key), if any
+             */
+            next_chapter?: string | null;
+            /** Next Label */
+            next_label?: string | null;
+            /**
+             * Rival Name
+             * @description Chapter 3's rival, by name
+             */
+            rival_name?: string | null;
+        };
+        /** TutorialStepOut */
+        TutorialStepOut: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+            /**
+             * Hint
+             * @description The coach's line while this is the next step
+             */
+            hint: string;
+            /**
+             * Screen
+             * @description A systems key the step links to
+             */
+            screen: string;
+            /**
+             * Done
+             * @description Ticked from the save's state; null outside a save
+             */
+            done: boolean | null;
+        };
         /** UISettings */
         UISettings: {
             /** Tables */
@@ -29290,6 +29855,35 @@ export interface components {
                 [key: string]: components["schemas"]["TableViews"];
             };
             onboarding?: components["schemas"]["Onboarding"];
+        };
+        /** UnitChemistryOut */
+        UnitChemistryOut: {
+            /**
+             * Unit Id
+             * @description None: people reporting to the company's root
+             */
+            unit_id: number | null;
+            /** Name */
+            name: string;
+            /** Members */
+            members: number;
+            /**
+             * Band
+             * @description poor | weak | neutral | good | strong, from labels
+             */
+            band: string;
+            /**
+             * Band Next Year
+             * @description The same in a year if nobody joins or leaves
+             */
+            band_next_year: string;
+            /**
+             * Effect Pct
+             * @description Estimated output change, percent, from labels
+             */
+            effect_pct: number;
+            /** Effect Pct Next Year */
+            effect_pct_next_year: number;
         };
         /** UnitCostOut */
         UnitCostOut: {
@@ -29802,7 +30396,7 @@ export interface components {
             text: string;
             /**
              * Link Kind
-             * @description finance | event | product | person | org | recruitment | board | rival | guide
+             * @description finance | event | product | person | org | recruitment | board | rival | guide | automation | screen (M65: a systems key's own screen)
              */
             link_kind: string;
             /** Link Id */
@@ -36101,6 +36695,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CounterPreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getRivalIntelligence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelligenceOut"];
                 };
             };
             /** @description Bad Request */
@@ -48907,6 +49559,245 @@ export interface operations {
             };
         };
     };
+    getCareer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getChemistry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitChemistryOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    assignMentor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignMentorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    endMentoring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     getWorldNews: {
         parameters: {
             query?: {
@@ -56190,6 +57081,324 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GlobalSearchOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getTutorial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorialOut"];
+                };
+            };
+        };
+    };
+    getSaveTutorial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorialSaveOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    markCardsSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardsSeenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getHelpLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpLevelIO"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    setHelpLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpLevelIO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpLevelIO"];
                 };
             };
             /** @description Bad Request */

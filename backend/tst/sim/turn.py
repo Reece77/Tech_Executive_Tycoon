@@ -85,7 +85,10 @@ from tst.sim.org.relationships import relationships_month
 from tst.sim.org.replace import replace_offers
 from tst.sim.org.rules import manager_terms, org_view
 from tst.sim.org.upkeep import detach_departed
+from tst.sim.people.approaches import decide_told, visible_moves
+from tst.sim.people.career_phase import careers_month
 from tst.sim.people.growth import grow_person
+from tst.sim.people.mentoring import lapse_pairs, mentee_factor
 from tst.sim.pharma import month as pharma_month
 from tst.sim.platforms import month as platform_month
 from tst.sim.power import phase as power
@@ -111,6 +114,7 @@ from tst.sim.rivals.startups import (
     record_failures,
 )
 from tst.sim.rivals.stories import STORY, month_stories
+from tst.sim.rivals.strategy.phase import strategy_month_start
 from tst.sim.rng import RngFactory
 from tst.sim.robotics import phase as robotics_phase
 from tst.sim.score import snapshot_scores
@@ -331,7 +335,7 @@ def p1_notices_offers_rounds(ctx: TurnContext) -> TurnContext:
     joining = state
     state = join_rivals(state)  # people who took a rival's offer join it (M5, 15.6)
     state, leaked = leaks(joining, state, ctx.balance, ctx.data)  # researchers' know-how (21.5)
-    state, answered = answer_approaches(state, ctx.rng, ctx.balance)  # M5 (15.6)
+    state, answered = answer_approaches(state, ctx.rng, ctx.balance, ctx.data)  # M5 (15.6)
     state = settle_leavers(state)  # leavers' unvested options return to the pool (14.2)
     state, detached = detach_departed(state, ctx.data)
     state, vacated = vacate_departed(state)  # a departed nominee's seat empties (14.6, M4c)
@@ -392,9 +396,17 @@ def p2_ceo(ctx: TurnContext) -> TurnContext:
 
 @_step("actors")
 def p2_rivals(ctx: TurnContext) -> TurnContext:
+    # M62 (67.3, 67.5): each January the relations decay and rivals review their strategies
+    state = strategy_month_start(ctx.state, ctx.rng, ctx.balance, ctx.data)
     state, moves, approached, raised = rival_month(
-        ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data
+        state, ctx.rng, ctx.balances, ctx.balance, ctx.data
     )
+    # M63 (68.7): each approach is told to the player or not; an untold one has no inbox item
+    state, untold = decide_told(state, ctx.rng, ctx.balance)
+    if untold:
+        approached = tuple(
+            x for x in approached if x.template != "rival_approach" or x.link_id not in untold
+        )
     ctx = replace(ctx, state=state, rival_moves=ctx.rival_moves + moves).post(*raised)
     return ctx.put("p2_approached", approached)
 
@@ -893,11 +905,18 @@ def people_updates(ctx: TurnContext) -> TurnContext:
 
 @_step("people")
 def p8_people(ctx: TurnContext) -> TurnContext:
+    # M63 (68.4): mentor pairs whose people left or moved out of the levels end first
+    pre = lapse_pairs(ctx.state, ctx.balance, ctx.data)
+    if pre is not ctx.state:
+        ctx = replace(ctx, state=pre)
     mentoring: dict[int, float] = {}
     for company in ctx.state.companies:
         view = org_view(ctx.state, company.id)
         for person_id in view.unit_of:
             mentoring[person_id] = manager_terms(ctx.state, view, person_id, ctx.balance).growth
+    for pair in ctx.state.careers.mentors:  # M63 (68.4): x M_pair on the mentee's growth
+        if pair.mentee_id in mentoring:
+            mentoring[pair.mentee_id] *= mentee_factor(ctx.state, pair.mentee_id, ctx.balance)
     people = tuple(
         grow_person(p, ctx.turn, ctx.rng, ctx.data, ctx.balance, mentoring[p.id])
         if p.id in mentoring
@@ -906,12 +925,15 @@ def p8_people(ctx: TurnContext) -> TurnContext:
     )
     state = ctx.state.evolve(people=people)
     state = relationships_month(state, ctx.balance)  # before morale, which reads W_rel (M6)
+    # M63 (68.1, 68.3): career records, promotions, launches, raise requests; before morale,
+    # which reads W_amb
+    state, careers = careers_month(state, ctx.rng, ctx.balance, ctx.data)
     state, departures = phases.morale_and_departures(
         state, ctx.rng, ctx.balance, ctx.data, ctx.opening_balances, ctx.balances
     )
     state, reveals = phases.monthly_tag_reveals(state, ctx.rng, ctx.balance, ctx.data)
     state = phases.employed_month(state, ctx.balance, ctx.data)
-    return replace(ctx, state=state).log(*departures, *reveals)
+    return replace(ctx, state=state).log(*careers, *departures, *reveals)
 
 
 def market_and_macro_update(ctx: TurnContext) -> TurnContext:
@@ -1041,7 +1063,8 @@ def p11_month_end(ctx: TurnContext) -> TurnContext:
         snapshot=TurnSnapshot(turn=ctx.turn, companies=tuple(snaps)),
         product_months=products.month_history(ctx.state, ctx.flows, ctx.data, ctx.balance),
     )
-    return ctx.log(*items, *market_news(state, ctx.rival_moves))  # M5 (15.5)
+    news = tuple(visible_moves(state, ctx.rival_moves))  # M63 (68.7): untold approaches
+    return ctx.log(*items, *market_news(state, news))  # M5 (15.5)
 
 
 def _rival_op_history(

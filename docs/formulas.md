@@ -4578,3 +4578,198 @@ Reece (2026-11-21): **an editor** to make custom scenarios from a starting compa
 - *Difficulty* (66.1): the sensible script of the scenario it was opened from (M51's), v1's steady otherwise, on `editor.preview_seeds` for at most `editor.preview_months`; rated with M51's ten-seed bands scaled to the seeds.
 - *Results* (66.2): `<saves>/results/<profile>.custom.json`, apart from M51's; a custom or endless game earns no achievements and shows no score on the Saves list.
 - *Sandbox past 2069* (66.3): `ContinueSandbox` (only from `dynasty_end`) sets the length `endless` and reopens the game; a Sandbox may begin endless. An endless game never closes. `dynasty.beyond`: research baselines (by decade) and category growth's maturity are extended at load to 2120 (a later year reads the last rate), four more node successors (windows 2076-2117, the gaps growing by 52.2's rule), and eras.yaml's `beyond_2069` wave is appended after every other era (no earlier stream key moves) and in play only from January 2070 (`levels.in_play`). Every year to 2069 reads exactly what it did.
+
+## 67. Rivals with strategies (M62; v7)
+
+Rivals play like opponents, not formulas: each holds a multi-year strategy that it revises, reacts to the player and to the others, and remembers what was done to it. The player learns all of it only through what a real executive could observe. Code: `tst/sim/rivals/strategy/`; data: `rivals.yaml`; dials: `strategy.*` and `relations.*`; streams `strategy` (77, the reactions), `strategy_review` (79) and `strategy_guess` (80).
+
+**Nothing in 67 acts before `strategy.from_turn`** (January 2026), so the history to December 2025 is unchanged (67.8 target 0); the relations ledger records from the first month, but nothing reads it before then. A game with M51's Hard rivals challenge plays 67 from its first month (67.9).
+
+A **strategic rival** is a rival in business that decides in phase 2 (15.3): not a kept brand or subsidiary (28.5), not a chain company (41.1), and not one whose system holds it to history that month (cars 49.1, robots 53.1, drugs 55.5, space 56, telecom 62.4, finance 64.5, media 65.7).
+
+### 67.1 Archetypes and their levers
+
+A rival holds one **archetype** at a time: `cost_leader`, `premium_innovator`, `fast_follower`, `consolidator`, `vertical_integrator`, `platform_builder`, `harvester`. An archetype is data (`rivals.yaml`), a set of weights on levers the rivals already have; there is no code path per archetype:
+
+| Lever | Where it acts | From `from_turn`, for a strategic rival with archetype *a* |
+| --- | --- | --- |
+| price factor | 15.3's entry price; 67.2's price target | `p_ref × a.price_factor` (replacing `rivals.price_factor[personality]`) |
+| actions | 15.3's weights | `w(action) = w_personality(action) × a.actions[action]` (missing = 1) |
+| research share | 21.6's research weight and need; the research programme | `rnd.rival.weights[personality] × a.research`, need `× min(1, a.research)`; and, with no research running and a research domain, a programme start each month with chance `strategy.research_rate × max(0, a.research − 1)` in its domain of highest need among those where its level is more than `strategy.research_margin` below the threshold of the domain's next era not yet here, dynasty years' included (ties by domain; stream `strategy`, key `(1, *rival key, month, 3)`), news as 21.6's |
+| entry rule | enter a segment (15.3), a region (19.6) | weight `× a.entry` |
+| acquisition appetite | 28.6's quarterly purchase | `mna.rival_rate × a.acquisition` (at most 1) |
+| capex share | a feature or quality push's builder growth | `rivals.push_pool_growth × a.capex` |
+| marketing share | the brand push's weight (15.3) | weight `× a.marketing` |
+| poach appetite | the poach action's weight; M63 reads it | weight `× a.poach_appetite` |
+| reactions | 67.4 | monthly probabilities `a.price_war`, `a.copy`, `a.buy_threat` |
+| founding | 67.7 | `a.founds_in`: `hot`, `empty` or `any` |
+
+**A company's strategy:** the record in `rival_strategy.strategies` if it has one (a founding by strategy or a switch), else its 2010 strategy: `rivals.yaml`'s `companies` by name (sourced, R or A), else `default_by_personality` (premium → premium_innovator, cost_leader → cost_leader, fast_follower → fast_follower, aggressive → platform_builder).
+
+### 67.2 Prices steer toward the archetype
+
+From `from_turn`, each priced home segment's price cut and price rise needs (15.3) are raised toward the target `T = p_ref × a.price_factor`, with `r = price / T`:
+
+- `need(price_cut) = max(need, clamp((r − 1 − band) / span))`;
+- `need(price_rise) = max(need, clamp((1 − band − r) / span))`, and 0 while the segment is in a price war (67.4).
+
+(`strategy.reposition.band` 0.10, `span` 0.30.) And each January, after the review (67.3), every live product's priced home segments close `reposition.yearly` of the log gap to `T`: `price ← round(price × (T / price)^yearly)`, none in a price war. A cost leader settles toward 0.75 × p_ref and a premium innovator toward 1.30 ×, which is 67.8 target 1's divergence and what analysts read (67.6).
+
+### 67.3 The yearly review
+
+Each January from a year after `from_turn` (the first in January 2027), each strategic rival scores the year:
+
+- **growth** `g = MRR now / MRR 12 months ago − 1` (its `mrr_history`);
+- **share** its served share of its core category (15.1's main category), against the share at the last review.
+
+A year is **bad** if `g < review.bad_growth` or the share fell more than `review.bad_share` points; `bad_years` counts bad years running. With the leader's personality *P* and the switch draw `u` (stream `strategy`, key `(0, year, *rival key)`):
+
+`p_switch = switch_base + two_bad_years [bad_years ≥ 2] + new_ceo [the CEO changed since the last review] + misfit × (1 − affinity[P][a] / max affinity[P])`
+
+and none within `review.min_years` of its last switch (or of `from_turn`). On `u < p_switch` the next archetype is drawn from `affinity[P]` without the current one (a second uniform from the same generator). The switch is not announced: it shows only in the moves that follow (67.6).
+
+### 67.4 Reactions
+
+In phase 2, after its own action (15.3), a strategic rival may react once a month, from what it can see (prices, launches, shares). A share gained "over the window" is the share now less `rivals.window_turns` months ago, or the whole share for a product with less history than that (it had none before it sold). In order, the first whose trigger holds and whose draw `u < p` (stream `strategy`, key `(1, *rival key, month, i)`, i = 0, 1, 2) fires:
+
+0. **Price war** (`p = a.price_war × relations factor`, 67.5): in a home segment of its core category, a competitor outside its group sells at `≤ (1 − price_war.undercut) ×` its price and gained `≥ price_war.gain` share points over `rivals.window_turns`, while the rival's own share did not rise; no war of its own in that segment, none started in `price_war.cooldown` months. Its price becomes `max(competitor × match, own × floor)`; the war runs `price_war.months` (no price rise in that segment meanwhile). News: "*rival* started a price war on *product* in *segment*, answering *company*". Relation event `price_war` (actor: the rival).
+1. **Copy** (`p = a.copy`): a breakout, a product outside its group whose share of a home segment rose `≥ copy.growth` over the window to `≥ copy.min_share`, in a category open to startups (15.4) where the rival sells nothing, copied by fewer than `copy.per_breakout` rivals (the first to decide); only a rival whose own core category is open to startups copies, with no copy under way and none in `copy.cooldown` months. It launches a product of its own in that category and segment `copy.delay` months later (an integer from the same generator), at quality `copy.quality ×` the breakout's (capped by its own builder skill × `rivals.qcap_per_skill`), feature score `copy.feature_share ×` the breakout's, the brand of its best product × `copy.quality`, its archetype's price. News at launch: "*rival* launched *product*, following *breakout*".
+2. **Buy a threat** (`p = a.buy_threat`): a startup or rival company outside its group (never a player's), with no deal open and able to integrate (28.6), that gained `≥ buy_threat.gain` share points in the buyer's core category over the window, with revenue `≤ buy_threat.size ×` the buyer's; the buyer pays the target's reservation (28.1) and keeps `buy_threat.cash_months` of costs in cash; antitrust as 28.6. The deal closes as 28.6's do.
+
+**Poaching** is M63's: whom a rival targets and whether they go. M62 sets the appetite (`poach_appetite`, 67.1) and records each approach as a relation event.
+
+### 67.5 Relations
+
+A ledger of relations between every two companies, `−100` to `+100`, from 0. Events move it (`relations.events`): a hostile bid `−40`, a poaching approach `−10`, a price war `−20`, a joint venture `+25`, a supply deal `+15`, a licence `+15` (the receiving company's view of the actor and the actor's of it: one score a pair). Each January every score loses `relations.decay` of itself (toward 0). Observed events older than `relations.memory_years` are dropped.
+
+- **Reactions:** a price war's chance × `(1 + grudge × max(0, −s) / 100) × (1 − ally × max(0, s) / 100)`, at most 1.
+- **Negotiations** (58): a deal with a company moves its median (and zone) by `relations.negotiation × s / 100` of itself in the player's favour for an ally, against for a grudge (at most 4%).
+- **Shown** as a stance computed from the observed events only (never the score): the events' deltas decayed as above, read against `relations.bands`: hostile `< −40`, cool `< −10`, neutral `≤ 10`, warm `≤ 40`, allied.
+
+### 67.6 What the player sees: the Rival Intelligence screen
+
+Under World, beside Competitors: for each rival, its observed moves (market news), its leader's statements (29.4), the news, its stance toward the player (67.5) and **your analysts' guess** at its strategy with a confidence.
+
+**The guess** reads only observed moves over `guess.window` months (`n_k`: price cuts, price rises, feature, quality and brand pushes, entries, cost cuts, poaching approaches, research starts, price wars, copies, completed acquisitions) and the observed price position `x = mean ln(price / p_ref)` over its priced home segments. Each archetype *a* scores
+
+`S_a = Σ_k n_k ln(e_a,k) − price_weight × (x − ln a.price_factor)² + ε_a`, `e_a,k = base_k m_a,k / Σ_j base_j m_a,j`
+
+with `base_k` the move kind's share for an average rival (`guess.base`, published) and `m_a,k` the archetype's published lever weight for move kind *k* (`actions`, `marketing`, `entry`, `research`, `poach_appetite`, `price_war`, `copy`, `acquisition`) and `ε_a ~ N(0, σ)`, `σ = noise_sd × (mid_skill / skill) ^ skill_power` (stream `strategy`, key `(2, year, *rival key)`, one draw per archetype in rivals.yaml order), *skill* the mean of the best `guess.analysts` strategy attributes among the player's staff. The guess is the best `S_a`; its confidence is low, medium or high by the margin over the second against `guess.confidence`. Fewer than `guess.min_moves` moves: "not enough to go on". The guess can be wrong, and is wrong more often with weak analysts. The true archetype, the switch draws and the relation scores never reach the API or a prompt (paired-state test, review 10's standard).
+
+### 67.7 Rival founding by strategy
+
+From `from_turn`, 15.4's founding chance of a category is multiplied:
+
+- **empty** (no rival product launched in it for `founding.empty_months`): `× founding.empty_mult`; a startup founded there is a `premium_innovator`;
+- else **hot** (a breakout in it, 67.4): `× founding.hot_mult`; a startup founded there is a `fast_follower`;
+- `× founding.crowded_mult` where a startup is already alive in it.
+
+Empty categories are tried first (then the rest in categories.yaml order), and may found beyond `rivals.startup.max_alive` by up to `founding.empty_extra` places, so long-lived startups no longer starve them (V5.cells, V5.cats). Draws are 15.4's, unchanged.
+
+### 67.8 Balance targets (printed by `tools/m62_targets.py`)
+
+0. **History holds:** 41.8 target 1's fingerprint to December 2025, unchanged; strategies act only from `from_turn`.
+1. **Strategies diverge:** two strategic rivals in one category with different archetypes differ in price by at least 15% and in research share (share of months with a research action running) by at least 30%, in median over such pairs (2026–2035, seeds 1–10).
+2. **Reactions bite:** a player who undercuts a cost leader's core category by 20% meets a price war within 12 months on at least 6 of 10 seeds.
+3. **Memory lasts:** a hostile bid's relation is still below neutral 3 years later on at least 7 of 10 seeds.
+4. **The guess is fair:** the analysts' guess is right 60–85% of the time with average analysts (skill 10.5) and lower with weak ones (skill 6) (strategic rivals with a guess, Decembers 2028–2035, seeds 1–10).
+5. **V5.cells, V5.cats and M51.T2.hard_rivals** met, their known-miss rows removed.
+6. **No strategy dominates the player:** V2's and V4's bands hold.
+
+### 67.9 Hard rivals
+
+M51's Hard rivals challenge (63.2) plays 67 from the game's first month, every reaction's probability × `strategy.hard_rivals_mult`, beside its quality multiplier.
+
+## 68. People depth (M63; v7)
+
+v7's outline (Reece, 2026-11-29, "A then B"): Football Manager's heart. People **want** things (ambitions), **remember** promises, **teach** each other (mentoring), work better or worse **together** (chemistry), **negotiate** their contracts (M47's engine) and **get poached** both ways, and their morale always says **why**. The engine owns every number; hidden values (ambitions, a reservation, loyalty, chemistry's true pairs) never reach the API or a prompt (ADR-0007, ADR-0023). Every key below is `careers.*`, `promises.*`, `mentoring.*` or `chemistry.*` in balance.yaml. Everything here applies to the **player's companies' people** only (rivals' people have no relationships, §16.7, and their morale is as before); a rival's person meets it only as the other side of a poaching talk (68.7).
+
+### 68.1 Ambitions
+
+- **Kinds** (append only; a kind's index orders draws): `title`, `money`, `impact` (ship something big), `autonomy`, `learning`, `stability`, `family_time`.
+- **The draw** (stream `careers` 78, key `(0, person id)`, **always at turn 0**, so the draw is the same whenever it is first needed): three uniforms `u0, u1, u2`. Each kind's weight is `w_k = careers.ambitions.base[k] x stage[stage][k] x prod_t (1 + trait[k][t] x (p_t - 10.5) / 9.5)` over the kind's personality traits `t` (true values), floored at 0.05. The career **stage** is the age when first needed: `early` under 30, `mid` 30-44, `late` 45 and over. The first ambition is the weighted pick at `u1`; a second, from the other kinds by weight at `u2`, exists when `u0 < careers.ambitions.second_chance` (0.5).
+- **When:** stored in phase 8 for every non-founder on the player's staff who has none (a new hire's first month; an old save's people in its first month after M63). A candidate or a rival's person in a contract talk (68.6) reads the same pure draw without storing it. An old save's other draws do not move: the stream and its key are new.
+- **Hidden.** The player sees only **stated wishes** (68.2).
+
+### 68.2 Stated wishes (the reveal)
+
+- A one-to-one's `listen` reveals the person's **stated wish** for the company (§61.2's reveal, faster in talks). The stated wish is their first ambition with chance `c = clamp(careers.reveal.base + careers.reveal.per_trust x trust, 0, 1)` (0.6 + 0.004 x trust: a "close" relationship, 100, always tells the truth), else another kind by weight (stream `careers`, key `(1, person id, month, 0)`). From `careers.reveal.clear_trust` (40, "good" and up) both ambitions are stated, truly. `trust` is the true relationship with the founder (§16.7), 0 when untracked.
+- The stated wish is **public** once said (it is what the person said, right or wrong); the true ambitions stay hidden.
+
+### 68.3 Progress and morale (W_amb)
+
+Each month in phase 8, before morale, each ambition `k` has a satisfaction `s_k` in [-1, 1] from displayed-or-engine facts:
+
+| Kind | s_k |
+| --- | --- |
+| title | `clamp(1 - m / careers.progress.title_months, -1, 1)`, `m` months at the current level (24: a fresh promotion 1, two years 0, four years -1) |
+| money | `clamp((salary / market mid - 1) / careers.progress.money_span, -1, 1)` (0.15), +`raise_bonus` (0.5) for 12 months after a raise, clamped |
+| impact | `clamp(1 - m / careers.progress.impact_months, -1, 1)` (18), `m` months since a product their unit (or the root) works on went live, else since they joined |
+| autonomy | 1 if they lead a unit or work remotely, else `careers.progress.autonomy_default` (-0.5) |
+| learning | 1 with a mentor (68.4); else `clamp(2 x dCA x 12 / max(n, 3) / careers.progress.learning_span - 1, -1, 1)` (3 CA points a year), `dCA` their CA's change over the `n` months since the year's mark (a January mark; 0 under 3 months) |
+| stability | `careers.progress.stable` (0.5) when the company's runway term (§9) is 0 or more, else -1 |
+| family_time | 1 when they work remotely, else `careers.progress.family_default` (0); -0.5 more in a crowded office (§19.2) |
+
+`W_amb = clamp(careers.morale.points x (s_1 + careers.morale.second_weight x s_2), +/- careers.morale.cap)` (4 points, 0.6, 6) joins the morale target (§9's sum, 13.x's terms) as the `ambitions` term. A broken promise's memory (68.5) adds `-promises.memory_morale` (3) for `promises.memory_years` (2).
+
+**Passed over:** in phase 8, when someone is promoted (a level above last month's), each unit-mate in the same role at their old level with `title` among their ambitions takes `-careers.passed_over` (3) morale at once, with that reason.
+
+**Raise requests:** a person with `money` among their ambitions, paid under `careers.raise_request.below` (0.95) of the market mid, with no request open and none in `careers.raise_request.every_months` (12), asks for a raise with chance `careers.raise_request.chance` (0.25) a month (stream `careers`, key `(1, person id, month, 1)`): an inbox item and a contract talk (68.6) to open. Unanswered for `careers.raise_request.wait_months` (3), it lapses with `-careers.raise_request.ignored` (4) morale.
+
+### 68.4 Mentoring and chemistry
+
+#### Mentoring
+
+- **A pair** (action `assign_mentor`, `end_mentoring`): a mentor at `senior` or above and a mentee at `junior` or `mid`, both active in the same company, whose roles share a **skill family** (the group, technical, business or leadership, of each role's first primary skill). A mentor takes at most `mentoring.max_mentees` (2); a mentee has one mentor. A pair ends when either leaves or is moved out of the levels.
+- **The mentee's growth** (§3's growth term, beside the manager's M_growth): `M_pair = 1 + mentoring.gain x q x r` when `r >= 0`, `1 + mentoring.clash x r` when `r < 0`, where `q = clamp((mentoring skill - mentoring.q_mid) / mentoring.q_span, 0, 1)` (6, 10) and `r = clamp(rel / mentoring.r_span, -1, 1)` (20), `rel` their true relationship (§16.7), or its start value from temperament when untracked. `gain` 0.6, `clash` 0.25: a good pair (mentoring 16, a good relationship) grows the mentee's role skills 1.6x as fast; a clash slows them to 0.75x.
+- **The mentor's time:** each mentee costs `mentoring.time_cost` (0.10) of the mentor's own output (a builder's output, a seller's or marketer's contribution).
+
+#### Chemistry
+
+- **A unit's chemistry** (the company root counts as a unit): `c = mean over its member pairs of clamp(rel / chemistry.span, -1, 1) x min(1, months together / chemistry.settle_months)` (50, 12), `rel` the true relationship, months together since the pair was first tracked (§16.7); 0 for fewer than two members.
+- **Output:** each member's builder output and selling contribution x `1 + chemistry.max_effect x c` (0.10): output moves within +/-10%.
+- **Shown as a band:** the chemistry view shows each unit's chemistry as a band built from the relationship **labels** the player sees (each label's value range, §16.7), never the true values; adding a person shows the predicted change as a band, their new pairs from the start values the displayed temperament ranges allow.
+
+### 68.5 Promises
+
+- **Kinds** (one-to-ones, §61.2, offered by the ambition question for the person's stated wish): `promotion` (title; §61.2's), `raise` (money: salary x (1 + `promises.raise_share`, 0.10)), `project` (impact: a place in a unit working on a product in development), `team` (autonomy: leading a unit of at least `promises.team_size`, 3), `time_off` (family_time: remote working), `mentor` (learning: a mentor). `stability` asks for nothing new: its talk offers a promotion where there is one. The move that makes it is `promise` (or §61.2's `promise_promotion` for a promotion); one open promise to a person at a time.
+- **Deadlines** `promises.months[kind]` (promotion 12, raise 6, project 9, team 12, time_off 3, mentor 3). Judged in phase 12 on engine facts: kept once true (a promotion as §61.2; a raise when salary reaches the promised figure; a project when they are in a unit on a product in development or launched since; a team when they lead a unit of the size; time off when they work remotely; a mentor when paired); broken at the deadline or when they leave.
+- **Kept:** morale +`promises.kept_morale` (4), loyalty +`promises.kept_loyalty` (1), trust (their relationship with the founder) +`promises.kept_trust` (6). **Broken:** each x `promises.broken_mult` (3), and the **memory**: for `promises.memory_years` (2) years their morale target takes -`promises.memory_morale`, their chance of resigning x `promises.leave_mult` (2.0), and a poach score +`promises.memory_pull` (0.375; 68.7). A promotion keeps §61.2's own kept and broken amounts (`talks.promises`) and gains the memory.
+- **Key people** (a seat holder, a unit lead, or current ability of `promises.key_ca`, 120, or more): a broken promise is an inbox item with their reaction, one of `careers.reactions` by temperament (hot under 8, cold over 13, else measured), worded from the engine's facts only.
+
+### 68.6 Contract talks (deal kind `contract`)
+
+- **When:** at hire (a candidate), at renewal (a person whose contract term has ended; every employment's term starts at its hire and runs `careers.contract.default_term`, 24 months), as a counter-offer against a rival's approach the player knows of, when a person asks for a raise (68.3), and for a rival's key person on the poach channel. Negotiated through M47's engine (§58) as the deal kind `contract`, appended after `licence_out` (index 11), with template mode and skip (ADR-0023).
+- **Terms:** salary a year (cents; the player wants it lower). **Package**, set by the player before talks open: options (0, or `careers.contract.equity_bp` choices), a title (a promotion one level up, employees only) and the term (`careers.contract.terms` months: 12, 24, 36).
+- **Market value** `V`: §2's salary expectation at their current CA, role and level (the next level's band with a title), in the city they work in.
+- **Reservation (hidden):** `R = V x clamp(1 + money + mood + loyalty + occasion - package, careers.contract.r_clamp)` with: `money` = `careers.contract.money_premium` (0.08) when `money` is among their ambitions; `mood` = `careers.contract.morale_weight x (55 - morale) / 100` (0.2); `loyalty` = `-careers.contract.loyalty_weight x (loyalty - 10.5) / 9.5` (0.05); `occasion` from `careers.contract.occasion` (hire 0, renewal 0, raise 0.03, counter 0, poach 0.15), and for a counter `R` is at least `careers.contract.counter_share` (0.97) of the rival's offer; `package` = options x `careers.contract.equity_value` (0.02 a 1%), a title x `careers.contract.title_value[title in ambitions]` (0.06, else 0.02), and the term's `careers.contract.term_value` (0.02 a year beyond the first) x 2 with `stability` among their ambitions, else 0. `r_clamp` [0.8, 1.5].
+- **Zone:** the aspiration is `R x (1 + careers.contract.spread)` (0.10), passed to §58.2 as the deal's zone (skewed there as every given zone is); the median (skip) is the midpoint. The counterpart's patience and the revealed ranges are §58's.
+- **Agreement** (action `agree_contract`): the salary set (a raise through §13.8's rules, its morale bonus included, or a hire through `make_offer`), options from the pool, the promotion, and the contract term recorded; a counter declines the approach; a raise request is answered. **Walk-away:** renewal and raise walks cost `careers.contract.walk_morale` (4) morale with that reason; a counter's walk leaves the approach standing; a hire's or poach's loses the candidate (§58.4).
+
+### 68.7 Poaching, both ways
+
+- **Rivals' approaches** (made by the rivals' month as before; M62 sets each rival's `poach_appetite`): the person's answer adds to §15.6's score: `+careers.poach.money_weight x (offer / salary - 1)` with `money` among their ambitions (1.0), `+careers.poach.title_pull` (0.25) with `title` and 24 months or more at their level, `-careers.poach.stability_hold` (0.25) with `stability`, `+careers.poach.unmet_pull x max(0, -s_k)` for each other ambition (0.15), and the memory of a broken promise (68.5).
+- **Told or not:** when an approach is made, the person tells the player with chance `clamp(careers.poach.tell_base + careers.poach.tell_loyalty x (loyalty - 10.5) / 9.5 + careers.poach.tell_trust x trust / 100, 0, 1)` (0.75, 0.25, 0.2; stream `careers`, key `(2, rival company id, person id, month)`). An untold approach shows nowhere (no inbox item, not on the Competitors screen, no counter-offer or retention talk); the player learns of it only if the person resigns.
+- **The player's approaches:** the poach channel's candidates (§15.6) can be talked to through a contract talk with occasion `poach`; their reservation reads their ambitions and their morale at the rival.
+
+### 68.8 Morale reasons
+
+- **Every change has a reason.** Each month, a person's morale change is recorded against the morale target's term that drives it (the largest term of the change's sign: pay, manager, team, runway, relationships, ambition kind, a broken promise's memory, office, the founder, events), and every one-off change at once with its own reason (a promise kept or broken, a raise, a promotion, passed over, a one-to-one, a raise request ignored, a contract talk walked out of). An entry is kept when its size is at least `careers.reasons.min_points` (0.25), for `careers.reasons.keep_months` (24).
+- **Shown:** the person's history lists them; the morale screen shows the top three reasons **now** (this month's) and **over the year** (the last 12 months' summed by reason), largest first. Reasons are words for the engine's terms, never hidden values.
+
+### 68.9 Balance targets (printed; `tst/balance/m63.py`)
+
+1. **People leave for reasons:** among the player's leavers, at least 70% have a stated negative reason in their top three over the prior year.
+2. **Promises matter:** a broken promise to a key person at least doubles their 12-month leaving rate (seeds 1-10).
+3. **Mentoring works:** a good mentor pair's junior gains at least 20% more skill in a year than an unpaired one.
+4. **Chemistry is bounded:** team output moves within +/-10%.
+5. **Talks are fair:** a sensible script's contract talks land within 10% of a person's market value on median.
+6. **No strategy breaks:** V1-V5's bands hold.
+
+### 68.10 What the API may show
+
+Stated wishes and when they were said; promises, their deadlines and status; a mentor pair; morale reasons; a unit's chemistry and a predicted change as bands from labels; a contract talk's opening, ranges as revealed, rounds and debrief (§58.6); whether an approach was told. Never the true ambitions, a reservation, loyalty, the true relationship values or chemistry's value.
+
+- **Chemistry as shown:** the same formula as 68.4 with each pair's relationship replaced by the value its shown label stands for (`chemistry.label_points`: hostile -60, strained -35, neutral 0, good 40, close 75), so the estimate moves only when a label does. It is shown as a band (`chemistry.bands`: poor below -0.4, weak below -0.1, neutral, good from 0.1, strong from 0.4) and as an output change in whole percent (`100 x max_effect x c`), now and in a year if nobody joins or leaves (each pair's months together + 12).
+- **A mentor pair as shown:** its effect is a word from the pair's relationship label (`chemistry.mentor_bands`: hurts, little, some, good, strong), never M_pair.
+- **An approach as shown:** only a told approach (68.7) is listed, counted on the Competitors screen or answered by a counter or a talk; its screen estimate is §15.6's band without 68.7's ambition terms or the memory of a broken promise.

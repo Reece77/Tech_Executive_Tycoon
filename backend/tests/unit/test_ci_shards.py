@@ -40,8 +40,15 @@ FAIL_SHARE = 0.90  # of the job's limit: the test fails
 # Backend shard minutes on CI: CHECK_FIXED_MIN (setup, collection and xdist start) plus the
 # shard's other work, plus CHECK_FACTOR x its weighted minutes (`shard_of`'s weights: duration +
 # SHARD_OVERHEAD_S). Fitted on main's d6d61fb (two shards, 116.6 weighted minutes each, ran
-# pytest in 28:56 and 28:55 on 2 workers; setup 0.4 and collection 1.3 minutes).
-CHECK_FACTOR = 28.9 / 116.6
+# pytest in 28:56 and 28:55 on 2 workers; setup 0.4 and collection 1.3 minutes); refitted by
+# M63 on the slowest of four shards of 63.7 weighted minutes each (m63-people's 66954607, CI
+# run 47289044021: pytest 13:09, 24:21, at least 26:30 before the 30-minute cancel, 25:09; the
+# tests that start their own process pools crowd a 2-core runner more than their local times say);
+# refitted by M62 on CI-measured durations (the nightly's `durations` artifact, run 47327239452,
+# committed as tests/durations.json): six shards split by the old file ran shard 4, 66.2 measured
+# weighted minutes, for at least 28.3 minutes of pytest before the 30-minute cancel (CI run
+# 47327241814), so eight shards (docs/ci.md step 3).
+CHECK_FACTOR = 28.3 / 66.2
 CHECK_FIXED_MIN = 1.7
 CHECK_EXTRA_MIN = {1: 1.1, 2: 0.3, 3: 1.0}  # mypy and ruff; the API sync; the front end
 # Nightly shard minutes on CI (M59b): NIGHTLY_FIXED_MIN (checkout, uv sync and two collections of

@@ -105,6 +105,7 @@ export const SCREENS: readonly Screen[] = [
   s('finance/deals', 'Deals'),
   s('finance/conglomerate', 'Conglomerate'), // M43
   s('competitors', 'Competitors'),
+  s('competitors/intelligence', 'Rival intelligence'), // M62
   s('competitors/rankings', 'Rankings', 'rankings'),
   s('competitors/world-news', 'World news'), // M28
   s('competitors/platforms', 'Platforms', 'platforms'), // M31
@@ -216,7 +217,12 @@ export const DESTINATIONS: readonly Destination[] = [
     key: 'competitors',
     label: 'Competitors',
     group: 'world',
-    tabs: [['competitors', 'Rivals'], 'competitors/rankings', ['competitors/world-news', 'News']],
+    tabs: [
+      ['competitors', 'Rivals'],
+      ['competitors/intelligence', 'Intelligence'], // M62
+      'competitors/rankings',
+      ['competitors/world-news', 'News'],
+    ],
   },
   { key: 'platforms', label: 'Platforms', group: 'world', tabs: ['competitors/platforms'] },
   { key: 'regulation', label: 'Regulation', group: 'world', tabs: ['competitors/regulation'] },
@@ -437,6 +443,7 @@ export const ROUTE_HOMES: Readonly<Record<string, string>> = {
   'finance/currency': 'finance/currency',
   competitors: 'competitors',
   'competitors/:rivalId': 'competitors/:rivalId',
+  'competitors/intelligence': 'competitors/intelligence', // M62
   'competitors/rankings': 'competitors/rankings',
   'competitors/world-news': 'competitors/news',
   'competitors/platforms': 'platforms',

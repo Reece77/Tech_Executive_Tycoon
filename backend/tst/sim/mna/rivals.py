@@ -14,9 +14,18 @@ from tst.sim.mna.models import Deal
 from tst.sim.products.models import SELLING
 from tst.sim.rivals.models import INCUMBENT_KEY, stream_key
 from tst.sim.rng import RngFactory
-from tst.sim.state import GameState, with_deal
+from tst.sim.state import CompanyState, GameState, with_deal
 
 QUARTER = 3  # tunable-exempt: months a quarter
+
+
+def _rate(state: GameState, buyer: CompanyState, balance: Balance, data: GameData) -> float:
+    """mna.rival_rate, x the buyer's acquisition appetite from strategy.from_turn (M62, 67.1)."""
+    from tst.sim.rivals.strategy.archetypes import levers
+
+    arch = levers(state, buyer, balance, data)
+    rate = balance.mna.rival_rate
+    return rate if arch is None else min(1.0, rate * arch.acquisition)
 
 
 def rival_deals(
@@ -39,7 +48,7 @@ def rival_deals(
         if cash <= mb.rival_cash_months * deals.monthly_costs_cents(state, buyer.id, balance, data):
             continue
         gen = rng.stream(state.turn, "rival_mna", *stream_key(buyer.id, buyer.rival_key))
-        if float(gen.random()) >= mb.rival_rate:
+        if float(gen.random()) >= _rate(state, buyer, balance, data):
             continue
         categories = {p.category for p in state.company_products(buyer.id) if p.status in SELLING}
         startups = [

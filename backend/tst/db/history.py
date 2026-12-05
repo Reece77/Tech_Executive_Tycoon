@@ -62,8 +62,10 @@ CANDIDATE_RECORDS: Final = (
     "candidate_relocation",
 )
 # at most this many people a June, the longest-closed first: an older save's backlog of
-# decades is worked off over a few years, not in one month (M45: 42,000 people took 2.6 s)
-PRUNE_BATCH: Final = 3000  # tunable-exempt: a bound on one month's work, not a game rule
+# decades is worked off over the years, not in one month (M45: 42,000 people took 2.6 s;
+# M62's timing fix halved M45's 3,000: a 2100 save's June took 300 ms more than its May)
+PRUNE_BATCH: Final = 1500  # tunable-exempt: a bound on one month's work, not a game rule
+PRUNE_CHUNK: Final = 4000  # tunable-exempt: backlog rows read at a time (filters drop few)
 # references to a person that a closed candidate has as a candidate (kept with them)
 CANDIDATE_OWN: Final = frozenset({("candidate", "person_id"), ("offer", "candidate_id")})
 # June, half a year from the periodic backup that follows each December's commit: on a slow
@@ -123,41 +125,56 @@ def prune_candidates(
         name
         for (name,) in session.execute(text("SELECT name FROM sqlite_master WHERE type='table'"))
     }
+    named = [  # every foreign key to person.id (tables added later included) but their own
+        (table.name, fk.parent.name)
+        for table in Base.metadata.sorted_tables
+        if table.name not in CANDIDATE_RECORDS and table.name in tables
+        for fk in table.foreign_keys
+        if fk.column.table.name == "person"
+        and fk.column.name == "id"
+        and (table.name, fk.parent.name) not in CANDIDATE_OWN
+    ]
+    live_rows = [{"id": i} for i in live]
     session.flush()
     session.execute(text("DROP TABLE IF EXISTS temp.m45_gone"))
     session.execute(text("CREATE TEMP TABLE m45_gone (id INTEGER PRIMARY KEY, closed INTEGER)"))
-    # closed candidates past the window that still have records (a pruned person has none)
-    session.execute(
-        text(
-            "INSERT INTO temp.m45_gone (id, closed) "
-            "SELECT c.person_id, COALESCE(c.resolved_turn, c.expires_turn) FROM candidate c "
-            "JOIN person p ON p.id = c.person_id "
-            "WHERE c.status != 'open' AND COALESCE(c.resolved_turn, c.expires_turn) <= :cutoff "
-            "AND NOT p.is_founder "
-            "AND EXISTS (SELECT 1 FROM person_skill s WHERE s.person_id = c.person_id)"
-        ),
-        {"cutoff": cutoff},
-    )
-    live_rows = [{"id": i} for i in live]
-    if live_rows:
-        session.execute(text("DELETE FROM temp.m45_gone WHERE id = :id"), live_rows)
-    # anyone another row names is not only a candidate: every foreign key to person.id
-    # (tables added later included) but their own records and candidacy
-    for table in Base.metadata.sorted_tables:
-        if table.name in CANDIDATE_RECORDS or table.name not in tables:
-            continue
-        for fk in table.foreign_keys:
-            target = fk.column
-            if target.table.name != "person" or target.name != "id":
-                continue
-            if (table.name, fk.parent.name) in CANDIDATE_OWN:
-                continue
+    # M62's timing fix: the backlog is read in (closed, id) order a chunk at a time until a
+    # batch of people survives the filters, not copied whole each June (a 2100 save's 79,000
+    # took 140 ms before any delete); the same people as filtering it whole, in that order
+    after: tuple[int, int] = (-(2**62), -(2**62))  # tunable-exempt: before any turn and id
+    while True:
+        chunk = session.execute(
+            text(
+                "SELECT c.person_id, COALESCE(c.resolved_turn, c.expires_turn) AS closed "
+                "FROM candidate c JOIN person p ON p.id = c.person_id "
+                "WHERE c.status != 'open' AND COALESCE(c.resolved_turn, c.expires_turn) <= :cutoff "
+                "AND (COALESCE(c.resolved_turn, c.expires_turn), c.person_id) > (:closed, :id) "
+                "AND NOT p.is_founder "
+                "AND EXISTS (SELECT 1 FROM person_skill s WHERE s.person_id = c.person_id) "
+                "ORDER BY closed, c.person_id LIMIT :chunk"
+            ),
+            {"cutoff": cutoff, "closed": after[0], "id": after[1], "chunk": PRUNE_CHUNK},
+        ).all()
+        if not chunk:
+            break
+        after = (int(chunk[-1][1]), int(chunk[-1][0]))
+        session.execute(
+            text("INSERT OR IGNORE INTO temp.m45_gone (id, closed) VALUES (:id, :closed)"),
+            [{"id": i, "closed": c} for i, c in chunk],
+        )
+        # anyone in the state, or whom another row names, is not only a candidate
+        if live_rows:
+            session.execute(text("DELETE FROM temp.m45_gone WHERE id = :id"), live_rows)
+        for table, column in named:
             session.execute(
                 text(
-                    f'DELETE FROM temp.m45_gone WHERE id IN (SELECT "{fk.parent.name}" '
-                    f'FROM "{table.name}" WHERE "{fk.parent.name}" IS NOT NULL)'
+                    f'DELETE FROM temp.m45_gone WHERE id IN (SELECT "{column}" '
+                    f'FROM "{table}" WHERE "{column}" IS NOT NULL)'
                 )
             )
+        survivors = int(session.scalar(text("SELECT count(*) FROM temp.m45_gone")) or 0)
+        if survivors >= PRUNE_BATCH or len(chunk) < PRUNE_CHUNK:
+            break
     session.execute(  # the longest-closed first, at most PRUNE_BATCH of them
         text(
             "DELETE FROM temp.m45_gone WHERE id NOT IN (SELECT id FROM temp.m45_gone "

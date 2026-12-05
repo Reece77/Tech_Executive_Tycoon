@@ -14,7 +14,7 @@ type ParamValue = str | int | float | bool
 class NegotiationOpenIn(BaseModel):
     kind: str = Field(
         description="acquisition | hire | retention | supplier | offtake | foundry | ppa | "
-        "government | settlement | licence_in | licence_out"
+        "government | settlement | licence_in | licence_out | contract"
     )
     params: dict[str, ParamValue] = Field(
         description="The deal as its own action takes it (e.g. target_id, candidate_id, good)"

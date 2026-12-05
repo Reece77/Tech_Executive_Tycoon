@@ -179,6 +179,8 @@ founder: # founder build (formulas.md section 5)
     set_policy: 1 # set a unit's work-location policy (M2, section 13.9)
     give_raise: 2 # change someone's salary (M2, section 13.8)
     promote: 3 # promote someone one level (M2, section 13.8)
+    assign_mentor: 2 # pair a mentor with a mentee (M63, 68.4)
+    end_mentoring: 0 # end a mentor pair (M63, 68.4)
     hiring_plan: 2 # create or change a hiring plan; closing one is free (M2, section 13.10)
     scout_search: 20 # founder scouts every open candidate of one search (M3, section 11.12)
     create_product: 4 # create a product (M3, section 11.2)
@@ -612,6 +614,77 @@ rivals:
   stance_turns: 6 # turns: a rival that acted in a player segment this recently is "responding" (15.5)
   headcount_round: 10 # people; estimated headcounts above 100 are rounded to this (15.5)
   headcount_round_above: 100
+
+strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever weights and the real companies' 2010 strategies are rivals.yaml's; these are the dials. Nothing here acts before from_turn (67.8 target 0). A = an assumption for gameplay, tuned only for 67.8
+  from_turn: 192 # turn; January 2026: strategies, reviews, reactions and founding by strategy start here (a Hard rivals challenge from the first month, 67.9)
+  review: # 67.3: each January a rival scores its strategy against its year and may switch
+    switch_base: 0.04 # probability a year (A: a strategy lasts about 25 years unless it fails)
+    two_bad_years: 0.25 # probability added after two bad years running (A)
+    new_ceo: 0.20 # probability added in the year a new leader took over (A; 52.3's successions)
+    bad_growth: 0.0 # fraction a year; revenue growth below this is a bad year
+    bad_share: 0.03 # share points of its core category lost over the year: a bad year
+    min_years: 3 # years; no switch within this many years of the last (A)
+    misfit: 0.05 # probability added x (1 - affinity of the current archetype for the leader's personality / its best) (A)
+  reposition: # 67.2: price cuts and rises steer toward the archetype's price_factor x p_ref
+    band: 0.10 # fraction; no need while price / target is within 1 +- band
+    span: 0.30 # fraction beyond the band for need 1
+    yearly: 0.5 # each January a strategic rival's home list prices close this share of the (log) gap to its target, its price-war segments left alone, so a strategy shows in its prices (67.8 targets 1 and 4)
+  price_war: # 67.4: a rival losing ground to a lower price in its core category
+    undercut: 0.12 # fraction; a competitor priced at least this far below the rival's price
+    gain: 0.004 # share points the competitor gained over rivals.window_turns
+    match: 1.0 # the rival prices at the competitor's price x this
+    floor: 0.80 # but at most a 20% cut in one move
+    months: 12 # months a price war lasts (it ends early if the rival's price is back at target)
+    cooldown: 12 # months before the same rival starts another
+  copy: # 67.4: a breakout (share growth over a threshold) copied by followers and platforms
+    growth: 0.010 # share points a product gained over rivals.window_turns (shares move ~0.01 in 6 months at most in 2026-29 seed runs)
+    min_share: 0.08 # to at least this share of its segment's served customers
+    delay: [12, 24] # months from the decision to launch (67.1: 12-24 months late)
+    quality: 0.85 # the copy's quality x the breakout's
+    feature_share: 0.8 # of the market's expected features at launch
+    cooldown: 36 # months before the same rival copies again
+    per_breakout: 2 # rivals that may copy one breakout (the first to decide; a copier's own core category is a startup one)
+  buy_threat: # 67.4: consolidators buy a startup or small rival growing in their core
+    gain: 0.006 # share points the threat gained over rivals.window_turns in the buyer's core category
+    size: 0.25 # its revenue at most this x the buyer's
+    cash_months: 12 # months of the buyer's costs left in cash after paying
+    cooldown: 12 # months
+  founding: # 67.7: startups founded by the strategies of those active in a category
+    empty_months: 36 # months without a rival launch: an empty category, which draws premium innovators
+    empty_mult: 3.0 # x the category's founding chance (V5.cells, V5.cats)
+    hot_mult: 1.5 # x the founding chance of a hot category (a breakout in it, 67.4), which draws fast followers
+    crowded_mult: 0.5 # x the chance where a startup is already alive in the category
+    empty_extra: 2 # startup places beyond rivals.startup.max_alive that only empty categories may use
+  guess: # 67.6: the player's analysts' guess at a rival's strategy, from observed moves only
+    window: 36 # months of observed moves read
+    min_moves: 3 # fewer observed moves: "not enough to go on"
+    noise_sd: 0.8 # sd of each archetype's score noise with average analysts (tuned for 67.8 target 4)
+    mid_skill: 10.5 # attribute points of average analysts
+    skill_power: 1.0 # noise sd x (mid_skill / skill) ^ this
+    analysts: 3 # the best this many strategy skills among the player's staff
+    price_weight: 300 # weight of the observed price position against the moves (M62 tuning: 2 -> 300; adjacent price targets are ~0.07 apart in log, so a squared gap of 0.005 weighs ~1.5)
+    # each observed move kind's share of a rival's moves at levers 1: what analysts expect of an
+    # average rival (2026-35 do-nothing seed runs, M62), x the archetype's lever for its share
+    base: { quality_push: 0.33, research: 0.12, price_rise: 0.13, marketing: 0.09, feature_push: 0.10, price_cut: 0.10, entry: 0.05, cut_costs: 0.03, price_war: 0.02, copy: 0.01, acquisition: 0.01, poach_appetite: 0.01 }
+    confidence: [1.0, 3.0] # score margin: low below, high above, medium between
+  moves_kept: 120 # months of price-war and copy records kept
+  research_rate: 1.0 # 67.1: a research-led archetype with no research running starts one a month with this chance x (its research lever - 1) (premium innovator 1.8: 0.8 a month), so research share follows the strategy (67.8 target 1). M62 tuning 0.5 -> 1.0 -> 0.5 -> 1.0: at 1.0 with no bound rivals pulled a dynasty-years era early in M37's reference arm; research_margin now bounds the lead, and at 0.5 the research-share gap read 29%
+  research_margin: 15 # lead points: a programme starts only in a domain where the rival's level is more than this below the threshold of the domain's next era not yet here (dynasty years' included), so a programme never pulls an era forward itself; one project adds at most about 6 x 1.6 + a 5-point breakthrough (M62: without it, research-led rivals held device leads near 60 and, in M37's reference arm, pulled brain-computer interfaces to 2028)
+  hard_rivals_mult: 2.0 # x every reaction's chance in a Hard rivals game (67.9), which plays 67 from its first month
+relations: # 67.5: a ledger of relations between companies, -100 to +100 (M62)
+  decay: 0.25 # share of the score lost each January (toward 0)
+  events: # points; hostile acts lower, deals raise (A)
+    hostile_bid: -40
+    poaching: -10
+    price_war: -20
+    joint_venture: 25
+    supply_deal: 15
+    licence: 15
+  bands: [-40, -10, 10, 40] # hostile below the first, cool, neutral, warm, allied from the last
+  grudge: 1.0 # price war chance x (1 + grudge x max(0, -score) / 100)
+  ally: 0.8 # price war chance x (1 - ally x max(0, score) / 100)
+  negotiation: 0.04 # share of a deal's median the other side gives (or asks) at +-100 (bounded)
+  memory_years: 10 # years an observed event is kept
 
 events: # event director, effect caps, storylines (formulas.md 16; ADR-0005, ADR-0011)
   count_weights: [0.08, 0.40, 0.38, 0.14] # probability of 0, 1, 2, 3 events a month (16.1; tuned in M6.9 from [0.15, 0.50, 0.28, 0.07])
@@ -3909,6 +3982,7 @@ negotiation: # 58: negotiations by conversation (M47, v6 lane A). The engine own
     settlement: 0.15
     licence_in: 0.12
     licence_out: 0.12
+    contract: 0.10 # unused: a contract's zone is 68.6's reservation and careers.contract.spread (M63)
   spread_jitter: 0.30 # share; a deal's half-width is the kind's x (1 +/- this) by a draw (A)
   min_spread_bp: 100 # basis points of the median; the narrowest half-width a zone has (A)
   patience: [3, 8] # rounds before the counterpart walks, drawn uniformly (58.2)
@@ -4062,15 +4136,16 @@ talks: # 61: press interviews, crisis conferences and one-to-ones (M49, v6 lane 
     trait_weight: # move -> (personality trait, weight): x (1 + weight x (trait - 10.5) / 9.5) on the move's effect (A)
       praise: [ego, 0.4]
       promise_promotion: [ambition, 0.6]
+      promise: [ambition, 0.6] # M63 (68.5): the promise for their stated wish, as a promotion's
       push_harder: [ambition, -0.8]
       warn: [ego, 0.5]
       listen: [loyalty, 0.3]
       offer_raise: [loyalty, -0.3]
     trait_band: [0.5, 1.5] # the personality factor's bounds
-    effects: { listen: 0.4, promise_promotion: 0.6, offer_raise: 0.5, offer_equity: 0.5, reassign: 0.2, push_harder: -0.2, praise: 0.4, warn: -0.4, neutral: 0.0 } # move -> strength on morale's question (A)
+    effects: { listen: 0.4, promise_promotion: 0.6, offer_raise: 0.5, offer_equity: 0.5, reassign: 0.2, push_harder: -0.2, praise: 0.4, warn: -0.4, promise: 0.6, neutral: 0.0 } # move -> strength on morale's question (A; M63 added promise, the stated wish's promise, as promise_promotion)
     topic_effects: # where a topic's question takes a move differently (A)
-      ambition: { promise_promotion: 0.8, reassign: 0.5, listen: 0.3, push_harder: 0.1 }
-      approach: { listen: 0.3, offer_raise: 0.8, offer_equity: 0.7, promise_promotion: 0.7, praise: 0.3, push_harder: -0.6, warn: -0.8, reassign: 0.2 }
+      ambition: { promise_promotion: 0.8, reassign: 0.5, listen: 0.3, push_harder: 0.1, promise: 0.8 }
+      approach: { listen: 0.3, offer_raise: 0.8, offer_equity: 0.7, promise_promotion: 0.7, praise: 0.3, push_harder: -0.6, warn: -0.8, reassign: 0.2, promise: 0.7 }
       burnout: { listen: 0.6, reassign: 0.7, push_harder: -0.9, praise: 0.2 }
   promises: # 61.2: a promotion promised in a one-to-one, tracked
     months: 12 # months to give the promotion (61.3 target 3)
@@ -4084,3 +4159,113 @@ talks: # 61: press interviews, crisis conferences and one-to-ones (M49, v6 lane 
   max_reply_words: 60 # words in the other side's reply
   suggestions: 3 # suggested answers a question
   history_items: 3 # earlier answers quoted in a prompt
+careers: # 68: people depth (M63, v7 lane A2): ambitions, stated wishes, progress, raise requests, contract talks, poaching and morale reasons. The player's companies' people only. A = an assumption for gameplay, tuned only for 68.9
+  ambitions: # 68.1: one or two hidden ambitions, drawn once (stream careers, (0, person id), turn 0)
+    second_chance: 0.5 # chance of a second ambition (A)
+    base: { title: 1.0, money: 1.0, impact: 0.8, autonomy: 0.6, learning: 0.8, stability: 0.6, family_time: 0.5 } # base weight by kind (A)
+    stage: # x on the weight by career stage (A)
+      early: { learning: 1.8, title: 1.3, family_time: 0.5, stability: 0.6 }
+      mid: { money: 1.2, impact: 1.2, family_time: 1.4 }
+      late: { stability: 1.8, autonomy: 1.4, learning: 0.5, title: 0.7 }
+    trait: # kind -> personality trait -> slope on (trait - 10.5) / 9.5 (A)
+      title: { ambition: 0.6, ego: 0.4 }
+      money: { ambition: 0.3, integrity: -0.3 }
+      impact: { ambition: 0.4, risk_appetite: 0.4 }
+      autonomy: { ego: 0.5, sociability: -0.3 }
+      learning: { adaptability: 0.5, professionalism: 0.3 }
+      stability: { risk_appetite: -0.6, loyalty: 0.4 }
+      family_time: { ambition: -0.5, sociability: 0.3 }
+    floor: 0.05 # a weight never falls below this
+    early_below: 30 # age under this is early career (years)
+    late_from: 45 # age from this is late career (years)
+  reveal: # 68.2: a one-to-one's listen states a wish
+    base: 0.6 # chance the stated wish is the true first ambition at trust 0 (A)
+    per_trust: 0.004 # ...plus this a trust point (a close relationship, 100, tells the truth) (A)
+    clear_trust: 40 # from this trust (16.7's good and up) both ambitions are stated truly (A)
+  progress: # 68.3: each ambition's satisfaction in [-1, 1]
+    title_months: 24 # months at a level that read 0 (a fresh promotion 1, twice this -1) (A)
+    money_span: 0.15 # pay over the market mid that reads 1 (share) (A)
+    raise_bonus: 0.5 # money's bonus after a raise (A)
+    raise_months: 12 # ...for this many months
+    impact_months: 18 # months since a launch their unit worked on that read 0 (A)
+    autonomy_default: -0.5 # autonomy without leading a unit or remote work (A)
+    learning_span: 3.0 # CA points a year that read 1 (A)
+    learning_min_months: 3 # no CA change is read under this many months since the mark
+    stable: 0.5 # stability with the runway term at 0 or more (else -1) (A)
+    family_default: 0.0 # family time in the office (remote reads 1) (A)
+    family_crowded: 0.5 # ...less this in a crowded office (A)
+  morale: # 68.3: W_amb on the morale target
+    points: 4.0 # morale points a fully satisfied (or unmet) first ambition moves (A)
+    second_weight: 0.6 # the second ambition's weight (A)
+    cap: 6.0 # W_amb's bound either way, morale points (A)
+  passed_over: 3.0 # morale points a unit-mate with title among their ambitions loses when a peer is promoted (A)
+  raise_request: # 68.3: people with money among their ambitions ask for a raise
+    below: 0.95 # ask when paid under this x the market mid (A)
+    every_months: 12 # at most one request in this many months
+    chance: 0.25 # chance a month of asking when eligible (A)
+    wait_months: 3 # unanswered this long, it lapses
+    ignored: 4.0 # morale points a lapsed request costs (A)
+  contract: # 68.6: contract talks (negotiation deal kind contract)
+    default_term: 24 # months a contract runs from hire or its last talk (A)
+    terms: [12, 24, 36] # terms a package may choose, months
+    equity_bp: [0, 10, 25, 50] # options a package may offer, bp of fully diluted
+    money_premium: 0.08 # +R / V with money among the ambitions (A)
+    morale_weight: 0.2 # x (morale_mid - morale) / 100 on R / V (A)
+    morale_mid: 55 # morale that asks for no premium (9's resignation midpoint)
+    loyalty_weight: 0.05 # -R / V x (loyalty - 10.5) / 9.5 (A)
+    occasion: { hire: 0.0, renewal: 0.0, raise: 0.03, counter: 0.0, poach: 0.15 } # +R / V by occasion (poach: leaving an employer, as 15.6's leave penalty) (A)
+    counter_share: 0.97 # a counter's R is at least this x the rival's offer (A)
+    equity_value: 0.02 # -R / V a 1% of fully diluted options (A)
+    title_value: [0.02, 0.06] # -R / V for a title, without and with title among the ambitions (A)
+    term_value: 0.02 # -R / V a year beyond the first, with stability among the ambitions (A)
+    r_clamp: [0.8, 1.5] # R / V bounds
+    spread: 0.10 # the aspiration is R x (1 + this) (share; 58.2's zones) (A)
+    walk_morale: 4.0 # morale points a walked-out renewal or raise talk costs (A)
+  poach: # 68.7: a rival's approach, the person's side
+    money_weight: 1.0 # +score x (offer / salary - 1) with money among the ambitions (A; 2.0 -> 1.0: M8's support guard, rule 2)
+    title_pull: 0.25 # +score with title and title_months or more at their level (A; 0.5 -> 0.25)
+    stability_hold: 0.25 # -score with stability (A; 0.5 -> 0.25)
+    unmet_pull: 0.15 # +score x max(0, -s) for each other ambition (A; 0.3 -> 0.15)
+    tell_base: 0.75 # chance the person tells the player of an approach (A)
+    tell_loyalty: 0.25 # ...plus this x (loyalty - 10.5) / 9.5 (A)
+    tell_trust: 0.2 # ...plus this x trust / 100 (A)
+  reasons: # 68.8: morale reasons
+    min_points: 0.25 # an entry is kept from this many morale points
+    keep_months: 24 # entries are kept this many months
+    top: 3 # reasons shown, now and over the year
+  reactions: # 68.5: a key person's reaction to a broken promise, by temperament (public words)
+    hot: "is furious and says so to anyone who will listen"
+    measured: "is disappointed and has stopped mentioning it"
+    cold: "has gone quiet and is polite to a fault"
+  hot_below: 8 # temperament under this reacts hot
+  cold_above: 13 # temperament over this reacts cold
+promises: # 68.5: promises to a person made in a one-to-one (promotion keeps talks.promises' own amounts and gains the memory). A = an assumption, tuned only for 68.9
+  months: { promotion: 12, raise: 6, project: 9, team: 12, time_off: 3, mentor: 3 } # deadline by kind, months out
+  raise_share: 0.10 # a raise promise: salary x (1 + this) (A)
+  team_size: 3 # a team promise: leading a unit of at least this many (A)
+  kept_morale: 4.0 # morale points when kept (A)
+  kept_loyalty: 1.0 # loyalty points when kept (A)
+  kept_trust: 6.0 # trust (relationship with the founder) when kept (A)
+  broken_mult: 3.0 # broken costs this x the kept, sharply (A)
+  memory_years: 2 # years a broken promise is remembered
+  memory_morale: 3.0 # morale points off the target while remembered (A)
+  leave_mult: 2.0 # x the resignation chance while remembered (68.9 target 2) (A)
+  memory_pull: 0.375 # + a rival approach's score while remembered (A; 0.75 -> 0.375)
+  key_ca: 120 # a key person from this current ability (also seat holders and unit leads)
+mentoring: # 68.4: mentor pairs. A = an assumption, tuned only for 68.9 target 3
+  max_mentees: 2 # mentees a mentor takes at most
+  gain: 0.6 # a perfect pair's growth term x (1 + this)
+  clash: 0.25 # a hostile pair's growth term x (1 - this)
+  q_mid: 6 # mentoring skill that teaches nothing
+  q_span: 10 # ...and this much more teaches fully
+  r_span: 20 # relationship (16.7's good) that counts fully
+  time_cost: 0.10 # share of the mentor's own output a mentee costs (A)
+  mentor_levels: [senior, staff, principal]
+  mentee_levels: [junior, mid]
+chemistry: # 68.4: a unit's chemistry from its pairs. A = an assumption, tuned only for 68.9 target 4
+  span: 50 # relationship that counts as full chemistry (16.7)
+  settle_months: 12 # months together for a pair's full weight
+  max_effect: 0.10 # output moves within +/- this (68.9 target 4)
+  label_points: { hostile: -60, strained: -35, neutral: 0, good: 40, close: 75 } # 68.10: the value a shown label stands for in the player's estimate (relationship points; 16.7's bands' middles)
+  bands: [-0.4, -0.1, 0.1, 0.4] # 68.10: the estimate's c shown as poor, weak (below the first two), neutral, good, strong (from the last)
+  mentor_bands: { hostile: hurts, strained: little, neutral: some, good: good, close: strong } # 68.10: a mentor pair's shown effect by their relationship's label

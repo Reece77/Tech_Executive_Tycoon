@@ -1,3 +1,4 @@
+import { ChemistryPanel } from '../components/ChemistryTable';
 import { TeamMoodLine } from '../components/Relationships';
 import { Alert, Button, Menu, NativeSelect } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
@@ -327,6 +328,7 @@ function OrgBody({
         />
       </div>
       <ScaleupPanels saveId={saveId} org={org} />
+      <ChemistryPanel saveId={saveId} />
       <StructureGuide saveId={saveId} />
       {pending && (
         <ChangeDialog

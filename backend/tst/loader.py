@@ -78,12 +78,14 @@ from tst.sim.media.config import MediaFile
 from tst.sim.medical.config import MedicalFile
 from tst.sim.mining.config import NationalizationHistory
 from tst.sim.modes.config import HistoricalScenario
+from tst.sim.modes.tutorial_config import TUTORIAL_PREFIX, TutorialFile
 from tst.sim.org.voice_data import VoicesFile
 from tst.sim.pharma.config import PharmaFile
 from tst.sim.platforms.config import PlatformsFile
 from tst.sim.power.config import PowerFile
 from tst.sim.regulation.config import RegulationFile
 from tst.sim.research.data import ErasFile, TechFrontierFile
+from tst.sim.rivals.strategy.config import RivalsFile
 from tst.sim.robotics.config import HUMANOID_SEGMENTS, INDUSTRIAL_SEGMENTS, RoboticsFile
 from tst.sim.space.config import BROADBAND_SEGMENTS, EO_SEGMENTS, LAUNCH_SEGMENTS, SpaceFile
 from tst.sim.telecom.config import (
@@ -154,6 +156,8 @@ TELECOM_FILE = "telecom.yaml"  # M53 (formulas.md 62)
 FINSERV_FILE = "finance_services.yaml"  # M54 (formulas.md 64.1-64.3, 64.5)
 FX_FILE = "fx_history.yaml"  # M54 (formulas.md 64.4, ADR-0025)
 MEDIA_FILE = "media.yaml"  # M55 (formulas.md 65)
+RIVALS_FILE = "rivals.yaml"  # M62 (formulas.md 67)
+TUTORIAL_FILE = "tutorial.yaml"  # M65: the tutorial campaign's chapters
 EVENTS_DIR = "events"  # M6: event templates, one file per category (formulas.md 16.4)
 DATA_FILES = (
     ACCOUNTS_FILE,
@@ -186,6 +190,7 @@ DATA_FILES = (
     FINSERV_FILE,
     FX_FILE,
     MEDIA_FILE,
+    RIVALS_FILE,
     REGULATION_FILE,
     MEDICAL_FILE,
     INTERESTS_FILE,
@@ -205,6 +210,7 @@ DATA_FILES = (
     SUPPLIERS_FILE,
     TAGS_FILE,
     TECH_FILE,
+    TUTORIAL_FILE,
 )
 
 
@@ -291,6 +297,12 @@ def _read(path: Path) -> tuple[Any, bytes]:
         return yaml.load(raw, Loader=_UniqueKeyLoader), raw
     except yaml.YAMLError as exc:
         raise DataLoadError(f"{path.name}: invalid YAML: {exc}") from exc
+
+
+def _tutorial(file: TutorialFile) -> TutorialFile:
+    """M65: each chapter keyed "tutorial/<key>", the key its scenario game is played under."""
+    chapters = tuple(c.model_copy(update={"key": TUTORIAL_PREFIX + c.key}) for c in file.chapters)
+    return file.model_copy(update={"chapters": chapters})
 
 
 def _validate[M: BaseModel](model: type[M], data: Any, file: str) -> M:
@@ -1211,8 +1223,10 @@ def load_all(
     finserv = _validate(FinservFile, parsed[FINSERV_FILE], FINSERV_FILE)
     fx = _validate(FxFile, parsed[FX_FILE], FX_FILE)
     media = _validate(MediaFile, parsed[MEDIA_FILE], MEDIA_FILE)
+    rivals = _validate(RivalsFile, parsed[RIVALS_FILE], RIVALS_FILE)
     tariffs = with_vehicle_tariffs(tariffs, vehicles)  # M38 (49.5): cars join 39.3's schedules
     medical = _validate(MedicalFile, parsed[MEDICAL_FILE], MEDICAL_FILE)
+    tutorial = _tutorial(_validate(TutorialFile, parsed[TUTORIAL_FILE], TUTORIAL_FILE))
     game_data = _validate(
         GameData,
         {
@@ -1220,6 +1234,8 @@ def load_all(
             "personal_accounts": personal_accounts,
             "scenarios": scenarios,
             "historical": historical,
+            "tutorial": tutorial.chapters,  # M65
+            "tutorial_graduate": tutorial.graduate,
             "skills": skills.skills,
             "personality": personality.personality,
             "hidden": personality.hidden,
@@ -1278,6 +1294,7 @@ def load_all(
             "finserv": finserv,
             "fx": fx,
             "media": media,
+            "rivals": rivals,
         },
         "seed data cross-check",
     )
@@ -1325,6 +1342,8 @@ def load_all(
         )
     if problems := media_problems(balance, game_data):
         raise DataLoadError(f"{MEDIA_FILE}, {BALANCE_FILE} media: " + "; ".join(problems))
+    if problems := rivals_problems(game_data):
+        raise DataLoadError(f"{RIVALS_FILE}: " + "; ".join(problems))
     if problems := geopolitics_problems(balance, game_data):
         raise DataLoadError(
             f"{COUNTRIES_FILE}, {CONTROLS_FILE}, {TARIFFS_FILE}, {BALANCE_FILE} geopolitics: "
@@ -1743,6 +1762,18 @@ MEDIA_SEGMENTS: Final = {  # M55 (65): each media category's one segment
     "games": ("players",),
     "social": ("users",),
 }
+
+
+def rivals_problems(data: GameData) -> list[str]:
+    """M62 (67.1): rivals.yaml names only known incumbents and entrants."""
+    if data.rivals is None:
+        return []
+    known = {c.name for c in data.incumbents} | {e.name for e in data.entrants}
+    return [
+        f"{name!r} is not an incumbent or entrant"
+        for name in data.rivals.companies
+        if name not in known
+    ]
 
 
 def media_problems(balance: Balance, data: GameData) -> list[str]:

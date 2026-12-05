@@ -77,7 +77,7 @@ from tst.sim.products.models import SELLING
 from tst.sim.research import levels
 from tst.sim.rng import RngFactory
 from tst.sim.scale import clamp_morale
-from tst.sim.state import GameState, with_modifier, with_person_state, with_pitch
+from tst.sim.state import GameState, derived, with_modifier, with_person_state, with_pitch
 
 MONTHS_PER_QUARTER: Final = 3  # tunable-exempt: calendar
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: calendar
@@ -156,7 +156,16 @@ def _builders(state: GameState, company: int, data: GameData) -> list[int]:
 
 def category_fit(state: GameState, company: int, category: CategoryDef, data: GameData) -> float:
     """The company's displayed skill match for a category's builder skills, 0-1 (27.1): the
-    mean over its builders of the dev-weighted displayed skill midpoints / 20."""
+    mean over its builders of the dev-weighted displayed skill midpoints / 20. Kept per state
+    (M60's budget: a quarter's acquisition pitches asked it again for every target product)."""
+    return derived(
+        state,
+        ("category_fit", company, category.key),
+        lambda: _category_fit(state, company, category, data),
+    )
+
+
+def _category_fit(state: GameState, company: int, category: CategoryDef, data: GameData) -> float:
     weights = category.dev_weights
     total = sum(weights.values())
     scores = []

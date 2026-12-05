@@ -39,6 +39,9 @@ class MoraleTerms:
     crowded: float = 0.0  # "Crowded office" (M9, 19.2)
     events: float = 0.0  # event modifiers on the morale target (M10b, 23.2)
     founder: float = 0.0  # the founder's persona and foundation (M24, 32.3-32.4)
+    ambitions: float = 0.0  # W_amb (M63, 68.3): the player's people only
+    ambition_key: str = ""  # the ambition moving W_amb most (a morale reason, 68.8)
+    memory: float = 0.0  # a broken promise remembered (M63, 68.5)
 
     @property
     def team_total(self) -> float:
@@ -61,6 +64,8 @@ class MoraleTerms:
             + self.support
             + self.crowded
             + self.founder
+            + self.ambitions
+            + self.memory
             + self.events
         )
 
@@ -124,7 +129,47 @@ def morale_terms(
         crowded=balance.office.crowded_morale if person.id in crowded else 0.0,
         founder=morale_points(state, employment.company_id, balance),
     )
+    if company.is_player:  # M63 (68.3, 68.5): ambitions and a broken promise's memory
+        terms = _career_terms(state, terms, employment, balance, data, crowded)
     factor = person_factor(
         state, employment.company_id, person.id, employment.unit_id, "morale_target"
     )
     return terms if factor == 1 else replace(terms, events=terms.target * (factor - 1))
+
+
+def _career_terms(
+    state: GameState,
+    terms: MoraleTerms,
+    employment: Employment,
+    balance: Balance,
+    data: GameData,
+    crowded: set[int],
+) -> MoraleTerms:
+    """W_amb from the person's stored ambitions (none before their first month's record) and
+    the memory of a broken promise (68.3, 68.5)."""
+    from tst.sim.org.rules import is_remote
+    from tst.sim.people.ambitions import ambition_term, facts_for
+    from tst.sim.people.promises import remembers_broken
+
+    memory = (
+        -balance.promises.memory_morale
+        if remembers_broken(state, employment.person_id, balance)
+        else 0.0
+    )
+    record = state.careers.record(employment.person_id)
+    if record is None:
+        return replace(terms, memory=memory) if memory else terms
+    mid = market_mid_for(state, employment, balance, data)
+    facts = facts_for(
+        state,
+        record,
+        employment,
+        # money-exact: ratio
+        pay_ratio=employment.salary_cents / mid if mid else 1.0,
+        runway_term=terms.runway,
+        remote=is_remote(state, employment),
+        crowded=employment.person_id in crowded,
+        data=data,
+    )
+    value, key = ambition_term(record.ambitions, facts, balance)
+    return replace(terms, ambitions=value, ambition_key=key, memory=memory)

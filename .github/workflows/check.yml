@@ -1,9 +1,9 @@
 # Runs `make check` (backend lint, types, tests; API client sync; frontend lint, types, tests;
-# the turn-time budgets) on every push and pull request. M59: four matrix jobs on 2-core runners,
-# `check (shard N/4)` running `make check-ci-N` (backend tests split by tests/durations.json;
-# lint and types in shard 1, the API sync in 2, the front end in 3), and `check (timing)` running
+# the turn-time budgets) on every push and pull request. M59: matrix jobs on 2-core runners (eight
+# from M62, six from M63, four before), `check (shard N/8)` running `make check-ci-N` (backend tests split by
+# tests/durations.json; lint and types in shard 1, the API sync in 2, the front end in 3), and `check (timing)` running
 # `make check-timing` alone on its own runner. The summary job `check` is the check the "Main
-# protection" ruleset requires: it fails unless all five succeeded. The Playwright flows are
+# protection" ruleset requires: it fails unless all nine succeeded. The Playwright flows are
 # e2e.yml. docs/ci.md.
 name: check
 
@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   shard:
-    name: check (shard ${{ matrix.shard }}/4)
+    name: check (shard ${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
     # M59: 30 minutes a shard (the brief; 60 for each of two shards before). The guard in
     # backend/tests/unit/test_ci_shards.py warns at 70% of it and fails at 90%.
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
 

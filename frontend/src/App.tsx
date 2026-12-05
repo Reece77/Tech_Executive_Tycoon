@@ -6,6 +6,7 @@ import { EditorScreen } from './screens/EditorScreen';
 import { AutomationScreen } from './screens/AutomationScreen';
 import { DataEditorScreen } from './screens/DataEditorScreen';
 import { CompetitorsScreen } from './screens/CompetitorsScreen';
+import { IntelligenceScreen } from './screens/IntelligenceScreen';
 import { FamilyScreen } from './screens/FamilyScreen';
 import { FinanceScreen } from './screens/FinanceScreen';
 import { GameLayout } from './screens/GameLayout';
@@ -124,6 +125,7 @@ export default function App() {
           <Route path="finance" element={<FinanceScreen />} />
           <Route path="finance/:tab" element={<FinanceScreen />} />
           <Route path="competitors" element={<CompetitorsScreen />} />
+          <Route path="competitors/intelligence" element={<IntelligenceScreen />} />
           <Route path="competitors/rankings" element={<RankingsScreen />} />
           <Route path="competitors/world" element={<WorldScreen />} />
           <Route path="competitors/world-news" element={<WorldNewsScreen />} />

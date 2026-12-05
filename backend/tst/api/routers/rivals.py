@@ -23,6 +23,9 @@ from tst.api.schemas.rivals import (
 from tst.db import repository
 from tst.db.events import written_text
 from tst.sim.errors import NotFoundError
+from tst.sim.people.approaches import known, visible_moves
+from tst.sim.rivals.models import RivalMove
+from tst.sim.state import GameState
 
 router = APIRouter(prefix="/api/saves/{save_id}", tags=["rivals"])
 
@@ -46,7 +49,7 @@ def list_rivals(
     with repository.read_session(_path(settings, save_id)) as session:
         state = repository.read_state(session)
         balances = repository.ledger_balances(session, state.turn)
-    return rival_views.rivals_out(state, balances, data, list(state.rival_moves), view)
+    return rival_views.rivals_out(state, balances, data, _moves(state), view)
 
 
 @router.get(
@@ -64,7 +67,7 @@ def get_rival(
     company = next((c for c in state.companies if c.id == company_id and not c.is_player), None)
     if company is None:
         raise UnknownRivalError(f"no rival {company_id}")
-    return rival_views.rival_profile(state, company, balances, data, list(state.rival_moves))
+    return rival_views.rival_profile(state, company, balances, data, _moves(state))
 
 
 @router.get("/news", response_model=NewsOut, responses=ERRORS, operation_id="getMarketNews")
@@ -74,7 +77,7 @@ def market_news(save_id: str, settings: SettingsDep) -> NewsOut:
         state = repository.read_state(session)
         headlines = written_text(session, "headlines")
     lines = [line.strip() for line in (headlines or "").splitlines() if line.strip()]
-    return NewsOut(headlines=lines, months=rival_views.news_months(list(state.rival_moves)))
+    return NewsOut(headlines=lines, months=rival_views.news_months(_moves(state)))
 
 
 @router.get(
@@ -90,7 +93,9 @@ def list_approaches(save_id: str, settings: SettingsDep, data: DataDep) -> list[
     return [
         rival_views.approach_out(state, a, data)
         for a in state.approaches
-        if a.status == "pending" and state.employment_of(a.person_id) is not None
+        if a.status == "pending"
+        and state.employment_of(a.person_id) is not None
+        and known(state, a.id)  # M63 (68.7): an untold approach shows nowhere
     ]
 
 
@@ -107,9 +112,14 @@ def preview_counter(
     with repository.read_session(_path(settings, save_id)) as session:
         state = repository.read_state(session)
     approach = next((a for a in state.approaches if a.id == approach_id), None)
-    if approach is None or approach.status != "pending":
+    if approach is None or approach.status != "pending" or not known(state, approach.id):
         raise UnknownApproachError(f"no open approach {approach_id}")
     return CounterPreviewOut(
         band_now=rival_views.band(state, approach, data),
         band_after=rival_views.band(state, approach, data, salary=body.salary_cents),
     )
+
+
+def _moves(state: GameState) -> list[RivalMove]:
+    """The rival moves the player knows of (M63, 68.7: not an untold approach)."""
+    return visible_moves(state, state.rival_moves)

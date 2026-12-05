@@ -81,8 +81,19 @@ from tst.sim.modes.config import (
     StoryBalance,
 )
 from tst.sim.modes.custom_config import EditorBalance
+from tst.sim.modes.tutorial_config import (
+    TUTORIAL_PREFIX,
+    TutorialAchievement,
+    TutorialChapter,
+)
 from tst.sim.negotiation.config import LlmBalance, NegotiationBalance
 from tst.sim.org.voice_data import Voice
+from tst.sim.people.careers_config import (
+    CareersBalance,
+    ChemistryBalance,
+    MentoringBalance,
+    PromisesBalance,
+)
 from tst.sim.pharma.config import PharmaBalance, PharmaFile
 from tst.sim.platforms.config import PlatformsBalance, PlatformsFile
 from tst.sim.power.config import PowerFile
@@ -95,6 +106,7 @@ from tst.sim.press.config import (
 from tst.sim.refining.config import RefiningBalance
 from tst.sim.regulation.config import RegulationBalance, RegulationFile
 from tst.sim.research.data import ErasFile, RndBalance, TechFrontierFile, latest_year
+from tst.sim.rivals.strategy.config import RelationsBalance, RivalsFile, StrategyBalance
 from tst.sim.robotics.config import RoboticsBalance, RoboticsFile
 from tst.sim.space.config import SpaceBalance, SpaceFile
 from tst.sim.talks.config import TalksBalance
@@ -397,6 +409,8 @@ ENERGY_ACTIONS = (
     "remove_executive",  # M8 (18.3)
     "set_product_division",  # M8 (18.1)
     "set_shared_services",  # M8 (18.4)
+    "assign_mentor",  # M63 (68.4)
+    "end_mentoring",  # M63 (68.4)
 )
 CHANNELS = ("network", "job_post", "recruiter")  # formulas.md section 7
 HIRING_LEVELS = ("junior", "mid", "senior", "staff")
@@ -1381,6 +1395,8 @@ class Balance(_Frozen):
     board: BoardBalance
     bankruptcy: BankruptcyBalance
     rivals: RivalsBalance  # M5 (formulas.md 15)
+    strategy: StrategyBalance  # M62 (formulas.md 67): rivals with strategies
+    relations: RelationsBalance  # M62 (formulas.md 67.5): the relations ledger
     events: EventsBalance  # M6 (formulas.md 16)
     relationships: RelationshipsBalance  # M6 (formulas.md 16.7)
     exec_seats: ExecSeatsBalance  # M8 (formulas.md 18.3)
@@ -1454,6 +1470,10 @@ class Balance(_Frozen):
     llm: LlmBalance  # M47 (ADR-0023): the conversations' own monthly LLM cap
     meetings: MeetingsBalance  # M48 (formulas.md 59): board meetings, earnings calls, investor days
     talks: TalksBalance  # M49 (formulas.md 61): interviews, crisis conferences, one-to-ones
+    careers: CareersBalance  # M63 (formulas.md 68): ambitions, contract talks, reasons
+    promises: PromisesBalance  # M63 (68.5): promises to a person
+    mentoring: MentoringBalance  # M63 (68.4): mentor pairs
+    chemistry: ChemistryBalance  # M63 (68.4): a unit's chemistry
 
     @model_validator(mode="after")
     def _check_difficulties(self) -> Balance:
@@ -2222,6 +2242,10 @@ INBOX_TEMPLATE_KEYS = (
     "promise_broken",
     "rival_statement",  # M14b (29.4)
     "replace_started",  # M14b (29.5)
+    "raise_request",  # M63 (68.3)
+    "person_promise_kept",  # M63 (68.5)
+    "person_promise_broken",
+    "promise_broken_reaction",
 )
 
 
@@ -2234,6 +2258,9 @@ class GameData(_Frozen):
     personal_accounts: tuple[Account, ...] = ()  # M24 (32.2): the founder's own book
     scenarios: tuple[Scenario, ...]
     historical: tuple[HistoricalScenario, ...] = ()  # M15b (30.3): scenarios.yaml's historical
+    # M65: tutorial.yaml's chapters, keyed "tutorial/<key>" (never listed with `historical`)
+    tutorial: tuple[TutorialChapter, ...] = ()
+    tutorial_graduate: TutorialAchievement | None = None
     skills: tuple[SkillDef, ...]
     personality: tuple[TraitDef, ...]
     hidden: tuple[HiddenTraitDef, ...]
@@ -2300,6 +2327,7 @@ class GameData(_Frozen):
     finserv: FinservFile | None = None  # M54 (64.1-64.3); None = no financial services' history
     fx: FxFile | None = None  # M54 (64.4); None = every region's index is 1 (no translation)
     media: MediaFile | None = None  # M55 (65); None = no media markets' history
+    rivals: RivalsFile | None = None  # M62 (67); None = every rival by its personality's default
     government: GovernmentFile | None = None  # M44 (57); None = governments buy nothing
 
     def bank(self, key: str) -> Bank:
@@ -2543,7 +2571,13 @@ class GameData(_Frozen):
         return [r.key for r in self.regions]
 
     def historical_scenario(self, key: str) -> HistoricalScenario | None:
+        if key.startswith(TUTORIAL_PREFIX):  # M65: a tutorial chapter is played as a scenario
+            return self.tutorial_chapter(key)
         return next((h for h in self.historical if h.key == key), None)
+
+    def tutorial_chapter(self, key: str) -> TutorialChapter | None:
+        """M65: a chapter by its "tutorial/<key>" key."""
+        return next((c for c in self.tutorial if c.key == key), None)
 
     def scenario(self, scenario_id: str) -> Scenario | None:
         for scenario in self.scenarios:

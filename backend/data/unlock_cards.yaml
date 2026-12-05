@@ -1,0 +1,177 @@
+# First-unlock cards (M65): one screen for each system that unlocks (tst.sim.unlocks SYSTEMS that
+# are not always open), plus conversations, which arrive with the first negotiation, meeting,
+# interview or one-to-one. Each says what the system is, why it matters now (the unlock's own
+# reason is shown beside it, from the API), and the first sensible step. The card links to the
+# system's Guide entry and to an Explain: `explain` names a company number Explain can open
+# (tst/advisor/metrics.py, scope company) and `explain_where` says which number to explain on the
+# system's own screen. UI text, not game data: not hashed, never read by the simulation. A guided
+# game shows each card once; Guides replays any of them; an expert game shows none.
+
+cards:
+  offices:
+    what: Offices put your people in cities. Each has seats, rent and a region.
+    why: You have grown past one room, and the next hires need somewhere to sit.
+    first_step: Open an office in your home city with seats for the next year's hires.
+    explain_where: On Finance, Explain the rent cost line.
+  research:
+    what: Research projects push a domain past the market's frontier, and your products with it.
+    why: Your competitors' quality keeps rising; research is how you stay ahead rather than level.
+    first_step: Start one project in the domain your main product depends on most.
+    explain_where: On a product, Explain its quality to see what research adds.
+  infrastructure:
+    what: Data centres and compute you own instead of renting by the hour.
+    why: At your scale, compute is one of your largest costs, and owning it can be cheaper.
+    first_step: Compare your monthly compute bill with a small data centre's cost before you build.
+    explain_where: On Finance, Explain the compute cost line.
+  hardware:
+    what: Physical products, made under contract or in your own plants, sold by the unit.
+    why: "Devices sell differently from software: inventory, unit costs and factories."
+    first_step: Start with a contract manufacturer; build a plant only once volume is steady.
+    explain_where: On a hardware product, Explain its unit cost.
+  rankings:
+    what: Each January's lists of the largest, best-to-work-for and most innovative companies.
+    why: A good place on a list helps hiring or your brand for a year.
+    first_step: See where you stand, and what each list measures.
+    explain: avg_morale
+    explain_where: Morale and pay drive Best places to work.
+  exploration:
+    what: Exploration licences and drilling to find mineral deposits of your own.
+    why: Owning supply protects you from price spikes in the minerals your products need.
+    first_step: Run a cheap desk study before you buy a licence.
+    explain_where: On a project, Explain its value (NPV) as the results come in.
+  mines:
+    what: Mines turn a proven deposit into ore, over years, for a large build cost.
+    why: "A deposit has passed its feasibility study: it can be built."
+    first_step: Check the mine's cost per tonne against the market price before you commit.
+    explain_where: On a mine, Explain its cost.
+  refineries:
+    what: Refineries turn ore into the materials factories buy.
+    why: Ore alone sells cheaply; refining captures more of the chain.
+    first_step: Size a refinery to your own ore first, then sell what is left.
+    explain_where: On a refinery, Explain its cost.
+  fabs:
+    what: Chip fabs make wafers at a process node, with yields that improve as you run them.
+    why: You design chips, and a fab of your own (or a foundry contract) is how they get made.
+    first_step: Start with a foundry contract; a fab is a multi-year, multi-billion decision.
+    explain_where: On a fab, Explain its die cost.
+  group:
+    what: The group view of every company you own, and the holding company above them.
+    why: You own a subsidiary now; its results and cash roll up to you.
+    first_step: Give each subsidiary a directive (grow, harvest or defend).
+    explain: cash
+    explain_where: The group's cash is the sum of its companies'.
+  world:
+    what: Blocs, export controls, tariffs and the politics that move trade.
+    why: You now sell across blocs or buy a controlled input, so policy can hit your costs.
+    first_step: Check which of your inputs and markets a control or tariff touches.
+    explain_where: On a product, Explain its unit cost to see tariffs in it.
+  automation:
+    what: People who run whole areas for you (hiring, pricing, marketing) within limits you set.
+    why: The company has outgrown what one founder can decide each month.
+    first_step: Give one area with an eligible owner to them, with a budget limit.
+    explain: payroll
+    explain_where: Owners' time is part of what payroll buys.
+  platforms:
+    what: "Operating systems and app stores: who gets in, the fees, and developers' loyalty."
+    why: Your product runs on, or is, a platform, and its rules now shape your margins.
+    first_step: Look at the fees you pay (or charge) and the developer share in each region.
+    explain_where: On a product, Explain its platform fees.
+  family:
+    what: Your partner and children, family time, and who could succeed you.
+    why: "A founder's life is part of the game: neglect costs energy and relationships."
+    first_step: Give your family some time each month and see how readiness grows.
+    explain: estate_tax
+    explain_where: Explain the estate tax your heirs would owe today.
+  regulation:
+    what: Regulators, designations, duties, investigations and fines.
+    why: "A regulator has noticed you: a warning or a case has opened."
+    first_step: Read the warning's test and how close you are; settle early if a case opens.
+    explain: regulation_fines
+    explain_where: Explain the fines you have paid so far.
+  equipment:
+    what: The tools fabs need, and the queues to buy them.
+    why: Your fab's next node depends on tools you must order years ahead.
+    first_step: Order the tools for your next node before the queue grows.
+    explain_where: On an order, Explain its wait.
+  power:
+    what: "Electricity for data centres and fabs: grid prices, contracts and plants of your own."
+    why: Your facilities use enough power that its price moves your costs.
+    first_step: Compare the grid price in each region with a long-term contract.
+    explain_where: On a region, Explain its energy cost.
+  vehicles:
+    what: "Electric cars: platforms, batteries, plants and approval for driver assistance."
+    why: The car market is open to you now.
+    first_step: Start one car line on a contract assembler and watch the battery price.
+    explain: battery_price
+    explain_where: Explain the battery price; it is most of a car's cost.
+  medical:
+    what: "Medical devices: regulatory pathways, studies and reimbursement."
+    why: One of your products can become a medical device.
+    first_step: Choose the lightest pathway that fits the product's claims.
+    explain_where: On a device, Explain its review.
+  robotics:
+    what: Industrial and humanoid robots, and automating your own plants.
+    why: Robots are open to you, or a plant of yours could use them.
+    first_step: Automate one plant and compare the saving with the robots' cost.
+    explain_where: On a plant, Explain the automation saving.
+  mobility:
+    what: "Robotaxi services: fleets, zones and approval for driverless rides."
+    why: Driverless service is approved where you make cars.
+    first_step: Start in one zone with a small fleet; the margin per ride tells you when to grow.
+    explain_where: On a zone, Explain a ride's contribution.
+  pharma:
+    what: Drug programmes from discovery through trials to approval, and licensing deals.
+    why: Your AI or health business can lead to drugs.
+    first_step: License one early programme in rather than building a lab from nothing.
+    explain_where: On a programme, Explain its value and its trial cost.
+  space:
+    what: Launch vehicles, satellite broadband and Earth observation.
+    why: Space is open to a company of your size and skills.
+    first_step: Buy launches before building rockets; a constellation pays back over years.
+    explain_where: On a constellation, Explain its payback.
+  government:
+    what: Government tenders, bids, clearances and contracts.
+    why: Governments buy what you make.
+    first_step: Bid on a small tender in an area you already sell in to build a record.
+    explain_where: On a bid, Explain its score.
+  telecom:
+    what: Spectrum licences, networks you build, and the services sold over them.
+    why: Your devices or chips put telecom within reach.
+    first_step: Bid for spectrum in one region at an auction before you build towers.
+    explain_where: On a region's network, Explain its payback.
+  finserv:
+    what: Banking, payments and insurance, each with capital rules and its own risks.
+    why: Your fintech line can become a bank, a payments network or an insurer.
+    first_step: Apply for a charter in one region and keep capital well above the minimum.
+    explain_where: On a bank, Explain its profit.
+  currency:
+    what: Exchange rates, forward contracts and hedging programmes.
+    why: Enough of your revenue is earned abroad that currency moves change your results.
+    first_step: Hedge part of next year's foreign revenue with forwards, or let your CFO run it.
+    explain_where: On a region, Explain the currency result.
+  studio:
+    what: A studio that makes films and series, with creative leads and budgets.
+    why: Media is open to a company with a consumer app.
+    first_step: Sign one creative lead and make one title before building a slate.
+    explain_where: On a title, Explain its result.
+  streaming:
+    what: "A streaming service: catalogue, subscribers and churn."
+    why: Media is open to a company with a consumer app.
+    first_step: License a catalogue before making your own titles.
+    explain_where: On the service, Explain the catalogue's effect.
+  games:
+    what: "Games: studios, launches and live operations."
+    why: Media is open to a company with a consumer app.
+    first_step: Start with one title on one platform.
+    explain_where: On a title, Explain its result.
+  social:
+    what: "A social network: users, engagement and moderation."
+    why: Media is open to a company with a consumer app.
+    first_step: Grow users in one region before monetising.
+    explain_where: On the product, Explain its customers.
+  conversations:
+    what: Negotiations, board meetings, earnings calls, press interviews and one-to-ones played as conversations.
+    why: "Someone wants to talk: what you say moves prices, confidence and morale."
+    first_step: Read the other side's position first; the Explain beside a negotiation shows its range.
+    explain: board_confidence
+    explain_where: In a negotiation, Explain its range.

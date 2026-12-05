@@ -15,6 +15,7 @@ from tst.api.local_guard import local_guard
 from tst.api.routers import (
     automation,
     campaign,
+    careers,
     commodities,
     contracts,
     coo,
@@ -38,6 +39,7 @@ from tst.api.routers import (
     hardware,
     history,
     holiday,
+    intelligence,
     investing,
     living,
     media,
@@ -70,6 +72,7 @@ from tst.api.routers import (
     space,
     talks,
     telecom,
+    tutorial,
     vehicles,
 )
 from tst.api.schemas.common import ErrorOut
@@ -129,12 +132,17 @@ def _error(status_code: int, code: str, message: str) -> JSONResponse:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Tech Startup Tycoon", version="0.0.0")
+    from tst.config import get_settings as _settings
+    from tst.onboarding_cards import load_cards
+
+    load_cards(_settings().data_dir)  # M65: the first-unlock cards fail at startup if invalid
     app.include_router(saves.router)
     app.include_router(game.router)
     app.include_router(org.router)
     app.include_router(products.router)
     app.include_router(finance.router)
     app.include_router(rivals.router)
+    app.include_router(intelligence.router)  # M62
     app.include_router(events.router)
     app.include_router(holiday.router)
     app.include_router(history.router)
@@ -168,6 +176,7 @@ def create_app() -> FastAPI:
     app.include_router(negotiations.router)  # M47
     app.include_router(meetings.router)  # M48
     app.include_router(talks.router)  # M49
+    app.include_router(careers.router)  # M63
     app.include_router(living.router)  # M28
     app.include_router(family.router)  # M36
     app.include_router(platforms.router)  # M31
@@ -187,6 +196,7 @@ def create_app() -> FastAPI:
     app.include_router(events.settings_router)
     app.include_router(onboarding.settings_router)  # M29
     app.include_router(search.router)  # M64: global search
+    app.include_router(tutorial.router)  # M65: the tutorial, first-unlock cards, help level
     app.include_router(meta.router)
     app.include_router(desktop.router)  # M58: health and the installed game's routes
     app.middleware("http")(desktop.update_guard)  # M58: no writes once an update's backup starts

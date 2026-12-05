@@ -402,6 +402,8 @@ def _conclude(
 
 
 def _deal_id(kind: str, params: dict[str, Any]) -> int:
+    if kind == "contract":  # M63 (68.6): the person (a counter's walk-away changes nothing)
+        return int(params.get("person_id") or 0)
     key = {
         "acquisition": "target_id",
         "hire": "candidate_id",

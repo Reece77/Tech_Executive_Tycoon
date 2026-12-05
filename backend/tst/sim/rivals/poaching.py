@@ -73,9 +73,12 @@ def approach_probability(
     balance: Balance,
     *,
     known_loyalty: float | None = None,
+    data: GameData | None = None,
 ) -> float:
     """p for an approach at today's salary, morale, loyalty and options (15.6). The screens
-    pass the displayed loyalty midpoint as `known_loyalty` and show only the band."""
+    pass the displayed loyalty midpoint as `known_loyalty` and show only the band. M63 (68.7):
+    with `data`, the true answer adds the person's ambitions and a broken promise they
+    remember (HIDDEN; never in a screen's estimate)."""
     pb = balance.rivals.poach
     employment = state.employment_of(approach.person_id)
     person = state.person(approach.person_id)
@@ -91,13 +94,20 @@ def approach_probability(
         unvested_ratio(state, person.id),
         pb,
     )
+    if data is not None and known_loyalty is None:
+        from tst.sim.people.approaches import ambition_pull
+
+        score += ambition_pull(state, approach, balance, data)
     return f.poach_probability(score, pb)
 
 
 def answer_approaches(
-    state: GameState, rng: RngFactory, balance: Balance
+    state: GameState, rng: RngFactory, balance: Balance, data: GameData | None = None
 ) -> tuple[GameState, tuple[LogItem, ...]]:
-    """Phase 1: each approach made before this turn is answered, by approach id."""
+    """Phase 1: each approach made before this turn is answered, by approach id. M63 (68.7):
+    an approach the person did not tell of is declined without an inbox item."""
+    from tst.sim.people.approaches import known
+
     logs: list[LogItem] = []
     for approach in sorted(state.approaches, key=lambda a: a.id):
         if approach.status != "pending" or approach.made_turn >= state.turn:
@@ -116,7 +126,7 @@ def answer_approaches(
                 state, replace(approach, status="lapsed", resolved_turn=state.turn)
             )
             continue
-        p = approach_probability(state, approach, balance)
+        p = approach_probability(state, approach, balance, data=data)
         draw = poach_draw(rng, state.turn, *answer_key(state, approach))
         accepted = draw < p
         state = with_approach(
@@ -125,6 +135,8 @@ def answer_approaches(
                 approach, status="accepted" if accepted else "declined", resolved_turn=state.turn
             ),
         )
+        if not accepted and not known(state, approach.id):
+            continue
         if accepted:
             state = with_employment(
                 state,

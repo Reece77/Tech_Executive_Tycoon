@@ -266,6 +266,10 @@ def _one_to_one(
     if a.equity_bp:
         state = _grant(state, pid, int(a.equity_bp))
     state = bump_morale(state, pid, float(a.morale))
+    if a.morale:  # M63 (68.8): every morale change has a reason
+        from tst.sim.people.reasons import add_reason
+
+        state = add_reason(state, pid, "one_to_one", float(a.morale), balance)
     if a.loyalty:
         person = state.person(pid)
         loyalty = person.personality["loyalty"] + float(a.loyalty)
@@ -280,9 +284,19 @@ def _one_to_one(
         reveal = state.reveal(cid, pid)
         if reveal is not None and reveal.profile_revealed_turn is None:
             state = with_reveal(state, replace(reveal, profile_revealed_turn=state.turn))
+        from tst.sim.people.promises import state_wish  # M63 (68.2): a stated wish
+
+        state = state_wish(state, pid, rng, balance)
     if a.approach_id is not None and a.retain_chance:
         approach = next((x for x in state.approaches if x.id == a.approach_id), None)
-        if approach is None or approach.person_id != pid or approach.status != "pending":
+        from tst.sim.people.approaches import known
+
+        if (
+            approach is None
+            or approach.person_id != pid
+            or approach.status != "pending"
+            or not known(state, approach.id)
+        ):
             raise TalkRuleError("no rival approach to answer")
         gen = talk_gen(
             rng,
@@ -308,7 +322,14 @@ def _one_to_one(
                     rival=rival,
                 )
             )
-    if a.promise is not None:
+    if a.promise is not None and str(a.promise[0]) != "promotion":  # M63 (68.5)
+        from tst.sim.people.promises import make_person_promise
+
+        kind, _product, person_id, months = a.promise
+        if person_id is None or int(person_id) != pid:
+            raise TalkRuleError("a one-to-one promises something to its person")
+        state = make_person_promise(state, cid, pid, str(kind), int(months), balance)
+    elif a.promise is not None:
         kind, _product, person_id, months = a.promise
         if str(kind) != "promotion" or person_id is None or int(person_id) != pid:
             raise TalkRuleError("a one-to-one promises a promotion")

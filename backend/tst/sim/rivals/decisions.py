@@ -33,6 +33,8 @@ from tst.sim.rivals.characters import rivalry_mult
 from tst.sim.rivals.models import PoachApproach, RivalEffect, RivalMove, SegmentShare, stream_key
 from tst.sim.rivals.poaching import TARGET_KEY, poach_draw
 from tst.sim.rivals.startups import startup_funding
+from tst.sim.rivals.strategy.archetypes import action_weight, levers
+from tst.sim.rivals.strategy.ledger import in_war
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     CompanyState,
@@ -97,10 +99,7 @@ def _served_home(state: GameState, category: str, segment: str) -> float:
     (M60: each rival's candidates summed them again; the same values in the same order)."""
 
     def index() -> dict[tuple[str, str], float]:
-        return {
-            k: sum(s.customers for _, s in v)
-            for k, v in derived(state, "live_priced_by_segment", _live_priced(state)).items()
-        }
+        return {k: sum(s.customers for _, s in v) for k, v in _live_priced_index(state).items()}
 
     return derived(state, "served_home", index).get((category, segment), 0)
 
@@ -119,19 +118,22 @@ def _served_abroad(state: GameState, category: str, segment: str, region: str) -
             out.setdefault((r.region, r.segment), []).append(r)
         return {k: tuple(v) for k, v in out.items()}
 
-    def total() -> float:
-        rows = from_inputs(segments, "regional_segments_by_region", grouped).get(
-            (region, segment), ()
-        )
-        return sum(
-            r.customers
-            for r in rows
-            if (p := state.product(r.product_id)) is not None
-            and p.category == category
-            and p.status == "live"
-        )
+    def totals() -> dict[tuple[str, str, str], float]:
+        # M62: every key at once per tuple pair (a price reaction replaces the segments, and
+        # each key was summed again); each key's terms in the same order, summed by `sum`
+        terms: dict[tuple[str, str, str], list[float]] = {}
+        for (r_region, r_segment), rows in from_inputs(
+            segments, "regional_segments_by_region", grouped
+        ).items():
+            for r in rows:
+                p = state.product(r.product_id)
+                if p is not None and p.status == "live":
+                    terms.setdefault((p.category, r_segment, r_region), []).append(r.customers)
+        return {k: sum(v) for k, v in terms.items()}
 
-    return from_all((segments, state.products), ("served_abroad", category, segment, region), total)
+    return from_all((segments, state.products), "served_abroad", totals).get(
+        (category, segment, region), 0
+    )
 
 
 def region_candidates(
@@ -207,13 +209,22 @@ def remember_shares(state: GameState, balance: Balance) -> GameState:
 
 
 def share_change(state: GameState, product_id: int, segment: str, window: int) -> float | None:
-    """Share now minus share `window` months ago; None without that much history."""
-    for s in state.segment_shares:
-        if s.product_id == product_id and s.segment == segment:
-            if len(s.history) <= window:
-                return None
-            return s.history[-1] - s.history[-1 - window]
-    return None
+    """Share now minus share `window` months ago; None without that much history. From an
+    index kept per shares tuple (M62: each rival scanned every row for every segment); the
+    first row per product-segment, as the scan found it."""
+    shares = state.segment_shares
+
+    def index() -> dict[tuple[int, str], float | None]:
+        out: dict[tuple[int, str], float | None] = {}
+        for s in shares:
+            key = (s.product_id, s.segment)
+            if key not in out:
+                out[key] = (
+                    None if len(s.history) <= window else s.history[-1] - s.history[-1 - window]
+                )
+        return out
+
+    return from_inputs(shares, ("share_change", window), index).get((product_id, segment))
 
 
 # --- Costs and cash ---------------------------------------------------------------------------
@@ -262,9 +273,7 @@ def _rivals_in(
     """Live products priced in the category's segment, in the state's product order, from an
     index built once per state (M45: each rival's candidates scanned every product)."""
 
-    return derived(state, "live_priced_by_segment", _live_priced(state)).get(
-        (category, segment), ()
-    )
+    return _live_priced_index(state).get((category, segment), ())
 
 
 def _live_priced(
@@ -281,6 +290,16 @@ def _live_priced(
         return {k: tuple(v) for k, v in out.items()}
 
     return index
+
+
+def _live_priced_index(
+    state: GameState,
+) -> dict[tuple[str, str], tuple[tuple[Product, ProductSegment], ...]]:
+    """`_live_priced` kept while the products and their segments are the same tuples (M62: a
+    rival's reaction replaces the state, often neither); the same rows in the same order."""
+    return from_all(
+        (state.products, state.product_segments), "live_priced_by_segment", _live_priced(state)
+    )
 
 
 def player_target(
@@ -340,6 +359,8 @@ def candidates(
     months = cash_months(state, company.id, balances, balance, data)
     player = state.player.id
     player_products = [p for p in state.company_products(player) if p.status == "live"]
+    arch = levers(state, company, balance, data)  # M62 (67.2): prices steer toward its target
+    target: list[int | None] = []  # player_target, found at most once a call
     for product in sorted(state.company_products(company.id), key=lambda p: p.id):
         if product.status != "live":
             continue
@@ -372,14 +393,21 @@ def candidates(
             best_feature = max((_feature(p, data, turn) for p, _ in others), default=0.0)
             best_quality = max((p.quality for p, _ in others), default=0.0)
             best_brand = max((p.brand for p, _ in others), default=0.0)
+            cut = f.need_price_cut(-change, need)
+            rise = f.need_price_rise(mine - next_best, change < 0, need)
+            if arch is not None:  # M62 (67.2)
+                reference = category.market(seg_key).reference_price_cents
+                cut, rise = reposition(
+                    cut,
+                    rise,
+                    # money-exact: ratio: price over the archetype's target price
+                    seg.price_cents / (reference * arch.price_factor),
+                    in_war(state, product.id, seg_key),
+                    balance,
+                )
             out += [
-                Candidate("price_cut", f.need_price_cut(-change, need), product.id, seg_key),
-                Candidate(
-                    "price_rise",
-                    f.need_price_rise(mine - next_best, change < 0, need),
-                    product.id,
-                    seg_key,
-                ),
+                Candidate("price_cut", cut, product.id, seg_key),
+                Candidate("price_rise", rise, product.id, seg_key),
                 Candidate(
                     "feature_push",
                     f.need_gap(best_feature, _feature(product, data, turn), need.feature_gap),
@@ -408,7 +436,9 @@ def candidates(
                 ),
                 default=0.0,
             )
-            has_target = gain > 0 and player_target(state, balance, data) is not None
+            if gain > 0 and not target:  # the state is the same for every segment: once
+                target.append(player_target(state, balance, data))
+            has_target = gain > 0 and target[0] is not None
             out.append(
                 Candidate("poach", f.need_poach(gain, has_target, need), product.id, seg_key)
             )
@@ -417,11 +447,25 @@ def candidates(
     ranked = sorted(out, key=lambda c: (c.product_id or 0, c.segment or "", order[c.action]))
     # Region entry (M9, 19.6) comes after v1's candidates, so their draws are unchanged;
     # research (M11, 21.6) after those, one candidate per domain, its domain in `segment`.
+    # M62 (67.1): below 1, the research lever also scales the need (a lead gap matters less
+    # to a strategy that does not compete on technology)
+    damp = 1.0 if arch is None else min(1.0, arch.research)
     research = [
-        Candidate(RESEARCH, n.need, None, n.domain)
+        Candidate(RESEARCH, n.need * damp, None, n.domain)
         for n in research_needs(state, company, balance, data)
     ]
     return ranked + region_candidates(state, company, months, balance, data) + research
+
+
+def reposition(
+    cut: float, rise: float, ratio: float, at_war: bool, balance: Balance
+) -> tuple[float, float]:
+    """67.2: the price cut and rise needs raised toward the archetype's target price, `ratio`
+    = price / (p_ref x price_factor); no rise during a price war (67.4)."""
+    rp = balance.strategy.reposition
+    cut = max(cut, f.clamp01((ratio - 1 - rp.band) / rp.span))
+    rise = max(rise, f.clamp01((1 - rp.band - ratio) / rp.span))
+    return cut, 0.0 if at_war else rise
 
 
 def _moves_of(state: GameState, company_id: int) -> tuple[RivalMove, ...]:
@@ -429,13 +473,31 @@ def _moves_of(state: GameState, company_id: int) -> tuple[RivalMove, ...]:
     (M37: scanning every rival's moves for every candidate grew with the dynasty years'
     entrants; the same moves, so the same answers)."""
 
-    def index() -> dict[int, tuple[RivalMove, ...]]:
-        out: dict[int, list[RivalMove]] = {}
-        for m in state.rival_moves:
-            out.setdefault(m.company_id, []).append(m)
-        return {k: tuple(v) for k, v in out.items()}
+    moves = state.rival_moves
+    return derived(state, "rival_moves_by_company", lambda: _moves_index(moves)).get(company_id, ())
 
-    return derived(state, "rival_moves_by_company", index).get(company_id, ())
+
+# M62: the last moves tuple indexed and its index. A month's rivals each add a move, so each
+# new state's moves are the last ones plus a few: those are added to a copy of the last index
+# in place of a scan of every move (the same tuples in the same order). One atomic slot.
+_LAST_MOVES: tuple[tuple[RivalMove, ...], dict[int, tuple[RivalMove, ...]]] = ((), {})
+
+
+def _moves_index(moves: tuple[RivalMove, ...]) -> dict[int, tuple[RivalMove, ...]]:
+    global _LAST_MOVES
+    last, index = _LAST_MOVES
+    n = len(last)
+    if n and len(moves) >= n and moves[:n] == last:
+        out = dict(index)
+        for m in moves[n:]:
+            out[m.company_id] = (*out.get(m.company_id, ()), m)
+    else:
+        grouped: dict[int, list[RivalMove]] = {}
+        for m in moves:
+            grouped.setdefault(m.company_id, []).append(m)
+        out = {k: tuple(v) for k, v in grouped.items()}
+    _LAST_MOVES = (moves, out)
+    return out
 
 
 def _cooling(state: GameState, company_id: int, c: Candidate, balance: Balance) -> bool:
@@ -456,17 +518,28 @@ def _cooling(state: GameState, company_id: int, c: Candidate, balance: Balance) 
         ):
             return True
     if c.action in PUSHES:
-        return any(
-            e.company_id == company_id and e.kind == c.action and e.product_id == c.product_id
-            for e in state.rival_effects
-            if e.end_turn >= state.turn
-        )
+        return (company_id, c.action, c.product_id) in _active_effects(state)
     if c.action == "cut_costs":
-        return any(
-            e.company_id == company_id and e.kind == "cut_costs" and e.end_turn >= state.turn
-            for e in state.rival_effects
-        )
+        return (company_id, "cut_costs", None) in _active_effects(state)
     return False
+
+
+def _active_effects(state: GameState) -> frozenset[tuple[int, str, int | None]]:
+    """The (company, kind, product) of every effect still running this month, and (company,
+    "cut_costs", None) for each company cutting costs (M62: each push candidate scanned every
+    effect; kept while the effects tuple and the month are the same, the same answers)."""
+    effects, turn = state.rival_effects, state.turn
+
+    def index() -> frozenset[tuple[int, str, int | None]]:
+        out: set[tuple[int, str, int | None]] = set()
+        for e in effects:
+            if e.end_turn >= turn:
+                out.add((e.company_id, e.kind, e.product_id))
+                if e.kind == "cut_costs":
+                    out.add((e.company_id, "cut_costs", None))
+        return frozenset(out)
+
+    return from_inputs(effects, ("rival_active_effects", turn), index)
 
 
 def choose(
@@ -485,6 +558,7 @@ def choose(
     # poaching from the player) x feud.target_mult.
     mult = rivalry_mult(state, company.id, balance)
     against = _player_markets(state) if mult != 1 else frozenset()
+    arch = levers(state, company, balance, data)  # M62 (67.1): the archetype's weights
     for c in candidates(state, company, balances, balance, data):
         noise = float(gen.normal(0.0, rv.noise_sd))
         if c.need <= 0 or _cooling(state, company.id, c, balance):
@@ -494,6 +568,8 @@ def choose(
             if c.action == RESEARCH  # M11 (21.6)
             else weights.get(c.action, weights["enter_segment"])
         )
+        if arch is not None:
+            weight *= arch.research if c.action == RESEARCH else action_weight(arch, c.action)
         if mult != 1 and _against_player(state, c, against):
             weight *= mult
         u = f.utility(c.need, weight, noise)
@@ -561,6 +637,7 @@ def act(
 ) -> tuple[GameState, str]:
     """Apply the chosen action; returns the news words."""
     rv = balance.rivals
+    arch = levers(state, company, balance, data)  # M62 (67.1): price factor and capex share
     product = state.product(c.product_id) if c.product_id is not None else None
     seg_label = segment_label(data, c.segment) if c.action not in (ENTER_REGION, RESEARCH) else ""
     if c.action in ("price_cut", "price_rise") and product is not None:
@@ -574,7 +651,10 @@ def act(
         return state, f"{verb} {seg_label} prices {pct}% on {product.name}"
     if c.action in ("feature_push", "quality_push") and product is not None:
         state = _effect(state, company.id, c.action, product.id, balance)
-        state = _grow_builders(state, company.id, rv.push_pool_growth)
+        lever = arch.capex if arch is not None else 1.0  # money-exact: ratio (a lever)
+        # money-exact: ratio: the builder pool's growth share x the archetype's lever
+        growth = rv.push_pool_growth * lever
+        state = _grow_builders(state, company.id, growth)
         what = "feature" if c.action == "feature_push" else "quality"
         return state, f"started a {what} push on {product.name}"
     if c.action == "brand_push" and product is not None:
@@ -584,7 +664,8 @@ def act(
         return state, f"started a brand push on {product.name}"
     if c.action == "enter_segment" and product is not None and c.segment is not None:
         market = data.category(product.category).market(c.segment)
-        price = times(market.reference_price_cents, rv.price_factor[style(state, company)])
+        factor = arch.price_factor if arch is not None else rv.price_factor[style(state, company)]
+        price = times(market.reference_price_cents, factor)
         state = with_product_segment(
             state,
             ProductSegment(
@@ -634,7 +715,12 @@ def enter_region(
     anywhere, at p_ref x price index x its personality's price factor (19.6). Rivals have
     no offices and do not localize (M9 brief)."""
     home = home_region(state, balance, data)
-    factor = balance.rivals.price_factor[style(state, company)]
+    arch = levers(state, company, balance, data)  # M62 (67.1)
+    factor = (
+        arch.price_factor
+        if arch is not None
+        else balance.rivals.price_factor[style(state, company)]
+    )
     category = data.category(product.category)
     for seg in product_segment_keys(state, product, data):
         reference = category.market(seg).reference_price_cents
@@ -706,6 +792,66 @@ def approach_note(state: GameState, made: PoachApproach) -> LogItem:
 # --- Phase 2 ----------------------------------------------------------------------------------
 
 
+def held(state: GameState, company: CompanyState, balance: Balance, data: GameData) -> bool:
+    """A rival its own system holds to history this month: it makes no 15.3 decision (cars
+    49.1, robots 53.1, drugs 55.5, space 56, telecom 62.4, finance 64.5, media 65.7)."""
+    from tst.sim.finserv.rivals import holds as finance_holds
+    from tst.sim.media.rivals import holds as media_holds
+    from tst.sim.pharma.rivals import holds as pharma_holds
+    from tst.sim.robotics.rivals import holds as robot_holds
+    from tst.sim.space.rivals import holds as space_holds
+    from tst.sim.telecom.rivals import holds as telecom_holds
+    from tst.sim.vehicles.rivals import holds
+
+    return (
+        holds(state, company, balance, data)
+        or robot_holds(state, company, balance, data)
+        or pharma_holds(state, company, balance, data)
+        or space_holds(state, company, balance, data)
+        or telecom_holds(state, company, balance, data)
+        or finance_holds(state, company, balance, data)
+        or media_holds(state, company, balance, data)
+    )
+
+
+def _decide(
+    state: GameState,
+    company: CompanyState,
+    c: Candidate,
+    rng: RngFactory,
+    balance: Balance,
+    data: GameData,
+    moves: list[RivalMove],
+    logs: list[LogItem],
+) -> GameState:
+    """Apply the month's chosen action and record its move (15.3); a poaching approach is a
+    relation event (M62, 67.5)."""
+    state, words = act(state, company, c, balance, data, rng)
+    if not words:
+        return state
+    move_id, ids = state.next_ids.take("rival_move")
+    move = RivalMove(
+        id=move_id,
+        company_id=company.id,
+        turn=state.turn,
+        action=c.action,
+        product_id=c.product_id,
+        segment=c.segment,
+        detail=f"{company.name} {words}",
+    )
+    state = with_rival_move(state.evolve(next_ids=ids), move)
+    moves.append(move)
+    if c.action == "poach":
+        made = max(state.approaches, key=lambda a: a.id)
+        logs.append(approach_note(state, made))
+        from tst.sim.rivals.strategy.ledger import relate
+
+        target = state.employment_of(made.person_id)
+        if target is not None:
+            state = relate(state, company.id, target.company_id, "poaching", balance)
+    return state
+
+
 def rival_month(
     state: GameState,
     rng: RngFactory,
@@ -718,32 +864,10 @@ def rival_month(
     moves: list[RivalMove] = []
     logs: list[LogItem] = []
     entries: list[LedgerEntry] = []
-    from tst.sim.finserv.rivals import holds as finance_holds
-    from tst.sim.robotics.rivals import holds as robot_holds
-    from tst.sim.space.rivals import holds as space_holds
-    from tst.sim.telecom.rivals import holds as telecom_holds
-    from tst.sim.vehicles.rivals import holds
-
     for company in state.rivals():
         if company.personality is None:
             continue
-        if holds(state, company, balance, data):  # M38 (49.1): car makers follow history
-            continue
-        if robot_holds(state, company, balance, data):  # M39 (53.1): robot makers likewise
-            continue
-        from tst.sim.pharma.rivals import holds as pharma_holds
-
-        if pharma_holds(state, company, balance, data):  # M42 (55.5): drug makers likewise
-            continue
-        if space_holds(state, company, balance, data):  # M40 (56): space companies likewise
-            continue
-        if telecom_holds(state, company, balance, data):  # M53 (62.4): operators likewise
-            continue
-        if finance_holds(state, company, balance, data):  # M54 (64.5): finance rivals likewise
-            continue
-        from tst.sim.media.rivals import holds as media_holds
-
-        if media_holds(state, company, balance, data):  # M55 (65.7): media rivals likewise
+        if held(state, company, balance, data):
             continue
         gen = rng.stream(state.turn, "rivals", *stream_key(company.id, company.rival_key))
         chosen = choose(state, company, gen, balances, balance, data)
@@ -759,26 +883,16 @@ def rival_month(
             if failed:
                 chosen = (Candidate("cut_costs", 1.0), 1.0)
             company = state.company(company.id)
-        if chosen is None:
-            continue
-        c, _ = chosen
-        state, words = act(state, company, c, balance, data, rng)
-        if not words:
-            continue
-        move_id, ids = state.next_ids.take("rival_move")
-        move = RivalMove(
-            id=move_id,
-            company_id=company.id,
-            turn=state.turn,
-            action=c.action,
-            product_id=c.product_id,
-            segment=c.segment,
-            detail=f"{company.name} {words}",
-        )
-        state = with_rival_move(state.evolve(next_ids=ids), move)
-        moves.append(move)
-        if c.action == "poach":
-            logs.append(approach_note(state, max(state.approaches, key=lambda a: a.id)))
+        if chosen is not None:
+            state = _decide(state, company, chosen[0], rng, balance, data, moves, logs)
+        arch = levers(state, company, balance, data)  # M62 (67.4): the month's reactions
+        if arch is not None:
+            from tst.sim.rivals.strategy.reactions import react
+
+            state, reacted = react(
+                state, state.company(company.id), arch, rng, balances, balance, data
+            )
+            moves += reacted
     return state, tuple(moves), tuple(logs), tuple(entries)
 
 

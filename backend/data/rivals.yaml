@@ -1,0 +1,211 @@
+# Rival strategies (docs/formulas.md 67, M62). Each rival company holds one strategy at a time:
+# an archetype, a set of weights on the decision levers rivals already have (15.3, 21.6, 28.6).
+# No archetype has a code path of its own: these numbers are the whole difference between them.
+# Nothing here acts before strategy.from_turn (balance.yaml, January 2026): the history to 2025
+# is unchanged (67.8 target 0).
+#
+# Levers, per archetype (every number a multiplier on today's value unless it says otherwise):
+# - price_factor: the price it aims at, x the segment's reference price (15.3's entry price, and
+#   from 2026 the target its price cuts and rises steer toward: 67.2)
+# - actions: x the personality's weight on each 15.3 action (missing = 1)
+#   (price_cut, price_rise, feature_push, quality_push, cut_costs; entering is `entry`'s,
+#   brand pushes `marketing`'s, poaching `poach_appetite`'s)
+# - research: x rnd.rival.weights (21.6): the research share
+# - entry: x the weight of entering a segment or a region (15.3, 19.6): the entry rule
+# - acquisition: x mna.rival_rate (28.6): the acquisition appetite
+# - capex: x the builder pool growth of a feature or quality push (15.3): the capex share
+# - marketing: x the brand push's weight (15.3): the marketing share
+# - poach_appetite: x the weight of the poach action; M63 reads it for whom a rival targets (67.4)
+# - price_war, copy, buy_threat: the monthly probability of each reaction once its trigger holds
+#   (67.4), before relations (67.5); 0 = never
+# - founds_in: where startups of this archetype are founded (67.7): hot (a breakout category),
+#   empty (no rival launch for strategy.founding.empty_months), or any
+archetypes:
+  cost_leader:
+    label: Cost leader
+    price_factor: 0.75
+    actions: { price_cut: 1.6, price_rise: 0.4, feature_push: 0.8, quality_push: 0.7, cut_costs: 1.4 }
+    research: 0.4
+    entry: 1.1
+    acquisition: 0.8
+    capex: 0.8
+    marketing: 0.7
+    poach_appetite: 0.8
+    price_war: 0.45
+    copy: 0.05
+    buy_threat: 0.0
+    founds_in: any
+  premium_innovator:
+    label: Premium innovator
+    price_factor: 1.30
+    actions: { price_cut: 0.4, price_rise: 1.5, feature_push: 1.3, quality_push: 1.5 }
+    research: 1.8
+    entry: 0.8
+    acquisition: 0.7
+    capex: 1.3
+    marketing: 1.2
+    poach_appetite: 1.3
+    price_war: 0.03
+    copy: 0.0
+    buy_threat: 0.0
+    founds_in: empty
+  fast_follower:
+    label: Fast follower
+    price_factor: 0.85
+    actions: { price_cut: 1.4, price_rise: 0.6, feature_push: 1.6, quality_push: 0.8 }
+    research: 0.6
+    entry: 1.5
+    acquisition: 0.9
+    capex: 1.0
+    marketing: 1.0
+    poach_appetite: 1.1
+    price_war: 0.12
+    copy: 0.25
+    buy_threat: 0.0
+    founds_in: hot
+  consolidator:
+    label: Consolidator
+    price_factor: 1.05
+    actions: { price_cut: 0.8, price_rise: 1.4, quality_push: 0.8, cut_costs: 1.5 }
+    research: 0.6
+    entry: 0.8
+    acquisition: 3.0
+    capex: 0.9
+    marketing: 1.0
+    poach_appetite: 1.0
+    price_war: 0.10
+    copy: 0.05
+    buy_threat: 0.35
+    founds_in: any
+  vertical_integrator:
+    label: Vertical integrator
+    price_factor: 1.12
+    actions: { quality_push: 1.5, feature_push: 1.1, price_cut: 0.8 }
+    research: 1.3
+    entry: 1.0
+    acquisition: 1.5
+    capex: 1.6
+    marketing: 0.9
+    poach_appetite: 1.0
+    price_war: 0.08
+    copy: 0.05
+    buy_threat: 0.10
+    founds_in: any
+  platform_builder:
+    label: Platform builder
+    price_factor: 0.95
+    actions: { feature_push: 1.3, price_cut: 1.2, price_rise: 0.6 }
+    research: 1.4
+    entry: 1.5
+    acquisition: 1.3
+    capex: 1.1
+    marketing: 1.6
+    poach_appetite: 1.2
+    price_war: 0.10
+    copy: 0.20
+    buy_threat: 0.10
+    founds_in: hot
+  harvester:
+    label: Harvester
+    price_factor: 1.20
+    actions: { price_cut: 0.5, price_rise: 1.6, feature_push: 0.4, quality_push: 0.4, cut_costs: 1.6 }
+    research: 0.3
+    entry: 0.4
+    acquisition: 0.5
+    capex: 0.5
+    marketing: 0.6
+    poach_appetite: 0.5
+    price_war: 0.05
+    copy: 0.0
+    buy_threat: 0.0
+    founds_in: any
+
+# A company's 2010 strategy when this file does not name it: by its 15.1 personality (A: an
+# aggressive incumbent of 2010 grew by building a platform: Facebook, Tencent, Amazon Web
+# Services, Microsoft's gaming arm; the named exceptions are below).
+default_by_personality:
+  premium: premium_innovator
+  cost_leader: cost_leader
+  fast_follower: fast_follower
+  aggressive: platform_builder
+
+# How a rival chooses its next strategy when its yearly review switches (67.3): the weight of
+# each archetype by the leader's personality (the current archetype is left out). A.
+affinity:
+  premium: { premium_innovator: 4, vertical_integrator: 2, platform_builder: 1, harvester: 1, consolidator: 1, fast_follower: 1, cost_leader: 0.5 }
+  cost_leader: { cost_leader: 4, harvester: 2, consolidator: 2, fast_follower: 1, vertical_integrator: 1, platform_builder: 0.5, premium_innovator: 0.5 }
+  fast_follower: { fast_follower: 4, platform_builder: 2, cost_leader: 1, consolidator: 1, premium_innovator: 1, vertical_integrator: 1, harvester: 0.5 }
+  aggressive: { platform_builder: 3, consolidator: 3, fast_follower: 2, vertical_integrator: 1, cost_leader: 1, premium_innovator: 0.5, harvester: 0.5 }
+
+# The real companies' 2010 strategies where history says more than the personality does.
+# Tags: R recalled from the company's filings, letters or widely reported strategy of 2009-2011
+# (not re-read in this session); A an assumption with its basis.
+companies:
+  Apple: { strategy: premium_innovator, tag: R, source: "premium pricing and in-house design of iPhone 4 and the A4 chip; 2010 10-K" }
+  Dell: { strategy: cost_leader, tag: R, source: "direct-sales low-cost PCs and servers; 2010 10-K" }
+  Oracle: { strategy: consolidator, tag: R, source: "PeopleSoft, Siebel, BEA and Sun bought 2005-2010" }
+  Salesforce: { strategy: platform_builder, tag: R, source: "Force.com and AppExchange, 2008-2010" }
+  Microsoft: { strategy: platform_builder, tag: R, source: "Windows, Office and Azure as platforms; 2010 10-K" }
+  Google: { strategy: platform_builder, tag: R, source: "Android, Chrome and the app store from 2008" }
+  Facebook: { strategy: platform_builder, tag: R, source: "Facebook Platform and Connect, 2007-2010" }
+  Amazon Web Services: { strategy: cost_leader, tag: R, source: "repeated EC2 and S3 price cuts from 2008" }
+  IBM: { strategy: consolidator, tag: R, source: "Cognos, SPSS, Netezza bought 2007-2010; the 2015 roadmap" }
+  SAP: { strategy: consolidator, tag: R, source: "Business Objects (2008) and Sybase (2010)" }
+  Cisco: { strategy: consolidator, tag: R, source: "WebEx, Starent, Tandberg bought 2007-2010" }
+  Symantec: { strategy: consolidator, tag: R, source: "Veritas (2005), PGP, GuardianEdge and VeriSign's security unit (2010)" }
+  Intel: { strategy: vertical_integrator, tag: R, source: "an integrated device maker with its own fabs" }
+  Samsung: { strategy: vertical_integrator, tag: R, source: "its own memory, displays and Exynos chips in its phones" }
+  Tesla: { strategy: vertical_integrator, tag: R, source: "batteries, drive units and software built in-house; 2010 S-1" }
+  BYD: { strategy: vertical_integrator, tag: R, source: "batteries and components made in-house" }
+  Foxconn: { strategy: cost_leader, tag: R, source: "contract assembly at scale" }
+  Lenovo: { strategy: cost_leader, tag: R, source: "volume PCs after IBM's PC unit" }
+  Huawei: { strategy: cost_leader, tag: R, source: "telecom equipment priced below Ericsson and Nokia" }
+  ZTE: { strategy: cost_leader, tag: R, source: "as Huawei" }
+  Xiaomi: { strategy: cost_leader, tag: R, source: "phones at near cost from 2011, services on top" }
+  Zynga: { strategy: fast_follower, tag: R, source: "widely reported for copying hit social games (FarmVille, 2009)" }
+  Yahoo: { strategy: harvester, tag: R, source: "cost cuts and a falling research budget under Bartz, 2009-2011" }
+  AOL: { strategy: harvester, tag: R, source: "dial-up subscribers run for cash after the 2009 spin-off" }
+  Motorola: { strategy: fast_follower, tag: R, source: "followed into Android with the Droid, 2009" }
+  Compaq: { strategy: harvester, tag: A, source: "a 2000-world brand: in a 2010 game long inside HP" }
+  Sun Microsystems: { strategy: harvester, tag: A, source: "a 2000-world company: in a 2010 game bought by Oracle" }
+  Rackspace: { strategy: fast_follower, tag: R, source: "followed AWS into cloud servers, OpenStack 2010" }
+  Microsoft Azure: { strategy: fast_follower, tag: R, source: "followed AWS into public cloud, 2010" }
+  NVIDIA: { strategy: platform_builder, tag: R, source: "CUDA as a developer platform from 2007" }
+  Qualcomm: { strategy: premium_innovator, tag: R, source: "licensing and leading-edge modems" }
+  AMD: { strategy: fast_follower, tag: R, source: "x86 behind Intel, priced below it" }
+  Infosys: { strategy: cost_leader, tag: R, source: "offshore services" }
+  Tencent: { strategy: consolidator, tag: R, source: "stakes across games and internet from 2010 (Riot Games 2011)" }
+  Alibaba: { strategy: platform_builder, tag: R, source: "Taobao and Alipay as a marketplace platform" }
+  Baidu: { strategy: fast_follower, tag: A, source: "search in China, followed into new services" }
+  PayPal: { strategy: platform_builder, tag: R, source: "PayPal X developer platform, 2009" }
+  Intuit: { strategy: consolidator, tag: R, source: "Mint (2009) and other small purchases" }
+  Fiserv: { strategy: consolidator, tag: R, source: "CheckFree, 2007" }
+  Visa: { strategy: platform_builder, tag: R, source: "a two-sided card network" }
+  Mastercard: { strategy: platform_builder, tag: R, source: "a two-sided card network" }
+  Berkshire Hathaway: { strategy: consolidator, tag: R, source: "an acquirer of whole insurers and businesses" }
+  Comcast: { strategy: consolidator, tag: R, source: "NBCUniversal agreed 2009" }
+  Disney: { strategy: consolidator, tag: R, source: "Pixar (2006) and Marvel (2009)" }
+  Activision Blizzard: { strategy: harvester, tag: R, source: "annual sequels, few new franchises after the 2008 merger" }
+  Electronic Arts: { strategy: fast_follower, tag: A, source: "a broad sequel publisher" }
+  Netflix: { strategy: platform_builder, tag: R, source: "streaming on every device from 2010" }
+  Spotify: { strategy: platform_builder, tag: R, source: "free tier and apps platform, 2011" }
+  Medtronic: { strategy: consolidator, tag: R, source: "Kyphon (2007), Covidien (2015)" }
+  Johnson & Johnson MedTech: { strategy: consolidator, tag: R, source: "Synthes agreed 2011" }
+  Pfizer: { strategy: consolidator, tag: R, source: "Wyeth (2009)" }
+  Teva: { strategy: cost_leader, tag: R, source: "generics" }
+  Sandoz: { strategy: cost_leader, tag: R, source: "generics" }
+  SpaceX: { strategy: vertical_integrator, tag: R, source: "engines, avionics and structures made in-house" }
+  Verizon: { strategy: premium_innovator, tag: R, source: "first US LTE network, 2010, at a premium" }
+  AT&T: { strategy: consolidator, tag: R, source: "BellSouth (2006), the T-Mobile bid (2011)" }
+  T-Mobile US: { strategy: cost_leader, tag: R, source: "the challenger on price" }
+  Reliance Jio: { strategy: cost_leader, tag: R, source: "free voice and cheap data at its 2016 launch" }
+  JPMorgan Chase: { strategy: consolidator, tag: R, source: "Bear Stearns and Washington Mutual, 2008" }
+  Bank of America: { strategy: consolidator, tag: R, source: "Countrywide and Merrill Lynch, 2008" }
+  Amazon Kuiper: { strategy: vertical_integrator, tag: A, source: "Amazon builds its own terminals and satellites" }
+  Square: { strategy: platform_builder, tag: R, source: "card reader and seller ecosystem, 2010" }
+  Stripe: { strategy: platform_builder, tag: R, source: "developer-first payments, 2011" }
+  OpenAI: { strategy: platform_builder, tag: R, source: "the API as a developer platform, 2020" }
+  Anthropic: { strategy: premium_innovator, tag: A, source: "research-led frontier models" }
+  CoreWeave: { strategy: cost_leader, tag: A, source: "GPU capacity priced below the hyperscalers" }
+  Groupon: { strategy: consolidator, tag: R, source: "bought local deal clones abroad, 2010" }
+  Workday: { strategy: premium_innovator, tag: A, source: "enterprise HR software at a premium" }
