@@ -102,6 +102,7 @@ Each brief is a self-contained prompt for a coding agent. Hand one brief to Clau
 | [M63-people-depth.md](M63-people-depth.md) | People depth (v7, lane A2): ambitions, promises, mentoring, chemistry, contract talks, poaching both ways, morale reasons (formulas §68) | M61, M56 |
 | [M65-onboarding-and-tutorial.md](M65-onboarding-and-tutorial.md) | Onboarding and the tutorial campaign (v7, lane B): Tutorial, Guided and Expert; five chapters; first-unlock cards for every system; History's crash fix | M64 |
 | [M59b-nightly-at-scale.md](M59b-nightly-at-scale.md) | The nightly at scale (engineering): every nightly and weekly job inside its limit, turn-time guards with a stable verdict | M61 |
+| [M66-screen-consolidation.md](M66-screen-consolidation.md) | Screen consolidation (v7, lane B): every screen on M64's map with new paths and live redirects, one layout, table, empty state and number format, labels not keys, a one-row top bar | M64, M62, M63, M65 |
 
 Briefs for M2 onward are written after the previous milestone's retrospective, so they reflect what was actually built.
 
