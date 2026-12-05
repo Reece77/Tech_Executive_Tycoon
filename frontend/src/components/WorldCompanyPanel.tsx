@@ -1,12 +1,13 @@
 // A rival's company page, the living world's part (M28, formulas.md 41.7): owner and group,
 // named executives, facilities, public financials (listed) or estimated ranges (private),
 // deals, offtakes and its World news. Every value comes from the API.
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import type { WorldCompany, WorldFacility } from '../hooks/world';
 import { formatMoneyShort, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { CompanyLink } from './CompanyLink';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
@@ -102,7 +103,7 @@ export function WorldCompanyPanel({
             </div>
           ))}
           <Link
-            to={`/game/${saveId}/competitors/world-news?company=${companyId}`}
+            to={`/game/${saveId}/competitors/news?company=${companyId}`}
             style={{ fontSize: 12 }}
           >
             All its news
@@ -135,8 +136,7 @@ function FacilitiesTable({ facilities }: { facilities: WorldFacility[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world-company-panel.facilities-table', {
     columns,
     data: facilities,
     getRowId: (f) => String(f.facility_id),

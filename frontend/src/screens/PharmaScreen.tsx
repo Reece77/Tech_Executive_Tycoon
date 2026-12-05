@@ -13,7 +13,8 @@ import {
   Select,
   TextInput,
 } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { OpenNegotiation } from '../components/NegotiationPanel';
@@ -41,7 +42,7 @@ import {
   type RxRival,
 } from '../hooks/pharma';
 import { formatMoneyWhole, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const progHelper = createColumnHelper<GameTableFeatures, RxProgramme>();
 const drugHelper = createColumnHelper<GameTableFeatures, RxDrug>();
@@ -75,7 +76,14 @@ function usePharmaQuery() {
 export function PharmaScreen() {
   const { saveId, q } = usePharmaQuery();
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load pharmaceuticals" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load pharmaceuticals"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <PharmaBody saveId={saveId} m={q.data} />;
 }
 
@@ -376,8 +384,7 @@ function Pipeline({ saveId, m }: { saveId: string; m: Pharma }) {
       ]),
     [saveId, m.regulators],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('pharma.pipeline', {
     columns,
     data: m.programmes,
     getRowId: (p) => String(p.id),
@@ -487,8 +494,7 @@ function Drugs({ saveId, m }: { saveId: string; m: Pharma }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('pharma.drugs', {
     columns,
     data: m.drugs,
     getRowId: (d) => String(d.programme_id),
@@ -627,8 +633,7 @@ function Assets({ saveId, m }: { saveId: string; m: Pharma }) {
       ]),
     [take, saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('pharma.assets', {
     columns,
     data: m.assets,
     getRowId: (a) => String(a.id),
@@ -672,8 +677,7 @@ function Rivals({ m }: { m: Pharma }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('pharma.rivals', {
     columns,
     data: m.rivals,
     getRowId: (r) => String(r.id),
@@ -691,7 +695,14 @@ export function PharmaProgrammeScreen() {
   const { saveId, q } = usePharmaQuery();
   const { programmeId = '' } = useParams();
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load the programme" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load the programme"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   const p = q.data.programmes.find((x) => String(x.id) === programmeId);
   if (!p) return <Alert color="red">No such programme.</Alert>;
   const preclinical =
@@ -791,7 +802,14 @@ export function PharmaPlantScreen() {
   const { plantId = '' } = useParams();
   const quality = usePharmaPlantQuality(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load the plant" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load the plant"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   const p = q.data.plants.find((x) => String(x.id) === plantId);
   if (!p) return <Alert color="red">No such plant.</Alert>;
   return (

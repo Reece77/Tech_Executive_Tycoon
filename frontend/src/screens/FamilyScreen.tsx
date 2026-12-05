@@ -3,7 +3,8 @@
 // readiness, the adviser's opinions, the dynasty and the family's history. Every value comes
 // from the API; a child's potential is only ever a phrase (CLAUDE.md 8).
 import { Alert, Button, NativeSelect, NumberInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState, type HTMLAttributes } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -23,7 +24,7 @@ import {
 } from '../hooks/family';
 import { useGroup } from '../hooks/group';
 import { formatMoney, formatMoneyWhole, formatWhole, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const COL = { display: 'flex', flexDirection: 'column', gap: 8 } as const;
 
@@ -60,7 +61,14 @@ export function FamilyScreen() {
   const { saveId = '' } = useParams();
   const family = useFamily(saveId);
   if (family.isPending) return <Loading />;
-  if (family.error) return <LoadError title="Could not load the family" error={family.error} />;
+  if (family.error)
+    return (
+      <LoadError
+        title="Could not load the family"
+        error={family.error}
+        onRetry={() => void family.refetch()}
+      />
+    );
   return <FamilyBody saveId={saveId} family={family.data} />;
 }
 
@@ -284,8 +292,7 @@ function ChildrenPanel({ saveId, family }: { saveId: string; family: Family }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('family.children-panel', {
     columns,
     data: family.children,
     getRowId: (m) => String(m.person_id),

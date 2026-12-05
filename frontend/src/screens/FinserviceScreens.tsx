@@ -5,7 +5,8 @@
 // (exposure by region, forwards and their settlement dates, a what-if of a dollar move). No game
 // values are computed here: figures are formatted.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -30,7 +31,7 @@ import {
   type PaymentsRegion,
 } from '../hooks/finserv';
 import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const paymentsHelper = createColumnHelper<GameTableFeatures, PaymentsRegion>();
 const currencyHelper = createColumnHelper<GameTableFeatures, CurrencyRegion>();
@@ -44,7 +45,14 @@ function useScreen(title: string, body: (saveId: string, f: Finserv) => React.Re
   const { saveId = '' } = useParams();
   const q = useFinserv(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title={`Could not load ${title}`} error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title={`Could not load ${title}`}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return (
     <>
       <ScreenTitle
@@ -431,7 +439,10 @@ function PaymentsBody({ saveId, f }: { saveId: string; f: Finserv }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: p.regions });
+  const table = useGameTable('finservices.payments-body', {
+    columns,
+    data: p.regions,
+  });
   return (
     <>
       <Panel title="Volume by region" testId="payments-regions">
@@ -651,7 +662,10 @@ function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
       ]),
     [c.what_if_move],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: c.regions });
+  const table = useGameTable('finservices.currency-body', {
+    columns,
+    data: c.regions,
+  });
   const hedgeColumns = useMemo(
     () =>
       hedgeHelper.columns([
@@ -678,8 +692,7 @@ function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
       ]),
     [],
   );
-  const hedgeTable = useTable({
-    features: gameTableFeatures,
+  const hedgeTable = useGameTable('finservices.currency-body.hedge-table', {
     columns: hedgeColumns,
     data: c.hedges,
   });

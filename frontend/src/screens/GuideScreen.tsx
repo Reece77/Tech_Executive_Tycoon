@@ -9,7 +9,14 @@ export function GuideScreen() {
   const { saveId = '', guideKey } = useParams();
   const unlocks = useUnlocks(saveId);
   if (unlocks.isPending) return <Loading />;
-  if (unlocks.error) return <LoadError title="Could not load the guide" error={unlocks.error} />;
+  if (unlocks.error)
+    return (
+      <LoadError
+        title="Could not load the guide"
+        error={unlocks.error}
+        onRetry={() => void unlocks.refetch()}
+      />
+    );
   const systems = unlocks.data.systems;
   const guide = guideKey ? GUIDES[guideKey] : undefined;
   const system = systems.find((s) => s.key === guideKey);

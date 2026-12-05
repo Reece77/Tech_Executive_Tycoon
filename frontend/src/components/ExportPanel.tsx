@@ -50,7 +50,7 @@ export function ExportPanel({ saveId, productId }: { saveId: string; productId: 
             {x.has_variant ? 'Relaunch' : 'Launch'} compliant variant
           </Button>
         )}
-        <Link to={`/game/${saveId}/competitors/world`} style={{ fontSize: 13 }}>
+        <Link to={`/game/${saveId}/world`} style={{ fontSize: 13 }}>
           World screen
         </Link>
       </div>

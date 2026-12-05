@@ -4,7 +4,8 @@
 // happened. Opening a zone, adding cars, setting a price, closing a zone and ordering a depot. No
 // game values are computed here: figures are formatted.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -25,7 +26,7 @@ import {
   type Zone,
 } from '../hooks/robotics';
 import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const cityHelper = createColumnHelper<GameTableFeatures, City>();
 const rivalHelper = createColumnHelper<GameTableFeatures, RivalService>();
@@ -35,7 +36,10 @@ export function MobilityScreen() {
   const { saveId = '' } = useParams();
   const q = useMobility(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load mobility" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load mobility" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <MobilityBody saveId={saveId} m={q.data} />;
 }
 
@@ -134,8 +138,7 @@ function CityTable({ m }: { m: Mobility }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mobility.city-table', {
     columns,
     data: m.cities,
     getRowId: (c) => c.key,
@@ -168,8 +171,7 @@ function RivalTable({ m }: { m: Mobility }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mobility.rival-table', {
     columns,
     data: m.rivals,
     getRowId: (r) => `${r.operator}-${r.city}`,
@@ -254,8 +256,7 @@ function ZoneTable({ saveId, m }: { saveId: string; m: Mobility }) {
       ]),
     [saveId, m, close],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mobility.zone-table', {
     columns,
     data: m.zones,
     getRowId: (z) => String(z.zone_id),

@@ -1,6 +1,7 @@
 // M4b shared finance components, rendered to static markup with API-shaped fixtures. The
 // numbers follow docs/formulas.md 14.10 (Kestrel's SAFE, seed and Series A).
 import { MantineProvider } from '@mantine/core';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -70,7 +71,12 @@ function period(label: string, turn: number, revenue: number, net: number): Stat
   };
 }
 
-const wrap = (node: ReactNode) => renderToStaticMarkup(<MantineProvider>{node}</MantineProvider>);
+const wrap = (node: ReactNode) =>
+  renderToStaticMarkup(
+    <MantineProvider>
+      <QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>
+    </MantineProvider>,
+  );
 
 describe('finance formatting', () => {
   it.each([
@@ -135,7 +141,7 @@ describe('StatementTable', () => {
   });
 
   it('renders periods side by side with negatives in orange', () => {
-    const html = renderToStaticMarkup(<StatementTable periods={periods} />);
+    const html = wrap(<StatementTable periods={periods} />);
     expect(html).toContain('Feb 2013');
     expect(html).toContain('Mar 2013');
     expect(html).toContain('Hosting (cost of revenue)');
@@ -171,7 +177,7 @@ const KESTREL_CAP: CapTableData = {
 
 describe('CapTable', () => {
   it('lists holders with classes, a founder marker, bars by kind and a total', () => {
-    const html = renderToStaticMarkup(<CapTable cap={KESTREL_CAP} />);
+    const html = wrap(<CapTable cap={KESTREL_CAP} />);
     expect(html).toContain('Jordan Hale (you)');
     expect(html).toContain('Series A preferred');
     expect(html).toContain('Unallocated');

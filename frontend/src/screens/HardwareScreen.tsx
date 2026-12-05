@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -16,7 +17,7 @@ import {
   type Plant,
 } from '../hooks/api';
 import { formatMoney, formatMoneyShort, formatMoneyWhole, formatWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Plant>();
 
@@ -29,7 +30,14 @@ export function HardwareScreen() {
   const { saveId = '' } = useParams();
   const hw = useHardware(saveId);
   if (hw.isPending) return <Loading />;
-  if (hw.error) return <LoadError title="Could not load hardware" error={hw.error} />;
+  if (hw.error)
+    return (
+      <LoadError
+        title="Could not load hardware"
+        error={hw.error}
+        onRetry={() => void hw.refetch()}
+      />
+    );
   return <Body saveId={saveId} hw={hw.data} />;
 }
 
@@ -390,8 +398,7 @@ function PlantsTable({
       ]),
     [onSell, onStaff, units, busy],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('hardware.plants-table', {
     columns,
     data: plants,
     getRowId: (f) => String(f.facility_id),

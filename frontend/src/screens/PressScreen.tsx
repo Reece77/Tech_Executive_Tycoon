@@ -1,5 +1,6 @@
 import { Alert, Badge, Button } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -8,7 +9,7 @@ import { TalkRoom } from '../components/TalkRoom';
 import { TALK_KIND_LABEL, TALK_STATUS } from '../lib/talks';
 import { Term } from '../components/Term';
 import { useOpenTalk, useTalks, type TalkAvailable, type TalkList } from '../hooks/talks';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 // The press room (M49, formulas.md 61.1): this month's interview (on the open press event) and
 // press conferences (a class I recall, a robotaxi incident), the talk room, and past
@@ -25,7 +26,13 @@ export function PressScreen() {
   const select = (talkId: number) => setParams({ talk: String(talkId) }, { replace: true });
   if (q.isPending) return <Loading />;
   if (q.error || !q.data)
-    return <LoadError title="Could not load the press room" error={q.error} />;
+    return (
+      <LoadError
+        title="Could not load the press room"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   const list = q.data;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} data-testid="press-room">
@@ -170,7 +177,10 @@ function Past({ list, onOpen }: { list: TalkList; onOpen: (id: number) => void }
     [onOpen],
   );
   const data = useMemo(() => list.items.filter((t) => PRESS_KINDS.has(t.kind)), [list.items]);
-  const table = useTable({ features: gameTableFeatures, columns, data });
+  const table = useGameTable('press.past', {
+    columns,
+    data,
+  });
   return (
     <section aria-label="Past interviews and conferences">
       <h3 className="tst-ptitle">

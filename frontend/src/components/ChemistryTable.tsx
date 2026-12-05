@@ -1,7 +1,8 @@
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { useChemistry, type UnitChemistry } from '../hooks/careers';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
 
@@ -49,8 +50,7 @@ function ChemistryTable({ units }: { units: UnitChemistry[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('chemistryle.chemistry-table', {
     columns,
     data: units,
     getRowId: (u) => String(u.unit_id ?? 'root'),

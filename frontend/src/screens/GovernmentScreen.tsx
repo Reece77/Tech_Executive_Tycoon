@@ -4,7 +4,8 @@
 // published awards. Rivals' bids are never sent by the API. No game values are computed here:
 // figures are formatted.
 import { Alert, Button, MultiSelect, NumberInput, Select, Switch } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { OpenNegotiation } from '../components/NegotiationPanel';
@@ -27,7 +28,7 @@ import {
   type Tender,
 } from '../hooks/government';
 import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const tenderHelper = createColumnHelper<GameTableFeatures, Tender>();
 const contractHelper = createColumnHelper<GameTableFeatures, GovContract>();
@@ -51,7 +52,14 @@ export function GovernmentScreen() {
   const { saveId = '' } = useParams();
   const q = useGovernment(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load government" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load government"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <GovernmentBody saveId={saveId} g={q.data} />;
 }
 
@@ -201,7 +209,10 @@ function TenderTable({ tenders, onSelect }: { tenders: Tender[]; onSelect: (id: 
       ]),
     [onSelect],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: tenders });
+  const table = useGameTable('government.tender-table', {
+    columns,
+    data: tenders,
+  });
   return (
     <DataTable table={table} label="Tenders" rowTestId="tender-row" empty="No tenders open now." />
   );
@@ -412,7 +423,10 @@ function ContractTable({ saveId, g }: { saveId: string; g: Government }) {
       ]),
     [saveId],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: g.contracts });
+  const table = useGameTable('government.contract-table', {
+    columns,
+    data: g.contracts,
+  });
   return <DataTable table={table} label="Contracts" empty="No government contracts yet." />;
 }
 
@@ -436,7 +450,10 @@ function ClearanceTable({ g }: { g: Government }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: g.clearances });
+  const table = useGameTable('government.clearance-table', {
+    columns,
+    data: g.clearances,
+  });
   return <DataTable table={table} label="Clearances" empty="No clearances requested." />;
 }
 
@@ -536,7 +553,10 @@ function RivalTable({ g }: { g: Government }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: g.rivals });
+  const table = useGameTable('government.rival-table', {
+    columns,
+    data: g.rivals,
+  });
   return <DataTable table={table} label="Rivals' awards" empty="No published awards yet." />;
 }
 
@@ -561,6 +581,9 @@ function BudgetTable({ g }: { g: Government }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: g.governments });
+  const table = useGameTable('government.budget-table', {
+    columns,
+    data: g.governments,
+  });
   return <DataTable table={table} label="Governments" />;
 }

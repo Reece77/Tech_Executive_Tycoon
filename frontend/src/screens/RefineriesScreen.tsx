@@ -1,5 +1,6 @@
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -16,7 +17,7 @@ import {
   type RefiningAction,
 } from '../hooks/refining';
 import { formatMoney, formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const plantHelper = createColumnHelper<GameTableFeatures, Plant>();
 const dealHelper = createColumnHelper<GameTableFeatures, Refineries['deals'][number]>();
@@ -35,7 +36,13 @@ export function RefineriesScreen() {
   const refineries = useRefineries(saveId);
   if (refineries.isPending) return <Loading />;
   if (refineries.error) {
-    return <LoadError title="Could not load refineries" error={refineries.error} />;
+    return (
+      <LoadError
+        title="Could not load refineries"
+        error={refineries.error}
+        onRetry={() => void refineries.refetch()}
+      />
+    );
   }
   return <Body saveId={saveId} x={refineries.data} />;
 }
@@ -169,8 +176,7 @@ function PlantsTable({ plants, onSelect }: { plants: Plant[]; onSelect: (id: num
       ]),
     [onSelect],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('refineries.plants-table', {
     columns,
     data: plants,
     getRowId: (p) => String(p.id),
@@ -418,8 +424,7 @@ function DealsTable({ deals }: { deals: Refineries['deals'] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('refineries.deals-table', {
     columns,
     data: deals,
     getRowId: (d) => String(d.id),

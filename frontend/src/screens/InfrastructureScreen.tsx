@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -16,7 +17,7 @@ import {
   type InfraAction,
 } from '../hooks/api';
 import { formatMoneyShort, formatMoneyWhole, formatWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Facility>();
 
@@ -29,7 +30,14 @@ export function InfrastructureScreen() {
   const { saveId = '' } = useParams();
   const infra = useInfrastructure(saveId);
   if (infra.isPending) return <Loading />;
-  if (infra.error) return <LoadError title="Could not load infrastructure" error={infra.error} />;
+  if (infra.error)
+    return (
+      <LoadError
+        title="Could not load infrastructure"
+        error={infra.error}
+        onRetry={() => void infra.refetch()}
+      />
+    );
   return <Body saveId={saveId} infra={infra.data} />;
 }
 
@@ -345,8 +353,7 @@ function FacilitiesTable({
       ]),
     [onSell, onStaff, units, busy],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('infrastructure.facilities-table', {
     columns,
     data: facilities,
     getRowId: (f) => String(f.facility_id),

@@ -21,7 +21,7 @@ function issueHref(saveId: string, issue: Coo['briefing'][number]): string {
     case 'recruitment':
       return `${base}/recruitment`;
     case 'board':
-      return `${base}/finance/board`;
+      return `${base}/board`;
     case 'rival':
       return `${base}/competitors/${issue.link_id}`;
     default:
@@ -45,7 +45,11 @@ export function CooPanel({ saveId, onClose }: { saveId: string; onClose: () => v
       {coo.isPending ? (
         <Loading />
       ) : coo.error || !c ? (
-        <LoadError title="Could not load the briefing" error={coo.error} />
+        <LoadError
+          title="Could not load the briefing"
+          error={coo.error}
+          onRetry={() => void coo.refetch()}
+        />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} data-testid="coo-panel">
           <section aria-label="Briefing">

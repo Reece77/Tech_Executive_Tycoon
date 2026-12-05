@@ -1,14 +1,15 @@
 // Industry rankings (M15b, formulas.md 30.4): each January's three lists, from public or
 // revealed measures: Top 50 by revenue, Best places to work and Most innovative.
 import { NativeSelect } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import { useRankings, type RankingList } from '../hooks/modes';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 type Entry = RankingList['entries'][number];
 const helper = createColumnHelper<GameTableFeatures, Entry>();
@@ -23,7 +24,13 @@ export function RankingsScreen() {
   const [year, setYear] = useState<number | undefined>(undefined);
   const rankings = useRankings(saveId, year);
   if (rankings.error)
-    return <LoadError title="Could not load the rankings" error={rankings.error} />;
+    return (
+      <LoadError
+        title="Could not load the rankings"
+        error={rankings.error}
+        onRetry={() => void rankings.refetch()}
+      />
+    );
   if (!rankings.data) return <Loading />;
   const r = rankings.data;
   return (
@@ -107,8 +114,7 @@ function RankingTable({ saveId, list }: { saveId: string; list: RankingList }) {
       ]),
     [saveId, list.kind],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('rankings.ranking-table', {
     columns,
     data: list.entries,
     getRowId: (e) => String(e.company_id),

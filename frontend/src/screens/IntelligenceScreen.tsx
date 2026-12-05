@@ -29,7 +29,13 @@ export function IntelligenceScreen() {
   const intel = useRivalIntelligence(saveId);
   const [picked, setPicked] = useState<number | null>(null);
   if (intel.error)
-    return <LoadError title="Could not load rival intelligence" error={intel.error} />;
+    return (
+      <LoadError
+        title="Could not load rival intelligence"
+        error={intel.error}
+        onRetry={() => void intel.refetch()}
+      />
+    );
   if (!intel.data) return <Loading />;
   const d = intel.data;
   const chosen = d.rivals.find((r) => r.company_id === picked) ?? null;
@@ -51,7 +57,7 @@ export function IntelligenceScreen() {
           to: `/game/${saveId}/competitors/intelligence`,
         },
         { key: 'rankings', label: 'Rankings', to: `/game/${saveId}/competitors/rankings` },
-        { key: 'news', label: 'News', to: `/game/${saveId}/competitors/world-news` },
+        { key: 'news', label: 'News', to: `/game/${saveId}/competitors/news` },
       ]}
       activeTab="intelligence"
       tabsLabel="Competitors"

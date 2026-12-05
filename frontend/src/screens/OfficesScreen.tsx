@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { CitiesTable } from '../components/CitiesTable';
@@ -7,7 +8,7 @@ import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import { useGeo, useGeoAction, useLeasePreview, useOrg, type Geo, type Office } from '../hooks/api';
 import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Office>();
 
@@ -16,7 +17,14 @@ export function OfficesScreen() {
   const { saveId = '' } = useParams();
   const geo = useGeo(saveId);
   if (geo.isPending) return <Loading />;
-  if (geo.error) return <LoadError title="Could not load the offices" error={geo.error} />;
+  if (geo.error)
+    return (
+      <LoadError
+        title="Could not load the offices"
+        error={geo.error}
+        onRetry={() => void geo.refetch()}
+      />
+    );
   return <Body saveId={saveId} g={geo.data} />;
 }
 
@@ -214,8 +222,7 @@ function OfficesTable({ offices, onClose }: { offices: Office[]; onClose: (o: Of
       ]),
     [onClose],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('offices.offices-table', {
     columns,
     data: offices,
     getRowId: (o) => String(o.office_id ?? 'flex'),

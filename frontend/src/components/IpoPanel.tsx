@@ -195,7 +195,7 @@ function IpoProgress({ saveId, ipo }: { saveId: string; ipo: Ipo }) {
         {ipo.status === 'listed' && (
           <>
             {' '}
-            · <Link to={`/game/${saveId}/finance/stock`}>see the Stock tab</Link>
+            · <Link to={`/game/${saveId}/capital/stock`}>see the Stock tab</Link>
           </>
         )}
         {ipo.status !== 'listed' && ipo.status !== 'pulled' && (

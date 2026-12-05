@@ -3,7 +3,8 @@
 // plant and signing a PPA. A plant's page shows its quote, payments and last month. No game
 // values are computed here: figures are formatted only.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { OpenNegotiation } from '../components/NegotiationPanel';
@@ -27,7 +28,7 @@ import {
   type Ppa,
 } from '../hooks/power';
 import { formatMoneyShort, formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const regionHelper = createColumnHelper<GameTableFeatures, PowerRegion>();
 const plantHelper = createColumnHelper<GameTableFeatures, PowerPlant>();
@@ -42,7 +43,10 @@ export function PowerScreen() {
   const { saveId = '' } = useParams();
   const q = usePower(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load power" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load power" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <PowerBody saveId={saveId} p={q.data} />;
 }
 
@@ -239,8 +243,7 @@ function RegionTable({ p }: { p: Power }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('power.region-table', {
     columns,
     data: p.regions,
     getRowId: (r) => r.region,
@@ -255,7 +258,7 @@ function PlantTable({ saveId, p }: { saveId: string; p: Power }) {
         plantHelper.accessor('name', {
           header: 'Plant',
           cell: (c) => (
-            <Link to={`/game/${saveId}/products/power/plants/${c.row.original.facility_id}`}>
+            <Link to={`/game/${saveId}/power/plants/${c.row.original.facility_id}`}>
               {c.getValue()}
             </Link>
           ),
@@ -293,8 +296,7 @@ function PlantTable({ saveId, p }: { saveId: string; p: Power }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('power.plant-table', {
     columns,
     data: p.plants,
     getRowId: (x) => String(x.facility_id),
@@ -434,8 +436,7 @@ function PpaTable({ saveId, p }: { saveId: string; p: Power }) {
       ]),
     [terminate],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('power.ppa-table', {
     columns,
     data: p.ppas,
     getRowId: (x) => String(x.id),
@@ -528,14 +529,21 @@ export function PowerPlantScreen() {
   const { saveId = '', facilityId = '0' } = useParams();
   const q = usePowerPlant(saveId, Number(facilityId));
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load the plant" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load the plant"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   const x = q.data;
   const m = x.month;
   return (
     <>
       <ScreenTitle
         aside={
-          <Link to={`/game/${saveId}/products/power`} className="tst-muted">
+          <Link to={`/game/${saveId}/power`} className="tst-muted">
             Power
           </Link>
         }

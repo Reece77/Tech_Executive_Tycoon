@@ -122,7 +122,7 @@ function ExploreForMinerals({ saveId }: { saveId: string }) {
         disabled={open.isPending}
         onClick={() =>
           open.mutate('exploration', {
-            onSuccess: () => void navigate(`/game/${saveId}/products/exploration`),
+            onSuccess: () => void navigate(`/game/${saveId}/resources/exploration`),
           })
         }
         data-testid="explore-for-minerals"
@@ -160,7 +160,13 @@ export function MarketScreen() {
 
   if (categories.isPending) return <Loading />;
   if (categories.error)
-    return <LoadError title="Could not load the markets" error={categories.error} />;
+    return (
+      <LoadError
+        title="Could not load the markets"
+        error={categories.error}
+        onRetry={() => void categories.refetch()}
+      />
+    );
   const growth = shown?.annual_growth ?? categories.data.find((c) => c.key === key)?.annual_growth;
   return (
     <>
@@ -175,7 +181,7 @@ export function MarketScreen() {
               key={c.key}
               type="button"
               aria-pressed={c.key === key}
-              onClick={() => navigate(`/game/${saveId}/products/markets/${c.key}`)}
+              onClick={() => navigate(`/game/${saveId}/markets/${c.key}`)}
               data-testid={`category-${c.key}`}
             >
               {c.label}
@@ -183,7 +189,7 @@ export function MarketScreen() {
           ))}
           <button
             type="button"
-            onClick={() => navigate(`/game/${saveId}/products/markets/${COMMODITIES}`)}
+            onClick={() => navigate(`/game/${saveId}/markets/${COMMODITIES}`)}
             aria-pressed={category === COMMODITIES}
             data-testid="category-commodities"
           >
@@ -192,7 +198,7 @@ export function MarketScreen() {
           <button
             type="button"
             aria-pressed={nodes}
-            onClick={() => navigate(`/game/${saveId}/products/markets/${NODES}`)}
+            onClick={() => navigate(`/game/${saveId}/markets/${NODES}`)}
             data-testid="category-nodes"
           >
             Process nodes
@@ -231,7 +237,11 @@ export function MarketScreen() {
       {commodities && !nodes && <CommoditiesTab saveId={saveId} />}
       {nodes && <MarketNodes saveId={saveId} />}
       {!commodities && market.error && (
-        <LoadError title="Could not load the market" error={market.error} />
+        <LoadError
+          title="Could not load the market"
+          error={market.error}
+          onRetry={() => void market.refetch()}
+        />
       )}
       {!commodities && market.isPending && <Loading />}
       {shown && <MarketDemand m={shown} />}
@@ -271,7 +281,14 @@ export function MarketScreen() {
 function MarketNodes({ saveId }: { saveId: string }) {
   const nodes = useNodes(saveId);
   if (nodes.isPending) return <Loading />;
-  if (nodes.error) return <LoadError title="Could not load the nodes" error={nodes.error} />;
+  if (nodes.error)
+    return (
+      <LoadError
+        title="Could not load the nodes"
+        error={nodes.error}
+        onRetry={() => void nodes.refetch()}
+      />
+    );
   return (
     <section aria-label="Process nodes" data-testid="market-nodes">
       <h2 style={{ margin: '8px 0', fontSize: 17, fontWeight: 600 }}>Process nodes</h2>

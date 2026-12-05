@@ -24,7 +24,14 @@ export function SettingsScreen() {
   const saves = useSaves();
   const desktop = useDesktop().data;
   if (settings.isPending) return <Loading />;
-  if (settings.error) return <LoadError title="Could not load settings" error={settings.error} />;
+  if (settings.error)
+    return (
+      <LoadError
+        title="Could not load settings"
+        error={settings.error}
+        onRetry={() => void settings.refetch()}
+      />
+    );
   const save = saves.data?.find((x) => x.save_id === saveId);
   return (
     <>

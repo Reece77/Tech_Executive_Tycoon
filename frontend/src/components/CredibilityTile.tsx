@@ -18,7 +18,7 @@ export function CredibilityTile({ saveId }: { saveId: string }) {
         testId="kpi-credibility"
       />
       <Link
-        to={`/game/${saveId}/finance/meetings`}
+        to={`/game/${saveId}/board/meetings`}
         data-testid="meetings-link"
         style={{ fontSize: 13 }}
       >

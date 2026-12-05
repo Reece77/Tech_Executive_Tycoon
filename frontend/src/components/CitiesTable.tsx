@@ -1,7 +1,8 @@
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import type { City } from '../hooks/api';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 
 const helper = createColumnHelper<GameTableFeatures, City>();
@@ -50,8 +51,7 @@ export function CitiesTable({ cities }: { cities: City[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('citiesle.cities-table', {
     columns,
     data: cities,
     getRowId: (c) => c.key,

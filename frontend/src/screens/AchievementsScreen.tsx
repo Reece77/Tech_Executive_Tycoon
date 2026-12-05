@@ -1,11 +1,12 @@
 import { Alert, Button, Container, Group, Stack, Title } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import { useAchievements, type Achievement } from '../hooks/profile';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 // Achievements (M25 section 2): earned, locked, and hidden ones as "???", across every game
 // in this profile. Sandbox and modded games earn none.
@@ -13,7 +14,7 @@ import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 const helper = createColumnHelper<GameTableFeatures, Achievement>();
 
 export function AchievementsScreen() {
-  const { data, error, isPending } = useAchievements();
+  const { data, error, isPending, refetch } = useAchievements();
   const columns = useMemo(
     () =>
       helper.columns([
@@ -48,8 +49,7 @@ export function AchievementsScreen() {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('achievements.achievements-screen', {
     columns,
     data: data?.achievements ?? [],
     getRowId: (a) => a.key,
@@ -66,7 +66,11 @@ export function AchievementsScreen() {
         {isPending ? (
           <Loading />
         ) : error || !data ? (
-          <LoadError title="Could not load achievements" error={error} />
+          <LoadError
+            title="Could not load achievements"
+            error={error}
+            onRetry={() => void refetch()}
+          />
         ) : (
           <>
             <Alert color="blue" data-testid="achievements-rules">

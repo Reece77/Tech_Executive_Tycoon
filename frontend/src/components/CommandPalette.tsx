@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useUnlockedKeys } from '../hooks/onboarding';
 import { useSearch, type SearchResult } from '../hooks/search';
-import { destinationOf, isOpen, SCREENS } from '../lib/nav';
+import { destinationOf, homePath, isOpen, SCREENS } from '../lib/nav';
 import { matchOptions, type Option } from '../lib/palette';
 import { pushRecent, readRecent } from '../lib/recent';
 
@@ -25,7 +25,13 @@ const KIND_LABELS: Record<string, string> = {
 const SEARCH_DEBOUNCE_MS = 120; // typing pause before the server search (a display delay)
 
 function toOption(e: SearchResult): Option {
-  return { key: `${e.kind}-${e.id}`, label: e.label, detail: e.detail, kind: e.kind, path: e.path };
+  return {
+    key: `${e.kind}-${e.id}`,
+    label: e.label,
+    detail: e.detail,
+    kind: e.kind,
+    path: homePath(e.path),
+  };
 }
 
 export function CommandPalette({

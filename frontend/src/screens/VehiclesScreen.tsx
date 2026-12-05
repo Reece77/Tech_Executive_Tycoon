@@ -4,7 +4,8 @@
 // shows its bill of materials, range, platform, autonomy by region, subsidy eligibility and
 // software revenue, and sets its design. No game values are computed here: figures are formatted.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -28,7 +29,7 @@ import {
   type Vehicles,
 } from '../hooks/vehicles';
 import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const regionHelper = createColumnHelper<GameTableFeatures, VehicleRegion>();
 const rivalHelper = createColumnHelper<GameTableFeatures, RivalCar>();
@@ -52,7 +53,10 @@ export function VehiclesScreen() {
   const { saveId = '' } = useParams();
   const q = useVehicles(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load vehicles" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load vehicles" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <VehiclesBody saveId={saveId} v={q.data} />;
 }
 
@@ -200,8 +204,7 @@ function RegionTable({ v }: { v: Vehicles }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('vehicles.region-table', {
     columns,
     data: v.regions,
     getRowId: (r) => r.region,
@@ -233,8 +236,7 @@ function RivalTable({ v }: { v: Vehicles }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('vehicles.rival-table', {
     columns,
     data: v.rivals,
     getRowId: (r) => String(r.company_id),
@@ -249,7 +251,7 @@ function CarTable({ saveId, v }: { saveId: string; v: Vehicles }) {
         carHelper.accessor('name', {
           header: 'Line',
           cell: (c) => (
-            <Link to={`/game/${saveId}/products/vehicles/cars/${c.row.original.product_id}`}>
+            <Link to={`/game/${saveId}/vehicles/cars/${c.row.original.product_id}`}>
               {c.getValue()}
             </Link>
           ),
@@ -285,8 +287,7 @@ function CarTable({ saveId, v }: { saveId: string; v: Vehicles }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('vehicles.car-table', {
     columns,
     data: v.cars,
     getRowId: (r) => String(r.product_id),
@@ -322,8 +323,7 @@ function CellTable({ v }: { v: Vehicles }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('vehicles.cell-table', {
     columns,
     data: v.cell_plants,
     getRowId: (r) => String(r.facility_id),
@@ -370,8 +370,7 @@ function ChargingTable({ saveId, v }: { saveId: string; v: Vehicles }) {
       ]),
     [access],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('vehicles.charging-table', {
     columns,
     data: v.charging,
     getRowId: (r) => String(r.facility_id),
@@ -495,8 +494,22 @@ export function VehicleCarScreen() {
   const vq = useVehicles(saveId);
   const q = useVehicleCar(saveId, Number(productId));
   if (q.isPending || vq.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load the car line" error={q.error} />;
-  if (vq.error) return <LoadError title="Could not load vehicles" error={vq.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load the car line"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
+  if (vq.error)
+    return (
+      <LoadError
+        title="Could not load vehicles"
+        error={vq.error}
+        onRetry={() => void vq.refetch()}
+      />
+    );
   return <CarBody saveId={saveId} car={q.data} v={vq.data} />;
 }
 

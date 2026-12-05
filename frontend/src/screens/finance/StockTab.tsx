@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { Alert, Button, NumberInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   CartesianGrid,
@@ -21,7 +22,7 @@ import { formatMoney, formatMoneyShort } from '../../lib/format';
 import { formatShares } from '../../lib/finance';
 import { pct } from '../../lib/org';
 import { pctText } from '../../lib/public';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { type GameTableFeatures } from '../../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, GuidanceRow>();
 const right = { display: 'block', textAlign: 'right' } as const;
@@ -44,7 +45,14 @@ const EFFECT_COLOR: Record<string, string> = {
 export function StockTab({ saveId }: { saveId: string }) {
   const data = usePublic(saveId);
   if (data.isPending) return <Loading />;
-  if (data.error) return <LoadError title="Could not load the stock" error={data.error} />;
+  if (data.error)
+    return (
+      <LoadError
+        title="Could not load the stock"
+        error={data.error}
+        onRetry={() => void data.refetch()}
+      />
+    );
   const stock = data.data.stock;
   if (!stock) {
     return (
@@ -319,8 +327,7 @@ export function GuidanceTable({ rows }: { rows: GuidanceRow[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('stock.guidance-table', {
     data: rows,
     columns,
     getRowId: (r) => r.quarter,

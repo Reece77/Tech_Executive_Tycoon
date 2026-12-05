@@ -1,5 +1,6 @@
 import { NativeSelect, SegmentedControl } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { DataTable } from '../../components/DataTable';
 import { LoadError, Loading, Panel } from '../../components/ScreenState';
@@ -9,7 +10,7 @@ import {
   type StatementPeriodKind,
 } from '../../hooks/api';
 import { formatThousands } from '../../lib/finance';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { type GameTableFeatures } from '../../lib/table';
 
 const PERIODS: { value: StatementPeriodKind; label: string }[] = [
   { value: 'month', label: 'Month' },
@@ -51,7 +52,14 @@ export function DivisionsTab({ saveId }: { saveId: string }) {
   const [period, setPeriod] = useState<StatementPeriodKind>('month');
   const [index, setIndex] = useState(0);
   const q = useDivisionStatements(saveId, period);
-  if (q.error) return <LoadError title="Could not load division statements" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load division statements"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   if (!q.data) return <Loading />;
   const periods = q.data.periods;
   const shown = periods[Math.min(index, Math.max(periods.length - 1, 0))];
@@ -169,8 +177,7 @@ function DivisionTable({ columns: cols }: { columns: readonly DivisionColumn[] }
       ]),
     [cols],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('divisions.division-table', {
     columns,
     data: LINES,
     getRowId: (l) => l.key,

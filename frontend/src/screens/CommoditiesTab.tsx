@@ -1,5 +1,6 @@
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import {
   CartesianGrid,
@@ -26,7 +27,7 @@ import {
   type OfftakeBody,
 } from '../hooks/api';
 import { formatMoney } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 type Good = components['schemas']['CommodityOut'];
 type Deal = components['schemas']['CommodityDealOut'];
@@ -52,7 +53,14 @@ export function CommoditiesTab({ saveId }: { saveId: string }) {
   const data = useCommodities(saveId);
   const [selected, setSelected] = useState('lithium_carbonate');
   if (data.isPending) return <Loading />;
-  if (data.error) return <LoadError title="Could not load commodities" error={data.error} />;
+  if (data.error)
+    return (
+      <LoadError
+        title="Could not load commodities"
+        error={data.error}
+        onRetry={() => void data.refetch()}
+      />
+    );
   const c = data.data;
   const good = c.goods.find((g) => g.good === selected) ?? c.goods[0];
   return (
@@ -143,8 +151,7 @@ function GoodsTable({
       ]),
     [selected, onSelect],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('commodities.goods-table', {
     columns,
     data: goods,
     getRowId: (g) => g.good,
@@ -311,8 +318,7 @@ function DealsPanel({ saveId, deals }: { saveId: string; deals: Deal[] }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('commodities.deals-panel', {
     columns,
     data: deals,
     getRowId: (d) => String(d.deal_id),
@@ -473,8 +479,7 @@ function SuppliersTable({ saveId, suppliers }: { saveId: string; suppliers: Supp
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('commodities.suppliers-table', {
     columns,
     data: suppliers,
     getRowId: (s) => s.key,
@@ -551,13 +556,19 @@ function PlanPanel({ saveId }: { saveId: string }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('commodities.plan-panel', {
     columns,
     data: plan.data?.plans ?? [],
     getRowId: (p) => p.good,
   });
-  if (plan.error) return <LoadError title="Could not load the plan" error={plan.error} />;
+  if (plan.error)
+    return (
+      <LoadError
+        title="Could not load the plan"
+        error={plan.error}
+        onRetry={() => void plan.refetch()}
+      />
+    );
   if (!plan.data) return null;
   const shown = plan.data.plans.find((p) => p.good === open) ?? plan.data.plans[0];
   return (

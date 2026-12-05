@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -17,7 +18,7 @@ import {
 } from '../hooks/api';
 import { useBackUp } from '../hooks/onboarding';
 import { formatBytes, formatWhen, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 // The saves manager (M7b): open, rename, duplicate, delete, and restore a backup as a new save.
 // Reached from the main menu and the left nav.
@@ -305,7 +306,11 @@ function BackupsDialog({
       {backups.isPending ? (
         <Loading />
       ) : backups.error ? (
-        <LoadError title="Could not list backups" error={backups.error} />
+        <LoadError
+          title="Could not list backups"
+          error={backups.error}
+          onRetry={() => void backups.refetch()}
+        />
       ) : backups.data.length === 0 ? (
         <p className="tst-muted">No backups yet. One is taken every 12 months of play.</p>
       ) : (
@@ -383,8 +388,7 @@ export function SavesManager({ current }: { current?: string }) {
     [scenarios.data],
   );
   const cols = useMemo(() => columns((id) => names.get(id) ?? humanize(id), setDialog), [names]);
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('saves.saves-manager', {
     columns: cols,
     data: saves.data ?? [],
     getRowId: (s) => s.save_id,
@@ -395,7 +399,14 @@ export function SavesManager({ current }: { current?: string }) {
     setDialog(null);
   };
   if (saves.isPending) return <Loading />;
-  if (saves.error) return <LoadError title="Could not load saves" error={saves.error} />;
+  if (saves.error)
+    return (
+      <LoadError
+        title="Could not load saves"
+        error={saves.error}
+        onRetry={() => void saves.refetch()}
+      />
+    );
   return (
     <>
       {notice && (

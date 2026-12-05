@@ -199,7 +199,14 @@ export function StatementsTab({ saveId, companyId }: { saveId: string; companyId
   if (statements.isPending || overview.isPending) return <Loading />;
   if (statements.error || overview.error) {
     return (
-      <LoadError title="Could not load the statements" error={statements.error ?? overview.error} />
+      <LoadError
+        title="Could not load the statements"
+        error={statements.error ?? overview.error}
+        onRetry={() => {
+          void statements.refetch();
+          void overview.refetch();
+        }}
+      />
     );
   }
   const periods = statements.data.periods.slice(-SHOWN);

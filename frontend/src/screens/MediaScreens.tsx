@@ -5,7 +5,8 @@
 // region, network effect, format, moderation, ad revenue, the ad market). One view feeds all four.
 // No game values are computed here: figures are formatted.
 import { Alert, Button, Checkbox, NumberInput, Select, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -36,7 +37,7 @@ import {
   type Title,
 } from '../hooks/media';
 import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const titleHelper = createColumnHelper<GameTableFeatures, Title>();
 const leadHelper = createColumnHelper<GameTableFeatures, Lead>();
@@ -71,7 +72,14 @@ function ErrorLine({ error }: { error: Error | null }) {
 export function StudioScreen() {
   const { saveId, q } = useMediaScreen();
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load the studio" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load the studio"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   const m = q.data;
   return (
     <>
@@ -282,7 +290,10 @@ function Slate({ saveId, titles }: { saveId: string; titles: Title[] }) {
       ]),
     [overrule, cut, move, cancel],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: titles });
+  const table = useGameTable('medias.slate', {
+    columns,
+    data: titles,
+  });
   return (
     <>
       <DataTable
@@ -337,7 +348,10 @@ function Released({ titles }: { titles: Title[] }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: titles });
+  const table = useGameTable('medias.released', {
+    columns,
+    data: titles,
+  });
   return (
     <DataTable table={table} label="Released" rowTestId="released-row" empty="No titles out yet." />
   );
@@ -388,7 +402,10 @@ function Leads({ leads }: { leads: Lead[] }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: leads });
+  const table = useGameTable('medias.leads', {
+    columns,
+    data: leads,
+  });
   return (
     <DataTable table={table} label="Leads" rowTestId="lead-row" empty="No creative leads signed." />
   );
@@ -437,7 +454,10 @@ function Offers({ saveId, m }: { saveId: string; m: Media }) {
       ]),
     [sign, years],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: m.studio.offers });
+  const table = useGameTable('medias.offers', {
+    columns,
+    data: m.studio.offers,
+  });
   return (
     <>
       <DataTable
@@ -456,7 +476,14 @@ function Offers({ saveId, m }: { saveId: string; m: Media }) {
 export function StreamingScreen() {
   const { saveId, q } = useMediaScreen();
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load streaming" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load streaming"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   const s = q.data.streaming;
   return (
     <>
@@ -510,7 +537,10 @@ function RegionTable({ rows, label }: { rows: RegionCustomers[]; label: string }
       ]),
     [label],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: rows });
+  const table = useGameTable('medias.region-table', {
+    columns,
+    data: rows,
+  });
   return <DataTable table={table} label="Regions" rowTestId="media-region-row" />;
 }
 
@@ -552,7 +582,10 @@ function ServicePanel({ saveId, s, adOpen }: { saveId: string; s: Service; adOpe
     [],
   );
   const recent = useMemo(() => [...s.months].reverse().slice(0, 12), [s.months]);
-  const table = useTable({ features: gameTableFeatures, columns, data: recent });
+  const table = useGameTable('medias.service-panel', {
+    columns,
+    data: recent,
+  });
   return (
     <Panel title={`${s.name} (${video ? 'video' : 'music'})`} testId={`service-${s.product_id}`}>
       <p style={{ margin: 0 }}>
@@ -624,7 +657,10 @@ function ServicePanel({ saveId, s, adOpen }: { saveId: string; s: Service; adOpe
 export function GamesScreen() {
   const { saveId, q } = useMediaScreen();
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load games" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load games" error={q.error} onRetry={() => void q.refetch()} />
+    );
   const g = q.data.games;
   return (
     <>
@@ -711,7 +747,10 @@ function GameTable({ saveId, rows }: { saveId: string; rows: GameTitle[] }) {
       ]),
     [live],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: rows });
+  const table = useGameTable('medias.game-table', {
+    columns,
+    data: rows,
+  });
   return <DataTable table={table} label="Games" rowTestId="game-row" empty="No games yet." />;
 }
 
@@ -720,7 +759,10 @@ function GameTable({ saveId, rows }: { saveId: string; rows: GameTitle[] }) {
 export function SocialScreen() {
   const { saveId, q } = useMediaScreen();
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load social" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load social" error={q.error} onRetry={() => void q.refetch()} />
+    );
   const s = q.data.social;
   return (
     <>
@@ -873,6 +915,9 @@ function AdTable({ rows }: { rows: AdMarket[] }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: rows });
+  const table = useGameTable('medias.ad-table', {
+    columns,
+    data: rows,
+  });
   return <DataTable table={table} label="Ad market" rowTestId="ad-row" />;
 }

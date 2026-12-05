@@ -22,7 +22,7 @@ export function PlatformSection({ saveId, productId }: { saveId: string; product
     <Panel
       title="Platform"
       testId="product-platform"
-      action={<Link to={`/game/${saveId}/competitors/platforms`}>Platforms</Link>}
+      action={<Link to={`/game/${saveId}/platforms`}>Platforms</Link>}
     >
       {device && (
         <p style={{ margin: 0 }} data-testid="product-platform-device">

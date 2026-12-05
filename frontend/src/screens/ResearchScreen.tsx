@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -17,7 +18,7 @@ import {
   type RivalLead,
 } from '../hooks/api';
 import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const domainHelper = createColumnHelper<GameTableFeatures, ResearchDomain>();
 const projectHelper = createColumnHelper<GameTableFeatures, ResearchProject>();
@@ -29,7 +30,14 @@ export function ResearchScreen() {
   const { saveId = '' } = useParams();
   const research = useResearch(saveId);
   if (research.isPending) return <Loading />;
-  if (research.error) return <LoadError title="Could not load research" error={research.error} />;
+  if (research.error)
+    return (
+      <LoadError
+        title="Could not load research"
+        error={research.error}
+        onRetry={() => void research.refetch()}
+      />
+    );
   return <Body saveId={saveId} r={research.data} />;
 }
 
@@ -199,8 +207,7 @@ function DomainsTable({ domains }: { domains: ResearchDomain[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('research.domains-table', {
     columns,
     data: domains,
     getRowId: (d) => d.key,
@@ -357,8 +364,7 @@ function ProjectsTable({
       ]),
     [busy, onStop, onBudget],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('research.projects-table', {
     columns,
     data: projects,
     getRowId: (p) => String(p.project_id),
@@ -424,8 +430,7 @@ function RivalsTable({
       ]),
     [onLicense],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('research.rivals-table', {
     columns,
     data: rivals,
     getRowId: (r) => String(r.company_id),
@@ -463,8 +468,7 @@ function LicensesTable({ licenses }: { licenses: ResearchLicense[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('research.licenses-table', {
     columns,
     data: licenses,
     getRowId: (x) => String(x.license_id),

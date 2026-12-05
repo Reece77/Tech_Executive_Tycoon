@@ -1,5 +1,6 @@
 import { Alert, Button, Checkbox, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { OpenNegotiation } from '../components/NegotiationPanel';
@@ -18,7 +19,7 @@ import {
   type Fabs,
 } from '../hooks/fabs';
 import { formatMoney, formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const fabHelper = createColumnHelper<GameTableFeatures, Fab>();
 
@@ -40,7 +41,14 @@ export function FabsScreen() {
   const { saveId = '' } = useParams();
   const fabs = useFabs(saveId);
   if (fabs.isPending) return <Loading />;
-  if (fabs.error) return <LoadError title="Could not load fabs" error={fabs.error} />;
+  if (fabs.error)
+    return (
+      <LoadError
+        title="Could not load fabs"
+        error={fabs.error}
+        onRetry={() => void fabs.refetch()}
+      />
+    );
   return <Body saveId={saveId} x={fabs.data} />;
 }
 
@@ -130,8 +138,7 @@ function FabsTable({ fabs, onSelect }: { fabs: Fab[]; onSelect: (id: number) => 
       ]),
     [onSelect],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('fabs.fabs-table', {
     columns,
     data: fabs,
     getRowId: (f) => String(f.id),

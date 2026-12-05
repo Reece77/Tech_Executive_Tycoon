@@ -1,6 +1,7 @@
 import { Alert, Button, Modal, NumberInput, SegmentedControl } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { DataTable } from '../../components/DataTable';
 import { MacroStrip } from '../../components/MacroStrip';
@@ -16,7 +17,7 @@ import {
 } from '../../hooks/api';
 import { formatMoney, formatMoneyShort, formatMoneyWhole } from '../../lib/format';
 import { formatRateBp, rangeSparkPoints } from '../../lib/finance';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { type GameTableFeatures } from '../../lib/table';
 
 const PREVIEW_DEBOUNCE_MS = 250;
 const helper = createColumnHelper<GameTableFeatures, Loan>();
@@ -137,14 +138,20 @@ export function DebtTab({ saveId }: { saveId: string }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('debt.debt-tab', {
     data: loans.data?.loans ?? [],
     columns,
     getRowId: (row) => String(row.id),
   });
   if (loans.isPending) return <Loading />;
-  if (loans.error) return <LoadError title="Could not load the loans" error={loans.error} />;
+  if (loans.error)
+    return (
+      <LoadError
+        title="Could not load the loans"
+        error={loans.error}
+        onRetry={() => void loans.refetch()}
+      />
+    );
   const data = loans.data;
   const active = data.loans.filter((l) => l.status === 'active');
   return (

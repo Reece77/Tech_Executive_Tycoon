@@ -1,5 +1,6 @@
 import { Alert, Button, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { BoardMemberCard } from '../../components/BoardMemberCard';
@@ -11,7 +12,7 @@ import { LoadError, Loading, Panel } from '../../components/ScreenState';
 import { useBoard, useNameNominee, type Board, type Director } from '../../hooks/api';
 import { confidenceColor, formatGrowth, labelText, seatsText } from '../../lib/finance';
 import { formatWhole } from '../../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { type GameTableFeatures } from '../../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Director>();
 
@@ -202,8 +203,7 @@ function Directors({ saveId, board }: { saveId: string; board: Board }) {
       ]),
     [saveId, board],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('board.directors', {
     columns,
     data: board.directors,
     getRowId: (d) => String(d.seat_id),
@@ -271,9 +271,12 @@ function Tiles({ board }: { board: Board }) {
 }
 
 export function BoardTab({ saveId, companyId }: { saveId: string; companyId?: number }) {
-  const { data: board, error, isPending } = useBoard(saveId, companyId);
+  const { data: board, error, isPending, refetch } = useBoard(saveId, companyId);
   if (isPending) return <Loading />;
-  if (error) return <LoadError title="Could not load the board" error={error} />;
+  if (error)
+    return (
+      <LoadError title="Could not load the board" error={error} onRetry={() => void refetch()} />
+    );
   if (board.directors.length === 0) {
     return (
       <Panel title="Board">

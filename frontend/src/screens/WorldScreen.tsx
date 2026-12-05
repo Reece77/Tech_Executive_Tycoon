@@ -1,5 +1,6 @@
 import { Alert, Button } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -16,7 +17,7 @@ import {
   type WorldAction,
 } from '../hooks/geopolitics';
 import { formatMoney } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const ruleHelper = createColumnHelper<GameTableFeatures, Rule>();
 const licenceHelper = createColumnHelper<GameTableFeatures, Licence>();
@@ -39,7 +40,14 @@ export function WorldScreen() {
   const { saveId = '' } = useParams();
   const world = useWorld(saveId);
   if (world.isPending) return <Loading />;
-  if (world.error) return <LoadError title="Could not load the world" error={world.error} />;
+  if (world.error)
+    return (
+      <LoadError
+        title="Could not load the world"
+        error={world.error}
+        onRetry={() => void world.refetch()}
+      />
+    );
   return <WorldBody saveId={saveId} w={world.data} />;
 }
 
@@ -56,7 +64,7 @@ export function WorldBody({ saveId, w }: { saveId: string; w: World }) {
       </Link>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>World</h1>
-        <Link to={`/game/${saveId}/competitors/world-news`} data-testid="world-news-link">
+        <Link to={`/game/${saveId}/competitors/news`} data-testid="world-news-link">
           World news
         </Link>
         <span className="tst-muted" style={{ fontSize: 13 }} data-testid="tension">
@@ -185,8 +193,7 @@ function RulesTable({ rules, rowTestId }: { rules: Rule[]; rowTestId: string }) 
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world.rules-table', {
     columns,
     data: rules,
     getRowId: (r) => r.key,
@@ -207,8 +214,7 @@ function LicencesTable({ licences }: { licences: Licence[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world.licences-table', {
     columns,
     data: licences,
     getRowId: (x) => String(x.id),
@@ -277,8 +283,7 @@ function ProductsTable({
       ]),
     [busy, onAct],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world.products-table', {
     columns,
     data: products,
     getRowId: (p) => String(p.product_id),
@@ -308,8 +313,7 @@ function SupplyTable({ supply }: { supply: SupplyExposure[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world.supply-table', {
     columns,
     data: supply,
     getRowId: (x) => `${x.company_id}-${x.good}`,

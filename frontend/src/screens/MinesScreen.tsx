@@ -1,5 +1,6 @@
 import { Alert, Button, NumberInput, Select, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -27,7 +28,7 @@ import {
   formatTonneAsPound,
   formatTonnes,
 } from '../lib/mining';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const companyHelper = createColumnHelper<GameTableFeatures, MiningCompany>();
 const quoteHelper = createColumnHelper<GameTableFeatures, MineQuote>();
@@ -46,7 +47,14 @@ export function MinesScreen() {
   const { saveId = '' } = useParams();
   const mines = useMines(saveId);
   if (mines.isPending) return <Loading />;
-  if (mines.error) return <LoadError title="Could not load mines" error={mines.error} />;
+  if (mines.error)
+    return (
+      <LoadError
+        title="Could not load mines"
+        error={mines.error}
+        onRetry={() => void mines.refetch()}
+      />
+    );
   return <Body saveId={saveId} x={mines.data} />;
 }
 
@@ -66,7 +74,7 @@ function Body({ saveId, x }: { saveId: string; x: Mines }) {
         <Link to={`/game/${saveId}/products`} style={{ textDecoration: 'none' }}>
           ← Products
         </Link>
-        <Link to={`/game/${saveId}/products/exploration`} style={{ textDecoration: 'none' }}>
+        <Link to={`/game/${saveId}/resources/exploration`} style={{ textDecoration: 'none' }}>
           Exploration
         </Link>
       </div>
@@ -86,7 +94,7 @@ function Body({ saveId, x }: { saveId: string; x: Mines }) {
       <Panel title="Group companies" testId="companies-panel">
         <CompaniesTable companies={x.companies} />
         <p style={{ fontSize: 13, margin: '4px 0' }}>
-          <Link to={`/game/${saveId}/finance/group`} data-testid="found-link">
+          <Link to={`/game/${saveId}/group`} data-testid="found-link">
             Found a subsidiary on the Group screen
           </Link>
           <span className="tst-muted"> (Finance → Group), then move projects into it here.</span>
@@ -182,8 +190,7 @@ function CompaniesTable({ companies }: { companies: MiningCompany[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mines.companies-table', {
     columns,
     data: companies,
     getRowId: (c) => String(c.id),
@@ -402,8 +409,7 @@ function QuotesTable({
       ]),
     [busy, energy, onBuild],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mines.quotes-table', {
     columns,
     data: quotes,
     getRowId: (q) => String(q.project_id),
@@ -450,8 +456,7 @@ function MinesTable({ mines, onSelect }: { mines: Mine[]; onSelect: (id: number)
       ]),
     [onSelect],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mines.mines-table', {
     columns,
     data: mines,
     getRowId: (m) => String(m.id),
@@ -752,8 +757,7 @@ function HistoryTable({ months, copper }: { months: MineMonth[]; copper: boolean
       ]),
     [copper],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mines.history-table', {
     columns,
     data: [...months].reverse(),
     getRowId: (r) => String(r.turn),
@@ -775,8 +779,7 @@ function EventsTable({ events }: { events: RegionEvent[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mines.events-table', {
     columns,
     data: events,
     getRowId: (e) => `${e.turn}-${e.region}-${e.commodity ?? ''}-${e.title}`,
@@ -802,8 +805,7 @@ function RivalsTable({ rivals }: { rivals: RivalMiner[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mines.rivals-table', {
     columns,
     data: rivals,
     getRowId: (r) => `${r.supplier}-${r.commodity}`,

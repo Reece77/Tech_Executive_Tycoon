@@ -2,7 +2,8 @@
 // and rules by region; the player's own platforms' settings; device lines' platforms; apps' fees
 // and listings; standards contests. No game values are computed here: shares are formatted only.
 import { Alert, Button, NumberInput, Select, Switch } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -23,7 +24,7 @@ import {
   type Standard,
 } from '../hooks/platforms';
 import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 interface Row {
   platform: Platform;
@@ -42,7 +43,14 @@ export function PlatformsScreen() {
   const { saveId = '' } = useParams();
   const q = usePlatforms(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load platforms" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load platforms"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <PlatformsBody saveId={saveId} p={q.data} />;
 }
 
@@ -154,8 +162,7 @@ function RegionTable({ p, region }: { p: Platforms; region: string }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('platforms.region-table', {
     columns,
     data: rows,
     getRowId: (x) => String(x.platform.platform_id),
@@ -450,8 +457,7 @@ function Standards({ saveId, p }: { saveId: string; p: Platforms }) {
       ]),
     [adopt],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('platforms.standards', {
     columns,
     data: p.standards,
     getRowId: (s) => String(s.standard_id),

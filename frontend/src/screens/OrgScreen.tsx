@@ -1,7 +1,8 @@
 import { ChemistryPanel } from '../components/ChemistryTable';
 import { TeamMoodLine } from '../components/Relationships';
 import { Alert, Button, Menu, NativeSelect } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState, type DragEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -27,7 +28,7 @@ import {
 } from '../hooks/api';
 import { humanize } from '../lib/format';
 import { MANAGER_LABELS, POLICY_LABELS, type UnitKind } from '../lib/org';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const ROOT = 'root'; // selection key of the company root (unit_id null)
 const DRAG_PERSON = 'application/x-tst-person';
@@ -44,7 +45,18 @@ export function OrgScreen() {
   const meta = useOrgMeta();
   const people = usePeople(saveId);
   const error = org.error ?? meta.error ?? people.error;
-  if (error) return <LoadError title="Could not load the org" error={error} />;
+  if (error)
+    return (
+      <LoadError
+        title="Could not load the org"
+        error={error}
+        onRetry={() => {
+          void org.refetch();
+          void meta.refetch();
+          void people.refetch();
+        }}
+      />
+    );
   if (!org.data || !meta.data || !people.data) return <Loading />;
   return <OrgBody saveId={saveId} org={org.data} meta={meta.data} people={people.data} />;
 }
@@ -487,8 +499,7 @@ function UnitPanel({
       ]),
     [personHref, destinations, onChange, movePerson, costs.move_person, isRoot],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('org.unit-panel', {
     columns,
     data: members,
     getRowId: (m) => String(m.person_id),

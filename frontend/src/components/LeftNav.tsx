@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { useUnlockedKeys } from '../hooks/onboarding';
-import { destinationOf, hotkeyOf, screenOf, sideGroups } from '../lib/nav';
+import { destinationOf, hotkeyOf, legacyKey, screenOf, sideGroups } from '../lib/nav';
 
 // The side bar (M29, 42.4; M64, docs/ui/navigation.md): 30 destinations in 7 groups, each group
 // with its G + letter key. A destination links to its first open tab; the destination on screen
@@ -36,7 +36,7 @@ export function LeftNav({ saveId, unread }: { saveId: string; unread: number }) 
                   to={`/game/${saveId}/${d.path}`}
                   className="tst-navlink"
                   aria-current={isActive ? 'page' : undefined}
-                  data-testid={`nav-${d.path.replace('/', '-')}`}
+                  data-testid={`nav-${legacyKey(d.path)}`}
                 >
                   <span
                     className="tst-key"
@@ -77,7 +77,7 @@ export function LeftNav({ saveId, unread }: { saveId: string; unread: number }) 
                             ? 'page'
                             : undefined
                         }
-                        data-testid={`nav-tab-${t.path.replace(/\//g, '-')}`}
+                        data-testid={`nav-tab-${legacyKey(t.path)}`}
                       >
                         {t.label}
                       </Link>

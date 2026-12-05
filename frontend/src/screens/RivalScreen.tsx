@@ -24,7 +24,14 @@ import { MoveTag, ProductMarkets, StartupChip, StyleChip } from '../lib/rivals';
 export function RivalScreen() {
   const { saveId = '', rivalId = '0' } = useParams();
   const rival = useRival(saveId, Number(rivalId));
-  if (rival.error) return <LoadError title="Could not load the rival" error={rival.error} />;
+  if (rival.error)
+    return (
+      <LoadError
+        title="Could not load the rival"
+        error={rival.error}
+        onRetry={() => void rival.refetch()}
+      />
+    );
   if (!rival.data) return <Loading />;
   return <RivalBody saveId={saveId} r={rival.data} />;
 }

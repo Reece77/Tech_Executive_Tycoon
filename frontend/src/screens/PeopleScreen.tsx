@@ -257,7 +257,18 @@ export function PeopleScreen() {
   const overview = useOverview(saveId);
   const meta = useNewGameMeta();
   const error = people.error ?? overview.error ?? meta.error;
-  if (error) return <LoadError title="Could not load your people" error={error} />;
+  if (error)
+    return (
+      <LoadError
+        title="Could not load your people"
+        error={error}
+        onRetry={() => {
+          void people.refetch();
+          void overview.refetch();
+          void meta.refetch();
+        }}
+      />
+    );
   if (!people.data || !overview.data || !meta.data) return <Loading />;
   return (
     <PeopleBody saveId={saveId} people={people.data} meta={meta.data} overview={overview.data} />

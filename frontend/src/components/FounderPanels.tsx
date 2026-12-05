@@ -12,7 +12,8 @@ import {
   SegmentedControl,
   TextInput,
 } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -25,7 +26,7 @@ import {
   type InfluenceRow,
 } from '../hooks/founder';
 import { formatMoneyWhole, formatWhole, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { FamilyTab } from './FamilyTab';
 import { InvestmentsTab } from './InvestmentsTab';
@@ -117,8 +118,7 @@ function PersonalTab({ saveId, f }: { saveId: string; f: Founder }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('founder-panels.personal-tab', {
     columns,
     data: p.entries,
     getRowId: (_e, i) => String(i),
@@ -380,8 +380,7 @@ function GovernmentTab({ saveId, f }: { saveId: string; f: Founder }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('founder-panels.government-tab', {
     columns,
     data: g.regions,
     getRowId: (r) => r.region,

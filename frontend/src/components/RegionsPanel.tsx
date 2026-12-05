@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { Alert, Button, Modal, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import {
   useProductRegions,
@@ -10,7 +11,7 @@ import {
 } from '../hooks/api';
 import { formatMoneyWhole, parseDollars } from '../lib/format';
 import { formatCount } from '../lib/products';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
 
@@ -152,8 +153,7 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('regions-panel.body', {
     columns,
     data: r.regions,
     getRowId: (x) => x.region,

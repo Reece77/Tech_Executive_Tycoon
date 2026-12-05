@@ -38,7 +38,18 @@ export function CompetitorsScreen() {
   const news = useNews(saveId);
   const approaches = useApproaches(saveId);
   const error = rivals.error ?? news.error ?? approaches.error;
-  if (error) return <LoadError title="Could not load competitors" error={error} />;
+  if (error)
+    return (
+      <LoadError
+        title="Could not load competitors"
+        error={error}
+        onRetry={() => {
+          void rivals.refetch();
+          void news.refetch();
+          void approaches.refetch();
+        }}
+      />
+    );
   if (!rivals.data || !news.data || !approaches.data) return <Loading />;
   const r = rivals.data;
   const month = news.data.months[0];
@@ -68,14 +79,14 @@ export function CompetitorsScreen() {
         {
           key: 'news',
           label: 'News',
-          to: `/game/${saveId}/competitors/world-news`,
+          to: `/game/${saveId}/competitors/news`,
           testId: 'world-news-link',
         },
       ]}
       activeTab="rivals"
       tabsLabel="Competitors"
       actions={
-        <Link to={`/game/${saveId}/competitors/world`} data-testid="world-link">
+        <Link to={`/game/${saveId}/world`} data-testid="world-link">
           Geopolitics
         </Link>
       }

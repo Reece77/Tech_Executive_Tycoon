@@ -1,10 +1,11 @@
 import { Alert, Button, Drawer, Textarea } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { useAskExplain, useExplain, type Explain as ExplainData } from '../hooks/explain';
 import { formatUnit } from '../lib/explain';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { LoadError, Loading } from './ScreenState';
 import { Sparkline } from './Sparkline';
@@ -67,7 +68,10 @@ function Breakdown({ items }: { items: Item[] }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: items });
+  const table = useGameTable('explain.breakdown', {
+    columns,
+    data: items,
+  });
   return (
     <DataTable
       table={table}
@@ -104,7 +108,11 @@ export function ExplainPanel({
       {explain.isPending ? (
         <Loading />
       ) : explain.error || !e ? (
-        <LoadError title="Could not explain this number" error={explain.error} />
+        <LoadError
+          title="Could not explain this number"
+          error={explain.error}
+          onRetry={() => void explain.refetch()}
+        />
       ) : (
         <div
           style={{ display: 'flex', flexDirection: 'column', gap: 16 }}

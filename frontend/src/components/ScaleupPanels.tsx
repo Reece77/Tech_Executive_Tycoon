@@ -584,17 +584,17 @@ function modifyPath(saveId: string, p: Pitch): string {
     case 'research':
       return `${base}/products/research?start=${params.domain}`;
     case 'data_centre':
-      return `${base}/products/infrastructure?build=${params.facility_kind}&region=${params.region}&units=${params.units}`;
+      return `${base}/cloud?build=${params.facility_kind}&region=${params.region}&units=${params.units}`;
     case 'plant':
-      return `${base}/products/hardware?plant=${params.units}`;
+      return `${base}/hardware?plant=${params.units}`;
     case 'office':
       return `${base}/org/offices?lease=${params.city}&seats=${params.seats}`;
     case 'acquisition':
       return `${base}/competitors/${params.company_id}?offer=${params.price_cents}&mode=${params.mode}`;
     case 'dividend':
-      return `${base}/finance/stock?dividend=${params.per_share_cents ?? ''}`;
+      return `${base}/capital/stock?dividend=${params.per_share_cents ?? ''}`;
     default:
-      return `${base}/finance/stock?buyback=${params.amount_cents ?? ''}`;
+      return `${base}/capital/stock?buyback=${params.amount_cents ?? ''}`;
   }
 }
 

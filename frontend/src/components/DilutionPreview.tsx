@@ -1,5 +1,6 @@
 import { Alert, Button, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import type { DilutionLine, RoundPreview } from '../hooks/api';
 import { formatMoneyShort, formatMoneyWhole } from '../lib/format';
@@ -11,7 +12,7 @@ import {
   holderName,
   seatsText,
 } from '../lib/finance';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 
 const helper = createColumnHelper<GameTableFeatures, DilutionLine>();
@@ -68,8 +69,7 @@ function PreviewLines({ lines }: { lines: DilutionLine[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('dilution-preview.preview-lines', {
     columns,
     data: lines,
     getRowId: (l) => `${l.holder_kind}:${l.holder}:${l.share_class}`,

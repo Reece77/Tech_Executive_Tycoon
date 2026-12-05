@@ -61,7 +61,16 @@ export function PersonScreen() {
         <Link to={`/game/${saveId}/people`} style={{ fontSize: 13, textDecoration: 'none' }}>
           ← People
         </Link>
-        <LoadError title="Could not load this person" error={error} />
+        <LoadError
+          title="Could not load this person"
+          error={error}
+          onRetry={() => {
+            void person.refetch();
+            void meta.refetch();
+            void hiring.refetch();
+            void overview.refetch();
+          }}
+        />
       </>
     );
   }

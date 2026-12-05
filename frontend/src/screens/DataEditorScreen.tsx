@@ -11,7 +11,8 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -26,7 +27,7 @@ import {
   type ModChange,
 } from '../hooks/mods';
 import { asText, commentFor, identityField, parseInput, pathKey, type Spec } from '../lib/mods';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 // The data editor (M25 section 3): rivals, entrants, categories, cities, scenarios and
 // balance.yaml as forms generated from the loader's schemas, each field with its YAML comment.
@@ -212,7 +213,10 @@ function RecordList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [field, open, ctx.edits, pathText],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: items });
+  const table = useGameTable('data-editor.record-list', {
+    columns,
+    data: items,
+  });
   const chosen = open === null ? null : items.find((i) => String(i[field]) === open);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -370,7 +374,13 @@ function FileForm({
   const query = useDataFile(file, mod, spoilers);
   if (query.isPending) return <Loading />;
   if (query.error || !query.data)
-    return <LoadError title="Could not load the file" error={query.error} />;
+    return (
+      <LoadError
+        title="Could not load the file"
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
+    );
   const f = query.data;
   return (
     <div data-testid={`editor-form-${file}`}>
@@ -516,7 +526,11 @@ export function DataEditorScreen() {
         {files.isPending ? (
           <Loading />
         ) : files.error || !files.data ? (
-          <LoadError title="Could not load the data files" error={files.error} />
+          <LoadError
+            title="Could not load the data files"
+            error={files.error}
+            onRetry={() => void files.refetch()}
+          />
         ) : (
           <Tabs value={tab} onChange={setFile} keepMounted={false}>
             <Tabs.List>

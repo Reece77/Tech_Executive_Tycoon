@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, NumberInput, Progress, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -17,7 +18,7 @@ import {
 } from '../hooks/exploration';
 import { formatGrade, formatRange } from '../lib/exploration';
 import { formatMoneyWhole, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const projectHelper = createColumnHelper<GameTableFeatures, ExplorationProject>();
 const holeHelper = createColumnHelper<GameTableFeatures, ExplorationProject['holes'][number]>();
@@ -35,7 +36,13 @@ export function ExplorationScreen() {
   const exploration = useExploration(saveId);
   if (exploration.isPending) return <Loading />;
   if (exploration.error) {
-    return <LoadError title="Could not load exploration" error={exploration.error} />;
+    return (
+      <LoadError
+        title="Could not load exploration"
+        error={exploration.error}
+        onRetry={() => void exploration.refetch()}
+      />
+    );
   }
   return <Body saveId={saveId} x={exploration.data} />;
 }
@@ -65,7 +72,7 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
           ← Products
         </Link>
         <Link
-          to={`/game/${saveId}/products/mines`}
+          to={`/game/${saveId}/resources/mines`}
           style={{ textDecoration: 'none' }}
           data-testid="mines-link"
         >
@@ -318,8 +325,7 @@ function ProjectsTable({
       ]),
     [onSelect, regions],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('exploration.projects-table', {
     columns,
     data: projects,
     getRowId: (p) => String(p.id),
@@ -573,8 +579,7 @@ function HolesTable({ holes, unit }: { holes: ExplorationProject['holes']; unit:
       ]),
     [unit],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('exploration.holes-table', {
     columns,
     data: holes,
     getRowId: (h) => String(h.n),

@@ -14,7 +14,7 @@ import { CoachPanel } from './onboarding/CoachPanel';
 
 const LINKS = [
   { label: 'Statements', path: 'finance/statements' },
-  { label: 'Cap table', path: 'finance/captable' },
+  { label: 'Cap table', path: 'capital/captable' },
   { label: 'Inbox', path: 'inbox' },
   { label: 'People', path: 'people' },
 ];
@@ -89,7 +89,16 @@ export function GameOverScreen() {
   const over = useGameOver(saveId);
   if (overview.isPending || over.isPending) return <Loading />;
   if (overview.error || over.error) {
-    return <LoadError title="Could not load the game" error={overview.error ?? over.error} />;
+    return (
+      <LoadError
+        title="Could not load the game"
+        error={overview.error ?? over.error}
+        onRetry={() => {
+          void overview.refetch();
+          void over.refetch();
+        }}
+      />
+    );
   }
   const g = over.data;
   if (g.game_state === 'active') return <Navigate to={`/game/${saveId}/overview`} replace />;

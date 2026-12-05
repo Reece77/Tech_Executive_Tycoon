@@ -2,7 +2,8 @@
 // and causes, the Promises table (open, kept and broken, with progress and deadline from
 // displayed values), and the make-a-promise dialog after a press moment answered this month.
 import { Alert, Button, Modal, NativeSelect, NumberInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { usePress, useMakePromise, type Press, type PressPromise } from '../hooks/press';
 import { formatWhole } from '../lib/format';
@@ -13,7 +14,7 @@ import {
   signed,
   type PromiseKind,
 } from '../lib/press';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
 import { Term } from './Term';
@@ -164,8 +165,7 @@ function PromisesPanel({ press, onMake }: { press: Press; onMake: () => void }) 
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('press-panels.promises-panel', {
     columns,
     data: press.promises,
     getRowId: (p) => String(p.promise_id),

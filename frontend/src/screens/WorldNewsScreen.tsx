@@ -35,7 +35,14 @@ export function WorldNewsScreen() {
     setParams(next, { replace: true });
     setLimit(NEWS_PAGE);
   };
-  if (news.error) return <LoadError title="Could not load World news" error={news.error} />;
+  if (news.error)
+    return (
+      <LoadError
+        title="Could not load World news"
+        error={news.error}
+        onRetry={() => void news.refetch()}
+      />
+    );
   if (!news.data) return <Loading />;
   return (
     <WorldNewsBody
@@ -71,10 +78,7 @@ export function WorldNewsBody({
     <>
       <ScreenTitle
         aside={
-          <Link
-            to={`/game/${saveId}/competitors/world`}
-            style={{ marginLeft: 'auto', fontSize: 13 }}
-          >
+          <Link to={`/game/${saveId}/world`} style={{ marginLeft: 'auto', fontSize: 13 }}>
             World
           </Link>
         }

@@ -9,7 +9,14 @@ import { formatMoneyWhole, humanize } from '../../lib/format';
 
 export function DealsTab({ saveId }: { saveId: string }) {
   const mna = useMna(saveId);
-  if (mna.error) return <LoadError title="Could not load deals" error={mna.error} />;
+  if (mna.error)
+    return (
+      <LoadError
+        title="Could not load deals"
+        error={mna.error}
+        onRetry={() => void mna.refetch()}
+      />
+    );
   if (!mna.data) return <Loading />;
   const open = mna.data.deals.filter((d) => ['accepted', 'review', 'blocked'].includes(d.status));
   const past = mna.data.deals.filter((d) => !open.includes(d));

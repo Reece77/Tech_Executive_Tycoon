@@ -42,7 +42,7 @@ function FundingTile({ saveId, funding: f }: { saveId: string; funding: Overview
   ].filter(Boolean);
   return (
     <Link
-      to={`/game/${saveId}/finance/captable`}
+      to={`/game/${saveId}/capital/captable`}
       style={{ display: 'flex', textDecoration: 'none', color: 'inherit' }}
       data-testid="kpi-funding-link"
     >
@@ -71,10 +71,13 @@ export function OverviewScreen() {
       {value}
     </OverviewTip>
   );
-  const { data, error, isPending } = useOverview(saveId);
+  const { data, error, isPending, refetch } = useOverview(saveId);
 
   if (isPending) return <Loading />;
-  if (error) return <LoadError title="Could not load the overview" error={error} />;
+  if (error)
+    return (
+      <LoadError title="Could not load the overview" error={error} onRetry={() => void refetch()} />
+    );
 
   const lastMonth = data.history.at(-1)?.date_label ?? null;
   const month = data.date_label.split(' ')[0];

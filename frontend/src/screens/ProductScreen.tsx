@@ -73,7 +73,16 @@ export function ProductScreen() {
   const meta = useProductsMeta();
   if (product.isPending || meta.isPending) return <Loading />;
   if (product.error || meta.error) {
-    return <LoadError title="Could not load the product" error={product.error ?? meta.error} />;
+    return (
+      <LoadError
+        title="Could not load the product"
+        error={product.error ?? meta.error}
+        onRetry={() => {
+          void product.refetch();
+          void meta.refetch();
+        }}
+      />
+    );
   }
   return <ProductBody saveId={saveId} product={product.data} meta={meta.data} />;
 }
@@ -131,7 +140,7 @@ function ProductBody({
         <LifecycleChip product={p} />
         <DivisionPicker saveId={saveId} p={p} />
         <Link
-          to={`/game/${saveId}/products/markets/${p.category}`}
+          to={`/game/${saveId}/markets/${p.category}`}
           style={{ fontSize: 13, marginLeft: 'auto' }}
           data-testid="market-link"
         >
@@ -1111,7 +1120,7 @@ function ProductManufacturing({ saveId, productId }: { saveId: string; productId
   return (
     <>
       <ManufacturingPanel m={m.data} />
-      <Link to={`/game/${saveId}/products/hardware`} style={{ fontSize: 13 }}>
+      <Link to={`/game/${saveId}/hardware`} style={{ fontSize: 13 }}>
         Contracts and plants on Hardware
       </Link>
     </>

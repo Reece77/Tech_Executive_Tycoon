@@ -263,7 +263,11 @@ function TimelineTab({ saveId, companyId }: { saveId: string; companyId?: number
       {timeline.isPending ? (
         <Loading />
       ) : timeline.error ? (
-        <LoadError title="Could not load the history" error={timeline.error} />
+        <LoadError
+          title="Could not load the history"
+          error={timeline.error}
+          onRetry={() => void timeline.refetch()}
+        />
       ) : (
         <>
           <p
@@ -344,7 +348,14 @@ function ChartsTab({ saveId, companyId }: { saveId: string; companyId?: number }
   const [kpi, setKpi] = useState<KpiKey>('arr_cents');
   const [range, setRange] = useState<Range>('all');
   if (charts.isPending) return <Loading />;
-  if (charts.error) return <LoadError title="Could not load the charts" error={charts.error} />;
+  if (charts.error)
+    return (
+      <LoadError
+        title="Could not load the charts"
+        error={charts.error}
+        onRetry={() => void charts.refetch()}
+      />
+    );
   const def = KPIS.find((k) => k.key === kpi) ?? KPIS[0];
   const points = lastN(charts.data.kpis, range);
   const fmt = (v: number) => (def.money ? formatMoneyShort(v) : formatWhole(v));
@@ -502,7 +513,14 @@ function ChartsTab({ saveId, companyId }: { saveId: string; companyId?: number }
 function StorylinesTab({ saveId, companyId }: { saveId: string; companyId?: number }) {
   const stories = useHistoryStorylines(saveId, companyId);
   if (stories.isPending) return <Loading />;
-  if (stories.error) return <LoadError title="Could not load storylines" error={stories.error} />;
+  if (stories.error)
+    return (
+      <LoadError
+        title="Could not load storylines"
+        error={stories.error}
+        onRetry={() => void stories.refetch()}
+      />
+    );
   if (stories.data.length === 0) {
     return (
       <Panel>
@@ -582,7 +600,14 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function FameTab({ saveId, companyId }: { saveId: string; companyId?: number }) {
   const fame = useHallOfFame(saveId, companyId);
   if (fame.isPending) return <Loading />;
-  if (fame.error) return <LoadError title="Could not load the hall of fame" error={fame.error} />;
+  if (fame.error)
+    return (
+      <LoadError
+        title="Could not load the hall of fame"
+        error={fame.error}
+        onRetry={() => void fame.refetch()}
+      />
+    );
   const f = fame.data;
   const people = (
     title: string,

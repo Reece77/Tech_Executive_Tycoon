@@ -1,3 +1,4 @@
+import { FINANCE_TAB_HOMES } from '../lib/nav';
 import { Button, NativeSelect } from '@mantine/core';
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -91,7 +92,14 @@ export function InboxScreen() {
   const pinned = useInboxItem(saveId, selectedId, !inbox.isPending && !onPage);
 
   if (inbox.isPending) return <Loading />;
-  if (inbox.error) return <LoadError title="Could not load the inbox" error={inbox.error} />;
+  if (inbox.error)
+    return (
+      <LoadError
+        title="Could not load the inbox"
+        error={inbox.error}
+        onRetry={() => void inbox.refetch()}
+      />
+    );
 
   const items = inbox.data.items;
   const selected =
@@ -524,7 +532,7 @@ function MessageDetail({
         {kindLabel(item.kind) === 'Finance' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/finance/${financeTab(item.kind)}`}
+            to={`/game/${saveId}/${FINANCE_TAB_HOMES[financeTab(item.kind)] ?? 'finance'}`}
             h={44}
             data-testid="view-finance"
           >
@@ -542,19 +550,14 @@ function MessageDetail({
           </Button>
         )}
         {item.link_kind === 'fab' && (
-          <Button
-            component={Link}
-            to={`/game/${saveId}/products/fabs`}
-            h={44}
-            data-testid="view-fabs"
-          >
+          <Button component={Link} to={`/game/${saveId}/chips/fabs`} h={44} data-testid="view-fabs">
             Open Fabs
           </Button>
         )}
         {item.link_kind === 'regulation' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/competitors/regulation`}
+            to={`/game/${saveId}/regulation`}
             h={44}
             data-testid="view-regulation"
           >
@@ -564,7 +567,7 @@ function MessageDetail({
         {item.link_kind === 'studio' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/products/studio`}
+            to={`/game/${saveId}/media/studio`}
             h={44}
             data-testid="view-studio"
           >
@@ -574,7 +577,7 @@ function MessageDetail({
         {item.link_kind === 'platforms' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/competitors/platforms`}
+            to={`/game/${saveId}/platforms`}
             h={44}
             data-testid="view-platforms"
           >
@@ -582,19 +585,14 @@ function MessageDetail({
           </Button>
         )}
         {item.link_kind === 'world' && (
-          <Button
-            component={Link}
-            to={`/game/${saveId}/competitors/world`}
-            h={44}
-            data-testid="view-world"
-          >
+          <Button component={Link} to={`/game/${saveId}/world`} h={44} data-testid="view-world">
             Open World
           </Button>
         )}
         {item.link_kind === 'refinery' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/products/refineries`}
+            to={`/game/${saveId}/resources/refineries`}
             h={44}
             data-testid="view-refineries"
           >
@@ -604,7 +602,7 @@ function MessageDetail({
         {item.link_kind === 'mine' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/products/mines${item.link_id !== null ? `?mine=${item.link_id}` : ''}`}
+            to={`/game/${saveId}/resources/mines${item.link_id !== null ? `?mine=${item.link_id}` : ''}`}
             h={44}
             data-testid="view-mines"
           >
@@ -613,12 +611,7 @@ function MessageDetail({
         )}
         {item.link_kind === 'group' && (
           // M23c: a subsidiary's request for capital is answered on the Group screen
-          <Button
-            component={Link}
-            to={`/game/${saveId}/finance/group`}
-            h={44}
-            data-testid="view-group"
-          >
+          <Button component={Link} to={`/game/${saveId}/group`} h={44} data-testid="view-group">
             {item.kind === 'group_pitch' ? 'Answer it on the Group screen' : 'Open Group'}
           </Button>
         )}
@@ -630,7 +623,7 @@ function MessageDetail({
         {item.link_kind === 'exploration' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/products/exploration${item.link_id !== null ? `?project=${item.link_id}` : ''}`}
+            to={`/game/${saveId}/resources/exploration${item.link_id !== null ? `?project=${item.link_id}` : ''}`}
             h={44}
             data-testid="view-exploration"
           >
@@ -782,7 +775,14 @@ function Fact({
 export function EventRedirect() {
   const { saveId = '', eventId = '' } = useParams();
   const item = useEventItem(saveId, Number(eventId));
-  if (item.error) return <LoadError title="Could not find this event" error={item.error} />;
+  if (item.error)
+    return (
+      <LoadError
+        title="Could not find this event"
+        error={item.error}
+        onRetry={() => void item.refetch()}
+      />
+    );
   if (!item.data) return <Loading />;
   return <Navigate to={`/game/${saveId}/inbox/${item.data.item_id}`} replace />;
 }

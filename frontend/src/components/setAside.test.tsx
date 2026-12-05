@@ -26,8 +26,8 @@ const CRASH: GameEventOut = {
   follow_up_note: null,
   person_ids: [],
   links: [
-    { path: 'products/mines?mine=3', label: 'Copper mine #3, Latin America' },
-    { path: 'products/mines', label: 'Mines' },
+    { path: 'resources/mines?mine=3', label: 'Copper mine #3, Latin America' },
+    { path: 'resources/mines', label: 'Mines' },
   ],
 };
 
@@ -46,7 +46,7 @@ describe('look before you decide (M23c)', () => {
   it('links an open event to the screens that matter for it', () => {
     const out = html(CRASH);
     expect(out).toContain('Look first:');
-    expect(out).toContain('href="/game/s/products/mines?mine=3"');
+    expect(out).toContain('href="/game/s/resources/mines?mine=3"');
     expect(out).toContain('Copper mine #3, Latin America');
   });
 

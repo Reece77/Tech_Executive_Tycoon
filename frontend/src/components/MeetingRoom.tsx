@@ -1,5 +1,6 @@
 import { Alert, Badge, Button, Select, Textarea } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import {
   useAnswerMeeting,
@@ -9,7 +10,7 @@ import {
   type MeetingMoveIn,
 } from '../hooks/meetings';
 import { formatMoney } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { LoadError, Loading } from './ScreenState';
 import { Term } from './Term';
@@ -30,7 +31,14 @@ const STATUS: Record<string, string> = {
 export function MeetingRoom({ saveId, id }: { saveId: string; id: number }) {
   const q = useMeeting(saveId, id);
   if (q.isPending) return <Loading />;
-  if (q.error || !q.data) return <LoadError title="Could not load the meeting" error={q.error} />;
+  if (q.error || !q.data)
+    return (
+      <LoadError
+        title="Could not load the meeting"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <Room saveId={saveId} m={q.data} />;
 }
 
@@ -298,7 +306,10 @@ function Effects({ m }: { m: Meeting }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: m.effects });
+  const table = useGameTable('meeting-room.effects', {
+    columns,
+    data: m.effects,
+  });
   return (
     <section aria-label="What the meeting did" data-testid="meeting-effects">
       <h4 className="tst-ptitle">What the meeting did</h4>

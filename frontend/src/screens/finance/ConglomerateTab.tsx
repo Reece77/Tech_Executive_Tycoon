@@ -1,5 +1,6 @@
 import { NativeSelect } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import type { Schemas } from '../../api/client';
 import { DataTable } from '../../components/DataTable';
@@ -8,7 +9,7 @@ import { Sparkline } from '../../components/Sparkline';
 import { Term } from '../../components/Term';
 import { useConglomerate, type IndustryFigures } from '../../hooks/group';
 import { formatMoneyShort } from '../../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { type GameTableFeatures } from '../../lib/table';
 
 type Figures = Schemas['FiguresOut'];
 type CompanyRow = Schemas['CompanyFiguresOut'];
@@ -41,7 +42,14 @@ const RISK_COLOUR: Record<string, string | undefined> = {
 export function ConglomerateTab({ saveId }: { saveId: string }) {
   const q = useConglomerate(saveId);
   const [letterIndex, setLetterIndex] = useState(0);
-  if (q.error) return <LoadError title="Could not load the conglomerate view" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load the conglomerate view"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   if (!q.data) return <Loading />;
   const d = q.data;
   const yearLabel = d.months === 12 ? String(d.year) : `${d.year} to date (${d.months} months)`;
@@ -210,8 +218,7 @@ function IndustryTable({ rows }: { rows: IndustryFigures[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('conglomerate.industry-table', {
     columns,
     data: rows,
     getRowId: (r) => r.key,
@@ -274,8 +281,7 @@ function CompanyTable({ rows }: { rows: CompanyRow[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('conglomerate.company-table', {
     columns,
     data: rows,
     getRowId: (r) => String(r.company_id),
@@ -321,8 +327,7 @@ function AllocationTable({ rows }: { rows: Allocation[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('conglomerate.allocation-table', {
     columns,
     data: rows,
     getRowId: (r) => r.key,
@@ -357,8 +362,7 @@ function ProposalTable({ rows }: { rows: Proposal[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('conglomerate.proposal-table', {
     columns,
     data: rows,
     getRowId: (r) => `${r.kind}-${r.turn}-${r.title}`,
@@ -407,8 +411,7 @@ function CapitalTable({ rows }: { rows: CapitalYear[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('conglomerate.capital-table', {
     columns,
     data: [...rows].reverse(),
     getRowId: (r) => String(r.year),

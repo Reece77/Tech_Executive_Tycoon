@@ -4,7 +4,8 @@
 // rivals' shares; and dated rules. No game values are computed here: ranges, shares, money and
 // months come from the API and are formatted only.
 import { Alert, Badge, Button, Checkbox, Group, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -28,7 +29,7 @@ import {
   type MedicalStudy,
 } from '../hooks/medical';
 import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const routeHelper = createColumnHelper<GameTableFeatures, MedicalRoute>();
 const studyHelper = createColumnHelper<GameTableFeatures, MedicalStudy>();
@@ -52,7 +53,14 @@ export function MedicalScreen() {
   const { saveId = '' } = useParams();
   const q = useMedical(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load medical devices" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load medical devices"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <MedicalBody saveId={saveId} m={q.data} />;
 }
 
@@ -283,8 +291,7 @@ function Routes({ saveId, d }: { saveId: string; d: MedicalDevice }) {
       ]),
     [d.product_id, submit],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('medical.routes', {
     columns,
     data: d.routes,
     getRowId: (r) => r.regulator,
@@ -344,8 +351,7 @@ function Studies({ saveId, m, d }: { saveId: string; m: Medical; d: MedicalDevic
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('medical.studies', {
     columns,
     data: d.studies,
     getRowId: (s) => String(s.id),
@@ -450,8 +456,7 @@ function Regions({ saveId, d }: { saveId: string; d: MedicalDevice }) {
       ]),
     [ask, d.product_id],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('medical.regions', {
     columns,
     data: d.regions,
     getRowId: (r) => r.region,
@@ -550,8 +555,7 @@ function Rivals({ m }: { m: Medical }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('medical.rivals', {
     columns,
     data: m.rivals,
     getRowId: (r) => r.company + r.product,

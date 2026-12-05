@@ -4,7 +4,8 @@
 // robots installed in the player's assembly and vehicle plants with the conversion cost a unit
 // before and after. No game values are computed here: figures are formatted.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -23,7 +24,7 @@ import {
   type Robotics,
 } from '../hooks/robotics';
 import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const regionHelper = createColumnHelper<GameTableFeatures, RobotRegion>();
 const makerHelper = createColumnHelper<GameTableFeatures, RobotMaker>();
@@ -39,7 +40,10 @@ export function RoboticsScreen() {
   const { saveId = '' } = useParams();
   const q = useRobotics(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load robotics" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load robotics" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <RoboticsBody saveId={saveId} r={q.data} />;
 }
 
@@ -134,8 +138,7 @@ function RegionTable({ r }: { r: Robotics }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('robotics.region-table', {
     columns,
     data: r.regions,
     getRowId: (x) => x.region,
@@ -171,8 +174,7 @@ function MakerTable({ r }: { r: Robotics }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('robotics.maker-table', {
     columns,
     data: r.makers,
     getRowId: (m) => String(m.company_id),
@@ -217,8 +219,7 @@ function LineTable({ saveId, r }: { saveId: string; r: Robotics }) {
       ]),
     [saveId, r],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('robotics.line-table', {
     columns,
     data: r.lines,
     getRowId: (l) => String(l.product_id),
@@ -320,8 +321,7 @@ function PlantTable({ saveId, r }: { saveId: string; r: Robotics }) {
       ]),
     [saveId, r],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('robotics.plant-table', {
     columns,
     data: r.plants,
     getRowId: (p) => String(p.facility_id),

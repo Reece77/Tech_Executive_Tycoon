@@ -99,7 +99,19 @@ export function RecruitmentScreen() {
   const searches = useSearches(saveId);
   const candidates = useCandidates(saveId);
   const error = hiring.error ?? meta.error ?? searches.error ?? candidates.error;
-  if (error) return <LoadError title="Could not load recruitment" error={error} />;
+  if (error)
+    return (
+      <LoadError
+        title="Could not load recruitment"
+        error={error}
+        onRetry={() => {
+          void hiring.refetch();
+          void meta.refetch();
+          void searches.refetch();
+          void candidates.refetch();
+        }}
+      />
+    );
   if (!hiring.data || !meta.data || !searches.data || !candidates.data) return <Loading />;
   return (
     <RecruitmentBody
@@ -836,7 +848,13 @@ function OfferPanel({
           </span>
         </div>
       )}
-      {preview.error && <LoadError title="Could not preview the offer" error={preview.error} />}
+      {preview.error && (
+        <LoadError
+          title="Could not preview the offer"
+          error={preview.error}
+          onRetry={() => void preview.refetch()}
+        />
+      )}
       {p && p.problems.length > 0 && (
         <Alert color="warn" title="This offer breaks a rule" data-testid="offer-problems">
           {p.problems.join('; ')}

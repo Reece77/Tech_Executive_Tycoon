@@ -4,7 +4,8 @@
 // region, rivals' public constellations and the milestones so far. No game values are computed
 // here: figures are formatted.
 import { Alert, Button, Checkbox, NumberInput, Select, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -28,7 +29,7 @@ import {
   type Vehicle,
 } from '../hooks/space';
 import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const vehicleHelper = createColumnHelper<GameTableFeatures, Vehicle>();
 const launchHelper = createColumnHelper<GameTableFeatures, LaunchRow>();
@@ -47,7 +48,10 @@ export function SpaceScreen() {
   const { saveId = '' } = useParams();
   const q = useSpace(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load space" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load space" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <SpaceBody saveId={saveId} s={q.data} />;
 }
 
@@ -223,8 +227,7 @@ function VehicleTable({ saveId, s }: { saveId: string; s: Space }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('space.vehicle-table', {
     columns,
     data: s.vehicles,
     getRowId: (v) => String(v.product_id),
@@ -339,7 +342,10 @@ function LaunchTable({ s }: { s: Space }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: s.launches });
+  const table = useGameTable('space.launch-table', {
+    columns,
+    data: s.launches,
+  });
   if (s.launches.length === 0) return <p className="tst-muted">No launches flown yet.</p>;
   return <DataTable table={table} label="Launches" rowTestId="launch-row" />;
 }
@@ -532,8 +538,7 @@ function BroadbandCard({ saveId, b }: { saveId: string; b: BroadbandLine }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('space.broadband-card', {
     columns,
     data: b.regions,
     getRowId: (r) => r.region,
@@ -628,7 +633,10 @@ function CostTable({ s }: { s: Space }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: s.cost_per_kg });
+  const table = useGameTable('space.cost-table', {
+    columns,
+    data: s.cost_per_kg,
+  });
   return <DataTable table={table} label="Cost a kg" rowTestId="cost-row" />;
 }
 
@@ -651,7 +659,10 @@ function RivalTable({ s }: { s: Space }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: s.rivals });
+  const table = useGameTable('space.rival-table', {
+    columns,
+    data: s.rivals,
+  });
   return (
     <DataTable table={table} label="Rival constellations" rowTestId="rival-constellation-row" />
   );

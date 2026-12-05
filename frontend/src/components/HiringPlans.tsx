@@ -228,7 +228,14 @@ export function HiringPlansPanel({ saveId, hiring }: { saveId: string; hiring: H
     ...views.tableProps,
   });
 
-  if (plans.error) return <LoadError title="Could not load hiring plans" error={plans.error} />;
+  if (plans.error)
+    return (
+      <LoadError
+        title="Could not load hiring plans"
+        error={plans.error}
+        onRetry={() => void plans.refetch()}
+      />
+    );
   return (
     <section
       aria-label="Hiring plans"

@@ -4,7 +4,8 @@
 // payback, the operators and your lines' settings. No game values are computed here: figures
 // are formatted.
 import { Alert, Button, Checkbox, NumberInput, Select, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -29,7 +30,7 @@ import {
   type Vendor,
 } from '../hooks/telecom';
 import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const regionHelper = createColumnHelper<GameTableFeatures, RegionNetwork>();
 const radioHelper = createColumnHelper<GameTableFeatures, Radio>();
@@ -44,7 +45,10 @@ export function TelecomScreen() {
   const { saveId = '' } = useParams();
   const q = useTelecom(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load telecom" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load telecom" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <TelecomBody saveId={saveId} t={q.data} />;
 }
 
@@ -197,7 +201,10 @@ function RegionTable({ t }: { t: Telecom }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: t.regions });
+  const table = useGameTable('telecom.region-table', {
+    columns,
+    data: t.regions,
+  });
   return <DataTable table={table} label="Regions" rowTestId="telecom-region-row" />;
 }
 
@@ -325,7 +332,10 @@ function LicenceTable({ t }: { t: Telecom }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: t.licences });
+  const table = useGameTable('telecom.licence-table', {
+    columns,
+    data: t.licences,
+  });
   return t.licences.length === 0 ? (
     <p className="tst-muted">No spectrum yet: a mobile network carries nothing without it.</p>
   ) : (
@@ -396,7 +406,10 @@ function RadioTable({ saveId, t }: { saveId: string; t: Telecom }) {
       ]),
     [replace, t.vendors, t.sizes],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: t.radios });
+  const table = useGameTable('telecom.radio-table', {
+    columns,
+    data: t.radios,
+  });
   return (
     <>
       {t.radios.length === 0 ? (
@@ -636,7 +649,10 @@ function VendorTable({ t }: { t: Telecom }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: t.vendors });
+  const table = useGameTable('telecom.vendor-table', {
+    columns,
+    data: t.vendors,
+  });
   return <DataTable table={table} label="Vendors" rowTestId="vendor-row" />;
 }
 
@@ -721,6 +737,9 @@ function OperatorTable({ t }: { t: Telecom }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: t.operators });
+  const table = useGameTable('telecom.operator-table', {
+    columns,
+    data: t.operators,
+  });
   return <DataTable table={table} label="Operators" rowTestId="operator-row" />;
 }

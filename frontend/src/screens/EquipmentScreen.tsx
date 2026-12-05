@@ -1,5 +1,6 @@
 import { Alert, Button, Checkbox, NumberInput, Select, Slider } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -18,7 +19,7 @@ import {
   type ToolOrder,
 } from '../hooks/equipment';
 import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const genHelper = createColumnHelper<GameTableFeatures, ToolGeneration>();
 const orderHelper = createColumnHelper<GameTableFeatures, ToolOrder>();
@@ -32,7 +33,14 @@ export function EquipmentScreen() {
   const { saveId = '' } = useParams();
   const eq = useEquipment(saveId);
   if (eq.isPending) return <Loading />;
-  if (eq.error) return <LoadError title="Could not load equipment" error={eq.error} />;
+  if (eq.error)
+    return (
+      <LoadError
+        title="Could not load equipment"
+        error={eq.error}
+        onRetry={() => void eq.refetch()}
+      />
+    );
   return <Body saveId={saveId} x={eq.data} />;
 }
 
@@ -45,7 +53,7 @@ function Body({ saveId, x }: { saveId: string; x: Equipment }) {
   const busy = order.isPending || prepay.isPending || start.isPending || stop.isPending;
   return (
     <>
-      <Link to={`/game/${saveId}/products/fabs`} style={{ fontSize: 13, textDecoration: 'none' }}>
+      <Link to={`/game/${saveId}/chips/fabs`} style={{ fontSize: 13, textDecoration: 'none' }}>
         ← Fabs
       </Link>
       <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Equipment</h1>
@@ -155,8 +163,7 @@ function Generations({ rows }: { rows: ToolGeneration[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('equipment.generations', {
     columns,
     data: rows,
     getRowId: (g) => g.key,
@@ -287,8 +294,7 @@ function Orders({
       ]),
     [busy, onPrepay],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('equipment.orders', {
     columns,
     data: rows,
     getRowId: (o) => String(o.id),

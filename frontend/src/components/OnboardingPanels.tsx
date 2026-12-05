@@ -102,7 +102,7 @@ export function OverviewAlerts({ saveId, overview }: { saveId: string; overview:
       {overview.runway_low && (
         <Alert color="red" title="Runway is short">
           At this month&apos;s costs the cash runs out soon.{' '}
-          <Link to={`/game/${saveId}/finance/fundraising`}>Raise money</Link> or cut costs.
+          <Link to={`/game/${saveId}/capital/fundraising`}>Raise money</Link> or cut costs.
         </Alert>
       )}
       {blocking > 0 && (

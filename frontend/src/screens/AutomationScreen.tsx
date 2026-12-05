@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, NumberInput, Select, Switch } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -17,7 +18,7 @@ import {
   type Automation,
 } from '../hooks/automation';
 import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Area>();
 const CENTS = 100;
@@ -43,7 +44,14 @@ export function AutomationScreen() {
   const [companyId, setCompanyId] = useState<number | null>(null);
   const auto = useAutomation(saveId, companyId);
   if (auto.isPending) return <Loading />;
-  if (auto.error) return <LoadError title="Could not load automation" error={auto.error} />;
+  if (auto.error)
+    return (
+      <LoadError
+        title="Could not load automation"
+        error={auto.error}
+        onRetry={() => void auto.refetch()}
+      />
+    );
   return <Body saveId={saveId} a={auto.data} onCompany={setCompanyId} />;
 }
 
@@ -274,8 +282,7 @@ function AreasTable({
       ]),
     [busy, onOwner, onTakeBack, onEdit],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('automation.areas-table', {
     columns,
     data: areas,
     getRowId: (x) => x.area,
@@ -299,7 +306,7 @@ function ConfirmAll({
       {plan.isPending ? (
         <Loading />
       ) : plan.error ? (
-        <LoadError title="Could not plan" error={plan.error} />
+        <LoadError title="Could not plan" error={plan.error} onRetry={() => void plan.refetch()} />
       ) : (
         <>
           <p style={{ marginTop: 0 }}>
