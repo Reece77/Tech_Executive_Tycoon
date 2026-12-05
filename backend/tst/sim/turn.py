@@ -114,6 +114,7 @@ from tst.sim.rivals.startups import (
     record_failures,
 )
 from tst.sim.rivals.stories import STORY, month_stories
+from tst.sim.rivals.strategy.phase import strategy_month_start
 from tst.sim.rng import RngFactory
 from tst.sim.robotics import phase as robotics_phase
 from tst.sim.score import snapshot_scores
@@ -395,8 +396,10 @@ def p2_ceo(ctx: TurnContext) -> TurnContext:
 
 @_step("actors")
 def p2_rivals(ctx: TurnContext) -> TurnContext:
+    # M62 (67.3, 67.5): each January the relations decay and rivals review their strategies
+    state = strategy_month_start(ctx.state, ctx.rng, ctx.balance, ctx.data)
     state, moves, approached, raised = rival_month(
-        ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data
+        state, ctx.rng, ctx.balances, ctx.balance, ctx.data
     )
     # M63 (68.7): each approach is told to the player or not; an untold one has no inbox item
     state, untold = decide_told(state, ctx.rng, ctx.balance)

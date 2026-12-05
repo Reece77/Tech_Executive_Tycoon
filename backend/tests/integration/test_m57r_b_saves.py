@@ -117,7 +117,7 @@ def test_0071_sets_a_late_start_saves_start_month(tmp_path: Path, loaded: Loaded
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT start_turn, schema_version FROM save_meta").fetchone() == (
             60,
-            SCHEMA_VERSION,  # the head: 0071 or any later migration (M63: 0072)
+            SCHEMA_VERSION,  # the head: 0071 or any later migration (M63: 0072, M62: 0073)
         )
     with closing(sqlite3.connect(plain)) as conn:
         assert conn.execute("SELECT start_turn FROM save_meta").fetchone() == (0,)

@@ -124,6 +124,9 @@ def test_stream_ids_are_unique_and_append_only() -> None:
         "fx": 75,  # M54
         "media": 76,  # M55
         "careers": 78,  # M63
+        "strategy": 77,  # M62 (the reactions)
+        "strategy_review": 79,  # M62 (78 is M63's careers)
+        "strategy_guess": 80,  # M62
         "misc": 99,
     }
 

@@ -33,6 +33,8 @@ class KnownMiss:
 # red on main too (rule 3) carried at M61's reading by Reece's decision (2026-12-02): V4.T1.3,
 # V5.T1.ev_integrator, V5.T1.space_and_defence, M50.T2.rounds; V5.cells' and V4.T1.1's bounds
 # moved to M61's readings (docs/tasks/M61-v7-balance-pass-one.md, Decisions made)
+# M62: V5.cells and V5.cats closed (weekly 47197650772: 99% and 98% of cells, no empty
+# category-decade), by rival founding by strategy (docs/tasks/M62-rivals-with-strategies.md)
 RIVALS: Final = "M62"
 BALANCE: Final = "M67"
 KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
@@ -45,26 +47,6 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         reason="M61: within its bound on weekly 46791286162 (M57: +0.0 pts, 47.2% each, "
         "seeds 1-10); own GPU capacity costs about spot at full use, so integrator_ai builds "
         "none, and compute is about 10% of its year-10 revenue: M67's cost pass",
-    ),
-    KnownMiss(
-        target="V5.cells",  # 30.7 V5: >= 75% of (run, category, decade after 2020) cells
-        owner=RIVALS,  # M61: from v7 (earlier M57, M43, M23, M28)
-        # score: the empty share; known while at most 31.3% empty (M46: 40% -> 30%; M61: 30%
-        # -> 31.3%, research_heavy's reading, on main too: Reece, 2026-12-02)
-        worse_than=0.313,
-        reason="M61: 73% of 120 (steady_regions) and 69% of 96 (research_heavy; 69% on main, "
-        "weekly 46269094959), counting only the categories startups are founded in; "
-        "long-lived startups hold rivals.startup.max_alive's places (raising it to 9-10 fills "
-        "the cells but lifts V4): M62's rival founding",
-    ),
-    KnownMiss(
-        target="V5.cats",  # 30.7 V5: no category misses a decade in more than 2 of 10 runs
-        owner=RIVALS,  # M61: from v7 (earlier M57, M43, M23, M28)
-        # score: the most runs a category-decade is empty in, as a share; known up to 65%
-        # (M46: was 70%)
-        worse_than=0.65,
-        reason="M61: consumer_apps and cybersecurity 2020s empty in 5 of 8 research_heavy "
-        "runs (62.5%), cybersecurity 2020s in 5 of 10 steady_regions runs: as V5.cells",
     ),
     KnownMiss(
         target="I1",  # docs/formulas.md 43 I1: full_integrator margin - devices_regions, +3 to +10

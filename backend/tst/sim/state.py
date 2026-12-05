@@ -207,6 +207,7 @@ from tst.sim.rivals.models import (
     SegmentShare,
     WorkforcePool,
 )
+from tst.sim.rivals.strategy.models import StrategyState
 from tst.sim.robotics.models import (
     Depot,
     HumanoidSpec,
@@ -840,6 +841,14 @@ class GovernmentSub:
 
 
 @dataclass(frozen=True, slots=True)
+class StrategySub:
+    """GameState's `strategy` sub-state (M62, formulas.md 67): rivals' strategies, the
+    relations ledger, price wars and copies."""
+
+    rival_strategy: StrategyState = field(default_factory=StrategyState)
+
+
+@dataclass(frozen=True, slots=True)
 class IdsSub:
     """GameState's `ids` sub-state (M56)."""
 
@@ -1075,6 +1084,7 @@ class StateChanges(TypedDict, total=False):
     defence_records: tuple[DefenceRecord, ...]
     government_world: GovernmentWorld
     next_ids: NextIds
+    rival_strategy: StrategyState  # M62
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -1130,6 +1140,7 @@ class GameState(CoreState):
     _g_careers: CareersSub = field(init=False, repr=False, compare=False)
     _g_government: GovernmentSub = field(init=False, repr=False, compare=False)
     _g_ids: IdsSub = field(init=False, repr=False, compare=False)
+    _g_strategy: StrategySub = field(init=False, repr=False, compare=False)  # M62
     # M30: values derived from this state (indexes, groups), computed once each. Not part of
     # the state: never compared, saved or passed on by `replace` (a new state starts empty).
     _memo: dict[object, Any] = field(
@@ -1366,6 +1377,7 @@ class GameState(CoreState):
         defence_records: tuple[DefenceRecord, ...] = ...,
         government_world: GovernmentWorld = ...,
         next_ids: NextIds = ...,
+        rival_strategy: StrategyState = ...,
     ) -> None: ...
     @overload
     def __init__(
@@ -2269,6 +2281,10 @@ class GameState(CoreState):
         return self._g_careers.careers
 
     @property
+    def rival_strategy(self) -> StrategyState:
+        return self._g_strategy.rival_strategy
+
+    @property
     def tenders(self) -> tuple[Tender, ...]:
         return self._g_government.tenders
 
@@ -3102,6 +3118,8 @@ STATE_FIELDS: Final = (
     "government_world",
     "next_ids",
     "careers",  # M63: fields added after M56 follow the recorded order (test_m56_substates)
+    # M62: appended after M63's careers, in the order they merged
+    "rival_strategy",
 )
 GROUPS: Final = (
     "save",
@@ -3150,6 +3168,7 @@ GROUPS: Final = (
     "careers",
     "government",
     "ids",
+    "strategy",
 )
 GROUP_TYPES: Final[tuple[type, ...]] = (
     SaveSub,
@@ -3198,6 +3217,7 @@ GROUP_TYPES: Final[tuple[type, ...]] = (
     CareersSub,
     GovernmentSub,
     IdsSub,
+    StrategySub,
 )
 _GROUP_SLOT: Final = {key: "_g_" + key for key in GROUPS}
 GROUP_FIELDS: Final = tuple(
@@ -3430,6 +3450,7 @@ GROUP_FIELDS: Final = tuple(
             "defence_records": "government",
             "government_world": "government",
             "next_ids": "ids",
+            "rival_strategy": "strategy",
         }.get(name)
         == key
     )
@@ -3667,6 +3688,7 @@ FIELD_GROUP: Final[Mapping[str, int]] = MappingProxyType(
             "defence_records": "government",
             "government_world": "government",
             "next_ids": "ids",
+            "rival_strategy": "strategy",
         }.items()
     }
 )

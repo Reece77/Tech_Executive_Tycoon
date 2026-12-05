@@ -106,6 +106,7 @@ from tst.sim.press.config import (
 from tst.sim.refining.config import RefiningBalance
 from tst.sim.regulation.config import RegulationBalance, RegulationFile
 from tst.sim.research.data import ErasFile, RndBalance, TechFrontierFile, latest_year
+from tst.sim.rivals.strategy.config import RelationsBalance, RivalsFile, StrategyBalance
 from tst.sim.robotics.config import RoboticsBalance, RoboticsFile
 from tst.sim.space.config import SpaceBalance, SpaceFile
 from tst.sim.talks.config import TalksBalance
@@ -1394,6 +1395,8 @@ class Balance(_Frozen):
     board: BoardBalance
     bankruptcy: BankruptcyBalance
     rivals: RivalsBalance  # M5 (formulas.md 15)
+    strategy: StrategyBalance  # M62 (formulas.md 67): rivals with strategies
+    relations: RelationsBalance  # M62 (formulas.md 67.5): the relations ledger
     events: EventsBalance  # M6 (formulas.md 16)
     relationships: RelationshipsBalance  # M6 (formulas.md 16.7)
     exec_seats: ExecSeatsBalance  # M8 (formulas.md 18.3)
@@ -2324,6 +2327,7 @@ class GameData(_Frozen):
     finserv: FinservFile | None = None  # M54 (64.1-64.3); None = no financial services' history
     fx: FxFile | None = None  # M54 (64.4); None = every region's index is 1 (no translation)
     media: MediaFile | None = None  # M55 (65); None = no media markets' history
+    rivals: RivalsFile | None = None  # M62 (67); None = every rival by its personality's default
     government: GovernmentFile | None = None  # M44 (57); None = governments buy nothing
 
     def bank(self, key: str) -> Bank:

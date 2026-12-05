@@ -79,7 +79,9 @@ class RivalMoveOut(BaseModel):
     turn: int
     date_label: str
     tag: str = Field(
-        description="Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed"
+        description=(
+            "Price, Push, Enter, Cut, Approach, Launch, Funding, Founded, Failed, Price war, Bid"
+        )
     )
     detail: str
     approach: bool = Field(description="An approach to one of the player's people")

@@ -2372,3 +2372,18 @@ Every people-depth record, one row each; a changed record is rewritten alone.
 | `kind` | VARCHAR | no | Primary key with `key`. The collection: `records` (key `person_id`; `company_id`, `ambitions` hidden, one or two of `title`/`money`/`impact`/`autonomy`/`learning`/`stability`/`family_time`, `drawn_turn`, `level` last month's, `level_since`, `ca_mark` hidden and `mark_turn` (the year's CA mark), `joined_turn`, `last_launch_turn`, `contract_until`, `stated` the wishes they said (public, right or wrong) and `stated_turn`, `raise_asked_turn` an open raise request, `last_request_turn`), `reasons` (key `person_id`; `entries`, a list of `[turn, reason key, morale points]`, the last `careers.reasons.keep_months`), `mentors` (key `mentee_id`; `mentor_id`, `company_id`, `start_turn`), `notes` (key `approach_id`; `told`, whether the person told the player of the rival's approach). |
 | `key` | INTEGER | no | The record's id: the person, the mentee or the approach. |
 | `data` | JSON | no | The record's fields, as listed under `kind`. |
+
+## Rivals with strategies (migration `0073_m62`, M62)
+
+Rivals' strategies (formulas.md 67, M62) live in `strategy_record`, one row a record (`tst/db/strategy_io.py`): every collection of `GameState.rival_strategy` (`tst.sim.rivals.strategy.models.StrategyState`). RNG streams `strategy` (77), `strategy_review` (79) and `strategy_guess` (80). Balance keys `strategy.*` (`from_turn`, `review.*`, `reposition.*`, `price_war.*`, `copy.*`, `buy_threat.*`, `founding.*`, `guess.*`, `moves_kept`) and `relations.*` (`decay`, `events.*`, `bands`, `grudge`, `ally`, `negotiation`, `memory_years`). Data: `rivals.yaml` (the seven archetypes' lever weights, the default archetype by 15.1 personality, the switch affinity by personality, and the real companies' 2010 strategies with source tags). `save_meta.schema_version` is 73. Existing saves have no records: every rival holds its 2010 strategy and every relation is neutral. Never shown: a strategy's `archetype` and `bad_years`, a relation's `score`; the player sees moves, statements, news, observed `events` and the analysts' guess (67.6).
+
+### strategy_record
+
+Every rival-strategy record, one row each, rewritten by collection when it changes.
+
+| Column | Type | Null | Meaning |
+| --- | --- | --- | --- |
+| `n` | INTEGER | no | Primary key: the collection's index x 1,000,000 + the record's position (keeps each collection's order). |
+| `kind` | VARCHAR | no | The collection: `strategies` (`company_id`, `archetype` hidden, a rivals.yaml archetype key, `since_turn`, `bad_years` hidden, `reviewed_turn`, `share` hidden, the core category's served share at that review, `ceo_id`; only rivals founded by strategy or switched at a review: the others hold their 2010 strategy), `relations` (`a_id` < `b_id`, `score` hidden, -100 to +100), `events` (`turn`, `actor_id`, `other_id`, `kind` `hostile_bid`/`poaching`/`price_war`/`joint_venture`/`supply_deal`/`licence`; kept `relations.memory_years`), `wars` (`company_id`, `target_id`, `product_id`, `segment`, `start_turn`, `end_turn`), `copies` (`company_id`, `product_id` the copy, null until it launches, `source_product_id`, `segment`, `decided_turn`, `launch_turn`). |
+| `data` | JSON | no | The record's fields, as listed under `kind`. |
+

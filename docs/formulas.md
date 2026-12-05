@@ -4579,6 +4579,107 @@ Reece (2026-11-21): **an editor** to make custom scenarios from a starting compa
 - *Results* (66.2): `<saves>/results/<profile>.custom.json`, apart from M51's; a custom or endless game earns no achievements and shows no score on the Saves list.
 - *Sandbox past 2069* (66.3): `ContinueSandbox` (only from `dynasty_end`) sets the length `endless` and reopens the game; a Sandbox may begin endless. An endless game never closes. `dynasty.beyond`: research baselines (by decade) and category growth's maturity are extended at load to 2120 (a later year reads the last rate), four more node successors (windows 2076-2117, the gaps growing by 52.2's rule), and eras.yaml's `beyond_2069` wave is appended after every other era (no earlier stream key moves) and in play only from January 2070 (`levels.in_play`). Every year to 2069 reads exactly what it did.
 
+## 67. Rivals with strategies (M62; v7)
+
+Rivals play like opponents, not formulas: each holds a multi-year strategy that it revises, reacts to the player and to the others, and remembers what was done to it. The player learns all of it only through what a real executive could observe. Code: `tst/sim/rivals/strategy/`; data: `rivals.yaml`; dials: `strategy.*` and `relations.*`; streams `strategy` (77, the reactions), `strategy_review` (79) and `strategy_guess` (80).
+
+**Nothing in 67 acts before `strategy.from_turn`** (January 2026), so the history to December 2025 is unchanged (67.8 target 0); the relations ledger records from the first month, but nothing reads it before then. A game with M51's Hard rivals challenge plays 67 from its first month (67.9).
+
+A **strategic rival** is a rival in business that decides in phase 2 (15.3): not a kept brand or subsidiary (28.5), not a chain company (41.1), and not one whose system holds it to history that month (cars 49.1, robots 53.1, drugs 55.5, space 56, telecom 62.4, finance 64.5, media 65.7).
+
+### 67.1 Archetypes and their levers
+
+A rival holds one **archetype** at a time: `cost_leader`, `premium_innovator`, `fast_follower`, `consolidator`, `vertical_integrator`, `platform_builder`, `harvester`. An archetype is data (`rivals.yaml`), a set of weights on levers the rivals already have; there is no code path per archetype:
+
+| Lever | Where it acts | From `from_turn`, for a strategic rival with archetype *a* |
+| --- | --- | --- |
+| price factor | 15.3's entry price; 67.2's price target | `p_ref × a.price_factor` (replacing `rivals.price_factor[personality]`) |
+| actions | 15.3's weights | `w(action) = w_personality(action) × a.actions[action]` (missing = 1) |
+| research share | 21.6's research weight and need; the research programme | `rnd.rival.weights[personality] × a.research`, need `× min(1, a.research)`; and, with no research running and a research domain, a programme start each month with chance `strategy.research_rate × max(0, a.research − 1)` in its domain of highest need among those where its level is more than `strategy.research_margin` below the threshold of the domain's next era not yet here, dynasty years' included (ties by domain; stream `strategy`, key `(1, *rival key, month, 3)`), news as 21.6's |
+| entry rule | enter a segment (15.3), a region (19.6) | weight `× a.entry` |
+| acquisition appetite | 28.6's quarterly purchase | `mna.rival_rate × a.acquisition` (at most 1) |
+| capex share | a feature or quality push's builder growth | `rivals.push_pool_growth × a.capex` |
+| marketing share | the brand push's weight (15.3) | weight `× a.marketing` |
+| poach appetite | the poach action's weight; M63 reads it | weight `× a.poach_appetite` |
+| reactions | 67.4 | monthly probabilities `a.price_war`, `a.copy`, `a.buy_threat` |
+| founding | 67.7 | `a.founds_in`: `hot`, `empty` or `any` |
+
+**A company's strategy:** the record in `rival_strategy.strategies` if it has one (a founding by strategy or a switch), else its 2010 strategy: `rivals.yaml`'s `companies` by name (sourced, R or A), else `default_by_personality` (premium → premium_innovator, cost_leader → cost_leader, fast_follower → fast_follower, aggressive → platform_builder).
+
+### 67.2 Prices steer toward the archetype
+
+From `from_turn`, each priced home segment's price cut and price rise needs (15.3) are raised toward the target `T = p_ref × a.price_factor`, with `r = price / T`:
+
+- `need(price_cut) = max(need, clamp((r − 1 − band) / span))`;
+- `need(price_rise) = max(need, clamp((1 − band − r) / span))`, and 0 while the segment is in a price war (67.4).
+
+(`strategy.reposition.band` 0.10, `span` 0.30.) And each January, after the review (67.3), every live product's priced home segments close `reposition.yearly` of the log gap to `T`: `price ← round(price × (T / price)^yearly)`, none in a price war. A cost leader settles toward 0.75 × p_ref and a premium innovator toward 1.30 ×, which is 67.8 target 1's divergence and what analysts read (67.6).
+
+### 67.3 The yearly review
+
+Each January from a year after `from_turn` (the first in January 2027), each strategic rival scores the year:
+
+- **growth** `g = MRR now / MRR 12 months ago − 1` (its `mrr_history`);
+- **share** its served share of its core category (15.1's main category), against the share at the last review.
+
+A year is **bad** if `g < review.bad_growth` or the share fell more than `review.bad_share` points; `bad_years` counts bad years running. With the leader's personality *P* and the switch draw `u` (stream `strategy`, key `(0, year, *rival key)`):
+
+`p_switch = switch_base + two_bad_years [bad_years ≥ 2] + new_ceo [the CEO changed since the last review] + misfit × (1 − affinity[P][a] / max affinity[P])`
+
+and none within `review.min_years` of its last switch (or of `from_turn`). On `u < p_switch` the next archetype is drawn from `affinity[P]` without the current one (a second uniform from the same generator). The switch is not announced: it shows only in the moves that follow (67.6).
+
+### 67.4 Reactions
+
+In phase 2, after its own action (15.3), a strategic rival may react once a month, from what it can see (prices, launches, shares). A share gained "over the window" is the share now less `rivals.window_turns` months ago, or the whole share for a product with less history than that (it had none before it sold). In order, the first whose trigger holds and whose draw `u < p` (stream `strategy`, key `(1, *rival key, month, i)`, i = 0, 1, 2) fires:
+
+0. **Price war** (`p = a.price_war × relations factor`, 67.5): in a home segment of its core category, a competitor outside its group sells at `≤ (1 − price_war.undercut) ×` its price and gained `≥ price_war.gain` share points over `rivals.window_turns`, while the rival's own share did not rise; no war of its own in that segment, none started in `price_war.cooldown` months. Its price becomes `max(competitor × match, own × floor)`; the war runs `price_war.months` (no price rise in that segment meanwhile). News: "*rival* started a price war on *product* in *segment*, answering *company*". Relation event `price_war` (actor: the rival).
+1. **Copy** (`p = a.copy`): a breakout, a product outside its group whose share of a home segment rose `≥ copy.growth` over the window to `≥ copy.min_share`, in a category open to startups (15.4) where the rival sells nothing, copied by fewer than `copy.per_breakout` rivals (the first to decide); only a rival whose own core category is open to startups copies, with no copy under way and none in `copy.cooldown` months. It launches a product of its own in that category and segment `copy.delay` months later (an integer from the same generator), at quality `copy.quality ×` the breakout's (capped by its own builder skill × `rivals.qcap_per_skill`), feature score `copy.feature_share ×` the breakout's, the brand of its best product × `copy.quality`, its archetype's price. News at launch: "*rival* launched *product*, following *breakout*".
+2. **Buy a threat** (`p = a.buy_threat`): a startup or rival company outside its group (never a player's), with no deal open and able to integrate (28.6), that gained `≥ buy_threat.gain` share points in the buyer's core category over the window, with revenue `≤ buy_threat.size ×` the buyer's; the buyer pays the target's reservation (28.1) and keeps `buy_threat.cash_months` of costs in cash; antitrust as 28.6. The deal closes as 28.6's do.
+
+**Poaching** is M63's: whom a rival targets and whether they go. M62 sets the appetite (`poach_appetite`, 67.1) and records each approach as a relation event.
+
+### 67.5 Relations
+
+A ledger of relations between every two companies, `−100` to `+100`, from 0. Events move it (`relations.events`): a hostile bid `−40`, a poaching approach `−10`, a price war `−20`, a joint venture `+25`, a supply deal `+15`, a licence `+15` (the receiving company's view of the actor and the actor's of it: one score a pair). Each January every score loses `relations.decay` of itself (toward 0). Observed events older than `relations.memory_years` are dropped.
+
+- **Reactions:** a price war's chance × `(1 + grudge × max(0, −s) / 100) × (1 − ally × max(0, s) / 100)`, at most 1.
+- **Negotiations** (58): a deal with a company moves its median (and zone) by `relations.negotiation × s / 100` of itself in the player's favour for an ally, against for a grudge (at most 4%).
+- **Shown** as a stance computed from the observed events only (never the score): the events' deltas decayed as above, read against `relations.bands`: hostile `< −40`, cool `< −10`, neutral `≤ 10`, warm `≤ 40`, allied.
+
+### 67.6 What the player sees: the Rival Intelligence screen
+
+Under World, beside Competitors: for each rival, its observed moves (market news), its leader's statements (29.4), the news, its stance toward the player (67.5) and **your analysts' guess** at its strategy with a confidence.
+
+**The guess** reads only observed moves over `guess.window` months (`n_k`: price cuts, price rises, feature, quality and brand pushes, entries, cost cuts, poaching approaches, research starts, price wars, copies, completed acquisitions) and the observed price position `x = mean ln(price / p_ref)` over its priced home segments. Each archetype *a* scores
+
+`S_a = Σ_k n_k ln(e_a,k) − price_weight × (x − ln a.price_factor)² + ε_a`, `e_a,k = base_k m_a,k / Σ_j base_j m_a,j`
+
+with `base_k` the move kind's share for an average rival (`guess.base`, published) and `m_a,k` the archetype's published lever weight for move kind *k* (`actions`, `marketing`, `entry`, `research`, `poach_appetite`, `price_war`, `copy`, `acquisition`) and `ε_a ~ N(0, σ)`, `σ = noise_sd × (mid_skill / skill) ^ skill_power` (stream `strategy`, key `(2, year, *rival key)`, one draw per archetype in rivals.yaml order), *skill* the mean of the best `guess.analysts` strategy attributes among the player's staff. The guess is the best `S_a`; its confidence is low, medium or high by the margin over the second against `guess.confidence`. Fewer than `guess.min_moves` moves: "not enough to go on". The guess can be wrong, and is wrong more often with weak analysts. The true archetype, the switch draws and the relation scores never reach the API or a prompt (paired-state test, review 10's standard).
+
+### 67.7 Rival founding by strategy
+
+From `from_turn`, 15.4's founding chance of a category is multiplied:
+
+- **empty** (no rival product launched in it for `founding.empty_months`): `× founding.empty_mult`; a startup founded there is a `premium_innovator`;
+- else **hot** (a breakout in it, 67.4): `× founding.hot_mult`; a startup founded there is a `fast_follower`;
+- `× founding.crowded_mult` where a startup is already alive in it.
+
+Empty categories are tried first (then the rest in categories.yaml order), and may found beyond `rivals.startup.max_alive` by up to `founding.empty_extra` places, so long-lived startups no longer starve them (V5.cells, V5.cats). Draws are 15.4's, unchanged.
+
+### 67.8 Balance targets (printed by `tools/m62_targets.py`)
+
+0. **History holds:** 41.8 target 1's fingerprint to December 2025, unchanged; strategies act only from `from_turn`.
+1. **Strategies diverge:** two strategic rivals in one category with different archetypes differ in price by at least 15% and in research share (share of months with a research action running) by at least 30%, in median over such pairs (2026–2035, seeds 1–10).
+2. **Reactions bite:** a player who undercuts a cost leader's core category by 20% meets a price war within 12 months on at least 6 of 10 seeds.
+3. **Memory lasts:** a hostile bid's relation is still below neutral 3 years later on at least 7 of 10 seeds.
+4. **The guess is fair:** the analysts' guess is right 60–85% of the time with average analysts (skill 10.5) and lower with weak ones (skill 6) (strategic rivals with a guess, Decembers 2028–2035, seeds 1–10).
+5. **V5.cells, V5.cats and M51.T2.hard_rivals** met, their known-miss rows removed.
+6. **No strategy dominates the player:** V2's and V4's bands hold.
+
+### 67.9 Hard rivals
+
+M51's Hard rivals challenge (63.2) plays 67 from the game's first month, every reaction's probability × `strategy.hard_rivals_mult`, beside its quality multiplier.
+
 ## 68. People depth (M63; v7)
 
 v7's outline (Reece, 2026-11-29, "A then B"): Football Manager's heart. People **want** things (ambitions), **remember** promises, **teach** each other (mentoring), work better or worse **together** (chemistry), **negotiate** their contracts (M47's engine) and **get poached** both ways, and their morale always says **why**. The engine owns every number; hidden values (ambitions, a reservation, loyalty, chemistry's true pairs) never reach the API or a prompt (ADR-0007, ADR-0023). Every key below is `careers.*`, `promises.*`, `mentoring.*` or `chemistry.*` in balance.yaml. Everything here applies to the **player's companies' people** only (rivals' people have no relationships, §16.7, and their morale is as before); a rival's person meets it only as the other side of a poaching talk (68.7).

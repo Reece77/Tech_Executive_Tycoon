@@ -1268,6 +1268,15 @@ export function useNews(saveId: string) {
   });
 }
 
+// M62 (67.6): the analysts' guess at each rival's strategy, its stance and observed moves.
+export type IntelRival = Schemas['IntelRivalOut'];
+export function useRivalIntelligence(saveId: string) {
+  return useQuery({
+    queryKey: ['saves', saveId, 'intelligence'],
+    queryFn: async () => unwrap(await api.GET('/api/saves/{save_id}/intelligence', path(saveId))),
+  });
+}
+
 export function useApproaches(saveId: string) {
   return useQuery({
     queryKey: ['saves', saveId, 'approaches'],

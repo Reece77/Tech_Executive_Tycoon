@@ -68,6 +68,9 @@ MOVE_TAGS = {
     "funded": "Funding",
     "founded": "Founded",
     "failed": "Failed",
+    "price_war": "Price war",  # M62 (67.4)
+    "copy": "Launch",
+    "buy_threat": "Bid",
 }
 RUNNING_WORDS = {
     "feature_push": "Feature push",
