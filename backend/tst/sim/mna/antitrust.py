@@ -20,7 +20,7 @@ from tst.sim.mna.draws import mna_draws
 from tst.sim.mna.models import Deal
 from tst.sim.products.models import SELLING
 from tst.sim.rng import RngFactory
-from tst.sim.state import GameState, with_company, with_deal, with_product
+from tst.sim.state import GameState, derived, with_company, with_deal, with_product
 from tst.sim.state import owner_of as state_owner_of
 
 FIRST_YEAR = 2010  # tunable-exempt: turn 0 is January 2010
@@ -67,6 +67,21 @@ def customers_by_market(
     return out
 
 
+def _markets(
+    state: GameState, balance: Balance, data: GameData, without: frozenset[int]
+) -> tuple[tuple[Market, dict[int, float]], ...]:
+    """`customers_by_market` in market order, kept per state (M60's budget: a quarter's
+    acquisition pitches screened every target against the whole market again)."""
+    return derived(
+        state,
+        ("antitrust_markets", without),
+        lambda: tuple(
+            (market, dict(owners))
+            for market, owners in sorted(customers_by_market(state, balance, data, without).items())
+        ),
+    )
+
+
 def combined_share(
     state: GameState,
     acquirer_id: int,
@@ -79,7 +94,7 @@ def combined_share(
     acquirer = owner_of(state, acquirer_id)
     target = owner_of(state, target_id)  # a target that owns brands brings their customers
     best: tuple[float, Market | None] = (0.0, None)
-    for market, owners in sorted(customers_by_market(state, balance, data, without).items()):
+    for market, owners in _markets(state, balance, data, without):
         mine, theirs = owners.get(acquirer, 0.0), owners.get(target, 0.0)
         total = sum(owners.values())
         if mine <= 0 or theirs <= 0 or total <= 0:
