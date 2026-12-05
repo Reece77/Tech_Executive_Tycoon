@@ -24,6 +24,7 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- **Timing fix (M60's worst-month guard, from M62):** a quarter's acquisition pitches recomputed a category's builder fit and the antitrust market table for every target, about 700 ms of the April 2069 month on CI's save; both are now kept per state (`pitches.category_fit`, `antitrust._markets`), with identical results (golden snapshots and the memo check unchanged). `main`'s timing job failed this guard on two of three re-runs before the fix (worst month 1,004 and 1,104 ms against 1,000).
 - M63 people depth (lane A2; `docs/tasks/M63-people-depth.md`, formulas §68):
   - **People want things:** each person has one or two hidden ambitions (title, money, impact, autonomy, learning, stability, family time) that one-to-ones reveal as stated wishes; progress toward them moves morale.
   - **Promises:** promise a role, a raise, a project, a team or time off in a one-to-one, with a deadline; kept ones build trust and loyalty, broken ones cost both and are remembered, and a key person's reaction reaches the inbox.
