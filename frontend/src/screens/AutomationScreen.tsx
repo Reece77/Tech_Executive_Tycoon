@@ -5,6 +5,8 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { MoneyCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
 import {
   useAreaSettings,
   useAutomateEverything,
@@ -15,6 +17,7 @@ import {
   useHeadcountTarget,
   useTakeBackArea,
   type Area,
+  type AutomatePlan as Plan,
   type Automation,
 } from '../hooks/automation';
 import { formatMoneyWhole } from '../lib/format';
@@ -73,42 +76,45 @@ function Body({
   const open = a.areas.filter((x) => x.status === 'manage').length;
   const companies = a.companies ?? [];
   return (
-    <>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Automation</h1>
-        {companies.length > 1 && (
-          <Select
-            size="xs"
-            aria-label="Company"
-            data-testid="automation-company"
-            data={companies.map((c) => ({
-              value: String(c.company_id),
-              label: c.subsidiary ? `${c.name} (subsidiary)` : c.name,
-            }))}
-            value={String(a.company_id)}
-            allowDeselect={false}
-            onChange={(v) => {
-              if (!v) return;
-              const chosen = companies.find((c) => String(c.company_id) === v);
-              onCompany(chosen && chosen.subsidiary ? chosen.company_id : null);
-            }}
-            comboboxProps={{ withinPortal: true }}
-          />
-        )}
-        <span className="tst-muted" style={{ fontSize: 13 }}>
+    <ScreenPage
+      subtitle={
+        <>
           {a.company_name} · default limit {formatMoneyWhole(a.default_limit_cents)} a decision ·
           one-offs always come to you
           {a.stop_for_approvals ? ' and stop a holiday' : ''}
-        </span>
-        <Button
-          style={{ marginLeft: 'auto' }}
-          disabled={open === 0}
-          onClick={() => setConfirming(true)}
-          data-testid="automate-all"
-        >
-          Automate everything
-        </Button>
-      </div>
+        </>
+      }
+      actions={
+        <>
+          {companies.length > 1 && (
+            <Select
+              size="xs"
+              aria-label="Company"
+              data-testid="automation-company"
+              data={companies.map((c) => ({
+                value: String(c.company_id),
+                label: c.subsidiary ? `${c.name} (subsidiary)` : c.name,
+              }))}
+              value={String(a.company_id)}
+              allowDeselect={false}
+              onChange={(v) => {
+                if (!v) return;
+                const chosen = companies.find((c) => String(c.company_id) === v);
+                onCompany(chosen && chosen.subsidiary ? chosen.company_id : null);
+              }}
+              comboboxProps={{ withinPortal: true }}
+            />
+          )}
+          <Button
+            disabled={open === 0}
+            onClick={() => setConfirming(true)}
+            data-testid="automate-all"
+          >
+            Automate everything
+          </Button>
+        </>
+      }
+    >
       {error && (
         <Alert color="warn" data-testid="automation-error">
           {error.message}
@@ -147,7 +153,7 @@ function Body({
           onClose={() => setEditing(null)}
         />
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -313,18 +319,7 @@ function ConfirmAll({
             Each area goes to the person with the best fit you can see, seat holders first, never
             more than their month&apos;s energy covers. Limits start at the default.
           </p>
-          <table className="tst-table" aria-label="Automate everything" data-testid="plan-table">
-            <tbody>
-              {plan.data.assignments.map((x) => (
-                <tr key={x.area} data-testid="plan-row">
-                  <td>{x.label}</td>
-                  <td>{x.name}</td>
-                  <td>{x.fit}</td>
-                  <td className="tst-num">{formatMoneyWhole(x.limit_cents)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <PlanTable rows={plan.data.assignments} />
           {plan.data.left_out.length > 0 && (
             <p className="tst-muted" style={{ fontSize: 12 }}>
               Nobody can run yet: {plan.data.left_out.join(', ')}.
@@ -480,36 +475,12 @@ function HeadcountPanel({
           : 'Give Hiring to someone and they open plans to keep each unit at its target.'}
       </p>
       {targets.length > 0 && (
-        <table className="tst-table" aria-label="Headcount targets">
-          <tbody>
-            {targets.map((t) => (
-              <tr key={`${t.unit_id}-${t.role}`} data-testid="headcount-row">
-                <td>{t.unit_name}</td>
-                <td>{t.role_label}</td>
-                <td className="tst-num">
-                  {t.staff} of {t.target}
-                  {t.gap > 0 ? ` (${t.gap} to plan)` : ''}
-                </td>
-                <td>
-                  <Button
-                    size="xs"
-                    variant="subtle"
-                    onClick={() =>
-                      set.mutate({
-                        unit_id: t.unit_id,
-                        role: t.role,
-                        target: 0,
-                        company_id: company,
-                      })
-                    }
-                  >
-                    Remove
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <TargetsTable
+          targets={targets}
+          onRemove={(t) =>
+            set.mutate({ unit_id: t.unit_id, role: t.role, target: 0, company_id: company })
+          }
+        />
       )}
       {units.length > 0 && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -626,4 +597,72 @@ export function DigestPanel({ saveId, compact = false }: { saveId: string; compa
       </div>
     </Panel>
   );
+}
+
+type Assignment = Plan['assignments'][number];
+type Target = NonNullable<Automation['headcount_targets']>[number];
+const planHelper = createColumnHelper<GameTableFeatures, Assignment>();
+const targetHelper = createColumnHelper<GameTableFeatures, Target>();
+
+/** M66: the plan in Automate everything, a DataTable like every other. */
+function PlanTable({ rows }: { rows: Assignment[] }) {
+  const columns = useMemo(
+    () =>
+      planHelper.columns([
+        planHelper.accessor('label', { header: 'Area' }),
+        planHelper.accessor('name', { header: 'Owner' }),
+        planHelper.accessor('fit', { header: 'Fit' }),
+        planHelper.accessor('limit_cents', {
+          header: 'Limit',
+          cell: (c) => <MoneyCell cents={c.getValue()} />,
+        }),
+      ]),
+    [],
+  );
+  const table = useGameTable('automation.plan', {
+    columns,
+    data: rows,
+    getRowId: (r) => r.area,
+  });
+  return (
+    <div data-testid="plan-table">
+      <DataTable table={table} label="Automate everything" rowTestId="plan-row" />
+    </div>
+  );
+}
+
+/** M66: headcount targets per unit as a DataTable. */
+function TargetsTable({ targets, onRemove }: { targets: Target[]; onRemove: (t: Target) => void }) {
+  const columns = useMemo(
+    () =>
+      targetHelper.columns([
+        targetHelper.accessor('unit_name', { header: 'Unit' }),
+        targetHelper.accessor('role_label', { header: 'Role' }),
+        targetHelper.accessor('staff', {
+          header: 'Staff',
+          cell: ({ row }) => (
+            <span className="tst-num">
+              {row.original.staff} of {row.original.target}
+              {row.original.gap > 0 ? ` (${row.original.gap} to plan)` : ''}
+            </span>
+          ),
+        }),
+        targetHelper.display({
+          id: 'remove',
+          header: '',
+          cell: ({ row }) => (
+            <Button size="xs" variant="subtle" onClick={() => onRemove(row.original)}>
+              Remove
+            </Button>
+          ),
+        }),
+      ]),
+    [onRemove],
+  );
+  const table = useGameTable('automation.targets', {
+    columns,
+    data: targets,
+    getRowId: (t) => `${t.unit_id}-${t.role}`,
+  });
+  return <DataTable table={table} label="Headcount targets" rowTestId="headcount-row" />;
 }

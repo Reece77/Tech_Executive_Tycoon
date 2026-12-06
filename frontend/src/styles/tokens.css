@@ -612,3 +612,9 @@ a {
   font-weight: 400;
   color: var(--tst-text-2);
 }
+
+/* M66: a key list (keyboard shortcuts): key on the left, what it does on the right */
+.tst-keys { margin: 0 0 12px; font-size: 13px; }
+.tst-keys > div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--tst-border); }
+.tst-keys dt { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tst-keys dd { margin: 0; }

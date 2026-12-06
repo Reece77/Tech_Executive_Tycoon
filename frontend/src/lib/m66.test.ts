@@ -150,7 +150,6 @@ const GROUPS: Record<string, readonly string[]> = {
 };
 // Groups still to move (each sub-task 3 commit removes its own). Empty at M66's end.
 const PENDING = new Set<string>([
-  'desk',
   'people',
   'products',
   'industries',

@@ -25,7 +25,7 @@ import {
   type Founder,
   type InfluenceRow,
 } from '../hooks/founder';
-import { formatMoneyWhole, formatWhole, humanize } from '../lib/format';
+import { formatCount, formatMoneyWhole, formatWhole, humanize } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { FamilyTab } from './FamilyTab';
@@ -356,7 +356,7 @@ function GovernmentTab({ saveId, f }: { saveId: string; f: Founder }) {
           sortFn: 'basic',
           cell: ({ getValue }) => (
             <span className="tst-num" data-testid="influence-value">
-              {getValue().toFixed(1)}
+              {formatCount(getValue(), 1)}
             </span>
           ),
         }),

@@ -8,12 +8,13 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import { LoadError, Loading, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { useLlmSettings, useSaves, useUpdateLlmSettings, type LlmSettings } from '../hooks/api';
 import { useDesktop, useSetApiKey, type Desktop } from '../hooks/desktop';
 import { useOnboardingSettings, useUpdateOnboardingSettings } from '../hooks/onboarding';
 import { useHelpLevel, useSetHelpLevel } from '../hooks/tutorial';
-import { formatMoney } from '../lib/format';
+import { formatCount, formatMoney } from '../lib/format';
 
 /** Settings (M6 wireframe): AI writing (Claude or offline templates, this calendar month's
  * spend against the budget, the budget, the model ids, three counts, and what Claude can
@@ -34,8 +35,7 @@ export function SettingsScreen() {
     );
   const save = saves.data?.find((x) => x.save_id === saveId);
   return (
-    <>
-      <ScreenTitle>Settings</ScreenTitle>
+    <ScreenPage title="Settings" subtitle="AI writing, conversations, onboarding and difficulty">
       <AiWriting
         key={`${settings.data.adapter}-${settings.data.budget_cents}-${settings.data.model_events}-${settings.data.model_story}`}
         s={settings.data}
@@ -67,7 +67,7 @@ export function SettingsScreen() {
           )}
         </p>
       </section>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -168,7 +168,7 @@ function AiWriting({ s }: { s: LlmSettings }) {
           <span>
             Average cost per event:{' '}
             <span className="tst-num">
-              {s.average_cost_cents === null ? '—' : `${s.average_cost_cents.toFixed(2)}¢`}
+              {s.average_cost_cents === null ? '—' : `${formatCount(s.average_cost_cents, 2)}¢`}
             </span>
           </span>
         </div>

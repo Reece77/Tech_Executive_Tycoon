@@ -1,3 +1,4 @@
+import { PageLayout } from '../components/PageLayout';
 import { Link, Navigate, useParams } from 'react-router';
 import { CampaignEndPanel } from '../components/CampaignEndPanel';
 import { SandboxContinuePanel } from '../components/SandboxContinuePanel';
@@ -198,173 +199,178 @@ export function GameOverScreen() {
         }}
         data-testid="game-over"
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span
-            style={{
-              fontSize: 13,
-              fontWeight: 600,
-              color: 'var(--tst-warn)',
-              textTransform: 'uppercase',
-              letterSpacing: '.08em',
-            }}
-            data-testid="over-kicker"
-          >
-            {h.kicker}
-          </span>
-          <h1 style={{ margin: 0, fontSize: 34, fontWeight: 700, lineHeight: 1.2 }}>{h.title}</h1>
-          <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: 'var(--tst-text-2)' }}>
-            {h.text}
-          </p>
-          {g.scenario_result && (
+        <PageLayout
+          title={h.title}
+          subtitle={
             <span
-              data-testid="scenario-result"
-              data-result={g.scenario_result}
               style={{
-                alignSelf: 'flex-start',
-                fontSize: 13,
-                fontWeight: 700,
-                borderRadius: 4,
-                padding: '4px 10px',
-                color: 'var(--tst-bg)',
-                background: g.scenario_result === 'success' ? 'var(--tst-good)' : 'var(--tst-warn)',
+                fontWeight: 600,
+                color: 'var(--tst-warn)',
+                textTransform: 'uppercase',
+                letterSpacing: '.08em',
               }}
+              data-testid="over-kicker"
             >
-              {g.scenario_label}: {g.scenario_result === 'success' ? 'success' : 'failure'}
+              {h.kicker}
             </span>
-          )}
-          {g.scenario_bonus && (
-            // M15r addendum d: a bonus, shown here and never a win condition
-            <span
-              data-testid="scenario-bonus"
-              data-reached={g.scenario_bonus_reached ? 'yes' : 'no'}
-              className="tst-muted"
-              style={{ fontSize: 13 }}
-            >
-              Bonus: {g.scenario_bonus}.{' '}
-              {g.scenario_bonus_reached ? `${g.company_name} did it.` : 'Not achieved.'}
-            </span>
-          )}
-          <ScenarioScorePanel g={g} />
-        </div>
-        <CoachPanel saveId={saveId} />
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-          <KpiTile
-            term="kpi.lasted"
-            label="Lasted"
-            value={formatMonths(g.months_lasted)}
-            note={`${g.founded_label} to ${g.ended_label ?? ''}`}
-            testId="over-lasted"
-          />
-          <KpiTile
-            term="kpi.arr_at_end"
-            label="ARR at the end"
-            value={formatMoneyWhole(g.arr_cents)}
-            note={`${g.live_products} live product${g.live_products === 1 ? '' : 's'}, ${g.customers} customers`}
-            testId="over-arr"
-          />
-          <KpiTile
-            term="kpi.peak_headcount"
-            label="Peak headcount"
-            value={String(g.peak_headcount)}
-            note={`${g.final_headcount} at the end`}
-            testId="over-headcount"
-          />
-          <KpiTile
-            term="kpi.founder_owned"
-            label="You owned"
-            value={formatFraction(g.founder_fraction, 1)}
-            note={g.funding_summary ?? 'with no outside money'}
-            testId="over-ownership"
-          />
-        </div>
-        {g.can_found_again && <ExitChoicePanel saveId={saveId} over={g} />}
-        {g.can_continue && <CampaignEndPanel saveId={saveId} over={g} />}
-        {g.game_state === 'dynasty_end' && <SandboxContinuePanel saveId={saveId} />}
-        <LegacyPanel legacy={g.legacy} />
-        {g.game_state === 'founder_removed' && g.directors.length > 0 && (
-          <section className="tst-panel" aria-label="The directors">
-            <h2 className="tst-ptitle">The directors</h2>
-            {g.directors.map((d) => (
-              <div key={d.name} className="tst-row" style={{ alignItems: 'center' }}>
-                <span>
-                  {d.name}
-                  {d.firm_name ? ` · ${d.firm_name}` : ' · independent'}
-                  {d.voted ? ' · voted to remove you' : ''}
-                </span>
-                <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                  <Sparkline
-                    values={d.history}
-                    label={`${d.name}'s confidence over the last months`}
-                  />
-                  <span className="tst-num">
-                    {d.confidence === null || d.confidence === undefined
-                      ? '—'
-                      : Math.round(d.confidence)}
-                  </span>
-                </span>
-              </div>
-            ))}
-          </section>
-        )}
-        <section className="tst-panel" aria-label="The last six months">
-          <h2 className="tst-ptitle">The last six months</h2>
-          {g.timeline.length === 0 ? (
-            <p className="tst-muted" style={{ margin: 0 }}>
-              No finance news in the last six months.
+          }
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: 'var(--tst-text-2)' }}>
+              {h.text}
             </p>
-          ) : (
-            g.timeline.map((t, i) => (
-              <div
-                key={`${t.turn}-${t.template}-${i}`}
-                className="tst-row"
-                style={{ borderBottom: i === g.timeline.length - 1 ? 0 : undefined }}
-                data-testid="over-timeline"
-              >
-                <span className="tst-num">{t.date_label}</span>
-                <span
-                  style={{
-                    color: t.critical ? 'var(--tst-warn)' : 'var(--tst-text-2)',
-                    textAlign: 'right',
-                  }}
-                >
-                  {t.title}
-                </span>
-              </div>
-            ))
-          )}
-        </section>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            The save is kept and stays readable.
-          </span>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: 10,
-            }}
-          >
-            {LINKS.map((l) => (
-              <Link
-                key={l.path}
-                to={`/game/${saveId}/${l.path}`}
-                className="tst-panel"
+            {g.scenario_result && (
+              <span
+                data-testid="scenario-result"
+                data-result={g.scenario_result}
                 style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  minHeight: 44,
-                  boxSizing: 'border-box',
-                  textDecoration: 'none',
-                  color: 'var(--tst-text)',
-                  fontSize: 15,
+                  alignSelf: 'flex-start',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  borderRadius: 4,
+                  padding: '4px 10px',
+                  color: 'var(--tst-bg)',
+                  background:
+                    g.scenario_result === 'success' ? 'var(--tst-good)' : 'var(--tst-warn)',
                 }}
               >
-                {l.label} <span aria-hidden="true">→</span>
-              </Link>
-            ))}
+                {g.scenario_label}: {g.scenario_result === 'success' ? 'success' : 'failure'}
+              </span>
+            )}
+            {g.scenario_bonus && (
+              // M15r addendum d: a bonus, shown here and never a win condition
+              <span
+                data-testid="scenario-bonus"
+                data-reached={g.scenario_bonus_reached ? 'yes' : 'no'}
+                className="tst-muted"
+                style={{ fontSize: 13 }}
+              >
+                Bonus: {g.scenario_bonus}.{' '}
+                {g.scenario_bonus_reached ? `${g.company_name} did it.` : 'Not achieved.'}
+              </span>
+            )}
+            <ScenarioScorePanel g={g} />
           </div>
-        </div>
+          <CoachPanel saveId={saveId} />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <KpiTile
+              term="kpi.lasted"
+              label="Lasted"
+              value={formatMonths(g.months_lasted)}
+              note={`${g.founded_label} to ${g.ended_label ?? ''}`}
+              testId="over-lasted"
+            />
+            <KpiTile
+              term="kpi.arr_at_end"
+              label="ARR at the end"
+              value={formatMoneyWhole(g.arr_cents)}
+              note={`${g.live_products} live product${g.live_products === 1 ? '' : 's'}, ${g.customers} customers`}
+              testId="over-arr"
+            />
+            <KpiTile
+              term="kpi.peak_headcount"
+              label="Peak headcount"
+              value={String(g.peak_headcount)}
+              note={`${g.final_headcount} at the end`}
+              testId="over-headcount"
+            />
+            <KpiTile
+              term="kpi.founder_owned"
+              label="You owned"
+              value={formatFraction(g.founder_fraction, 1)}
+              note={g.funding_summary ?? 'with no outside money'}
+              testId="over-ownership"
+            />
+          </div>
+          {g.can_found_again && <ExitChoicePanel saveId={saveId} over={g} />}
+          {g.can_continue && <CampaignEndPanel saveId={saveId} over={g} />}
+          {g.game_state === 'dynasty_end' && <SandboxContinuePanel saveId={saveId} />}
+          <LegacyPanel legacy={g.legacy} />
+          {g.game_state === 'founder_removed' && g.directors.length > 0 && (
+            <section className="tst-panel" aria-label="The directors">
+              <h2 className="tst-ptitle">The directors</h2>
+              {g.directors.map((d) => (
+                <div key={d.name} className="tst-row" style={{ alignItems: 'center' }}>
+                  <span>
+                    {d.name}
+                    {d.firm_name ? ` · ${d.firm_name}` : ' · independent'}
+                    {d.voted ? ' · voted to remove you' : ''}
+                  </span>
+                  <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <Sparkline
+                      values={d.history}
+                      label={`${d.name}'s confidence over the last months`}
+                    />
+                    <span className="tst-num">
+                      {d.confidence === null || d.confidence === undefined
+                        ? '—'
+                        : Math.round(d.confidence)}
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </section>
+          )}
+          <section className="tst-panel" aria-label="The last six months">
+            <h2 className="tst-ptitle">The last six months</h2>
+            {g.timeline.length === 0 ? (
+              <p className="tst-muted" style={{ margin: 0 }}>
+                No finance news in the last six months.
+              </p>
+            ) : (
+              g.timeline.map((t, i) => (
+                <div
+                  key={`${t.turn}-${t.template}-${i}`}
+                  className="tst-row"
+                  style={{ borderBottom: i === g.timeline.length - 1 ? 0 : undefined }}
+                  data-testid="over-timeline"
+                >
+                  <span className="tst-num">{t.date_label}</span>
+                  <span
+                    style={{
+                      color: t.critical ? 'var(--tst-warn)' : 'var(--tst-text-2)',
+                      textAlign: 'right',
+                    }}
+                  >
+                    {t.title}
+                  </span>
+                </div>
+              ))
+            )}
+          </section>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <span className="tst-muted" style={{ fontSize: 13 }}>
+              The save is kept and stays readable.
+            </span>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gap: 10,
+              }}
+            >
+              {LINKS.map((l) => (
+                <Link
+                  key={l.path}
+                  to={`/game/${saveId}/${l.path}`}
+                  className="tst-panel"
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    minHeight: 44,
+                    boxSizing: 'border-box',
+                    textDecoration: 'none',
+                    color: 'var(--tst-text)',
+                    fontSize: 15,
+                  }}
+                >
+                  {l.label} <span aria-hidden="true">→</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </PageLayout>
       </main>
     </div>
   );

@@ -2,19 +2,17 @@ import {
   Alert,
   Button,
   Container,
-  Group,
   NumberInput,
   Select,
-  Stack,
   Switch,
   Tabs,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { PageLayout } from '../components/PageLayout';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import {
@@ -420,20 +418,21 @@ export function DataEditorScreen() {
 
   return (
     <Container size="xl" py="xl">
-      <Stack gap="lg">
-        <Group justify="space-between">
-          <Title order={2}>Data editor</Title>
+      <PageLayout
+        title="Data editor"
+        actions={
           <Button component={Link} to="/" variant="default">
             Main menu
           </Button>
-        </Group>
-        <Alert color="blue">
+        }
+      >
+        <p className="tst-muted" style={{ margin: 0, fontSize: 13 }}>
           Edit rivals, markets, cities, scenarios and balance values, then save them as a named mod.
           A new game can start with a mod; the save keeps its own copy, so editing the mod later
           never changes it. Modded games earn no achievements and are flagged on the Saves list and
           in the Hall of Fame. Values the game keeps hidden in play are shown only with Show spoiler
           fields on.
-        </Alert>
+        </p>
         <Panel title="Mod" testId="mod-panel">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
             <Select
@@ -547,7 +546,7 @@ export function DataEditorScreen() {
             ))}
           </Tabs>
         )}
-      </Stack>
+      </PageLayout>
     </Container>
   );
 }

@@ -125,7 +125,7 @@ export function NewGameScreen() {
           New game · January 2010
         </span>
         <Link to="/" style={{ marginLeft: 'auto', fontSize: 14, textDecoration: 'none' }}>
-          ← Saved games
+          Saved games
         </Link>
       </header>
       <main

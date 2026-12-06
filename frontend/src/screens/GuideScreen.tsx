@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { useUnlocks } from '../hooks/onboarding';
 import { GUIDES } from '../lib/guides';
 import { CardReplay } from './onboarding/FirstUnlockCard';
@@ -23,8 +24,7 @@ export function GuideScreen() {
 
   if (!guide || !system) {
     return (
-      <>
-        <ScreenTitle>Guide</ScreenTitle>
+      <ScreenPage title="Guide" subtitle={`${systems.length} systems`}>
         <Panel title="Every system" label="Guides">
           {systems.map((s) => (
             <div key={s.key} className="tst-row">
@@ -36,12 +36,11 @@ export function GuideScreen() {
           ))}
           <CardReplay saveId={saveId} />
         </Panel>
-      </>
+      </ScreenPage>
     );
   }
   return (
-    <>
-      <ScreenTitle>{guide.title}</ScreenTitle>
+    <ScreenPage title={guide.title}>
       <Panel title="What it is" label="What it is" testId="guide-page">
         <p style={{ marginTop: 0 }}>{guide.what}</p>
         <p className="tst-muted" style={{ fontSize: 13 }} data-testid="guide-status">
@@ -64,6 +63,6 @@ export function GuideScreen() {
         </p>
         <CardReplay saveId={saveId} cardKey={system.key} />
       </Panel>
-    </>
+    </ScreenPage>
   );
 }

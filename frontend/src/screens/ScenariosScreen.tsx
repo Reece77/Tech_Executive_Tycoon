@@ -1,9 +1,10 @@
-import { Alert, Button, Container, Group, Stack, Title } from '@mantine/core';
+import { Button, Container, Stack, Group } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { PageLayout } from '../components/PageLayout';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import { useNewGameMeta } from '../hooks/api';
 import { useScenarios, type ScenarioCard } from '../hooks/scenarios';
@@ -114,9 +115,9 @@ export function ScenariosScreen() {
   });
   return (
     <Container size="xl" py="xl">
-      <Stack gap="lg">
-        <Group justify="space-between">
-          <Title order={2}>Scenarios</Title>
+      <PageLayout
+        title="Scenarios"
+        actions={
           <Group>
             <Button component={Link} to="/editor" variant="default" data-testid="open-editor">
               Scenario editor
@@ -125,7 +126,8 @@ export function ScenariosScreen() {
               Main menu
             </Button>
           </Group>
-        </Group>
+        }
+      >
         {isPending ? (
           <Loading />
         ) : error || !data ? (
@@ -136,18 +138,22 @@ export function ScenariosScreen() {
           />
         ) : (
           <>
-            <Alert color="blue" data-testid="scenarios-rules">
+            <p
+              className="tst-muted"
+              style={{ margin: 0, fontSize: 13 }}
+              data-testid="scenarios-rules"
+            >
               Best results across every save in profile “{data.profile}”: a win beats a loss, then
               the higher score after challenge multipliers. Difficulty is how often a sensible
               scripted player won on ten seeds.
-            </Alert>
+            </p>
             <Panel title="Every scenario" testId="scenarios">
               <DataTable table={table} label="Scenarios" rowTestId="scenario-row" />
             </Panel>
             <CustomScenarios />
           </>
         )}
-      </Stack>
+      </PageLayout>
     </Container>
   );
 }

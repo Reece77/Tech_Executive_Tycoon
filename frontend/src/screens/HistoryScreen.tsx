@@ -15,13 +15,16 @@ import {
   YAxis,
 } from 'recharts';
 import { DataTable } from '../components/DataTable';
-import { Term } from '../components/Term';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { MoneyCell, NumberCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { useGameTable } from '../hooks/useGameTable';
 import {
   useHallOfFame,
   useHistoryCharts,
   useHistoryStorylines,
   useTimeline,
+  type HistoryCharts,
   type HistoryRow,
   type KpiPoint,
   type TimelineQuery,
@@ -29,7 +32,7 @@ import {
 import { useHistoryCompanies } from '../hooks/modes';
 import { TABLE_SEARCH_ATTR } from '../hooks/useGameHotkeys';
 import { useTableViews } from '../hooks/useTableViews';
-import { formatMoneyShort, formatMoneyWhole, formatWhole, humanize } from '../lib/format';
+import { formatCount, formatMoneyShort, formatWhole, humanize } from '../lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // History (nav key 9, M7b; formulas.md 17.2): the timeline, charts, storylines and the hall
@@ -52,49 +55,46 @@ export function HistoryScreen() {
   if (!current) return <Navigate to={`/game/${saveId}/history/timeline`} replace />;
   const ventures = companies.data ?? [];
   return (
-    <>
-      <ScreenTitle>History</ScreenTitle>
-      {ventures.length > 1 && (
-        <NativeSelect
-          label="Company"
-          data-testid="history-company"
-          value={String(company ?? ventures.find((v) => v.current)?.company_id ?? '')}
-          onChange={(e) => {
-            const picked = ventures.find((v) => String(v.company_id) === e.currentTarget.value);
-            setCompany(picked && !picked.current ? picked.company_id : undefined);
-          }}
-          data={ventures.map((v) => ({
-            value: String(v.company_id),
-            label: v.current
-              ? `${v.name} (now)`
-              : `${v.name}, sold to ${v.buyer ?? 'a buyer'} ${v.ended_label ?? ''}${
-                  v.score === null || v.score === undefined ? '' : ` · score ${v.score}`
-                }`,
-          }))}
-          style={{ maxWidth: 420, marginBottom: 8 }}
-        />
-      )}
-      <div role="tablist" aria-label="History" className="tst-tabs">
-        {TABS.map((t) => (
-          <Link
-            key={t.key}
-            role="tab"
-            aria-selected={t.key === current.key}
-            className="tst-tab"
-            to={`/game/${saveId}/history/${t.key}`}
-            data-testid={`history-tab-${t.key}`}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </div>
+    <ScreenPage
+      subtitle={current.label}
+      tabTestIds={{
+        history: 'history-tab-timeline',
+        'history/charts': 'history-tab-charts',
+        'history/storylines': 'history-tab-storylines',
+        'history/fame': 'history-tab-fame',
+      }}
+      actions={
+        <>
+          {ventures.length > 1 && (
+            <NativeSelect
+              aria-label="Company"
+              data-testid="history-company"
+              value={String(company ?? ventures.find((v) => v.current)?.company_id ?? '')}
+              onChange={(e) => {
+                const picked = ventures.find((v) => String(v.company_id) === e.currentTarget.value);
+                setCompany(picked && !picked.current ? picked.company_id : undefined);
+              }}
+              data={ventures.map((v) => ({
+                value: String(v.company_id),
+                label: v.current
+                  ? `${v.name} (now)`
+                  : `${v.name}, sold to ${v.buyer ?? 'a buyer'} ${v.ended_label ?? ''}${
+                      v.score === null || v.score === undefined ? '' : ` · score ${v.score}`
+                    }`,
+              }))}
+              style={{ maxWidth: 420 }}
+            />
+          )}
+        </>
+      }
+    >
       {current.key === 'timeline' && (
         <TimelineTab key={company ?? 0} saveId={saveId} companyId={company} />
       )}
       {current.key === 'charts' && <ChartsTab saveId={saveId} companyId={company} />}
       {current.key === 'storylines' && <StorylinesTab saveId={saveId} companyId={company} />}
       {current.key === 'fame' && <FameTab saveId={saveId} companyId={company} />}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -435,9 +435,9 @@ function ChartsTab({ saveId, companyId }: { saveId: string; companyId?: number }
       </Panel>
       <Panel title="Products: MRR by month">
         {products.length === 0 ? (
-          <p className="tst-muted" style={{ margin: 0 }}>
-            No product has a month of history yet.
-          </p>
+          <EmptyState title="No product has a month of history yet.">
+            A product's MRR shows here from its first month on sale.
+          </EmptyState>
         ) : (
           <>
             <div role="img" aria-label="Each product's MRR by month">
@@ -474,33 +474,7 @@ function ChartsTab({ saveId, companyId }: { saveId: string; companyId?: number }
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            <table className="tst-table" aria-label="Products now" style={{ marginTop: 8 }}>
-              <thead>
-                <tr>
-                  <th>
-                    <Term term="name">Product</Term>
-                  </th>
-                  <th>
-                    <Term term="mrr_cents">MRR</Term>
-                  </th>
-                  <th>
-                    <Term term="customers">Customers</Term>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {products.map((p) => {
-                  const last = p.points[p.points.length - 1];
-                  return (
-                    <tr key={p.product_id}>
-                      <td>{p.name}</td>
-                      <td className="tst-num">{last ? formatMoneyWhole(last.mrr_cents) : '—'}</td>
-                      <td className="tst-num">{last ? formatWhole(last.customers) : '—'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <ProductsNow products={products} />
           </>
         )}
       </Panel>
@@ -682,7 +656,7 @@ function FameTab({ saveId, companyId }: { saveId: string; companyId?: number }) 
           {people(
             'Notable departures',
             f.notable_departures,
-            (r) => `${r.value.toFixed(0)} · ${r.detail ?? ''}`,
+            (r) => `${formatCount(r.value)} · ${r.detail ?? ''}`,
           )}
         </Panel>
         <Panel title="Products and rivals">
@@ -708,4 +682,34 @@ function FameTab({ saveId, companyId }: { saveId: string; companyId?: number }) 
       </p>
     </>
   );
+}
+
+type ProductSeries = HistoryCharts['products'][number];
+const nowHelper = createColumnHelper<GameTableFeatures, ProductSeries>();
+
+/** M66: each product's latest month, under the MRR chart. */
+function ProductsNow({ products }: { products: ProductSeries[] }) {
+  const columns = useMemo(
+    () =>
+      nowHelper.columns([
+        nowHelper.accessor('name', { header: 'Product', meta: { term: 'name' } }),
+        nowHelper.accessor((p) => p.points.at(-1)?.mrr_cents ?? null, {
+          id: 'mrr_cents',
+          header: 'MRR',
+          cell: (c) => <MoneyCell cents={c.getValue()} />,
+        }),
+        nowHelper.accessor((p) => p.points.at(-1)?.customers ?? null, {
+          id: 'customers',
+          header: 'Customers',
+          cell: (c) => <NumberCell value={c.getValue()} />,
+        }),
+      ]),
+    [],
+  );
+  const table = useGameTable('history.products-now', {
+    columns,
+    data: products,
+    getRowId: (p) => String(p.product_id),
+  });
+  return <DataTable table={table} label="Products now" />;
 }

@@ -6,10 +6,8 @@ import {
   Group,
   NativeSelect,
   NumberInput,
-  Stack,
   Textarea,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
@@ -17,6 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { PageLayout } from '../components/PageLayout';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import {
   exportCustom,
@@ -33,7 +32,7 @@ import {
   type CustomSpec,
   type EditorOptions,
 } from '../hooks/editor';
-import { formatMoneyWhole, humanize } from '../lib/format';
+import { formatMoneyWhole, formatNumber, humanize } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 // The scenario editor (M52, formulas.md 66.1-66.2, ADR-0026): open a blank start or any
@@ -49,7 +48,7 @@ type Market = NonNullable<Overrides['markets']>[string];
 
 const rangeText = (ranges: Ranges, key: string, unit = '') => {
   const r = ranges[key];
-  return r ? `Range ${r.lo.toLocaleString()} to ${r.hi.toLocaleString()}${unit}` : undefined;
+  return r ? `Range ${formatNumber(r.lo)} to ${formatNumber(r.hi)}${unit}` : undefined;
 };
 
 function Num({
@@ -743,9 +742,9 @@ export function EditorScreen() {
 
   return (
     <Container size="xl" py="xl">
-      <Stack gap="lg">
-        <Group justify="space-between">
-          <Title order={2}>Scenario editor</Title>
+      <PageLayout
+        title="Scenario editor"
+        actions={
           <Group>
             <Button component={Link} to="/scenarios" variant="default">
               Scenarios
@@ -754,7 +753,8 @@ export function EditorScreen() {
               Main menu
             </Button>
           </Group>
-        </Group>
+        }
+      >
         <Panel title="Open" testId="editor-open">
           <Group align="flex-end">
             <NativeSelect
@@ -989,7 +989,7 @@ export function EditorScreen() {
             </Panel>
           </Section>
         )}
-      </Stack>
+      </PageLayout>
     </Container>
   );
 }

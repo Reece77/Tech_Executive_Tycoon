@@ -4,7 +4,8 @@ import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
-import { LoadError, Loading, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { TalkRoom } from '../components/TalkRoom';
 import { TALK_KIND_LABEL, TALK_STATUS } from '../lib/talks';
 import { Term } from '../components/Term';
@@ -35,13 +36,11 @@ export function PressScreen() {
     );
   const list = q.data;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} data-testid="press-room">
-      <ScreenTitle>Press room</ScreenTitle>
-      <ModeLine list={list} />
+    <ScreenPage testId="press-room" subtitle={<ModeLine list={list} />}>
       <ThisMonth saveId={saveId} list={list} onOpen={select} />
       {id !== null && Number.isFinite(id) && <TalkRoom key={id} saveId={saveId} id={id} />}
       <Past list={list} onOpen={select} />
-    </div>
+    </ScreenPage>
   );
 }
 
@@ -77,14 +76,13 @@ function ThisMonth({
       { onSuccess: (t) => onOpen(t.talk_id) },
     );
   return (
-    <section aria-label="This month" data-testid="press-this-month">
+    <section aria-label="This month" className="tst-panel" data-testid="press-this-month">
       <h3 className="tst-ptitle">This month</h3>
       {list.available.length === 0 && (
-        <p className="tst-muted" style={{ margin: 0, fontSize: 13 }}>
-          No interview or press conference this month. A{' '}
-          <Term term="press_moment">press moment</Term> brings an interview; a class I recall or a
+        <EmptyState title="No interview or press conference this month." testId="press-empty">
+          A <Term term="press_moment">press moment</Term> brings an interview; a class I recall or a
           robotaxi incident, a press conference.
-        </p>
+        </EmptyState>
       )}
       {list.available.map((a) => (
         <div

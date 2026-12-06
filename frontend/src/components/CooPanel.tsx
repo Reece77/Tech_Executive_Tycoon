@@ -1,3 +1,4 @@
+import { formatFineCents } from '../lib/format';
 import { Alert, Button, Drawer, Textarea } from '@mantine/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -27,10 +28,6 @@ function issueHref(saveId: string, issue: Coo['briefing'][number]): string {
     default:
       return `${base}/finance`;
   }
-}
-
-function cents(value: number): string {
-  return value >= 100 ? `$${(value / 100).toFixed(2)}` : `${value.toFixed(2)}¢`;
 }
 
 export function CooPanel({ saveId, onClose }: { saveId: string; onClose: () => void }) {
@@ -105,7 +102,7 @@ export function CooPanel({ saveId, onClose }: { saveId: string; onClose: () => v
             )}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span className="tst-muted" style={{ fontSize: 12 }}>
-                AI this month {cents(c.spend_cents)} of {cents(c.budget_cents)}
+                AI this month {formatFineCents(c.spend_cents)} of {formatFineCents(c.budget_cents)}
               </span>
               <Button
                 type="submit"
@@ -136,7 +133,9 @@ export function CooPanel({ saveId, onClose }: { saveId: string; onClose: () => v
                 <p style={{ margin: '6px 0', whiteSpace: 'pre-line' }}>{a.answer}</p>
                 <div className="tst-muted" style={{ fontSize: 12 }}>
                   {a.speaker}
-                  {a.source === 'offline' ? ' · offline' : ` · cost ${cents(a.cost_cents)}`}
+                  {a.source === 'offline'
+                    ? ' · offline'
+                    : ` · cost ${formatFineCents(a.cost_cents)}`}
                 </div>
               </article>
             ))}

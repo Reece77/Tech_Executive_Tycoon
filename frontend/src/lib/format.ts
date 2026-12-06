@@ -127,6 +127,16 @@ export function formatCount(value: number, digits = 0): string {
   });
 }
 
+/** M66: a small cost in cents that may hold fractions (the AI's spend): 3.5 -> "3.50¢", 250 -> "$2.50". */
+export function formatFineCents(cents: number): string {
+  return cents >= 100 ? `$${formatCount(cents / 100, 2)}` : `${formatCount(cents, 2)}¢`;
+}
+
+/** M66: a plain number with as many decimals as it has (up to 3): 1500 -> "1,500", 0.05 -> "0.05". */
+export function formatNumber(value: number): string {
+  return value.toLocaleString('en-US', { maximumFractionDigits: 3 });
+}
+
 /** M64: a share as a percentage: 0.153 -> "15.3%" (`digits` places, default 1). */
 export function formatPercent(share: number, digits = 1): string {
   return `${(share * 100).toFixed(digits)}%`;

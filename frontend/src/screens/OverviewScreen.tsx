@@ -12,7 +12,8 @@ import {
 } from '../components/OnboardingPanels';
 import { PressPanels } from '../components/PressPanels';
 import { CoachPanel } from './onboarding/CoachPanel';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { useOverview, type Overview, type OverviewBreakdowns } from '../hooks/api';
 import {
   formatMoneyShort,
@@ -82,8 +83,7 @@ export function OverviewScreen() {
   const lastMonth = data.history.at(-1)?.date_label ?? null;
   const month = data.date_label.split(' ')[0];
   return (
-    <>
-      <ScreenTitle>Overview</ScreenTitle>
+    <ScreenPage subtitle={`${data.date_label} · Stage ${data.stage} · ${data.stage_label}`}>
       {/* M29 (42.2-42.4): one Overview */}
       <OverviewAlerts saveId={saveId} overview={data} />
       <CoachPanel saveId={saveId} />
@@ -260,7 +260,7 @@ export function OverviewScreen() {
           ))
         )}
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
