@@ -160,7 +160,11 @@ jobs:
           merge-multiple: true
 
       - name: make ${{ matrix.part }}
-        run: ls /tmp/tst-v4 /tmp/tst-v5 2>/dev/null; make ${{ matrix.part }}
+        # M59b: list the downloaded runs without failing on the other module's absent folder
+        # (`ls`'s exit 2 under GitHub's `bash -e` ended the step before make ran)
+        run: |
+          ls /tmp/tst-v4 /tmp/tst-v5 2>/dev/null || true
+          make ${{ matrix.part }}
 
       - name: Upload the v4 runs (M35b)
         if: always() && startsWith(matrix.part, 'weekly-v4-')
