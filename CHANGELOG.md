@@ -58,6 +58,7 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
   - The weekly's long v4 and M43 30-year shards play their runs in two `play` jobs each and a judge job reads them (the same targets and readings as the unsplit shards); every weekly job finished in at most 192 of its 360 minutes.
   - The turn-time guards take the median of three calibrated runs a month; three runs of one commit gave the same verdict.
   - December's company-score snapshot reads each company's past scores and markets from one pass instead of rescanning them per company (the same scores; `tst/sim/score.py`), which brought 2069's December back under the M60 guard on `main`. No golden snapshot or state cache changed.
+  - The M&A turn-time guard (`test_mna_perf`) reads runner-adjusted time, as M60's does (Reece, 2026-12-08): the same scenarios and 1,000 ms limit.
   - The shard guard covers the nightly and weekly (warn at 70%, fail at 90%).
 - M62 rivals with strategies (lane A; `docs/tasks/M62-rivals-with-strategies.md`, formulas §67):
   - **Rivals have strategies** from January 2026 (or the first month with Hard rivals): seven archetypes with lever weights, real companies' 2010 strategies sourced in `rivals.yaml`, a yearly review that can switch strategy after bad years or a new leader, and January repricing toward each archetype's price position.

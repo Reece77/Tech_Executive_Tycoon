@@ -222,6 +222,12 @@ differs from `main`.
      proportion. 2100's worst month on `main` is June's bounded candidate prune (M62's batch),
      untouched here. This fix only shortens December: it is not the cause of either reading.
 
+10. **Reece's ruling (2026-12-08): `test_mna_perf` reads runner-adjusted time.** Its three timed
+    blocks are each calibrated beside them and divided by the runner's ratio, as M60's months
+    are (`tests/calibration.py`), and the guard reads the median of the three against the same
+    1,000 ms limit; the scenarios, turns and blocks are unchanged. Locally: brand 302 ms
+    adjusted (511-579 ms wall time on runners x1.20-1.92), integrate passing.
+
 ## Follow-ups
 
 - The next balance milestone: M46's listed-capital target (1.019x), V4.T2 on seeds 21-30 and
@@ -232,9 +238,8 @@ differs from `main`.
 - The shareholder letter re-reads the group's whole ledger history each December
   (`tst.db.conglomerate.line_sums`, about 60 ms in 2069 and growing with the years); a closed
   year's sums could be kept once written.
-- The turn-time guards now fail by runner speed (decision 9): M60's adjusted worst month reads
-  873-1,071 ms across runners on near-identical code, higher on fast runners, and
-  `test_mna_perf`'s raw integrate case reads 634-1,039 ms, higher on slow ones. Which way the
-  guards should be measured is Reece's decision.
+- M60's adjusted worst month reads 873-1,071 ms across runners on near-identical code, higher
+  on fast runners (decision 9): the calibration workload may not scale as a month does.
+  `test_product_perf` still reads raw time (746 ms on a slow runner, inside its limit).
 - The nightly's `durations` job could keep each test's slower reading of the last two runs itself
   rather than by hand.
