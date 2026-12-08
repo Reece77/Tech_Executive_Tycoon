@@ -4,7 +4,7 @@
 import { Button } from '@mantine/core';
 import { Link } from 'react-router';
 import { formatShare, useOpenSource, usePlatforms } from '../hooks/platforms';
-import { formatMoneyWhole } from '../lib/format';
+import { formatCount, formatMoneyWhole } from '../lib/format';
 import { Explain } from './Explain';
 import { Panel } from './ScreenState';
 import { Term } from './Term';
@@ -34,7 +34,7 @@ export function PlatformSection({ saveId, productId }: { saveId: string; product
           {Object.keys(device.catalogue_points).length === 0
             ? 'from 2026'
             : Object.entries(device.catalogue_points)
-                .map(([r, v]) => `${r.replaceAll('_', ' ')} ${v.toFixed(1)}`)
+                .map(([r, v]) => `${r.replaceAll('_', ' ')} ${formatCount(v, 1)}`)
                 .join(', ')}
           <Explain metric="catalogue_effect" entity={productId} label="Catalogue effect" />
         </p>
@@ -46,7 +46,7 @@ export function PlatformSection({ saveId, productId }: { saveId: string; product
             .filter((r) => r.users > 0)
             .map(
               (r) =>
-                `${r.label} ${formatShare(r.users)} users, catalogue ${r.catalogue_index.toFixed(0)}`,
+                `${r.label} ${formatShare(r.users)} users, catalogue ${formatCount(r.catalogue_index)}`,
             )
             .join(' · ') || 'no users yet'}
         </p>

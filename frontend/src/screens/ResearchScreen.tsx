@@ -2,10 +2,11 @@ import { Alert, Button, Modal, NumberInput, Select } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { EraTimeline } from '../components/EraTimeline';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
   useResearch,
@@ -17,7 +18,7 @@ import {
   type ResearchProject,
   type RivalLead,
 } from '../hooks/api';
-import { formatMoneyWhole } from '../lib/format';
+import { formatCount, formatMoneyWhole, formatPercentValue } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const domainHelper = createColumnHelper<GameTableFeatures, ResearchDomain>();
@@ -51,26 +52,24 @@ function Body({ saveId, r }: { saveId: string; r: Research }) {
   const rivals = r.rivals.find((d) => d.domain === domain);
   const lifts = r.categories.filter((c) => c.lead > 0 || c.first_mover);
   return (
-    <>
-      <Link to={`/game/${saveId}/products`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Products
-      </Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Research</h1>
-        <span className="tst-muted" style={{ fontSize: 13 }}>
-          A <Term term="research.lead">lead</Term> is points ahead of the industry in this field;
-          start a project to build one. Leads decay {r.decay_pct.toFixed(1)}% a month without
-          research
-        </span>
+    <ScreenPage
+      tabTestIds={{ 'products/research': 'research-link' }}
+      subtitle={`${r.projects.length} project${r.projects.length === 1 ? '' : 's'}`}
+      actions={
         <Button
-          style={{ marginLeft: 'auto' }}
           onClick={() => setStarting(true)}
           disabled={r.units.length === 0}
           data-testid="project-open"
         >
           Start a project
         </Button>
-      </div>
+      }
+    >
+      <p className="tst-muted" style={{ margin: 0, fontSize: 13 }}>
+        A <Term term="research.lead">lead</Term> is points ahead of the industry in this field;
+        start a project to build one. Leads decay {formatCount(r.decay_pct, 1)}% a month without
+        research
+      </p>
       {act.error && (
         <Alert color="warn" data-testid="research-error">
           {act.error.message}
@@ -84,7 +83,7 @@ function Body({ saveId, r }: { saveId: string; r: Research }) {
             : lifts
                 .map(
                   (c) =>
-                    `${c.label}: quality cap +${c.cap_lift_pct.toFixed(1)}%, features +${c.feature_lift_pct.toFixed(1)}%${c.first_mover ? ', first-mover head start' : ''}`,
+                    `${c.label}: quality cap +${formatCount(c.cap_lift_pct, 1)}%, features +${formatCount(c.feature_lift_pct, 1)}%${c.first_mover ? ', first-mover head start' : ''}`,
                 )
                 .join(' · ')}
         </p>
@@ -166,7 +165,7 @@ function Body({ saveId, r }: { saveId: string; r: Research }) {
           }
         />
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -178,12 +177,12 @@ function DomainsTable({ domains }: { domains: ResearchDomain[] }) {
         domainHelper.accessor('baseline', {
           header: 'Baseline',
           meta: { term: 'research.baseline' },
-          cell: ({ getValue }) => <span className="tst-num">{getValue().toFixed(1)}</span>,
+          cell: ({ getValue }) => <span className="tst-num">{formatCount(getValue(), 1)}</span>,
         }),
         domainHelper.accessor('lead', {
           header: 'Lead',
           meta: { term: 'research.lead' },
-          cell: ({ getValue }) => <span className="tst-num">{getValue().toFixed(1)}</span>,
+          cell: ({ getValue }) => <span className="tst-num">{formatCount(getValue(), 1)}</span>,
         }),
         domainHelper.accessor('level', {
           header: 'Level',
@@ -195,7 +194,7 @@ function DomainsTable({ domains }: { domains: ResearchDomain[] }) {
           meta: { term: 'research.threshold' },
           cell: ({ row }) =>
             row.original.next_era
-              ? `${row.original.next_era} at ${row.original.next_threshold?.toFixed(1)}`
+              ? `${row.original.next_era} at ${formatCount(row.original.next_threshold ?? 0, 1)}`
               : '—',
         }),
         domainHelper.display({
@@ -221,7 +220,7 @@ function LevelBar({ d }: { d: ResearchDomain }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 160 }}>
       <span className="tst-num" style={{ width: 36 }}>
-        {d.level.toFixed(1)}
+        {formatCount(d.level, 1)}
       </span>
       <div
         style={{ position: 'relative', flex: 1, height: 8, background: 'var(--tst-track)' }}
@@ -300,14 +299,16 @@ function ProjectsTable({
         projectHelper.accessor('funded_pct', {
           header: 'Funded',
           meta: { term: 'research.funded' },
-          cell: ({ getValue }) => <span className="tst-num">{getValue().toFixed(0)}%</span>,
+          cell: ({ getValue }) => (
+            <span className="tst-num">{formatPercentValue(getValue(), 0)}</span>
+          ),
         }),
         projectHelper.accessor('gain_per_month', {
           header: 'Lead a month',
           meta: { term: 'research.gain' },
           cell: ({ getValue }) => (
             <span className="tst-num" data-testid="project-gain">
-              +{getValue().toFixed(2)}
+              +{formatCount(getValue(), 2)}
             </span>
           ),
         }),
@@ -455,7 +456,7 @@ function LicensesTable({ licenses }: { licenses: ResearchLicense[] }) {
         licenseHelper.accessor('points', {
           header: 'Points',
           meta: { term: 'research.licence' },
-          cell: ({ getValue }) => <span className="tst-num">{getValue().toFixed(1)}</span>,
+          cell: ({ getValue }) => <span className="tst-num">{formatCount(getValue(), 1)}</span>,
         }),
         licenseHelper.accessor('royalty_months_left', {
           header: 'Terms',

@@ -2,10 +2,11 @@ import { Alert, Button, Modal, NumberInput, Select } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { KpiTile } from '../components/KpiTile';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
   useHardware,
@@ -16,14 +17,22 @@ import {
   type Manufacturing,
   type Plant,
 } from '../hooks/api';
-import { formatMoney, formatMoneyShort, formatMoneyWhole, formatWhole } from '../lib/format';
+import {
+  formatCount,
+  formatMoney,
+  formatMoneyShort,
+  formatMoneyWhole,
+  formatPercent,
+  formatRatio,
+  formatSignedPercent,
+  formatWhole,
+} from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Plant>();
 
-function pct(x: number): string {
-  return `${Math.round(x * 100)}%`;
-}
+/** A whole percentage: 0.25 -> "25%". */
+const share = (x: number) => formatPercent(x, 0);
 
 /** Hardware (M12b, formulas.md 26.5): plants, contracts, chips and hardware indexes. */
 export function HardwareScreen() {
@@ -50,65 +59,62 @@ function Body({ saveId, hw }: { saveId: string; hw: Hardware }) {
   const run = (a: HardwareAction, done?: () => void) => act.mutate(a, { onSuccess: done });
   const devices = hw.products.filter((p) => !hw.chips.some((c) => c.product_id === p.product_id));
   return (
-    <>
-      <Link to={`/game/${saveId}/products`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Products
-      </Link>
-      <ScreenTitle
-        aside={
-          <>
-            <span className="tst-muted" style={{ fontSize: 13 }} data-testid="hardware-summary">
-              {devices.length} devices and servers · {hw.chips.length} chips · {hw.plants.length}{' '}
-              plants · {hw.contracts.filter((c) => c.status === 'active').length} contracts
-            </span>
-            <Button
-              variant="default"
-              style={{ marginLeft: 'auto' }}
-              disabled={devices.length === 0}
-              onClick={() => setDialog('cm')}
-              data-testid="cm-open"
-            >
-              Sign a manufacturing contract · {hw.contract_energy}
-            </Button>
-            <Button variant="default" onClick={() => setDialog('plant')} data-testid="plant-open">
-              Build a plant · {hw.build_energy}
-            </Button>
-            <Button
-              disabled={hw.chips.length === 0}
-              onClick={() => setDialog('wafer')}
-              data-testid="wafer-open"
-            >
-              Sign a foundry contract · {hw.wafer_energy}
-            </Button>
-          </>
-        }
-      >
-        Hardware
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <span data-testid="hardware-summary">
+          {devices.length} devices and servers · {hw.chips.length} chips · {hw.plants.length} plants
+          · {hw.contracts.filter((c) => c.status === 'active').length} contracts
+        </span>
+      }
+      actions={
+        <>
+          <Button
+            variant="default"
+            disabled={devices.length === 0}
+            onClick={() => setDialog('cm')}
+            data-testid="cm-open"
+          >
+            Sign a manufacturing contract · {hw.contract_energy}
+          </Button>
+          <Button variant="default" onClick={() => setDialog('plant')} data-testid="plant-open">
+            Build a plant · {hw.build_energy}
+          </Button>
+          <Button
+            disabled={hw.chips.length === 0}
+            onClick={() => setDialog('wafer')}
+            data-testid="wafer-open"
+          >
+            Sign a foundry contract · {hw.wafer_energy}
+          </Button>
+        </>
+      }
+      summary={
+        <div style={{ display: 'contents' }} data-testid="hardware-strip">
+          {hw.components.map((c) => (
+            <KpiTile
+              key={c.good}
+              label={c.label}
+              term="infra.component_index"
+              value={formatRatio(c.index)}
+              note={`${formatSignedPercent(c.change_12m, 0)} this year · ${c.note}`}
+              warn={c.allocation < 1}
+              testId={`hw-component-${c.good}`}
+            />
+          ))}
+        </div>
+      }
+    >
       {act.error && (
         <Alert color="warn" data-testid="hardware-error">
           {act.error.message}
         </Alert>
       )}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }} data-testid="hardware-strip">
-        {hw.components.map((c) => (
-          <KpiTile
-            key={c.good}
-            label={c.label}
-            term="infra.component_index"
-            value={`${c.index.toFixed(2)}×`}
-            note={`${c.change_12m >= 0 ? '+' : ''}${pct(c.change_12m)} this year · ${c.note}`}
-            warn={c.allocation < 1}
-            testId={`hw-component-${c.good}`}
-          />
-        ))}
-      </div>
       {hw.products.length === 0 && (
         <Panel title="Unit cost">
-          <p className="tst-muted" style={{ margin: 0 }} data-testid="no-hardware">
-            No hardware products yet. Create a device, server or chip on Products; it needs a
-            manufacturing contract (or a foundry contract for a chip) before it can launch.
-          </p>
+          <EmptyState title="No hardware products yet" testId="no-hardware">
+            Create a device, server or chip on Products; it needs a manufacturing contract (or a
+            foundry contract for a chip) before it can launch.
+          </EmptyState>
         </Panel>
       )}
       {hw.products.map((p) => (
@@ -132,13 +138,13 @@ function Body({ saveId, hw }: { saveId: string; hw: Hardware }) {
       <CmPanel hw={hw} busy={act.isPending} onStart={() => run({ kind: 'sell_capacity' })} />
       <Panel title="Contracts" testId="hw-contracts-panel">
         {hw.contracts.length === 0 ? (
-          <p className="tst-muted" style={{ margin: 0 }}>
-            No contracts. Contract manufacturing runs {hw.contract_months[0]}–
-            {hw.contract_months[1]} months and charges {pct(hw.contract_take_or_pay)} of the fee on
-            unused volume each month; foundry contracts run {hw.wafer_months[0]}–
-            {hw.wafer_months[1]} months ({pct(hw.wafer_take_or_pay)} on unused wafers). A contract
-            signed before a shortage keeps full allocation.
-          </p>
+          <EmptyState title="No contracts yet" testId="no-hw-contracts">
+            Contract manufacturing runs {hw.contract_months[0]}–{hw.contract_months[1]} months and
+            charges {share(hw.contract_take_or_pay)} of the fee on unused volume each month; foundry
+            contracts run {hw.wafer_months[0]}–{hw.wafer_months[1]} months (
+            {share(hw.wafer_take_or_pay)} on unused wafers). A contract signed before a shortage
+            keeps full allocation.
+          </EmptyState>
         ) : (
           hw.contracts.map((c) => (
             <div key={c.contract_id} className="tst-row" data-testid="hw-contract-row">
@@ -183,7 +189,7 @@ function Body({ saveId, hw }: { saveId: string; hw: Hardware }) {
           onSign={(a) => run(a, () => setDialog(null))}
         />
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -210,7 +216,7 @@ export function ManufacturingPanel({ m }: { m: Manufacturing }) {
               <span>
                 {c.label}{' '}
                 <span className="tst-muted">
-                  · weight {Math.round(c.weight * 100)}% · index {c.index.toFixed(2)}
+                  · weight {share(c.weight)} · index {formatCount(c.index, 2)}
                 </span>
               </span>
               <span className="tst-num">
@@ -237,7 +243,7 @@ export function ManufacturingPanel({ m }: { m: Manufacturing }) {
         <KpiTile
           label="Gross margin"
           term="hardware.gross_margin"
-          value={m.gross_margin === null ? '—' : pct(m.gross_margin)}
+          value={m.gross_margin === null ? '—' : share(m.gross_margin)}
           note={m.price_cents === null ? 'no price yet' : `at ${formatMoney(m.price_cents)}`}
           warn={m.gross_margin !== null && m.gross_margin < 0}
           testId="gross-margin"
@@ -314,12 +320,12 @@ function PlantsTable({
           cell: ({ row }) =>
             row.original.status === 'building' ? (
               <span data-testid="plant-progress">
-                {pct(row.original.build_progress ?? 0)} built · ready {row.original.ready}
+                {share(row.original.build_progress ?? 0)} built · ready {row.original.ready}
               </span>
             ) : (
               <span data-testid="plant-use">
                 yours {formatWhole(row.original.own_use)} · sold{' '}
-                {formatWhole(row.original.sold_use)} ({pct(row.original.utilization)})
+                {formatWhole(row.original.sold_use)} ({share(row.original.utilization)})
               </span>
             ),
         }),
@@ -328,7 +334,7 @@ function PlantsTable({
           meta: { term: 'hardware.plant_yield' },
           cell: ({ getValue }) => {
             const v = getValue();
-            return <span className="tst-num">{v === null ? '—' : `${(v * 100).toFixed(1)}%`}</span>;
+            return <span className="tst-num">{v === null ? '—' : formatPercent(v, 1)}</span>;
           },
         }),
         helper.display({
@@ -405,9 +411,9 @@ function PlantsTable({
   });
   if (plants.length === 0) {
     return (
-      <p className="tst-muted" style={{ margin: 0 }} data-testid="no-plants">
-        No plants: contract manufacturers build your devices for a fee a unit.
-      </p>
+      <EmptyState title="No plants yet" testId="no-plants">
+        Contract manufacturers build your devices for a fee a unit until you build a plant.
+      </EmptyState>
     );
   }
   return <DataTable table={table} label="Assembly plants" rowTestId="plant-row" />;
@@ -452,21 +458,21 @@ function ChipsPanel({ hw }: { hw: Hardware }) {
   return (
     <Panel title="Chips" testId="chips-panel">
       {hw.chips.length === 0 ? (
-        <p className="tst-muted" style={{ margin: 0 }}>
-          No chips. Design a mobile SoC, server CPU or AI accelerator on Products; it is made on
-          wafers a foundry processes for you on a foundry contract.
-        </p>
+        <EmptyState title="No chips yet" testId="no-chips">
+          Design a mobile SoC, server CPU or AI accelerator on Products; it is made on wafers a
+          foundry processes for you on a foundry contract.
+        </EmptyState>
       ) : (
         hw.chips.map((c) => (
           <div key={c.product_id} className="tst-row" data-testid="chip-row">
             <span>
-              {c.name} · {c.chip_label} · {c.per_wafer} a wafer · yield {pct(c.chip_yield)} ·{' '}
+              {c.name} · {c.chip_label} · {c.per_wafer} a wafer · yield {share(c.chip_yield)} ·{' '}
               {formatWhole(c.wafers)} wafer starts a month on foundry contracts (about{' '}
               {formatWhole(c.wafers * c.per_wafer * c.chip_yield)} good chips)
               {c.gpu_capex_factor !== null && (
                 <span data-testid="gpu-capex">
                   {' '}
-                  · GPU data-centre capex ×{c.gpu_capex_factor.toFixed(2)}
+                  · GPU data-centre capex ×{formatCount(c.gpu_capex_factor, 2)}
                 </span>
               )}
             </span>
@@ -549,7 +555,7 @@ function CmDialog({
         onChange={(v) => setMonths(Number(v))}
       />
       <p className="tst-muted" style={{ fontSize: 12 }}>
-        Unused volume costs {pct(hw.contract_take_or_pay)} of the fee each month. Energy{' '}
+        Unused volume costs {share(hw.contract_take_or_pay)} of the fee each month. Energy{' '}
         {hw.contract_energy}.
       </p>
       <Button
@@ -666,7 +672,7 @@ function WaferDialog({
       />
       <p className="tst-muted" style={{ fontSize: 12 }}>
         The wafer price is locked at this month&apos;s; unused wafers cost{' '}
-        {pct(hw.wafer_take_or_pay)} of their price each month. Energy {hw.wafer_energy}.
+        {share(hw.wafer_take_or_pay)} of their price each month. Energy {hw.wafer_energy}.
       </p>
       <Button
         loading={busy}

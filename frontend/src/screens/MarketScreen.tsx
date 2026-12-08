@@ -1,6 +1,6 @@
 import { Explain } from '../components/Explain';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import {
   CartesianGrid,
   Line,
@@ -16,13 +16,14 @@ import { EraTimeline } from '../components/EraTimeline';
 import { MacroStrip } from '../components/MacroStrip';
 import { MarketTable } from '../components/MarketTable';
 import { NodeTimeline } from '../components/NodeTimeline';
-import { LoadError, Loading } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { useCategories, useEras, useMarket } from '../hooks/api';
 import { useNodes } from '../hooks/fabs';
 import { useOpenSystem } from '../hooks/onboarding';
 import { useTableViews } from '../hooks/useTableViews';
 import { CommoditiesTab } from './CommoditiesTab';
-import { formatMoneyShort } from '../lib/format';
+import { formatMoneyShort, formatPercent } from '../lib/format';
 import { formatCount, segmentSummary } from '../lib/products';
 
 type Market = components['schemas']['MarketOut'];
@@ -46,7 +47,7 @@ function MarketDemand({ m }: { m: Market }) {
           <Explain metric="market_customers" entity={m.category} label="Market customers" />
         </h2>
         <span className="tst-muted" style={{ fontSize: 13 }}>
-          customers × typical price × 12, growing about {Math.round(m.annual_growth * 100)}% a year
+          customers × typical price × 12, growing about {formatPercent(m.annual_growth, 0)} a year
         </span>
       </div>
       {(m.history ?? []).length > 1 && (
@@ -169,69 +170,59 @@ export function MarketScreen() {
     );
   const growth = shown?.annual_growth ?? categories.data.find((c) => c.key === key)?.annual_growth;
   return (
-    <>
-      <Link to={`/game/${saveId}/products`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Products
-      </Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Markets</h1>
-        <div role="group" aria-label="Category" className="tst-toggle">
-          {categories.data.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              aria-pressed={c.key === key}
-              onClick={() => navigate(`/game/${saveId}/markets/${c.key}`)}
-              data-testid={`category-${c.key}`}
-            >
-              {c.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => navigate(`/game/${saveId}/markets/${COMMODITIES}`)}
-            aria-pressed={category === COMMODITIES}
-            data-testid="category-commodities"
-          >
-            Commodities
-          </button>
-          <button
-            type="button"
-            aria-pressed={nodes}
-            onClick={() => navigate(`/game/${saveId}/markets/${NODES}`)}
-            data-testid="category-nodes"
-          >
-            Process nodes
-          </button>
-          {!commodities && <MarketEras saveId={saveId} />}
-        </div>
-        {regions.length > 0 && (
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
-            Region
-            <select
-              aria-label="Region"
-              data-testid="market-region"
-              value={shown?.region ?? ''}
-              onChange={(e) => {
-                const picked = regions.find((r) => r.key === e.target.value);
-                setRegion(picked === undefined || picked.home ? null : picked.key);
-              }}
-            >
-              {regions.map((r) => (
-                <option key={r.key} value={r.key}>
-                  {r.label}
-                  {r.home ? ' (home)' : ''}
+    <ScreenPage
+      tabTestIds={{ 'markets/commodities': 'category-commodities' }}
+      subtitle={
+        growth !== undefined && !commodities
+          ? `Growing about ${formatPercent(growth, 0)} a year`
+          : undefined
+      }
+      actions={
+        <>
+          {category !== COMMODITIES && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+              Category
+              <select
+                aria-label="Category"
+                data-testid="market-category"
+                value={nodes ? NODES : key}
+                onChange={(e) => void navigate(`/game/${saveId}/markets/${e.target.value}`)}
+              >
+                {categories.data.map((c) => (
+                  <option key={c.key} value={c.key} data-testid={`category-${c.key}`}>
+                    {c.label}
+                  </option>
+                ))}
+                <option value={NODES} data-testid="category-nodes">
+                  Process nodes
                 </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {growth !== undefined && (
-          <span className="tst-muted" style={{ marginLeft: 'auto', fontSize: 13 }}>
-            Growing about {Math.round(growth * 100)}% a year
-          </span>
-        )}
-      </div>
+              </select>
+            </label>
+          )}
+          {regions.length > 0 && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+              Region
+              <select
+                aria-label="Region"
+                data-testid="market-region"
+                value={shown?.region ?? ''}
+                onChange={(e) => {
+                  const picked = regions.find((r) => r.key === e.target.value);
+                  setRegion(picked === undefined || picked.home ? null : picked.key);
+                }}
+              >
+                {regions.map((r) => (
+                  <option key={r.key} value={r.key}>
+                    {r.label}
+                    {r.home ? ' (home)' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      }
+    >
       <MacroStrip saveId={saveId} />
       {commodities && !nodes && <ExploreForMinerals saveId={saveId} />}
       {commodities && !nodes && <CommoditiesTab saveId={saveId} />}
@@ -246,34 +237,33 @@ export function MarketScreen() {
       {!commodities && market.isPending && <Loading />}
       {shown && <MarketDemand m={shown} />}
       {shown?.segments.map((s) => (
-        <section
+        <Panel
           key={s.segment}
-          aria-label={s.label}
-          data-testid={`market-${s.segment}`}
-          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-        >
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>{s.label}</h2>
+          title={s.label}
+          testId={`market-${s.segment}`}
+          action={
             <span className="tst-muted" style={{ fontSize: 13 }}>
-              {segmentSummary(s)}
+              {segmentSummary(s)} ·{' '}
+              <span data-testid="segment-size">
+                size {formatMoneyShort(s.size_cents_year ?? 0)} a year
+              </span>
             </span>
-            <span className="tst-muted" style={{ fontSize: 13 }} data-testid="segment-size">
-              size {formatMoneyShort(s.size_cents_year ?? 0)} a year
-            </span>
-          </div>
+          }
+        >
           <MarketTable
             segment={s}
             productHref={(id) => `/game/${saveId}/products/${id}`}
             views={views}
           />
-        </section>
+        </Panel>
       ))}
+      {!commodities && <MarketEras saveId={saveId} />}
       <p className="tst-muted" style={{ margin: 0, fontSize: 12 }} hidden={commodities}>
         Share of buyers counts only customers who use a product in this segment. Competitors&apos;
         scores are public. Until competitors start making decisions (M5) their products keep these
         scores.
       </p>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -290,10 +280,9 @@ function MarketNodes({ saveId }: { saveId: string }) {
       />
     );
   return (
-    <section aria-label="Process nodes" data-testid="market-nodes">
-      <h2 style={{ margin: '8px 0', fontSize: 17, fontWeight: 600 }}>Process nodes</h2>
+    <Panel title="Process nodes" testId="market-nodes">
       <NodeTimeline nodes={nodes.data} />
-    </section>
+    </Panel>
   );
 }
 
@@ -302,9 +291,8 @@ function MarketEras({ saveId }: { saveId: string }) {
   const eras = useEras(saveId);
   if (!eras.data) return null;
   return (
-    <section aria-label="Eras" data-testid="market-eras">
-      <h2 style={{ margin: '8px 0', fontSize: 17, fontWeight: 600 }}>Eras</h2>
+    <Panel title="Eras" testId="market-eras">
       <EraTimeline eras={eras.data} />
-    </section>
+    </Panel>
   );
 }
