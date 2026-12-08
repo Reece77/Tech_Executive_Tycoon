@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.calibration import MONTH_S, REFERENCE_S, adjusted, calibrate, runner_note
+from tests.calibration import MONTH_S, time_months
 from tests.helpers import answer_critical
 from tests.integration.test_product_perf import TurnTime
 from tst.db import migrate
@@ -36,15 +36,7 @@ WARM_UP = 2
 MONTHS = 10  # March to December 2069
 
 
-def test_a_2069_month_and_the_save_size(tmp_path: Path, loaded: LoadedData) -> None:
-    source = Path(os.environ["TST_M37_SAVE"])
-    size = source.stat().st_size
-    path = tmp_path / source.name
-    shutil.copy(source, path)
-    migrate.ensure_current(path)
-    with open_session(path) as session:
-        state = load_state(session)
-    assert state.turn >= ym_to_turn(2069, 1) and not state.ended, state.turn
+def _months(path: Path, loaded: LoadedData) -> list[float]:
     for _ in range(WARM_UP):
         answer_critical(path, loaded)
         run_turn(path, loaded)
@@ -54,19 +46,37 @@ def test_a_2069_month_and_the_save_size(tmp_path: Path, loaded: LoadedData) -> N
         start = time.perf_counter()
         run_turn(path, loaded)
         months.append(time.perf_counter() - start)
-    median, worst = statistics.median(months), max(months)
-    workload = calibrate()
-    ratio = workload / REFERENCE_S
-    mid, top = adjusted(median, workload), adjusted(worst, workload)
+    return months
+
+
+def test_a_2069_month_and_the_save_size(tmp_path: Path, loaded: LoadedData) -> None:
+    source = Path(os.environ["TST_M37_SAVE"])
+    size = source.stat().st_size
+    copies = iter(range(1, 100))
+
+    def copy() -> Path:  # M59b: each run from a fresh copy of the save, so the same months
+        folder = tmp_path / f"run{next(copies)}"
+        folder.mkdir()
+        path = folder / source.name
+        shutil.copy(source, path)
+        migrate.ensure_current(path)
+        return path
+
+    first_copy = copy()
+    with open_session(first_copy) as session:
+        state = load_state(session)
+    shutil.rmtree(first_copy.parent)
+    assert state.turn >= ym_to_turn(2069, 1) and not state.ended, state.turn
+    t = time_months(copy, lambda path: _months(path, loaded))
     report = (
         f"M37: from {state.turn} ({len(state.staff(1))} staff) a 2069 month "
-        f"{median * 1000:.0f} ms median, {worst * 1000:.0f} ms at most "
-        f"({[round(m * 1000) for m in months]}); save {size / 2**20:.0f} MB; "
-        f"{runner_note(median, workload)}; guard: adjusted median {mid * 1000:.0f} ms "
-        f"and worst {top * 1000:.0f} ms against {MONTH_S * 1000:.0f} ms (runner x{ratio:.2f})"
+        f"{statistics.median(t.raw) * 1000:.0f} ms median, {max(t.raw) * 1000:.0f} ms at most "
+        f"of each month's median wall time; save {size / 2**20:.0f} MB; {t.note()}; guard: "
+        f"adjusted median {t.median * 1000:.0f} ms and worst {t.worst * 1000:.0f} ms against "
+        f"{MONTH_S * 1000:.0f} ms"
     )
     print(report)
     warnings.warn(TurnTime(report), stacklevel=1)
     assert size <= MAX_BYTES, report
-    assert mid < MONTH_S, report
-    assert top < MONTH_S, report
+    assert t.median < MONTH_S, report
+    assert t.worst < MONTH_S, report
