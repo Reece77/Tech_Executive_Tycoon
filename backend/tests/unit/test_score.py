@@ -78,3 +78,46 @@ def test_every_december_scores_every_company(loaded: LoadedData) -> None:
     assert all(0 <= s.score <= 1000 for s in scores.values())
     listed = next(c for c in game.state.rivals() if c.name == "Microsoft")
     assert scores[listed.id].score > scores[1].score  # a giant outranks a new startup
+
+
+_market_key = st.tuples(st.sampled_from(["a", "b"]), st.sampled_from(["x", "y"]), st.just("na"))
+_markets = st.dictionaries(
+    _market_key,
+    st.dictionaries(st.integers(1, 6), st.floats(-10, 1e9, allow_nan=False), max_size=6),
+    max_size=4,
+)
+
+
+@settings(max_examples=300, deadline=None)
+@given(markets=_markets)
+def test_leads_in_one_pass_match_leadership_part_exactly(
+    markets: dict[sc.Market, dict[int, float]],
+) -> None:
+    """M59b: snapshot_scores reads every company's markets in one pass; each company's
+    leadership is the same float as leadership_part's, not just close."""
+    leads = sc.leads_by_company(markets)
+    for cid in range(1, 7):
+        assert sc._leadership(leads.get(cid, ())) == sc.leadership_part(cid, markets)
+
+
+def test_the_december_snapshot_matches_scoring_each_company_alone(loaded: LoadedData) -> None:
+    """M59b: the indexed snapshot gives each company the score company_score gives it alone
+    (the pre-M59b path), with an earlier snapshot in the history so growth reads it."""
+    state = with_product(fresh_game(loaded), customers={"smb": 100.0})
+    game = Game(loaded, state)
+    while game.state.turn < 24:
+        game.turn()  # through December 2011: the 2010 snapshot is a year back
+    state = game.state
+    december = max(s.turn for s in state.scores)
+    assert december == 23
+    before = replace(state, turn=december, scores=tuple(s for s in state.scores if s.turn < 23))
+    assert before.scores
+    b, gd = loaded.balance, loaded.game_data
+    snap = sc.snapshot_scores(before, game.balances, b, gd).scores[len(before.scores) :]
+    markets = sc.market_revenue(before, gd, b)
+    alone = tuple(
+        sc.company_score(before, c.id, game.balances, b, gd, markets)
+        for c in before.ledger_companies()
+        if c.alive
+    )
+    assert snap == alone and any(s.growth for s in snap) and any(s.leadership for s in snap)

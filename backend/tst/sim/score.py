@@ -8,6 +8,7 @@ shares from customers, products' brand and the company's credibility. Never a hi
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from typing import Final
 
 from simcore.kernel import dmath
@@ -67,14 +68,15 @@ def trailing_revenue_cents(state: GameState, company_id: int) -> int:
     return sum(state.company(company_id).mrr_history[-MONTHS_A_YEAR:])
 
 
-def cagr(state: GameState, company_id: int) -> float:
+def cagr(state: GameState, company_id: int, history: Sequence[CompanyScore] | None = None) -> float:
     """Trailing 3-year revenue CAGR, from the December snapshot 3 years back (or the oldest
     one at least a year back, over its years); 0 with no history. A start from no revenue
-    to some counts as full growth."""
+    to some counts as full growth. `history` is the company's snapshots in `state.scores`'s
+    order, when the caller has already picked them out (snapshot_scores)."""
     now = trailing_revenue_cents(state, company_id)
     past = [
         s
-        for s in state.scores
+        for s in (state.scores if history is None else history)
         if s.company_id == company_id and s.turn <= state.turn - MONTHS_A_YEAR
     ]
     if not past:
@@ -133,17 +135,42 @@ def market_revenue(
     return out
 
 
+type Leads = Sequence[tuple[float, bool]]  # (market size, whether the company leads it)
+
+
 def leadership_part(company_id: int, markets: dict[Market, dict[int, float]]) -> float:
     """L: the revenue-weighted share of the company's markets where it holds the largest
     share (ties count for each tied leader)."""
-    total = led = 0.0
+    leads: list[tuple[float, bool]] = []
     for by in markets.values():
         mine = by.get(company_id, 0.0)
         if mine <= 0:
             continue
-        size = sum(by.values())
+        leads.append((sum(by.values()), mine >= max(by.values())))
+    return _leadership(leads)
+
+
+def leads_by_company(markets: dict[Market, dict[int, float]]) -> dict[int, Leads]:
+    """Each selling company's markets as leadership_part reads them, in the same order, from
+    one pass over the markets (M59b: a December snapshot scored every company against every
+    market, which grew with the world)."""
+    out: dict[int, list[tuple[float, bool]]] = {}
+    for by in markets.values():
+        size = top = None
+        for cid, mine in by.items():
+            if mine <= 0:
+                continue
+            if size is None or top is None:
+                size, top = sum(by.values()), max(by.values())
+            out.setdefault(cid, []).append((size, mine >= top))
+    return dict(out)
+
+
+def _leadership(leads: Leads) -> float:
+    total = led = 0.0
+    for size, leading in leads:
         total += size
-        if mine >= max(by.values()):
+        if leading:
             led += size
     return led / total if total > 0 else 0.0
 
@@ -165,6 +192,9 @@ def company_score(
     balance: Balance,
     data: GameData,
     markets: dict[Market, dict[int, float]] | None = None,
+    *,
+    history: Sequence[CompanyScore] | None = None,
+    leads: Leads | None = None,
 ) -> CompanyScore:
     """The score now (30.1), from public inputs only: a listed company's market cap, else the
     midpoint of its displayed value range (28.1), the estimate anyone sees, never V_f itself."""
@@ -176,11 +206,14 @@ def company_score(
         value = mf.midpoint_cents(
             valuation.value_range_cents(state, company_id, balances, balance, data)
         )
-    g = growth_part(cagr(state, company_id), balance)
+    g = growth_part(cagr(state, company_id, history), balance)
     margin = trailing_margin(state, company_id)
     p = profit_part(margin, balance) if margin is not None else 0.0
-    markets = markets if markets is not None else market_revenue(state, data, balance)
-    lead = leadership_part(company_id, markets)
+    if leads is not None:  # snapshot_scores: the markets already read once for every company
+        lead = _leadership(leads)
+    else:
+        markets = markets if markets is not None else market_revenue(state, data, balance)
+        lead = leadership_part(company_id, markets)
     rep = reputation_part(state, company_id, balance)
     # money-exact: ratio: value in dollars as a score input, never posted
     points = score_points(value / CENTS, g, p, lead, rep, balance)
@@ -207,9 +240,23 @@ def snapshot_scores(
         return state
     if any(s.turn == state.turn for s in state.scores):
         return state
-    markets = market_revenue(state, data, balance)
+    # M59b: each company's snapshots and markets picked out in one pass each, in the order
+    # cagr and leadership_part read them, so the scores are the same and the cost grows with
+    # the companies, not companies x (snapshots + markets)
+    history: dict[int, list[CompanyScore]] = {}
+    for s in state.scores:
+        history.setdefault(s.company_id, []).append(s)
+    leads = leads_by_company(market_revenue(state, data, balance))
     new = tuple(
-        company_score(state, c.id, balances, balance, data, markets)
+        company_score(
+            state,
+            c.id,
+            balances,
+            balance,
+            data,
+            history=history.get(c.id, ()),
+            leads=leads.get(c.id, ()),
+        )
         for c in state.ledger_companies()
         if c.alive
     )

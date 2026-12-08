@@ -187,6 +187,46 @@ differs from `main`.
 7. **`make check` locally** was stopped at its two-hour background limit in this cloud container
    (a pytest-xdist worker died at 25%); CI's `check` (all nine jobs) is green on every pushed
    commit of the merged branch and is the record.
+8. **`main`'s `check (timing)` after the merge (rule 6).** On 7f7e5f4 (job 147198264122, runner
+   x0.91-0.95) 2069's December read 1,004 ms adjusted (months [853, 853, 812, 967, 908, 865,
+   888, 916, 857, 1004]); 2100 passed (795 / 957). Profiled on a locally built 2069 save (364
+   companies), December's own steps were the year-end score snapshot (122 ms a month locally
+   against about 17 in other months) and the shareholder letter's ledger read (about 60 ms). The
+   snapshot scored each of 167 companies by rescanning every score ever kept (growth) and every
+   market (leadership): `snapshot_scores` now picks each company's snapshots and markets out in
+   one pass, in the same order, so every float is the same (`tests/unit/test_score.py`: a
+   Hypothesis property for leadership and a December compared with the per-company path); the
+   step fell to 76 ms. Golden snapshots, the M30 state cache and the determinism tests are
+   unchanged. The letter's read is SQLite's join over the player's 40k ledger lines (a larger
+   page cache saved 10 ms, a covering index 6 ms for 83 MB more save), so it stays; a cache of
+   closed years is a follow-up. This fix's merge carries `Milestone-Tag: m59b-done`.
+
+9. **After merging M67r-B (45b1d11) into this fix (rule 3).** `main`'s own head is red on two
+   jobs, neither this fix's:
+   - `compare` (Linux against Windows) differs on `full_integrator/2` after turn 97: a last-bit
+     `log1p` difference, merged red under Reece's ruling of 2026-12-08 (M67r-B decision 34),
+     its fix in a later milestone. It reads the same on this branch.
+   - `check (timing)` reads by runner speed. The M&A integrate case is raw time; M60 is
+     runner-adjusted:
+
+     | Commit | Runner | M60 2069 median / worst | M60 2100 median / worst | M&A integrate (raw) |
+     | --- | --- | --- | --- | --- |
+     | `main` 45b1d11 | x1.0 | 957 / 1,071 (December) | 905 / 1,069 (June) | 634 ms |
+     | M67r-B 3fbef2b5 (its decision 35) | slow | - | - | 1,009 ms |
+     | this branch 429b228 (before M67r-B) | x1.22 | 822 / 886 | 795 / 926 | 639 ms |
+     | this branch 429b228 | x1.77 | passed | passed | 890 ms |
+     | this branch 384e945 (with M67r-B) | x1.85-1.9 | 832-850 / 911-920 | 772-800 / 873-884 | 1,012-1,039 ms |
+
+     Run alone locally, integrate reads 865 ms (M67r-B read 823 here against 832 on `main`);
+     its time is the people phase over about 725 people a month, with no step out of
+     proportion. 2100's worst month on `main` is June's bounded candidate prune (M62's batch),
+     untouched here. This fix only shortens December: it is not the cause of either reading.
+
+10. **Reece's ruling (2026-12-08): `test_mna_perf` reads runner-adjusted time.** Its three timed
+    blocks are each calibrated beside them and divided by the runner's ratio, as M60's months
+    are (`tests/calibration.py`), and the guard reads the median of the three against the same
+    1,000 ms limit; the scenarios, turns and blocks are unchanged. Locally: brand 302 ms
+    adjusted (511-579 ms wall time on runners x1.20-1.92), integrate passing.
 
 ## Follow-ups
 
@@ -195,5 +235,11 @@ differs from `main`.
 - `test_m51_balance::test_63_4_targets_1_and_2` alone takes 59-98 minutes of a nightly shard; a
   shard could drop under 60% for certain only if that test's seeds were split across jobs, as the
   weekly's play jobs do (a test-harness change for a later engineering lane).
+- The shareholder letter re-reads the group's whole ledger history each December
+  (`tst.db.conglomerate.line_sums`, about 60 ms in 2069 and growing with the years); a closed
+  year's sums could be kept once written.
+- M60's adjusted worst month reads 873-1,071 ms across runners on near-identical code, higher
+  on fast runners (decision 9): the calibration workload may not scale as a month does.
+  `test_product_perf` still reads raw time (746 ms on a slow runner, inside its limit).
 - The nightly's `durations` job could keep each test's slower reading of the last two runs itself
   rather than by hand.

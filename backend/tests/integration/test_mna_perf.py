@@ -1,7 +1,12 @@
 """M14 sub-task 5's turn-time checks, under test_product_perf's budget (under 1 s a turn as
 the median of three timed blocks after a warm-up, the same method and limit): buying the
 largest incumbent (Apple, about 3,400 staff, a brand only since 2026-11-05) and integrating
-the largest target within integration.max_staff (250)."""
+the largest target within integration.max_staff (250).
+
+M59b (Reece, 2026-12-08): each block is runner-adjusted as M60's months are (tests/calibration.py:
+its wall time over the runner's ratio, calibrated beside it), and the guard reads the median of
+the three adjusted blocks against the same limit. Raw, the integrate case read 634 ms on a x1.0
+runner and 1,013-1,039 ms on x1.85-1.95 ones for the same code."""
 
 from __future__ import annotations
 
@@ -12,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.calibration import REFERENCE_S, adjusted, calibrate
 from tests.helpers import fund_save, move_save_directors, play_turn
 from tests.integration.test_product_perf import LIMIT_S, TurnTime
 from tst.db.repository import (
@@ -77,18 +83,20 @@ def _timed(tmp_path: Path, loaded: LoadedData, pick: str, mode: str) -> None:
     for _ in range(WARM_UP):
         play_turn(path, loaded)
     size = (TURNS - WARM_UP) // BLOCKS
-    blocks = []
+    blocks, workloads = [], []
     for _ in range(BLOCKS):
         start = time.perf_counter()
         for _ in range(size):
             play_turn(path, loaded)
         blocks.append((time.perf_counter() - start) / size)
-    per_turn = statistics.median(blocks)
+        workloads.append(calibrate())  # the runner's speed beside each block
+    per_turn = statistics.median(adjusted(b, w) for b, w in zip(blocks, workloads, strict=True))
+    ratios = ", ".join(f"x{w / REFERENCE_S:.2f}" for w in workloads)
     report = (
         f"after buying {state.company(apple).name} ({mode}): median "
-        f"{per_turn * 1000:.0f} ms per turn of blocks "
-        f"{[round(b * 1000) for b in blocks]} ms; staff {len(state.staff(1))}, kept "
-        f"{acq.pool_kept}, let go {acq.let_go}"
+        f"{per_turn * 1000:.0f} ms per turn runner-adjusted, of blocks "
+        f"{[round(b * 1000) for b in blocks]} ms wall time on runner {ratios}; "
+        f"staff {len(state.staff(1))}, kept {acq.pool_kept}, let go {acq.let_go}"
     )
     print(report)
     warnings.warn(TurnTime(report), stacklevel=1)
