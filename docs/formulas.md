@@ -2617,6 +2617,8 @@ Reece's decisions (2026-11-02, ADR-0020; defaults 2026-11-06 accepted 2026-11-08
 | 20–50% | Equity method: the investment grows by the group's share of profit, less dividends | 1820 investments in associates; 4910 share of associates' profit |
 | < 20% | Fair value (market cap if listed, else §28.1's value), marked each December | 1830 financial investments; 4920 fair-value gains and losses |
 
+**When the company goes (M67r-A, review 11 #11).** In phase 7, after the month's closings, every holding in a company whose purchase closed this month is paid at the deal's price for all of it: a group stake its share (Dr cash, Cr 1820/1830 its carrying amount, the difference to 4930); the founder's public holding its shares x the price over the shares outstanding (to personal cash against its book cost, with the gain or loss); the founder's spin-off shares (`PersonalStake`, no book cost) their share as a gain. Every holding in a company that has failed is written off (the carrying amount or cost to 4930 or personal losses). Each is settled once; the inbox says `stake_paid` or `stake_written_off`.
+
 ### 31.4 Subsidiaries as companies
 
 - **Cap table and board:** each subsidiary has its own cap table (parent, minority investors, an option pool) and board (parent nominees, independents, one seat per 15% held by minorities).

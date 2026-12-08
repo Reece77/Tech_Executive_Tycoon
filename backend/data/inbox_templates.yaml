@@ -114,6 +114,12 @@ templates:
   angel_exit: # M26 (37.2)
     title: "{company} was acquired: your stake paid {amount_cents}"
     body: "Your angel stake in {company} reached your personal cash. A purchase by your own group is a related-party deal: {related}."
+  stake_paid: # M67r-A (review 11 #11): a held company was bought
+    title: "{company} was acquired: your holding paid {amount_cents}"
+    body: "{company} was bought, and your holding in it was paid at the deal's price."
+  stake_written_off: # M67r-A (review 11 #11): a held company failed
+    title: "{company} failed: your holding is written off"
+    body: "{company} closed. Your holding in it, carried at {amount_cents}, is written off."
   angel_listed: # M26 (37.2)
     title: "{company} listed: your stake is now shares"
     body: "Your angel stake became {shares} shares, held in your own name."
