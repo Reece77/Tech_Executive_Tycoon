@@ -6,11 +6,15 @@ The nightly (.github/workflows/nightly.yml) measures every `check` and `nightly`
 
     uv run --project backend python tools/ci_durations.py backend OUT PIECE [PIECE ...]
     uv run --project backend python tools/ci_durations.py e2e OUT PIECE [PIECE ...]
+    uv run --project backend python tools/ci_durations.py nightly OUT PIECE [PIECE ...]
 
 `backend` starts from backend/tests/durations.json (entries the pieces do not measure, such
 as the `timing` and `weekly` tests, are kept); `e2e` starts from frontend/e2e/durations.json
-and keeps only spec files that exist. The nightly uploads both as the `durations` artifact and
-opens no pull request: a session copies them in when the shard guard warns (docs/ci.md).
+and keeps only spec files that exist; `nightly` (M59b) starts from
+backend/tests/nightly_times.json, each test's seconds and CPU seconds as the nightly's shards
+measure them (tools/nightly_shard.py); entries the pieces do not measure are kept. The
+nightly uploads all three as the `durations` artifact and opens no pull request: a session
+copies them in when the shard guard warns (docs/ci.md).
 Note that CI measures a 2-core runner, where `make test-durations` measures the machine it runs
 on; the backend guard's CHECK_FACTOR is fitted to local measurements (tests/unit/test_ci_shards.py).
 """
@@ -25,11 +29,12 @@ REPO = Path(__file__).resolve().parents[1]
 BASE = {
     "backend": REPO / "backend" / "tests" / "durations.json",
     "e2e": REPO / "frontend" / "e2e" / "durations.json",
+    "nightly": REPO / "backend" / "tests" / "nightly_times.json",
 }
 
 
-def merge(kind: str, pieces: list[Path]) -> dict[str, float]:
-    merged: dict[str, float] = json.loads(BASE[kind].read_text())
+def merge(kind: str, pieces: list[Path]) -> dict[str, object]:
+    merged: dict[str, object] = json.loads(BASE[kind].read_text())
     for piece in pieces:
         if not piece.exists():  # a shard that measured nothing (its glob left unexpanded)
             continue

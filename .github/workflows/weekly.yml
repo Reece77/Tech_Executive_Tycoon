@@ -8,6 +8,10 @@
 # targets (tst.balance.v4) in three seed shards, each uploading its runs, and M31-M34's targets.
 # M43 adds the v5 targets (tst.balance.v5): every strategy to 2039 in three seed shards and the
 # v5 strategies to 2069 with a family, each uploading its runs.
+# M59b: the v4 shards and M43's 30-year v5 shards (up to 306 minutes of the 360) play their runs in
+# two `play` jobs each, and a `judge` job per shard runs the shard's own target on the saved runs
+# (tools/weekly_play.py; docs/ci.md). Every job stays under 60% of the limit; the shard guard
+# (backend/tests/unit/test_ci_shards.py) warns at 70% and fails at 90% of backend/tests/weekly_times.json.
 name: weekly
 
 on:
@@ -16,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       parts:
-        description: 'JSON list of make targets to run (M36p: e.g. ["weekly-v6", "weekly-v6-integrator"]); empty runs all'
+        description: 'JSON list of make targets to run (M36p: e.g. ["weekly-v6", "weekly-v6-integrator"]); empty runs all. A v4 or M43 30-year shard named here plays its own runs (no play jobs)'
         required: false
         default: ""
 
@@ -31,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.parts || '["weekly-v1to4", "weekly-v1", "weekly-v5", "weekly-v6", "weekly-v3-shocks", "weekly-v3-integration", "weekly-v3-long", "weekly-v6-integrator", "weekly-m37", "weekly-m45", "weekly-m52", "weekly-m52-2100", "weekly-m27b", "weekly-v4-a", "weekly-v4-b", "weekly-v4-c", "weekly-v4-systems", "weekly-m43-a1", "weekly-m43-a2", "weekly-m43-b1", "weekly-m43-b2", "weekly-m43-c1", "weekly-m43-c2", "weekly-m43-d1", "weekly-m43-d2", "weekly-m43-d3", "weekly-m43-d4", "weekly-v6-s1-4", "weekly-v6-s5-8", "weekly-v6-s9-12", "weekly-v6-s13-16", "weekly-v6-s17-20"]') }}
+        part: ${{ fromJSON(inputs.parts || '["weekly-v1to4", "weekly-v1", "weekly-v5", "weekly-v6", "weekly-v3-shocks", "weekly-v3-integration", "weekly-v3-long", "weekly-v6-integrator", "weekly-m37", "weekly-m45", "weekly-m52", "weekly-m52-2100", "weekly-m27b", "weekly-v4-systems", "weekly-m43-d1", "weekly-m43-d2", "weekly-m43-d3", "weekly-m43-d4", "weekly-v6-s1-4", "weekly-v6-s5-8", "weekly-v6-s9-12", "weekly-v6-s13-16", "weekly-v6-s17-20"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -72,4 +76,108 @@ jobs:
         with:
           name: ${{ matrix.part }}
           path: /tmp/tst-v6/*.json
+          if-no-files-found: ignore
+
+  # M59b: each long shard's runs in two halves (every second run of its plan), saved for its judge.
+  play:
+    if: ${{ !inputs.parts }}
+    name: weekly play (${{ matrix.shard }} ${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 360 # GitHub-hosted maximum
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [weekly-v4-a, weekly-v4-b, weekly-v4-c, weekly-m43-a1, weekly-m43-a2, weekly-m43-b1, weekly-m43-b2, weekly-m43-c1, weekly-m43-c2]
+        part: ["1/2", "2/2"]
+        include:
+          - {shard: weekly-v4-a, module: v4, seeds: 1-10}
+          - {shard: weekly-v4-b, module: v4, seeds: 11-20}
+          - {shard: weekly-v4-c, module: v4, seeds: 21-30}
+          - {shard: weekly-m43-a1, module: v5, seeds: 1-5}
+          - {shard: weekly-m43-a2, module: v5, seeds: 6-10}
+          - {shard: weekly-m43-b1, module: v5, seeds: 11-15}
+          - {shard: weekly-m43-b2, module: v5, seeds: 16-20}
+          - {shard: weekly-m43-c1, module: v5, seeds: 21-25}
+          - {shard: weekly-m43-c2, module: v5, seeds: 26-30}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install backend dependencies
+        run: uv sync --project backend --locked
+
+      - name: make weekly-play MODULE=${{ matrix.module }} SEEDS=${{ matrix.seeds }} PART=${{ matrix.part }}
+        run: make weekly-play MODULE=${{ matrix.module }} SEEDS=${{ matrix.seeds }} PART=${{ matrix.part }} V4_OUT=/tmp/tst-play V5_OUT=/tmp/tst-play
+
+      - name: Upload the played runs
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-${{ matrix.shard }}-${{ strategy.job-index }}
+          path: /tmp/tst-play/play-*.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # M59b: each long shard's own target on its played runs (TST_V4_LOAD / TST_V5_LOAD, from the
+  # Makefile's PLAYED); a missing half fails the test, which names the runs it lacks.
+  judge:
+    needs: play
+    if: ${{ always() && !inputs.parts }}
+    name: weekly (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 360 # GitHub-hosted maximum
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [weekly-v4-a, weekly-v4-b, weekly-v4-c, weekly-m43-a1, weekly-m43-a2, weekly-m43-b1, weekly-m43-b2, weekly-m43-c1, weekly-m43-c2]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install backend dependencies
+        run: uv sync --project backend --locked
+
+      - name: Download the played runs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: play-${{ matrix.part }}-*
+          path: ${{ startsWith(matrix.part, 'weekly-v4-') && '/tmp/tst-v4' || '/tmp/tst-v5' }}
+          merge-multiple: true
+
+      - name: make ${{ matrix.part }}
+        # M59b: list the downloaded runs without failing on the other module's absent folder
+        # (`ls`'s exit 2 under GitHub's `bash -e` ended the step before make ran)
+        run: |
+          ls /tmp/tst-v4 /tmp/tst-v5 2>/dev/null || true
+          make ${{ matrix.part }}
+
+      - name: Upload the v4 runs (M35b)
+        if: always() && startsWith(matrix.part, 'weekly-v4-')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.part }}
+          path: /tmp/tst-v4/v4-*.json
+          if-no-files-found: ignore
+
+      - name: Upload the v5 runs (M43)
+        if: always() && startsWith(matrix.part, 'weekly-m43-')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.part }}
+          path: /tmp/tst-v5/v5-*.json
           if-no-files-found: ignore

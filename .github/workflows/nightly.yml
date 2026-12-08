@@ -47,7 +47,11 @@ jobs:
       fail-fast: false
       matrix:
         # M46: six shards, balanced by the nightly tests' measured durations (tests/durations.json)
-        part: [balance, "nightly-ci SHARD=1", "nightly-ci SHARD=2", "nightly-ci SHARD=3", "nightly-ci SHARD=4", "nightly-ci SHARD=5", "nightly-ci SHARD=6"]
+        # M59b: ten, each running its pooled tests alone and its single-core tests under xdist,
+        # balanced by tests/nightly_times.json (backend/tests/nightly_shards.py); the count is
+        # the Makefile's NIGHTLY_SHARDS, and the shard guard (tests/unit/test_ci_shards.py)
+        # holds the slowest under 70% of the limit
+        part: [balance, "nightly-ci SHARD=1", "nightly-ci SHARD=2", "nightly-ci SHARD=3", "nightly-ci SHARD=4", "nightly-ci SHARD=5", "nightly-ci SHARD=6", "nightly-ci SHARD=7", "nightly-ci SHARD=8", "nightly-ci SHARD=9", "nightly-ci SHARD=10"]
     steps:
       - uses: actions/checkout@v4
 
@@ -197,7 +201,8 @@ jobs:
       - name: Merge the measurements
         run: |
           ls measured
-          python tools/ci_durations.py backend fresh/backend/tests/durations.json measured/nightly-*.json measured/check-*.json
+          python tools/ci_durations.py backend fresh/backend/tests/durations.json measured/check-*.json
+          python tools/ci_durations.py nightly fresh/backend/tests/nightly_times.json measured/nightly-*.json
           python tools/ci_durations.py e2e fresh/frontend/e2e/durations.json measured/e2e-*.json
 
       - uses: actions/upload-artifact@v4
