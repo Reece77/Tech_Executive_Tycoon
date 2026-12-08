@@ -10,7 +10,9 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
   useAddRadios,
@@ -29,7 +31,7 @@ import {
   type Telecom,
   type Vendor,
 } from '../hooks/telecom';
-import { formatMoney, formatMoneyShort } from '../lib/format';
+import { formatCount, formatMoney, formatMoneyShort, formatPercent } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const regionHelper = createColumnHelper<GameTableFeatures, RegionNetwork>();
@@ -37,9 +39,6 @@ const radioHelper = createColumnHelper<GameTableFeatures, Radio>();
 const licenceHelper = createColumnHelper<GameTableFeatures, Licence>();
 const vendorHelper = createColumnHelper<GameTableFeatures, Vendor>();
 const operatorHelper = createColumnHelper<GameTableFeatures, Operator>();
-
-const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;
-const big = (x: number) => Math.round(x).toLocaleString();
 
 export function TelecomScreen() {
   const { saveId = '' } = useParams();
@@ -54,17 +53,14 @@ export function TelecomScreen() {
 
 function TelecomBody({ saveId, t }: { saveId: string; t: Telecom }) {
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            <Term term="telecom.scale">Markets at the game&apos;s scale</Term> · {t.month}
-            {t.history ? ' · rivals follow their history to 2025' : ''}
-          </span>
-        }
-      >
-        Telecom
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          <Term term="telecom.scale">Markets at the game&apos;s scale</Term> · {t.month}
+          {t.history ? ' · rivals follow their history to 2025' : ''}
+        </>
+      }
+    >
       <Panel title="Generations" testId="telecom-generations">
         <p style={{ margin: 0 }}>
           {t.generations.map((g) => (
@@ -93,7 +89,9 @@ function TelecomBody({ saveId, t }: { saveId: string; t: Telecom }) {
       </Panel>
       <Panel title="Network payback" testId="telecom-payback">
         {t.payback.length === 0 ? (
-          <p className="tst-muted">No network yet.</p>
+          <EmptyState title="No network yet" testId="telecom-payback-empty">
+            Each region&apos;s payback starts with the first towers you build there.
+          </EmptyState>
         ) : (
           <ul style={{ margin: 0 }}>
             {t.payback.map((p) => (
@@ -103,7 +101,7 @@ function TelecomBody({ saveId, t }: { saveId: string; t: Telecom }) {
                 {p.paid_back
                   ? `, paid back in ${p.paid_back}`
                   : p.months_to_payback !== null && p.months_to_payback !== undefined
-                    ? `, about ${Math.round(p.months_to_payback)} months to go`
+                    ? `, about ${formatCount(p.months_to_payback)} months to go`
                     : ''}{' '}
                 <Explain metric="network_payback" entity={p.region} label="payback" />
               </li>
@@ -116,14 +114,16 @@ function TelecomBody({ saveId, t }: { saveId: string; t: Telecom }) {
       </Panel>
       <Panel title="Bans" testId="telecom-bans">
         {t.bans.length === 0 ? (
-          <p className="tst-muted">No vendor bans announced yet.</p>
+          <EmptyState title="No vendor bans yet" testId="telecom-bans-empty">
+            Governments announce bans on equipment vendors as their history unfolds.
+          </EmptyState>
         ) : (
           <ul style={{ margin: 0 }}>
             {t.bans.map((b) => (
               <li key={`${b.label}-${b.area}`} data-testid="ban-row">
                 {b.label} ({b.vendor}, {b.area}): no new radios from {b.no_new}
                 {b.replace_by ? `; replaced by ${b.replace_by}` : '; no removal ordered'}
-                {b.scope < 1 ? ` (${pct(b.scope)} of its networks)` : ''}
+                {b.scope < 1 ? ` (${formatPercent(b.scope, 0)} of its networks)` : ''}
               </li>
             ))}
           </ul>
@@ -139,7 +139,7 @@ function TelecomBody({ saveId, t }: { saveId: string; t: Telecom }) {
       <Panel title="Operators" testId="telecom-operators">
         <OperatorTable t={t} />
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -151,21 +151,23 @@ function RegionTable({ t }: { t: Telecom }) {
         regionHelper.accessor('mobile_subscribers', {
           header: 'Your mobile',
           meta: { term: 'telecom.arpu' },
-          cell: (c) => `${big(c.getValue())} of ${big(c.row.original.mobile_market)}`,
+          cell: (c) =>
+            `${formatCount(c.getValue())} of ${formatCount(c.row.original.mobile_market)}`,
         }),
         regionHelper.accessor('fixed_subscribers', {
           header: 'Your broadband',
           meta: { term: 'telecom.arpu' },
-          cell: (c) => `${big(c.getValue())} (${big(c.row.original.homes_passed)} homes passed)`,
+          cell: (c) =>
+            `${formatCount(c.getValue())} (${formatCount(c.row.original.homes_passed)} homes passed)`,
         }),
         regionHelper.accessor('coverage', {
           header: 'Coverage',
           meta: { term: 'telecom.coverage' },
           cell: (c) => (
             <span data-testid={`coverage-${c.row.original.region}`}>
-              {pct(c.getValue())}
+              {formatPercent(c.getValue(), 0)}
               {Object.entries(c.row.original.coverage_by_generation)
-                .map(([g, v]) => ` · ${g.replace('g', '')}G ${pct(v)}`)
+                .map(([g, v]) => ` · ${g.replace('g', '')}G ${formatPercent(v, 0)}`)
                 .join('')}
             </span>
           ),
@@ -173,13 +175,15 @@ function RegionTable({ t }: { t: Telecom }) {
         regionHelper.accessor('sites', {
           header: 'Sites',
           meta: { term: 'telecom.coverage' },
-          cell: (c) => big(c.getValue()),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         regionHelper.accessor('quality', {
           header: 'Capacity',
           meta: { term: 'telecom.capacity' },
           cell: (c) =>
-            c.row.original.capacity_gb > 0 ? `${pct(c.getValue())} of demand met` : '—',
+            c.row.original.capacity_gb > 0
+              ? `${formatPercent(c.getValue(), 0)} of demand met`
+              : '—',
         }),
         regionHelper.accessor((r) => r.licensed.mid ?? 0, {
           id: 'spectrum',
@@ -188,7 +192,7 @@ function RegionTable({ t }: { t: Telecom }) {
           cell: (c) =>
             Object.entries(c.row.original.mhz)
               .filter(([, v]) => v > 0)
-              .map(([b, v]) => `${b} ${v.toFixed(0)} MHz`)
+              .map(([b, v]) => `${b} ${formatCount(v)} MHz`)
               .join(', ') || 'none',
         }),
         regionHelper.accessor((r) => r.rivals[0]?.name ?? '', {
@@ -196,7 +200,8 @@ function RegionTable({ t }: { t: Telecom }) {
           header: 'Largest rivals',
           meta: { term: 'telecom.arpu' },
           cell: (c) =>
-            c.row.original.rivals.map((r) => `${r.name} ${pct(r.share)}`).join(', ') || '—',
+            c.row.original.rivals.map((r) => `${r.name} ${formatPercent(r.share, 0)}`).join(', ') ||
+            '—',
         }),
       ]),
     [],
@@ -210,7 +215,12 @@ function RegionTable({ t }: { t: Telecom }) {
 
 function Auctions({ saveId, t }: { saveId: string; t: Telecom }) {
   if (t.auctions.length === 0) {
-    return <p className="tst-muted">No auction announced or run in the last three years.</p>;
+    return (
+      <EmptyState title="No spectrum auctions" testId="telecom-auctions-empty">
+        No auction announced or run in the last three years; regulators announce them a year or more
+        ahead.
+      </EmptyState>
+    );
   }
   return (
     <>
@@ -233,14 +243,14 @@ function AuctionCard({ saveId, a }: { saveId: string; a: Auction }) {
   );
   return (
     <div data-testid={`auction-${a.id}`} style={{ marginBottom: 10 }}>
-      <strong>{a.label}</strong> · {a.area_label} · {a.band} band, {a.mhz.toLocaleString()} MHz in{' '}
+      <strong>{a.label}</strong> · {a.area_label} · {a.band} band, {formatCount(a.mhz)} MHz in{' '}
       {a.blocks} blocks · reserve {formatMoneyShort(a.reserve_cents)} a block · {a.month} ·{' '}
       {a.term_years}-year licences
       {a.obligation > 0 ? (
         <>
           {' '}
-          · <Term term="telecom.coverage_obligation">obligation</Term> {pct(a.obligation)} in{' '}
-          {a.obligation_years} years
+          · <Term term="telecom.coverage_obligation">obligation</Term>{' '}
+          {formatPercent(a.obligation, 0)} in {a.obligation_years} years
         </>
       ) : null}
       {a.status === 'closed' ? (
@@ -306,7 +316,7 @@ function LicenceTable({ t }: { t: Telecom }) {
         licenceHelper.accessor('mhz', {
           header: 'MHz',
           meta: { term: 'telecom.band' },
-          cell: (c) => c.getValue().toFixed(0),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         licenceHelper.accessor('book_cents', {
           header: 'Book value',
@@ -324,7 +334,7 @@ function LicenceTable({ t }: { t: Telecom }) {
           meta: { term: 'telecom.coverage_obligation' },
           cell: (c) =>
             c.getValue() > 0
-              ? `${pct(c.getValue())} by ${c.row.original.obligation_due ?? ''}${
+              ? `${formatPercent(c.getValue(), 0)} by ${c.row.original.obligation_due ?? ''}${
                   c.row.original.fines ? `, missed ${c.row.original.fines}x` : ''
                 }`
               : '—',
@@ -337,7 +347,9 @@ function LicenceTable({ t }: { t: Telecom }) {
     data: t.licences,
   });
   return t.licences.length === 0 ? (
-    <p className="tst-muted">No spectrum yet: a mobile network carries nothing without it.</p>
+    <EmptyState title="No spectrum yet" testId="telecom-licences-empty">
+      A mobile network carries nothing without it: bid in an auction above.
+    </EmptyState>
   ) : (
     <DataTable table={table} label="Licences" rowTestId="licence-row" />
   );
@@ -361,7 +373,7 @@ function RadioTable({ saveId, t }: { saveId: string; t: Telecom }) {
           header: 'Sites',
           meta: { term: 'telecom.coverage' },
           cell: (c) =>
-            `${big(c.row.original.live_sites)} live of ${big(c.getValue())} (${c.row.original.status}, ready ${c.row.original.ready})`,
+            `${formatCount(c.row.original.live_sites)} live of ${formatCount(c.getValue())} (${c.row.original.status}, ready ${c.row.original.ready})`,
         }),
         radioHelper.accessor('owed', {
           header: 'Bans',
@@ -371,8 +383,8 @@ function RadioTable({ saveId, t }: { saveId: string; t: Telecom }) {
             if (r.at_risk === 0) return '—';
             return (
               <span data-testid={`radio-ban-${r.facility_id}`}>
-                {big(r.at_risk)} to replace, {big(r.replaced)} done
-                {r.dark > 0 ? `, ${big(r.dark)} dark` : ''}{' '}
+                {formatCount(r.at_risk)} to replace, {formatCount(r.replaced)} done
+                {r.dark > 0 ? `, ${formatCount(r.dark)} dark` : ''}{' '}
                 <Button
                   size="compact-xs"
                   data-testid={`replace-${r.facility_id}`}
@@ -401,7 +413,7 @@ function RadioTable({ saveId, t }: { saveId: string; t: Telecom }) {
         radioHelper.accessor('capex_cents', {
           header: 'Capex',
           meta: { term: 'telecom.coverage' },
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
       ]),
     [replace, t.vendors, t.sizes],
@@ -413,7 +425,9 @@ function RadioTable({ saveId, t }: { saveId: string; t: Telecom }) {
   return (
     <>
       {t.radios.length === 0 ? (
-        <p className="tst-muted">No towers yet.</p>
+        <EmptyState title="No towers yet" testId="telecom-radios-empty">
+          Build towers below in a region where you hold spectrum.
+        </EmptyState>
       ) : (
         <DataTable table={table} label="Networks" rowTestId="radio-row" />
       )}
@@ -431,7 +445,7 @@ function BuildNetwork({ saveId, t }: { saveId: string; t: Telecom }) {
     ...t.vendors.map((v) => ({ value: v.key, label: v.label })),
     ...(t.has_own_equipment ? [{ value: 'own', label: 'Your own' }] : []),
   ];
-  const sizes = (t.sizes.tower ?? []).map((s) => ({ value: String(s), label: s.toLocaleString() }));
+  const sizes = (t.sizes.tower ?? []).map((s) => ({ value: String(s), label: formatCount(s) }));
   const [region, setRegion] = useState<string | null>(t.regions[0]?.region ?? null);
   const [gen, setGen] = useState<string | null>(gens[gens.length - 1]?.value ?? null);
   const [vendor, setVendor] = useState<string | null>('ericsson');
@@ -518,7 +532,7 @@ function Fixed({ saveId, t }: { saveId: string; t: Telecom }) {
   const [region, setRegion] = useState<string | null>(t.regions[0]?.region ?? null);
   const homes = (t.sizes.fibre ?? []).map((s) => ({
     value: String(s),
-    label: `${s.toLocaleString()}k homes`,
+    label: `${formatCount(s)}k homes`,
   }));
   const [size, setSize] = useState<string | null>(homes[0]?.value ?? null);
   const [name, setName] = useState('Atlantic');
@@ -531,14 +545,14 @@ function Fixed({ saveId, t }: { saveId: string; t: Telecom }) {
       <ul style={{ margin: '0 0 8px' }}>
         {t.fibres.map((f) => (
           <li key={f.facility_id}>
-            Fibre in {f.region}: {f.homes_thousands.toLocaleString()}k homes ({f.status}, ready{' '}
+            Fibre in {f.region}: {formatCount(f.homes_thousands)}k homes ({f.status}, ready{' '}
             {f.ready}), {formatMoneyShort(f.capex_cents)}
           </li>
         ))}
         {t.cables.map((c) => (
           <li key={c.facility_id}>
-            {c.name}: {c.regions.join(' to ')}, {c.km.toLocaleString()} km, {c.tbps} Tbps (
-            {c.status}, ready {c.ready}), {formatMoneyShort(c.capex_cents)}
+            {c.name}: {c.regions.join(' to ')}, {formatCount(c.km)} km, {c.tbps} Tbps ({c.status},
+            ready {c.ready}), {formatMoneyShort(c.capex_cents)}
           </li>
         ))}
       </ul>
@@ -630,7 +644,7 @@ function VendorTable({ t }: { t: Telecom }) {
         vendorHelper.accessor('world_share', {
           header: 'RAN share',
           meta: { term: 'telecom.generation' },
-          cell: (c) => pct(c.getValue()),
+          cell: (c) => <PercentCell share={c.getValue()} digits={0} />,
         }),
         vendorHelper.accessor('price_mult', {
           header: 'Price',
@@ -660,10 +674,10 @@ function Lines({ saveId, t }: { saveId: string; t: Telecom }) {
   const set = useSetTelecomLine(saveId);
   if (t.lines.length === 0) {
     return (
-      <p className="tst-muted">
+      <EmptyState title="No telecom lines yet" testId="telecom-lines-empty">
         Make a Mobile, Fixed broadband or Wholesale line from Products: it sells where your networks
         and spectrum reach.
-      </p>
+      </EmptyState>
     );
   }
   return (
@@ -722,12 +736,12 @@ function OperatorTable({ t }: { t: Telecom }) {
         operatorHelper.accessor('mobile', {
           header: 'Mobile (real, millions)',
           meta: { term: 'telecom.scale' },
-          cell: (c) => c.getValue().toFixed(1),
+          cell: (c) => <NumberCell value={c.getValue()} digits={1} />,
         }),
         operatorHelper.accessor('fixed', {
           header: 'Broadband (real, millions)',
           meta: { term: 'telecom.scale' },
-          cell: (c) => c.getValue().toFixed(1),
+          cell: (c) => <NumberCell value={c.getValue()} digits={1} />,
         }),
         operatorHelper.accessor((o) => o.supplier ?? '', {
           id: 'supplier',
@@ -741,5 +755,12 @@ function OperatorTable({ t }: { t: Telecom }) {
     columns,
     data: t.operators,
   });
-  return <DataTable table={table} label="Operators" rowTestId="operator-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Operators"
+      rowTestId="operator-row"
+      filter={{ placeholder: 'Operator or region  ( / )' }}
+    />
+  );
 }

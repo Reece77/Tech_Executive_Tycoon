@@ -10,9 +10,9 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
-import { formatShare } from '../hooks/platforms';
 import {
   useDesignDevice,
   useMedical,
@@ -28,7 +28,7 @@ import {
   type MedicalRoute,
   type MedicalStudy,
 } from '../hooks/medical';
-import { formatMoneyWhole } from '../lib/format';
+import { formatCount, formatMoneyWhole, formatPercent } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const routeHelper = createColumnHelper<GameTableFeatures, MedicalRoute>();
@@ -66,22 +66,12 @@ export function MedicalScreen() {
 
 export function MedicalBody({ saveId, m }: { saveId: string; m: Medical }) {
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            Create a product in a medical category on the Products screen, choose its intended use
-            here, then file it with each regulator.
-          </span>
-        }
-      >
-        Medical
-      </ScreenTitle>
+    <ScreenPage subtitle="Create a product in a medical category on the Products screen, choose its intended use here, then file it with each regulator.">
       {m.devices.length === 0 && (
-        <Alert color="blue" title="No medical devices yet" data-testid="no-devices">
+        <EmptyState title="No medical devices yet" testId="no-devices">
           Wearables and diagnostics, imaging, surgical robots, implants and diagnostic software are
           medical categories: a product in one is a device that needs clearance before it sells.
-        </Alert>
+        </EmptyState>
       )}
       {m.devices.map((d) => (
         <Device key={d.product_id} saveId={saveId} m={m} d={d} />
@@ -109,7 +99,7 @@ export function MedicalBody({ saveId, m }: { saveId: string; m: Medical }) {
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           {m.regulators.map((r) => (
             <li key={r.key}>
-              <strong>{r.name}</strong> — {r.region_label} ({formatShare(r.share)} of its people)
+              <strong>{r.name}</strong> — {r.region_label} ({formatPercent(r.share)} of its people)
             </li>
           ))}
         </ul>
@@ -128,7 +118,7 @@ export function MedicalBody({ saveId, m }: { saveId: string; m: Medical }) {
           <Term term="medical.samd">SaMD</Term>
         </p>
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -141,7 +131,7 @@ function Device({ saveId, m, d }: { saveId: string; m: Medical; d: MedicalDevice
         {d.use_label && <Badge color="gray">{d.use_label}</Badge>}
         {d.us_class && <Badge color="teal">US class {d.us_class}</Badge>}
         {d.eu_class && <Badge color="teal">EU class {d.eu_class}</Badge>}
-        <Badge color="grape">evidence {formatShare(d.evidence)}</Badge>
+        <Badge color="grape">evidence {formatPercent(d.evidence)}</Badge>
         <Badge color="gray">quality system: {d.quality_level}</Badge>
         {d.pccp && <Badge color="indigo">change control plan</Badge>}
       </Group>
@@ -164,7 +154,7 @@ function Device({ saveId, m, d }: { saveId: string; m: Medical; d: MedicalDevice
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {d.recalls.map((r) => (
               <li key={r.turn + r.klass}>
-                {r.turn}: class {r.klass}, {r.units.toLocaleString()} units,{' '}
+                {r.turn}: class {r.klass}, {formatCount(r.units)} units,{' '}
                 {formatMoneyWhole(r.cost_cents)}
                 {r.caught_early ? ' (caught early by surveillance)' : ''}
               </li>
@@ -443,13 +433,14 @@ function Regions({ saveId, d }: { saveId: string; d: MedicalDevice }) {
           },
         }),
         regionHelper.accessor(
-          (r) => (r.adoption === null || r.adoption === undefined ? '—' : formatShare(r.adoption)),
+          (r) =>
+            r.adoption === null || r.adoption === undefined ? '—' : formatPercent(r.adoption),
           {
             id: 'adoption',
             header: 'Clinicians using it',
           },
         ),
-        regionHelper.accessor((r) => formatShare(r.sells_share), {
+        regionHelper.accessor((r) => formatPercent(r.sells_share), {
           id: 'sells',
           header: 'Demand open to it',
         }),
@@ -551,7 +542,7 @@ function Rivals({ m }: { m: Medical }) {
         rivalHelper.accessor('category', { header: 'Sub-category' }),
         rivalHelper.accessor('company', { header: 'Company' }),
         rivalHelper.accessor('product', { header: 'Product' }),
-        rivalHelper.accessor((r) => formatShare(r.share), { id: 'share', header: 'Share' }),
+        rivalHelper.accessor((r) => formatPercent(r.share), { id: 'share', header: 'Share' }),
       ]),
     [],
   );
@@ -562,7 +553,12 @@ function Rivals({ m }: { m: Medical }) {
   });
   return (
     <Panel title="Rivals" testId="medical-rivals">
-      <DataTable table={table} label="Medical rivals" rowTestId="rival-row" />
+      <DataTable
+        table={table}
+        label="Medical rivals"
+        rowTestId="rival-row"
+        filter={{ placeholder: 'Maker or device  ( / )' }}
+      />
     </Panel>
   );
 }

@@ -10,11 +10,12 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { MoneyCell, NumberCell, PercentCell, RatioCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import { turnLabel } from '../hooks/power';
 import {
-  pct,
   useBuildCellPlant,
   useBuildCharging,
   useSetChargingAccess,
@@ -28,9 +29,16 @@ import {
   type VehicleRegion,
   type Vehicles,
 } from '../hooks/vehicles';
-import { formatMoney, formatMoneyShort } from '../lib/format';
+import { formatCount, formatMoney, formatMoneyShort, formatPercent } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
+type Chemistry = Vehicles['battery']['chemistries'][number];
+type CarCostLine = MyCar['unit_cost'][number];
+type CarEligibility = MyCar['eligibility'][number];
+
+const chemHelper = createColumnHelper<GameTableFeatures, Chemistry>();
+const costHelper = createColumnHelper<GameTableFeatures, CarCostLine>();
+const eligHelper = createColumnHelper<GameTableFeatures, CarEligibility>();
 const regionHelper = createColumnHelper<GameTableFeatures, VehicleRegion>();
 const rivalHelper = createColumnHelper<GameTableFeatures, RivalCar>();
 const carHelper = createColumnHelper<GameTableFeatures, MyCar>();
@@ -62,17 +70,14 @@ export function VehiclesScreen() {
 
 function VehiclesBody({ saveId, v }: { saveId: string; v: Vehicles }) {
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            <Term term="vehicles.scale">{v.scale_note}</Term>
-            {v.in_history && ' History holds to December 2025.'}
-          </span>
-        }
-      >
-        Vehicles
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          <Term term="vehicles.scale">{v.scale_note}</Term>
+          {v.in_history && ' History holds to December 2025.'}
+        </>
+      }
+    >
       <Panel title="Markets" testId="vehicles-regions">
         <RegionTable v={v} />
       </Panel>
@@ -83,40 +88,11 @@ function VehiclesBody({ saveId, v }: { saveId: string; v: Vehicles }) {
           {formatMoney(Math.round(v.battery.pack_cents))} a kWh (2010 dollars){' '}
           <Explain metric="battery_price" entity={null} label="battery price" />
         </p>
-        <table className="tst-table" style={{ width: '100%' }}>
-          <thead>
-            <tr>
-              <th>
-                <Term term="vehicles.chemistry">Chemistry</Term>
-              </th>
-              <th>
-                <Term term="vehicles.wh_per_kg">Wh/kg</Term>
-              </th>
-              <th>
-                <Term term="vehicles.cost_mult">Cost</Term>
-              </th>
-              <th>
-                <Term term="vehicles.range_mult">Range</Term>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {v.battery.chemistries.map((c) => (
-              <tr key={c.key}>
-                <td>
-                  <Term term={`vehicles.${c.key}`}>{c.label}</Term>
-                </td>
-                <td className="tst-num">{c.wh_per_kg.toFixed(0)}</td>
-                <td className="tst-num">×{c.cost_mult.toFixed(2)}</td>
-                <td className="tst-num">×{c.range_mult.toFixed(2)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ChemistryTable v={v} />
         <p className="tst-muted" style={{ fontSize: 13 }}>
           Cell makers:{' '}
           {v.battery.cell_makers
-            .map((m) => `${m.name} (${m.country}, ${pct(m.share, 0)} of cells)`)
+            .map((m) => `${m.name} (${m.country}, ${formatPercent(m.share, 0)} of cells)`)
             .join(', ')}
           .
         </p>
@@ -126,20 +102,19 @@ function VehiclesBody({ saveId, v }: { saveId: string; v: Vehicles }) {
       </Panel>
       <Panel title="Your cars" testId="vehicles-cars">
         <CarTable saveId={saveId} v={v} />
-        <p className="tst-muted" style={{ fontSize: 13 }}>
-          Make a car line from Products (category Electric vehicles), assemble it in a vehicle plant
-          or under a contract from Hardware, and set its design on its page here.
-        </p>
       </Panel>
       <Panel title="Vehicle plants" testId="vehicles-plants">
         {v.vehicle_plants.length === 0 ? (
-          <p className="tst-muted">You own no vehicle plants.</p>
+          <EmptyState title="No vehicle plants yet" testId="vehicles-plants-empty">
+            A vehicle plant is built from Hardware; until then a contract assembler builds your
+            cars.
+          </EmptyState>
         ) : (
           <ul style={{ margin: 0 }}>
             {v.vehicle_plants.map((p) => (
               <li key={p.facility_id}>
-                {p.name}: {p.cars_month.toLocaleString()} cars a month, {p.status}, ran{' '}
-                {p.run_units.toFixed(0)} last month (yield {pct(p.yield_rate, 0)})
+                {p.name}: {formatCount(p.cars_month)} cars a month, {p.status}, ran{' '}
+                {formatCount(p.run_units)} last month (yield {formatPercent(p.yield_rate, 0)})
               </li>
             ))}
           </ul>
@@ -158,15 +133,50 @@ function VehiclesBody({ saveId, v }: { saveId: string; v: Vehicles }) {
           <ul style={{ margin: 0 }}>
             {v.incidents.map((i) => (
               <li key={`${i.turn}-${i.product}-${i.region}`}>
-                {i.when}: {i.product} in {i.region} ({level(i.level)}), {i.cars_recalled.toFixed(0)}{' '}
-                cars recalled, {formatMoneyShort(i.cost_cents)}
+                {i.when}: {i.product} in {i.region} ({level(i.level)}),{' '}
+                {formatCount(i.cars_recalled)} cars recalled, {formatMoneyShort(i.cost_cents)}
               </li>
             ))}
           </ul>
         </Panel>
       )}
-    </>
+    </ScreenPage>
   );
+}
+
+function ChemistryTable({ v }: { v: Vehicles }) {
+  const columns = useMemo(
+    () =>
+      chemHelper.columns([
+        chemHelper.accessor('label', {
+          header: 'Chemistry',
+          meta: { term: 'vehicles.chemistry' },
+          cell: (c) => <Term term={`vehicles.${c.row.original.key}`}>{c.getValue()}</Term>,
+        }),
+        chemHelper.accessor('wh_per_kg', {
+          header: 'Wh/kg',
+          meta: { term: 'vehicles.wh_per_kg' },
+          cell: (c) => <NumberCell value={c.getValue()} />,
+        }),
+        chemHelper.accessor('cost_mult', {
+          header: 'Cost',
+          meta: { term: 'vehicles.cost_mult' },
+          cell: (c) => <RatioCell value={c.getValue()} />,
+        }),
+        chemHelper.accessor('range_mult', {
+          header: 'Range',
+          meta: { term: 'vehicles.range_mult' },
+          cell: (c) => <RatioCell value={c.getValue()} />,
+        }),
+      ]),
+    [],
+  );
+  const table = useGameTable('vehicles.chemistry-table', {
+    columns,
+    data: v.battery.chemistries,
+    getRowId: (r) => r.key,
+  });
+  return <DataTable table={table} label="Battery chemistries" />;
 }
 
 function RegionTable({ v }: { v: Vehicles }) {
@@ -177,16 +187,16 @@ function RegionTable({ v }: { v: Vehicles }) {
         regionHelper.accessor('ev_share', {
           header: 'EV share',
           meta: { term: 'vehicles.ev_share' },
-          cell: (c) => pct(c.getValue()),
+          cell: (c) => <PercentCell share={c.getValue()} />,
         }),
         regionHelper.accessor('ev_sales_year', {
           header: 'EVs a year',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         regionHelper.accessor('coverage', {
           header: 'Charging',
           meta: { term: 'vehicles.coverage' },
-          cell: (c) => pct(c.getValue(), 0),
+          cell: (c) => <PercentCell share={c.getValue()} digits={0} />,
         }),
         regionHelper.accessor((r) => r.subsidies.map((s) => s.title).join('; ') || '—', {
           id: 'subsidies',
@@ -194,7 +204,8 @@ function RegionTable({ v }: { v: Vehicles }) {
           meta: { term: 'vehicles.subsidy' },
         }),
         regionHelper.accessor(
-          (r) => r.tariffs.map((t) => `${pct(t.rate, 0)} on ${t.origin}`).join('; ') || '—',
+          (r) =>
+            r.tariffs.map((t) => `${formatPercent(t.rate, 0)} on ${t.origin}`).join('; ') || '—',
           { id: 'tariffs', header: 'Tariffs' },
         ),
         regionHelper.accessor((r) => r.approved_levels.map(level).join(', ') || '—', {
@@ -222,14 +233,14 @@ function RivalTable({ v }: { v: Vehicles }) {
           header: 'Price',
           cell: (c) => {
             const p = c.getValue();
-            return p == null ? 'not launched' : formatMoneyShort(p);
+            return p == null ? 'not launched' : <MoneyCell cents={p} form="short" />;
           },
         }),
         rivalHelper.accessor(
           (r) =>
             r.shares
               .filter((s) => s.share >= 0.005)
-              .map((s) => `${s.region.replaceAll('_', ' ')} ${pct(s.share, 0)}`)
+              .map((s) => `${s.region.replaceAll('_', ' ')} ${formatPercent(s.share, 0)}`)
               .join(', ') || '—',
           { id: 'shares', header: 'Shares of EV buyers' },
         ),
@@ -241,7 +252,14 @@ function RivalTable({ v }: { v: Vehicles }) {
     data: v.rivals,
     getRowId: (r) => String(r.company_id),
   });
-  return <DataTable table={table} label="Rival car makers" rowTestId="vehicle-rival-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Rival car makers"
+      rowTestId="vehicle-rival-row"
+      filter={{ placeholder: 'Maker or line  ( / )' }}
+    />
+  );
 }
 
 function CarTable({ saveId, v }: { saveId: string; v: Vehicles }) {
@@ -259,12 +277,12 @@ function CarTable({ saveId, v }: { saveId: string; v: Vehicles }) {
         carHelper.accessor('status', { header: 'Status' }),
         carHelper.accessor('range_km', {
           header: 'Range',
-          cell: (c) => `${c.getValue().toFixed(0)} km`,
+          cell: (c) => <NumberCell value={c.getValue()} suffix=" km" />,
         }),
         carHelper.accessor('level', { header: 'Autonomy', cell: (c) => level(c.getValue()) }),
         carHelper.accessor('units_last_month', {
           header: 'Sold last month',
-          cell: (c) => c.getValue().toFixed(0),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         carHelper.accessor('unit_cost_cents', {
           header: 'Unit cost',
@@ -282,7 +300,7 @@ function CarTable({ saveId, v }: { saveId: string; v: Vehicles }) {
         carHelper.accessor('software_share', {
           header: 'Software',
           meta: { term: 'vehicles.attach' },
-          cell: (c) => pct(c.getValue()),
+          cell: (c) => <PercentCell share={c.getValue()} />,
         }),
       ]),
     [saveId],
@@ -292,8 +310,27 @@ function CarTable({ saveId, v }: { saveId: string; v: Vehicles }) {
     data: v.cars,
     getRowId: (r) => String(r.product_id),
   });
-  if (v.cars.length === 0) return <p className="tst-muted">You make no cars yet.</p>;
-  return <DataTable table={table} label="Your cars" rowTestId="vehicle-car-row" />;
+  const how =
+    'Make a car line from Products (category Electric vehicles), assemble it in a vehicle plant or under a contract from Hardware, and set its design on its page here.';
+  if (v.cars.length === 0)
+    return (
+      <EmptyState title="No cars yet" testId="vehicles-cars-empty">
+        {how}
+      </EmptyState>
+    );
+  return (
+    <>
+      <DataTable
+        table={table}
+        label="Your cars"
+        rowTestId="vehicle-car-row"
+        filter={{ placeholder: 'Line or status  ( / )' }}
+      />
+      <p className="tst-muted" style={{ fontSize: 13 }}>
+        {how}
+      </p>
+    </>
+  );
 }
 
 function CellTable({ v }: { v: Vehicles }) {
@@ -305,9 +342,12 @@ function CellTable({ v }: { v: Vehicles }) {
         cellHelper.accessor('status', { header: 'Status' }),
         cellHelper.accessor('capacity_mwh', {
           header: 'MWh a month',
-          cell: (c) => c.getValue().toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
-        cellHelper.accessor('yield_rate', { header: 'Yield', cell: (c) => pct(c.getValue(), 0) }),
+        cellHelper.accessor('yield_rate', {
+          header: 'Yield',
+          cell: (c) => <PercentCell share={c.getValue()} digits={0} />,
+        }),
         cellHelper.accessor('unit_cents', {
           header: 'Cost a kWh',
           cell: (c) =>
@@ -328,7 +368,12 @@ function CellTable({ v }: { v: Vehicles }) {
     data: v.cell_plants,
     getRowId: (r) => String(r.facility_id),
   });
-  if (v.cell_plants.length === 0) return <p className="tst-muted">You own no cell plants.</p>;
+  if (v.cell_plants.length === 0)
+    return (
+      <EmptyState title="No cell plants yet" testId="vehicles-cell-plants-empty">
+        Build one below; your group&apos;s lithium supplies it first.
+      </EmptyState>
+    );
   return <DataTable table={table} label="Cell plants" rowTestId="cell-plant-row" />;
 }
 
@@ -338,15 +383,18 @@ function ChargingTable({ saveId, v }: { saveId: string; v: Vehicles }) {
     () =>
       chargeHelper.columns([
         chargeHelper.accessor('name', { header: 'Network' }),
-        chargeHelper.accessor('chargers', { header: 'Chargers' }),
+        chargeHelper.accessor('chargers', {
+          header: 'Chargers',
+          cell: (c) => <NumberCell value={c.getValue()} />,
+        }),
         chargeHelper.accessor('status', { header: 'Status' }),
         chargeHelper.accessor('kwh_sold', {
           header: 'kWh sold',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         chargeHelper.accessor('revenue_cents', {
           header: 'Revenue',
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         chargeHelper.display({
           id: 'access',
@@ -375,7 +423,12 @@ function ChargingTable({ saveId, v }: { saveId: string; v: Vehicles }) {
     data: v.charging,
     getRowId: (r) => String(r.facility_id),
   });
-  if (v.charging.length === 0) return <p className="tst-muted">You run no charging networks.</p>;
+  if (v.charging.length === 0)
+    return (
+      <EmptyState title="No charging networks yet" testId="vehicles-charging-empty">
+        Build a network below, open to every EV or exclusive to your cars.
+      </EmptyState>
+    );
   return <DataTable table={table} label="Charging networks" rowTestId="charging-row" />;
 }
 
@@ -515,83 +568,39 @@ export function VehicleCarScreen() {
 
 function CarBody({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles }) {
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <Link to={`/game/${saveId}/products/${car.product_id}`} data-testid="car-product-link">
-            Product page (price, team, launch)
-          </Link>
-        }
-      >
-        {car.name}
-      </ScreenTitle>
+    <ScreenPage
+      title={car.name}
+      actions={
+        <Link to={`/game/${saveId}/products/${car.product_id}`} data-testid="car-product-link">
+          Product page (price, team, launch)
+        </Link>
+      }
+    >
       <Panel title="Design" testId="car-design">
         <p data-testid="car-summary" style={{ margin: '0 0 8px' }}>
-          {car.spec.pack_kwh} kWh {car.spec.chemistry.toUpperCase()}, {car.range_km.toFixed(0)} km,{' '}
-          {car.spec.charge_kw} kW charging, autonomy {level(car.level)} (capable{' '}
+          {car.spec.pack_kwh} kWh {car.spec.chemistry.toUpperCase()}, {formatCount(car.range_km)}{' '}
+          km, {car.spec.charge_kw} kW charging, autonomy {level(car.level)} (capable{' '}
           {level(car.capable_level)}), {car.spec.platform} platform, cells{' '}
           {car.spec.cells === 'own' ? 'from your own plants' : car.spec.cells}; {car.status}.
         </p>
         <SpecForm saveId={saveId} car={car} v={v} />
       </Panel>
       <Panel title="Cost of a car" testId="car-cost">
-        <table className="tst-table" style={{ width: '100%' }}>
-          <tbody>
-            {car.unit_cost.map((l) => (
-              <tr key={l.line} data-testid="car-cost-line">
-                <td>{l.line}</td>
-                <td className="tst-num">{formatMoney(Math.round(l.cents))}</td>
-              </tr>
-            ))}
-            <tr>
-              <td>
-                <strong>Total</strong>
-              </td>
-              <td className="tst-num" data-testid="car-unit-cost">
-                <strong>{formatMoney(Math.round(car.unit_cost_cents))}</strong>{' '}
-                <Explain metric="car_unit_cost" entity={car.product_id} label="unit cost" />
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <CostTable car={car} />
+        <p style={{ margin: '8px 0 0' }}>
+          <strong>Total </strong>
+          <span className="tst-num" data-testid="car-unit-cost">
+            <strong>{formatMoney(Math.round(car.unit_cost_cents))}</strong>{' '}
+            <Explain metric="car_unit_cost" entity={car.product_id} label="unit cost" />
+          </span>
+        </p>
         <p className="tst-muted" style={{ fontSize: 13 }}>
           Price {car.price_cents == null ? 'not set' : formatMoney(car.price_cents)}; sold{' '}
-          {car.units_last_month.toFixed(0)} last month; {car.customers.toFixed(0)} on the road.
+          {formatCount(car.units_last_month)} last month; {formatCount(car.customers)} on the road.
         </p>
       </Panel>
       <Panel title="Subsidies" testId="car-eligibility">
-        {car.eligibility.length === 0 ? (
-          <p className="tst-muted">No subsidy runs where this line sells.</p>
-        ) : (
-          <table className="tst-table" style={{ width: '100%' }}>
-            <thead>
-              <tr>
-                <th>
-                  <Term term="vehicles.region">Region</Term>
-                </th>
-                <th>
-                  <Term term="vehicles.subsidy">Scheme</Term>
-                </th>
-                <th>
-                  <Term term="vehicles.amount">Amount</Term>
-                </th>
-                <th>
-                  <Term term="vehicles.eligible">Eligible</Term>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {car.eligibility.map((e) => (
-                <tr key={`${e.region}-${e.scheme}`} data-testid="eligibility-row">
-                  <td>{e.region.replaceAll('_', ' ')}</td>
-                  <td>{e.scheme}</td>
-                  <td className="tst-num">{formatMoney(e.amount_cents)}</td>
-                  <td>{e.eligible ? 'eligible' : `not eligible: ${e.failed.join('; ')}`}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <EligibilityTable car={car} />
       </Panel>
       <Panel title="Autonomy by region" testId="car-autonomy">
         <ul style={{ margin: 0 }}>
@@ -606,7 +615,7 @@ function CarBody({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles }
           ))}
         </ul>
         <p className="tst-muted" style={{ fontSize: 13 }}>
-          Your autonomy lead is {v.options.autonomy_lead.toFixed(1)}. Levels:{' '}
+          Your autonomy lead is {formatCount(v.options.autonomy_lead, 1)}. Levels:{' '}
           {v.options.levels
             .filter((l) => l.key !== 'none')
             .map((l) => (
@@ -620,8 +629,8 @@ function CarBody({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles }
       <Panel title="Software" testId="car-software">
         <p style={{ margin: 0 }}>
           {formatMoney(car.software_cents_last_month)} of subscriptions last month;{' '}
-          <span data-testid="car-software-share">{pct(car.software_share)}</span> of the line&apos;s
-          revenue to date (<Term term="vehicles.attach">attach rate</Term> by platform).
+          <span data-testid="car-software-share">{formatPercent(car.software_share)}</span> of the
+          line&apos;s revenue to date (<Term term="vehicles.attach">attach rate</Term> by platform).
         </p>
         {car.history.length > 0 && (
           <p className="tst-muted" style={{ fontSize: 13 }}>
@@ -630,13 +639,70 @@ function CarBody({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles }
               .slice(-6)
               .map(
                 (h) =>
-                  `${turnLabel(h.turn)} ${h.units.toFixed(0)} cars, ${formatMoneyShort(h.software_cents)} software`,
+                  `${turnLabel(h.turn)} ${formatCount(h.units)} cars, ${formatMoneyShort(h.software_cents)} software`,
               )
               .join('; ')}
           </p>
         )}
       </Panel>
-    </>
+    </ScreenPage>
+  );
+}
+
+function CostTable({ car }: { car: MyCar }) {
+  const columns = useMemo(
+    () =>
+      costHelper.columns([
+        costHelper.accessor('line', { header: 'Line' }),
+        costHelper.accessor('cents', {
+          header: 'A car',
+          cell: (c) => <MoneyCell cents={Math.round(c.getValue())} form="cents" />,
+        }),
+      ]),
+    [],
+  );
+  const table = useGameTable('vehicle-car.cost-table', {
+    columns,
+    data: car.unit_cost,
+    getRowId: (r) => r.line,
+  });
+  return <DataTable table={table} label="Cost of a car" rowTestId="car-cost-line" />;
+}
+
+function EligibilityTable({ car }: { car: MyCar }) {
+  const columns = useMemo(
+    () =>
+      eligHelper.columns([
+        eligHelper.accessor((e) => e.region.replaceAll('_', ' '), {
+          id: 'region',
+          header: 'Region',
+          meta: { term: 'vehicles.region' },
+        }),
+        eligHelper.accessor('scheme', { header: 'Scheme', meta: { term: 'vehicles.subsidy' } }),
+        eligHelper.accessor('amount_cents', {
+          header: 'Amount',
+          meta: { term: 'vehicles.amount' },
+          cell: (c) => <MoneyCell cents={c.getValue()} form="cents" />,
+        }),
+        eligHelper.accessor(
+          (e) => (e.eligible ? 'eligible' : `not eligible: ${e.failed.join('; ')}`),
+          { id: 'eligible', header: 'Eligible', meta: { term: 'vehicles.eligible' } },
+        ),
+      ]),
+    [],
+  );
+  const table = useGameTable('vehicle-car.subsidy-table', {
+    columns,
+    data: car.eligibility,
+    getRowId: (r) => `${r.region}-${r.scheme}`,
+  });
+  return (
+    <DataTable
+      table={table}
+      label="Subsidies"
+      rowTestId="eligibility-row"
+      empty="No subsidy runs where this line sells."
+    />
   );
 }
 
