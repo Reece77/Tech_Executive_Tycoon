@@ -7,6 +7,9 @@ predict each shard's job minutes. The slowest shard over 70% of its job's limit 
 cure is a rebalance (`make test-durations`, the nightly's `e2e-durations.json`) or a fifth shard,
 never a longer limit (docs/ci.md).
 
+M59b: the nightly's shards too, from `tests/nightly_times.json`, the Makefile's NIGHTLY_SHARDS
+and nightly.yml's limit (`tests/nightly_shards.py` splits them).
+
 The backend split is tests/conftest.py's `shard_of`; the Playwright split is
 frontend/e2e/shard-reporter.ts's `assignShards`, which `playwright_shards` below repeats (keep
 the two in step).
@@ -16,17 +19,20 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import warnings
 from pathlib import Path
 
 import pytest
 import yaml
 
-from tests.conftest import CHECK_TESTS, DURATIONS_FILE, SHARD_OVERHEAD_S, shard_of
+from tests import nightly_shards
+from tests.conftest import CHECK_TESTS, DURATIONS_FILE, NIGHTLY_LINKS, SHARD_OVERHEAD_S, shard_of
 
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOWS = REPO / ".github" / "workflows"
 E2E_DIR = REPO / "frontend" / "e2e"
+MAKEFILE = REPO / "Makefile"
 
 WARN_SHARE = 0.70  # of the job's limit: a warning in the job summary
 FAIL_SHARE = 0.90  # of the job's limit: the test fails
@@ -45,6 +51,9 @@ FAIL_SHARE = 0.90  # of the job's limit: the test fails
 CHECK_FACTOR = 28.3 / 66.2
 CHECK_FIXED_MIN = 1.7
 CHECK_EXTRA_MIN = {1: 1.1, 2: 0.3, 3: 1.0}  # mypy and ruff; the API sync; the front end
+# Nightly shard minutes on CI (M59b): NIGHTLY_FIXED_MIN (checkout, uv sync and two collections of
+# the suite, one a part) plus the plan's predicted seconds (tests/nightly_shards.py).
+NIGHTLY_FIXED_MIN = 3.0
 # Playwright shard minutes on CI: E2E_FIXED_MIN (setup, Chromium, the three servers, teardown;
 # main's d6d61fb spent 3.2 minutes outside its tests) plus the shard's summed file minutes.
 E2E_FIXED_MIN = 3.2
@@ -132,6 +141,95 @@ def test_check_shards_fit_their_limit(request: pytest.FixtureRequest) -> None:
     _report(*verdict("check", backend_minutes(nodeids, durations, shards), limit))
 
 
+def nightly_job() -> tuple[int, int]:
+    """(NIGHTLY_SHARDS, the nightly job's timeout-minutes); the matrix must list each shard."""
+    shards = int(re.search(r"^NIGHTLY_SHARDS \?= (\d+)$", MAKEFILE.read_text(), re.M).group(1))  # type: ignore[union-attr]
+    spec = yaml.safe_load((WORKFLOWS / "nightly.yml").read_text())["jobs"]["nightly"]
+    parts = [p for p in spec["strategy"]["matrix"]["part"] if p.startswith("nightly-ci")]
+    assert parts == [f"nightly-ci SHARD={k}" for k in range(1, shards + 1)], parts
+    return shards, int(spec["timeout-minutes"])
+
+
+def nightly_minutes(links: dict[str, list[str]], shards: int) -> list[float]:
+    split = nightly_shards.plan(nightly_shards.groups(links), nightly_shards.load_times(), shards)
+    return [NIGHTLY_FIXED_MIN + s / 60 for s in split.seconds]
+
+
+def test_nightly_shards_fit_their_limit(request: pytest.FixtureRequest) -> None:
+    links = request.config.stash.get(NIGHTLY_LINKS, {})
+    if len(request.config.stash.get(CHECK_TESTS, [])) < 1000 or len(links) < 100:
+        pytest.skip("a partial run: the guard needs the whole collection")
+    shards, limit = nightly_job()
+    _report(*verdict("nightly", nightly_minutes(links, shards), limit))
+
+
+def test_every_nightly_test_has_a_measured_time(request: pytest.FixtureRequest) -> None:
+    """A new nightly test counts as pooled, at the mean, until the nightly measures it: a
+    warning; so is a time for a test that is gone."""
+    links = request.config.stash.get(NIGHTLY_LINKS, {})
+    if len(request.config.stash.get(CHECK_TESTS, [])) < 1000 or len(links) < 100:
+        pytest.skip("a partial run: the guard needs the whole collection")
+    times = nightly_shards.load_times()
+    missing = sorted(n for n in links if n not in times)
+    gone = sorted(n for n in times if n not in links)
+    if missing or gone:
+        _report("warn", f"nightly_times.json: no time for {missing}, times for removed {gone}")
+
+
+def test_the_nightly_together_prefixes_still_name_tests(request: pytest.FixtureRequest) -> None:
+    links = request.config.stash.get(NIGHTLY_LINKS, {})
+    if len(links) < 100:
+        pytest.skip("a partial run: the guard needs the whole collection")
+    for prefix in nightly_shards.TOGETHER:
+        assert sum(n.startswith(prefix) for n in links) >= 2, prefix
+
+
+WEEKLY_TIMES = Path(__file__).resolve().parents[1] / "weekly_times.json"
+
+
+def weekly_jobs() -> dict[str, int]:
+    """Every job weekly.yml runs on its schedule, by its display name, with its limit."""
+    jobs = yaml.safe_load((WORKFLOWS / "weekly.yml").read_text())["jobs"]
+    out: dict[str, int] = {}
+    parts = re.search(r"'(\[.*\])'", jobs["weekly"]["strategy"]["matrix"]["part"])
+    assert parts is not None, "weekly.yml's default parts"
+    for part in json.loads(parts.group(1)):
+        out[f"weekly ({part})"] = int(jobs["weekly"]["timeout-minutes"])
+    play = jobs["play"]["strategy"]["matrix"]
+    for shard in play["shard"]:
+        for part in play["part"]:
+            out[f"weekly play ({shard} {part})"] = int(jobs["play"]["timeout-minutes"])
+    for part in jobs["judge"]["strategy"]["matrix"]["part"]:
+        out[f"weekly ({part})"] = int(jobs["judge"]["timeout-minutes"])
+    return out
+
+
+def test_weekly_jobs_fit_their_limit() -> None:
+    """M59b: each weekly job's slowest measured minutes (tests/weekly_times.json, from
+    tools/ci_measure.py --weekly-out) against its limit; a job without a time is a warning."""
+    minutes = json.loads(WEEKLY_TIMES.read_text())
+    jobs = weekly_jobs()
+    missing = sorted(j for j in jobs if j not in minutes)
+    if missing:
+        _report("warn", f"weekly_times.json: no time for {missing}")
+    limits = set(jobs.values())
+    assert len(limits) == 1, limits
+    timed = {j: minutes[j] for j in jobs if j in minutes}
+    slowest = max(timed, key=lambda j: timed[j])
+    _report(*verdict(f"weekly (slowest: {slowest})", list(timed.values()), limits.pop()))
+
+
+def test_the_weekly_judges_are_the_played_shards() -> None:
+    jobs = yaml.safe_load((WORKFLOWS / "weekly.yml").read_text())["jobs"]
+    assert (
+        jobs["judge"]["strategy"]["matrix"]["part"] == jobs["play"]["strategy"]["matrix"]["shard"]
+    )
+    seeds = {i["shard"]: i["seeds"] for i in jobs["play"]["strategy"]["matrix"]["include"]}
+    make = MAKEFILE.read_text()
+    for shard, lo_hi in seeds.items():  # the judge loads the files its play jobs save
+        assert re.search(rf"^{shard}:\n\t.*SEEDS={lo_hi} \$\(call PLAYED,", make, re.M), shard
+
+
 def test_e2e_shards_fit_their_limit() -> None:
     shards, limit = _job("e2e.yml", "shard")
     seconds = json.loads((E2E_DIR / "durations.json").read_text())
@@ -178,3 +276,48 @@ def test_the_e2e_split_covers_every_file_once() -> None:
     split = playwright_shards(files, seconds, 4)
     assert sorted(split) == files
     assert set(split.values()) == {0, 1, 2, 3}
+
+
+T = nightly_shards.Times
+
+
+def test_nightly_groups_join_shared_fixtures_and_together_prefixes() -> None:
+    m37 = "tests/balance/test_m37_balance.py::"
+    links = {
+        "tests/a.py::t1": ["results"],
+        "tests/a.py::t2": ["results"],
+        "tests/a.py::t3": [],
+        "tests/b.py::t1": ["results"],  # the same name in another file is another fixture
+        f"{m37}test_52_5_target_1_x[standard]": [],
+        f"{m37}test_52_5_target_1_y[dynasty]": [],
+        f"{m37}test_52_5_targets_2_to_4": [],
+    }
+    g = nightly_shards.groups(links)
+    assert g["tests/a.py::t1"] == g["tests/a.py::t2"] != g["tests/a.py::t3"]
+    assert g["tests/b.py::t1"] != g["tests/a.py::t1"]
+    assert g[f"{m37}test_52_5_target_1_x[standard]"] == g[f"{m37}test_52_5_target_1_y[dynasty]"]
+    assert g[f"{m37}test_52_5_targets_2_to_4"] == f"{m37}test_52_5_targets_2_to_4"
+
+
+def test_the_nightly_plan_runs_pooled_tests_alone_and_balances() -> None:
+    links: dict[str, list[str]] = {f"tests/p{i}.py::t": [] for i in range(6)}
+    links |= {f"tests/s{i}.py::t": [] for i in range(8)}
+    links["tests/new.py::t"] = []
+    times = {f"tests/p{i}.py::t": T(1000.0 + i, 3900.0) for i in range(6)}
+    times |= {f"tests/s{i}.py::t": T(400.0, 390.0) for i in range(8)}
+    split = nightly_shards.plan(nightly_shards.groups(links), times, 3)
+    assert sorted(split.shard) == sorted(links)
+    assert all(split.pooled[f"tests/p{i}.py::t"] for i in range(6))
+    assert not any(split.pooled[f"tests/s{i}.py::t"] for i in range(8))
+    assert split.pooled["tests/new.py::t"]  # unmeasured: pooled, at the mean
+    # 6 pooled (6015 s) + one at the mean (~657 s) + 8 x 400 s over 4 workers, on 3 shards
+    assert max(split.seconds) - min(split.seconds) < 1100
+    assert split == nightly_shards.plan(nightly_shards.groups(links), times, 3)
+
+
+def test_a_serial_file_stays_on_one_shard() -> None:
+    links: dict[str, list[str]] = {f"tests/s.py::t{i}": [] for i in range(8)}
+    times = {n: T(100.0, 100.0) for n in links}
+    split = nightly_shards.plan(nightly_shards.groups(links), times, 4)
+    assert len(set(split.shard.values())) == 1  # --dist loadfile: a file is one unit
+    assert max(split.seconds) == 800.0  # the file's 800 s on one worker, not 800 / 4
