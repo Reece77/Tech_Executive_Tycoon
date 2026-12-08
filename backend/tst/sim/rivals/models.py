@@ -6,8 +6,10 @@ key people (persons with an employment at the rival) plus workforce pools per fu
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
+
+from tst.sim.hidden import HIDDEN
 
 type Function = Literal["builder", "seller", "marketer"]
 type EffectKind = Literal["feature_push", "quality_push", "brand_push", "cut_costs", "builder_left"]
@@ -59,7 +61,7 @@ class PoachApproach:
     id: int
     rival_id: int
     person_id: int
-    offer_cents: int
+    offer_cents: int = field(metadata=HIDDEN)
     made_turn: int
     status: ApproachStatus = "pending"
     resolved_turn: int | None = None

@@ -12,7 +12,9 @@ API or a prompt (their effects do: morale, walks); seeded rows are engine-only u
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from tst.sim.hidden import HIDDEN
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,10 +72,10 @@ class CreativeLead:
     past titles, and the overall deal (`company_id` while signed)."""
 
     person_id: int
-    creative: float
-    vision: float
-    ego: float  # hidden
-    loyalty: float  # hidden
+    creative: float = field(metadata=HIDDEN)
+    vision: float = field(metadata=HIDDEN)
+    ego: float = field(metadata=HIDDEN)  # hidden
+    loyalty: float = field(metadata=HIDDEN)  # hidden
     reputation: float = 0.0
     creative_off: float = 0.0  # the shown range's centre is creative + this x its half-width
     vision_off: float = 0.0

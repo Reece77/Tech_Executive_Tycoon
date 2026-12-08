@@ -7,8 +7,10 @@ before December announces it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
+
+from tst.sim.hidden import HIDDEN
 
 type OrderStatus = Literal["open", "done", "lost", "cancelled"]
 type ProgrammeStatus = Literal["running", "succeeded", "failed", "stopped"]
@@ -32,7 +34,7 @@ class ToolOrder:
     price_cents: int = 0  # a tool's price, locked at the order
     prepaid: bool = False
     prepaid_cents: int = 0  # a stock order's prepayment, held in 1530 until delivery
-    jitter: float = 0.0  # hidden
+    jitter: float = field(default=0.0, metadata=HIDDEN)  # hidden
     status: OrderStatus = "open"
     done_turn: int | None = None
 
@@ -85,9 +87,9 @@ class Programme:
     attempt: int
     started_turn: int
     funding: float
-    work: float  # hidden
-    overrun: float  # hidden
-    success_u: float  # hidden
+    work: float = field(metadata=HIDDEN)  # hidden
+    overrun: float = field(metadata=HIDDEN)  # hidden
+    success_u: float = field(metadata=HIDDEN)  # hidden
     progress: float = 0.0  # months of work done
     spent_cents: int = 0
     status: ProgrammeStatus = "running"

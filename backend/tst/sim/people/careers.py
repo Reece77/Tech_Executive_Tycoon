@@ -14,16 +14,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from tst.sim.hidden import HIDDEN
+
 
 @dataclass(frozen=True, slots=True)
 class CareerRecord:
     person_id: int
     company_id: int
-    ambitions: tuple[str, ...]  # HIDDEN: one or two of careers_config.AMBITIONS
+    # HIDDEN: one or two of careers_config.AMBITIONS
+    ambitions: tuple[str, ...] = field(metadata=HIDDEN)
     drawn_turn: int  # the month they were stored
     level: str  # their level last month (a promotion is a level above it)
     level_since: int  # the month they reached it
-    ca_mark: float  # HIDDEN: true CA at the year's mark (68.3 learning)
+    ca_mark: float = field(metadata=HIDDEN)  # HIDDEN: true CA at the year's mark (68.3)
     mark_turn: int
     joined_turn: int
     last_launch_turn: int | None = None  # a product their unit works on went live
