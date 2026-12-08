@@ -153,7 +153,6 @@ const PENDING = new Set<string>([
   'people',
   'products',
   'industries',
-  'chain',
   'finance',
   'world',
 ]);
