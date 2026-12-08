@@ -2,10 +2,12 @@ import { Alert, Button, Checkbox, NumberInput, Select, Slider } from '@mantine/c
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
+import { NumberCell, PercentCell } from '../components/Cells';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
   useEquipment,
@@ -18,13 +20,14 @@ import {
   type ToolGeneration,
   type ToolOrder,
 } from '../hooks/equipment';
-import { formatMoneyWhole } from '../lib/format';
+import { formatCount, formatMoneyWhole, formatPercent } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const genHelper = createColumnHelper<GameTableFeatures, ToolGeneration>();
 const orderHelper = createColumnHelper<GameTableFeatures, ToolOrder>();
-const pct = (v: number | null | undefined) =>
-  v === null || v === undefined ? '—' : `${(v * 100).toFixed(0)}%`;
+/** A share as a whole percentage, or a dash when the API sends none. */
+const share = (v: number | null | undefined) =>
+  v === null || v === undefined ? '—' : formatPercent(v, 0);
 
 /** Equipment (M33, formulas.md 47): ASML's tool generations, prices and order book; your orders
  * and their place in the queue as a range of months; stock, controls and the lithography
@@ -52,14 +55,10 @@ function Body({ saveId, x }: { saveId: string; x: Equipment }) {
   const error = order.error ?? prepay.error ?? start.error ?? stop.error;
   const busy = order.isPending || prepay.isPending || start.isPending || stop.isPending;
   return (
-    <>
-      <Link to={`/game/${saveId}/chips/fabs`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Fabs
-      </Link>
-      <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Equipment</h1>
-      <p className="tst-muted" style={{ fontSize: 12, margin: 0 }} data-testid="equipment-note">
-        {x.note}
-      </p>
+    <ScreenPage
+      subtitle={<span data-testid="equipment-note">{x.note}</span>}
+      testId="equipment-page"
+    >
       {error && (
         <Alert color="warn" data-testid="equipment-error">
           {error.message}
@@ -71,9 +70,10 @@ function Body({ saveId, x }: { saveId: string; x: Equipment }) {
       <OrderPanel x={x} busy={busy} onOrder={(b) => order.mutate(b)} />
       <Panel title="Your orders" testId="equipment-orders">
         {x.orders.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 12, margin: 0 }}>
-            No tool orders. A fab at an EUV node orders its tools when you build or convert it.
-          </p>
+          <EmptyState title="No tool orders yet" testId="equipment-orders-empty">
+            A fab at an EUV node orders its tools when you build or convert it; or order tools into
+            stock above.
+          </EmptyState>
         ) : (
           <Orders rows={x.orders} busy={busy} onPrepay={(id) => prepay.mutate(id)} />
         )}
@@ -92,9 +92,9 @@ function Body({ saveId, x }: { saveId: string; x: Equipment }) {
       )}
       <Panel title="Controls on tools" testId="equipment-controls">
         {x.controls.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 12, margin: 0 }}>
-            No controls on lithography tools yet.
-          </p>
+          <EmptyState title="No controls on tools yet" testId="equipment-controls-empty">
+            Export controls on lithography tools appear here when a government imposes them.
+          </EmptyState>
         ) : (
           <ul style={{ fontSize: 13, margin: 0 }}>
             {x.controls.map((c) => (
@@ -112,7 +112,7 @@ function Body({ saveId, x }: { saveId: string; x: Equipment }) {
         onStart={(stage, funding) => start.mutate({ stage, funding })}
         onStop={(stage) => stop.mutate(stage)}
       />
-    </>
+    </ScreenPage>
   );
 }
 
@@ -139,9 +139,12 @@ function Generations({ rows }: { rows: ToolGeneration[] }) {
         genHelper.accessor('model', { header: 'Model' }),
         genHelper.accessor('wph', {
           header: () => <Term term="equipment.throughput">Wafers an hour</Term>,
-          cell: ({ getValue }) => getValue().toFixed(0),
+          cell: ({ getValue }) => <NumberCell value={getValue()} />,
         }),
-        genHelper.accessor('uptime', { header: 'Uptime', cell: ({ getValue }) => pct(getValue()) }),
+        genHelper.accessor('uptime', {
+          header: 'Uptime',
+          cell: ({ getValue }) => <PercentCell share={getValue()} digits={0} />,
+        }),
         genHelper.accessor('price_cents', {
           header: 'Price',
           cell: ({ row }) =>
@@ -222,7 +225,7 @@ function OrderPanel({
         />
         <Checkbox
           size="xs"
-          label={`Prepay ${pct(x.prepay_share)} (moves the order up)`}
+          label={`Prepay ${share(x.prepay_share)} (moves the order up)`}
           data-testid="equipment-prepay-new"
           checked={prepay}
           onChange={(e) => setPrepay(e.currentTarget.checked)}
@@ -322,7 +325,7 @@ function Programme({
         real chance a stage never works. Prototype tools start slower and less reliable than
         ASML&apos;s and improve as more are installed.
         {p.unlocked
-          ? ` Lithography level ${p.level.toFixed(0)}; ${p.researchers} researchers on lithography.`
+          ? ` Lithography level ${formatCount(p.level)}; ${p.researchers} researchers on lithography.`
           : ` ${p.unlock_reason ?? ''}`}
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: 420 }}>
@@ -337,7 +340,7 @@ function Programme({
           onChange={setFunding}
           style={{ flex: 1 }}
         />
-        <span style={{ fontSize: 12, width: 48 }}>{pct(funding)}</span>
+        <span style={{ fontSize: 12, width: 48 }}>{share(funding)}</span>
       </div>
       {p.stages.map((s) => (
         <Stage key={s.key} s={s} busy={busy} funding={funding} onStart={onStart} onStop={onStop} />
@@ -347,8 +350,8 @@ function Programme({
           {p.own_tools.map((t) => (
             <li key={t.stage}>
               {t.stage}: {t.made} made ({t.per_year} a year), {t.in_stock} in stock, {t.installed}{' '}
-              installed, {t.sold} sold; throughput {pct(t.throughput)} of ASML&apos;s, yield{' '}
-              {t.yield_cut.toFixed(1)} points lower, maturity {pct(t.maturity)}
+              installed, {t.sold} sold; throughput {share(t.throughput)} of ASML&apos;s, yield{' '}
+              {formatCount(t.yield_cut, 1)} points lower, maturity {share(t.maturity)}
             </li>
           ))}
         </ul>
@@ -372,12 +375,12 @@ function Stage({
 }) {
   const facts =
     s.status === 'running'
-      ? `running since ${s.started_label} (${s.months_running} months, attempt ${s.attempt}): ${formatMoneyWhole(s.spent_cents)} spent at ${pct(s.funding)} funding; expected to end ${s.end_window_label}`
+      ? `running since ${s.started_label} (${s.months_running} months, attempt ${s.attempt}): ${formatMoneyWhole(s.spent_cents)} spent at ${share(s.funding)} funding; expected to end ${s.end_window_label}`
       : s.status === 'succeeded'
-        ? `works: first tools at ${pct(s.throughput)} of ASML's throughput, ${s.yield_cut?.toFixed(0)} yield points lower`
+        ? `works: first tools at ${share(s.throughput)} of ASML's throughput, ${s.yield_cut === null || s.yield_cut === undefined ? '—' : formatCount(s.yield_cut)} yield points lower`
         : s.status === 'failed'
           ? `failed after ${s.months_running} months and ${formatMoneyWhole(s.spent_cents)}`
-          : `estimate ${formatMoneyWhole(s.cost_cents)} over ${s.months_low}-${s.months_high} months (${formatMoneyWhole(s.reference_cents)} a month); needs level ${s.level.toFixed(0)} and ${s.staff} researchers${s.after_stage ? `, after ${s.after_stage}` : ''}`;
+          : `estimate ${formatMoneyWhole(s.cost_cents)} over ${s.months_low}-${s.months_high} months (${formatMoneyWhole(s.reference_cents)} a month); needs level ${formatCount(s.level)} and ${s.staff} researchers${s.after_stage ? `, after ${s.after_stage}` : ''}`;
   return (
     <div
       style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '4px 0', fontSize: 13 }}

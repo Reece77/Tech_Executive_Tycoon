@@ -4,7 +4,9 @@ import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { MoneyCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
 import { Explain } from '../components/Explain';
 import { Term } from '../components/Term';
 import {
@@ -20,7 +22,7 @@ import {
   type RivalMiner,
 } from '../hooks/mining';
 import { formatGrade } from '../lib/exploration';
-import { formatMoneyWhole, humanize } from '../lib/format';
+import { formatCount, formatMoneyWhole, humanize } from '../lib/format';
 import {
   formatPerPound,
   formatPerTonne,
@@ -69,44 +71,41 @@ function Body({ saveId, x }: { saveId: string; x: Mines }) {
   );
   const mine = x.mines.find((m) => m.id === selected) ?? x.mines[0] ?? null;
   return (
-    <>
-      <div style={{ display: 'flex', gap: 12, fontSize: 13 }}>
-        <Link to={`/game/${saveId}/products`} style={{ textDecoration: 'none' }}>
-          ← Products
-        </Link>
-        <Link to={`/game/${saveId}/resources/exploration`} style={{ textDecoration: 'none' }}>
-          Exploration
-        </Link>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Mines</h1>
-        <span className="tst-muted" style={{ fontSize: 12 }}>
-          {x.turn_label}. A mine is a long, risky bet on a price you don&apos;t control. Reserves
-          are the resource estimate&apos;s range; the deposit&apos;s truth and a build&apos;s{' '}
-          <Term term="mining.overrun">overrun</Term> are never shown until revealed.
-        </span>
-      </div>
+    <ScreenPage
+      subtitle={x.turn_label}
+      side={
+        <Panel title="Group companies" testId="companies-panel">
+          <CompaniesTable companies={x.companies} regions={x.regions} />
+          <p style={{ fontSize: 13, margin: '4px 0' }}>
+            <Link to={`/game/${saveId}/group`} data-testid="found-link">
+              Found a subsidiary on the Group screen
+            </Link>
+            <span className="tst-muted"> (Finance, Group), then move projects into it here.</span>
+          </p>
+          <TransferForm x={x} busy={act.isPending} onAct={run} />
+        </Panel>
+      }
+      testId="mines-page"
+    >
+      <p className="tst-muted" style={{ fontSize: 12, margin: 0 }}>
+        A mine is a long, risky bet on a price you don&apos;t control. Reserves are the resource
+        estimate&apos;s range; the deposit&apos;s truth and a build&apos;s{' '}
+        <Term term="mining.overrun">overrun</Term> are never shown until revealed.
+      </p>
       {act.error && (
         <Alert color="warn" data-testid="mines-error">
           {act.error.message}
         </Alert>
       )}
-      <Panel title="Group companies" testId="companies-panel">
-        <CompaniesTable companies={x.companies} />
-        <p style={{ fontSize: 13, margin: '4px 0' }}>
-          <Link to={`/game/${saveId}/group`} data-testid="found-link">
-            Found a subsidiary on the Group screen
-          </Link>
-          <span className="tst-muted"> (Finance → Group), then move projects into it here.</span>
-        </p>
-        <TransferForm x={x} busy={act.isPending} onAct={run} />
-      </Panel>
       <Panel title="Build a mine" testId="quotes-panel">
         {x.quotes.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 13 }}>
-            No permitted project without a mine. Take a project to a permit on the Exploration
-            screen.
-          </p>
+          <EmptyState
+            title="No permitted project without a mine"
+            testId="quotes-empty"
+            action={<Link to={`/game/${saveId}/resources/exploration`}>Go to Exploration</Link>}
+          >
+            Take a project to a permit on the Exploration screen.
+          </EmptyState>
         ) : (
           <QuotesTable
             quotes={x.quotes}
@@ -118,9 +117,9 @@ function Body({ saveId, x }: { saveId: string; x: Mines }) {
       </Panel>
       <Panel title="Mines" testId="mines-panel">
         {x.mines.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 13 }}>
-            No mines yet.
-          </p>
+          <EmptyState title="No mines yet" testId="mines-empty">
+            Build one on a permitted project above.
+          </EmptyState>
         ) : (
           <MinesTable mines={x.mines} onSelect={setSelected} />
         )}
@@ -160,7 +159,7 @@ function Body({ saveId, x }: { saveId: string; x: Mines }) {
           {x.regions
             .map(
               (r) =>
-                `${r.label}: royalty ${formatShare(r.royalty_rate)}, nationalism ${r.resource_nationalism.toFixed(2)}`,
+                `${r.label}: royalty ${formatShare(r.royalty_rate)}, nationalism ${formatCount(r.resource_nationalism, 2)}`,
             )
             .join(' · ')}
         </p>
@@ -169,11 +168,17 @@ function Body({ saveId, x }: { saveId: string; x: Mines }) {
       <Panel title="Rival miners" testId="rivals-panel">
         <RivalsTable rivals={x.rivals} />
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
-function CompaniesTable({ companies }: { companies: MiningCompany[] }) {
+function CompaniesTable({
+  companies,
+  regions,
+}: {
+  companies: MiningCompany[];
+  regions: Mines['regions'];
+}) {
   const columns = useMemo(
     () =>
       companyHelper.columns([
@@ -181,21 +186,32 @@ function CompaniesTable({ companies }: { companies: MiningCompany[] }) {
         companyHelper.accessor('role', { header: 'Role' }),
         companyHelper.accessor('region', {
           header: 'Region',
-          cell: ({ getValue }) => (getValue() ? humanize(getValue() as string) : '—'),
+          cell: ({ getValue }) => {
+            const key = getValue();
+            if (!key) return '—';
+            return regions.find((r) => r.key === key)?.label ?? humanize(key);
+          },
         }),
         companyHelper.accessor('cash_cents', {
           header: 'Cash',
-          cell: ({ getValue }) => formatMoneyWhole(getValue()),
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
         }),
       ]),
-    [],
+    [regions],
   );
   const table = useGameTable('mines.companies-table', {
     columns,
     data: companies,
     getRowId: (c) => String(c.id),
   });
-  return <DataTable table={table} label="Group companies" rowTestId="company-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Group companies"
+      rowTestId="company-row"
+      empty="No group companies yet"
+    />
+  );
 }
 
 /** Found a subsidiary (35.3): on the Group screen since M23c (playtest 5). */
@@ -451,7 +467,7 @@ function MinesTable({ mines, onSelect }: { mines: Mine[]; onSelect: (id: number)
         }),
         mineHelper.accessor('book_cents', {
           header: 'Book value',
-          cell: ({ getValue }) => formatMoneyWhole(getValue()),
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
         }),
       ]),
     [onSelect],
@@ -748,11 +764,11 @@ function HistoryTable({ months, copper }: { months: MineMonth[]; copper: boolean
         }),
         monthHelper.accessor('revenue_cents', {
           header: 'Revenue',
-          cell: ({ getValue }) => formatMoneyWhole(getValue()),
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
         }),
         monthHelper.accessor('margin_cents', {
           header: 'Margin',
-          cell: ({ getValue }) => formatMoneyWhole(getValue()),
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
         }),
       ]),
     [copper],
@@ -762,7 +778,7 @@ function HistoryTable({ months, copper }: { months: MineMonth[]; copper: boolean
     data: [...months].reverse(),
     getRowId: (r) => String(r.turn),
   });
-  return <DataTable table={table} label="Months" rowTestId="month-row" />;
+  return <DataTable table={table} label="Months" rowTestId="month-row" filter={{}} />;
 }
 
 function EventsTable({ events }: { events: RegionEvent[] }) {
@@ -784,7 +800,15 @@ function EventsTable({ events }: { events: RegionEvent[] }) {
     data: events,
     getRowId: (e) => `${e.turn}-${e.region}-${e.commodity ?? ''}-${e.title}`,
   });
-  return <DataTable table={table} label="Resource-nationalism events" rowTestId="event-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Resource-nationalism events"
+      rowTestId="event-row"
+      filter={{}}
+      empty="No resource-nationalism events yet"
+    />
+  );
 }
 
 function RivalsTable({ rivals }: { rivals: RivalMiner[] }) {
@@ -810,7 +834,15 @@ function RivalsTable({ rivals }: { rivals: RivalMiner[] }) {
     data: rivals,
     getRowId: (r) => `${r.supplier}-${r.commodity}`,
   });
-  return <DataTable table={table} label="Rival miners" rowTestId="rival-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Rival miners"
+      rowTestId="rival-row"
+      filter={{}}
+      empty="No rival miners in the commodities you mine"
+    />
+  );
 }
 
 function Fact({

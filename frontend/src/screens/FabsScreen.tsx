@@ -2,13 +2,15 @@ import { Alert, Button, Checkbox, Select } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
+import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
 import { OpenNegotiation } from '../components/NegotiationPanel';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { NodeTimeline } from '../components/NodeTimeline';
 import { SitingPanel } from '../components/SitingPanel';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { useOrg } from '../hooks/api';
 import {
   useFabAction,
@@ -18,14 +20,15 @@ import {
   type FabAction,
   type Fabs,
 } from '../hooks/fabs';
-import { formatMoney, formatMoneyWhole } from '../lib/format';
+import { formatCount, formatMoney, formatMoneyWhole, formatPercent } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const fabHelper = createColumnHelper<GameTableFeatures, Fab>();
 
-const pct = (v: number | null | undefined) =>
-  v === null || v === undefined ? '—' : `${(v * 100).toFixed(0)}%`;
-const starts = (v: number) => Math.round(v).toLocaleString();
+/** A share as a whole percentage, or a dash when the API sends none. */
+const share = (v: number | null | undefined) =>
+  v === null || v === undefined ? '—' : formatPercent(v, 0);
+const starts = (v: number) => formatCount(v);
 const STATUS: Record<string, string> = {
   building: 'building',
   waiting_tools: 'waiting for EUV tools',
@@ -58,16 +61,12 @@ function Body({ saveId, x }: { saveId: string; x: Fabs }) {
   const run = (a: FabAction) => act.mutate(a);
   const fab = x.fabs.find((f) => f.id === selected) ?? x.fabs[0] ?? null;
   return (
-    <>
-      <Link to={`/game/${saveId}/products`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Products
-      </Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Fabs</h1>
-        <span className="tst-muted" style={{ fontSize: 13 }} data-testid="fab-process-level">
-          Process level {x.process_level.toFixed(1)}
-        </span>
-      </div>
+    <ScreenPage
+      subtitle={
+        <span data-testid="fab-process-level">Process level {formatCount(x.process_level, 1)}</span>
+      }
+      testId="fabs-page"
+    >
       {act.error && (
         <Alert color="warn" data-testid="fab-error">
           {act.error.message}
@@ -75,10 +74,10 @@ function Body({ saveId, x }: { saveId: string; x: Fabs }) {
       )}
       <Panel title="Fabs" testId="fabs-panel">
         {x.fabs.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 12, margin: 0 }}>
-            No fabs yet. A fab is the biggest bet in the game: it pays only at the edge and at high
-            use.
-          </p>
+          <EmptyState title="No fabs yet" testId="fabs-empty">
+            A fab is the biggest bet in the game: it pays only at the edge and at high use. Build
+            one below.
+          </EmptyState>
         ) : (
           <FabsTable fabs={x.fabs} onSelect={setSelected} />
         )}
@@ -88,7 +87,7 @@ function Body({ saveId, x }: { saveId: string; x: Fabs }) {
       <Panel title="Process nodes" testId="fab-nodes">
         <NodeTimeline nodes={x.timeline} />
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -111,29 +110,46 @@ function FabsTable({ fabs, onSelect }: { fabs: Fab[]; onSelect: (id: number) => 
         }),
         fabHelper.accessor('size', {
           header: 'Starts a month',
-          cell: ({ getValue }) => starts(getValue()),
+          cell: ({ getValue }) => <NumberCell value={getValue()} />,
         }),
         fabHelper.accessor((f) => f.month?.utilization ?? 0, {
           id: 'use',
           header: 'Use',
-          cell: ({ row }) => (row.original.month ? pct(row.original.month.utilization) : '—'),
+          cell: ({ row }) => (
+            <PercentCell share={row.original.month?.utilization ?? null} digits={0} />
+          ),
         }),
-        fabHelper.accessor('yield', { header: 'Yield', cell: ({ getValue }) => pct(getValue()) }),
+        fabHelper.accessor('yield', {
+          header: 'Yield',
+          cell: ({ getValue }) => <PercentCell share={getValue()} digits={0} />,
+        }),
         fabHelper.accessor((f) => f.month?.cost_per_start_cents ?? 0, {
           id: 'cost',
           header: 'Cost a start',
-          cell: ({ row }) =>
-            row.original.month && row.original.month.cost_per_start_cents > 0
-              ? formatMoney(Math.round(row.original.month.cost_per_start_cents))
-              : '—',
+          cell: ({ row }) => (
+            <MoneyCell
+              form="cents"
+              cents={
+                row.original.month && row.original.month.cost_per_start_cents > 0
+                  ? Math.round(row.original.month.cost_per_start_cents)
+                  : null
+              }
+            />
+          ),
         }),
         fabHelper.accessor((f) => f.month?.market_cents ?? 0, {
           id: 'market',
           header: 'Market wafer',
-          cell: ({ row }) =>
-            row.original.month && row.original.month.market_cents > 0
-              ? formatMoney(Math.round(row.original.month.market_cents))
-              : '—',
+          cell: ({ row }) => (
+            <MoneyCell
+              form="cents"
+              cents={
+                row.original.month && row.original.month.market_cents > 0
+                  ? Math.round(row.original.month.market_cents)
+                  : null
+              }
+            />
+          ),
         }),
       ]),
     [onSelect],
@@ -218,7 +234,7 @@ function FabPanel({
         <Fact label="Status" value={status} testId="fab-status" />
         <Fact
           label="Capacity"
-          value={`${starts(f.size)} wafer starts a month; staff ${f.staff} of ${f.staff_needed} (${pct(f.coverage)})`}
+          value={`${starts(f.size)} wafer starts a month; staff ${f.staff} of ${f.staff_needed} (${share(f.coverage)})`}
         />
         {f.tools > 0 && (
           <Fact
@@ -229,14 +245,14 @@ function FabPanel({
         )}
         <Fact
           label="Yield"
-          value={`${pct(f.yield)} after ${f.months_run} months of production`}
+          value={`${share(f.yield)} after ${f.months_run} months of production`}
           testId="fab-yield"
         />
         {m && m.available > 0 && (
           <>
             <Fact
               label="Use"
-              value={`${pct(m.utilization)}: own chips ${starts(m.own)}, foundry slots ${starts(m.sold)} of ${starts(m.available)}`}
+              value={`${share(m.utilization)}: own chips ${starts(m.own)}, foundry slots ${starts(m.sold)} of ${starts(m.available)}`}
               testId="fab-use"
             />
             <Fact
@@ -292,7 +308,7 @@ function FabPanel({
           Yield curve:{' '}
           {f.history
             .slice(-12)
-            .map((h) => `${h.label} ${pct(h.yield)}`)
+            .map((h) => `${h.label} ${share(h.yield)}`)
             .join(' · ')}
         </p>
       )}
@@ -386,7 +402,7 @@ function BuildPanel({
           aria-label="Size"
           data-testid="fab-size"
           size="xs"
-          data={x.sizes.map((s) => ({ value: String(s), label: `${s.toLocaleString()} starts` }))}
+          data={x.sizes.map((s) => ({ value: String(s), label: `${formatCount(s)} starts` }))}
           value={String(size)}
           onChange={(v) => v && setSize(Number(v))}
           allowDeselect={false}
@@ -450,7 +466,7 @@ function BuildPanel({
           />
           <Fact
             label="Research"
-            value={`needs process level ${q.need_level.toFixed(0)}; yours ${q.level.toFixed(0)}`}
+            value={`needs process level ${formatCount(q.need_level)}; yours ${formatCount(q.level)}`}
           />
           {q.reason && <Fact label="Not possible" value={q.reason} testId="fab-quote-reason" />}
           {q.how && <Fact label="How to unlock" value={q.how} testId="fab-quote-how" />}
