@@ -77,7 +77,13 @@ from tst.sim.products.models import SELLING
 from tst.sim.research import levels
 from tst.sim.rng import RngFactory
 from tst.sim.scale import clamp_morale
-from tst.sim.state import GameState, derived, with_modifier, with_person_state, with_pitch
+from tst.sim.state import (
+    GameState,
+    derived_from,
+    with_modifier,
+    with_person_state,
+    with_pitch,
+)
 
 MONTHS_PER_QUARTER: Final = 3  # tunable-exempt: calendar
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: calendar
@@ -158,9 +164,11 @@ def category_fit(state: GameState, company: int, category: CategoryDef, data: Ga
     """The company's displayed skill match for a category's builder skills, 0-1 (27.1): the
     mean over its builders of the dev-weighted displayed skill midpoints / 20. Kept per state
     (M60's budget: a quarter's acquisition pitches asked it again for every target product)."""
-    return derived(
+    # M67r-A (review 11 #26): kept for this category definition and data only
+    return derived_from(
         state,
         ("category_fit", company, category.key),
+        (category, data),
         lambda: _category_fit(state, company, category, data),
     )
 

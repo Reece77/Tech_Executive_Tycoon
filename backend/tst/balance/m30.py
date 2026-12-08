@@ -34,7 +34,7 @@ from simcore.kernel.ledger import DEFAULT_CURRENCY, LedgerLine
 from tst.balance.game import Game, start_game
 from tst.balance.report import SCENARIO
 from tst.loader import LoadedData, load_all
-from tst.sim.state import STATE_FIELDS, GameState
+from tst.sim.state import STATE_FIELDS, GameState, core_meta
 
 SEEDS: Final = (1, 2, 3)
 # A chain builder (devices, chips, mines, fabs), the largest software company (its own data
@@ -145,12 +145,19 @@ class Digester:
             return f"float:{value!r}".encode()
         if isinstance(value, enum.Enum):
             return f"enum:{type(value).__name__}.{value.name}".encode()
-        if type(value) is GameState:  # M56: the recorded form of the state
+        if isinstance(value, GameState):  # M56: the recorded form of the state
+            # M67r-A (review 11 #24): `meta` is left out as derived; a state whose meta
+            # disagrees with its save_meta and mode has no recorded form
+            if value.meta != core_meta(value.save_meta, value.mode):
+                raise RecordedFormError(
+                    f"no recorded form for a CoreState meta that disagrees with save_meta: "
+                    f"{value.meta!r}"
+                )
             left_out = self._skip.get(GameState, frozenset())
             parts = [RECORDED_STATE]
             parts += [self.digest(getattr(value, n)) for n in STATE_FIELDS if n not in left_out]
             return b"|".join(parts)
-        if type(value) is LedgerLine:  # M56: the recorded form of sim-core's line
+        if isinstance(value, LedgerLine):  # M56: the recorded form of sim-core's line
             division = _line_division(value)
             fields = (self.digest(value.account), self.digest(value.amount), self.digest(division))
             return b"|".join((RECORDED_LINE, *fields))

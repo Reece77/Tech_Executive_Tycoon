@@ -318,9 +318,21 @@ def _scopes(tree: ast.Module) -> Iterator[ast.AST]:
             yield node
 
 
+def core_files() -> list[Path]:
+    """sim-core's pure package (M67r-A, review 11 #25): since M56 moved `dmath` and the money
+    kernel there, their float-returning functions (`dmath.exp`, `dmath.log`, ...) are read
+    from sim-core's own annotations, as TST's were before the move."""
+    import simcore
+
+    core = Path(simcore.__file__).resolve().parent
+    return sorted(p for p in core.rglob("*.py") if p.name not in SKIP_FILES)
+
+
 def scan(root: Path = SIM) -> list[Hit]:
     files = sorted(p for p in root.rglob("*.py") if p.name not in SKIP_FILES)
     fields, funcs = declared_floats(files)
+    _, core_funcs = declared_floats(core_files())
+    funcs |= core_funcs
     hits: dict[tuple[str, int], Hit] = {}
     for path in files:
         text = path.read_text(encoding="utf-8")
