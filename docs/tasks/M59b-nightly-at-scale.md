@@ -187,6 +187,19 @@ differs from `main`.
 7. **`make check` locally** was stopped at its two-hour background limit in this cloud container
    (a pytest-xdist worker died at 25%); CI's `check` (all nine jobs) is green on every pushed
    commit of the merged branch and is the record.
+8. **`main`'s `check (timing)` after the merge (rule 6).** On 7f7e5f4 (job 147198264122, runner
+   x0.91-0.95) 2069's December read 1,004 ms adjusted (months [853, 853, 812, 967, 908, 865,
+   888, 916, 857, 1004]); 2100 passed (795 / 957). Profiled on a locally built 2069 save (364
+   companies), December's own steps were the year-end score snapshot (122 ms a month locally
+   against about 17 in other months) and the shareholder letter's ledger read (about 60 ms). The
+   snapshot scored each of 167 companies by rescanning every score ever kept (growth) and every
+   market (leadership): `snapshot_scores` now picks each company's snapshots and markets out in
+   one pass, in the same order, so every float is the same (`tests/unit/test_score.py`: a
+   Hypothesis property for leadership and a December compared with the per-company path); the
+   step fell to 76 ms. Golden snapshots, the M30 state cache and the determinism tests are
+   unchanged. The letter's read is SQLite's join over the player's 40k ledger lines (a larger
+   page cache saved 10 ms, a covering index 6 ms for 83 MB more save), so it stays; a cache of
+   closed years is a follow-up. This fix's merge carries `Milestone-Tag: m59b-done`.
 
 ## Follow-ups
 
@@ -195,5 +208,11 @@ differs from `main`.
 - `test_m51_balance::test_63_4_targets_1_and_2` alone takes 59-98 minutes of a nightly shard; a
   shard could drop under 60% for certain only if that test's seeds were split across jobs, as the
   weekly's play jobs do (a test-harness change for a later engineering lane).
+- The shareholder letter re-reads the group's whole ledger history each December
+  (`tst.db.conglomerate.line_sums`, about 60 ms in 2069 and growing with the years); a closed
+  year's sums could be kept once written.
+- 2069's worst adjusted month has read 873-1,004 ms across runners on near-identical code
+  (decisions 6 and 8): the guard's margin is under 15%, and how it is measured is Reece's
+  decision.
 - The nightly's `durations` job could keep each test's slower reading of the last two runs itself
   rather than by hand.
