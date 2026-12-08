@@ -6,14 +6,13 @@ import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import type { WorldCompany, WorldFacility } from '../hooks/world';
-import { formatMoneyShort, humanize } from '../lib/format';
+import { formatCount, formatMoneyShort, humanize } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 import { CompanyLink } from './CompanyLink';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
 
 const facilityHelper = createColumnHelper<GameTableFeatures, WorldFacility>();
-const whole = (v: number) => Math.round(v).toLocaleString('en-US');
 
 export function WorldCompanyPanel({
   saveId,
@@ -89,7 +88,7 @@ export function WorldCompanyPanel({
         <div style={{ fontSize: 13 }} data-testid="company-offtakes">
           {w.offtakes.map((o) => (
             <div key={`${o.buyer.company_id}-${o.seller.company_id}-${o.good_label}`}>
-              {o.buyer.name} buys {whole(o.volume)} {o.unit} of {o.good_label} a year from{' '}
+              {o.buyer.name} buys {formatCount(o.volume)} {o.unit} of {o.good_label} a year from{' '}
               {o.seller.name} to {o.ends_label}
             </div>
           ))}
@@ -122,7 +121,7 @@ function FacilitiesTable({ facilities }: { facilities: WorldFacility[] }) {
         facilityHelper.accessor('country_label', { header: 'Where' }),
         facilityHelper.accessor('capacity_year', {
           header: 'Capacity a year',
-          cell: ({ row }) => `${whole(row.original.capacity_year)} ${row.original.unit}`,
+          cell: ({ row }) => `${formatCount(row.original.capacity_year)} ${row.original.unit}`,
         }),
         facilityHelper.accessor('status', {
           header: 'Status',

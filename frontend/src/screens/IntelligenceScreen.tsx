@@ -7,8 +7,8 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
-import { PageLayout } from '../components/PageLayout';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { useRivalIntelligence, type IntelRival } from '../hooks/api';
 import { useTableViews } from '../hooks/useTableViews';
 import { MoveTag, StartupChip } from '../lib/rivals';
@@ -40,8 +40,7 @@ export function IntelligenceScreen() {
   const d = intel.data;
   const chosen = d.rivals.find((r) => r.company_id === picked) ?? null;
   return (
-    <PageLayout
-      title="Rival intelligence"
+    <ScreenPage
       subtitle={
         <span data-testid="intel-analysts">
           {d.analysts > 0
@@ -49,18 +48,11 @@ export function IntelligenceScreen() {
             : 'No staff to read the market yet'}
         </span>
       }
-      tabs={[
-        { key: 'rivals', label: 'Rivals', to: `/game/${saveId}/competitors` },
-        {
-          key: 'intelligence',
-          label: 'Intelligence',
-          to: `/game/${saveId}/competitors/intelligence`,
-        },
-        { key: 'rankings', label: 'Rankings', to: `/game/${saveId}/competitors/rankings` },
-        { key: 'news', label: 'News', to: `/game/${saveId}/competitors/news` },
-      ]}
-      activeTab="intelligence"
-      tabsLabel="Competitors"
+      tabTestIds={{
+        'competitors/intelligence': 'intelligence-link',
+        'competitors/rankings': 'rankings-link',
+        'competitors/news': 'world-news-link',
+      }}
       side={
         chosen ? (
           <RivalPanel saveId={saveId} r={chosen} />
@@ -77,7 +69,7 @@ export function IntelligenceScreen() {
       testId="intelligence-page"
     >
       <IntelTable saveId={saveId} rows={d.rivals} onPick={setPicked} />
-    </PageLayout>
+    </ScreenPage>
   );
 }
 
@@ -196,9 +188,9 @@ function RivalPanel({ saveId, r }: { saveId: string; r: IntelRival }) {
       )}
       <strong style={{ fontSize: 13 }}>Recent moves</strong>
       {r.recent_moves.length === 0 ? (
-        <span className="tst-muted" style={{ fontSize: 13 }}>
-          None seen.
-        </span>
+        <EmptyState title="None seen" testId="intel-moves-empty">
+          Moves your analysts observe show here.
+        </EmptyState>
       ) : (
         r.recent_moves.map((m, i) => (
           <span key={i} style={{ fontSize: 13, display: 'flex', gap: 8 }}>
@@ -209,9 +201,9 @@ function RivalPanel({ saveId, r }: { saveId: string; r: IntelRival }) {
       )}
       <strong style={{ fontSize: 13 }}>Statements</strong>
       {r.statements.length === 0 ? (
-        <span className="tst-muted" style={{ fontSize: 13 }}>
-          Nothing said in public.
-        </span>
+        <EmptyState title="Nothing said in public" testId="intel-statements-empty">
+          Their leaders&apos; public statements show here.
+        </EmptyState>
       ) : (
         r.statements.map((s, i) => (
           <span key={i} style={{ fontSize: 13 }}>

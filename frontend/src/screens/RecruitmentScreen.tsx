@@ -8,7 +8,8 @@ import { DataTable } from '../components/DataTable';
 import { HiringPlansPanel } from '../components/HiringPlans';
 import { LearnedPanel } from '../components/LearnedPanel';
 import { OpenNegotiation } from '../components/NegotiationPanel';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import {
   useCandidates,
   useCheckCandidate,
@@ -31,7 +32,13 @@ import {
   type Person,
   type Search,
 } from '../hooks/api';
-import { formatBpPercent, formatMoneyWhole, formatRatio, humanize } from '../lib/format';
+import {
+  formatBpPercent,
+  formatMoneyWhole,
+  formatPercentValue,
+  formatRatio,
+  humanize,
+} from '../lib/format';
 import { formatFraction, formatShares } from '../lib/finance';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { useTableViews } from '../hooks/useTableViews';
@@ -58,11 +65,6 @@ const SUBMIT_TEXT: Record<string, string> = {
   poach: 'Poach',
 };
 
-/** 2000 bp -> "20%", 250 bp -> "2.50%". */
-function bpShort(bp: number): string {
-  return bp % 100 === 0 ? `${bp / 100}%` : formatBpPercent(bp);
-}
-
 function channelCost(c: Channel): string {
   const size = `${c.batch_min}–${c.batch_max}`;
   if (c.key === 'poach') return `Free · ${size} of their key people, one batch`;
@@ -70,7 +72,7 @@ function channelCost(c: Channel): string {
     return `${formatMoneyWhole(c.monthly_cost_cents)} per month while open · ${size} each month`;
   }
   if (c.hire_fee_bp)
-    return `${bpShort(c.hire_fee_bp)} of first-year salary, on hire · ${size}, one batch`;
+    return `${formatPercentValue(c.hire_fee_bp / 100, c.hire_fee_bp % 100 === 0 ? 0 : 2)} of first-year salary, on hire · ${size}, one batch`;
   return `Free · ${size} candidates, one batch`;
 }
 
@@ -359,8 +361,10 @@ function RecruitmentBody({
   });
 
   return (
-    <>
-      <ScreenTitle>Recruitment</ScreenTitle>
+    <ScreenPage
+      subtitle={`${searches.length} search${searches.length === 1 ? '' : 'es'}`}
+      testId="recruitment-page"
+    >
       <ReplacePanel saveId={saveId} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
         <OpenSearchPanel
@@ -375,9 +379,9 @@ function RecruitmentBody({
           style={{ flex: '2 1 460px', display: 'flex', flexDirection: 'column', gap: 10 }}
         >
           {searches.length === 0 ? (
-            <p className="tst-muted" style={{ margin: 0, fontSize: 14 }}>
-              No searches yet. Open one to find candidates.
-            </p>
+            <EmptyState title="No searches yet" testId="searches-empty">
+              Open one to find candidates.
+            </EmptyState>
           ) : (
             searches.map((s) => (
               <SearchRow
@@ -423,6 +427,7 @@ function RecruitmentBody({
               views={views}
               table={table}
               label="Candidates"
+              filter={{}}
               rowTestId="candidate-row"
               selectedRowId={offerTo === null ? undefined : String(offerTo)}
               empty={
@@ -456,7 +461,7 @@ function RecruitmentBody({
         </div>
       )}
       <HiringPlansPanel saveId={saveId} hiring={hiring} />
-    </>
+    </ScreenPage>
   );
 }
 

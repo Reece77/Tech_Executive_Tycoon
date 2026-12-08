@@ -2,6 +2,7 @@ import { Button } from '@mantine/core';
 import type { Learned } from '../hooks/api';
 import { humanize } from '../lib/format';
 import { AttributeRange } from './AttributeRange';
+import { EmptyState } from './ScreenState';
 
 const ACTION_TEXT: Record<string, string> = {
   interview: 'Interview',
@@ -48,24 +49,33 @@ export function LearnedCard({
         </span>
       )}
       {shown.length > 0 && (
-        <table className="tst-table" aria-label={`What narrowed for ${learned.name}`}>
-          <tbody>
-            {shown.map((r) => (
-              <tr key={r.key} data-testid="learned-range">
-                <td style={{ fontSize: 13 }}>{r.label}</td>
-                <td>
-                  <AttributeRange range={r.before} label={`${r.label} before`} />
-                </td>
-                <td className="tst-muted" aria-hidden>
-                  →
-                </td>
-                <td>
-                  <AttributeRange range={r.after} label={`${r.label} now`} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        // M66: a short before-and-after list, not a data table (a card holds a handful of rows)
+        <div
+          role="list"
+          aria-label={`What narrowed for ${learned.name}`}
+          style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+        >
+          {shown.map((r) => (
+            <div
+              key={r.key}
+              role="listitem"
+              data-testid="learned-range"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'minmax(0, 1fr) 84px 14px 84px',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <span style={{ fontSize: 13 }}>{r.label}</span>
+              <AttributeRange range={r.before} label={`${r.label} before`} />
+              <span className="tst-muted" aria-hidden>
+                →
+              </span>
+              <AttributeRange range={r.after} label={`${r.label} now`} />
+            </div>
+          ))}
+        </div>
       )}
       {others > 0 && (
         <span className="tst-muted" style={{ fontSize: 12 }}>
@@ -123,9 +133,9 @@ export function LearnedPanel({
         </Button>
       </div>
       {learned.length === 0 ? (
-        <span className="tst-muted" style={{ fontSize: 13 }}>
-          No candidates to learn about.
-        </span>
+        <EmptyState title="No candidates to learn about" testId="learned-empty">
+          Interview a candidate or check references to see what narrows.
+        </EmptyState>
       ) : (
         learned.map((l) => (
           <LearnedCard key={l.person_id} learned={l} interestLabel={interestLabel} focus={focus} />

@@ -2,10 +2,11 @@ import { Alert, Button, Modal, Select } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { CitiesTable } from '../components/CitiesTable';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { useGeo, useGeoAction, useLeasePreview, useOrg, type Geo, type Office } from '../hooks/api';
 import { formatMoneyWhole } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
@@ -34,23 +35,17 @@ function Body({ saveId, g }: { saveId: string; g: Geo }) {
   const [leasing, setLeasing] = useState(params.get('lease') !== null);
   const [closing, setClosing] = useState<Office | null>(null);
   return (
-    <>
-      <Link to={`/game/${saveId}/org`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Org
-      </Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Offices</h1>
-        <span className="tst-muted" style={{ fontSize: 13 }}>
-          HQ {g.hq_label} · home region {g.home_region_label}
-        </span>
-        <Button
-          style={{ marginLeft: 'auto' }}
-          onClick={() => setLeasing(true)}
-          data-testid="lease-open"
-        >
+    <ScreenPage
+      subtitle={`HQ ${g.hq_label} · home region ${g.home_region_label}`}
+      actions={
+        <Button onClick={() => setLeasing(true)} data-testid="lease-open">
           Lease an office
         </Button>
-      </div>
+      }
+      tabTestIds={{ 'org/offices': 'offices-link' }}
+      keepTabs={['org/offices']}
+      testId="offices-page"
+    >
       {act.error && (
         <Alert color="warn" data-testid="geo-error">
           {act.error.message}
@@ -107,7 +102,7 @@ function Body({ saveId, g }: { saveId: string; g: Geo }) {
           </Button>
         </Modal>
       )}
-    </>
+    </ScreenPage>
   );
 }
 

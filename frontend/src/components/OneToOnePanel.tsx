@@ -1,7 +1,7 @@
 import { Alert, Badge, Button } from '@mantine/core';
 import { useSearchParams } from 'react-router';
 import { useOpenTalk, useTalks, type TalkList, type TalkPerson } from '../hooks/talks';
-import { Panel } from './ScreenState';
+import { EmptyState, Panel } from './ScreenState';
 import { FLAG_LABEL, TALK_STATUS } from '../lib/talks';
 import { TalkRoom } from './TalkRoom';
 import { Term } from './Term';
@@ -152,9 +152,12 @@ export function OneToOneBody({
             <Term term="talk.promise">Promises</Term>
           </h4>
           {promises.length === 0 ? (
-            <span className="tst-muted" style={{ fontSize: 13 }}>
-              No promises made to {firstName || 'them'}.
-            </span>
+            <EmptyState
+              title={`No promises made to ${firstName || 'them'}.`}
+              testId="promises-empty"
+            >
+              Promises come from one-to-ones and contract talks.
+            </EmptyState>
           ) : (
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
               {promises.map((p) => (

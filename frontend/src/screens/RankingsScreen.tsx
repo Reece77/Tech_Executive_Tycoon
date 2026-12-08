@@ -6,7 +6,9 @@ import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { NumberCell } from '../components/Cells';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import { useRankings, type RankingList } from '../hooks/modes';
 import { type GameTableFeatures } from '../lib/table';
@@ -34,37 +36,38 @@ export function RankingsScreen() {
   if (!rankings.data) return <Loading />;
   const r = rankings.data;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          r.years.length > 1 && (
-            <NativeSelect
-              aria-label="Year"
-              value={String(r.year ?? '')}
-              onChange={(e) => setYear(Number(e.currentTarget.value))}
-              data={r.years.map((y) => String(y))}
-              data-testid="rankings-year"
-              style={{ marginLeft: 'auto' }}
-            />
-          )
-        }
-      >
-        Rankings {r.year ?? ''}
-      </ScreenTitle>
+    <ScreenPage
+      tabTestIds={{
+        'competitors/intelligence': 'intelligence-link',
+        'competitors/rankings': 'rankings-link',
+        'competitors/news': 'world-news-link',
+      }}
+      title={`Rankings ${r.year ?? ''}`.trim()}
+      subtitle="Published each January, from the year before"
+      actions={
+        r.years.length > 1 && (
+          <NativeSelect
+            aria-label="Year"
+            value={String(r.year ?? '')}
+            onChange={(e) => setYear(Number(e.currentTarget.value))}
+            data={r.years.map((y) => String(y))}
+            data-testid="rankings-year"
+          />
+        )
+      }
+      testId="rankings-page"
+    >
       {r.year === null || r.year === undefined ? (
-        <Panel title="No rankings yet" testId="rankings-empty">
-          <span className="tst-muted">
-            The first lists are published in January, from the year before.{' '}
-            <Link to={`/game/${saveId}/competitors`}>Back to competitors</Link>
-          </span>
-        </Panel>
+        <EmptyState title="No rankings yet" testId="rankings-empty">
+          The first lists are published in January, from the year before.
+        </EmptyState>
       ) : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
           {r.lists.map((list) => (
             <section
               key={list.kind}
               aria-label={list.label}
-              style={{ flex: '1 1 320px', minWidth: 0 }}
+              style={{ flex: list.kind === 'revenue' ? '1 1 400px' : '1 1 320px', minWidth: 0 }}
               data-testid={`rankings-${list.kind}`}
             >
               <Panel title={list.label}>
@@ -79,7 +82,7 @@ export function RankingsScreen() {
           ))}
         </div>
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -91,7 +94,7 @@ function RankingTable({ saveId, list }: { saveId: string; list: RankingList }) {
           header: '#',
           meta: { term: 'rank.place' },
           sortFn: 'basic',
-          cell: ({ getValue }) => <span className="tst-num">{getValue()}</span>,
+          cell: ({ getValue }) => <NumberCell value={getValue()} />,
         }),
         helper.accessor('name', {
           header: 'Company',
@@ -109,15 +112,31 @@ function RankingTable({ saveId, list }: { saveId: string; list: RankingList }) {
           meta: { term: 'rank.value' },
           header: list.kind === 'revenue' ? 'Revenue a year' : 'Score',
           enableSorting: false,
-          cell: ({ getValue }) => <span className="tst-num">{getValue()}</span>,
+          // M66: the API's label, kept on one line and right-aligned (it was cut off at 1440)
+          cell: ({ getValue }) => (
+            <span
+              className="tst-num"
+              style={{ display: 'block', textAlign: 'right', whiteSpace: 'nowrap' }}
+            >
+              {getValue()}
+            </span>
+          ),
         }),
       ]),
     [saveId, list.kind],
   );
-  const table = useGameTable('rankings.ranking-table', {
+  const table = useGameTable(`rankings.${list.kind}`, {
     columns,
     data: list.entries,
     getRowId: (e) => String(e.company_id),
   });
-  return <DataTable table={table} label={list.label} rowTestId="ranking-row" empty="Nobody yet." />;
+  return (
+    <DataTable
+      table={table}
+      label={list.label}
+      rowTestId="ranking-row"
+      empty="Nobody on this list yet."
+      filter={{}}
+    />
+  );
 }
