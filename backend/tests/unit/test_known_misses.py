@@ -30,7 +30,7 @@ def test_the_list_after_m46() -> None:
     for closed in (
         "T2",
         "M10.T3",
-        "V3.margin",
+        # V3.margin: closed in M46, reopened by M67r-B (Reece, 2026-12-08; test_m67r_b_rows)
         "M10b.T1.spacing",
         "V4.T1.2",
         "V3.ai.survival",
@@ -133,7 +133,8 @@ def test_m43a_misses_are_known_to_m57_within_their_bounds() -> None:
     def row(target: str, score: float) -> str:
         return verdict(Row(target, "", "", "", False, score=score))
 
-    assert row("V3.margin", 0.001) == "fail"  # closed in M46: +0.4 pts
+    # closed in M46 (+0.4 pts); reopened by M67r-B at its reading (test_m67r_b_rows)
+    assert row("V3.margin", 0.0189) == "known" and row("V3.margin", 0.0190) == "fail"
     # M61 (Reece, 2026-12-02): known down to 0.817x, M61's reading (was 0.85x)
     assert row("V4.T1.1", 0.333) == "known" and row("V4.T1.1", 0.334) == "fail"
 
@@ -241,7 +242,8 @@ def test_every_row_carries_a_number() -> None:
 
 def test_m67r_b_rows() -> None:
     """M67r-B (review 11 item 23): M50's failures clause, M46's listed capital and M31 T3, red
-    with no row, each bounded at its reading and owned by M67; M51.T2.hard_rivals re-owned from
+    with no row, and V3.margin (the scripts' renewals), each bounded at its reading and owned
+    by M67; M51.T2.hard_rivals re-owned from
     merged M62."""
     from math import inf
 
@@ -251,6 +253,7 @@ def test_m67r_b_rows() -> None:
         ("M50.T2.failures", 1.724),  # 0.276x against >= 2x
         ("M46.listed_capital", 0.0309),  # a 1.9% lift against >= 5%
         ("M31.T3", 0.009),  # 4.1% against >= 5%
+        ("V3.margin", 0.0189),  # -1.89 pts against -1 or more (the scripts' renewals)
     ):
         assert known_miss(target).owner == "M67"  # type: ignore[union-attr]
         assert verdict(Reading(target, False, bound)) == "known"

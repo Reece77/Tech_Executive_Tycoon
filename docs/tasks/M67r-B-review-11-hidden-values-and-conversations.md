@@ -151,11 +151,15 @@ Close-out:
     | V3.margin, integrator - steady_regions (>= -1 pt) | 1-10 | passes | -1.9 | passes |
     | V3.margin | 11-40 | - | -1.67 | -0.03 |
 
-34. **Open, for Reece (CLAUDE.md section 9, "always stop and ask"):**
+34. **Settled by Reece (2026-12-08), asked under CLAUDE.md section 9 ("always stop and ask"):** keep the Skip renewals with V3.margin a known miss owned by M67 at its reading (`V3.margin`, score 0.0189 = -1.89 pts on seeds 1-10), and merge with the determinism job red, its fix (inverse-CDF normals) going to a later milestone. The two findings:
     - **V3.margin** is worse than `main` on 30 seeds with the renewals (-1.67 against -0.03 points), and passes without them. A Skip renewal pays at least about 5% over the higher of today's pay and the public reservation every 24 months, and the integrator carries more staff. Rules 1-4 do not settle it: ruling 6's keys do not move the renewal's cost, and the renewal is what brings M24 and M27 back.
     - **Determinism** (Linux against Windows) fails on `full_integrator/2` after turn 97: one generated person's skill differs in the last bit (12.828603174169382 against 12.82860317416938). The draws are NumPy's normals, whose ziggurat tail calls the platform's `log1p`: the risk M35a's brief recorded, with its fix (inverse-CDF normals, a result change on every stream, in lane A's stream code). The renewals changed that run's path onto such a draw; the code is the same on `main`.
 
 ## Follow-ups
+
+- **Determinism (Reece, 2026-12-08: a later milestone):** NumPy's normals call the platform's `log1p` in the ziggurat's tail. `full_integrator/2` now differs between Linux and Windows after turn 97, by one bit of a generated person's skill (decision 34). Fix: draw normals through an inverse-CDF on `rng.random()`, as M35a's brief named; a result change on every stream, so lane A's stream code and every fixture.
+- **V3.margin (M67):** a renewal by Skip pays about 5% over the higher of pay and the public reservation every 24 months; M67 tunes that cost (decision 34).
+- **Check shard 1** ran 24 of 30 minutes on CI against the guard's 20.0 predicted: refit `CHECK_FACTOR` from the nightly's CI durations.
 
 - **After M67r-A merges:** apply ruling 6's leave multiplier in `tst/sim/hiring/phases.py` (decision 9); the hunk calls `contracts.overdue_leave_factor` for the player's people.
 - **M67:** re-measure M50's failures clause on seeds 1-30 and ask Reece for a re-band if it is still unmeasurable (ruling 7). Close or re-read every known miss above with its nightly or weekly reading.

@@ -219,6 +219,15 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         reason="M57: 4.1% of revenue (weekly-v4-systems; M61 the same), printed and never "
         "asserted until M67r-B's exit codes",
     ),
+    KnownMiss(
+        target="V3.margin",  # formulas 30.7 V3: integrator - steady_regions margin, -1 pt or more
+        owner=BALANCE,
+        # score: minus the margin gap; known at M67r-B's reading on seeds 1-10 (-1.888 pts)
+        worse_than=0.0189,
+        reason="M67r-B (Reece, 2026-12-08): -1.89 pts (60.8% vs 62.7%, seeds 1-10; -1.67 on "
+        "11-40, main -0.03): the scripts now renew contracts by Skip (ruling 6), a raise of "
+        "about 5% every 24 months on the integrator's larger staff: M67 tunes a renewal's cost",
+    ),
 )
 
 Verdict = Literal["ok", "printed", "known", "fail"]
