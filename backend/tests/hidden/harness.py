@@ -666,8 +666,57 @@ def read_state(save_dir: Path) -> tuple[GameState, dict[Any, int]]:
         return state, ledger_balances(s, state.turn)
 
 
+_LOADS: dict[bytes, GameState] = {}
+
+
+def _file_bytes(session: Any) -> bytes | None:
+    """The save's database and WAL bytes, which fix everything `load_state` reads; None when
+    the session's transaction has begun (its own writes need not be in the file yet)."""
+    if session.in_transaction():
+        return None
+    db = Path(str(session.get_bind().url.database))
+    wal = db.with_name(db.name + "-wal")
+    return db.read_bytes() + b"|" + (wal.read_bytes() if wal.exists() else b"")
+
+
+@contextmanager
+def fast_loads(loaded: LoadedData) -> Iterator[None]:
+    """M67r-B (CI time): inside `shown`, a state is loaded once per distinct save content and
+    the CLI's data once, test-side only. A state is a function of the file's bytes, so two
+    saves that differ in any byte never share one; a session that has begun its transaction
+    loads afresh. The engine and the API code are unchanged."""
+    import hashlib
+
+    from tst import cli
+    from tst.db import repository
+
+    real_load, real_data = repository.load_state, cli.load_all
+
+    def load(session: Any) -> GameState:
+        content = _file_bytes(session)
+        if content is None:
+            return real_load(session)
+        key = hashlib.sha256(content).digest()
+        if key not in _LOADS:
+            _LOADS[key] = real_load(session)
+        return _LOADS[key]
+
+    repository.load_state = load  # type: ignore[assignment]
+    cli.load_all = lambda _dir: loaded  # type: ignore[assignment,unused-ignore]
+    try:
+        yield
+    finally:
+        repository.load_state, cli.load_all = real_load, real_data  # type: ignore[assignment]
+        _LOADS.clear()
+
+
 def shown(save_dir: Path, loaded: LoadedData, planted: Planted) -> dict[str, str]:
     """Everything that leaves the engine for the save at `save_dir` (module docstring)."""
+    with fast_loads(loaded):
+        return _shown(save_dir, loaded, planted)
+
+
+def _shown(save_dir: Path, loaded: LoadedData, planted: Planted) -> dict[str, str]:
     from tests.hidden import surfaces
 
     state, balances = read_state(save_dir)
