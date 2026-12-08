@@ -23,6 +23,7 @@ from tst.sim.ledger import (
     GENERAL_ADMIN,
     GOODWILL,
     INVESTMENT_SUBSIDIARIES,
+    OTHER_INCOME,
     LedgerBalances,
     LedgerEntry,
     account_balance,
@@ -190,14 +191,16 @@ def premium_of(state: GameState, target_id: int, balance: Balance) -> float:
 def reservation_cents(
     state: GameState, target_id: int, balances: LedgerBalances, balance: Balance, data: GameData
 ) -> int:
-    """The lowest price a private target accepts (28.3). Hidden (28.8)."""
+    """The lowest price a private target accepts (28.3). Hidden (28.8). Never below its net
+    cash, distressed or not (M67r-A, review 11 #10, ruling 4)."""
     value = valuation.fundamental_value_cents(state, target_id, balances, balance, data)
     cash = account_balance(balances, target_id, CASH)
     costs = monthly_costs_cents(state, target_id, balance, data)
     distressed = mf.distressed(cash, costs, balance.mna)
-    return mf.reservation_cents(
+    reservation = mf.reservation_cents(
         value, premium_of(state, target_id, balance), distressed, balance.mna
     )
+    return max(reservation, valuation.net_cash_cents(balances, target_id))
 
 
 def estimate_cents(
@@ -661,7 +664,8 @@ def closing_entries(
     Integrate: the target's assets and liabilities move to the acquirer line by line, the
     price goes out (cash, new shares), and goodwill = price - their sum (the book equity).
     Brand: the target keeps its books; the acquirer holds its book equity in 1810 plus
-    goodwill. Either way each entry balances."""
+    goodwill. Either way each entry balances. A price below the book equity books the
+    difference as a bargain-purchase gain (4900), never negative goodwill (M67r-A)."""
     target, acquirer = deal.target_id, deal.acquirer_id
     name = state.company(target).name
     lines = net_assets(balances, target, data)
@@ -670,6 +674,7 @@ def closing_entries(
     stock_part = deal.price_cents - cash_part
     paid = [ledger_line(CASH, -cash_part), ledger_line(COMMON_EQUITY, -stock_part)]
     goodwill = ledger_line(GOODWILL, mf.goodwill_cents(deal.price_cents, equity))
+    gain = ledger_line(OTHER_INCOME, -mf.bargain_gain_cents(deal.price_cents, equity))
     if deal.mode == "brand":
         acquired = [ledger_line(INVESTMENT_SUBSIDIARIES, equity)]
     else:
@@ -679,7 +684,7 @@ def closing_entries(
             state.turn,
             acquirer,
             f"Acquisition of {name}",
-            tuple(x for x in (*acquired, goodwill, *paid) if x.amount != 0)
+            tuple(x for x in (*acquired, goodwill, gain, *paid) if x.amount != 0)
             or (ledger_line(CASH, 0), ledger_line(GOODWILL, 0)),
         )
     ]

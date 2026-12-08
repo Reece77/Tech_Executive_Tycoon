@@ -12,7 +12,7 @@ from simcore.kernel.money import exact
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance import macro
-from tst.sim.ledger import CASH, LedgerBalances, account_balance
+from tst.sim.ledger import CASH, DEBT, LedgerBalances, account_balance
 from tst.sim.markets_public import formulas as pf
 from tst.sim.markets_public.public import sentiment_draws
 from tst.sim.markets_public.value import growth_of, margin_of
@@ -35,6 +35,10 @@ MONTHS_A_YEAR = 12  # tunable-exempt: calendar
 FIRST_YEAR = 2010  # tunable-exempt: turn 0 is January 2010
 RANGE_TAG = 0  # tunable-exempt: stream mna sub-key of the value-range offset
 BUILDER = "builder"
+# M67r-A (review 11 #10, ruling 4): the liabilities net cash is net of: borrowing, a bank's
+# customer deposits and an insurer's claims reserves (finserv.banks.DEPOSITS,
+# finserv.insurance.RESERVES; literal here to keep valuation free of finserv imports).
+NET_CASH_LIABILITIES = (DEBT, "2310_deposits", "2320_claims_reserves")
 
 
 def listed_from(company: CompanyState, data: GameData) -> tuple[int, int] | None:
@@ -78,6 +82,15 @@ def builders(state: GameState, company_id: int, data: GameData) -> float:
     return pool + people
 
 
+def net_cash_cents(balances: LedgerBalances, company_id: int) -> int:
+    """The company's net cash (M67r-A, review 11 #10, ruling 4): cash less debt, deposits and
+    claims reserves (liabilities carry credit, so negative, balances), never below 0. No
+    company is worth less than this, and no target sells for less."""
+    cash = account_balance(balances, company_id, CASH)
+    owed = sum(account_balance(balances, company_id, code) for code in NET_CASH_LIABILITIES)
+    return max(0, cash + owed)
+
+
 def fundamental_value_cents(
     state: GameState,
     company_id: int,
@@ -87,7 +100,21 @@ def fundamental_value_cents(
 ) -> int:
     """V_f from the last completed month (28.1): ARR x m with the company's trailing growth
     and margin, the base rate and the venture climate (25.3); below mna.min_arr_cents ARR,
-    cash + builders x mna.min_value_per_builder_cents (acqui-hire value)."""
+    cash + builders x mna.min_value_per_builder_cents (acqui-hire value). Never below the
+    company's net cash (M67r-A, ruling 4)."""
+    return max(
+        _fundamental_value_cents(state, company_id, balances, balance, data),
+        net_cash_cents(balances, company_id),
+    )
+
+
+def _fundamental_value_cents(
+    state: GameState,
+    company_id: int,
+    balances: LedgerBalances,
+    balance: Balance,
+    data: GameData,
+) -> int:
     company = state.company(company_id)
     revenue = company.mrr_history[-1] if company.mrr_history else 0
     arr = revenue * MONTHS_A_YEAR
@@ -127,7 +154,8 @@ def market_cap_cents(
     listing = rival_listing(state, company_id)
     sentiment = listing.sentiment if listing is not None else 1.0
     value = fundamental_value_cents(state, company_id, balances, balance, data)
-    return round(value * exact(sentiment))
+    # M67r-A (ruling 4): sentiment never prices a listed rival below its net cash
+    return max(round(value * exact(sentiment)), net_cash_cents(balances, company_id))
 
 
 def range_draw(state: GameState, company: CompanyState) -> float:
