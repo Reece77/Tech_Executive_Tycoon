@@ -15,7 +15,7 @@ One page shape: the breadcrumbs (drawn by the game layout above it), then
 | children | The main panels |
 | `side` | An optional 340 px column (news, a selected item); it stacks below the main panels under 1100 px |
 
-Use it for every screen. A screen with tabs of its own (Finance, History) moves them into `tabs` when M66 gives each tab its destination.
+Use it for every screen. **`ScreenPage`** (`components/ScreenPage.tsx`, M66) is `PageLayout` read from the map: it fills the breadcrumb, the destination's title and its tabs from `nav.ts`, so a routed screen passes only `subtitle`, `actions`, `summary` and its panels. Every routed screen is on one or the other; `src/lib/m66.test.ts` fails on a screen that is on neither.
 
 ## DataTable (`frontend/src/components/DataTable.tsx`)
 
@@ -52,7 +52,8 @@ Every number in a table goes through these, which go through `src/lib/format.ts`
 
 - **Destinations:** 30 in 7 groups (`DESTINATIONS`, `GROUPS`). A destination is open when any of its tabs' systems is unlocked (M29); the side bar links it to its first open tab and lists the open tabs beneath the destination on screen.
 - **Breadcrumbs:** the destination, then the tab when it is not the destination's first, then a named item.
-- **Route homes:** `ROUTE_HOMES` and `FINANCE_TAB_HOMES` give every route of `App.tsx` its path on the map. M64 changes no route; M66 turns each into a redirect as it moves the screen. `src/lib/nav.test.ts` fails if a route has no home.
+- **Redirects (M66):** every screen is served at its path on the map; `REDIRECTS` and `FINANCE_TAB_HOMES` turn every pre-M66 path into a live redirect that keeps its parameters, query and hash. `src/lib/nav.test.ts` fails if an old path lands nowhere; `e2e/m66.spec.ts` follows old links through them.
+- **Saved views (M66):** `useGameTable(tableId, …)` gives every table its saved column views; `DataTable` reads them without a `views` prop.
 
 ## Keyboard (`frontend/src/hooks/useGameHotkeys.ts`)
 

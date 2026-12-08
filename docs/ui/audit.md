@@ -29,6 +29,23 @@ These recur on most screens; M66 fixes them screen by screen with the shared pie
 9. **Loading and errors:** every data screen uses the shared `Loading`/`LoadError`, but a failed tab shows a full-width red alert with the server's raw message ("Internal Server Error"), and nothing offers a retry.
 10. **A server error found by the audit:** History → Timeline (and History's default tab) fails with HTTP 500 on the V6 save: `tst/api/history_views.py:324` calls `int(p.get('salary_cents', 0))` on a `make_offer` decision whose payload holds `salary_cents: null`. Out of M64's lane (the API's history views; no engine change needed): recorded under the brief's follow-ups for a fix.
 
+## Status after M66
+
+M66 (`docs/tasks/M66-screen-consolidation.md`) re-shot every route at its new path on the same four saves, on `m66-screens`; the screenshots in `docs/ui/screens/` are now M66's, named by the new paths. The rows below keep M64's verdicts and routes as the record of what was audited.
+
+| Finding | Status |
+|---|---|
+| 1. Top bar 205 px | **Fixed.** One row at 1440 × 900: 59 px on a new game and on the e2e saves, 66 px on the V6 audit save (its energy and stress badges); 205 px before. |
+| 2. Three page headers | **Fixed.** Every routed screen (53 of 53 screen files with a route; the other 17 files in `screens/` are tabs, panels or the layout rendered inside one) is on `PageLayout`, 44 of them through the map-aware `ScreenPage`: breadcrumb from the map, the destination's title, its tabs. The twelve "← Products" back links are gone. |
+| 3. Two tab styles | **Fixed.** Destination tabs come from the map in `PageLayout`'s one style; Market's 40-button grid is one category select with Commodities as a tab. In-panel view toggles (People, Inbox, Statements) stay `SegmentedControl`s: they switch a view, not a page. |
+| 4. Tables | **Fixed.** No hand-written `<table>` in a screen or component (only `DataTable` renders one); every table has saved column views through `useGameTable`. Per-column filters are not added (not in the brief). |
+| 5. Empty states | **Fixed.** The shared `EmptyState` everywhere, inside tables and panels; blue `Alert`s used as empty or info states are gone. |
+| 6. Number formats | **Fixed.** No `toFixed`/`toLocaleString` or local `pct`/`fmt` helper in a screen or component (`src/lib/m66.test.ts`); World news shows its amounts short (`$25.2M`); Statements' column reads "$ thousands". `lib/org.ts` still has a shared `pct` (follow-up 6). |
+| 7. Raw keys | **Fixed, with four left.** The API sends labels beside the keys; Pharma's regions, a car line's cell maker and autonomy, Space's launch sites and the rest show labels. Four spots a Playwright flow asserts stay raw pending Reece (m22, m38, m39, m40; decision 12); regulator parts, tender areas, media monetisation and licensable countries have no data label (follow-up 2). "Fab crew 1" is a unit's stored name, not a key. |
+| 8. Explain coverage | **Left:** not in M66's brief (no new Explain metrics without engine work); unchanged. |
+| 9. Loading and errors | **Fixed in part.** Every `LoadError` offers Try again; it still shows the server's message as sent (a friendlier message per status is follow-up 9). |
+| 10. History 500 | **Fixed on `main` before M66** (M65). |
+
 ## Outside a game (8 routes)
 
 | # | Route | Screen | Purpose | Data | Tables / charts | Linked from | Unlock | Overlaps | Consistency | Verdict | Shot |
@@ -77,51 +94,51 @@ These recur on most screens; M66 fixes them screen by screen with the shared pie
 | 27 | `products` | ProductsScreen | Portfolio: MRR, ARR, customers, every product; new product | products, portfolio, categories | 1 DT with views | nav key 6 | always | Overview tiles | a row of 11 text links to other screens under the title | keep (pilot) | `products.jpg` |
 | 28 | `products/:productId` | ProductScreen | A product's KPIs, competition, team, price, segments, regions | product, market, manufacturing | 3 charts, bar comparisons | Products, Inbox, everywhere | always | Hardware's unit cost; Platform and Medical sections | 1,119 lines; no tabs | search (detail) | `product.jpg` |
 | 29 | `products/research` | ResearchScreen | Levels, projects, rivals' leads, licences, eras | research | 4 DT | Products link row | research | Market's eras | 9 `toFixed` | tab (Products › Research) | `products--research.jpg` |
-| 30 | `products/markets` | MarketScreen | Category size and customers, eras, segment table | market, categories, eras | 3 charts | Products, Product | always | Research's eras | 40-button category grid wraps 4 rows; macro strip repeated from Debt | keep (Markets) | `products--markets.jpg` |
-| 31 | `products/markets/:category` | MarketScreen / CommoditiesTab / NodeTimeline | A category; `commodities`; `nodes` (process nodes) | market, commodities, nodes | 4 DT + 5 charts (commodities); raw nodes table | Product "See the … market" | always | Refineries' and Power's power-by-region; Fabs' nodes | commodities hidden behind a category button | tab (Markets › Categories, Commodities, Nodes) | `products--markets--b2b_saas.jpg`, `--commodities`, `--nodes` |
-| 32 | `products/hardware` | HardwareScreen | Assembly plants, contracts, chips, component indexes, unit cost | hardware, org | 1 DT | Products, Product | hardware | Product's unit cost; Infrastructure's index tiles | index tiles repeated on Infrastructure | keep (Hardware) | `products--hardware.jpg` |
-| 33 | `products/infrastructure` | InfrastructureScreen | Components, data centres, contracts, cloud hosting | infrastructure | 1 DT | Products | infrastructure | Hardware's indexes; Power | 7 index tiles in two rows | keep (Cloud) | `products--infrastructure.jpg` |
+| 30 | `products/markets` | MarketScreen | Category size and customers, eras, segment table | market, categories, eras | 3 charts | Products, Product | always | Research's eras | 40-button category grid wraps 4 rows; macro strip repeated from Debt | keep (Markets) | `markets.jpg` |
+| 31 | `products/markets/:category` | MarketScreen / CommoditiesTab / NodeTimeline | A category; `commodities`; `nodes` (process nodes) | market, commodities, nodes | 4 DT + 5 charts (commodities); raw nodes table | Product "See the … market" | always | Refineries' and Power's power-by-region; Fabs' nodes | commodities hidden behind a category button | tab (Markets › Categories, Commodities, Nodes) | `markets--b2b_saas.jpg`, `--commodities`, `--nodes` |
+| 32 | `products/hardware` | HardwareScreen | Assembly plants, contracts, chips, component indexes, unit cost | hardware, org | 1 DT | Products, Product | hardware | Product's unit cost; Infrastructure's index tiles | index tiles repeated on Infrastructure | keep (Hardware) | `hardware.jpg` |
+| 33 | `products/infrastructure` | InfrastructureScreen | Components, data centres, contracts, cloud hosting | infrastructure | 1 DT | Products | infrastructure | Hardware's indexes; Power | 7 index tiles in two rows | keep (Cloud) | `cloud.jpg` |
 
 ## Industries (v5 and v6 lines)
 
 | # | Route | Screen | Purpose | Data | Tables / charts | Linked from | Unlock | Overlaps | Consistency | Verdict | Shot |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 34 | `products/vehicles` | VehiclesScreen | EV markets, batteries, rivals, cars, plants, cell plants, charging | vehicles | 5 DT, 3 raw | guides | vehicles | Robotics' plants; Mobility | 11 `toFixed`; raw tables | tab (Vehicles and robots › Cars) | `products--vehicles.jpg` |
+| 34 | `products/vehicles` | VehiclesScreen | EV markets, batteries, rivals, cars, plants, cell plants, charging | vehicles | 5 DT, 3 raw | guides | vehicles | Robotics' plants; Mobility | 11 `toFixed`; raw tables | tab (Vehicles and robots › Cars) | `vehicles--cars.jpg` |
 | 35 | `products/vehicles/cars/:productId` | VehicleCarScreen | A car line's design, cost, subsidies, autonomy | vehicle car | raw table | Vehicles | vehicles | Product page | `autonomy None`, `CATL (china)` | search (detail) | `vehicle-car.jpg` |
-| 36 | `products/robotics` | RoboticsScreen | Robot markets, makers, humanoids, own lines, plant automation | robotics | 4 DT | guides | robotics | Vehicles' plants | `toLocaleString` ×3 | tab (Vehicles and robots › Robotics) | `products--robotics.jpg` |
-| 37 | `products/mobility` | MobilityScreen | Robotaxi cities, rivals, zones, depots, incidents | mobility | 3 DT | guides | mobility | Vehicles | `toLocaleString` ×7 | tab (Vehicles and robots › Mobility) | `products--mobility.jpg` |
-| 38 | `products/space` | SpaceScreen | Reusability, launch vehicles, launches, constellations, broadband | space | 5 DT | guides | space | Telecom (D2D) | region keys in hint; `toLocaleString` ×10 | keep (Space) | `products--space.jpg` |
-| 39 | `products/telecom` | TelecomScreen | Subscribers, coverage, spectrum, auctions, networks, vendors | telecom | 5 DT | guides | telecom | Space (D2D) | "0 (0 homes passed)" | keep (Telecom) | `products--telecom.jpg` |
-| 40 | `products/bank` | BankScreen | Start a bank, banks, history | finserv | DT + raw | guides | finserv | Payments, Insurance (one view) | — | tab (Financial services › Bank) | `products--bank.jpg` |
-| 41 | `products/payments` | PaymentsScreen | Volume by region, networks | finserv | DT | — (no link) | finserv | Bank | no inbound link but the nav | tab (Financial services › Payments) | `products--payments.jpg` |
-| 42 | `products/insurance` | InsuranceScreen | Insurer, catastrophes | finserv | DT | — (no link) | finserv | Bank | no inbound link but the nav | tab (Financial services › Insurance) | `products--insurance.jpg` |
-| 43 | `products/studio` | StudioScreen | Green-light titles, slate, released titles, creative leads | media | 8 DT (file) | Inbox | studio | Streaming, Games (one view) | — | tab (Media › Studio) | `products--studio.jpg` |
-| 44 | `products/streaming` | StreamingScreen | Services, subscribers, ad tiers | media | DT | guides | streaming | Studio | — | tab (Media › Streaming) | `products--streaming.jpg` |
-| 45 | `products/games` | GamesScreen | Titles by platform, players, live service | media | DT | guides | games | Studio | — | tab (Media › Games) | `products--games.jpg` |
-| 46 | `products/social` | SocialScreen | Networks, ad pricing, the ad market | media | DT | guides | social | — | — | tab (Media › Social) | `products--social.jpg` |
-| 47 | `products/medical` | MedicalScreen | Device pipeline, submissions, studies, coverage, recalls, rivals | medical | 4 DT | MedicalSection on Product | medical | Pharma (regulators) | blue Alert empty state | tab (Health › Medical devices) | `products--medical.jpg` |
-| 48 | `products/pharma` | PharmaScreen | Programmes, pipeline, manufacturing, assets, rivals, rules | pharma | 4 DT | guides | pharma | Medical | blue Alert empty state; `north_america` in a select | tab (Health › Pharma) | `products--pharma.jpg` |
+| 36 | `products/robotics` | RoboticsScreen | Robot markets, makers, humanoids, own lines, plant automation | robotics | 4 DT | guides | robotics | Vehicles' plants | `toLocaleString` ×3 | tab (Vehicles and robots › Robotics) | `vehicles--robotics.jpg` |
+| 37 | `products/mobility` | MobilityScreen | Robotaxi cities, rivals, zones, depots, incidents | mobility | 3 DT | guides | mobility | Vehicles | `toLocaleString` ×7 | tab (Vehicles and robots › Mobility) | `vehicles--mobility.jpg` |
+| 38 | `products/space` | SpaceScreen | Reusability, launch vehicles, launches, constellations, broadband | space | 5 DT | guides | space | Telecom (D2D) | region keys in hint; `toLocaleString` ×10 | keep (Space) | `space.jpg` |
+| 39 | `products/telecom` | TelecomScreen | Subscribers, coverage, spectrum, auctions, networks, vendors | telecom | 5 DT | guides | telecom | Space (D2D) | "0 (0 homes passed)" | keep (Telecom) | `telecom.jpg` |
+| 40 | `products/bank` | BankScreen | Start a bank, banks, history | finserv | DT + raw | guides | finserv | Payments, Insurance (one view) | — | tab (Financial services › Bank) | `finserv--bank.jpg` |
+| 41 | `products/payments` | PaymentsScreen | Volume by region, networks | finserv | DT | — (no link) | finserv | Bank | no inbound link but the nav | tab (Financial services › Payments) | `finserv--payments.jpg` |
+| 42 | `products/insurance` | InsuranceScreen | Insurer, catastrophes | finserv | DT | — (no link) | finserv | Bank | no inbound link but the nav | tab (Financial services › Insurance) | `finserv--insurance.jpg` |
+| 43 | `products/studio` | StudioScreen | Green-light titles, slate, released titles, creative leads | media | 8 DT (file) | Inbox | studio | Streaming, Games (one view) | — | tab (Media › Studio) | `media--studio.jpg` |
+| 44 | `products/streaming` | StreamingScreen | Services, subscribers, ad tiers | media | DT | guides | streaming | Studio | — | tab (Media › Streaming) | `media--streaming.jpg` |
+| 45 | `products/games` | GamesScreen | Titles by platform, players, live service | media | DT | guides | games | Studio | — | tab (Media › Games) | `media--games.jpg` |
+| 46 | `products/social` | SocialScreen | Networks, ad pricing, the ad market | media | DT | guides | social | — | — | tab (Media › Social) | `media--social.jpg` |
+| 47 | `products/medical` | MedicalScreen | Device pipeline, submissions, studies, coverage, recalls, rivals | medical | 4 DT | MedicalSection on Product | medical | Pharma (regulators) | blue Alert empty state | tab (Health › Medical devices) | `health--medical.jpg` |
+| 48 | `products/pharma` | PharmaScreen | Programmes, pipeline, manufacturing, assets, rivals, rules | pharma | 4 DT | guides | pharma | Medical | blue Alert empty state; `north_america` in a select | tab (Health › Pharma) | `health--pharma.jpg` |
 | 49 | `products/pharma/programme/:programmeId` | PharmaProgrammeScreen | A programme's estimate, readouts, filings | pharma | — | Pharma | pharma | — | "Back to Pharma" link and breadcrumb | search (detail) | `pharma-programme.jpg` |
 | 50 | `products/pharma/plant/:plantId` | PharmaPlantScreen | A plant's quality level | pharma | — | Pharma | pharma | — | as above | search (detail) | `pharma-plant.jpg` |
-| 51 | `products/government` | GovernmentScreen | Tenders, bids, awards, contracts, clearances, budgets | government | 5 DT | guides | government | Regulation (governments) | — | keep (Government) | `products--government.jpg` |
+| 51 | `products/government` | GovernmentScreen | Tenders, bids, awards, contracts, clearances, budgets | government | 5 DT | guides | government | Regulation (governments) | — | keep (Government) | `government.jpg` |
 
 ## Supply chain
 
 | # | Route | Screen | Purpose | Data | Tables / charts | Linked from | Unlock | Overlaps | Consistency | Verdict | Shot |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 52 | `products/exploration` | ExplorationScreen | Region map, desk studies, licences, projects | exploration | 2 DT, map grid | Market "Explore for minerals", Mines | exploration | Mines | 60-cell map takes the first screen | tab (Resources › Exploration) | `products--exploration.jpg` |
-| 53 | `products/mines` | MinesScreen | Group companies, build mines, run them, rivals | mines | 6 DT | Exploration, Group | mines | Group (subsidiaries) | group-companies table repeats Group's | tab (Resources › Mines) | `products--mines.jpg` |
-| 54 | `products/refineries` | RefineriesScreen | Plants, recipes, yield, costs, contracts, own supply | refining, org | 2 DT | Inbox, Products | refineries | Power by region (also Commodities, Power) | 7 `toFixed`, 4 `toLocaleString` | tab (Resources › Refineries) | `products--refineries.jpg` |
-| 55 | `products/fabs` | FabsScreen | Fabs, nodes, yield, cost a die, foundry customers | fabs, org | 1 DT | Equipment, Inbox | fabs | Market's nodes; Hardware's chips | — | tab (Chips › Fabs) | `products--fabs.jpg` |
-| 56 | `products/equipment` | EquipmentScreen | ASML tool generations, orders, stock, controls, litho programme | equipment | 2 DT | guides | equipment | Fabs | "← Fabs" back link under a "Products" breadcrumb | tab (Chips › Equipment) | `products--equipment.jpg` |
-| 57 | `products/power` | PowerScreen | Energy by region, plants, PPAs, grid queue, outages | power | 3 DT, 2 raw | Power plant page | power | Refineries' and Commodities' power by region | 26 `toFixed` | keep (Power) | `products--power.jpg` |
+| 52 | `products/exploration` | ExplorationScreen | Region map, desk studies, licences, projects | exploration | 2 DT, map grid | Market "Explore for minerals", Mines | exploration | Mines | 60-cell map takes the first screen | tab (Resources › Exploration) | `resources--exploration.jpg` |
+| 53 | `products/mines` | MinesScreen | Group companies, build mines, run them, rivals | mines | 6 DT | Exploration, Group | mines | Group (subsidiaries) | group-companies table repeats Group's | tab (Resources › Mines) | `resources--mines.jpg` |
+| 54 | `products/refineries` | RefineriesScreen | Plants, recipes, yield, costs, contracts, own supply | refining, org | 2 DT | Inbox, Products | refineries | Power by region (also Commodities, Power) | 7 `toFixed`, 4 `toLocaleString` | tab (Resources › Refineries) | `resources--refineries.jpg` |
+| 55 | `products/fabs` | FabsScreen | Fabs, nodes, yield, cost a die, foundry customers | fabs, org | 1 DT | Equipment, Inbox | fabs | Market's nodes; Hardware's chips | — | tab (Chips › Fabs) | `chips--fabs.jpg` |
+| 56 | `products/equipment` | EquipmentScreen | ASML tool generations, orders, stock, controls, litho programme | equipment | 2 DT | guides | equipment | Fabs | "← Fabs" back link under a "Products" breadcrumb | tab (Chips › Equipment) | `chips--equipment.jpg` |
+| 57 | `products/power` | PowerScreen | Energy by region, plants, PPAs, grid queue, outages | power | 3 DT, 2 raw | Power plant page | power | Refineries' and Commodities' power by region | 26 `toFixed` | keep (Power) | `power.jpg` |
 | 58 | `products/power/plants/:facilityId` | PowerPlantScreen | A plant's quote, payments, last month | power plant | raw table | Power | power | — | — | search (detail) | `power-plant.jpg` |
 
 ## Finance
 
 | # | Route | Screen | Purpose | Data | Tables / charts | Linked from | Unlock | Overlaps | Consistency | Verdict | Shot |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 59 | `finance` | FinanceScreen → Statements | Statements (default tab) | finance | StatementTable | nav key 7, top bar | always | Overview | the page title stays "Finance" on every tab | keep (Accounts) | `finance.jpg` |
+| 59 | `finance` | FinanceScreen → Statements | Statements (default tab) | finance | StatementTable | nav key 7, top bar | always | Overview | the page title stays "Finance" on every tab | keep (Accounts) | `finance--statements.jpg` |
 | 60 | `finance/:tab` | FinanceScreen tabs | Statements, Divisions, Cap table, Fundraising, Debt, Stock, Board, Meetings, Deals, Group, Conglomerate (11 tabs) | finance, public, group, meetings, mna | DT per tab; charts on Stock, Statements, Cap table | Inbox, Overview, top bar | always (Stock once listed) | Org (divisions); Group vs Conglomerate; Board vs Meetings; Debt's macro strip on Market | 11 tabs answer four questions; company switcher only on 3 | split: Accounts, Capital, Board, Group | `finance--*.jpg` (11) |
 | 61 | `finance/currency` | CurrencyScreen | Exposure by region, forwards, hedging | finserv | DT | guides | currency | Conglomerate | a separate screen beside Finance's tabs, with its own title | tab (Accounts › Currency) | `finance--currency.jpg` |
 
@@ -132,10 +149,10 @@ These recur on most screens; M66 fixes them screen by screen with the shared pie
 | 62 | `competitors` | CompetitorsScreen | Rivals, approaches to your people, market news | rivals, news, approaches | 1 DT with views | nav key 8 | always | Inbox approaches; World news | 3 text links to sibling screens in the title | keep (pilot) | `competitors.jpg` |
 | 63 | `competitors/:rivalId` | RivalScreen | A rival's style, CEO, money, products, key people, moves | rival | 1 raw table | Competitors, CompanyLink everywhere | always | World company panel | raw table | search (detail) | `rival.jpg` |
 | 64 | `competitors/rankings` | RankingsScreen | Top 50, best places to work, most innovative | rankings | 3 DT | Competitors, Inbox | rankings | Hall of fame | revenue column cut off at 1440 | tab (Competitors › Rankings) | `competitors--rankings.jpg` |
-| 65 | `competitors/world-news` | WorldNewsScreen | Rivals' deals, capacity, executive moves, filterable | world news | list | Competitors, World, company panels | always | Competitors' market news | money in cents (`$25,165,684.81`) | tab (Competitors › News) | `competitors--world-news.jpg` |
-| 66 | `competitors/world` | WorldScreen | Blocs, tension, export rules, licences, exposure | world | 4 DT, 2 charts | Competitors, Products, Inbox | world | Regulation | "← Competitors" back link | keep (Geopolitics) | `competitors--world.jpg` |
-| 67 | `competitors/platforms` | PlatformsScreen | Platforms by region, device lines, apps in stores, standards | platforms | 2 DT | Inbox, PlatformSection | platforms | Product's platform section | — | keep (Platforms) | `competitors--platforms.jpg` |
-| 68 | `competitors/regulation` | RegulationScreen | Thresholds, designations, duties, investigations, precedents | regulation | 4 DT | Inbox | regulation | World; Government | — | keep (Regulation) | `competitors--regulation.jpg` |
+| 65 | `competitors/world-news` | WorldNewsScreen | Rivals' deals, capacity, executive moves, filterable | world news | list | Competitors, World, company panels | always | Competitors' market news | money in cents (`$25,165,684.81`) | tab (Competitors › News) | `competitors--news.jpg` |
+| 66 | `competitors/world` | WorldScreen | Blocs, tension, export rules, licences, exposure | world | 4 DT, 2 charts | Competitors, Products, Inbox | world | Regulation | "← Competitors" back link | keep (Geopolitics) | `world.jpg` |
+| 67 | `competitors/platforms` | PlatformsScreen | Platforms by region, device lines, apps in stores, standards | platforms | 2 DT | Inbox, PlatformSection | platforms | Product's platform section | — | keep (Platforms) | `platforms.jpg` |
+| 68 | `competitors/regulation` | RegulationScreen | Thresholds, designations, duties, investigations, precedents | regulation | 4 DT | Inbox | regulation | World; Government | — | keep (Regulation) | `regulation.jpg` |
 
 ## Totals
 

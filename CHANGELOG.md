@@ -24,6 +24,13 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M66 screen consolidation (v7, lane B; `docs/tasks/M66-screen-consolidation.md`, `docs/ui/audit.md`; no engine, data or balance change; golden snapshots and M30's state cache unchanged):
+  - **The top bar on one row** at 1440 × 900 (59 px, was 205): date, cash, runway, energy, stress, search, Ask COO, Settings, Until needed, Continue and a menu for Holiday, Saves, shortcuts and the main menu.
+  - **Every screen on the map's path** (`docs/ui/navigation.md`: 30 destinations in 7 groups), with every old path a live redirect that keeps its query and hash; Finance becomes Accounts, Capital, Board and Group. Four flows changed only their expected URL (m4b, m23c, m28, m29).
+  - **One page:** every routed screen on `PageLayout` (through `ScreenPage`) with breadcrumbs from the map and no duplicate back links; every table a `DataTable` with saved views; the shared empty, loading and error states (errors offer Try again); every number through `format.ts` (a guard test, `src/lib/m66.test.ts`, fails on a local formatter, a hand-written table or a screen off the layout).
+  - **Labels, not keys:** the API sends labels for regions, countries, cities, autonomy levels and cell makers beside the keys (`tst/api/labels.py`); four spots a flow asserts still show the key, pending Reece's answer.
+  - **Screenshots re-shot** at the new paths (`docs/ui/screens/`), and the audit's findings marked fixed or left with a reason.
+
 - M62 rivals with strategies (lane A; `docs/tasks/M62-rivals-with-strategies.md`, formulas §67):
   - **Rivals have strategies** from January 2026 (or the first month with Hard rivals): seven archetypes with lever weights, real companies' 2010 strategies sourced in `rivals.yaml`, a yearly review that can switch strategy after bad years or a new leader, and January repricing toward each archetype's price position.
   - **Reactions:** price wars against an undercutting competitor, copies of breakout products, buying threats and research programmes; relations remember hostile bids, poaching, wars and deals, decay each January, and bend reactions and negotiations (bounded).
