@@ -155,7 +155,7 @@ function MakerTable({ r }: { r: Robotics }) {
           (m) =>
             m.shares
               .filter((s) => s.share >= 0.005)
-              .map((s) => `${s.region.replaceAll('_', ' ')} ${formatPercent(s.share, 0)}`)
+              .map((s) => `${s.region_label} ${formatPercent(s.share, 0)}`)
               .join(', ') || '—',
           { id: 'shares', header: 'Shares of served buyers' },
         ),

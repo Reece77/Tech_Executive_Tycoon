@@ -84,8 +84,7 @@ function MobilityBody({ saveId, m }: { saveId: string; m: Mobility }) {
           <ul style={{ margin: 0 }}>
             {m.depots.map((d) => (
               <li key={d.facility_id}>
-                {d.name}: {formatCount(d.cars)} cars in {d.city.replaceAll('_', ' ')}, {d.status}{' '}
-                (ready {d.ready})
+                {d.name}: {formatCount(d.cars)} cars in {d.city_label}, {d.status} (ready {d.ready})
               </li>
             ))}
           </ul>
@@ -97,8 +96,8 @@ function MobilityBody({ saveId, m }: { saveId: string; m: Mobility }) {
           <ul style={{ margin: 0 }}>
             {m.incidents.map((i) => (
               <li key={`${i.month}-${i.zone_id}-${i.cost_cents}`} data-testid="robotaxi-incident">
-                {i.month}: {i.serious ? 'serious' : 'minor'} incident in{' '}
-                {i.city.replaceAll('_', ' ')}, {formatMoneyShort(i.cost_cents)}
+                {i.month}: {i.serious ? 'serious' : 'minor'} incident in {i.city_label},{' '}
+                {formatMoneyShort(i.cost_cents)}
                 {i.suspended_until ? `; permit suspended until ${i.suspended_until}` : ''}
               </li>
             ))}
@@ -158,10 +157,7 @@ function RivalTable({ m }: { m: Mobility }) {
     () =>
       rivalHelper.columns([
         rivalHelper.accessor('operator', { header: 'Operator' }),
-        rivalHelper.accessor('city', {
-          header: 'City',
-          cell: (c) => c.getValue().replaceAll('_', ' '),
-        }),
+        rivalHelper.accessor('city_label', { id: 'city', header: 'City' }),
         rivalHelper.accessor('since', { header: 'Since' }),
         rivalHelper.accessor('running', {
           header: 'Status',

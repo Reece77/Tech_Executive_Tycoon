@@ -180,7 +180,7 @@ function EstatePanel({ saveId, family, e }: { saveId: string; family: Family; e:
           <Explain metric="estate_tax" label="Estate tax" />
         </div>
         <Line
-          label={`Rate (${e.region.replace(/_/g, ' ')})`}
+          label={`Rate (${e.region_label || e.region})`}
           value={`${Math.round(e.rate * 1000) / 10}%`}
         />
         <Line label="Estate" value={formatMoneyWhole(e.estate_cents)} testId="estate-value" />

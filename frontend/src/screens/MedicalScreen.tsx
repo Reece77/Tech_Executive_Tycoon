@@ -508,8 +508,7 @@ function Plants({ saveId, m }: { saveId: string; m: Medical }) {
       {m.plants.map((p) => (
         <Group key={p.facility_id} gap="xs" mb={4}>
           <span>
-            Plant {p.facility_id} ({p.region.replace(/_/g, ' ')}): {formatMoneyWhole(p.cents_month)}{' '}
-            a month
+            Plant {p.facility_id} ({p.region_label}): {formatMoneyWhole(p.cents_month)} a month
           </span>
           <Select
             data={Object.keys(m.quality_levels).map((k) => ({

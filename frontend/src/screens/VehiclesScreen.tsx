@@ -45,18 +45,6 @@ const carHelper = createColumnHelper<GameTableFeatures, MyCar>();
 const cellHelper = createColumnHelper<GameTableFeatures, CellPlant>();
 const chargeHelper = createColumnHelper<GameTableFeatures, Charging>();
 
-const LEVEL_LABELS: Record<string, string> = {
-  none: 'None',
-  l2: 'L2',
-  l2_plus: 'L2+',
-  l3: 'L3',
-  l4: 'L4',
-};
-
-function level(key: string): string {
-  return LEVEL_LABELS[key] ?? key;
-}
-
 export function VehiclesScreen() {
   const { saveId = '' } = useParams();
   const q = useVehicles(saveId);
@@ -92,7 +80,7 @@ function VehiclesBody({ saveId, v }: { saveId: string; v: Vehicles }) {
         <p className="tst-muted" style={{ fontSize: 13 }}>
           Cell makers:{' '}
           {v.battery.cell_makers
-            .map((m) => `${m.name} (${m.country}, ${formatPercent(m.share, 0)} of cells)`)
+            .map((m) => `${m.name} (${m.country_label}, ${formatPercent(m.share, 0)} of cells)`)
             .join(', ')}
           .
         </p>
@@ -133,7 +121,7 @@ function VehiclesBody({ saveId, v }: { saveId: string; v: Vehicles }) {
           <ul style={{ margin: 0 }}>
             {v.incidents.map((i) => (
               <li key={`${i.turn}-${i.product}-${i.region}`}>
-                {i.when}: {i.product} in {i.region} ({level(i.level)}),{' '}
+                {i.when}: {i.product} in {i.region_label} ({i.level_label}),{' '}
                 {formatCount(i.cars_recalled)} cars recalled, {formatMoneyShort(i.cost_cents)}
               </li>
             ))}
@@ -205,10 +193,11 @@ function RegionTable({ v }: { v: Vehicles }) {
         }),
         regionHelper.accessor(
           (r) =>
-            r.tariffs.map((t) => `${formatPercent(t.rate, 0)} on ${t.origin}`).join('; ') || '—',
+            r.tariffs.map((t) => `${formatPercent(t.rate, 0)} on ${t.origin_label}`).join('; ') ||
+            '—',
           { id: 'tariffs', header: 'Tariffs' },
         ),
-        regionHelper.accessor((r) => r.approved_levels.map(level).join(', ') || '—', {
+        regionHelper.accessor((r) => r.approved_level_labels.join(', ') || '—', {
           id: 'approved',
           header: 'Approved',
         }),
@@ -240,7 +229,7 @@ function RivalTable({ v }: { v: Vehicles }) {
           (r) =>
             r.shares
               .filter((s) => s.share >= 0.005)
-              .map((s) => `${s.region.replaceAll('_', ' ')} ${formatPercent(s.share, 0)}`)
+              .map((s) => `${s.region_label} ${formatPercent(s.share, 0)}`)
               .join(', ') || '—',
           { id: 'shares', header: 'Shares of EV buyers' },
         ),
@@ -279,7 +268,7 @@ function CarTable({ saveId, v }: { saveId: string; v: Vehicles }) {
           header: 'Range',
           cell: (c) => <NumberCell value={c.getValue()} suffix=" km" />,
         }),
-        carHelper.accessor('level', { header: 'Autonomy', cell: (c) => level(c.getValue()) }),
+        carHelper.accessor('level_label', { header: 'Autonomy' }),
         carHelper.accessor('units_last_month', {
           header: 'Sold last month',
           cell: (c) => <NumberCell value={c.getValue()} />,
@@ -579,8 +568,8 @@ function CarBody({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles }
       <Panel title="Design" testId="car-design">
         <p data-testid="car-summary" style={{ margin: '0 0 8px' }}>
           {car.spec.pack_kwh} kWh {car.spec.chemistry.toUpperCase()}, {formatCount(car.range_km)}{' '}
-          km, {car.spec.charge_kw} kW charging, autonomy {level(car.level)} (capable{' '}
-          {level(car.capable_level)}), {car.spec.platform} platform, cells{' '}
+          km, {car.spec.charge_kw} kW charging, autonomy {car.level_label} (capable{' '}
+          {car.capable_level_label}), {car.spec.platform} platform, cells{' '}
           {car.spec.cells === 'own' ? 'from your own plants' : car.spec.cells}; {car.status}.
         </p>
         <SpecForm saveId={saveId} car={car} v={v} />
@@ -606,11 +595,8 @@ function CarBody({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles }
         <ul style={{ margin: 0 }}>
           {car.levels.map((l) => (
             <li key={l.region}>
-              {l.region.replaceAll('_', ' ')}: runs {level(l.level)}; approved{' '}
-              {l.approved
-                .filter((x) => x !== 'none')
-                .map(level)
-                .join(', ') || 'none'}
+              {l.region_label}: runs {l.level_label}; approved{' '}
+              {l.approved_labels.filter((_, i) => l.approved[i] !== 'none').join(', ') || 'none'}
             </li>
           ))}
         </ul>
@@ -673,7 +659,7 @@ function EligibilityTable({ car }: { car: MyCar }) {
   const columns = useMemo(
     () =>
       eligHelper.columns([
-        eligHelper.accessor((e) => e.region.replaceAll('_', ' '), {
+        eligHelper.accessor('region_label', {
           id: 'region',
           header: 'Region',
           meta: { term: 'vehicles.region' },
@@ -714,7 +700,6 @@ function SpecForm({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles 
   const [autonomy, setAutonomy] = useState(car.spec.autonomy);
   const [platform, setPlatform] = useState(car.spec.platform);
   const [cells, setCells] = useState(car.spec.cells);
-  const makers = new Map(v.battery.cell_makers.map((m) => [m.key, `${m.name} (${m.country})`]));
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' }}>
       <NumberInput
@@ -768,10 +753,7 @@ function SpecForm({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles 
         label="Cells"
         data-testid="spec-cells"
         size="xs"
-        data={v.options.cell_sources.map((c) => ({
-          value: c,
-          label: c === 'own' ? 'Your own cell plants' : (makers.get(c) ?? c),
-        }))}
+        data={v.options.cell_source_options.map((c) => ({ value: c.key, label: c.label }))}
         value={cells}
         onChange={(x) => x && setCells(x)}
         allowDeselect={false}

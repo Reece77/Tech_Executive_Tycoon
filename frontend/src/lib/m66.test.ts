@@ -149,8 +149,7 @@ const GROUPS: Record<string, readonly string[]> = {
   ],
 };
 // Groups still to move (each sub-task 3 commit removes its own). Empty at M66's end.
-const PENDING = new Set<string>([
-]);
+const PENDING = new Set<string>([]);
 
 // Screens a route renders (App.tsx): each heads its page with PageLayout or ScreenPage.
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');

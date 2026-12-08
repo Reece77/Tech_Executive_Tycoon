@@ -96,8 +96,8 @@ function SpaceBody({ saveId, s }: { saveId: string; s: Space }) {
         {s.undesigned.length > 0 && <NewDesign saveId={saveId} s={s} />}
         <p className="tst-muted" style={{ fontSize: 13 }}>
           Make a vehicle line from Products (Launch services), set its design here, and build a
-          launch site (Facilities) in a region with a range: {s.site_regions.join(', ')}. A bought
-          launch costs {formatMoneyShort(s.bought_launch_cents)} for{' '}
+          launch site (Facilities) in a region with a range: {s.site_region_labels.join(', ')}. A
+          bought launch costs {formatMoneyShort(s.bought_launch_cents)} for{' '}
           {formatCount(s.bought_payload_kg)} kg.
         </p>
       </Panel>
@@ -378,7 +378,7 @@ function ConstellationCard({ c }: { c: ConstellationRow }) {
           <li key={sh.index} data-testid={`shell-${sh.index}`}>
             <Term term="space.shell">{sh.label}</Term>: {sh.satellites} of {sh.size}{' '}
             {sh.complete ? '(complete)' : ''}
-            {sh.regions.length > 0 ? ` · opens ${sh.regions.join(', ')}` : ''}
+            {sh.regions.length > 0 ? ` · opens ${sh.region_labels.join(', ')}` : ''}
           </li>
         ))}
       </ul>

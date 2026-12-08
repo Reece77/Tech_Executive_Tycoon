@@ -382,7 +382,7 @@ function BuildPanel({
           aria-label="Region"
           data-testid="fab-region"
           size="xs"
-          data={x.regions.map((r) => ({ value: r, label: r.replaceAll('_', ' ') }))}
+          data={x.region_options.map((r) => ({ value: r.key, label: r.label }))}
           value={region}
           onChange={(v) => v && setRegion(v)}
           allowDeselect={false}

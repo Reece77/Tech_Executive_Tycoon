@@ -34,7 +34,7 @@ export function PlatformSection({ saveId, productId }: { saveId: string; product
           {Object.keys(device.catalogue_points).length === 0
             ? 'from 2026'
             : Object.entries(device.catalogue_points)
-                .map(([r, v]) => `${r.replaceAll('_', ' ')} ${formatCount(v, 1)}`)
+                .map(([r, v]) => `${device.region_labels[r] ?? r} ${formatCount(v, 1)}`)
                 .join(', ')}
           <Explain metric="catalogue_effect" entity={productId} label="Catalogue effect" />
         </p>

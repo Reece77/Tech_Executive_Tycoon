@@ -360,7 +360,11 @@ function RadioTable({ saveId, t }: { saveId: string; t: Telecom }) {
   const columns = useMemo(
     () =>
       radioHelper.columns([
-        radioHelper.accessor('region', { header: 'Region', meta: { term: 'telecom.coverage' } }),
+        radioHelper.accessor('region_label', {
+          id: 'region',
+          header: 'Region',
+          meta: { term: 'telecom.coverage' },
+        }),
         radioHelper.accessor('generation', {
           header: 'Radios',
           meta: { term: 'telecom.generation' },
@@ -545,14 +549,14 @@ function Fixed({ saveId, t }: { saveId: string; t: Telecom }) {
       <ul style={{ margin: '0 0 8px' }}>
         {t.fibres.map((f) => (
           <li key={f.facility_id}>
-            Fibre in {f.region}: {formatCount(f.homes_thousands)}k homes ({f.status}, ready{' '}
+            Fibre in {f.region_label}: {formatCount(f.homes_thousands)}k homes ({f.status}, ready{' '}
             {f.ready}), {formatMoneyShort(f.capex_cents)}
           </li>
         ))}
         {t.cables.map((c) => (
           <li key={c.facility_id}>
-            {c.name}: {c.regions.join(' to ')}, {formatCount(c.km)} km, {c.tbps} Tbps ({c.status},
-            ready {c.ready}), {formatMoneyShort(c.capex_cents)}
+            {c.name}: {c.region_labels.join(' to ')}, {formatCount(c.km)} km, {c.tbps} Tbps (
+            {c.status}, ready {c.ready}), {formatMoneyShort(c.capex_cents)}
           </li>
         ))}
       </ul>
@@ -728,11 +732,16 @@ function Lines({ saveId, t }: { saveId: string; t: Telecom }) {
 }
 
 function OperatorTable({ t }: { t: Telecom }) {
+  const labels = useMemo(() => new Map(t.regions.map((r) => [r.region, r.label])), [t.regions]);
   const columns = useMemo(
     () =>
       operatorHelper.columns([
         operatorHelper.accessor('name', { header: 'Operator', meta: { term: 'telecom.arpu' } }),
-        operatorHelper.accessor('region', { header: 'Region', meta: { term: 'telecom.coverage' } }),
+        operatorHelper.accessor((o) => labels.get(o.region) ?? o.region, {
+          id: 'region',
+          header: 'Region',
+          meta: { term: 'telecom.coverage' },
+        }),
         operatorHelper.accessor('mobile', {
           header: 'Mobile (real, millions)',
           meta: { term: 'telecom.scale' },
@@ -749,7 +758,7 @@ function OperatorTable({ t }: { t: Telecom }) {
           meta: { term: 'telecom.rip_and_replace' },
         }),
       ]),
-    [],
+    [labels],
   );
   const table = useGameTable('telecom.operator-table', {
     columns,

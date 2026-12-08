@@ -19,7 +19,7 @@ export function ExportPanel({ saveId, productId }: { saveId: string; productId: 
       {act.error && <Alert color="warn">{act.error.message}</Alert>}
       {x.regions.map((r) => (
         <div key={r.region} style={{ fontSize: 13 }}>
-          {r.region}: {share(r.blocked)} of demand closed
+          {r.region_label || r.region}: {share(r.blocked)} of demand closed
           {r.variant > 0 ? `, ${share(r.variant)} served by the compliant variant` : ''}
         </div>
       ))}

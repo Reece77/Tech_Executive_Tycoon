@@ -558,7 +558,7 @@ function Manufacturing({ saveId, m }: { saveId: string; m: Pharma }) {
       <Group gap="xs" align="end" mt="xs">
         <Select
           label="Plant"
-          data={['api', 'biologics']}
+          data={m.plant_kinds.map((o) => ({ value: o.key, label: o.label }))}
           value={kind}
           onChange={setKind}
           w={130}
@@ -566,7 +566,7 @@ function Manufacturing({ saveId, m }: { saveId: string; m: Pharma }) {
         />
         <Select
           label="Region"
-          data={['north_america', 'europe', 'east_asia', 'south_southeast_asia', 'latin_america']}
+          data={m.plant_regions.map((o) => ({ value: o.key, label: o.label }))}
           value={region}
           onChange={setRegion}
           w={200}
