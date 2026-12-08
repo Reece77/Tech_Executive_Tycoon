@@ -138,6 +138,22 @@ Close-out:
 30. **Turn time:** the first `check (timing)` on this branch failed (`test_mna_perf`'s integrate case at 1013 ms). That runner ran every test about twice as slow as `main`'s: the product test took 738 ms against 373. Run alone locally and alternated with `main`'s worktree, the case reads 824 and 818 ms here against 821 and 819 on `main`. The next commit's `check (timing)` passed. `main`'s own timing job is red on `test_m60_perf[2069]` (run 47983519627), which is not this lane's.
 31. **M47's e2e flow (c) picks a target with room.** Its third target, a private seller whose first counter is its reservation (a zero-width zone: $60.018B both), Skips at the $61B opening under decision 4's rounding. On `main` it Skipped at the exact $60.018B, below the rounded opening only because the exact median gave the reservation away. The assertion (Skip closes below the opening) is unchanged. `tools/e2e_m47_save.py fresh` now lists first the targets whose talks Skip below their opening, checked by the same read-only opening the API runs. The new third target Skips at $76B against an $82B opening.
 32. **Check runs in eleven shards** (`docs/ci.md` rule 4). The first push with the harness had `check (shard 1/8)` cancelled at the 30-minute limit: its 52 arms had no measured times, so the split counted each as the mean (4.4 s) and put them together. The arms now load each save state once per distinct content (`fast_loads`, test-side only; 71 s to 42 s an arm, output unchanged), and the 139 new tests' times are in `tests/durations.json`, measured alone on 4 cores (14.7 minutes in all). On eight shards the guard then predicted 26.6 of 30 minutes (89%, a warning); on eleven, 20.0 (67%). Limits are unchanged.
+33. **The balance scripts renew contracts** (CLAUDE.md section 9 rule 2). The nightly on this branch missed M24's target 3 (5 of 10 seeds, at least 6) and M27's target 1 (1.34, band 0.85-1.2); `main` passed both. With ruling 6's overdue term patched off, M27's target 1 on seeds 11-40 equals `main`'s exactly (1.0634), so ruling 6 is the whole cause. No script renewed a contract, so every scripted company's staff sat at -6 from month 24. `Game.renew_contracts` now renews each due contract by Skip after the script's own actions. (M47's sensible script was tried and closes within 1% of Skip, so the simpler Skip stays.)
+
+    | Guard | Seeds | Branch, no renewals | Branch, renewals | `main` |
+    |---|---|---|---|---|
+    | M27 target 1 (0.85-1.2) | 1-10 | 1.34 | 1.085 | passed |
+    | M27 target 1 | 11-40 | 1.229 | 1.115 | 1.063 |
+    | M24 target 3 (>= 60% of seeds) | 1-10 | 5 | 6 | passed |
+    | M24 target 3 | 11-40 | 20 of 30 | 18 of 30 | 17 of 30 |
+    | V4 CEO / steady_regions ARR (<= 1.4x) | weekly | 1.40x (miss) | passes | passes |
+    | M52 to 2100 | weekly | seed 2 ends Feb 2097 | passes | passes |
+    | V3.margin, integrator - steady_regions (>= -1 pt) | 1-10 | passes | -1.9 | passes |
+    | V3.margin | 11-40 | - | -1.67 | -0.03 |
+
+34. **Open, for Reece (CLAUDE.md section 9, "always stop and ask"):**
+    - **V3.margin** is worse than `main` on 30 seeds with the renewals (-1.67 against -0.03 points), and passes without them. A Skip renewal pays at least about 5% over the higher of today's pay and the public reservation every 24 months, and the integrator carries more staff. Rules 1-4 do not settle it: ruling 6's keys do not move the renewal's cost, and the renewal is what brings M24 and M27 back.
+    - **Determinism** (Linux against Windows) fails on `full_integrator/2` after turn 97: one generated person's skill differs in the last bit (12.828603174169382 against 12.82860317416938). The draws are NumPy's normals, whose ziggurat tail calls the platform's `log1p`: the risk M35a's brief recorded, with its fix (inverse-CDF normals, a result change on every stream, in lane A's stream code). The renewals changed that run's path onto such a draw; the code is the same on `main`.
 
 ## Follow-ups
 
