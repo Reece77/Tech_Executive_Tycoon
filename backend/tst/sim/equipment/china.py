@@ -15,16 +15,18 @@ import math
 from tst.sim.data_models import GameData
 from tst.sim.equipment import data as ed
 from tst.sim.equipment.draws import CHINA, gen
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 
 def own_tools_turn(master_seed: int, data: GameData, foundry: str) -> int:
     """The month a Chinese foundry's domestic EUV-class tools arrive (hidden until then)."""
     assert data.nodes is not None
-    keys = [f.key for f in data.nodes.foundries]
+    if foundry not in {f.key for f in data.nodes.foundries}:
+        raise ValueError(f"unknown foundry {foundry!r}")
     ct = ed.equipment_file(data).china_tools
-    u = float(gen(RngFactory(master_seed), 0, CHINA, keys.index(foundry)).random())
+    # M67r-A (F42): the foundry's key, never its position in nodes.yaml
+    u = float(gen(RngFactory(master_seed), 0, CHINA, text_key(foundry)).random())
     return ct.start_turn + math.floor(u * ct.months)
 
 

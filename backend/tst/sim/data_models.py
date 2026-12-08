@@ -1960,7 +1960,8 @@ class IncumbentsFile(_Frozen):
 
 
 class InvestorFirm(_Frozen):
-    """One firm in investors.yaml (formulas.md 14.5). Its list index is its RNG key."""
+    """One firm in investors.yaml (formulas.md 14.5). `text_key` of its key is its RNG key
+    (M67r-A; it was its list index)."""
 
     key: str = Field(pattern=_KEY)
     name: str = Field(min_length=1, max_length=80)  # tunable-exempt: name column width

@@ -45,12 +45,12 @@ from tst.sim.hiring.models import PersonState
 from tst.sim.ledger import CASH, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.media import draws
-from tst.sim.media.data import MONTHS, file, region_index
+from tst.sim.media.data import MONTHS, file
 from tst.sim.media.models import CreativeLead, LeadOffer, RivalBonus, Title, WorldDraw
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment, Person
 from tst.sim.people.reveal import new_reveal_state
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.scale import clamp_attr
 from tst.sim.state import GameState, with_employment, with_person, with_person_state, with_reveal
 
@@ -388,8 +388,9 @@ def left_month(state: GameState) -> GameState:
 def region_year_month(
     state: GameState, rng: RngFactory, balance: Balance, data: GameData
 ) -> GameState:
-    """Each January from `media.start`: every region's draws (stream media (2, region index,
-    year)): a seeded strike (its month and length) and the divest-or-ban law's draw."""
+    """Each January from `media.start`: every region's draws (stream media (2, text_key(region),
+    year); M67r-A: was the region's position): a seeded strike (its month and length) and the
+    divest-or-ban law's draw."""
     tb = balance.media.talent
     year, month = turn_to_ym(state.turn)
     if state.turn < balance.media.start_turn or month != JANUARY:
@@ -398,7 +399,7 @@ def region_year_month(
         return state
     rows = list(state.media.draws)
     for region in data.region_keys:
-        g = draws.gen(rng, state.turn, draws.REGION, region_index(region, data), year)
+        g = draws.gen(rng, state.turn, draws.REGION, text_key(region), year)
         u = [float(x) for x in g.random(5)]  # tunable-exempt: five draws
         u_strike, u_month, u_len, u_law, u_fine = u
         if u_strike < tb.strike_chance:

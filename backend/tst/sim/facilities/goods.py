@@ -8,11 +8,11 @@ One market-good model (ADR-0020 3): a good has a key, a unit, an index that foll
   `gap_months` months: the index rises by a drawn share for a drawn number of months while
   allocation falls to a drawn level, then the rise fades over as many months.
 
-Stream `supply`, key (good_index,): one generator per good a month, drawing in this fixed order
-every month whether used or not: the yearly change's standard normal, then uniforms for the
-shock's start, rise, allocation and length. `current` is the month the player is in: history
-while there is history (it is public), else the last month phase 4 set. Nothing looks ahead.
-v3 adds commodities as more goods.
+Stream `supply`, key (text_key(good key),) (M67r-A: was (good_index,)): one generator per
+good a month, drawing in this fixed order every month whether used or not: the yearly change's
+standard normal, then uniforms for the shock's start, rise, allocation and length. `current` is
+the month the player is in: history while there is history (it is public), else the last month
+phase 4 set. Nothing looks ahead. v3 adds commodities as more goods.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from tst.sim.calendar import HISTORY_START_TURN, history_floor_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.config import ComponentsHistoryFile, GoodHistory, SupplyBalance
 from tst.sim.facilities.models import GoodMonth
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 MONTHS_PER_YEAR = 12  # tunable-exempt: calendar
@@ -125,8 +125,10 @@ def step_month(prev: GoodMonth, turn: int, d: Draws, sb: SupplyBalance) -> GoodM
     return replace(month, index=base * (1 + shock_premium(month, turn)), allocation=allocation)
 
 
-def draws(rng: RngFactory, turn: int, good_index: int) -> Draws:
-    gen = rng.stream(turn, "supply", good_index)
+def draws(rng: RngFactory, turn: int, good_key: str) -> Draws:
+    """M67r-A (F42, ADR-0013): keyed by text_key(the good's key), never its position in
+    components_history.yaml (was (good_index,))."""
+    gen = rng.stream(turn, "supply", text_key(good_key))
     z = float(gen.standard_normal())
     start, rise, allocation, months = (
         float(x) for x in gen.random(UNIFORMS)
@@ -136,7 +138,6 @@ def draws(rng: RngFactory, turn: int, good_index: int) -> Draws:
 
 def month_for(
     good: GoodHistory,
-    good_index: int,
     turn: int,
     prev: GoodMonth | None,
     rng: RngFactory,
@@ -152,7 +153,7 @@ def month_for(
         assert last is not None
         prev = prev if prev is not None and prev.turn < turn - 1 else last
         prev = replace(prev, turn=turn - 1)
-    return step_month(prev, turn, draws(rng, turn, good_index), sb)
+    return step_month(prev, turn, draws(rng, turn, good.key), sb)
 
 
 def supply_phase(state: GameState, rng: RngFactory, balance: Balance, data: GameData) -> GameState:
@@ -160,8 +161,8 @@ def supply_phase(state: GameState, rng: RngFactory, balance: Balance, data: Game
     if data.components is None:
         return state
     months = tuple(
-        month_for(good, i, state.turn, state.good_month(good.key), rng, balance.supply)
-        for i, good in enumerate(data.components.goods)
+        month_for(good, state.turn, state.good_month(good.key), rng, balance.supply)
+        for good in data.components.goods
     )
     return state.evolve(supply=months)
 

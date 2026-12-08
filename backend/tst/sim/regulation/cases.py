@@ -56,7 +56,7 @@ from tst.sim.regulation.duties import add_duty, breaches, platforms_in
 from tst.sim.regulation.measure import View, turnover_year
 from tst.sim.regulation.models import Case, CaseOutcome, CaseStage
 from tst.sim.rivals.models import stream_key
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState, derived, from_inputs, owner_of, owners_now, with_queued
 
 INQUIRY: Final = "regulation_inquiry"  # template ids (data/events/regulation.yaml)
@@ -236,7 +236,8 @@ def openings(
     owners = sorted({owner_of(state, c.id) for c in state.ledger_companies()})
     # money-exact: ratio (as in chance(), whose 0 below the floor this check gives first)
     floor = ib.min_revenue_cents * balance.economy_scale.money
-    for i, reg in enumerate(rdata.file(data).regulators):
+    for reg in rdata.file(data).regulators:
+        r_key = text_key(reg.key)  # M67r-A (F42): the regulator's key, never its position
         for owner in owners:
             if open_case(state, owner, reg.key) is not None:
                 continue
@@ -249,7 +250,7 @@ def openings(
             c = chance(state, owner, reg, v, balance, data, found)
             if c <= 0:
                 continue
-            gen = draws.gen(rng, state.turn, draws.OPEN, i, *stable(state, owner))
+            gen = draws.gen(rng, state.turn, draws.OPEN, r_key, *stable(state, owner))
             if float(gen.random()) >= c:
                 continue
             _, market = v.max_share(owner, reg.region)

@@ -48,10 +48,10 @@ def stepped_price_cents(old_cents: int, target: Fraction, step: Fraction) -> int
     target^p; n is found by bisection on integers between the old price and the target, so no
     float decides a cent (27 cents toward 0.75 with step 1/2 is exactly 4.5: 4, not 5)."""
     p, q = step.numerator, step.denominator
-    power = Fraction(old_cents) ** (q - p) * target**p  # the new price ^ q, exact
+    power = _int_power(Fraction(old_cents), q - p) * _int_power(target, p)  # new price ^ q
 
     def at_least(n: int) -> bool:  # (n + 1/2)^q >= power: n is the price or above it
-        return Fraction(2 * n + 1, 2) ** q >= power
+        return _int_power(Fraction(2 * n + 1, 2), q) >= power
 
     lo, hi = 0, max(old_cents, -(-target.numerator // target.denominator)) + 1
     while lo < hi:
@@ -60,9 +60,18 @@ def stepped_price_cents(old_cents: int, target: Fraction, step: Fraction) -> int
             hi = mid
         else:
             lo = mid + 1
-    if Fraction(2 * lo + 1, 2) ** q == power and lo % 2 == 1:  # a tie: to the even cent
+    if _int_power(Fraction(2 * lo + 1, 2), q) == power and lo % 2 == 1:  # a tie: to the even cent
         lo += 1
     return lo
+
+
+def _int_power(x: Fraction, n: int) -> Fraction:
+    """x^n for n >= 0 by repeated multiplication: exact rationals, no platform pow (M35a's
+    guard reads every `**` in the sim as a float power)."""
+    out = Fraction(1)
+    for _ in range(n):
+        out *= x
+    return out
 
 
 def reprice(

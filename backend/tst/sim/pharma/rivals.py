@@ -29,6 +29,7 @@ from tst.sim.pharma import ceilings, draws
 from tst.sim.pharma import data as pd
 from tst.sim.pharma.config import AREAS, MODALITIES, PharmaRival, RivalDrug
 from tst.sim.pharma.models import SeededDrug
+from tst.sim.rivals.models import stream_key
 from tst.sim.rng import RngFactory
 from tst.sim.state import CompanyState, GameState
 
@@ -248,7 +249,9 @@ def january(state: GameState, rng: RngFactory, balance: Balance, data: GameData)
         if r.generics:
             continue
         last_b = sum(state.company(cid).mrr_history[-pd.MONTHS :]) / per_b
-        g = draws.gen(rng, turn, draws.RIVALS, cid, year)
+        # M67r-A (F42): the rival's stable key, never its database id
+        key = stream_key(cid, state.company(cid).rival_key)
+        g = draws.gen(rng, turn, draws.RIVALS, *key, year)
         n = int(g.poisson(rb.approvals_per_b * max(0.0, last_b)))
         focus = r.focus or AREAS
         weights = [rb.modality_weights.get(m, 0.0) for m in MODALITIES]

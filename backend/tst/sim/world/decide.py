@@ -11,7 +11,7 @@ rather than into a balanced market after a price spike), that outlook tops a new
 cost x (1 + `hurdle`), and its net debt is under `max_leverage` x a year's EBITDA (a company
 with no EBITDA does not expand). The size is `expand_share` by personality x its capacity of
 the good, x a draw in
-[0.75, 1.25] (stream world, key (0, *rival_key, good_index)). Capex is paid at the order, from
+[0.75, 1.25] (stream world, key (0, *rival_key, text_key(good))). Capex is paid at the order, from
 cash and then debt while the leverage test holds after it; the capacity arrives after the good's
 `build_months`. A subsidiary whose rival owner set a `cash` mandate does not expand; `margin`
 doubles its hurdle (41.3, 31.4).
@@ -38,7 +38,7 @@ from tst.sim.ledger import (
     account_balance,
     ledger_line,
 )
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 from tst.sim.world import data as wd
 from tst.sim.world import draws, pipeline
@@ -119,7 +119,8 @@ def decide(
             have = sum(f.capacity for f in running if f.good == g)
             if have <= 0:
                 continue
-            gen = draws.gen(rng, turn, draws.CAPEX, *company.rival_key, goods.index(g))
+            # M67r-A (F42): the good's key, never its position in the goods list
+            gen = draws.gen(rng, turn, draws.CAPEX, *company.rival_key, text_key(g))
             u = float(gen.random())
             size = wb.expand_share[company.personality or "fast_follower"] * have
             size *= SIZE_LO + SIZE_SPAN * u

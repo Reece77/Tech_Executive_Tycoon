@@ -1,8 +1,8 @@
 """Critical mine events and rival miners (docs/formulas.md 35.4-35.5).
 
 - **Resource nationalism**: to December 2025 the events of nationalization_history.yaml; after
-  it, each month and region one generator on stream `region_risk` (key: the region's index)
-  draws a uniform per geology.yaml commodity, in that order, then the kind and the months: a
+  it, each month and region one generator on stream `region_risk` (key: text_key(region key),
+  M67r-A) draws a uniform per geology.yaml commodity, in that order, then the kind and the months: a
   (region, commodity) event comes with chance `monthly_base x resource_nationalism x strategic
   weight`. The events are a pure function of the seed and the month (the screen recomputes
   them). An export ban limits the region's mines of the commodity to selling inside the region;
@@ -115,8 +115,8 @@ def region_events(
     nb = balance.mining.nationalization
     commodities = [c.key for c in data.geology.commodities]
     out: list[RegionEvent] = []
-    for r, region in enumerate(data.region_keys):
-        gen = region_draws(rng, turn, r)
+    for region in data.region_keys:
+        gen = region_draws(rng, turn, region)
         us = [float(x) for x in gen.random(len(commodities) + EXTRA_DRAWS)]
         u_kind, u_months = us[len(commodities)], us[len(commodities) + 1]
         nat = data.region(region).resource_nationalism

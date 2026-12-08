@@ -20,6 +20,9 @@ from simcore.kernel.rng import StreamTable
 # would change every save's outcomes. Ids 1-19 and 99 are sim-core's core streams, with TST's
 # names and meanings (people_gen 1 ... poach 19, misc 99; TST's `board` is the alias of core
 # `governance` 17); 4, 5, 15, 16 and 18 stay TST's through `legacy_reserved`.
+# M67r-A (review 11 #35, F42): where a key below names a data list's index (a region, good,
+# category, foundry, regulator ...), that part is now the entry's `text_key`; ADR-0013's
+# rows give each stream's key as built.
 OWN_ROWS: Final = MappingProxyType(
     {
         "market": 4,

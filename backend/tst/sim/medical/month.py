@@ -14,7 +14,7 @@ from tst.sim.log import LogItem
 from tst.sim.medical import coverage, draws, quality, routes, studies
 from tst.sim.medical import data as md
 from tst.sim.medical.models import Drift
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 JANUARY = 0  # tunable-exempt: month index
@@ -27,9 +27,9 @@ def drift_january(state: GameState, rng: RngFactory, balance: Balance, data: Gam
     db = balance.medical.drift
     year = md.year_of(state.turn)
     rows = list(state.med_drift)
-    for i, reg in enumerate(md.health_regulators(data)):
+    for reg in md.health_regulators(data):
         prev = next((d.factor for d in rows if d.regulator == reg.key and d.year == year - 1), 1.0)
-        g = draws.gen(rng, state.turn, draws.DRIFT, i)
+        g = draws.gen(rng, state.turn, draws.DRIFT, text_key(reg.key))  # M67r-A: was its index
         f = min(db.bounds[1], max(db.bounds[0], prev * (1 + db.sd * float(g.standard_normal()))))
         rows = [d for d in rows if not (d.regulator == reg.key and d.year < year - 1)]
         rows.append(Drift(reg.key, year, f))

@@ -3,9 +3,10 @@ confidence and the AI compute index, set in phase 1 each month.
 
 Through 2025 every indicator is history (`macro_history.yaml`, `compute_index.yaml`), the same
 on every seed. From January 2026 each moves by an AR(1) step on stream `macro`, key
-`(indicator_index,)`: one generator per indicator a month, one standard-normal draw each (the
-AI index's is used only in January, when its yearly change steps), plus one uniform draw on
-key `(99,)` for downturns. Draws happen every month in that order whether used or not.
+`(text_key(indicator name),)` (M67r-A: was the indicator's position): one generator per indicator
+a month, one standard-normal draw each (the AI index's is used only in January, when its yearly
+change steps), plus one uniform draw on key `(text_key("downturn"),)` (was `(99,)`) for
+downturns. Draws happen every month in that order whether used or not.
 
 `current` is the month the player is in: history while there is history (it is public), else
 the last month phase 1 set. Nothing here ever looks ahead (20.4).
@@ -21,13 +22,21 @@ from simcore.kernel import dmath
 
 from tst.sim.calendar import MONTHS_PER_YEAR, turn_to_ym, ym_to_turn
 from tst.sim.data_models import Ar1Balance, Balance, GameData, MacroBalance, MacroHistory
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 
 if TYPE_CHECKING:  # state.py imports MacroMonth from here
     from tst.sim.state import GameState
 
-RATE, CLIMATE, CONFIDENCE, AI = 0, 1, 2, 3  # tunable-exempt: stream keys (indicator_index,)
-DOWNTURN_KEY: Final = 99  # tunable-exempt: stream key for downturns (ADR-0013)
+RATE, CLIMATE, CONFIDENCE, AI = 0, 1, 2, 3  # tunable-exempt: positions in a month's draws
+# M67r-A (F42, ADR-0013): each indicator's stream key is text_key(its name), never its position
+# (was (indicator_index,) 0-3, and (99,) for downturns)
+INDICATOR_KEYS: Final = {
+    RATE: text_key("base_rate"),
+    CLIMATE: text_key("climate"),
+    CONFIDENCE: text_key("confidence"),
+    AI: text_key("ai_index"),
+}
+DOWNTURN_KEY: Final = text_key("downturn")  # stream key for downturns (ADR-0013, M67r-A)
 CONFIDENCE_SCALE: Final = 100.0  # tunable-exempt: the index's definition (100 = base years)
 FIRST_MONTH = 1  # tunable-exempt: January, when the AI index's yearly change steps
 
@@ -149,7 +158,7 @@ def draws(rng: RngFactory, turn: int) -> tuple[tuple[float, float, float, float]
         return rng.stream(turn, "macro", key)
 
     rate, climate, confidence, ai = (
-        float(gen(k).standard_normal()) for k in (RATE, CLIMATE, CONFIDENCE, AI)
+        float(gen(INDICATOR_KEYS[k]).standard_normal()) for k in (RATE, CLIMATE, CONFIDENCE, AI)
     )
     return (rate, climate, confidence, ai), float(gen(DOWNTURN_KEY).random())
 

@@ -48,7 +48,7 @@ from tst.sim.mining.actions import LINK, close_entries, closed, group_ids, mine_
 from tst.sim.mining.draws import ACCIDENT, GRADE, PROTEST, mining_draws
 from tst.sim.mining.models import HISTORY_MONTHS, Mine, MineMonth
 from tst.sim.power import grid
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState, with_facility, with_mine, with_mine_deal, with_queued
 
 CENTS: Final = 100  # tunable-exempt: cents a dollar
@@ -241,7 +241,7 @@ def grade_now(
     """35.3: the deposit's true grade along its profile (M18's drill positions, in the order the
     ore body is mined) with a month's noise; the reconciled grade is public once mined."""
     mb = balance.mining
-    r = data.region_keys.index(mine.region)
+    r = text_key(mine.region)  # M67r-A (F42): geology's key, never the region's position
     cells = cell_deviations(rng, r, mine.block, balance.geology.cells)
     share = mine.ore_mined_mt / mine.hidden_ore_mt if mine.hidden_ore_mt > 0 else 1.0
     dev = cells[min(len(cells) - 1, int(share * len(cells)))]

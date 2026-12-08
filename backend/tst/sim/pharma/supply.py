@@ -41,7 +41,7 @@ from tst.sim.pharma import draws
 from tst.sim.pharma.demand import KINDS
 from tst.sim.pharma.models import Finding, Inspection, Plant, Programme, Recall
 from tst.sim.regulation import data as rdata
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 type Level = Literal["low", "standard", "high"]
@@ -185,7 +185,7 @@ def month(
     levels = md.file(data).quality.levels
     turn = state.turn
     for cid in companies:
-        for i, reg in enumerate(pd.regulators(data)):
+        for reg in pd.regulators(data):
             mine = [
                 p
                 for p in marketed
@@ -193,7 +193,8 @@ def month(
             ]
             if not mine:
                 continue
-            g = draws.gen(rng, turn, draws.SUPPLY, draws.INSPECT, cid, i)
+            # M67r-A (F42): the regulator's key, never its position
+            g = draws.gen(rng, turn, draws.SUPPLY, draws.INSPECT, cid, text_key(reg.key))
             if float(g.random()) >= sb.inspection_chance_year / pd.MONTHS * rdata.strictness(
                 reg, turn
             ):

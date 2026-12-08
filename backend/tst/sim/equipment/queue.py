@@ -14,7 +14,7 @@ Equipment screen (into its stock), any month.
 
 each order taking all it still needs before the next is served, `delivered_5y` the buyer's tools
 from ASML in the last `history_years` (every generation) and `u` one uniform an order (stream
-equipment, key (0, generation index), in id order). Ties go to the lower id. So a long-standing
+equipment, key (0, text_key(generation)), in id order). Ties go to the lower id. So a long-standing
 buyer's December orders overtake a new buyer's orders placed up to `history_months` earlier, and
 a new buyer waits behind a year or more of book. A blocked order (tst.sim.equipment.controls) is
 lost first.
@@ -37,7 +37,7 @@ from tst.sim.equipment.config import MONTHS, GenerationDef
 from tst.sim.equipment.draws import ALLOCATION, gen
 from tst.sim.equipment.models import Delivery, ToolOrder
 from tst.sim.modes.models import world_start_turn
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 PLAYER: Final = ec.PLAYER
@@ -106,10 +106,11 @@ def next_order_id(state: GameState) -> int:
     return max((o.id for o in state.tool_orders), default=0) + 1
 
 
-def _jitters(rng: RngFactory, turn: int, index: int, n: int) -> list[float]:
+def _jitters(rng: RngFactory, turn: int, generation: str, n: int) -> list[float]:
+    """M67r-A (F42): keyed by text_key(the generation's key), never its position."""
     if n == 0:
         return []
-    return [float(x) for x in gen(rng, turn, ALLOCATION, index).random(n)]
+    return [float(x) for x in gen(rng, turn, ALLOCATION, text_key(generation)).random(n)]
 
 
 def quarter(
@@ -122,7 +123,7 @@ def quarter(
     lost: list[tuple[ToolOrder, str]] = []
     served: list[ToolOrder] = []
     deliveries = list(state.tool_deliveries)
-    for index, g in enumerate(ef.generations):
+    for g in ef.generations:
         if not g.queued:
             continue
         open_ = [o for o in orders.values() if o.generation == g.key and o.status == "open"]
@@ -138,7 +139,7 @@ def quarter(
         if not live or tools <= 0:
             continue
         live.sort(key=lambda o: o.id)
-        us = _jitters(rng, state.turn, index, len(live))
+        us = _jitters(rng, state.turn, g.key, len(live))
         live = [replace(o, jitter=u) for o, u in zip(live, us, strict=True)]
         months = {buyer_key(o): buyer_months(state, o.buyer, o.company_id, balance) for o in live}
         places = {o.id: place(o, months[buyer_key(o)], balance) for o in live}

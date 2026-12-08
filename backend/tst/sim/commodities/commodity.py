@@ -18,11 +18,12 @@ Power is a good by region (`power_<region>`): an index with North America 1.0 in
 history to 2025 (`power_history.yaml`), then the same AR(1) toward the region's 2010-2019 mean
 without shocks.
 
-Stream `commodity` (id 47): key (0, good_index) for a commodity, drawing in this fixed order
+Stream `commodity` (id 47): key (0, text_key(good key)) for a commodity, drawing in this fixed order
 every month after 2025 whether used or not: the AR(1)'s standard normal, then uniforms for the
-shock's start, kind, rise, allocation and length; key (1, region_index) for power, one
-standard normal. Commodity and power months live in `GameState.supply` after M12a's goods,
-sorted by key. Nothing looks ahead: `price` refuses a month after the state's.
+shock's start, kind, rise, allocation and length; key (1, text_key(region key)) for power, one
+standard normal (M67r-A: the good's and the region's positions were the keys). Commodity and power
+months live in `GameState.supply` after M12a's goods, sorted by key. Nothing looks ahead: `price`
+refuses a month after the state's.
 """
 
 from __future__ import annotations
@@ -39,13 +40,13 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import CommodityRuleError
 from tst.sim.facilities.goods import shock_premium
 from tst.sim.facilities.models import GoodMonth
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 MONTHS_PER_YEAR = 12  # tunable-exempt: calendar
 UNIFORMS = 5  # tunable-exempt: start, kind, rise, allocation and length draws
-COMMODITY_KEY = 0  # tunable-exempt: stream key family for commodities (0, good_index)
-POWER_KEY = 1  # tunable-exempt: stream key family for power (1, region_index)
+COMMODITY_KEY = 0  # tunable-exempt: stream key family for commodities (0, text_key(good))
+POWER_KEY = 1  # tunable-exempt: stream key family for power (1, text_key(region))
 POWER_PREFIX = "power_"  # tunable-exempt: a power good's key is power_<region>
 TINY = 1e-9  # tunable-exempt: a floor against dividing by zero
 EXPORT_BAN = "export_ban"  # tunable-exempt: the shock kind that concentration makes likelier
@@ -127,8 +128,9 @@ def generator(rng: RngFactory, turn: int, family: int, index: int) -> np.random.
     return rng.stream(turn, "commodity", family, index)
 
 
-def draws(rng: RngFactory, turn: int, good_index: int) -> Draws:
-    gen = generator(rng, turn, COMMODITY_KEY, good_index)
+def draws(rng: RngFactory, turn: int, good_key: str) -> Draws:
+    """M67r-A (F42): keyed by text_key(the good's key), never its commodities.yaml position."""
+    gen = generator(rng, turn, COMMODITY_KEY, text_key(good_key))
     z = float(gen.standard_normal())
     start, kind, rise, allocation, months = (float(x) for x in gen.random(UNIFORMS))
     return Draws(z, start, kind, rise, allocation, months)
@@ -222,7 +224,6 @@ def _start_from(prev: GoodMonth | None, last: GoodMonth, turn: int) -> GoodMonth
 
 def commodity_month(
     state: GameState,
-    i: int,
     history: AnnualHistory,
     rng: RngFactory,
     balance: Balance,
@@ -243,7 +244,9 @@ def commodity_month(
         from tst.sim.vehicles.cells import commodity_level
 
         level = commodity_level(state, mean, balance, data) or level
-    month = step_commodity(prev, turn, draws(rng, turn, i), level, cb.vol[history.key], top, cb)
+    month = step_commodity(
+        prev, turn, draws(rng, turn, history.key), level, cb.vol[history.key], top, cb
+    )
     return world_month(state, month)
 
 
@@ -263,7 +266,7 @@ def world_month(state: GameState, month: GoodMonth) -> GoodMonth:
 
 
 def power_month(
-    state: GameState, i: int, history: AnnualHistory, rng: RngFactory, balance: Balance
+    state: GameState, history: AnnualHistory, rng: RngFactory, balance: Balance
 ) -> GoodMonth:
     turn = state.turn
     key = power_key(history.key)
@@ -277,7 +280,8 @@ def power_month(
     if history.key == pb.base_region:
         month = replace(prev, turn=turn, index=1.0, base=1.0, allocation=1.0)
     else:
-        z = float(generator(rng, turn, POWER_KEY, i).standard_normal())
+        # M67r-A (F42): the region's key, never its regions.yaml position
+        z = float(generator(rng, turn, POWER_KEY, text_key(history.key)).standard_normal())
         month = step_power(prev, turn, z, history.mean_2010_2019, pb.phi, pb.vol)
     # M32 (46.2): from 2026 x M28's balance factor for the region's power good (its producers)
     return world_month(state, month)
@@ -288,8 +292,8 @@ def months(
 ) -> tuple[GoodMonth, ...]:
     """Phase 4 (with M12a's goods): every commodity's and region's power month, sorted by key
     (the order a loaded state has, after M12a's goods)."""
-    out = [commodity_month(state, i, h, rng, balance, data) for i, h in enumerate(_histories(data))]
-    out += [power_month(state, i, h, rng, balance) for i, h in enumerate(_power(data))]
+    out = [commodity_month(state, h, rng, balance, data) for h in _histories(data)]
+    out += [power_month(state, h, rng, balance) for h in _power(data)]
     return tuple(sorted(out, key=lambda g: g.good))
 
 

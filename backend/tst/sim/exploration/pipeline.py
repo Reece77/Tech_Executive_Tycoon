@@ -39,7 +39,7 @@ from tst.sim.exploration.models import (
 )
 from tst.sim.ledger import CASH, DISPOSAL, EXPLORATION, LedgerBalances, LedgerEntry
 from tst.sim.log import inbox_item
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import (
     CompanyState,
     GameState,
@@ -868,7 +868,7 @@ def drill_hole(
     block, hit = _truth(state, project, data)
     c = data.geology.commodity(project.commodity)
     field, _ = factors(state, project.company_id, balance)
-    r = data.region_keys.index(project.region)
+    r = text_key(project.region)  # M67r-A (F42): was data.region_keys.index(project.region)
     cells = balance.geology.cells
     if hit:
         devs = cell_deviations(rng, r, project.block, cells)

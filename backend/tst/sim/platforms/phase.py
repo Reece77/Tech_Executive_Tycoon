@@ -36,7 +36,7 @@ from tst.sim.platforms import draws
 from tst.sim.platforms import formulas as pf
 from tst.sim.platforms.models import DeviceRun, Platform, PlatformRegion
 from tst.sim.products.models import SELLING, Product
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 BIG_SELLER: Final = 10**12  # tunable-exempt: a seller far over any small-business threshold
@@ -309,7 +309,8 @@ def _developers(state: GameState, rng: RngFactory, balance: Balance, data: GameD
     world = pdata.developers(data, balance, turn)
     rows = by_region(state)
     out = []
-    for r_index, region in enumerate(data.region_keys):
+    for region in data.region_keys:
+        r_key = text_key(region)  # M67r-A (F42): the region's key, never its position
         here = rows.get(region, {})
         devs = world * weights.get(region, 0.0)
         device = {
@@ -333,7 +334,7 @@ def _developers(state: GameState, rng: RngFactory, balance: Balance, data: GameD
             )
             if computed and pb.dev_noise_sd > 0:
                 noise = float(
-                    draws.gen(rng, turn, draws.NOISE, pid, r_index).normal(0, pb.dev_noise_sd)
+                    draws.gen(rng, turn, draws.NOISE, pid, r_key).normal(0, pb.dev_noise_sd)
                 )
                 a *= max(0.0, 1 + noise)
             attract[pid] = a

@@ -25,7 +25,7 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState, player_companies, with_product
 from tst.sim.vehicles import draws
 from tst.sim.vehicles import spec as vs
@@ -46,14 +46,16 @@ def december_approvals(
         return state, []
     approved = list(state.vehicle_world.approved)
     logs: list[LogItem] = []
-    for i, region in enumerate(data.region_keys):
-        for j, level in enumerate(LEVELS):
+    for region in data.region_keys:
+        for level in LEVELS:
             chance = vb.approval_chance.get(level)
             if chance is None or vs.approved(state, region, level, balance, data):
                 continue
             if any(r == region and lv == level for r, lv, _ in approved):
                 continue
-            u = float(draws.gen(rng, state.turn, draws.WORLD, i, 1 + j).random())
+            # M67r-A (F42): region and level by key, never their positions
+            key = (text_key(region), text_key(level))
+            u = float(draws.gen(rng, state.turn, draws.WORLD, *key).random())
             if u < chance:
                 approved.append((region, level, state.turn + 1))
                 logs.append(
@@ -100,13 +102,13 @@ def incidents_month(
         capable = vs.capable_level(state, spec, product.company_id, balance)
         if vb.levels[capable].incident_rate <= 0:
             continue
-        for i, region in enumerate(data.region_keys):
+        for region in data.region_keys:
             level = vs.level_in(state, product, region, balance, data, capable)
             rate = vb.levels[level].incident_rate
             cars = cars_on_road(state, product.id, region, balance, data)
             if rate <= 0 or cars <= 0:
                 continue
-            gen = draws.gen(rng, state.turn, draws.INCIDENT, product.id, i)
+            gen = draws.gen(rng, state.turn, draws.INCIDENT, product.id, text_key(region))
             n = int(gen.poisson(cars * rate / MONTHS / PER_CARS))
             if n <= 0:
                 continue

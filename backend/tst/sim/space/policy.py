@@ -20,7 +20,7 @@ from typing import Final
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.space import draws
 from tst.sim.space.data import LAST_YEAR, MONTHS, file, year_at
 from tst.sim.space.models import Licence
@@ -41,7 +41,8 @@ def licences_month(
     changed = False
     for lic in state.space.licences:
         if lic.status == APPLIED and lic.decision_turn is not None and turn >= lic.decision_turn:
-            gen = draws.gen(rng, turn, draws.LICENCE, data.region_index(lic.region), lic.company_id)
+            # M67r-A (F42): the region's key, never its position
+            gen = draws.gen(rng, turn, draws.LICENCE, text_key(lic.region), lic.company_id)
             if float(gen.random()) < lb.decision_chance:
                 region = data.region(lic.region).label
                 if float(gen.random()) < lb.approval.get(lic.region, 0.0):
