@@ -29,6 +29,7 @@ class RobotRegionOut(BaseModel):
 
 class RobotShareOut(BaseModel):
     region: str
+    region_label: str
     share: float = Field(description="Its share of the region's served robot buyers now")
 
 
@@ -98,6 +99,7 @@ class PlantAutomationOut(BaseModel):
     name: str
     kind: str
     region: str
+    region_label: str
     units_month: int = Field(description="Units a month the plant can run")
     robots: int
     own_robots: int
@@ -157,6 +159,7 @@ class RobotaxiCityOut(BaseModel):
 class RivalServiceOut(BaseModel):
     operator: str
     city: str
+    city_label: str
     since: str
     running: bool
     fleet: float
@@ -210,6 +213,7 @@ class DepotOut(BaseModel):
     facility_id: int
     name: str
     city: str
+    city_label: str
     cars: int = Field(description="Cars the depot serves")
     status: str
     ready: str
@@ -219,6 +223,7 @@ class RoboIncidentOut(BaseModel):
     month: str
     zone_id: int
     city: str
+    city_label: str
     serious: bool
     cost_cents: int
     suspended_until: str | None

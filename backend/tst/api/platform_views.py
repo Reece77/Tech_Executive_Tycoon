@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Final
 
+from tst.api.labels import region_label
 from tst.api.schemas.platforms import (
     AppFeeOut,
     AppProductOut,
@@ -181,6 +182,9 @@ def platforms_out(state: GameState, data: LoadedData) -> PlatformsOut:
                     r: round(device_catalogue_points(state, product.id, r, b), 1)
                     for r in d.region_keys
                 }
+                if not pdata.in_history(turn, d)
+                else {},
+                region_labels={r: region_label(d, r) for r in d.region_keys}
                 if not pdata.in_history(turn, d)
                 else {},
             )

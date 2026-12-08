@@ -9789,6 +9789,8 @@ export interface components {
             name: string;
             /** Regions */
             regions: string[];
+            /** Region Labels */
+            region_labels: string[];
             /** Km */
             km: number;
             /** Tbps */
@@ -10406,6 +10408,11 @@ export interface components {
             name: string;
             /** Country */
             country: string;
+            /**
+             * Country Label
+             * @description The country's name (M66)
+             */
+            country_label: string;
             /** Price Mult */
             price_mult: number;
             /** Share */
@@ -10419,6 +10426,8 @@ export interface components {
             name: string;
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /** Chemistry */
             chemistry: string;
             /** Capacity Mwh */
@@ -10718,6 +10727,8 @@ export interface components {
             name: string;
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /** Chargers */
             chargers: number;
             /** Status */
@@ -11665,6 +11676,11 @@ export interface components {
             satellite_cents: number;
             /** Covered */
             covered: string[];
+            /**
+             * Covered Labels
+             * @description `covered`'s labels, in order (M66)
+             */
+            covered_labels: string[];
             /** Capacity Gbps */
             capacity_gbps: number;
             payback: components["schemas"]["PaybackOut"];
@@ -12442,6 +12458,8 @@ export interface components {
             name: string;
             /** City */
             city: string;
+            /** City Label */
+            city_label: string;
             /**
              * Cars
              * @description Cars the depot serves
@@ -12576,6 +12594,13 @@ export interface components {
              */
             catalogue_points: {
                 [key: string]: number;
+            };
+            /**
+             * Region Labels
+             * @description `catalogue_points`' region keys and their labels (M66)
+             */
+            region_labels: {
+                [key: string]: string;
             };
         };
         /** DeviceOut */
@@ -13180,6 +13205,8 @@ export interface components {
         EligibilityOut: {
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /** Scheme */
             scheme: string;
             /** Amount Cents */
@@ -13412,6 +13439,12 @@ export interface components {
         EstateOut: {
             /** Region */
             region: string;
+            /**
+             * Region Label
+             * @description The region's label (M66; always sent, optional only for older typed fixtures)
+             * @default
+             */
+            region_label?: string;
             /** Rate */
             rate: number;
             /** Exemption Cents */
@@ -14250,6 +14283,11 @@ export interface components {
             sizes: number[];
             /** Regions */
             regions: string[];
+            /**
+             * Region Options
+             * @description `regions` with labels (M66)
+             */
+            region_options: components["schemas"]["KeyLabelOut"][];
             /** Countries */
             countries?: components["schemas"]["FabCountryOut"][];
             /** Build Energy */
@@ -14675,6 +14713,8 @@ export interface components {
             facility_id: number;
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /** Homes Thousands */
             homes_thousands: number;
             /** Status */
@@ -16901,8 +16941,12 @@ export interface components {
             product: string;
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /** Level */
             level: string;
+            /** Level Label */
+            level_label: string;
             /** Cars Recalled */
             cars_recalled: number;
             /** Cost Cents */
@@ -17343,6 +17387,16 @@ export interface components {
             company_id: number;
             /** Cents */
             cents: number;
+        };
+        /**
+         * KeyLabelOut
+         * @description A key the API takes back (a region, a kind) and the label a screen shows for it (M66).
+         */
+        KeyLabelOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /** KeyPersonOut */
         KeyPersonOut: {
@@ -17822,10 +17876,19 @@ export interface components {
         LevelRegionOut: {
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /** Level */
             level: string;
+            /** Level Label */
+            level_label: string;
             /** Approved */
             approved: string[];
+            /**
+             * Approved Labels
+             * @description `approved`' labels, in order (M66)
+             */
+            approved_labels: string[];
         };
         /** LicenceOut */
         LicenceOut: {
@@ -19723,8 +19786,12 @@ export interface components {
              * @description The highest level its cars run in a region now
              */
             level: string;
+            /** Level Label */
+            level_label: string;
             /** Capable Level */
             capable_level: string;
+            /** Capable Level Label */
+            capable_level_label: string;
             /**
              * Customers
              * @description Cars on the road
@@ -21882,6 +21949,16 @@ export interface components {
             rules: components["schemas"]["RxRuleOut"][];
             /** Facts */
             facts: components["schemas"]["RxFactOut"][];
+            /**
+             * Plant Kinds
+             * @description The plants it can build (M66)
+             */
+            plant_kinds: components["schemas"]["KeyLabelOut"][];
+            /**
+             * Plant Regions
+             * @description Where it can build a plant (M66)
+             */
+            plant_regions: components["schemas"]["KeyLabelOut"][];
         };
         /** PitchAnswerIn */
         PitchAnswerIn: {
@@ -22086,6 +22163,8 @@ export interface components {
             kind: string;
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /**
              * Units Month
              * @description Units a month the plant can run
@@ -23883,6 +23962,8 @@ export interface components {
             facility_id: number;
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /** Level */
             level: string;
             /** Cents Month */
@@ -23917,6 +23998,8 @@ export interface components {
             facility_id: number;
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /** Generation */
             generation: string;
             /** Vendor */
@@ -24556,6 +24639,12 @@ export interface components {
         RegionAccessOut: {
             /** Region */
             region: string;
+            /**
+             * Region Label
+             * @description The region's label (M66; always sent, optional only for older typed fixtures)
+             * @default
+             */
+            region_label?: string;
             /** Blocked */
             blocked: number;
             /** Variant */
@@ -25429,6 +25518,8 @@ export interface components {
             operator: string;
             /** City */
             city: string;
+            /** City Label */
+            city_label: string;
             /** Since */
             since: string;
             /** Running */
@@ -25445,6 +25536,8 @@ export interface components {
         RivalShareOut: {
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /**
              * Share
              * @description Its share of the region's EV buyers now
@@ -25481,6 +25574,8 @@ export interface components {
             zone_id: number;
             /** City */
             city: string;
+            /** City Label */
+            city_label: string;
             /** Serious */
             serious: boolean;
             /** Cost Cents */
@@ -25576,6 +25671,8 @@ export interface components {
         RobotShareOut: {
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /**
              * Share
              * @description Its share of the region's served robot buyers now
@@ -27307,6 +27404,11 @@ export interface components {
             complete: boolean;
             /** Regions */
             regions: string[];
+            /**
+             * Region Labels
+             * @description `regions`' labels, in order (M66)
+             */
+            region_labels: string[];
         };
         /** SignIn */
         SignIn: {
@@ -27581,6 +27683,11 @@ export interface components {
             debris_rule: string | null;
             /** Site Regions */
             site_regions: string[];
+            /**
+             * Site Region Labels
+             * @description `site_regions`' labels, in order (M66)
+             */
+            site_region_labels: string[];
             /**
              * Bought Launch Cents
              * @description A bought launch's price this month
@@ -28264,6 +28371,11 @@ export interface components {
             title: string;
             /** Country */
             country: string;
+            /**
+             * Country Label
+             * @description The country's name (M66)
+             */
+            country_label: string;
             /**
              * Amount Cents
              * @description A buyer's subsidy for an eligible car, 2010 cents
@@ -30067,6 +30179,11 @@ export interface components {
             levels: components["schemas"]["LevelOptionOut"][];
             /** Cell Sources */
             cell_sources: string[];
+            /**
+             * Cell Source Options
+             * @description `cell_sources` with labels: a maker's name (country), or your own (M66)
+             */
+            cell_source_options: components["schemas"]["KeyLabelOut"][];
             /** Cell Plant Sizes */
             cell_plant_sizes: number[];
             /** Charging Sizes */
@@ -30150,6 +30267,8 @@ export interface components {
             name: string;
             /** Region */
             region: string;
+            /** Region Label */
+            region_label: string;
             /**
              * Cars Month
              * @description The plant's size, cars a month
@@ -30203,6 +30322,11 @@ export interface components {
             tariffs: components["schemas"]["tst__api__schemas__vehicles__TariffOut"][];
             /** Approved Levels */
             approved_levels: string[];
+            /**
+             * Approved Level Labels
+             * @description `approved_levels`' labels (M66)
+             */
+            approved_level_labels: string[];
         };
         /** VehicleSpecOut */
         VehicleSpecOut: {
@@ -30214,10 +30338,20 @@ export interface components {
             charge_kw: number;
             /** Autonomy */
             autonomy: string;
+            /**
+             * Autonomy Label
+             * @description The autonomy level's label (M66)
+             */
+            autonomy_label: string;
             /** Platform */
             platform: string;
             /** Cells */
             cells: string;
+            /**
+             * Cells Label
+             * @description The cell maker's name, or your own plants (M66)
+             */
+            cells_label: string;
             /** Os Product Id */
             os_product_id: number | null;
         };
@@ -31032,8 +31166,18 @@ export interface components {
             title: string;
             /** Origin */
             origin: string;
+            /**
+             * Origin Label
+             * @description The origin country's (or bloc's) name (M66)
+             */
+            origin_label: string;
             /** Market */
             market: string;
+            /**
+             * Market Label
+             * @description The market country's (or bloc's) name (M66)
+             */
+            market_label: string;
             /** Rate */
             rate: number;
         };

@@ -80,6 +80,10 @@ class AdviserOut(BaseModel):
 
 class EstateOut(BaseModel):
     region: str
+    region_label: str = Field(
+        default="",
+        description="The region's label (M66; always sent, optional only for older typed fixtures)",
+    )
     rate: float
     exemption_cents: int
     used_exemption_cents: int
