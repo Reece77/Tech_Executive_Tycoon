@@ -23,7 +23,7 @@ export function StatementTable({ periods }: { periods: readonly StatementPeriod[
       helper.columns([
         helper.display({
           id: 'label',
-          header: '$k',
+          header: '$ thousands',
           meta: { term: 'statement_line' },
           cell: ({ row }) => (
             <span

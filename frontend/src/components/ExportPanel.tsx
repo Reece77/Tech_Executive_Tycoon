@@ -1,9 +1,10 @@
 import { Alert, Button } from '@mantine/core';
 import { Link } from 'react-router';
 import { useWorld, useWorldAction } from '../hooks/geopolitics';
+import { formatPercent } from '../lib/format';
 import { Panel } from './ScreenState';
 
-const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
+const share = (v: number) => formatPercent(v, 0);
 
 /** A product's export controls (M22, 39.3): where rules close it, licence requests and the
  * compliant-variant action. Shown only when a rule touches the product. */
@@ -18,8 +19,8 @@ export function ExportPanel({ saveId, productId }: { saveId: string; productId: 
       {act.error && <Alert color="warn">{act.error.message}</Alert>}
       {x.regions.map((r) => (
         <div key={r.region} style={{ fontSize: 13 }}>
-          {r.region}: {pct(r.blocked)} of demand closed
-          {r.variant > 0 ? `, ${pct(r.variant)} served by the compliant variant` : ''}
+          {r.region}: {share(r.blocked)} of demand closed
+          {r.variant > 0 ? `, ${share(r.variant)} served by the compliant variant` : ''}
         </div>
       ))}
       {licences.map((l) => (

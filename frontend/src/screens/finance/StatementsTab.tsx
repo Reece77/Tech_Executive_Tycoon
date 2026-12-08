@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useMemo, useState } from 'react';
 import {
   CartesianGrid,
   Legend,
@@ -9,18 +10,22 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { LoadError, Loading, Panel } from '../../components/ScreenState';
+import { MoneyCell } from '../../components/Cells';
+import { DataTable } from '../../components/DataTable';
+import { EmptyState, LoadError, Loading, Panel } from '../../components/ScreenState';
 import { StatementTable } from '../../components/StatementTable';
-import { Term } from '../../components/Term';
 import {
   useOverview,
   useStatements,
   type Overview,
   type StatementPeriod,
   type StatementPeriodKind,
+  type Statements,
 } from '../../hooks/api';
+import { useGameTable } from '../../hooks/useGameTable';
 import { formatMoneyShort, formatMoneyWhole } from '../../lib/format';
 import { formatThousands } from '../../lib/finance';
+import { type GameTableFeatures } from '../../lib/table';
 
 const PERIODS: { key: StatementPeriodKind; label: string }[] = [
   { key: 'month', label: 'Month' },
@@ -118,9 +123,9 @@ function CashFlow({ period: p }: { period: StatementPeriod }) {
 export function CashBurnChart({ history }: { history: Overview['history'] }) {
   if (history.length === 0) {
     return (
-      <p className="tst-muted" style={{ margin: 0, fontSize: 14 }}>
-        No month has closed yet.
-      </p>
+      <EmptyState title="No closed month yet" testId="cash-chart-empty">
+        Cash and burn chart from the first month end.
+      </EmptyState>
     );
   }
   const last = history[history.length - 1];
@@ -192,6 +197,56 @@ export function CashBurnChart({ history }: { history: Overview['history'] }) {
   );
 }
 
+type Subsidiary = NonNullable<Statements['subsidiaries']>[number];
+const subHelper = createColumnHelper<GameTableFeatures, Subsidiary>();
+
+/** Each brand's revenue, operating result and cash in the latest period (included above). */
+function SubsidiaryTable({
+  subsidiaries,
+  at,
+  label,
+}: {
+  subsidiaries: Subsidiary[];
+  at: number;
+  label: string;
+}) {
+  const columns = useMemo(
+    () =>
+      subHelper.columns([
+        subHelper.accessor('name', { id: 'name', header: `Brand, ${label}` }),
+        subHelper.accessor((x) => x.revenue_cents[at] ?? 0, {
+          id: 'revenue',
+          header: 'Revenue',
+          meta: { term: 'line.revenue' },
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
+        }),
+        subHelper.accessor((x) => x.operating_result_cents[at] ?? 0, {
+          id: 'operating_result',
+          header: 'Operating result',
+          meta: { term: 'mna.result' },
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
+        }),
+        subHelper.accessor((x) => x.cash_cents[at] ?? 0, {
+          id: 'cash',
+          header: 'Cash',
+          meta: { term: 'kpi.cash' },
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
+        }),
+      ]),
+    [at, label],
+  );
+  const table = useGameTable('statements.subsidiaries', {
+    columns,
+    data: subsidiaries,
+    getRowId: (x) => String(x.company_id),
+  });
+  return (
+    <div data-testid="subsidiary-columns">
+      <DataTable table={table} label="Subsidiaries" rowTestId="subsidiary-column" />
+    </div>
+  );
+}
+
 export function StatementsTab({ saveId, companyId }: { saveId: string; companyId?: number }) {
   const [period, setPeriod] = useState<StatementPeriodKind>('month');
   const statements = useStatements(saveId, period, companyId);
@@ -235,55 +290,22 @@ export function StatementsTab({ saveId, companyId }: { saveId: string; companyId
       </div>
       {latest === undefined ? (
         <Panel title="Profit and loss">
-          <p className="tst-muted" style={{ margin: 0 }}>
-            No month has closed yet. Press Continue to play the first month.
-          </p>
+          <EmptyState title="No closed month yet" testId="statements-empty">
+            Press Continue to play the first month; its statements appear when it closes.
+          </EmptyState>
         </Panel>
       ) : (
         <>
-          <section
-            aria-label="Profit and loss"
-            style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-          >
-            <h2 className="tst-ptitle" style={{ margin: 0 }}>
-              Profit and loss
-            </h2>
+          <Panel title="Profit and loss">
             <StatementTable periods={periods} />
-          </section>
+          </Panel>
           {(statements.data.subsidiaries ?? []).length > 0 && (
             <Panel title="Subsidiaries (included above)">
-              <table
-                data-testid="subsidiary-columns"
-                style={{ fontSize: 13, borderSpacing: '12px 2px' }}
-              >
-                <thead>
-                  <tr>
-                    <th style={{ textAlign: 'left' }}>Brand, {latest.label}</th>
-                    <th>
-                      <Term term="line.revenue">Revenue</Term>
-                    </th>
-                    <th>
-                      <Term term="mna.result">Operating result</Term>
-                    </th>
-                    <th>
-                      <Term term="kpi.cash">Cash</Term>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(statements.data.subsidiaries ?? []).map((sub) => {
-                    const i = statements.data.periods.length - 1;
-                    return (
-                      <tr key={sub.company_id} data-testid="subsidiary-column">
-                        <td>{sub.name}</td>
-                        <td>{formatMoneyWhole(sub.revenue_cents[i] ?? 0)}</td>
-                        <td>{formatMoneyWhole(sub.operating_result_cents[i] ?? 0)}</td>
-                        <td>{formatMoneyWhole(sub.cash_cents[i] ?? 0)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <SubsidiaryTable
+                subsidiaries={statements.data.subsidiaries ?? []}
+                at={statements.data.periods.length - 1}
+                label={latest.label}
+              />
             </Panel>
           )}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>

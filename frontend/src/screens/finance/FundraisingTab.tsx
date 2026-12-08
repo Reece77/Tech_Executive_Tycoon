@@ -6,7 +6,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { DataTable } from '../../components/DataTable';
 import { DilutionPreview } from '../../components/DilutionPreview';
 import { IpoPanel } from '../../components/IpoPanel';
-import { LoadError, Loading, Panel } from '../../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../../components/ScreenState';
 import {
   useAcceptBridge,
   useAcceptTermSheet,
@@ -482,9 +482,9 @@ function Past({ rounds, safes }: { rounds: Round[]; safes: Safe[] }) {
   return (
     <Panel title="Past rounds and SAFEs" label="Past rounds">
       {items.length === 0 ? (
-        <p className="tst-muted" style={{ margin: 0 }}>
-          Nothing raised yet.
-        </p>
+        <EmptyState title="Nothing raised yet" testId="no-raises">
+          Rounds and SAFEs you close are listed here.
+        </EmptyState>
       ) : (
         items.map((item, i) => (
           <div

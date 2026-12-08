@@ -21,7 +21,7 @@ import {
 } from '../../hooks/group';
 import { useMines, useMiningAction } from '../../hooks/mining';
 import { FoundForm } from '../MinesScreen';
-import { formatBpPercent, formatMoneyShort } from '../../lib/format';
+import { formatBpPercent, formatMoneyShort, formatPercent } from '../../lib/format';
 import { type GameTableFeatures } from '../../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, GroupEntity>();
@@ -107,7 +107,7 @@ export function GroupTab({ saveId }: { saveId: string }) {
             const m = getValue();
             return (
               <span className="tst-num">
-                {m === null || m === undefined ? '—' : `${(m * 100).toFixed(1)}%`}
+                {m === null || m === undefined ? '—' : formatPercent(m, 1)}
               </span>
             );
           },
@@ -319,8 +319,8 @@ export function GroupTab({ saveId }: { saveId: string }) {
           </Term>
           <p data-testid="group-discount-text">
             Analysts value the parts at {formatMoneyShort(g.discount.parts_cents)} and apply a{' '}
-            {(g.discount.discount * 100).toFixed(1)}% conglomerate discount ({g.discount.segments}{' '}
-            segments, {(g.discount.intra_share * 100).toFixed(1)}% of revenue intra-group):{' '}
+            {formatPercent(g.discount.discount, 1)} conglomerate discount ({g.discount.segments}{' '}
+            segments, {formatPercent(g.discount.intra_share, 1)} of revenue intra-group):{' '}
             {formatMoneyShort(g.discount.after_discount_cents)}.
           </p>
         </Panel>

@@ -5,7 +5,7 @@ import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { DataTable } from '../../components/DataTable';
 import { MacroStrip } from '../../components/MacroStrip';
-import { LoadError, Loading, Panel } from '../../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../../components/ScreenState';
 import {
   useLoanPreview,
   useLoans,
@@ -15,7 +15,13 @@ import {
   type LoanTerms,
   type Payment,
 } from '../../hooks/api';
-import { formatMoney, formatMoneyShort, formatMoneyWhole } from '../../lib/format';
+import {
+  formatBpPercent,
+  formatCount,
+  formatMoney,
+  formatMoneyShort,
+  formatMoneyWhole,
+} from '../../lib/format';
 import { formatRateBp, rangeSparkPoints } from '../../lib/finance';
 import { type GameTableFeatures } from '../../lib/table';
 
@@ -56,7 +62,7 @@ export function DebtTab({ saveId }: { saveId: string }) {
           header: () => <span style={right}>Warrants</span>,
           cell: (c) => (
             <span className="tst-num" style={right}>
-              {c.getValue() ? c.getValue().toLocaleString('en-US') : '—'}
+              {c.getValue() ? formatCount(c.getValue()) : '—'}
             </span>
           ),
         }),
@@ -167,10 +173,9 @@ export function DebtTab({ saveId }: { saveId: string }) {
         }
       >
         {data.loans.length === 0 ? (
-          <p className="tst-muted" style={{ margin: 0 }} data-testid="no-loans">
-            No loans yet. Venture debt follows a priced round; a bank lends to a profitable
-            scale-up.
-          </p>
+          <EmptyState title="No loans yet" testId="no-loans">
+            Venture debt follows a priced round; a bank lends to a profitable scale-up.
+          </EmptyState>
         ) : (
           <DataTable table={table} label="Loans" rowTestId="loan-row" />
         )}
@@ -273,7 +278,7 @@ function TakeLoanDialog({
             ? `${offer.lender} will lend up to ${formatMoneyWhole(offer.max_cents)} at ${formatRateBp(offer.rate_bp)} a year over ${offer.term_months} months${offer.interest_only_months ? ` (${offer.interest_only_months} interest only)` : ''}.`
             : `Not offered now: ${offer.problem}.`}
           {offer.warrant_bp > 0 &&
-            ` The lender takes warrants for ${(offer.warrant_bp / 100).toFixed(2)}% of the company.`}
+            ` The lender takes warrants for ${formatBpPercent(offer.warrant_bp)} of the company.`}
         </span>
         <NumberInput
           label="Amount"
