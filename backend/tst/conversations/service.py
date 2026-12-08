@@ -49,6 +49,7 @@ from tst.sim.errors import (
 from tst.sim.negotiation import deals, engine
 from tst.sim.negotiation.config import DEAL_KINDS, MOVE_KINDS, DealKind
 from tst.sim.negotiation.models import Move, Negotiation
+from tst.sim.people import contracts
 from tst.sim.rng import RngFactory
 
 PURPOSE = "negotiation"  # llm_call_log.purpose
@@ -250,18 +251,20 @@ def _prepare_open(
     ).first()
     if found is not None:
         return found
+    # M67r-B (item 18): the cooldown is the deal's, not the counterpart's: a walked renewal
+    # no longer blocks the raise talk the person asked for
     cooled = session.scalars(
         select(ConversationRow).where(
-            ConversationRow.kind == kind,
-            ConversationRow.counterpart_key == deal.ref.counterpart.key,
+            ConversationRow.deal_key == key,
             ConversationRow.cooldown_until > state.turn,
         )
     ).first()
     if cooled is not None and cooled.cooldown_until is not None:
         months = cooled.cooldown_until - state.turn
+        who = deal.ref.counterpart
+        name = who.name if who.person_id is not None else (who.organisation or who.name)
         raise NegotiationRuleError(
-            f"{deal.ref.counterpart.organisation or deal.ref.counterpart.name} won't talk "
-            f"about this for {months} more months"
+            f"{name} won't talk about this for {months} more {'month' if months == 1 else 'months'}"
         )
     # M57r-B (review 10 item 19): the month's earlier talks on this deal (agreed, skipped,
     # failed) key a fresh draw, so a second deal no longer replays the first one's zone
@@ -274,6 +277,10 @@ def _prepare_open(
             )
         )
     )
+    if deal_kind == "contract":  # M67r-B (item 17): Skip never fails for energy
+        founder = state.founder_of(state.player.id)
+        if founder is not None:
+            contracts.check_agreement_energy(state, founder.id, params, data.balance)
     skills, persona = deals.negotiator(state, data.balance)
     neg = engine.open_negotiation(
         deal.ref,
@@ -592,13 +599,19 @@ def _move_json(m: Move) -> dict[str, Any]:
 def _finish(path: Path, data: LoadedData, conv_id: int, how: Literal["accept", "skip"]) -> Talks:
     """Accept or Skip: the outcome, its action and the closure in one write transaction
     (M57r-B, review 10 item 3): a crash leaves the talks open with nothing applied, and a
-    second request (another tab, a retry) finds them closed. A refused Accept rolls back."""
+    second request (another tab, a retry) finds them closed. A refused Accept or Skip rolls
+    back and leaves the talks open."""
     with repository.write_session(path) as session:
         state = repository.read_state(session)
         row, neg = _load_open(session, conv_id, state.turn)
-        done = engine.accept_counter(neg) if how == "accept" else engine.skip(neg)
+        done = (
+            engine.accept_counter(neg)
+            if how == "accept"
+            else engine.skip(neg, data.balance.negotiation)
+        )
         error, cooldown = _conclude(session, data, row, done)
-        if error is not None and how == "accept":
+        if error is not None:  # M67r-B (item 17): a refused Skip rolls back too, and the
+            # talks stay open (ADR-0023 point 5: Skip is always available)
             raise NegotiationRuleError(f"the deal could not close: {error}")
         _close(row, done, data, state.turn, error, cooldown)
     if error is None:

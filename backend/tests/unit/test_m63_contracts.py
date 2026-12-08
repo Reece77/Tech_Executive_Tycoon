@@ -118,8 +118,11 @@ def test_skip_is_the_midpoint_and_the_reservation_stays_hidden() -> None:
     state, pid = _staffed(turn=B.careers.contract.default_term)
     deal = _deal(state, occasion="renewal", person_id=pid)
     neg = engine.open_negotiation(deal.ref, RngFactory(1), state.turn, 1.0, (), 0, B)
-    skipped = engine.skip(neg)
-    assert skipped.final == neg.hidden.medians
+    skipped = engine.skip(neg, B.negotiation)
+    # M67r-B (ruling 2): the median rounded to the shown step in the counterpart's favour
+    step = engine.step_of(neg.hidden.medians[0], B.negotiation)
+    assert skipped.final[0] % step == 0
+    assert 0 <= skipped.final[0] - neg.hidden.medians[0] < step
     lo, hi = neg.hidden.reservation[0], neg.hidden.aspiration[0]
     assert lo <= skipped.final[0] <= hi
     for fact in deal.ref.facts:

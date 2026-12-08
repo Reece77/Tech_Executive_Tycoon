@@ -15,9 +15,12 @@ from typing import Final
 
 from tst.balance.game import PLAYER, Game
 from tst.balance.strategies import (
+    STEADY_MARKETING,
+    STEADY_MARKETING_MIN,
     appoint_executives,
     ensure_product,
     hire,
+    last_revenue,
     launch_ready,
     set_marketing,
     steady,
@@ -26,7 +29,6 @@ from tst.loader import LoadedData
 from tst.sim.actions import SetPrice
 from tst.sim.ledger import apply_entries
 from tst.sim.mna import deals
-from tst.sim.mna.deals import BidForCompany
 from tst.sim.mna.models import OPEN_DEALS
 from tst.sim.modes import scenarios as sc
 from tst.sim.modes import tutorial
@@ -173,9 +175,31 @@ def scale_to_ipo(game: Game) -> None:
     steady(game)
 
 
-def _bid(game: Game, target: int, price: int) -> bool:
-    """A bid in cash, integrated at closing; True once a deal for it is agreed."""
-    game.act(BidForCompany(game.founder_id, target, price, mode="integrate"))
+def _talk(game: Game, target: int, budget: int) -> bool:
+    """M67r-B (review 11 item 19): the chapter teaches M47's negotiation, so the bid goes
+    through it: the talks opened on the target, closed by Skip (the median outcome, 58.4),
+    integrated at closing, within the budget. True once the deal is agreed."""
+    from tst.sim.errors import SimError
+    from tst.sim.negotiation import deals as nd
+    from tst.sim.negotiation import engine
+
+    b = game.loaded.balance
+    rng = RngFactory(game.state.save_meta.master_seed)
+    params = {"target_id": target, "mode": "integrate"}
+    try:
+        deal = nd.deal_for(
+            game.state, "acquisition", params, rng, game.balances, b, game.loaded.game_data
+        )
+    except SimError:
+        return False
+    skills, persona = nd.negotiator(game.state, b)
+    neg = engine.open_negotiation(
+        deal.ref, rng, game.state.turn, engine.skill_factor(skills, b.negotiation), persona, 0, b
+    )
+    terms = engine.skip_terms(neg, b.negotiation)
+    if terms[0] > budget:
+        return False
+    game.act(nd.agreement(deal, terms, game.founder_id, deal.ref.terms[0].base))
     return any(
         d.target_id == target and d.acquirer_id == PLAYER and d.status in OPEN_DEALS
         for d in game.state.deals
@@ -183,9 +207,10 @@ def _bid(game: Game, target: int, price: int) -> bool:
 
 
 def first_acquisition(game: Game) -> None:
-    """Each month until a deal is agreed, before anything else takes the founder's energy: a
-    bid for the cheapest selling startup in its markets small enough to integrate, at its
-    displayed estimate, then at its counter (28.3), within half the cash; then steady."""
+    """Each month until a deal is agreed, before anything else takes the founder's energy:
+    talks with the cheapest selling startup in its markets small enough to integrate, closed
+    at their median (Skip) within half the cash (M67r-B: through the negotiation the chapter
+    teaches); then steady."""
     _buy_one(game)
     steady(game)
 
@@ -217,24 +242,29 @@ def _buy_one(game: Game) -> None:
         estimate = deals.estimate_cents(game.state, PLAYER, c.id, game.balances, b, g)
         if estimate > budget:
             return
-        if _bid(game, c.id, estimate):
-            return
-        found = next(
-            (f for f in game.state.target_files if f.target_id == c.id and f.counter_cents),
-            None,
-        )
-        counter = found.counter_cents if found is not None else None
-        if counter is not None and counter <= budget and _bid(game, c.id, counter):
-            return
+        _talk(game, c.id, budget)
         return  # one target a month
 
 
+def rival_war_coached(game: Game) -> None:
+    """M67r-B (review 11 item 19): the coach's one answer and nothing else: marketing at a
+    fifth of revenue (steady's level), no repricing and no hiring."""
+    set_marketing(game, max(STEADY_MARKETING_MIN, round(STEADY_MARKETING * last_revenue(game))))
+
+
+# M67r-B (review 11 item 19): each chapter's `coached` script does only what the coach's
+# hints name, one answer per step. Chapters 1, 2, 4 and 5's sensible scripts already do
+# exactly that (their hints name one way each); chapter 3's names marketing alone.
 SCRIPTS: Final[dict[str, dict[str, Script]]] = {
-    "found_and_ship": {"sensible": found_and_ship, "passive": passive},
-    "series_a": {"sensible": series_a, "passive": passive},
-    "rival_war": {"sensible": rival_war, "passive": passive},
-    "scale_to_ipo": {"sensible": scale_to_ipo, "passive": passive},
-    "first_acquisition": {"sensible": first_acquisition, "passive": passive},
+    "found_and_ship": {"sensible": found_and_ship, "coached": found_and_ship, "passive": passive},
+    "series_a": {"sensible": series_a, "coached": series_a, "passive": passive},
+    "rival_war": {"sensible": rival_war, "coached": rival_war_coached, "passive": passive},
+    "scale_to_ipo": {"sensible": scale_to_ipo, "coached": scale_to_ipo, "passive": passive},
+    "first_acquisition": {
+        "sensible": first_acquisition,
+        "coached": first_acquisition,
+        "passive": passive,
+    },
 }
 
 
@@ -274,36 +304,63 @@ def _worker(job: tuple[str, int, str]) -> Run:
 def run_table(
     keys: tuple[str, ...] = CHAPTERS,
     seeds: tuple[int, ...] = SEEDS,
-    scripts: tuple[str, ...] = ("sensible", "passive"),
+    scripts: tuple[str, ...] = ("sensible", "coached", "passive"),
     workers: int = 4,
 ) -> list[Run]:
     from multiprocessing import get_context
 
-    jobs = [(k, s, x) for k in keys for x in scripts for s in seeds]
+    jobs = [(k, s, x) for k in keys for x in scripts for s in seeds if not _alias(k, x)]
     with get_context("spawn").Pool(workers) as pool:
         return list(pool.imap(_worker, jobs))
 
 
-def target(runs: list[Run]) -> list[tuple[str, int, int, bool]]:
-    """(chapter, sensible completions, passive completions, met) per chapter."""
+def _alias(key: str, script: str) -> bool:
+    """A chapter's coached script that is its sensible one runs once, as `sensible`."""
+    return script == "coached" and SCRIPTS[key]["coached"] is SCRIPTS[key]["sensible"]
+
+
+def coverage(runs: list[Run]) -> list[str]:
+    """M67r-B (review 11 R11-11): every chapter x script x seed ran once, or what is missing
+    or doubled (an empty table never passes)."""
+    want = {
+        (k, x, s)
+        for k in CHAPTERS
+        for x in ("sensible", "coached", "passive")
+        for s in SEEDS
+        if not _alias(k, x)
+    }
+    got = [(r.key, r.script, r.seed) for r in runs]
+    missing = sorted(want - set(got))
+    doubled = sorted({g for g in got if got.count(g) > 1})
+    return [f"missing {m}" for m in missing] + [f"doubled {d}" for d in doubled]
+
+
+def target(runs: list[Run]) -> list[tuple[str, int, int, int, bool]]:
+    """(chapter, sensible, coached, passive completions, met) per chapter: the sensible and
+    the coached scripts (one answer each, as the coach names it) each complete on at least
+    SENSIBLE_MIN seeds, the passive one on at most PASSIVE_MAX."""
     out = []
-    for key in dict.fromkeys(r.key for r in runs):
+    for key in CHAPTERS:
         mine = [r for r in runs if r.key == key and r.result == "success"]
         won = sum(1 for r in mine if r.script == "sensible")
+        coached = won if _alias(key, "coached") else sum(1 for r in mine if r.script == "coached")
         idle = sum(1 for r in mine if r.script == "passive")
-        out.append((key, won, idle, won >= SENSIBLE_MIN and idle <= PASSIVE_MAX))
+        met = won >= SENSIBLE_MIN and coached >= SENSIBLE_MIN and idle <= PASSIVE_MAX
+        out.append((key, won, coached, idle, met))
     return out
 
 
 def report(runs: list[Run]) -> str:
     lines = [
-        f"M65 tutorial: sensible completes >= {SENSIBLE_MIN}/10, passive <= {PASSIVE_MAX}/10",
+        f"M65 tutorial: sensible and coached complete >= {SENSIBLE_MIN}/10, passive <= "
+        f"{PASSIVE_MAX}/10",
         "",
-        "| Chapter | Sensible | Passive | |",
-        "| --- | --- | --- | --- |",
+        "| Chapter | Sensible | Coached | Passive | |",
+        "| --- | --- | --- | --- | --- |",
     ]
-    for key, won, idle, ok in target(runs):
-        lines.append(f"| {key} | {won}/10 | {idle}/10 | {'ok' if ok else 'MISS'} |")
+    for key, won, coached, idle, ok in target(runs):
+        lines.append(f"| {key} | {won}/10 | {coached}/10 | {idle}/10 | {'ok' if ok else 'MISS'} |")
+    lines += [f"- {c}" for c in coverage(runs)]
     lines.append("")
     for r in runs:
         lines.append(f"- {r.key} {r.script} {r.seed}: {r.result} @{r.result_turn} {r.note}")

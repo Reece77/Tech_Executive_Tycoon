@@ -251,3 +251,43 @@ def prompts(save_dir: Path, loaded: LoadedData) -> dict[str, str]:
         f"{e.id} {e.title} {e.body} {[c.label for c in e.choices]}" for e in state.events
     )
     return out
+
+
+# --- The CLI's read-only commands (review 11 item 39) ------------------------------------------
+
+
+def cli(save_dir: Path, state: GameState, planted: Planted) -> dict[str, str]:
+    """What the CLI prints for the save: its read-only commands that read people, rivals and
+    their moves."""
+    from typer.testing import CliRunner
+
+    from tst.cli import app
+    from tst.config import get_settings
+
+    dell = state.company(planted.dell).name
+    commands = [
+        ["inspect"],
+        ["people"],
+        ["rivals"],
+        ["rival", "--id", str(planted.dell)],
+        ["news"],
+        ["company", "--rival", dell],
+        ["morale", "--person", str(planted.a)],
+        ["morale", "--person", str(planted.b)],
+    ]
+    runner = CliRunner()
+    out: dict[str, str] = {}
+    old = os.environ.get("TST_SAVE_DIR")
+    os.environ["TST_SAVE_DIR"] = str(save_dir)
+    get_settings.cache_clear()
+    try:
+        for args in commands:
+            r = runner.invoke(app, [*args[:1], "--save", SLUG, *args[1:]])
+            out[f"cli {' '.join(args)}"] = f"{r.exit_code} {_norm(r.output)}"
+    finally:
+        if old is None:
+            os.environ.pop("TST_SAVE_DIR", None)
+        else:
+            os.environ["TST_SAVE_DIR"] = old
+        get_settings.cache_clear()
+    return out

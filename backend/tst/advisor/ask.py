@@ -25,7 +25,7 @@ from tst.events.context import Kpis
 from tst.events.coo import NOTEBOOK
 from tst.events.service import Writer
 from tst.llm.base import CallRecord, LLMAdapter, TextPrompt
-from tst.llm.settings import add_spend, load_settings, month_spend
+from tst.llm.settings import load_settings, month_spend
 from tst.loader import LoadedData
 from tst.sim.coo import coo_of
 from tst.sim.errors import SimError
@@ -169,7 +169,9 @@ def ask(
                 for r in writer.records
             )
     if writer.spent_cents or any(r.outcome != "budget" for r in writer.records):
-        add_spend(
+        from tst.conversations.budget import locked_add_spend  # review 11 item 16
+
+        locked_add_spend(
             save_dir,
             writer.spent_cents,
             calls=sum(1 for r in writer.records if r.outcome != "budget"),

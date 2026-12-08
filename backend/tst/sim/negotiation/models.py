@@ -76,6 +76,12 @@ class DealRef:
     counterpart: Counterpart
     facts: tuple[str, ...]  # public facts the player may cite (a `justify` names one)
     zones: tuple[tuple[int, int], ...] | None = field(default=None, metadata=HIDDEN)
+    # M67r-B (review 11 ruling 2): the same from what the player can see (a shown band's
+    # middle, the observed stance, stated wishes, a shown trait's middle); None = `medians`
+    # and `zones` read nothing hidden. The opening, ranges and Skip come from these; the true
+    # `medians` and `zones` give the reservation, the acceptance check's only.
+    public_medians: tuple[int, ...] | None = None
+    public_zones: tuple[tuple[int, int], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +98,9 @@ class Hidden:
     skill: float = field(metadata=HIDDEN)  # the negotiator's factor from true skills (58.3)
     # M57r-B: each round's concession factor's draw, in [-1, 1) (empty in talks opened before)
     jitter: tuple[float, ...] = field(default=(), metadata=HIDDEN)
+    # M67r-B (ruling 2): the reservation as the player could estimate it, the shown ranges'
+    # centre (empty in talks opened before: the true reservation, as then)
+    public_reservation: tuple[int, ...] = field(default=(), metadata=HIDDEN)
 
 
 @dataclass(frozen=True, slots=True)

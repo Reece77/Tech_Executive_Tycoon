@@ -12,7 +12,7 @@ by `bid_for_company` as it stands."""
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Any, Final
@@ -28,6 +28,7 @@ from tst.sim.fabs.foundry import SignFoundryContract
 from tst.sim.ledger import LedgerBalances
 from tst.sim.mna.deals import BidForCompany
 from tst.sim.negotiation.actions import (
+    AgreeAcquisition,
     AgreeContractValue,
     AgreeRetention,
     AgreeSettlement,
@@ -47,6 +48,7 @@ type Params = Mapping[str, Any]
 type Agreement = (
     BidForCompany
     | MakeOffer
+    | AgreeAcquisition
     | AgreeRetention
     | SignCommodityContract
     | SignOfftake
@@ -231,16 +233,16 @@ def _hire(state: GameState, params: Params, data: GameData) -> Deal:
     return Deal("hire", params, ref, pid)
 
 
-OFFER_BAND = 0.20  # tunable-exempt: display only, a rival's offer is shown in a band this wide
+OFFER_BAND_PCT = 20  # tunable-exempt: display only, a rival's offer is shown in a band this wide
 BAND_NICE = (5, 2, 1)  # tunable-exempt: the band's edges are round figures
 
 
 def offer_band(cents: int) -> tuple[int, int]:
     """A rival's approach offer as the company is told it (M57r-B, review 10 item 4, F22;
     ruling 2: 61.3 keeps the amount hidden): the band of round figures it falls in, a step of
-    1, 2 or 5 x a power of ten at or below OFFER_BAND of it, so the band is 8-20% wide and the
+    1, 2 or 5 x a power of ten at or below OFFER_BAND_PCT% of it, so the band is 8-20% wide and the
     offer anywhere inside it. Both the retention talk's facts and the rivals API show this."""
-    raw = int(cents * OFFER_BAND)  # money-exact: a band width, then integer arithmetic
+    raw = cents * OFFER_BAND_PCT // 100  # exact (M67r-B, review 11 item 8)
     if raw < 1:
         return cents, cents + 1
     power = int("1" + "0" * (len(str(raw)) - 1))  # the power of ten at or below raw
@@ -279,6 +281,7 @@ def _retention(state: GameState, params: Params) -> Deal:
             f"{name} earns {format_money(employment.salary_cents)} a year now",
             f"{name} has worked here since {year}",
         ),
+        public_medians=((lo + hi) // 2,),  # ruling 2: the shown band's middle, not the offer
     )
     return Deal("retention", params, ref, aid)
 
@@ -572,11 +575,17 @@ def _contract(
     from tst.sim.people import contracts as pc
     from tst.sim.people.careers_config import OCCASIONS
 
-    occasion, pid, package, _v, r = pc.reservation_cents(state, params, rng, balance, data)
+    res = pc.reservation_of(state, params, rng, balance, data)
+    occasion, pid, package, r, pr = res.occasion, res.pid, res.package, res.true, res.public
+    e = state.employment_of(pid)
+    if occasion in pc.EMPLOYEE_OCCASIONS and e is not None:
+        # M67r-B (ruling 6): Skip never cuts pay; the public zone starts at today's pay, so
+        # its median (Skip) does too. A cut needs the person to agree to it in the talk.
+        pr = max(pr, e.salary_cents)
     aspiration = r + times(r, balance.careers.contract.spread)
+    public_aspiration = pr + times(pr, balance.careers.contract.spread)
     person = state.person(pid)
     name = _person_name(state, pid)
-    e = state.employment_of(pid)
     role_key = e.role if e is not None and occasion in pc.EMPLOYEE_OCCASIONS else person.role
     role = data.role(role_key).label.lower() if role_key else "employee"
     level = e.level if e is not None and occasion in pc.EMPLOYEE_OCCASIONS else person.level
@@ -595,6 +604,8 @@ def _contract(
         ),
         facts=pc.contract_facts(state, occasion, pid, package, balance),
         zones=((aspiration, r),),
+        public_medians=((public_aspiration + pr) // 2,),
+        public_zones=((public_aspiration, pr),),
     )
     return Deal("contract", params, ref, pid)
 
@@ -618,31 +629,54 @@ def deal_for(
 def relation_shift(state: GameState, ref: DealRef, balance: Balance) -> DealRef:
     """67.5: an ally gives the player relations.negotiation x s / 100 of each term's median
     (and zone) in the player's favour; a grudge takes it the other way. At most
-    relations.negotiation either way; none before strategy.from_turn or without a company."""
+    relations.negotiation either way; none before strategy.from_turn or without a company.
+
+    M67r-B (review 11 item 4, ruling 2): the true score moves the zone (the reservation, the
+    acceptance check's); the score the player observes (the stance's events, as Rival
+    Intelligence reads them) moves the public medians and zones the opening, ranges and Skip
+    come from."""
     from tst.sim.rivals.strategy.archetypes import active
-    from tst.sim.rivals.strategy.ledger import SCALE, score
+    from tst.sim.rivals.strategy.ledger import SCALE, observed_score, score
 
     other = ref.counterpart.company_id
     if other is None or not active(state, balance):
         return ref
-    s = score(state, state.player.id, other)
-    if s == 0:
+    player = state.player.id
+    s = score(state, player, other)
+    seen = observed_score(state.rival_strategy.events, player, other, state.turn, balance)
+    if s == 0 and seen == 0:
         return ref
-    shift = Fraction(str(balance.relations.negotiation)) * Fraction(str(s)) / Fraction(SCALE)
 
-    def moved(value: int, term: TermSpec) -> int:
-        factor = 1 - shift if term.wants == "lower" else 1 + shift
-        return max(1, round(Fraction(value) * factor))
+    def mover(value: float) -> Callable[[int, TermSpec], int]:
+        weight = Fraction(str(balance.relations.negotiation))
+        shift = weight * Fraction(str(value)) / Fraction(SCALE)
 
-    medians = tuple(moved(m, t) for m, t in zip(ref.medians, ref.terms, strict=True))
-    zones = (
-        None
-        if ref.zones is None
-        else tuple(
-            (moved(a, t), moved(r, t)) for (a, r), t in zip(ref.zones, ref.terms, strict=True)
-        )
+        def moved(v: int, term: TermSpec) -> int:
+            factor = 1 - shift if term.wants == "lower" else 1 + shift
+            return max(1, round(Fraction(v) * factor))
+
+        return moved
+
+    def medians(base: tuple[int, ...], moved: Callable[[int, TermSpec], int]) -> tuple[int, ...]:
+        return tuple(moved(m, t) for m, t in zip(base, ref.terms, strict=True))
+
+    def zones(
+        base: tuple[tuple[int, int], ...] | None, moved: Callable[[int, TermSpec], int]
+    ) -> tuple[tuple[int, int], ...] | None:
+        if base is None:
+            return None
+        return tuple((moved(a, t), moved(r, t)) for (a, r), t in zip(base, ref.terms, strict=True))
+
+    true, public = mover(s), mover(seen)
+    return replace(
+        ref,
+        medians=medians(ref.medians, true),
+        zones=zones(ref.zones, true),
+        public_medians=medians(
+            ref.public_medians if ref.public_medians is not None else ref.medians, public
+        ),
+        public_zones=zones(ref.public_zones if ref.public_zones is not None else ref.zones, public),
     )
-    return replace(ref, medians=medians, zones=zones)
 
 
 def _deal_for(
@@ -696,13 +730,13 @@ def agreement(deal: Deal, terms: tuple[int, ...], actor_id: int, base: float) ->
     p = deal.params
     (v,) = terms
     match deal.kind:
-        case "acquisition":
-            return BidForCompany(
+        case "acquisition":  # M67r-B: the bid, recorded as agreed in talks
+            return AgreeAcquisition(
                 actor_id,
                 _int(p, "target_id"),
                 v,
                 cash_share=_float(p, "cash_share", 1.0),
-                mode=str(p.get("mode", "integrate")),  # type: ignore[arg-type]
+                mode=str(p.get("mode", "integrate")),
             )
         case "hire":
             return MakeOffer(

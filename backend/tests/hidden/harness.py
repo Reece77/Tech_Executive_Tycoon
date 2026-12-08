@@ -10,24 +10,32 @@ rivals' strategies are live, and planted with what the review's leaks needed (ea
 value's carrier): three employees with career records (ambitions, stated wishes, a renewal due),
 true relationship values between them (chemistry) and a mentor pair; Dell's relation score with
 the player and an observed hostile move; one poaching approach the person told of and one they
-did not (with the rivals' poach moves); a signed creative lead. Then one month is played
-through the API, so month-end records (reasons, inbox items, texts) exist.
+did not (with the rivals' poach moves); a signed creative lead; a raise request; interviewed
+hire and poach candidates. Then one month is played through the API, so month-end records
+(reasons, inbox items, texts) exist, and a renewal talk and a one-to-one are left open (their
+stored hidden records are arms too).
 
 **An arm.** One (dataclass, hidden field) pair and an instance of it in the save (`SELECT`
 names the planted one where the review's leak sits; otherwise the first by id). The field is
 moved by `vary` (a small step, so a shown label or band is the same unless the field leaks
-exactly), written to a copy of the save, and compared with the unvaried copy on:
+exactly; ambitions swapped for kinds the reservation reads differently; loyalty moved two
+points with each observer's reveal offset moved to keep the shown range, `_vary_trait`),
+written to a copy of the save, and compared with the unvaried copy on:
 
 - **routes:** every GET route of the API (path parameters filled from the save, the arm's own
   entity first), status and body;
-- **conversations:** opening each conversation the save supports (a contract renewal, a raise,
-  a hire and a poach for the planted people, the retention talk on the told approach, a
-  one-to-one, a bid for Dell, a licence-out), its view, its Skip and the refusal message of a
-  refused Skip or round;
+- **conversations:** opening each conversation the save supports (contract renewals, a raise,
+  counters, a hire and a poach for the planted people, retention talks, one-to-ones, a bid for
+  Dell, a board meeting), each on the save as it was: its opening (or refusal), its view and
+  its Skip;
 - **actions:** every action kind in `ACTION_TYPES`, built from the save's ids, applied to the
   varied state: the refusal message, or the inbox lines it writes;
 - **prompts:** every event and text the save writes, and every conversation prompt above, in
-  mock mode (the prompts the adapter receives) and in template mode (the words shown).
+  mock mode (the prompts the adapter receives) and in template mode (the words shown);
+- **the CLI:** its read-only commands on people, rivals and their moves (review 11 item 39).
+
+An entity arm (`ENTITY_ARMS`) removes a hidden record whole: the untold approach, whose
+existence is the hidden value.
 
 The comparison is immediate: a month played after the change would legitimately differ
 (hidden values drive outcomes); what the month writes is compared through the actions'
@@ -193,7 +201,7 @@ def plant(state: GameState, loaded: LoadedData) -> tuple[GameState, Planted]:
     lead_rec = CreativeLead(
         person_id=lead,
         creative=13.4,
-        vision=11.2,
+        vision=11.25,  # off a shown range's rounding edge (11.2 - 0.4 x hw sat on 10.0)
         ego=15.5,
         loyalty=6.5,
         reputation=0.1,
@@ -667,6 +675,7 @@ def shown(save_dir: Path, loaded: LoadedData, planted: Planted) -> dict[str, str
     with client_for(save_dir) as client:
         out.update(crawl(client, route_urls(client, state, planted)))
     out.update(surfaces.actions(state, balances, loaded, planted))
+    out.update(surfaces.cli(save_dir, state, planted))
     for mode in ("template", "mock"):  # each talk on the save as it was (they change it)
         out.update(surfaces.conversations(save_dir, state, planted, mode))  # type: ignore[arg-type]
     with restored(save_dir):

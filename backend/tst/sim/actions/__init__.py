@@ -379,11 +379,13 @@ from tst.sim.mna.integration import SetDirective
 from tst.sim.modes.serial import FoundAgain, Retire, found_again, retire
 from tst.sim.negotiation.actions import ACTION_TYPES as NEGOTIATION_ACTION_TYPES
 from tst.sim.negotiation.actions import (
+    AgreeAcquisition,
     AgreeContractValue,
     AgreeRetention,
     AgreeSettlement,
     NegotiationAction,
     WalkAway,
+    agree_acquisition,
     apply_negotiation,
 )
 from tst.sim.org import ceo_rules
@@ -526,6 +528,7 @@ type Action = (
     | MediaAction  # M55
     | GovernmentAction  # M44
     | NegotiationAction  # M47
+    | AgreeAcquisition  # M67r-B (review 11 item 19)
     | MeetingOutcome  # M48
     | TalkOutcome  # M49
     | AssignMentor  # M63
@@ -974,7 +977,7 @@ def apply_action(
         case SetPolicy():
             out = set_policy(state, action, balance)
         case GiveRaise():
-            out = give_raise(state, action, balance)
+            out = give_raise(state, action, balance, data)
         case Promote():
             out = promote(state, action, balance, data)
         case CreatePlan():
@@ -1170,6 +1173,8 @@ def apply_action(
             out = apply_government(state, action, rng, ledger_balances, balance, data)  # M44 (57)
         case AgreeRetention() | AgreeContractValue() | AgreeSettlement() | WalkAway():  # M47
             out = apply_negotiation(state, action, balance, data, ledger_balances)
+        case AgreeAcquisition():  # M67r-B: an acquisition agreed in talks
+            out = agree_acquisition(state, action, rng, balance, data, ledger_balances)
         case MeetingOutcome():  # M48 (59)
             out = apply_meeting(state, action, balance, data)
         case TalkOutcome():  # M49 (61)

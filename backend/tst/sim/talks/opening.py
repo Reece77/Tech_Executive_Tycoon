@@ -359,6 +359,7 @@ def _trait_factors(
     out = []
     for move, (trait, weight) in sorted(tb.one_to_one.trait_weight.items()):
         value = personality.as_dict().get(trait, MID_TRAIT)
+        # money-exact: ratio (a trait's weight on a move, not money)
         out.append((move, max(lo, min(hi, 1 + weight * (value - MID_TRAIT) / TRAIT_SPAN))))
     return tuple(out)
 

@@ -26,7 +26,7 @@ from tst.events import letter
 from tst.events.context import Kpis
 from tst.events.service import Writer, write_event, write_text
 from tst.llm.base import LLMAdapter, TextPrompt
-from tst.llm.settings import active_adapter, add_spend, load_settings, month_spend
+from tst.llm.settings import active_adapter, load_settings, month_spend
 from tst.loader import LoadedData
 from tst.sim.events.models import GameEvent
 from tst.sim.finance.statements import projected_runway
@@ -309,7 +309,9 @@ def write_pending(
         balances = session.info.get(CACHED_BALANCES) if same_turn else None
         publish(session, state, balances)
     if writer is not None and (writer.records or writer.spent_cents):
-        add_spend(
+        from tst.conversations.budget import locked_add_spend  # review 11 item 16
+
+        locked_add_spend(
             save_dir,
             writer.spent_cents,
             calls=sum(1 for r in writer.records if r.outcome != "budget"),
