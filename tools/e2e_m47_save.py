@@ -10,7 +10,9 @@ by the game.
   months). Prints the target's company id, the approached person's id and the contract's good.
 - `fresh <save dir> <name>`: the flows' quick save: Parley, a funded spinout in January 2010
   with $50B, and at least four private companies to buy. Prints the private companies' ids,
-  smallest first, as JSON.
+  smallest first, as JSON, those whose talks have room below the opening first (M67r-B: Skip
+  is rounded to the shown step in the seller's favour, so a seller whose first counter is its
+  reservation Skips at the opening, and flow (c) needs a deal that closes below it).
 
 Usage: uv run --project backend python tools/e2e_m47_save.py <mode> <save dir> <name>
 """
@@ -26,6 +28,7 @@ from pathlib import Path
 from typing import Final
 
 import e2e_m38_save as m38
+from sqlalchemy.orm import Session
 from tst.balance import fixtures
 from tst.balance.game import Game, start_game
 from tst.config import Settings
@@ -34,6 +37,7 @@ from tst.db.repository import create_save, ledger_balances, load_state, open_ses
 from tst.loader import LoadedData, load_all
 from tst.sim.actions.commodities import SignCommodityContract
 from tst.sim.calendar import ym_to_turn
+from tst.sim.errors import SimError
 from tst.sim.ledger import CASH, COMMON_EQUITY, LedgerEntry
 from tst.sim.mna import valuation
 from tst.sim.rivals.models import PoachApproach
@@ -132,7 +136,26 @@ def fresh(save_dir: Path, name: str, data: LoadedData) -> str:
         session.add(entry_to_row(entry))
     with open_session(path) as session:
         state = load_state(session)
-    return json.dumps(private_targets(state, data))
+        targets = private_targets(state, data)
+        room = {t: _has_room(session, data, t) for t in targets}
+    return json.dumps(sorted(targets, key=lambda t: not room[t]))
+
+
+def _has_room(session: Session, data: LoadedData, target: int) -> bool:
+    """Whether talks on buying `target` (kept as a brand) Skip below their opening, as the API
+    would open them this month (a read only: nothing is written)."""
+    from tst.conversations import service
+    from tst.sim.negotiation import engine
+
+    params = {"target_id": target, "mode": "brand"}
+    try:
+        opening = service._prepare_open(session, data, "acquisition", params)
+    except SimError:
+        return False
+    if not isinstance(opening, service._Opening):
+        return False
+    neg = opening.neg
+    return engine.skip_terms(neg, data.balance.negotiation)[0] < neg.opening[0]
 
 
 def main(argv: list[str]) -> int:

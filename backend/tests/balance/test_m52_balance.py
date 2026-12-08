@@ -13,7 +13,7 @@ import os
 import pytest
 
 from tst.balance import m52
-from tst.balance.known_misses import Reading, verdict
+from tst.balance.known_misses import Reading, known_text, verdict
 
 ECONOMY = "M52.economy_2100"
 
@@ -35,6 +35,7 @@ def test_66_4_target_4_sandbox_to_2100() -> None:
     runs = m52.long_play(workers=min(_jobs(), len(m52.SEEDS)))
     for r in runs:
         print(r)
+    readings = []
     for r in runs:
         assert r.error is None, r
         assert r.reached == "Dec 2100" and r.ended == "active", r
@@ -42,3 +43,6 @@ def test_66_4_target_4_sandbox_to_2100() -> None:
         score = r.revenue_2100 * m52.ECONOMY_MARGIN / m52.INT64
         reading = Reading(ECONOMY, score <= 1, score, str(r))
         assert verdict(reading) != "fail", r  # Reece (2026-11-26): a known miss within its bound
+        readings.append(reading)
+    if any(verdict(r) == "known" for r in readings):  # M67r-B (ruling 8): with each reading
+        pytest.xfail(known_text(readings))

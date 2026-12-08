@@ -114,6 +114,9 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
 
   let state: 'playing' | 'over' = 'playing';
   for (let month = 1; month < MAX_MONTHS && state === 'playing'; month++) {
+    // M67r-B (review 11, PR #133's flake): a critical event the month raised opens its dialog
+    // over every screen until it is answered; answer it before the flow clicks anything
+    await answerBlocking(page);
     await page.goto(`/game/${save}/overview`);
     await expect(coach).toBeVisible();
     if (!(await stepDone(page, 'hire_two'))) await recruit(page, save);

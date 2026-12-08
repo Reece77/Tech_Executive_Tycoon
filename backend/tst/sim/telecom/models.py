@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.telecom.config import Band
 
 
@@ -167,7 +168,7 @@ class TelecomWorld:
     growth after 2025 (year, region index, rate), the next seeded auction month by area, and
     seeded bans."""
 
-    g6_turn: int | None = None
+    g6_turn: int | None = field(default=None, metadata=HIDDEN)
     growth: tuple[tuple[int, int, float], ...] = ()
     next_auction: tuple[tuple[str, int], ...] = ()  # (area key, turn)
     bans: tuple[SeededBan, ...] = ()

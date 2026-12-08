@@ -374,7 +374,9 @@ def apply_media(
             if not years.lo <= action.years <= years.hi:
                 raise MediaRuleError(f"an overall deal runs {years.lo:g}-{years.hi:g} years")
             c = talent.candidate(offer, rng, balance, data)
-            fee = talent.fee_cents(c.creative, c.vision, 0.0, balance)
+            # M67r-B (review 11 item 6): the shown fee, which the contract posts; never the
+            # fee from the true creative and vision
+            fee = talent.offer_fee_cents(c, balance)
             upfront = times(fee, action.years, balance.media.talent.upfront_share)
             if account_balance(balances, company, CASH) < upfront:
                 raise InsufficientCashError(f"the deal's up-front share needs {upfront} cents")

@@ -9,6 +9,7 @@ job; a miss beyond it, or a miss of any target not listed, still fails.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Final, Literal, Protocol
 
@@ -35,7 +36,6 @@ class KnownMiss:
 # moved to M61's readings (docs/tasks/M61-v7-balance-pass-one.md, Decisions made)
 # M62: V5.cells and V5.cats closed (weekly 47197650772: 99% and 98% of cells, no empty
 # category-decade), by rival founding by strategy (docs/tasks/M62-rivals-with-strategies.md)
-RIVALS: Final = "M62"
 BALANCE: Final = "M67"
 KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
@@ -44,9 +44,10 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: minus the margin gap (larger is worse); known while the AI integrator is no
         # more than 2 points below ai_regions (product manager, 2026-11-07)
         worse_than=0.02,
-        reason="M61: within its bound on weekly 46791286162 (M57: +0.0 pts, 47.2% each, "
-        "seeds 1-10); own GPU capacity costs about spot at full use, so integrator_ai builds "
-        "none, and compute is about 10% of its year-10 revenue: M67's cost pass",
+        reason="M57: +0.0 pts (47.2% each, seeds 1-10; M61's weekly 46791286162 judged it "
+        "known without printing a number); own GPU capacity costs about spot at full use, "
+        "so integrator_ai builds none, and compute is about 10% of its year-10 revenue: "
+        "M67's cost pass",
     ),
     KnownMiss(
         target="I1",  # docs/formulas.md 43 I1: full_integrator margin - devices_regions, +3 to +10
@@ -143,32 +144,34 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         owner=BALANCE,  # M61: from v7: mines' sales compounding after 2069 (no M52 key)
         # score: 2100 revenue x 1,000 / int64 (1 is the target); known up to 3 (333x below)
         worse_than=3.0,
-        reason="M61: within its bound (nightly 46791283425; 352-461x below int64 on seeds 1-3 "
-        "after M57r, score 2.85): commodity sales dominate; every value stays within int64",
+        reason="M57r: 352-461x below int64 on seeds 1-3 (score 2.85; M61's nightly "
+        "46791283425 judged it known): commodity sales dominate; every value stays within int64",
     ),
     # M51 decision 9 (Reece, 2026-11-25): three of 63.4 target 2's rules carried; their
     # readings on M51 bound them. score: 10% less the rule's drop of the median score
     KnownMiss(
         target="M51.T2.hard_rivals",
-        owner=RIVALS,  # M61: from v7: harder rivals are M62's rival strategies
+        # M67r-B (ruling 8): M62 merged with the row still its own; re-owned to M67
+        owner=BALANCE,
         worse_than=0.09,  # a 1% drop on M51 (569.5 -> 562.5, steady_regions)
-        reason="M61: within its bound (nightly 46791283425): the scripted players' score barely "
-        "shows harder rivals (M51 decision 9)",
+        reason="M51: a 1.2% drop (569.5 -> 562.5, steady_regions; M61's nightly 46791283425 "
+        "judged it known): the scripted players' score barely shows harder rivals "
+        "(M51 decision 9)",
     ),
     KnownMiss(
         target="M51.T2.no_acquisitions",
         owner=BALANCE,  # M61: from v7
         worse_than=0.13,  # a 3% rise on M51 (553.0 -> 569.5, acquirer)
-        reason="M61: within its bound (nightly 46791283425; a 0.4% rise in a local run, from "
-        "3%): the acquirer, which now buys only startups with revenue for at most 10% of its "
-        "cash, scores no lower without acquisitions (M51 decision 9)",
+        reason="M61: a 0.4% rise in a local run (M51: 3%, 553.0 -> 569.5; nightly 46791283425 "
+        "judged it known): the acquirer, which now buys only startups with revenue for at "
+        "most 10% of its cash, scores no lower without acquisitions (M51 decision 9)",
     ),
     KnownMiss(
         target="M51.T2.no_automation",
         owner=BALANCE,  # M61: from v7
         worse_than=0.10,  # no drop on M51 (569.5 both, ceo)
-        reason="M61: within its bound (nightly 46791283425): the CEO script's score does not "
-        "show its automation (M51 decision 9)",
+        reason="M51: a 0.0% drop (569.5 both, ceo; M61's nightly 46791283425 judged it "
+        "known): the CEO script's score does not show its automation (M51 decision 9)",
     ),
     # M61 (Reece, 2026-12-01): research_heavy's founder value against 21.8 target 2. Every
     # research key that takes it to <= 4 wins (rnd.cap_points 50 -> 20, rnd.rate 0.3 -> 0.15)
@@ -187,6 +190,43 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: research_heavy's wins out of 10; known at M61's reading
         worse_than=6.0,
         reason="M61: 6 of 10 at a 1.35x ARR ratio (V2's band holds), as V1",
+    ),
+    # M67r-B (review 11 item 23, rulings 7 and 8): three reds with no row, each bounded at its
+    # reading and owned by M67 (v7 balance and polish)
+    KnownMiss(
+        target="M50.T2.failures",  # formulas 60.3 T2: short-runway startups fail >= 2x as often
+        owner=BALANCE,
+        # score: 2x less the ratio; known at M57's reading on seeds 11-40 (0.276x: 1.724).
+        # Unmeasurable (no failure in the calm window, seeds 1-10) fails: ruling 7
+        worse_than=1.724,
+        reason="M57: 0.28x (3/50 in Oct 2008-Mar 2009 against 5/23 in Oct 2010-Mar 2011, "
+        "seeds 11-40; main the same); unmeasurable on seeds 1-10 (M61: 1/18 against 0/5)",
+    ),
+    KnownMiss(
+        target="M46.listed_capital",  # M46 sub-task 1: the planner's 10-year ARR >= 5% higher
+        owner=BALANCE,
+        # score: 5% less the paired lift; known at M62's reading of main (0.01918: 0.0309)
+        worse_than=0.0309,
+        reason="M62 decision 21: a 1.9% lift (0.01918, nightly 47327239452 and main at "
+        "185edcc3), red since M63 (0.0110 on its branch); 120 months from 2010, before rivals' "
+        "strategies start",
+    ),
+    KnownMiss(
+        target="M31.T3",  # formulas 52 T3: the own store pays >= 5% of revenue
+        owner=BALANCE,
+        # score: 5% less the median share; known at M57's reading (4.1%: 0.009)
+        worse_than=0.009,
+        reason="M57: 4.1% of revenue (weekly-v4-systems; M61 the same), printed and never "
+        "asserted until M67r-B's exit codes",
+    ),
+    KnownMiss(
+        target="V3.margin",  # formulas 30.7 V3: integrator - steady_regions margin, -1 pt or more
+        owner=BALANCE,
+        # score: minus the margin gap; known at M67r-B's reading on seeds 1-10 (-1.888 pts)
+        worse_than=0.0189,
+        reason="M67r-B (Reece, 2026-12-08): -1.89 pts (60.8% vs 62.7%, seeds 1-10; -1.67 on "
+        "11-40, main -0.03): the scripts now renew contracts by Skip (ruling 6), a raise of "
+        "about 5% every 24 months on the integrator's larger staff: M67 tunes a renewal's cost",
     ),
 )
 
@@ -226,3 +266,18 @@ def verdict(row: _Judged) -> Verdict:
     if known is not None and row.score is not None and row.score <= known.worse_than:
         return "known"
     return "fail"
+
+
+def known_text(rows: Iterable[_Judged]) -> str:
+    """The xfail message for the known misses among `rows`, each with its reading (M67r-B,
+    review 11 ruling 8: CI's parallel runs drop the printed table, so the message carries the
+    number every row is re-read from)."""
+    out = []
+    for r in rows:
+        k = known_miss(r.target)
+        if k is not None and verdict(r) == "known":
+            out.append(
+                f"KNOWN MISS ({k.owner}): {r.target} score {r.score:.3f} "
+                f"(bound {k.worse_than:g}): {k.reason}"
+            )
+    return "; ".join(out)

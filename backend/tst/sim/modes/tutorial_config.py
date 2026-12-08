@@ -71,6 +71,9 @@ class Undercut(_Frozen):
 
     share: float = Field(gt=0, lt=1)
     quality: float | None = Field(default=None, ge=0, le=100)  # its quality, if given
+    # M67r-B (review 11 item 19): the rival company undercut, by name, so the coach names the
+    # same one at any month; None (or not selling) = the fallback rule (tutorial.undercut_of)
+    company: str | None = None
 
 
 class TutorialAchievement(_Frozen):

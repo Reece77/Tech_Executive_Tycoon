@@ -12,10 +12,11 @@ Rivals' bids, award tie-breaks and every draw are never stored: they are drawn f
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from tst.sim.government.config import Area, Buyer, ContractType, Level
+from tst.sim.hidden import HIDDEN
 
 type TenderStatus = Literal["open", "evaluating", "protested", "awarded", "cancelled"]
 type BidStatus = Literal["submitted", "won", "lost", "disqualified", "withdrawn"]
@@ -90,7 +91,7 @@ class Protest:
     turn: int
     until: int
     outcome: Literal["pending", "denied", "sustained"] = "pending"
-    sustain: bool = False  # HIDDEN until decided: drawn when filed
+    sustain: bool = field(default=False, metadata=HIDDEN)  # HIDDEN until decided: drawn when filed
 
 
 @dataclass(frozen=True, slots=True)

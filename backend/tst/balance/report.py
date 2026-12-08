@@ -6,6 +6,7 @@ go to worker processes; `evaluate` turns a set of results into one row per targe
 
 from __future__ import annotations
 
+import re
 import time
 from collections import Counter
 from collections.abc import Iterable, Sequence
@@ -498,6 +499,19 @@ def table(rows: Sequence[Row]) -> str:
             f"{marks[v]} {r.target:4s} {r.measure:{width}s}  {r.value:>28s}  ({r.band}){tail}"
         )
     return "\n".join(lines)
+
+
+MISSED_LINE: Final = re.compile(r"\b(FAIL|MISS|MISSED)\b")
+
+
+def exit_code(text: str) -> int:
+    """A target tool's exit status from its printed report (M67r-B, review 11 item 23): 1 if a
+    line reads FAIL, MISS or MISSED and is not a recorded known miss within its bound, else 0.
+    The tools printed and exited 0 whatever they read."""
+    missed = [
+        line for line in text.splitlines() if MISSED_LINE.search(line) and "KNOWN MISS" not in line
+    ]
+    return 1 if missed else 0
 
 
 def runs_table(results: Sequence[RunResult]) -> str:

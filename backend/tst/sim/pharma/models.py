@@ -9,9 +9,10 @@ submission's `due_turn` is drawn at filing and never shown (the API shows the re
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.pharma.config import Area, Design, Modality, PlantKind, Stage
 
 type ProgrammeStatus = Literal[
@@ -37,8 +38,8 @@ class Programme:
     stage: Stage
     start_turn: int  # the stage's start
     due_turn: int  # the stage's planned end (shown)
-    efficacy: float  # HIDDEN: 0-1, never shown (55.7)
-    safety: float  # HIDDEN: 0-1, never shown
+    efficacy: float = field(metadata=HIDDEN)  # HIDDEN: 0-1, never shown (55.7)
+    safety: float = field(metadata=HIDDEN)  # HIDDEN: 0-1, never shown
     status: ProgrammeStatus = "active"
     design: Design = "standard"
     patients: int = 0  # the current trial's
@@ -250,8 +251,8 @@ class Asset:
     area: Area
     modality: Modality
     stage: Stage
-    efficacy: float  # HIDDEN
-    safety: float  # HIDDEN
+    efficacy: float = field(metadata=HIDDEN)  # HIDDEN
+    safety: float = field(metadata=HIDDEN)  # HIDDEN
     obs_n: int
     obs_eff: float
     upfront_cents: int  # game cents

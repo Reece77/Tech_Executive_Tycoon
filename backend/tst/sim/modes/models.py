@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Final, Literal
 
 from tst.sim.calendar import history_floor_turn, turn_to_ym
@@ -53,6 +53,10 @@ class GameMode:
     scenario_sha256: str | None = None
     # M52 (66.1): a custom scenario's category growth changes, (category, + fraction a year)
     growth_delta: tuple[tuple[str, float], ...] = ()
+    # M67r-B (review 11 item 19): targets whose acquisition was agreed in a negotiation
+    # (AgreeAcquisition), for the tutorial's fifth chapter. Bookkeeping only: left out of
+    # comparisons, so the state's digest (M30) is unchanged
+    talked_targets: tuple[int, ...] = field(default=(), compare=False)
 
     @property
     def custom(self) -> bool:

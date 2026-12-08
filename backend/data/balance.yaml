@@ -4221,6 +4221,9 @@ careers: # 68: people depth (M63, v7 lane A2): ambitions, stated wishes, progres
     r_clamp: [0.8, 1.5] # R / V bounds
     spread: 0.10 # the aspiration is R x (1 + this) (share; 58.2's zones) (A)
     walk_morale: 4.0 # morale points a walked-out renewal or raise talk costs (A)
+    overdue_morale: 1.0 # M67r-B ruling 6: morale target points an expired contract costs each month it runs on (A)
+    overdue_morale_max: 6.0 # ...at most this many points (ruling 6: "to -6")
+    overdue_leave: 0.1 # ...and its resignation chance x (1 + this x overdue months), months capped as the morale (A)
   poach: # 68.7: a rival's approach, the person's side
     money_weight: 1.0 # +score x (offer / salary - 1) with money among the ambitions (A; 2.0 -> 1.0: M8's support guard, rule 2)
     title_pull: 0.25 # +score with title and title_months or more at their level (A; 0.5 -> 0.25)

@@ -553,7 +553,8 @@ def test_a_second_deal_this_month_draws_afresh_and_a_failed_close_cools_off(
 ) -> None:
     """Item 19: after a supplier deal is agreed, a second on the same terms this month has its
     own zone and draws (an attempt ordinal keys them); a close the rules refuse cools off like
-    a walk-away."""
+    a walk-away. M67r-B (review 11 item 17): a refused Skip no longer closes the talks; it rolls
+    back and they stay open (ADR-0023 point 5), so the refused close is an agreed round."""
     from tst.sim.errors import SimError
     from tst.sim.negotiation import deals
 
@@ -569,7 +570,13 @@ def test_a_second_deal_this_month_draws_afresh_and_a_failed_close_cools_off(
         raise SimError("the counterparty's credit line is full")
 
     monkeypatch.setattr(deals, "agreement", refused)
-    done = service.skip(save, loaded, t2.id)
+    with pytest.raises(NegotiationRuleError, match="could not close"):
+        service.skip(save, loaded, t2.id)
+    assert _status(save, t2.id) == "open"  # rolled back: Skip stays available
+    counter = list(service.replayed(save, loaded, t2.id).counter)
+    done = service.play(
+        save, loaded, t2.id, counter, moves=[{"kind": "close"}], adapter=TemplateAdapter()
+    )
     assert done.status == "failed" and done.cooldown_until is not None
     with pytest.raises(NegotiationRuleError, match="won't talk"):
         service.open_talks(save, loaded, "supplier", DEAL, adapter=TemplateAdapter())

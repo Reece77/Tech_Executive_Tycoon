@@ -218,3 +218,58 @@ def test_a_leads_fee_is_a_round_figure_from_the_shown_centres(loaded: LoadedData
         assert abs(fee - exact) <= exact * talent.FEE_STEP
         digits = str(fee).rstrip("0")
         assert len(digits) <= 2 or digits[-1] in "125"  # 1, 2 or 5 x a power of ten steps
+
+
+def test_signing_reads_the_shown_fee_in_the_check_the_refusal_and_the_inbox(
+    tmp_path: Path, loaded: LoadedData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M67r-B (review 11 item 6, F04): SignLead checked cash against the fee from the true
+    creative and vision and printed it in the refusal ("needs 24828756 cents" against
+    26412477) and the inbox. Two leads with the same shown ranges now give the same refusal,
+    the same inbox line, and the fee the contract posts."""
+    from tst.sim.actions import apply_action
+    from tst.sim.errors import SimError
+    from tst.sim.media import talent
+    from tst.sim.media.actions import SignLead
+    from tst.sim.rng import RngFactory
+
+    saves = tmp_path / "saves"
+    path, _pid = _save(saves, loaded)
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(save_dir=saves)
+    with TestClient(app) as c:
+        answer_events(path, loaded)
+        Client(c).post(f"/api/saves/{path.name.removesuffix('.tst.sqlite')}/advance")
+    with open_session(path) as session:
+        state = load_state(session)
+    offer = next(o for o in state.media.offers if o.status == "open")
+    founder = state.founder_of(state.player.id)
+    assert founder is not None
+    action = SignLead(founder.id, offer.year, offer.n, 2)
+    real = talent.candidate
+    b, d = loaded.balance, loaded.game_data
+    seen = []
+    for delta in (0.0, 0.4):
+
+        def shifted(*args: object, _d: float = delta, **kwargs: object) -> talent.Candidate:
+            c0 = real(*args, **kwargs)  # type: ignore[arg-type]
+            hw = b.media.talent.reveal_hw
+            return replace(
+                c0,
+                creative=c0.creative + _d,
+                vision=c0.vision + _d,
+                creative_off=c0.creative_off - _d / hw,
+                vision_off=c0.vision_off - _d / hw,
+            )
+
+        monkeypatch.setattr(talent, "candidate", shifted)
+        rng = RngFactory(state.save_meta.master_seed)
+        poor = {(state.player.id, "1000_cash", "USD"): 1}
+        with pytest.raises(SimError) as refused:
+            apply_action(state, action, rng, b, d, poor, seq=1)  # type: ignore[arg-type]
+        rich = {(state.player.id, "1000_cash", "USD"): 10**15}
+        out = apply_action(state, action, rng, b, d, rich, seq=1)  # type: ignore[arg-type]
+        lines = [(i.template, i.params) for i in out.log_items]
+        seen.append((str(refused.value), lines))
+    assert seen[0] == seen[1]
+    assert any(t == "media_lead_signed" for t, _ in seen[0][1])

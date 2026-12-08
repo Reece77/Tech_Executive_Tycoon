@@ -9,7 +9,7 @@ import os
 import pytest
 
 from tst.balance import v2
-from tst.balance.known_misses import known_miss, verdict
+from tst.balance.known_misses import known_text, verdict
 from tst.balance.report import Row, _loaded, run_all, table
 from tst.balance.strategies_v2 import ARMS, STRATEGIES
 
@@ -22,9 +22,8 @@ def _check(rows: list[Row]) -> None:
     print("\n" + table(rows))
     failed = [f"{r.target} {r.measure}: {r.value} ({r.band})" for r in rows if verdict(r) == "fail"]
     assert not failed, "\n".join(failed)
-    known = [known_miss(r.target) for r in rows if verdict(r) == "known"]
-    if known:
-        pytest.xfail("; ".join(f"KNOWN MISS ({k.owner}): {k.reason}" for k in known if k))
+    if any(verdict(r) == "known" for r in rows):
+        pytest.xfail(known_text(rows))  # M67r-B: with each reading (ruling 8)
 
 
 @pytest.mark.nightly
