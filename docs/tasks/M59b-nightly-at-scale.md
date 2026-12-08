@@ -201,6 +201,27 @@ differs from `main`.
    page cache saved 10 ms, a covering index 6 ms for 83 MB more save), so it stays; a cache of
    closed years is a follow-up. This fix's merge carries `Milestone-Tag: m59b-done`.
 
+9. **After merging M67r-B (45b1d11) into this fix (rule 3).** `main`'s own head is red on two
+   jobs, neither this fix's:
+   - `compare` (Linux against Windows) differs on `full_integrator/2` after turn 97: a last-bit
+     `log1p` difference, merged red under Reece's ruling of 2026-12-08 (M67r-B decision 34),
+     its fix in a later milestone. It reads the same on this branch.
+   - `check (timing)` reads by runner speed. The M&A integrate case is raw time; M60 is
+     runner-adjusted:
+
+     | Commit | Runner | M60 2069 median / worst | M60 2100 median / worst | M&A integrate (raw) |
+     | --- | --- | --- | --- | --- |
+     | `main` 45b1d11 | x1.0 | 957 / 1,071 (December) | 905 / 1,069 (June) | 634 ms |
+     | M67r-B 3fbef2b5 (its decision 35) | slow | - | - | 1,009 ms |
+     | this branch 429b228 (before M67r-B) | x1.22 | 822 / 886 | 795 / 926 | 639 ms |
+     | this branch 429b228 | x1.77 | passed | passed | 890 ms |
+     | this branch 384e945 (with M67r-B) | x1.85-1.9 | 832-850 / 911-920 | 772-800 / 873-884 | 1,012-1,039 ms |
+
+     Run alone locally, integrate reads 865 ms (M67r-B read 823 here against 832 on `main`);
+     its time is the people phase over about 725 people a month, with no step out of
+     proportion. 2100's worst month on `main` is June's bounded candidate prune (M62's batch),
+     untouched here. This fix only shortens December: it is not the cause of either reading.
+
 ## Follow-ups
 
 - The next balance milestone: M46's listed-capital target (1.019x), V4.T2 on seeds 21-30 and
@@ -211,8 +232,9 @@ differs from `main`.
 - The shareholder letter re-reads the group's whole ledger history each December
   (`tst.db.conglomerate.line_sums`, about 60 ms in 2069 and growing with the years); a closed
   year's sums could be kept once written.
-- 2069's worst adjusted month has read 873-1,004 ms across runners on near-identical code
-  (decisions 6 and 8): the guard's margin is under 15%, and how it is measured is Reece's
-  decision.
+- The turn-time guards now fail by runner speed (decision 9): M60's adjusted worst month reads
+  873-1,071 ms across runners on near-identical code, higher on fast runners, and
+  `test_mna_perf`'s raw integrate case reads 634-1,039 ms, higher on slow ones. Which way the
+  guards should be measured is Reece's decision.
 - The nightly's `durations` job could keep each test's slower reading of the last two runs itself
   rather than by hand.
