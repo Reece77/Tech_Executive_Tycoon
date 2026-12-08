@@ -178,7 +178,9 @@ def rivals_out(
                 personality_label=PERSONALITY_LABELS.get(company.personality or "", ""),
                 competes_in=shared,
                 staff_estimate=staff_estimate(state, company.id, data),
-                money_label=None if company.failed_turn else money(state, company, balances, data),
+                money_label=None
+                if company.failed_turn is not None
+                else money(state, company, balances, data),
                 stance=stance(state, company.id, data)[0]
                 if company.failed_turn is None
                 else "not competing",
@@ -302,7 +304,9 @@ def rival_profile(
         staff_estimate=total_staff,
         staff_in_your_markets=rf.rounded_headcount(total_staff * share_mine, data.balance.rivals),
         revenue_in_your_markets_cents=shared_revenue,
-        money_label=None if company.failed_turn else money(state, company, balances, data),
+        money_label=None
+        if company.failed_turn is not None
+        else money(state, company, balances, data),
         stance=stance_now if company.failed_turn is None else "not competing",
         stance_reason=reason if company.failed_turn is None else "Closed",
         failed=company.failed_turn is not None,

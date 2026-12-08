@@ -185,7 +185,9 @@ def facts(
     if avg is not None:
         out["board"] = f"the board's average confidence is {avg:.0f}"
     public = public_of(state, cid)
-    if public is not None and state.turn:
+    # M67r-A (review 11 #29): last quarter exists after the game's first month, whichever
+    # year it began (turn 0 is an ordinary month in a 2000 or 2008 game)
+    if public is not None and state.turn > world_start_turn(state.mode):
         g_last = guidance_for(state, cid, quarter_start(state.turn - 1))
         if g_last is not None and g_last.reported and g_last.actual_revenue_cents is not None:
             out["result"] = (

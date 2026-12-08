@@ -368,7 +368,11 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
 
 def _tenure_rows(results: Sequence[RunResult]) -> list[Row]:
     """T6 over the player's employees of every strategy: leavers exclude a company closing."""
-    tenures = [(t, r.ended_turn or r.turns) for r in results for t in r.tenures]
+    tenures = [
+        (t, r.ended_turn if r.ended_turn is not None else r.turns)
+        for r in results
+        for t in r.tenures
+    ]
     if not tenures:
         return []
     leavers = [t for t, _ in tenures if t.end is not None and t.reason != "company_failed"]

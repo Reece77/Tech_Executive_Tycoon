@@ -109,6 +109,19 @@ def prune(session: Session, played: int, keep: RetentionBalance) -> None:
     _PEAKS[where] = (meta.master_seed, last, peaks)  # a rolled-back turn leaves `done` behind
 
 
+# June's chunk of closed candidates, in (closed, id) order after the last one read; served by
+# `ix_candidate_closed` with no scan or temporary sort (M67r-A, review 11 #28)
+CANDIDATE_CHUNK = (
+    "SELECT c.person_id, COALESCE(c.resolved_turn, c.expires_turn) AS closed "
+    "FROM candidate c JOIN person p ON p.id = c.person_id "
+    "WHERE c.status != 'open' AND COALESCE(c.resolved_turn, c.expires_turn) <= :cutoff "
+    "AND (COALESCE(c.resolved_turn, c.expires_turn), c.person_id) > (:closed, :id) "
+    "AND NOT p.is_founder "
+    "AND EXISTS (SELECT 1 FROM person_skill s WHERE s.person_id = c.person_id) "
+    "ORDER BY closed, c.person_id LIMIT :chunk"
+)
+
+
 def prune_candidates(
     session: Session, played: int, keep: RetentionBalance, live: Iterable[int]
 ) -> int:
@@ -118,9 +131,9 @@ def prune_candidates(
     lost their records."""
     if played % MONTHS_PER_YEAR != PRUNE_MONTH:
         return 0
+    # M67r-A (review 11 #28): no `cutoff < 0` guard; a 2000 or 2008 game prunes before 2010
+    # too (the query's `<= :cutoff` is the whole rule)
     cutoff = played - keep.candidate_people_months
-    if cutoff < 0:
-        return 0
     tables = {
         name
         for (name,) in session.execute(text("SELECT name FROM sqlite_master WHERE type='table'"))
@@ -144,15 +157,7 @@ def prune_candidates(
     after: tuple[int, int] = (-(2**62), -(2**62))  # tunable-exempt: before any turn and id
     while True:
         chunk = session.execute(
-            text(
-                "SELECT c.person_id, COALESCE(c.resolved_turn, c.expires_turn) AS closed "
-                "FROM candidate c JOIN person p ON p.id = c.person_id "
-                "WHERE c.status != 'open' AND COALESCE(c.resolved_turn, c.expires_turn) <= :cutoff "
-                "AND (COALESCE(c.resolved_turn, c.expires_turn), c.person_id) > (:closed, :id) "
-                "AND NOT p.is_founder "
-                "AND EXISTS (SELECT 1 FROM person_skill s WHERE s.person_id = c.person_id) "
-                "ORDER BY closed, c.person_id LIMIT :chunk"
-            ),
+            text(CANDIDATE_CHUNK),
             {"cutoff": cutoff, "closed": after[0], "id": after[1], "chunk": PRUNE_CHUNK},
         ).all()
         if not chunk:
