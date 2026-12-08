@@ -1,1469 +1,1469 @@
 {
  "full_integrator/1": {
   "2010": {
-   "books": "d2a344b1cacb3bb479f6e0a25e2ee515c661af7e39e97b6dc4df21726eb2e36a",
+   "books": "d4c6f8103831f6cd1b493428d0e2dc33c6418f13cb7eda9da15317d22f30236c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "cec8a877ef92625c084416ddbf1b0e2af53f209d6c943c7a68240ad5a2415128",
+   "books": "01e6ef8a650e378063e2c5bd0a83c5fa9b4262b36efb668f277050bfd52e53d0",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "a00685787f994bf8e9203721c591cc062df3b50e6fe87745de83c651d42234cd",
+   "books": "b7d8d654766a616349f2e19c0038e6f8a7b7f429db137147d97059d51b859d6f",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "8cffbca3b5dda3a68f99afb78ad2c885015261f33e2da75f405a2cf0e8261288",
+   "books": "c36d9e1324d887bdd2f5c9afb2746315c157281dd56703d74f66fa974f83488e",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "4930f25aeba2f60eb156d78ede9d4b2ea07ba26d69c8b868a06f5c571ef0392b",
+   "books": "7f028145ffd6619406c266f6a17cb8e0926b1a453ac90506d3e380611f576e6f",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "5a968d8abe7d0cd5595d7a5d7ce3f2eb5e348448d51b617a79ce7a3722c0877e",
+   "books": "52fa463c2521b1d5327e69b51133494602e6d87ee4ecebc4e8f31ebfe62fcdf1",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "c4cddc4690556948672165047e8cfd154d294aae0d20b1d355b37679c3793dbf",
+   "books": "c7a6f615d447cf7c5ab2d4f55a6b351a9257751280199f143351537e5dbf495e",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "309ec27d43099e3b54a19d864c892b5a3ab70d0bbabef62f3588b2e1cbba7351",
+   "books": "f24423aef896418b0408e8fad79c4ced1ef91f166dbf41eb7fb33a8862ea8fdc",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "4f005d1815461283c4ad8ee857137918396934a2b5a4ae8f1a0020f7c1df86a5",
+   "books": "cec748aeaed40f565aea2a36f521557439b9bd518aa590231c0596eb1e4a065b",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "e07f4aeb59a49165503adb9b374c0b8b32831d5a2eef2a0e51709481d0588b92",
+   "books": "a43f20053e04c69ea9941946347993a31545024b9a6507e854ced79fb1cc60ad",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "826ab9b3604a94e82bc8d71b0b1062f370a79b5e1f113d298a6e30f1c36f3932",
+   "books": "f468c742dcbe33e3ae500e5032927f91d8e8dcc2d3b64275374dc35762a64793",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 1242802
+   "refinery": 2074477
   },
   "2021": {
-   "books": "e5d98a00f7cd1ed84bb32cba1962153b16458052ae034f53ed9086f98e44fd9e",
+   "books": "dd224375a50dd847e5066071c84f2991a3c4a431228f2e5652531854175f7684",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 5951067
+   "refinery": 6507691
   },
   "2022": {
-   "books": "9b697c73f1f155c2d1ffa311cd29a227eba751aac9f4252ce2a9a09342099a1a",
+   "books": "c025e0ca0029e5dab93c4aecad2baf80bb695a97ce698b34e2b7b09042098d37",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 67371340
+   "refinery": 34594188
   },
   "2023": {
-   "books": "014c085202631b3b4c6d3483acb0d670597bc9fbaefd40833b636a5e2c551c35",
+   "books": "ccefbab1c1d26a36d50f3acad4e63bacd632580f7cccc1009e8f5cafb65c0d87",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 205869550
+   "refinery": 94635525
   },
   "2024": {
-   "books": "0fc4b5ff60d6cb8bb9c39b557159c7087bf983015a02725aba63bb3a75a77980",
+   "books": "d982763e4e45a1f9593adad85b5d1692aa0d685d926cefc8470aa79e13405002",
    "data_centre": 0,
-   "fab": 222062764,
-   "refinery": 249484392
+   "fab": 429107831,
+   "refinery": 118334373
   },
   "2025": {
-   "books": "0b63bcc62d3b00e448b908638dfaae015ed39baeeb4b88e85515e060f94df683",
+   "books": "24a464e8210886b173c09aa4f5e1c2421df984e94d2a5da6c179e62f21d7cc42",
    "data_centre": 0,
-   "fab": 918000000,
-   "refinery": 235774628
+   "fab": 979200000,
+   "refinery": 125462973
   }
  },
  "full_integrator/10": {
   "2010": {
-   "books": "ccd0445aed9356a3c9f2ca7af33e4018c24414e30024e53c556a83c000bc2ba7",
+   "books": "539e906fee36a4896d0ca8a276189d3cffb3eb9d6d2998f9a3d52e49965c5be4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "f89e4c79f113f3d4810bbcfc574cff045961d9b5c8df378a80a1e014f83d6711",
+   "books": "ebace5a1d5cf25dafa7ba4479d1bfaef224b565a5e71655fce2ae032d9837956",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "ba5273b661b164eac48ebcd8f76e232ee9c7f9a5e9d8dc42a0ea99aaf9947eea",
+   "books": "f96362b1fb6e74658fba4e8be26919a3b59b1c6918aafed3a70af52ba58cc929",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "fd30df952bf2fa467653000191f99d8ea512085f747a24654f7541ef916c582f",
+   "books": "b45624ad192255e04db61b4995c27c735b7b5efa043f7cd4e9a5f4a1787cf58c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "ab507d200cdea53a27bd3aff1be09abc000eac87af0e844fade95d783cee11c1",
+   "books": "4adf80d6ae314dd0059d87eee6c19dc5cd70288b743cd07e0e0beb27232bf9c2",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "d63778ffc7ad32def24530696f1da0a2ce1d830596f3b7714cfed966034b1514",
+   "books": "7d24271f2c01c8f715d3f066286fa08e44dd35a70788c3fc2718b848365f9000",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "fa7ab704499fc27e2e8d2d5c3e1e6cf153cc44a04d8f31cf79d96420568e598f",
+   "books": "86824372e3ac3230656c6a328f14437308240f9e3df6c6f8dec65e4b15b35312",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "94232be6016a4e4460c0b6960880658e33530c5161f34d5f4763d21eea0507c6",
+   "books": "c00b3c885e66566bb8e26b52f94bd1e1ebfef5fb2e6a1a920a0dcb7364324dfe",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "059eb51fba5ee50cca2ff3fdc223fce1f705e5bfc41452d81e1d353580eec2d3",
+   "books": "c1322379ffc4fe51a634bff9a921a9d6e845c1548d136b12327ec8d7581994e9",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "d4afb846da93b65956d61c747b9cccf0ccd8f63a209e7deaf7c0ac19f39b1135",
+   "books": "d0fc8990f43b6b4aca56bca08026853beed571a82dbe653e010d630042774b56",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "42b8ff47663e9e9859e792d90e7e3e4e85e4b2034ea0414bb2615c11f52aae1e",
+   "books": "ea71594a9372b5859b12f1b091d7ac7beb93036b5b8021799c5ac3e0956aec97",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 0
+   "refinery": 405662
   },
   "2021": {
-   "books": "f2f8d4d5a1295e43f575db35f575f41289330c6b23dbb0b7d8e24696b6f239ae",
+   "books": "0383f3f1ed45a18741e54faf4534113185219a5e00abba973b2f27aa6e8cb795",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 3087862
+   "refinery": 4722725
   },
   "2022": {
-   "books": "327ed8df664c1142174f2f510cf2f4c64e432e8816438e2cf668886a91b6bd23",
+   "books": "fe5082767a5a14046c4a61317d4b87bf35d4b24e8ac18329db5364b93bd77f8d",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 7020270
+   "refinery": 12190756
   },
   "2023": {
-   "books": "ab71f5524c2c230031a52c09a5a11cc19c61810756387d38954843eaf8b40a68",
+   "books": "20a1ad2bddbbf581b958bda360d91ec3afa1e03c0fe442f05e47a8fb37115c56",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 99889221
+   "refinery": 125951794
   },
   "2024": {
-   "books": "edba2f1828b85ea65de5a631d02761102b07fa7933b1ebed7f86e864af620deb",
+   "books": "bc4a2a034696897de20dd787fd56a237a7b8a75eff4297e4b1bec6aca01ef7bb",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 211969517
+   "refinery": 220794321
   },
   "2025": {
-   "books": "61f1ed0152d6904048f1e02e931e0bbaff6e6167cb19f38972f0e1ebc2f6192a",
+   "books": "2246739715cacc627ee7b7770bd97188927cf9219bb47fa6a3b79e1197554236",
    "data_centre": 0,
-   "fab": 220398523,
-   "refinery": 238270921
+   "fab": 264541279,
+   "refinery": 233237744
   }
  },
  "full_integrator/2": {
   "2010": {
-   "books": "13c356305617fd33e5d3b0bcc7ceb3f07f0c5c90bf3a167623859f85e678c566",
+   "books": "5601878cd9d39063c5d5652948744ba94360a5ff64d35c1fdb9b3e56bb67f4b5",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "2d5906c01a00c2deaa911c27935015679d432bb95574cbbc2e7c00e99ab21226",
+   "books": "0085ff2ee20f88d1e373b901af0df3e4bde3fdf12495cf876bf8312eff102032",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "d1ffd0e539fcdf072184d7172d436de1b87244ffb063ae03b89e1df1d4204c33",
+   "books": "fb8050135db8ac9175089e755ae8fd8ea7dbf921d0d637a8a3dc073167051b0d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "21a263b42356480137b96c7f0173b83c01f2cb0317eb05be64f644123b8111b4",
+   "books": "224726d06abcceed57405f69f4c99ad2fc5aefac4b7b1c80da1899d53a570e20",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "f8913cec52cf0f35ea06da543229e65b2271630dcf646e6b14151a60d0102f34",
+   "books": "845d592984b96e70de6806187da782281e30ae907c0a8451492121c45ba61e87",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "444e56e17d638eb81f0d9ba74a784e08aa5621270d68a2dff9981c6050283743",
+   "books": "bbac3b68e88bb0e6f13fed2a96d7d526c0bbe36b3ccfc44e10b6e71bd3c59d37",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "303657acff486816afcb59a00a59c5fb5e2c310d784bbd1b6283e38c15e5cabf",
+   "books": "9bb5e37a956612bae24bb71329072f2d16f024bbb7babf1b439ccdcaf87b0ae7",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "17f1be64160794126910df2ab672351310342cbcdaa8fa05cab6d1c13685f336",
+   "books": "8863d810e2c48ee3fd6e700603c780f01f6a7a607441f0885e3bf334f69c6616",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "ab2267afe60c88ebd1103638ddad082eb8f9ceeaacee86f5d4f8bea69c5d2957",
+   "books": "1b10729dfc81e22424870e3729e8a84c1352a7069abc56ec922d694670864b40",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "224f3eb6a0c465d431c9adcc39f681bc45c65f5902e2ea3137ac9229f5425f21",
+   "books": "4662dc1d893c83ebb232d4ac2d9629ab150e876fec0611b117d99b0a93a3d1fc",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "f067d074ef08daec5fc773b5a3d84aca78b92d59127941d2bebea44520c4c8ee",
+   "books": "7e68bfe8d8482fd39f26bfcabeba4ad89d30fa1947d1e8793d6ab965950733e8",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "618a6bce1c03873e4c80a522ebaf8fe40e4df2e82450daea1b4ff0600a37806e",
+   "books": "f917363c2aea2e9ce478708e7584ed840e4de3148abcafe70470f73926f35d12",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 1661332
+   "refinery": 927198
   },
   "2022": {
-   "books": "8ce1ff648436fee66c4896a1922b83be7c264dc5638c7724abe61827ad2b6437",
+   "books": "739bf671a79be3f9eebe0b47dd36f42489053f8cbf36383f26e6c494e379ac72",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 6382071
+   "refinery": 5838090
   },
   "2023": {
-   "books": "9c019037031e5160fdfcae8242107fad6699a764e0a09b8921c2cded8c272182",
+   "books": "20ca8c471ac003cba3194cd10031a4f49784e967d29413de92d83a75332e16e3",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 6674711
+   "refinery": 39507698
   },
   "2024": {
-   "books": "d20e98e996ddb863d5fc070857bfb46a2b650b1919d606dce9c36390e179dcaa",
+   "books": "e08f67eddbbf8b83e88e4f8c81675ae9fbae98cf9d6aed7297cedfc76624fd4a",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 78553475
+   "refinery": 177270658
   },
   "2025": {
-   "books": "1cf35b6b19a1c1e002e88d704533a75d281f45f06af75f9cbbdbb526773bcf6a",
+   "books": "663e98aba6163de57c63ee25552d557f2776af5a1bfbe01f3f576855760445b1",
    "data_centre": 0,
-   "fab": 547803879,
-   "refinery": 224367524
+   "fab": 302183852,
+   "refinery": 233183943
   }
  },
  "full_integrator/3": {
   "2010": {
-   "books": "6812e19dba65aec2188721427f337b05bf722cd854caed75dd3a53685d6c2efd",
+   "books": "e454dbcd08041f08f632ba8e4b92f47536d8bc933bb73c846f85912d21f78d1c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "05123fe8662d03fc92476293d7b06226b9e2c39200deec205cf7e374756ac39e",
+   "books": "f01363dffa703d1f1a463f1730cf9150982ea0a5dee5277445396dd2d929e211",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "dfd700ea42cd508ef268ed193972fbeb75128cb7abc760e760efab60704b4f5a",
+   "books": "4e18a36546540b37cc3e30db351550e338e4172515b022a2566da69ab3015b2d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "c037ecb09b96518401bfe21ee668fa116926f9cb1c334cdc1627291e991c7e31",
+   "books": "d757d0e4309d070c1a8a12abee26127b3f5bab7cc16a7a613eb9289145af2cf7",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "7662ad8f7167d01da651df144cf6148d47e3ca617ada5696210ca4f6c7b42c4d",
+   "books": "366e1958cc1eb73bbb0548dc0f746bf4cf538a8a8845db74553afab5954e0ddf",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "a2416db0e265359b75a585ac464afdc0327793058550f9bdfd04dfb167406f12",
+   "books": "1a8dedd736e637cbb17abb2285407868407327922ee71cb5250cc81254c43f37",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "f607bf98704cbd2cc413892bf0b5d3abf59445d1f53a7d65b8c48f9c10b8f8d6",
+   "books": "a5bedf305701f8db2a0b2b0737116bcbb65eb97a71535add3ef9488bdaee27bd",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "cd72215a768f5f243041176073e778f2bd303fa319eb6dff0246caab6dd556dd",
+   "books": "ef8301649e192d73e77c8b1d85af7b566d9852c99463b2ab697e79052e408ed1",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "d3758058744343491e1dcfd49e7caefcf3dedfb93a3b1e0a5f0ba2ffa54b346c",
+   "books": "d2c31ca2ec52adbc08ae8fd171d487c7fd281ab1ec62e95178d37e42f3e56bbc",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "cfc2bf54ead3e052ba765f14692f8b24064d6b572c3ca5411beb4299ad4daa4f",
+   "books": "7ebad3b8d16797fc14582ceff3eb28131834f4154364235b5152ef29ff695403",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "c2cc75063c7dc4f7c31ddd7d838edcdc25cb6c073875afd58bd4f59262898bb4",
+   "books": "21406c65ff497367d15f94b8486d8f6608275ce0c5f2688fa9bf8506bebadeaf",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 3547397
+   "refinery": 0
   },
   "2021": {
-   "books": "702d56372d23bfb066b6cf2ff12ad9a6fed20bd3d15ab3e6593f522f5b3aac32",
+   "books": "75d7f772d7fb45f3fa1c4e76b1d512f566a49a2183bfb5eb7451921f0f350bb6",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 6575930
+   "refinery": 455693
   },
   "2022": {
-   "books": "51c34077b1ea3e07b15c80011fff0a86b30abb1d74f4c484770990dbd5db441f",
+   "books": "055a86f97047eab9d09a64549c42c87934ab7419003ca07da6a189e402dc19e0",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 78517560
+   "refinery": 4426308
   },
   "2023": {
-   "books": "da457307ded39463d33c57056e9f26e6f2e726b893df83f6ab7f72a0aca3e60d",
+   "books": "679b97126ceda7f56eb7acf864f2ca9148c96418107e8fcf0984ab0d98239652",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 210618145
+   "refinery": 63110116
   },
   "2024": {
-   "books": "c0b2f91f01eba0bf27979c7a5fea18249a66e13d01934fafb1ac85213ada541d",
+   "books": "86fd8cef97bdc9dce87dd4fce0c456d2b2b1ef9f7d7198e9aba8113b8b64de0d",
    "data_centre": 0,
-   "fab": 873430252,
-   "refinery": 241291896
+   "fab": 0,
+   "refinery": 201849838
   },
   "2025": {
-   "books": "4a913fa500f94123ea5c21e7e7d4bd1475495ea883057a73d2257dfa5e553ef1",
+   "books": "f4a5c4b7f805e3e0a29f92a432c6d445902d77e001b922a760e494a3fcc25094",
    "data_centre": 0,
-   "fab": 938400000,
-   "refinery": 239195793
+   "fab": 219748635,
+   "refinery": 223630992
   }
  },
  "full_integrator/4": {
   "2010": {
-   "books": "4fa3985096a3ee2c48b782e3353fd645a87b4eccd740b96ad22acc12cf3d1abe",
+   "books": "b23dd47542495058a200e4e3ca94746c164149eb12f425211ad43f03d61f9fab",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "3f7e7135c0bb96131841a8eec72e0a683894cbedd2ed72cfb03cce27b23eb373",
+   "books": "2463d1e787e70064122739ef08844da573b44b19940b540c1e96b50df26e91f4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "a1b9e9e58afe8e6fcdde9a5fb2ee640ea40bb277d32e973be4940c5a51fc2f15",
+   "books": "a43ed5fe34dd610b62a0d022ef3082a61e2429319d19566febfd12211e1d7834",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "f21b0e26438f71eef853a828b6d0074fb8b2d41f485239588404da0f3f54b28b",
+   "books": "bbd4abdf8399081333e9d100c1ada87fea938746906bdf384f312a53bbb5f24c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "fae976183bb1db6270d92bafdb82824fd2fd02f464fe99751f37b2340d1a4a2a",
+   "books": "6985c11cace07556dbb74ee7af13d5fa8da750638140792d226546c0699df18b",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "aa0f0b83e974888ecd5e6d1991c35e322bee5f400070254fbca49112029f820c",
+   "books": "874094d2a57d3c2c1c48fdc3af4bb08cc0589eb6b28dafffcc10cdf84cf81f14",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "e974be3167b672aee1251e5a29ce8fd7eae89abc13ac1d6de2cfc6c37c8bf2e6",
+   "books": "e21de852f025a53d18d6f3d3e878cded5acb6a3a3e8f5a12959f0637ab6f3db2",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "b26c3f167faec21c008b6059c8e645eb39d08c59837b66adfe4a0d719bac47bd",
+   "books": "6abd43c00e2aeb9318be329797e4c2d0b7acb090851dd17b4fbab902831db8b4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "c88bd35c4e440df883ed7fd3e2f3f937c7ac3d62df7530422aeea1efb167052a",
+   "books": "cf7e24e436af5ccb56d75a22532e6eb92ec3ed788aa2d85f862c15df1fcdedd3",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "192129715231cad3e292db1e62432323b3dae9a782da8b1ba58146e3faa2f065",
+   "books": "f5f4c0a29612a783c4ce000d43032e664f082bf23a2c970ee3279d3428a7efaa",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "7cdbec87a2a705a0d3968548096f247ed70222466fc815769d679349ce46b242",
+   "books": "8e958d8688d16500787b65a95589b4f78479b71feb879a4032078e8c2976381b",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 136581
+   "refinery": 1259491
   },
   "2021": {
-   "books": "58b53cc8a539d3375252ed8586cd53b308b055935763e38fb096a8b428e392ba",
+   "books": "7ac1608f693543edd3911808425ee655676940c66d9fcf40b37e9f655916de15",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 3931786
+   "refinery": 5073799
   },
   "2022": {
-   "books": "89a04431b4cb3ebf1928ab6792451785cb48d883e6df3fcee4cb1638bc49e8a4",
+   "books": "2f4ef2e09a74794142081f5133fc2dfe9e2e0de2937009ea26a34bddfdc322df",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 6343513
+   "refinery": 27635221
   },
   "2023": {
-   "books": "c0639bc028a7975082917b176acf90a772975ca04e19dfa6b47f52005e7b62c3",
+   "books": "aea661231913e28a51f47ef5ed231af59432037138e080f7e6f60ab14b7c8cf8",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 44315097
+   "refinery": 166527253
   },
   "2024": {
-   "books": "4e7909241e9a9b4262d45f376cb7c57a54a21959edb1bd73828c55a637d0dd4f",
+   "books": "e031a51c5f72028e8c2a7b9c02099ecd3e75454cc67a8bdca7c8a70ec229439c",
    "data_centre": 0,
-   "fab": 139684209,
-   "refinery": 186985734
+   "fab": 0,
+   "refinery": 246253058
   },
   "2025": {
-   "books": "005b70d98534a0b27b31570bd70e5ac42d374b65e1dec61a4392b34b9cc23a72",
+   "books": "8ace7a2f0119007a83ebaeae95b8343c8d19103817b92e6bff6eca48453d4dff",
    "data_centre": 0,
-   "fab": 979200000,
-   "refinery": 231693099
+   "fab": 468079598,
+   "refinery": 253570283
   }
  },
  "full_integrator/5": {
   "2010": {
-   "books": "6b6be27fefc0826dfa7416b4db9aa1acbc866fcbdd5409174fd3f0c4c78c314b",
+   "books": "ec99f73cd7c448304dadeb55014e968c4b6ab6d636fb33a4cc3bf3a69e767a46",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "5d064b5929441d4343368e0d752145d6898a9b74ef8c96841d10e655bc851817",
+   "books": "ed186c5badab0dea23d9a7ee13a16d1cc7c46775f3def07a909359b0b10fb603",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "b1d0a253d589c94cbd4f63e3323b94721389b688a17d3ae0706562e798fe12b7",
+   "books": "cef2e1d5d41ba399522ac18debd166aa949bb7aeaae5caf91220f12da4321904",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "43fa2abca21973914fac93baf8d2b6a4ba5292ed62bc13dc6d90c9fac7260f37",
+   "books": "494fab4683aca3cb4d061b42a4d27547e0dd4abed795bc8887ae4d4b6746f9fd",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "956b7538a7859187336eae4810c9d926d82b81f3783700187866c92d3ca0c75e",
+   "books": "62e6d6878afbf76122751785e4a67a9066f9f6b11d7789a214c7ac6e5f14df65",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "131861c03b32daa5e6864b2dbffaca2935df72ac5a093244926e6f0698c26520",
+   "books": "5abf26976eabc3b94061f6b66ad2ae2546241ffa456d7edbbe96a36cabd4ba54",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "bbec4903a76ee0fb4bf40358e427bd9218027300b5281136b247cf46b44e9184",
+   "books": "3da2dff02ba34f281bfe63aaccde8777919cd8b02d4788f19071356a6f8c3ea7",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "8e6ad09df2d5a0f64344a740ac85b97a00f7cae5dfc07d116ae5362cb4e3b3f3",
+   "books": "fdd4d10306bcc245225f5477dbc67ee131509b99442ad20dfa61a3d146b9b67c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "638ed64c8361331930f0430819191f8580bff7170d6f6d48b22802e937ed83b8",
+   "books": "edd7a4f7262f7257454693fd0710edd31a6f5ede74325279716c41709a199555",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "5e1a00d27b68c9f31dcba7936b09ddae1486c803e65ad0c1252bf0566f1fdc4b",
+   "books": "624476da4ad5bfdb9ecbfde9b1f71220ac6bfcdcc606dbdb566058f7b9a0ef43",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "e71c06edc99af4fa317b9a06626175e2e331659f942240a22b29bad44b1317ec",
+   "books": "8402a841e66a06bcd039c2d00bda9dd0d6a1c035afbeeea4bc187ea3741708d1",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 0
+   "refinery": 43528
   },
   "2021": {
-   "books": "778d9bc978235f4765b0ce5a8215a64475599e495a0a25ef07aef855d1036738",
+   "books": "125cb8dff322a14843c0b30184a17b50643d7e645575a1a7c31c9b126569d4ba",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 440064
+   "refinery": 3885467
   },
   "2022": {
-   "books": "2fe73b21b26bbb7f8e0b147b51a34d458a95be4a508050e21afb77d54b2548bb",
+   "books": "876512d4474d9a22d984135d171438719e4a35b982262f737eeb560d9fc5dc8c",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 11646806
+   "refinery": 6308998
   },
   "2023": {
-   "books": "806f7366b8ba6f3cba4579fb723df0b04254e1bbaf85e4350f08441d41e93d57",
+   "books": "b220cdbe9453e0bd9b7bac90e650c2851f0009de1690543e46fe205804be98da",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 130658455
+   "refinery": 6333128
   },
   "2024": {
-   "books": "a35cae0f34246785f7b52f19cf4dfe7b27ee438c68c3cda4912befb80448cd59",
+   "books": "716560f360222615db756a68446883ebbf91a0be3c0af59e38498437925e72b8",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 238577161
+   "refinery": 6353213
   },
   "2025": {
-   "books": "2972d3c4e1338f391ba4c513b0e2c8c4c0c6d3f64ad02620938439f562e79da8",
+   "books": "32fe6723bc19689d158a58fcf6a104dd84b4616ac418f52a24b011cdd84b44ce",
    "data_centre": 0,
-   "fab": 670219054,
-   "refinery": 247521801
+   "fab": 873858874,
+   "refinery": 11631569
   }
  },
  "full_integrator/6": {
   "2010": {
-   "books": "2499a1e9814803f33312f857aa6b5df77aafeda5a04b167ac440dbf1c68adf85",
+   "books": "1752af7cc28cf361683552f310afe2019a4a8724964bc9d3ba228fff28938ae3",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "66b1676020eaddc88d00b744db810961db09d820d99d4cbdde357688caa8e311",
+   "books": "f73be93371b4ab22507e97e2142947ec221555784c875b8443e006075e7a5385",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "566d60919bdefcb38e31335dc0f004da6ac1e1f0596fe48a9bf8bce6fa8a8534",
+   "books": "c63fef951d13550e1aa1dbc6c53abaeb2adfdd38bcbd5a8c7df47436481abcc0",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "3344796d97cfd97dc5ff2d47300e065f102ae175d0c5b1f03879b612279444c2",
+   "books": "a08db7ab621ebee33bd42d282fc08308b24fa1e30b7ff9c72169e4ec13cb3041",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "88df5a53eb1da8f63edbf2b7aafba0e61d0f6d7626bcda366ff71732bf86af94",
+   "books": "8907f0b27023044a3ddda3462e8146cd9188548b58af2c5785d2ed262c678744",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "44ef35d45ebbd3f51e360ce885803fb2b6a1cbbae57fdd2843ebf0a4998d5a5a",
+   "books": "a0613f7864e97bc2aa61bc92975bc3d9f8929995a847d711e54f3eed266f48ba",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "695468da30bb01f3a7b1dd2dd31a5effda617648dccabd69f31f3d257d7eb837",
+   "books": "79182e660add85af5ae62b4a59e0ee90d6e3151767aec162b3bde857bc1950b8",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "293d0adc9505a186716a31ce75c11751d0390b347f539cd88dde8314cb785b84",
+   "books": "d7cb58d6907d578c950208016cdd394f8e474a8f47d4cbf2aac4ff42f0cdfd51",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "44fa5ed5c3dde7b93b873ef4ff2a9cd7ec86ee16e8cdff7d45c9adf05d770254",
+   "books": "e653181b873da4fb053ecf3a97042df1c9dcd5c05fd196bb8303420c1eab4617",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "0a393a2fae3cab1757e9165556f9bd147574f7ab94470f5fc02a9b1189d6658b",
+   "books": "b505173a0a57b6caba7db09fb8a9b0f36cbf58ab2f499e824224b9561de4ebd7",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "0b29c3172116cda7e85607be5a766d5526d509e5a099b169cd58c4add9b17b71",
+   "books": "2cc6ff952c3209973834da9c85675867d81d3387a54551bbb6fd2c451c1a5f5a",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "609b51eb69323f7a11521da4f6e4051be3098fb6899ccad4f1dd74f690dc11e0",
+   "books": "eaba96cb5ca0321e35f4dd65563e9ee8127b30e102a895449f7576f706f497ff",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 672209
+   "refinery": 0
   },
   "2022": {
-   "books": "8f2cb614fa6f6fa83ca915060dace394710ac9483c8996c714ddba0b0cb04a0d",
+   "books": "56e01f00d83c4265259e25cec28bfb428d19233034fc61b524b32f4ae48fe346",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 5488234
+   "refinery": 2080384
   },
   "2023": {
-   "books": "8daf0bb6fbdf5348ba5d70c381a64fc5e8ae017431b31f01619fd3f2cbc72706",
+   "books": "e9bb6957b0bf96d8fe60f2ea1de13792594125819c30ccdea7fae1ce08b8825b",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 99316741
+   "refinery": 65068901
   },
   "2024": {
-   "books": "c4de40516167b95a22775e1db76ee226c20c093344ea2b3bd7814b47319cf20e",
+   "books": "34546782549cd819c1b4a28f38fc9426335bbd6e46d92f1b92dc77be5ca36743",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 227512075
+   "refinery": 197001051
   },
   "2025": {
-   "books": "09bd67fac75803b2ed5687d0f012bbd6c09ff97d66ac634c78b5e5d2ce434c20",
+   "books": "706487a16a849a17432665308dac359b44f7a1b38e43479be093e55ea42a2a5c",
    "data_centre": 0,
-   "fab": 546873910,
-   "refinery": 224002171
+   "fab": 384396332,
+   "refinery": 241541697
   }
  },
  "full_integrator/7": {
   "2010": {
-   "books": "a2ad211e30e768fb475931084450a27c1a0a905295209d233e12d3de1c91e5a5",
+   "books": "f3c7c083cabb3d981225882b50845f7888d2b2efb3c0333586b04dc40681fc52",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "3e99a55d2946db0a72505ba2b30ad17cd1a7582685b6898ca9a4a4dee65fae63",
+   "books": "4a2bae4096da090fd1ad5dbac3548371a7f58793cddcf8530207cb2564f14288",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "1c2a8933c8a49a1ff9b8b66a4ab27a3ec83bcd16934769e47e860f19bdeccbe7",
+   "books": "553bd4543264b225263c68d7e9696bcc0af4a5a058c5c93a023647ee991c9182",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "840164cd23f6c0f8ffb2a0a2b41214200c446df4605af26ca4500c0789802c0a",
+   "books": "4c04c490fb8ccc54bdef8f1bf33fb474d56a5557600fc1acd95599c29eed4b3e",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "2b6460e178472dd595340ac2f4c298d1ab166334951defad71e8ea79b8f48088",
+   "books": "8fce594c82b11c55f563d75a0be7eb0831553e49942534c53700e3df9acb2d24",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "31ba84a4beef920e0cdde2abda0ac3ce2da5c8982ee7312603e2950b8761e867",
+   "books": "d1cdde40f5a6e7cdbbea329376238286798b7e19c2cb00818f0dded906b7f60d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "b8e8d737ef5082a4e45076ce1ad1828c5b65e3e77290873828999a2ed245259e",
+   "books": "79678b47bf3c00de5d2706fa2af2f335881ab48becdd67f18b3df4d41505c0ff",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "e3963b487836880a06b7ca28a9fe853f7e081f3aee447a10d90ec90f1feaa139",
+   "books": "bc57e0d0e7c013351cd180c6a01b6d3601aeee7af37a52f21ad3f7b15ba6f60d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "5e0ef3f75e1539d5c2460d57bbacde158ca6ac845a0b887d1c0af6eb8cf8bfee",
+   "books": "222e75f94a33a0c585083d5f13a90bd8e9a0492a64e5d6a2e78feadf714f65e0",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "c5432264c2cd72c21509602e6d64fa6e027b2567dc5406285e722c1ae414dd0f",
+   "books": "ded63939df4f6e83b3f12227d88bfbb7d771d166219ee06eff11ad902283aeb6",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "ab8f9ef0637d087882d43d57ca667526da23fec5fc505c8f58722abe8553291f",
+   "books": "d9e2b8377983fad3e9a163601f72af4a971870e1ae27c6a0e4fed0d00427e6ee",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 1946507
+   "refinery": 0
   },
   "2021": {
-   "books": "ad510168fbb677c6b9c709df7ccd991c86d80522186acb193e749e727d16e9b9",
+   "books": "2abda461bf3083613982e39dc1190a53f99bc6635f23c550b671b1c28d122bd3",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 5598248
+   "refinery": 2528191
   },
   "2022": {
-   "books": "70268f79a9d9956c2700d0d4f23a114a075ffb30f20af3b44f17f8fcf52d9c77",
+   "books": "9a39cd70244d385b081809c6704e8e059cc44a65675c5b2839bae61920a3387f",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 6226436
+   "refinery": 43288982
   },
   "2023": {
-   "books": "5b53821d7d29e44c91448bd92d7a43d090adf73020f1e452d4cbe50e323637b7",
+   "books": "0e50e988d20eba53d836590167dd82b281620d58a7ac54c10e650b8c042412fa",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 44943616
+   "refinery": 177216264
   },
   "2024": {
-   "books": "61d8a00a8fe2806ca11e028e268c8ca5112316d4ee6d197935ae0ff42c2fc49e",
+   "books": "e491dfc9cfe705d372c49e82657138b0333b2442266a49a9ff2ce352dd21ac63",
    "data_centre": 0,
-   "fab": 304093228,
-   "refinery": 189624055
+   "fab": 0,
+   "refinery": 237562261
   },
   "2025": {
-   "books": "8edb241f793482cb185dd0f405b9ed0d97d7dc1783c51543b444aa2930d6a061",
+   "books": "a31a1850db67430b4b7c3e35a0881df19a4765eb9ae57c88bfa8244dbd43df7d",
    "data_centre": 0,
-   "fab": 938400000,
-   "refinery": 234050833
+   "fab": 670314297,
+   "refinery": 245149254
   }
  },
  "full_integrator/8": {
   "2010": {
-   "books": "c6e6c5d8e782eb355adaf7c8b5020431126b32b5e2bc6adad403fa2b2b3dd1e2",
+   "books": "6fd0b01e70ffbb310d708187a0fcfa9444f0b5083798679d09ce1b3fac46fd98",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "22a9f71ddecdda3d982bce8fa1e06388e2b91f7b27d77fc72476f165bf9ce696",
+   "books": "960e1bef0d3df9d6845514fc39fb7918814fbc32e3986d8490d07ef2029d7ac9",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "b90e0546e8759c9868cb986bbefe1d086b5b730a13a6423e66afd27c4c720b02",
+   "books": "bb50fdaf65163703fa1549162e7649a12987ed679f945a0805bb185c064650e5",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "9afc6b2f489647793673bdcffd1cefe039af26e54f403edb2031f58cae68092b",
+   "books": "1ccad39a49c2ed471fb7886f6220735920c6b7b126ae827d1818cc96d4b5dfe4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "22c64ee237a3ee46bf2a50c8c7e763c5ace3964778259eec07e7615ade153d8a",
+   "books": "1cdb6487a370c68910f32e1541d642455bee90d17bbab61a5663dce24c26609f",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "94827dd3225a86ea2a08b56b7c83cc625b2559982255176ba940e920a2e51918",
+   "books": "9735fedec9400326eabfb0c81f84dd7728a10ee5ed4e33f66fa43b0cf684ed73",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "2860c0795fd1eb45625fcb6a4ee703297c1f18db73eda529d2159fd368dc504f",
+   "books": "5155e25abd5dfc559886870cdbdb972714626f350421b9880bcb797c6f3921ca",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "d1ca6b308b6149ec42516d54ec0708cf9dc91dcdc4f8fac9b17e2d96118adba9",
+   "books": "7d9fcf799cb111b3ac7e138b408b79f9a4a7de42bf74916697988ed1c69e543c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "a4e70e970a47acf72bb365320078ecf4dd084daf78e0cf0122ca80752c4822f1",
+   "books": "bb28960a334cdb20495e1461b009098a6c200cabc4c95fcc3f8e2e9199e3df88",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "3d294a15d1b7b6347a0367c0cf071feefa9b3031e216d16d6fcd05e576d43699",
+   "books": "d43f487cf8a7d51105cfce843ac4debb4a2228c8cdd019bc916abb0dead30feb",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "c17fd056e5c07d0604f4e30a78c1079d99f8e39b5045e8c086a24eb57c9b4256",
+   "books": "65ec2b427cebc31b4c5ae7c97361eb928c0bee8e6e863b5dce764f7e870f8d58",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "07bf3ea8e750ecde33ed8288fd70fa4e1ac2d7fcfe9a4e0de9887bc7df7c9e06",
+   "books": "85649f83dd662cbb0ff40629ccb1efff9787d6cfb5cb86ee21ec1c12f9e95daf",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 0
+   "refinery": 136490
   },
   "2022": {
-   "books": "a04bfe2859ecab3e5b8dbbddddc33d9bb2b4f1aadc79202d9048b6722aa9d21f",
+   "books": "ec7b6f23a687a619dc525dbe9ca84f7c962c4d1da632372003c71d249516a21c",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 952143
+   "refinery": 4290338
   },
   "2023": {
-   "books": "235ff43f4579ae0d8e089a04d769468f078af2ec4cc66a348f1b526a21fe91d6",
+   "books": "2eeec334120e25220f93226254e56c53e962dbc02040d7f3841596565d9b6127",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 6223071
+   "refinery": 6819403
   },
   "2024": {
-   "books": "f8fce0e4d21d0d644cdaf3295794bad934eb4151975bd04e43519e42edef341c",
+   "books": "9e6e094399cb68cd22caa7dfea1dba7dbcc5848bda870c84934601e33d049cf5",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 6129626
+   "refinery": 69741632
   },
   "2025": {
-   "books": "834d34641799f1cff4c7c1dc1e753e978fad7d054680f86200286efa33575117",
+   "books": "e079c116671c391dbb3225795494a9e88da71265229076b9ed92a4360d3c8d5c",
    "data_centre": 0,
-   "fab": 577398187,
-   "refinery": 12918857
+   "fab": 261727619,
+   "refinery": 210910484
   }
  },
  "full_integrator/9": {
   "2010": {
-   "books": "d85a0a5e910726f61916070725c7c5c85804c0a78eed02976363a9e06f0f694e",
+   "books": "6cd085cf3cb9e34502857a25de704eb9e92564c54c8ecafeaa611fbc3b48dbb1",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "bd91423a761358deec33cf33697e55d938056708d73cae2049d72715a4b803fb",
+   "books": "6840baca6447ffdb6fbdcd6f55f26031e3e89d400ac6d830d1dfcda0eb478136",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "64907f37bb9fe0b21c755bccef236686ad9602f0954b29eb9bbb91dc8a64013d",
+   "books": "3d89e9a8aea24bf20d157b6aa2c450a9f8fed975b351ac0546183ea4a190b756",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "b21867dfa3e6f56a376e84e9432b9165109e6228064929a9c14ae4c06c9a1906",
+   "books": "3463f85c4ce7408afe26afad4cb138e82e17f4435a8a803c192e7b3a89691882",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "bea423e8c3ae8e711b356f24c8598d3b923d6805de68817ffb6e3e2db5c57a05",
+   "books": "caec5a0bd0ac5833bd28e7c7270339b6259247c438cebf210497194c9f54cf28",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "689741187e04ba98c35c20b5073c965943586646a60dca4e2d5ad0516caa84ff",
+   "books": "af031614ef16607c4470cbd886eb0b800213d0e4caa89e55c43011d84bcfaa5d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "390e44b0550701dea363faf52a06f12a1e18807f047209ffb65b00b102878c41",
+   "books": "628b78596889a161f5905a7e1d8a4c2f3bc4ba6ab6f3a33f2636f13bc6ae1b23",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "ca82eb6e8847abdc97df64541968452f114df561b0b21e256ba4fab36018cce4",
+   "books": "4f10a1c96a07a36bc62bd51625cea995999b39a16e4bb19880febdd44324abe4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "c6dee32c46d78ed685906dc87f5c8623721ad5942a0bf0fa625fb440e35b5044",
+   "books": "672c405fa7e2ee19b9357c8e2812d0f05c29cb5de11539ace93b0be60276f827",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "2d826e60862756ab1fce11576931e20e812198cf9952e7639c9ce56f7ecd5095",
+   "books": "9ce5dda6c71e174eb7ee7730d2978728d42a7ac1ffc1a69ee3ec50fe85c59c34",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "90bf59548c23826287df3f5f81e5320194b1286f1b532148d818303d356b3165",
+   "books": "3ef15bc3605383267b3010ee67ef576960d071ec84a4ce47cb70754ae487fb25",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 713975
+   "refinery": 0
   },
   "2021": {
-   "books": "0ccc2bd7ab1814290550b6725cc08edba49d123cdd8244d4706978c3fa7e7c20",
+   "books": "682a4e689bb80e01b87416c12471d32d76631e8a7907fa470316dac6ea31b48f",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 5563322
+   "refinery": 3450118
   },
   "2022": {
-   "books": "b69cf217de4be95dc56e3fb2ada9d21a6a85b38e7c4960bb30749a40648b70ae",
+   "books": "94009203d82b6a81a92856f8e782f5034df081f58d5eab166b5b69e37db9e219",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 24822185
+   "refinery": 17246056
   },
   "2023": {
-   "books": "8dfff6e754f6bbbe8fb69e6cc6c4c1c645a9cead5b38adaddc7c53f2bda8ee83",
+   "books": "d371d7c072adbe710b3d9b25fc2912aa5c87279b7316c895bfb12c073289025f",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 156369713
+   "refinery": 130242406
   },
   "2024": {
-   "books": "356d909c94d80632536316bf27e2e3e19a138fcc2ab1c5ec5f52d0d7b7b113b4",
+   "books": "b8553f5c808641ea75885bfafa15ad4f65b106a6494f7b3b270d9e000a685a78",
    "data_centre": 0,
    "fab": 0,
-   "refinery": 224901801
+   "refinery": 229628333
   },
   "2025": {
-   "books": "1b2973d38c4e3f31c25066ba4321da16f1e1224d8e5216fb76251890d4b10d2a",
+   "books": "dea5a5c78577e255426493ae723409f48c2d8f33171d8e3580b1ccb7cf2cff52",
    "data_centre": 0,
-   "fab": 710296749,
-   "refinery": 238706330
+   "fab": 139848659,
+   "refinery": 228910672
   }
  },
  "integrator/1": {
   "2010": {
-   "books": "d2a344b1cacb3bb479f6e0a25e2ee515c661af7e39e97b6dc4df21726eb2e36a",
+   "books": "d4c6f8103831f6cd1b493428d0e2dc33c6418f13cb7eda9da15317d22f30236c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "cec8a877ef92625c084416ddbf1b0e2af53f209d6c943c7a68240ad5a2415128",
+   "books": "01e6ef8a650e378063e2c5bd0a83c5fa9b4262b36efb668f277050bfd52e53d0",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "a00685787f994bf8e9203721c591cc062df3b50e6fe87745de83c651d42234cd",
+   "books": "b7d8d654766a616349f2e19c0038e6f8a7b7f429db137147d97059d51b859d6f",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "8cffbca3b5dda3a68f99afb78ad2c885015261f33e2da75f405a2cf0e8261288",
+   "books": "c36d9e1324d887bdd2f5c9afb2746315c157281dd56703d74f66fa974f83488e",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "4930f25aeba2f60eb156d78ede9d4b2ea07ba26d69c8b868a06f5c571ef0392b",
+   "books": "7f028145ffd6619406c266f6a17cb8e0926b1a453ac90506d3e380611f576e6f",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "7c4f11272d32b4fc944c5be51a14e1588b97a63975fb350318ef0ebb9b5c76eb",
+   "books": "f4d5d27a3ff28369b80defb760424ae44097f82dd679dc9ad8c40f54a1a9fa6f",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "3563f78b2ae47e8cff287379ee701e61f82192d108ef00651946b7a09897a8e5",
+   "books": "c68cdd8787fa91827a8a505ddb7e98fd7cbbdef2747cf2429c7ff5da8941fe61",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "24fc3b027e3ade93d2cec15225eec9cdcfea5d3f5ff41b4ea6adc494310b135d",
+   "books": "f3b4c064684928e81c98c602e4ee355413cb11a4d792ccf388fd2dee78175ca3",
    "data_centre": 50000000,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "7dc33128047170c4d8d8b65735ede0620cf50922e9eb1b81d22e5b740e41a827",
+   "books": "8dfa01894d929a7e1edb29ac97db5d786fdc9c7ca994a3d82482eab9939ab475",
    "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "12dca0339adadcfd8ed4567bb382cdd2c57a284e59e700eb25ffdcbe765baad9",
-   "data_centre": 225000000,
+   "books": "dc8870b4977ae35f913eeb91523345ebcab38444d484364fe281a9c920db654e",
+   "data_centre": 212500000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "ac7dd96430881081ce2f401d0ad35b84ca177341e576e7bb8a2deb720dd3fecf",
-   "data_centre": 375000000,
+   "books": "0e18a1163846768320e9192ca7a73eab28ec44ed7c2596df18f7340ef30493f8",
+   "data_centre": 350000000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "72cbc3063038862968cb3532c383540c4210ab83fbb4b5efb020df59cac2350a",
-   "data_centre": 550000000,
+   "books": "49884638c169a817d1a8f8bda7baec2e467ec4819c139c45f3f7c5acfca64caf",
+   "data_centre": 525000000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "42a59705d76d5e106723283579851ab7d5f17adda4ac9322cdd403a8efc794cd",
-   "data_centre": 790000000,
+   "books": "d184de90b89dab340dd4019a9d4a7037dd1372190036f7ca7726a923c82770b5",
+   "data_centre": 731250000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "c946a3b57d76557c26b63029d4a8cb860b5e515e08692256d54a3757136d7bbf",
-   "data_centre": 1027500000,
+   "books": "93c982a0083c96302b7ea89396ad67f621efe1c7422a59a1d146da2a5dbd008c",
+   "data_centre": 972500000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "57e218fa1f64061cc6ef0f96f53fe03dfc47d8ffa5e0fe6c14ae9de0e0bfe8ab",
-   "data_centre": 1475000000,
+   "books": "ff02d9c0f2ae8d81c1fc349f12b25cd708d60564760308deeb1d3223cde1412c",
+   "data_centre": 1387500000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "cbfb4d7a5f7c9dd0def3b8616e310e08d94f062fb2aec35969a3a4c951c4d96a",
-   "data_centre": 2025000000,
+   "books": "95808e175c25b8a426976ee03e73f229f56583e188797ea994823cbb64102912",
+   "data_centre": 2012500000,
    "fab": 0,
    "refinery": 0
   }
  },
  "integrator/10": {
   "2010": {
-   "books": "ccd0445aed9356a3c9f2ca7af33e4018c24414e30024e53c556a83c000bc2ba7",
+   "books": "539e906fee36a4896d0ca8a276189d3cffb3eb9d6d2998f9a3d52e49965c5be4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "f89e4c79f113f3d4810bbcfc574cff045961d9b5c8df378a80a1e014f83d6711",
+   "books": "ebace5a1d5cf25dafa7ba4479d1bfaef224b565a5e71655fce2ae032d9837956",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "ba5273b661b164eac48ebcd8f76e232ee9c7f9a5e9d8dc42a0ea99aaf9947eea",
+   "books": "f96362b1fb6e74658fba4e8be26919a3b59b1c6918aafed3a70af52ba58cc929",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "fd30df952bf2fa467653000191f99d8ea512085f747a24654f7541ef916c582f",
+   "books": "b45624ad192255e04db61b4995c27c735b7b5efa043f7cd4e9a5f4a1787cf58c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "ab507d200cdea53a27bd3aff1be09abc000eac87af0e844fade95d783cee11c1",
+   "books": "4adf80d6ae314dd0059d87eee6c19dc5cd70288b743cd07e0e0beb27232bf9c2",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "d63778ffc7ad32def24530696f1da0a2ce1d830596f3b7714cfed966034b1514",
+   "books": "7d24271f2c01c8f715d3f066286fa08e44dd35a70788c3fc2718b848365f9000",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "eabe5a613405904865d496b9ac18aafbc9d34c063e4c9fa017c4b0476ffd16ed",
+   "books": "7f561b828cee2034f1ef6312222b2a411abff52cc9daa4941e290a1897bebe3d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "b2a6835bbc6c74e8fefbcd50f62130daf02c4d371fee5eb0dd11b72e4ea4dbf7",
+   "books": "91aed69235fed3f4baf9d3851ff895637e8d8dac63589342ec7d147adf1e1e02",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "43a56dd0f137fd5d1a74465be138f595509312b647b535d5c0aa5ca249d50347",
+   "books": "93a1b16350702e74784fc4a1a6d11ffbd1d150e6e3320a08017538f11336906b",
    "data_centre": 125000000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "06176e9f0401c7f47b667b3c6fddac667133c966d76a525603fa13a09d8b9479",
+   "books": "2a14f474cfe71acb6dfeab3621a1b6fb98a727a5e5fa637a2491064ae15cdcf1",
    "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "baef2d398865b4b71345b626b189e46d50df64a743f44a711d9bb93b57a5f15f",
-   "data_centre": 250000000,
+   "books": "6afbaed7f642c0cacdb599fa5b01f53c902d0799d0c2c45c84a1cccb9b6b2946",
+   "data_centre": 300000000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "5d4d9811086da1d98b5f743a5a9d98dd6c41adc4dfd530556e79b5919cbcdf67",
-   "data_centre": 350000000,
+   "books": "10cc83a266fe13fc43b9f028bdd9d1da49284cb78b91ad5cd3992798725d1ff2",
+   "data_centre": 412500000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "9209457feab67837fc68aa4b1823e60a5681e2d87623fe2ae1686531ef87b17c",
-   "data_centre": 488750000,
+   "books": "f5b3b6ea054f436751e2ff3b79ad3a219123ee91789e83773df5e71898c96b5f",
+   "data_centre": 576250000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "b31bbe3afe825e6b4829b951ffbab58a3c980b72f9ba89f11d44fb3f411d7bd0",
-   "data_centre": 663750000,
+   "books": "a9742cff8d730089b2262e663a928735980e53b884226893220d52a96a917202",
+   "data_centre": 747500000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "f777e14cbb41b9054d75478502ab6b04c0de1854f23ec5309d57dce4d6d128dc",
-   "data_centre": 912500000,
+   "books": "2b7468aedcf779357743092592e08b8ecd57bacc187f99b1f6b768c76c6daccd",
+   "data_centre": 980000000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "c71682ea5f17e551f5960321bfbc2259914f5b4ee5305e0c8c9e2f99380992e2",
-   "data_centre": 1237500000,
+   "books": "891aa41cfde30f0be4ab3ae85f51b695e9f98a8824855734280d222dbc2a998f",
+   "data_centre": 1275000000,
    "fab": 0,
    "refinery": 0
   }
  },
  "integrator/2": {
   "2010": {
-   "books": "13c356305617fd33e5d3b0bcc7ceb3f07f0c5c90bf3a167623859f85e678c566",
+   "books": "5601878cd9d39063c5d5652948744ba94360a5ff64d35c1fdb9b3e56bb67f4b5",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "2d5906c01a00c2deaa911c27935015679d432bb95574cbbc2e7c00e99ab21226",
+   "books": "0085ff2ee20f88d1e373b901af0df3e4bde3fdf12495cf876bf8312eff102032",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "d1ffd0e539fcdf072184d7172d436de1b87244ffb063ae03b89e1df1d4204c33",
+   "books": "fb8050135db8ac9175089e755ae8fd8ea7dbf921d0d637a8a3dc073167051b0d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "21a263b42356480137b96c7f0173b83c01f2cb0317eb05be64f644123b8111b4",
+   "books": "224726d06abcceed57405f69f4c99ad2fc5aefac4b7b1c80da1899d53a570e20",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "f8913cec52cf0f35ea06da543229e65b2271630dcf646e6b14151a60d0102f34",
+   "books": "845d592984b96e70de6806187da782281e30ae907c0a8451492121c45ba61e87",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "444e56e17d638eb81f0d9ba74a784e08aa5621270d68a2dff9981c6050283743",
+   "books": "bbac3b68e88bb0e6f13fed2a96d7d526c0bbe36b3ccfc44e10b6e71bd3c59d37",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "2b699840aa1447bd6dee5deddde473e7c6d6a63ab01461235cae35c6ff70f5d8",
+   "books": "41a2f547646e86dc2bb5c1b467efba9f57b50962cd0b9081d13599852b1108e4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "2695da5a367a96d01c24e29a2ea15d3bf127a35002a82ab4268fcd658b68ca74",
+   "books": "dda261b7337e783f9506a82e111aa94843c3ea811d1d64c86d492aa3773c4fb6",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "f339169f6195aa0ed38709a9c17a89b77444939139f0ca5adf62e9daebe74ad2",
+   "books": "ce250a5794183cb5141f4a1f9ce42a3ebc0ce8edf6e6b006714e56a8074ef605",
    "data_centre": 112500000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "c8a54b2e962a219ac2a4069df323dcc7405c1225cec0fdd8fb6fd51556965c2b",
-   "data_centre": 187500000,
+   "books": "01e1cccf280c7d431ea5029ccd40d4a2677be4eca2a5ab943bc892851b9f5118",
+   "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "c1a641d2ccee974ebfa84f26d7418c77fe872af881a491327d64ac780b1b15c9",
-   "data_centre": 350000000,
+   "books": "6c1a219999885f8eebc7a93b86c96c3fd435022588c66c7412ff68e7d4e86a99",
+   "data_centre": 312500000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "e0e1f341ed4be74d96c2d825d12e31407dabef70e6c77b5b563133f23042cede",
-   "data_centre": 537500000,
+   "books": "f28e1fd765279bc7d19d0a7af5f5bdc897d63242bbbb123395b31ea042f02551",
+   "data_centre": 475000000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "66b3bf4bb468f34d4e3ba2c27e19a98f570ac83301f993127b41806dcdd3ce84",
-   "data_centre": 726250000,
+   "books": "29c4413ca909dedcf8e1117e0d4a10fbfc8c81bc16c24cfe9be390ba5e1303bb",
+   "data_centre": 626250000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "550a610bb659ba81d81e3bde879d76376979c715e5e1cd1c47d7dca4e16dcbca",
-   "data_centre": 776250000,
+   "books": "58f131442a4ecb0827b24145cd6532c586caed70ae5c79c146f7df8cd76c9274",
+   "data_centre": 758750000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "025de76dbe1e53845911adc8915f15206d480b0b10f0b93cd76d9e47ed935722",
-   "data_centre": 1050000000,
+   "books": "052d911ddf40bb56cb94b4e47479de800e59ab5ed92554eca9e9c4404d4cdb88",
+   "data_centre": 1017500000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "15b9c40cbd57cd2685cd474d0ecb34f486a9efff3562b3a76db8106e28a82d39",
-   "data_centre": 1462500000,
+   "books": "455d81c8456282125ee5599f2d36ed6806606c88a4a5b3245621b1df24f44f2a",
+   "data_centre": 1487500000,
    "fab": 0,
    "refinery": 0
   }
  },
  "integrator/3": {
   "2010": {
-   "books": "6812e19dba65aec2188721427f337b05bf722cd854caed75dd3a53685d6c2efd",
+   "books": "e454dbcd08041f08f632ba8e4b92f47536d8bc933bb73c846f85912d21f78d1c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "05123fe8662d03fc92476293d7b06226b9e2c39200deec205cf7e374756ac39e",
+   "books": "f01363dffa703d1f1a463f1730cf9150982ea0a5dee5277445396dd2d929e211",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "dfd700ea42cd508ef268ed193972fbeb75128cb7abc760e760efab60704b4f5a",
+   "books": "4e18a36546540b37cc3e30db351550e338e4172515b022a2566da69ab3015b2d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "c037ecb09b96518401bfe21ee668fa116926f9cb1c334cdc1627291e991c7e31",
+   "books": "d757d0e4309d070c1a8a12abee26127b3f5bab7cc16a7a613eb9289145af2cf7",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "7662ad8f7167d01da651df144cf6148d47e3ca617ada5696210ca4f6c7b42c4d",
+   "books": "366e1958cc1eb73bbb0548dc0f746bf4cf538a8a8845db74553afab5954e0ddf",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "1f4ac487d5b46dc51431893162cbc077318dfddb73b4e7b6b0080e80f0d18beb",
+   "books": "1a8dedd736e637cbb17abb2285407868407327922ee71cb5250cc81254c43f37",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "ce11339dc75c70ead4f6e9a7845b782f433dfe1f3053f6404c68a33459c1e453",
+   "books": "e271031f430bc7f54c35ba70b33b0db8efdccbea47f65d41f57f871a1786001c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "795f8d3fd3590ae0d0f9d404e3e0bfdb4caa95f1e385f74a85f3c7aa4def1714",
-   "data_centre": 75000000,
+   "books": "4a25bb3316113952833a6f235b183199828e45d4ee64f38ec4427059bbae1cdf",
+   "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "b5613be16a2c7629fcdaf414a68653688eed578e55f13456a2911c3a4725e097",
-   "data_centre": 150000000,
+   "books": "46db67665b69c511540ca85f0728d10f3a251b8d92a828cbeefef12857e0b7d4",
+   "data_centre": 100000000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "3871db36c86dfae9bad924522a225d833fdc89b370a90b62e382fed79ebc8c7b",
-   "data_centre": 225000000,
+   "books": "f158de2c04f45708d79b033c3fec8830f24860586e1aa62d1c5c9cef6369f20a",
+   "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "2ebd84d125ce8dd1e2f263e2d83fe7fc0b43b1d96e9bf6aeb77e030bf2253351",
-   "data_centre": 350000000,
+   "books": "2d1b28d7c6731fcd3d2c529160aa22b4ba3e7a47e2b2a470ba72b24d9a4c50eb",
+   "data_centre": 275000000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "86ec36416040ed5e8398d0b2a1620308cf11547b95e5ce667f4260df69647f00",
-   "data_centre": 525000000,
+   "books": "ede0fd20dc72675a7b6b634c98ed6643bdbe34723aad2955637395d94669f0be",
+   "data_centre": 400000000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "59737416ecb9655f58019083b3dd771397714f0da51e5b16313b55fb1259bee6",
-   "data_centre": 626250000,
+   "books": "a5fe9f60cd0fd6ef6a384ac9917f809afcd4a57194333915229a96149b50e642",
+   "data_centre": 563750000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "170ce539565fdca78f3f90aef201f524507d9ff30dbe06013bba80527eca75e5",
-   "data_centre": 776250000,
+   "books": "38cf607b8460ac95a0d497b7543979f0412e5194cb9c6f270a72bfc32c4947bb",
+   "data_centre": 790000000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "dd524e3cec0c6059b0b5d5bc648d497935da85c477746aa6bd3abf4d7a2a4897",
-   "data_centre": 1050000000,
+   "books": "2e9978a729bac362692476771cfc8bf4ae033623827b46a8a138010e2043b0b5",
+   "data_centre": 1062500000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "19b422cf1ed6cc6d1bd4eab78b76bdd34e72fad4caf5fa103a1c9e7ae1cf5e3d",
-   "data_centre": 1875000000,
+   "books": "03667e40cb935b40f783624d46ea2509088723f045997da37bbb2227aec30a50",
+   "data_centre": 1437500000,
    "fab": 0,
    "refinery": 0
   }
  },
  "integrator/4": {
   "2010": {
-   "books": "4fa3985096a3ee2c48b782e3353fd645a87b4eccd740b96ad22acc12cf3d1abe",
+   "books": "b23dd47542495058a200e4e3ca94746c164149eb12f425211ad43f03d61f9fab",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "3f7e7135c0bb96131841a8eec72e0a683894cbedd2ed72cfb03cce27b23eb373",
+   "books": "2463d1e787e70064122739ef08844da573b44b19940b540c1e96b50df26e91f4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "a1b9e9e58afe8e6fcdde9a5fb2ee640ea40bb277d32e973be4940c5a51fc2f15",
+   "books": "a43ed5fe34dd610b62a0d022ef3082a61e2429319d19566febfd12211e1d7834",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "f21b0e26438f71eef853a828b6d0074fb8b2d41f485239588404da0f3f54b28b",
+   "books": "bbd4abdf8399081333e9d100c1ada87fea938746906bdf384f312a53bbb5f24c",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "fae976183bb1db6270d92bafdb82824fd2fd02f464fe99751f37b2340d1a4a2a",
+   "books": "6985c11cace07556dbb74ee7af13d5fa8da750638140792d226546c0699df18b",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "aa0f0b83e974888ecd5e6d1991c35e322bee5f400070254fbca49112029f820c",
+   "books": "874094d2a57d3c2c1c48fdc3af4bb08cc0589eb6b28dafffcc10cdf84cf81f14",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "f3b43936a7e17608d51936903218858606a5eeb796e6e127278e663e45f06067",
+   "books": "ca0718bc3739c76bbe957e784981734d4abea027b5bf258bdbec7d1f7d5386bb",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "2c0a5fb8e89fcd85e06c456d24b1617f9a79bfbd9ea282b6bb7f3965d330074f",
-   "data_centre": 37500000,
+   "books": "c771f6608711e2e9afafda9062973ec1d97caf1c83afb4f6bbe8cd0cedbf1f89",
+   "data_centre": 25000000,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "6fa4bc70576c58e3bac0182c452fcd5aac7f3f943888e960bf7b3fbbff31197a",
+   "books": "f838128b82f13ddc535af4c0bca0dac5b85a2f67e988d63f87826bf097b0fa5c",
    "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "69fbb3449f4b43dd11746e101371e41787843f63de583b05ba175e8051ab6a58",
-   "data_centre": 262500000,
+   "books": "a500e4003fcc18fe9bcc6180cab7cc1078b257f11f178bd22ef0c1afd473f6f2",
+   "data_centre": 187500000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "76306a91668240124222701dcfc93842b6e925f2d39766cedbe7473cd64998f4",
-   "data_centre": 437500000,
+   "books": "6cc0b9edc4a0e280b9557cf4b36237c55ac9ee1bbe1f0781dea7ea57797fe90a",
+   "data_centre": 312500000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "36ec867ed9a7612bcbce9630b9f49e1683ce07a6f4f514416b2b3b031f41ef28",
-   "data_centre": 637500000,
+   "books": "18442bbef4428b2343c999fbbddfef09609af90438f4dcb48ab570e828383d93",
+   "data_centre": 475000000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "98c585b33d5e2f18ba91945af031ff683590358984a968c5382ff38c0b3f908a",
-   "data_centre": 838750000,
+   "books": "47111564f473afb4f2526f37338fb536d5836ab66d120b90ca3ad275e3769847",
+   "data_centre": 626250000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "c48b5ca39082f370e571aaed6a133fd22295f0afe2fe0902a3d2693d34245133",
-   "data_centre": 1102500000,
+   "books": "f4b7154da8d31453bd6b8a220e89a061e6aea7581da77c9bc90804481bbc8a71",
+   "data_centre": 838750000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "2ede3d51233ec077cb3e99eadf5d2ce2af36dd38ef1f718b94f086e037b4b880",
-   "data_centre": 1350000000,
+   "books": "670ff86b4122a83d21e0bf88645c2e5e6991b1946982cecfb087c6e0d1af0e55",
+   "data_centre": 1175000000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "4486e7bdab3f3e225b45ab68e02db46eb16fd68b6005980c2daf577a5b517bb5",
+   "books": "6591b167e15edd9feb303c8b262dddb06399ceac9a914f3bc7406227bf93b5b2",
    "data_centre": 1637500000,
    "fab": 0,
    "refinery": 0
@@ -1471,490 +1471,490 @@
  },
  "integrator/5": {
   "2010": {
-   "books": "6b6be27fefc0826dfa7416b4db9aa1acbc866fcbdd5409174fd3f0c4c78c314b",
+   "books": "ec99f73cd7c448304dadeb55014e968c4b6ab6d636fb33a4cc3bf3a69e767a46",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "5d064b5929441d4343368e0d752145d6898a9b74ef8c96841d10e655bc851817",
+   "books": "ed186c5badab0dea23d9a7ee13a16d1cc7c46775f3def07a909359b0b10fb603",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "b1d0a253d589c94cbd4f63e3323b94721389b688a17d3ae0706562e798fe12b7",
+   "books": "cef2e1d5d41ba399522ac18debd166aa949bb7aeaae5caf91220f12da4321904",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "43fa2abca21973914fac93baf8d2b6a4ba5292ed62bc13dc6d90c9fac7260f37",
+   "books": "494fab4683aca3cb4d061b42a4d27547e0dd4abed795bc8887ae4d4b6746f9fd",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "956b7538a7859187336eae4810c9d926d82b81f3783700187866c92d3ca0c75e",
+   "books": "62e6d6878afbf76122751785e4a67a9066f9f6b11d7789a214c7ac6e5f14df65",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "131861c03b32daa5e6864b2dbffaca2935df72ac5a093244926e6f0698c26520",
+   "books": "5abf26976eabc3b94061f6b66ad2ae2546241ffa456d7edbbe96a36cabd4ba54",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "8d64e32b047459db422827b0889600c2433300dd33d58f9109c0e77852b9ded1",
+   "books": "02f84b8f11b4b6c359afbe684fcf11be712efdba32db056e917f3de02bdb5266",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "5602e56940c6a3943238ab519a898e0d9f31ebf00e5a316e6ba7d17d96057aba",
-   "data_centre": 0,
+   "books": "90360d015ca9aecf89245480f6b5fdcf8b46b9ea48bf2904daf07ea0eeca112a",
+   "data_centre": 25000000,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "94ec25130a708d890bfeab272ebac8ea2dc8bb28bef2c795e13efcff7d513a4d",
+   "books": "a79d34076e902673ec29c0854ba24a0337b7f75bdba062a2d2b785d417d90e94",
    "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "f96d89821414217ef36edef09ad0229ca62e189ef167ac4e6ed3ae963b7a78c2",
+   "books": "b4c58f62e371b35fef38d58d13a6334c52f31e2ccf57613dfbe107bab010dfe2",
    "data_centre": 212500000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "c9c374f0aa560d20dea613d1e98b755c37b3e85d77ea5853c5b77a2f75424d77",
-   "data_centre": 362500000,
+   "books": "24e84b518d7474b704ce5d4a0a18f0129b8965ce095aaf299f20f62aa8ead730",
+   "data_centre": 350000000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "b31cf7752d3ff267caf7dd13a4cb732502ee3b95064f4143f66d15130d36d8b1",
-   "data_centre": 550000000,
+   "books": "0e9de87919f16cdef44f90e9d8fc7630fc58d766ba904a3636a47db7b450fe41",
+   "data_centre": 525000000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "68bad67fe454af112e80387c763a8e3bf6a5ca09c9ea491919e33f00addac5dd",
-   "data_centre": 790000000,
+   "books": "68003e20831e87ec4a00c32b99a210cb04670131b7cabb456487ee2c2a282088",
+   "data_centre": 740000000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "0de89e9ba6a0edc63fecb4ee59bc7d7e2f242f2562a0037a257684b62e6dabe0",
-   "data_centre": 1052500000,
+   "books": "d51b6a9af0e4f748e63699e266fd9fc82b4236e402150f436e808a6fc22a775a",
+   "data_centre": 988750000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "1208a9b9ebb0c6bbd2ca015d1cd81e140b302f5f546869edf1c47dd117a436d5",
-   "data_centre": 1300000000,
+   "books": "d0249a227768458a32120c37dbd401403781556c4feb3df39b93392b60304b09",
+   "data_centre": 1212500000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "45f4499e3f8341340614bfc13d54b2b9b5f62c89e230c84afbf086bb9739feeb",
-   "data_centre": 1600000000,
+   "books": "8adcb36ca9d8e37b7e9ec019ed5f2fda7faa2915ba97171c30cc26ed67db194c",
+   "data_centre": 1850000000,
    "fab": 0,
    "refinery": 0
   }
  },
  "integrator/6": {
   "2010": {
-   "books": "2499a1e9814803f33312f857aa6b5df77aafeda5a04b167ac440dbf1c68adf85",
+   "books": "1752af7cc28cf361683552f310afe2019a4a8724964bc9d3ba228fff28938ae3",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "66b1676020eaddc88d00b744db810961db09d820d99d4cbdde357688caa8e311",
+   "books": "f73be93371b4ab22507e97e2142947ec221555784c875b8443e006075e7a5385",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "566d60919bdefcb38e31335dc0f004da6ac1e1f0596fe48a9bf8bce6fa8a8534",
+   "books": "c63fef951d13550e1aa1dbc6c53abaeb2adfdd38bcbd5a8c7df47436481abcc0",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "3344796d97cfd97dc5ff2d47300e065f102ae175d0c5b1f03879b612279444c2",
+   "books": "a08db7ab621ebee33bd42d282fc08308b24fa1e30b7ff9c72169e4ec13cb3041",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "88df5a53eb1da8f63edbf2b7aafba0e61d0f6d7626bcda366ff71732bf86af94",
+   "books": "8907f0b27023044a3ddda3462e8146cd9188548b58af2c5785d2ed262c678744",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "44ef35d45ebbd3f51e360ce885803fb2b6a1cbbae57fdd2843ebf0a4998d5a5a",
+   "books": "a0613f7864e97bc2aa61bc92975bc3d9f8929995a847d711e54f3eed266f48ba",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "a72684ea93929d1fb5f170dd4529743537339beb7f10504435d9c72034ce046e",
+   "books": "79182e660add85af5ae62b4a59e0ee90d6e3151767aec162b3bde857bc1950b8",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "af663ba86d62b024c91b04706181ab51145de906354ed2c6d6b0097d8db0249a",
+   "books": "acce4c427e80de8aa53c0630fa46ba5693881d6c321f357ebf9bb14d8fe0331d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "e69ddc2b93a243e1ebfd46de4b450cd64e16fc300d210f9c4fdd469adbeb0a9c",
-   "data_centre": 125000000,
+   "books": "7fc65fae2e3c8ea740fa8907a014060612e1e567467bb19be43f9c382f585676",
+   "data_centre": 87500000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "16b72c7f0d64df7e880993e26f3c961f9eeb90f283145285e8622ae32ff1ae99",
+   "books": "b9a591500ba234a36c53fd485b4e5f322f8d6b82dc2494b164a5be70540459c9",
    "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "5b11aee80c67e81b462e3ca82a8a9f41f8d4ad2551dd1747446dd8211e78f8aa",
-   "data_centre": 325000000,
+   "books": "c8d8b6908a7720e25e26f97993aef9c2d7f58a3a7f6d16001a7a75424f0dd756",
+   "data_centre": 250000000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "5ff1ed61a644b1026b6eb451925919d00ebd04b567d840a7f7adc92312ef7121",
-   "data_centre": 500000000,
+   "books": "1ca75725fa4a1d396d962ac7e2da6622e20a3a7c1d8e14c13555906da57ca33c",
+   "data_centre": 362500000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "29a45d4e80747cce99bac224322248ef29843a7f17ba16536d7abd53b6796a89",
-   "data_centre": 688750000,
+   "books": "fb42bb3d62e404768ee437e581e91a46bcfdbac346683eac9308f3538b5d8309",
+   "data_centre": 513750000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "f1da01397a9c562856f4c3c2ddb2c852dd2d0eec3c32a9f28a7937f7a2700e1a",
-   "data_centre": 927500000,
+   "books": "446242cbce423a9963f2be8a37ce8d1da87c491071e47ba740af07fbeb62c029",
+   "data_centre": 697500000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "a484abb0a684ccff929575da6ef504716d6543a2be07fa38fcf58530d3c63dae",
-   "data_centre": 1312500000,
+   "books": "f7fff467f7b4e0e4feab0f8a5b3a79a836d46368dac7d8bf98c7344cd36db314",
+   "data_centre": 967500000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "8ff4978d347f516bf86dc8a4d09ad2f3b832b91499747b70ee92b0dd0b8f4d19",
-   "data_centre": 1862500000,
+   "books": "06120ac0717847277387e94e93438f4f3975bf61906d504a3bae2bddbe968bbd",
+   "data_centre": 1375000000,
    "fab": 0,
    "refinery": 0
   }
  },
  "integrator/7": {
   "2010": {
-   "books": "a2ad211e30e768fb475931084450a27c1a0a905295209d233e12d3de1c91e5a5",
+   "books": "f3c7c083cabb3d981225882b50845f7888d2b2efb3c0333586b04dc40681fc52",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "3e99a55d2946db0a72505ba2b30ad17cd1a7582685b6898ca9a4a4dee65fae63",
+   "books": "4a2bae4096da090fd1ad5dbac3548371a7f58793cddcf8530207cb2564f14288",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "1c2a8933c8a49a1ff9b8b66a4ab27a3ec83bcd16934769e47e860f19bdeccbe7",
+   "books": "553bd4543264b225263c68d7e9696bcc0af4a5a058c5c93a023647ee991c9182",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "840164cd23f6c0f8ffb2a0a2b41214200c446df4605af26ca4500c0789802c0a",
+   "books": "4c04c490fb8ccc54bdef8f1bf33fb474d56a5557600fc1acd95599c29eed4b3e",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "2b6460e178472dd595340ac2f4c298d1ab166334951defad71e8ea79b8f48088",
+   "books": "8fce594c82b11c55f563d75a0be7eb0831553e49942534c53700e3df9acb2d24",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "a6075abec5bcdf75a92055dfee42fcde12b6f6be0b1b62a56a231f4562242bb5",
+   "books": "d1cdde40f5a6e7cdbbea329376238286798b7e19c2cb00818f0dded906b7f60d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "2f38571135d00aa9b827f7ca7feb1760764eb005fa87bc9fa2414cac62aae3d3",
+   "books": "4c5c1398a65781265be86187d9c7eb73e8e69f1d43da339abf5dc31ad5716913",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "4cf8ab8c2e4d415b1d8ea7b69256fd741e6502175d8dcf0606d305f4617af6a9",
-   "data_centre": 50000000,
+   "books": "cb129e9caf344336c275462974c77ce12ac17bd8dd0b08f0d23393e72c7bdee2",
+   "data_centre": 25000000,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "268e8cd3372f0b5fbc28310794d5b983fcbe5122bcc985bd5d3e7e4c2520220e",
+   "books": "22c184c6903756b4daa5df2f6ed6e492958f86ced338941951f6589afec9b4ab",
    "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "600d76d2f39f325e710f041d15033f0d72e7f3fc3a018eb39cb30a67f7202469",
-   "data_centre": 200000000,
+   "books": "dea9b2da2566d5026631ad18bf811271c33694177bbab56f9ca72286798c52f6",
+   "data_centre": 212500000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "309222e6a3a83017ffb80e920e35a61d813eb29b88533010f33f8df9a49b118f",
-   "data_centre": 337500000,
+   "books": "aef51ed90559e3d618bbb8c859c0e64dcb6fedbacb262641f0c93f3963197c0c",
+   "data_centre": 350000000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "96f0f9d8bb827fe36f4476976759900a3f4ebd09f02b256c65535465c0086742",
-   "data_centre": 512500000,
+   "books": "07a31aae29df1d6e30dcaaf8cd07342ede01b9ac082d1e3fc39ad87eb02e9ef7",
+   "data_centre": 500000000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "0c876b4dc82d6463cbdc23e3da850a9aacbc50ef547f1b099c92a7e39e20fa20",
-   "data_centre": 688750000,
+   "books": "755de580b983a19d1a46eb5991147d794a3476afe416e362525a8b6d82760366",
+   "data_centre": 651250000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "bc358cb60bdd7be0bc133b2b45e9a1a0cb34fc123e775fe874b0a085ad87a7e5",
-   "data_centre": 940000000,
+   "books": "9f48669e2b84af580264273ef5f9ba0f91fbeba3d2dd7fc350138ada80bd6165",
+   "data_centre": 801250000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "7a5d97667601f23f9a66f8ea19cc0da59bb2f4d0a6f38cd42f7bf69344abbce0",
+   "books": "c39c00ba0f320df2daa9fc88f90a950c08624d033ce714df46d603d77a4716ff",
    "data_centre": 1237500000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "2611e83ad4a24dfccfe759d9d28285a0be2441ef589e02df33c5de103ed4a9b7",
-   "data_centre": 1900000000,
+   "books": "223a4a20bd8d0a03b2ffc493c4eb8bb4cf47caf6334e51288bb316cf5f29e3e8",
+   "data_centre": 1925000000,
    "fab": 0,
    "refinery": 0
   }
  },
  "integrator/8": {
   "2010": {
-   "books": "c6e6c5d8e782eb355adaf7c8b5020431126b32b5e2bc6adad403fa2b2b3dd1e2",
+   "books": "6fd0b01e70ffbb310d708187a0fcfa9444f0b5083798679d09ce1b3fac46fd98",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "22a9f71ddecdda3d982bce8fa1e06388e2b91f7b27d77fc72476f165bf9ce696",
+   "books": "960e1bef0d3df9d6845514fc39fb7918814fbc32e3986d8490d07ef2029d7ac9",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "b90e0546e8759c9868cb986bbefe1d086b5b730a13a6423e66afd27c4c720b02",
+   "books": "bb50fdaf65163703fa1549162e7649a12987ed679f945a0805bb185c064650e5",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "9afc6b2f489647793673bdcffd1cefe039af26e54f403edb2031f58cae68092b",
+   "books": "1ccad39a49c2ed471fb7886f6220735920c6b7b126ae827d1818cc96d4b5dfe4",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "22c64ee237a3ee46bf2a50c8c7e763c5ace3964778259eec07e7615ade153d8a",
+   "books": "1cdb6487a370c68910f32e1541d642455bee90d17bbab61a5663dce24c26609f",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "94827dd3225a86ea2a08b56b7c83cc625b2559982255176ba940e920a2e51918",
+   "books": "9735fedec9400326eabfb0c81f84dd7728a10ee5ed4e33f66fa43b0cf684ed73",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "2860c0795fd1eb45625fcb6a4ee703297c1f18db73eda529d2159fd368dc504f",
+   "books": "5155e25abd5dfc559886870cdbdb972714626f350421b9880bcb797c6f3921ca",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "a948bcd96a13c4e60955c11f3ea3c41b88fc28baa2be6b8f781a6ac52a825ca9",
+   "books": "8c263cbb54441e46263d2fb0d8d4a80c079f9987ab67517b7823dcaab36d12dd",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "29605cf560b8a27b7e7d60ad2f77c44c81c1e8055736e523ae77e6afe24534ee",
-   "data_centre": 112500000,
+   "books": "69a083f19b694a659fa1465a41c66b9eb803bff83b7bae6395dfe8eea2e95725",
+   "data_centre": 125000000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "7f39b2416868b60c3ce24456d4abc691c031a358cab35f65fb0b8ae15151481c",
-   "data_centre": 150000000,
+   "books": "d62cabf473978f01458fb9008a1e3dc32d17c30aacfec0dc769fc4c93683f5f7",
+   "data_centre": 187500000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "517a7d1bd2ee370210ea5acc8b91278a54434280470f9b33e5d45dc6ce7d86bd",
-   "data_centre": 250000000,
-   "fab": 0,
-   "refinery": 0
-  },
-  "2021": {
-   "books": "9e5ffeeb91c4d0e9a2b3ef95883246353999836995b9b99069fc17ce97dafaf5",
+   "books": "d51498ffa0cd550d95ee598f674231581e0504cb574fb6e9431d815e5b55e731",
    "data_centre": 350000000,
    "fab": 0,
    "refinery": 0
   },
+  "2021": {
+   "books": "a3d1bf851062a9db99949faa734032362a5447cd95c4af9f11db61c6a1fe9796",
+   "data_centre": 525000000,
+   "fab": 0,
+   "refinery": 0
+  },
   "2022": {
-   "books": "bff68f1e44ddf05a3b83506472062924719f6b8d90b2bf2b77047c5fadde5ba7",
-   "data_centre": 501250000,
+   "books": "b7608ad8b33a8c653a8028b61a2cc8b6c4a3bdc57e349d65411092f7aec1ea6d",
+   "data_centre": 752500000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "189693d1721de2096ea793b732dd98885f4bc33896a8c39ac4157f4b1ba91311",
-   "data_centre": 676250000,
+   "books": "19336f8e016ffaa9495223a5d958c12a43b02f997f26d2654f5ca558e924e2ed",
+   "data_centre": 997500000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "d7cae9de39eed72ca73a1561e3101b08ba23e75c4700323f8ca8b45d84e05b58",
-   "data_centre": 950000000,
+   "books": "421767413178c2358d35f82f70b9e5abc2a2333bbba47a5308db08b4e82ce604",
+   "data_centre": 1317500000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "60e412bbafb4b5ef7652ad721b2ef749fe497131f34965cfcf2b2642019da3d6",
-   "data_centre": 1437500000,
+   "books": "7f76b1c5682578641cf8e0afd365fa4e88edac77beeab928d5a8b8a1fc0bf6eb",
+   "data_centre": 1737500000,
    "fab": 0,
    "refinery": 0
   }
  },
  "integrator/9": {
   "2010": {
-   "books": "d85a0a5e910726f61916070725c7c5c85804c0a78eed02976363a9e06f0f694e",
+   "books": "6cd085cf3cb9e34502857a25de704eb9e92564c54c8ecafeaa611fbc3b48dbb1",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2011": {
-   "books": "bd91423a761358deec33cf33697e55d938056708d73cae2049d72715a4b803fb",
+   "books": "6840baca6447ffdb6fbdcd6f55f26031e3e89d400ac6d830d1dfcda0eb478136",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2012": {
-   "books": "64907f37bb9fe0b21c755bccef236686ad9602f0954b29eb9bbb91dc8a64013d",
+   "books": "3d89e9a8aea24bf20d157b6aa2c450a9f8fed975b351ac0546183ea4a190b756",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2013": {
-   "books": "b21867dfa3e6f56a376e84e9432b9165109e6228064929a9c14ae4c06c9a1906",
+   "books": "3463f85c4ce7408afe26afad4cb138e82e17f4435a8a803c192e7b3a89691882",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2014": {
-   "books": "bea423e8c3ae8e711b356f24c8598d3b923d6805de68817ffb6e3e2db5c57a05",
+   "books": "caec5a0bd0ac5833bd28e7c7270339b6259247c438cebf210497194c9f54cf28",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2015": {
-   "books": "a6be8f6d9abe83448ff44c75d5bc6158ff47edad7aafdedbc3f4cad8b6691f85",
+   "books": "af031614ef16607c4470cbd886eb0b800213d0e4caa89e55c43011d84bcfaa5d",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2016": {
-   "books": "864a0055b1fe69acd2a67e5f04a50b8c26f5d8f857a6917fc3035052ddc7030b",
+   "books": "65d951a337b692e446fb78e0f03f017e988702781e6139fe514ed92f95e655d3",
    "data_centre": 0,
    "fab": 0,
    "refinery": 0
   },
   "2017": {
-   "books": "4409f853c680405bd1e9498829aadc33869f21cf9b22516be710a6aac6fc7cd9",
+   "books": "cf5ec544bad161b3433a297d9bde1b5e60aa9c9ad28be84d0e821cea8dcda977",
    "data_centre": 12500000,
    "fab": 0,
    "refinery": 0
   },
   "2018": {
-   "books": "2f3af5f0a95ae69acf8cc99ea3993a7620125d4ea6512fee5846bd789ed2b1d5",
+   "books": "3717612fd25d4080faa8a1ef6804702cc545e40a9e200f69b2e95c87de7fede7",
    "data_centre": 150000000,
    "fab": 0,
    "refinery": 0
   },
   "2019": {
-   "books": "150e2f8b3f3b145d5e952c8be19eddfbd8c25a2bd37e3950b4c1e2c3f0f360c0",
-   "data_centre": 150000000,
+   "books": "fe146a9e1e058bde3d6fd7b8d97b91fda1cff880b08351e7bcee6ff0d0a9d279",
+   "data_centre": 162500000,
    "fab": 0,
    "refinery": 0
   },
   "2020": {
-   "books": "e99c2c4bf4dd9985686b27bce03e063ffa22666ee3f456a58695d0ec277f8602",
-   "data_centre": 287500000,
+   "books": "5c5a7cea84f67113b98d8a0ac4e199b9608ccd3cd07953f0aa94b2dbd87ba13b",
+   "data_centre": 300000000,
    "fab": 0,
    "refinery": 0
   },
   "2021": {
-   "books": "2ef4c69ab64a86c9ef29f4f037408f0be1aa6a59dda4ca28e1e181ae7381f30b",
-   "data_centre": 437500000,
+   "books": "f9d2f459d1ba5dcfcfd188a823ab8359f97479c74e9add30fbd99e371283f621",
+   "data_centre": 487500000,
    "fab": 0,
    "refinery": 0
   },
   "2022": {
-   "books": "351c88d60a1eb6fd43f78b2236bfd750e569c42975aeab62f0d32755c46467b1",
-   "data_centre": 576250000,
+   "books": "b31a99dc055cbea67f4263309ee3ebd25c0e164bb4219225bc00807e73176592",
+   "data_centre": 715000000,
    "fab": 0,
    "refinery": 0
   },
   "2023": {
-   "books": "d5e10f8c97a7d7f8aae16fc2ecd04ef6314a2a78c85e220b7b7775ca24cbd8ca",
-   "data_centre": 765000000,
+   "books": "45e34e125cbe210d5abe7231257279fa577d2bf77161234811b6e1228fa1510f",
+   "data_centre": 1040000000,
    "fab": 0,
    "refinery": 0
   },
   "2024": {
-   "books": "dc5228d4040db3684c3d75642ba54765e9bb7dcc1763c3b83917f565453b33f7",
-   "data_centre": 1062500000,
+   "books": "9881b16856894b04dd8f6534d7d9246cd6b4ea6ed1426969f809406f4b864ea8",
+   "data_centre": 1300000000,
    "fab": 0,
    "refinery": 0
   },
   "2025": {
-   "books": "f506b0f8f812e63f490fe518fac5626f751611e786e9bae570d3dd6a8409f872",
-   "data_centre": 1600000000,
+   "books": "f9b54fc24693b4e1d7fefc139b778021b2b7c5bfd9555a5dcff98505b9ccb2a9",
+   "data_centre": 1575000000,
    "fab": 0,
    "refinery": 0
   }
