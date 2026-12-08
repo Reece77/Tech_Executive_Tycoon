@@ -618,3 +618,7 @@ a {
 .tst-keys > div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--tst-border); }
 .tst-keys dt { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tst-keys dd { margin: 0; }
+.tst-breakdown { margin: 0; }
+.tst-breakdown > div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.tst-breakdown dt { margin: 0; }
+.tst-breakdown dd { margin: 0; text-align: right; }

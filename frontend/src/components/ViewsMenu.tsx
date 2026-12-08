@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { DEFAULT_VIEW, sortSummary, type TableViewsApi } from '../hooks/useTableViews';
 import { headerText, type GameTableFeatures } from '../lib/table';
 
-// The "Views for <table>" menu (M7b, wireframe: Tooltips, views and the COO): the built-in
+// The "Views for" a table menu (M7b, wireframe: Tooltips, views and the COO): the built-in
 // Default and saved views with their sort, "Save current as…", and Columns (show, hide, move).
 
 export function ViewsMenu<T extends RowData>({

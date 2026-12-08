@@ -6,7 +6,7 @@ import {
   type Breakdown,
   type OverviewBreakdowns,
 } from '../hooks/api';
-import { formatMoneyWhole, formatWhole } from '../lib/format';
+import { formatCount, formatMoneyWhole, formatPercentValue, formatWhole } from '../lib/format';
 
 // Tooltips (M7b; spec 13). A Term shows a glossary definition; a BreakdownTip shows the
 // drivers of a number as the API built them. Both open on hover or keyboard focus.
@@ -63,9 +63,9 @@ function amount(item: Breakdown['items'][number]): string {
     case 'cents':
       return formatMoneyWhole(item.amount);
     case 'percent':
-      return `${item.amount.toFixed(1)}%`;
+      return formatPercentValue(item.amount, 1);
     case 'points':
-      return item.amount.toFixed(1);
+      return formatCount(item.amount, 1);
     default:
       return formatWhole(item.amount);
   }
@@ -77,25 +77,19 @@ export function BreakdownBody({ breakdown, title }: { breakdown: Breakdown; titl
     <div data-testid="breakdown">
       {title && <div style={{ fontWeight: 600, marginBottom: 6 }}>{title}</div>}
       {breakdown.items.length > 0 && (
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <tbody>
-            {breakdown.items.map((item) => (
-              <tr key={item.label}>
-                <td style={{ padding: '2px 12px 2px 0' }}>{item.label}</td>
-                <td
-                  className="tst-num"
-                  style={{
-                    padding: '2px 0',
-                    textAlign: 'right',
-                    color: item.amount < 0 ? 'var(--tst-warn)' : undefined,
-                  }}
-                >
-                  {amount(item)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <dl className="tst-breakdown">
+          {breakdown.items.map((item) => (
+            <div key={item.label}>
+              <dt>{item.label}</dt>
+              <dd
+                className="tst-num"
+                style={{ color: item.amount < 0 ? 'var(--tst-warn)' : undefined }}
+              >
+                {amount(item)}
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
       {breakdown.note && (
         <div className="tst-muted" style={{ marginTop: 6, fontSize: 12 }}>
