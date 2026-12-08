@@ -141,7 +141,9 @@ def war_target(
                 continue
             if changes.get((product.id, seg.segment), 0.0) > 0:
                 continue
-            ceiling = seg.price_cents * (1 - pw.undercut)  # money-exact: ratio: a threshold
+            # M67r-A (review 11 #39): price <= own x (1 - undercut), compared in integers
+            undercut = Fraction(str(pw.undercut))
+            ceiling = Fraction(seg.price_cents) * (1 - undercut)
             for other, oseg in _rivals_in(state, core, seg.segment):
                 if other.company_id == company.id or oseg.price_cents is None:
                     continue
@@ -374,10 +376,11 @@ def _revenue(state: GameState, company_id: int) -> Fraction:
     """28.1's monthly revenue, memoised per state (M60's budget: rivals' checks repeat it)."""
     from tst.sim.rivals.setup import monthly_revenue_cents
 
-    memo: dict[int, Fraction] = derived(state, "strategy_revenue", dict)
-    if company_id not in memo:
-        memo[company_id] = monthly_revenue_cents(state, company_id)
-    return memo[company_id]
+    # M67r-A (review 11 #26): one memo entry per company, so MEMO_CHECK can recompute it
+    # (a shared dict filled in place differed from a fresh `{}`)
+    return derived(
+        state, ("strategy_revenue", company_id), lambda: monthly_revenue_cents(state, company_id)
+    )
 
 
 def threat(

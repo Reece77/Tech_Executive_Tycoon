@@ -28,7 +28,7 @@ from tst.sim.fx.models import PriceMark
 from tst.sim.fx.rates import enabled, index_at
 from tst.sim.geo.formulas import lease_rent_cents
 from tst.sim.geo.offices import office_of
-from tst.sim.hiring.formulas import benefits_cents, monthly_salary_cents
+from tst.sim.hiring.formulas import benefits_cents, month_pay_cents
 from tst.sim.ledger import CASH, RENT, SALARIES, LedgerEntry, ledger_line
 from tst.sim.products.models import SELLING
 from tst.sim.state import CompanyState, GameState
@@ -112,10 +112,11 @@ def fx_prices(state: GameState, balance: Balance, data: GameData) -> dict[Key, i
 def booked_prices(state: GameState, balance: Balance, data: GameData) -> dict[Key, int]:
     """`fx_prices` once a state: the prices phase 5 books at, for what is a share of booked
     revenue (royalties, claims, store fees; M57r-A, review 10 item 10 and ruling 4)."""
-    from tst.sim.state import derived
+    from tst.sim.state import derived_from
 
-    return derived(
-        state, ("fx_booked_prices", id(balance), id(data)), lambda: fx_prices(state, balance, data)
+    # M67r-A (review 11 #26): the balance and data held with the value, not only their ids
+    return derived_from(
+        state, "fx_booked_prices", (balance, data), lambda: fx_prices(state, balance, data)
     )
 
 
@@ -175,7 +176,7 @@ def local_costs(
         region = data.city(office.city).region
         if region == xb.home:
             continue
-        pay = monthly_salary_cents(e.salary_cents)
+        pay = month_pay_cents(e.salary_cents, state.turn)  # M67r-A: what payroll posts
         cost = pay + benefits_cents(pay, balance.payroll)
         then = index_at(state, region, _cost_basis(e.start_turn, e.last_raise_turn), balance, data)
         row = out.get(region, LocalCosts())

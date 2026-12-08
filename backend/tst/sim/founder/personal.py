@@ -105,16 +105,16 @@ def income_by_source(state: GameState, person_id: int) -> dict[str, int]:
 def salary_month(state: GameState, balance: Balance) -> GameState:
     """The founder's salary after tax reaches the book each month (32.2); the company's
     payroll already paid it (6000_salaries): the month's salary as payroll pays it (8:
-    `monthly_salary_cents` of the annual salary; M23a, Codex review 5 finding 11), less tax in
+    `month_pay_cents` of the annual salary, M67r-A; M23a, Codex review 5 finding 11), less tax in
     exact arithmetic. A founder on 0 salary gets nothing."""
-    from tst.sim.hiring.formulas import monthly_salary_cents
+    from tst.sim.hiring.formulas import month_pay_cents
 
     company = state.player
     founder = state.founder_of(company.id)
     job = state.employment_of(founder.id) if founder is not None else None
     if founder is None or job is None or job.salary_cents <= 0:
         return state
-    month = monthly_salary_cents(job.salary_cents)
+    month = month_pay_cents(job.salary_cents, state.turn)  # M67r-A: what payroll posts
     net = month - round(exact(month) * exact(balance.personal.tax_rate))
     return credit(state, founder.id, net, "salary", "Salary after tax")
 

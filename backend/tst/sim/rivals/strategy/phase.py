@@ -7,8 +7,7 @@ pruned."""
 from __future__ import annotations
 
 from dataclasses import replace
-
-from simcore.kernel import dmath
+from fractions import Fraction
 
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
@@ -43,11 +42,35 @@ def strategy_month_start(
     return prune(state, balance)
 
 
+def stepped_price_cents(old_cents: int, target: Fraction, step: Fraction) -> int:
+    """old x (target / old) ^ step, to the nearest cent, ties to the even cent (M67r-A,
+    review 11 #8): exact. With step = p / q the price n satisfies n^q = old^(q - p) x
+    target^p; n is found by bisection on integers between the old price and the target, so no
+    float decides a cent (27 cents toward 0.75 with step 1/2 is exactly 4.5: 4, not 5)."""
+    p, q = step.numerator, step.denominator
+    power = Fraction(old_cents) ** (q - p) * target**p  # the new price ^ q, exact
+
+    def at_least(n: int) -> bool:  # (n + 1/2)^q >= power: n is the price or above it
+        return Fraction(2 * n + 1, 2) ** q >= power
+
+    lo, hi = 0, max(old_cents, -(-target.numerator // target.denominator)) + 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if at_least(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    if Fraction(2 * lo + 1, 2) ** q == power and lo % 2 == 1:  # a tie: to the even cent
+        lo += 1
+    return lo
+
+
 def reprice(
     state: GameState, strategic: tuple[CompanyState, ...], balance: Balance, data: GameData
 ) -> GameState:
     """67.2, each January after the review: every live product's priced home segments close
-    reposition.yearly of the log gap to price_factor x p_ref (none in a price war)."""
+    reposition.yearly of the log gap to price_factor x p_ref (none in a price war), in exact
+    arithmetic (`stepped_price_cents`, M67r-A)."""
     step = balance.strategy.reposition.yearly
     if step <= 0:
         return state
@@ -63,14 +86,10 @@ def reprice(
                 if not seg.price_cents or in_war(state, product.id, seg.segment):
                     continue
                 ref = category.market(seg.segment).reference_price_cents
-                # money-exact: estimate: only the target's log ratio to the price is used
-                target = ref * arch.price_factor
+                target = Fraction(ref) * Fraction(str(arch.price_factor))
                 if target <= 0:
                     continue
-                # money-exact: ratio: a log-space step toward the target, rounded to cents once
-                factor = dmath.exp(step * dmath.log(target / seg.price_cents))
-                # money-exact: rate: the new price, rounded to cents once
-                price = round(seg.price_cents * factor)
+                price = stepped_price_cents(seg.price_cents, target, Fraction(str(step)))
                 if price != seg.price_cents:
                     state = with_product_segment(state, replace(seg, price_cents=max(1, price)))
     return state
