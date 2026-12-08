@@ -124,6 +124,7 @@ def eligible(save_dir: Path, name: str, data: LoadedData) -> Path:
         for _ in range(3):
             _answer(path, data)
             run_turn(path, data)
+        _answer(path, data)
         state = _state(path)
     for target in _candidates(state, data)[:BRANDS]:
         keep_brand(path, data, target)
