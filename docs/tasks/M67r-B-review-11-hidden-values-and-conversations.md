@@ -76,8 +76,60 @@ These P1s (items 1–6, 8 and 9) are reported and ruled: **fix them; don't stop 
 
 ## Decisions made
 
-(filled in by the session)
+Sub-task 1, the harness (ruling 1, item 22):
+
+1. **The hidden marker.** Fields are marked `field(metadata=HIDDEN)` (`tst/sim/hidden.py`), sim-core's `hidden_field()` metadata spelled as a plain `field()` so mypy keeps seeing a field specifier; `hidden_names()` reads it. The marks on `rivals/strategy/models.py` and `mna/models.py` (M67r-A's folders) are metadata only, and so is the told-key change in `approaches.py` (item 9, this lane's by the brief).
+2. **One planted late save** (January 2027, M62's strategies on) carries every kind of hidden value the ruling names; each arm varies its field or record, plays a month and compares, byte for byte, every GET route, every action's refusal or inbox lines, every conversation (open, read, Skip; template and mock modes, with the prompts recorded) and every event and text prompt. A test plants a leaking route and asserts the harness fails on it.
+
+Sub-tasks 2-4 (items 1-9, rulings 2 and 3):
+
+3. **Public projection.** A deal that prices from a hidden value carries public medians or a public zone (`DealRef.public_medians`, `public_zones`) priced the same way from what the player sees: stated wishes for ambitions, their morale if they work here (55 for a candidate), the middle of the shown loyalty range (10.5 with none), the shown offer band's middle for a rival's offer, and the score of the observed stance events for a relation. The opening, the revealed range's centre and Skip read the public side; the true reservation is the acceptance check's only, and never harder than the public median (`_no_harder`), so Skip always closes.
+4. **Skip's rounding:** to the shown step, in the counterpart's favour, for every zone kind, acquisitions included. Talks opened before this change keep their stored exact median.
+5. **Ambition reasons** are stored under the neutral `wishes` unless the kind is among the stated wishes; the morale page shows terms from label points, rounded (ruling 3; formulas §68.8 corrected to §68.10).
+6. **Exact money (item 8, this lane's part):** the reservation and counter floor are `ceil(V x share)` in rationals; the offer band is integer; the `DEFERRED` row is cleared.
+7. **Told or not (item 9):** keyed by the rival's stream key (`stream_key(rival.id, rival_key)`), not its storage id.
+
+Sub-task 5, conversations (items 15-18, 31, 38; ruling 6):
+
+8. **Ruling 6 (Reece's default; no other answer received):** an expired contract rolls on at current pay. Each month past its end costs `careers.contract.overdue_morale` 1.0 to `overdue_morale_max` 6.0 on the morale target, shown as "Contract ran out". The resignation chance is multiplied by `1 + careers.contract.overdue_leave` (0.1) x the months, capped as the morale is (up to 1.6x). The term's key is `overdue`, not `contract`, which is already a reason key.
+9. **The leave multiplier waits for lane A.** The resignation chance lives in `tst/sim/hiring/phases.py`, M67r-A's folder. `contracts.overdue_leave_factor` is built and tested, and the three-line hunk that applies it to the player's people is kept for after M67r-A merges (CLAUDE.md §9 rule 8). Until then an overdue contract costs morale only, and morale itself raises the leaving chance.
+10. **Skip never cuts pay:** for a renewal, a raise or a counter, the public reservation is at least the current salary. A Hypothesis property covers it.
+11. **Energy** is checked when contract talks open (a raise's, plus a promotion's with a title; an offer's for a hire or poach). A Skip the rules still refuse (energy spent elsewhere since) raises a rule error, the turn's transaction rolls back, and the talks stay open.
+12. **The cooldown is keyed by the deal** (`deal_key`: the occasion and the person), so a walked renewal doesn't block the raise talk.
+13. **A satisfying raise** is pay at or above `careers.raise_request.below` (0.95) x the market mid. Any raise reaching it answers an open raise request.
+14. **Hire and poach contract talks** open through the existing negotiations route (`kind: contract`, occasion `hire` or `poach`). The API needed no new field; M66 wires the button.
+15. **The reply validator** refuses:
+    - currency words and symbols, and numbers in words, unless the allowed text says the same;
+    - more agreement claims ("done deal", "you've got yourself a deal", "Sold!");
+    - more walk-away claims ("I quit", "I resign", "my notice", "I'm leaving/out/done", "I'll leave", "I'm walking").
+
+Sub-task 6, the tutorial (items 19, 30, 34):
+
+16. **Chapter 3's rival is named in data** (`undercut.company: Zoho`, the company the engine already chose on every seed). The coach names it. The hint's single answer is marketing; a price cut alone is no longer offered.
+17. **Each chapter has one single-answer script** ("coached"): an alias of the sensible script except chapter 3, which only markets. The nightly asserts every chapter, script and seed ran (`m65.coverage`).
+18. **Chapter 5 counts a negotiated acquisition only.** Agreeing an acquisition in talks applies `AgreeAcquisition` and records the target in `GameMode.talked_targets`. That field is `compare=False`, so M30's digest is unchanged; `sync_modes` compares the full mode key, so it is still saved. Modes are stored as JSON, so no migration is needed. The scripts negotiate and Skip, as the hint now says.
+19. **Funding history matches the ledger** in tutorial starts. Preferred equity is the smaller of the cash and what the closed rounds raised; the rest is common equity. ARR is seeded from the live products at the start.
+20. **The e2e smoke** (`m65.spec.ts`) answers blocking events at the top of each month; PR #133's flake was a "Critical decision" modal covering Launch.
+
+Sub-task 7, guards (item 23, rulings 7 and 8; item 27):
+
+21. **M50:**
+    - an unmeasurable reading fails with an infinite score;
+    - the failures clause gets its own row, `M50.T2.failures`, owned by M67 and bounded at M57's 0.276x on seeds 11-40 (score 1.724);
+    - on seeds 1-10 it is unmeasurable, so `test_m50_balance.py` fails in the nightly until M67 re-measures it on seeds 1-30 (ruling 7). On `main` the row was dropped and passed.
+22. **The owner check reads the roadmap.** A milestone is merged when its row in the current phase's table reads `done`. The roadmap now marks M61-M65 and M59b done; the tags `m61-done` to `m64-done` exist, while `m65-done` and `m59b-done` are not on the remote yet (reported).
+23. **Every row carries a number,** taken from the latest printed reading. CI's parallel runs drop the printed tables, so each known miss's xfail message now carries its score (`known_text`).
+24. **New rows,** each owned by M67 and bounded at its reading:
+    - `M46.listed_capital`: 0.01918 lift, score 0.0309;
+    - `M31.T3`: 4.1%, score 0.009. M31's row is renamed from `3` so the known miss applies.
+25. **Exit codes:** the M31, M33, M34, M38-M44 and M62 target tools exit 1 when any line reads FAIL, MISS or MISSED and is not a known miss within its bound (`report.exit_code`).
+26. **Item 27:** the CHANGELOG line and M61's decision 6 (and its table row) name M57's MTN incumbent; M56 is no longer blamed.
+27. **Review 11's Resolution column for lane B** is a section of its own at the end of `docs/reviews/review-11-consolidated.md`, so it doesn't conflict with M67r-A's.
 
 ## Follow-ups
 
-(filled in by the session)
+- **After M67r-A merges:** apply ruling 6's leave multiplier in `tst/sim/hiring/phases.py` (decision 9); the hunk calls `contracts.overdue_leave_factor` for the player's people.
+- **M67:** re-measure M50's failures clause on seeds 1-30 and ask Reece for a re-band if it is still unmeasurable (ruling 7). Close or re-read every known miss above with its nightly or weekly reading.
+- **M51's historical scenarios** may start with the same mismatch between funding history and ledger as the tutorial chapters had (decision 19); they were not checked here.
+- **Weekly and nightly printed tables** are lost under xdist. Every balance test could print through the xfail or assertion message, as M50, M51, M52, M46 and V1-V4 now do.
+- **The re-record rule** (CLAUDE.md §6) could require the first commit at which a fixture fails, as review 11 R11-18 suggests; not changed here.

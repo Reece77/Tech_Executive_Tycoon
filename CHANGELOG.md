@@ -24,6 +24,23 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M67r-B review 11's hidden values, conversations and guards (lane B; `docs/tasks/M67r-B-review-11-hidden-values-and-conversations.md`):
+  - **The generic hidden-value harness** (`backend/tests/hidden/`): every hidden field is marked. For each field the harness varies it on a played late save, plays a month, and compares byte for byte every route, refusal, inbox item, conversation, prompt and CLI surface. A planted leak fails it.
+  - **Hidden values:** untold poaching approaches no longer show in intelligence, headlines or the CLI. Contract, retention, counter and company-deal openings, ranges and Skip prices come from what the player can see, and Skip rounds to the shown step. Morale reasons no longer name hidden ambitions. A creative lead's fee follows what you can see of them. A one-to-one's effect is given in words.
+  - **Conversations:**
+    - an expired contract rolls on at current pay, costs morale each month (to −6) and is shown as "Contract ran out";
+    - Skip never cuts pay and is never refused for energy;
+    - a walked renewal no longer blocks the raise talk, and a plain raise answers a raise request;
+    - contract talks open for hires and poaches;
+    - the language model's replies may not price or claim an outcome in words;
+    - the budget never loses or misdates a charge.
+  - **Tutorial:** chapter 3 names the rival that undercut you, and its hint's single answer (marketing) works. Chapter 5 counts only an acquisition agreed in talks. Chapters 4 and 5 start with books that match their funding history, and with their ARR.
+  - **Guards:**
+    - unmeasurable balance readings fail;
+    - known misses belong only to unmerged milestones and carry their readings;
+    - M62's targets have a nightly test, and the target tools exit 1 on a miss.
+  - Golden snapshots and M30's state cache are unchanged (`GameMode.talked_targets` is outside the digest).
+
 - M59b the nightly at scale (engineering; no game code, fixture, golden snapshot or state cache changed; `docs/tasks/M59b-nightly-at-scale.md`; `docs/ci.md`):
   - The nightly runs in ten shards of two parts each (pooled tests alone, then single-core tests under xdist), split by CI-measured seconds (`backend/tests/nightly_times.json`, re-measured on M62's code); every shard finished in 45-110 of its 180 minutes.
   - The weekly's long v4 and M43 30-year shards play their runs in two `play` jobs each and a judge job reads them (the same targets and readings as the unsplit shards); every weekly job finished in at most 192 of its 360 minutes.

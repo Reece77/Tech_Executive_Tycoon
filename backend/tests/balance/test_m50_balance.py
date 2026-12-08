@@ -13,7 +13,7 @@ from math import inf
 import pytest
 
 from tst.balance import m50
-from tst.balance.known_misses import Reading, verdict
+from tst.balance.known_misses import Reading, known_text, verdict
 
 
 def judge(r: m50.Reading) -> Reading:
@@ -37,17 +37,14 @@ def test_60_3_targets_2_and_3() -> None:
     text = m50.table(readings)
     print(text)
     assert readings
-    from tst.balance.known_misses import known_miss
-
     # M61 (Reece, 2026-12-02): the crisis-rounds reading is judged against its known miss
     # (M50.T2.rounds); every other reading must hold. M67r-B (review 11 ruling 7): an
     # unmeasurable reading ("-", no ratio) fails like a miss beyond every bound
     judged = [judge(r) for r in readings]
     failed = [r for r in judged if verdict(r) == "fail"]
     assert not failed, text
-    known = [known_miss(r.target) for r in judged if verdict(r) == "known"]
-    if known:
-        pytest.xfail("; ".join(f"KNOWN MISS ({k.owner}): {k.reason}" for k in known if k))
+    if any(verdict(r) == "known" for r in judged):
+        pytest.xfail(known_text(judged))  # M67r-B: with each reading
 
 
 def test_an_unmeasurable_row_fails() -> None:

@@ -74,3 +74,32 @@ Owners:
 6. **#38 for Reece** (default, pending his answer): an expired contract rolls on month by month at current pay. Each overdue month costs −1 morale (to −6) and raises the leaving chance. A renewal can't cut pay below current unless the person agrees in the talk, so Skip never cuts pay.
 7. **M50's failures clause (#23):** an unmeasurable row fails. M67 re-measures it on seeds 1–30; if it is still unmeasurable, it stops and asks for a re-band.
 8. **Known misses:** only unmerged milestones can own a row (the owner check reads the roadmap). Every row carries a number. `M51.T2.hard_rivals` is removed if it passes on M67r-B's nightly.
+
+## Resolution, lane B (M67r-B)
+
+Each item's fix, and the test that reproduces it (`docs/tasks/M67r-B-review-11-hidden-values-and-conversations.md`, Decisions made):
+
+| # | Resolution |
+| --- | --- |
+| 1 | Fixed. Untold approaches are filtered from intelligence, headlines (facts and prompt) and the CLI; the stance event is recorded on disclosure only. Harness arm: the untold approach; `test_the_poaching_stance_event_waits_for_disclosure` |
+| 2 | Fixed. Retention, Skip and the counter preview read the shown offer band's middle (ruling 2). Harness arm `PoachApproach.offer_cents`; `test_retention_and_the_counter_preview_read_the_band_not_the_offer` |
+| 3 | Fixed. A contract's opening, ranges, prompt and Skip come from the public projection (stated wishes, shown morale, the shown loyalty range's middle). Skip is rounded to the shown step in the counterpart's favour. Harness arms on ambitions, personality and `Hidden.medians`; `test_a_contracts_shown_numbers_ignore_ambitions_and_loyalty` |
+| 4 | Fixed. The relation score moves only the reservation; the shown side reads the observed stance events. Harness arm `Relation.score`; `test_the_hidden_relation_score_moves_only_the_reservation` |
+| 5 | Fixed (ruling 3). Ambition reasons are stored under the neutral `wishes`; morale terms come from label points, rounded; formulas §68.8 is corrected. Harness arms on ambitions and `Relationship.value`; `test_an_ambition_reason_is_neutral_unless_stated` |
+| 6 | Fixed. The lead's fee comes from `offer_fee_cents` in the check, the refusal and the inbox. Harness arm `CreativeLead.vision` |
+| 7 | Fixed. A one-to-one's effect is given in words in the inbox and the reasons. `test_a_one_to_ones_inbox_line_gives_directions_not_amounts` |
+| 8 | Fixed (lane B's part). Exact rational reservation and counter floor; the offer band is in integers; the `DEFERRED` row is cleared. `test_the_reservation_is_exact`, `test_the_offer_band_is_integer` |
+| 9 | Fixed. The draw is keyed by `stream_key(rival.id, rival_key)`. `test_told_or_not_is_keyed_by_the_rivals_stable_identity` |
+| 15 | Fixed (API and engine). Contract talks for hire and poach open through `/negotiations` (`kind: contract`); M66 wires the button. `test_hire_and_poach_contract_talks_open_and_finish_through_the_api` |
+| 16 | Fixed. The charge goes to the reservation's month, in one transaction with the reservation; settlement is idempotent; every spend write holds the folder lock; the output bound is sim-core's. `tests/unit/test_m67r_b_budget.py` |
+| 17 | Fixed. Energy is checked when the talks open; a refused Skip rolls back and the talks stay open. `test_the_agreements_energy_is_checked_when_the_talks_open`, `test_a_refused_skip_rolls_back_and_the_talks_stay_open` |
+| 18 | Fixed. The cooldown is keyed by the deal; a raise reaching `below` x the market mid answers the request. `test_a_walked_renewal_does_not_block_the_raise_talk`, `test_a_plain_raise_that_meets_the_request_answers_it` |
+| 19 | Fixed. Chapter 3 names Zoho (data), and the hint's single answer is marketing. Chapter 5 counts only an acquisition agreed in talks. `tests/integration/test_m67r_b_tutorial.py`; M65's coached scripts |
+| 22 | Fixed (ruling 1). Every hidden field is marked; the generic harness (`tests/hidden/`) covers them all and fails on a planted leak |
+| 23 | Fixed (rulings 7 and 8), as follows. Unmeasurable rows fail. Owners come only from milestones the roadmap lists as not done. Every row carries a number. `M51.T2.hard_rivals` is re-owned to M67. There are rows for M46's listed capital, M31 T3 and M50's failures clause. A nightly `test_m62_balance.py` is added, and the target tools exit 1 on a miss |
+| 27 | Fixed. The CHANGELOG and M61's decision 6 name M57's MTN incumbent |
+| 30 | Fixed. Tutorial funding history matches the ledger, and ARR is seeded at the start. `test_each_chapter_opens_through_the_api_consistent_with_its_books` |
+| 31 | Fixed. Crash and race tests cover `contract`; the validator refuses currency and numbers in words, foreign symbols and the named claims. `tests/unit/test_m67r_b_conversations.py` |
+| 34 | Fixed. An API-level test per chapter, and an assertion that there are five |
+| 38 | Fixed as ruling 6's default: an expired contract rolls on, costs morale (−1 a month, to −6), and Skip never cuts pay. The leave multiplier is built; it is applied in `hiring/phases.py` once M67r-A merges (lane A's file) |
+| 39 | Fixed (the CLI path of #1): the CLI's rival, profile and news commands read `visible_moves`; the harness compares the CLI surfaces |
