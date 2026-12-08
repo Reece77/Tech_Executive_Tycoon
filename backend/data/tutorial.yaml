@@ -139,15 +139,16 @@ chapters:
         features: 150
         brand: 15
         segments: { smb: { price_dollars: 50, customers: 1500 }, mid_market: { price_dollars: 800, customers: 40 } }
-    undercut: { share: 0.5, quality: 60 }
+    undercut: { share: 0.5, quality: 60, company: Zoho } # M67r-B: the rival the coach names (review 11 item 19)
     goal: { kind: tutorial, text: "Answer the rival and grow your customers by 60%" }
     deadline: [2013, 12]
     steps:
       - key: respond
         text: Answer the rival
         hint: >-
-          Lower a price on Brightdesk, set a marketing budget, or take it into a segment the
-          rival does not sell to. Any of them is an answer; the best mix depends on your cash.
+          Answer with marketing: on Brightdesk's page, set a monthly budget of about a fifth
+          of its revenue. A price cut alone gives away revenue and won't win back enough
+          customers; if you cut a price, market as well.
         screen: competitors
         check: responded
       - key: grow
@@ -264,8 +265,9 @@ chapters:
       - key: buy
         text: Close an acquisition
         hint: >-
-          On Competitors, pick a startup small enough to integrate, start due diligence, then
-          make an offer or negotiate one. Closing takes a few months after the offer is agreed.
+          On Competitors, pick a startup small enough to integrate and start due diligence,
+          then choose Negotiate: settle the price in conversation with its founder (Skip takes
+          the median). A plain bid doesn't count here. Closing takes a few months.
         screen: competitors
         check: acquired
       - key: integrate

@@ -67,7 +67,7 @@ def test_no_outcome_beats_the_reservation(
     if neg.status == "open" and finish == "accept":
         neg = engine.accept_counter(neg)
     elif neg.status == "open" and finish == "skip":
-        neg = engine.skip(neg)
+        neg = engine.skip(neg, b)
     if neg.final is not None:
         assert engine.inside(neg, neg.final)
         # never past the reservation (its own share: a half no longer, the zone is skewed)

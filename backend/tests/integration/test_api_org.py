@@ -124,14 +124,15 @@ def test_three_level_org_from_the_api(make_api: Any) -> None:
 
 
 def test_founder_penalty_and_two_leads_remove_it(make_api: Any) -> None:
-    """Acceptance: 12 direct reports cost each employee 3.68 morale points of target; with
-    two capable leads the founder manages two and their teams manage the rest."""
+    """Acceptance: 12 direct reports cost each employee 3.68 morale points of target (shown
+    to one decimal place from M67r-B, ruling 3: -3.7); with two capable leads the founder
+    manages two and their teams manage the rest."""
     api = make_api(12, leaders=(2, 3))
     org = api.get(f"{BASE}/org")
     founder = next(m for m in org["managers"] if m["person_id"] == FOUNDER)
     assert (founder["span_limit"], len(founder["reports"]), founder["over_span"]) == (7, 12, True)
     flat = api.get(f"{BASE}/people/9/morale")
-    assert term(flat, "manager") == pytest.approx(-3.68, abs=5e-3)
+    assert term(flat, "manager") == -3.7  # -3.68, shown rounded (M67r-B, ruling 3)
     assert flat["manager_id"] == FOUNDER
 
     for name, lead, people in (("A", 2, range(4, 9)), ("B", 3, range(9, 14))):
@@ -270,9 +271,11 @@ def test_hiring_plans(make_api: Any) -> None:
 
 
 def test_hidden_teammate_tag_shows_only_as_other(make_api: Any) -> None:
-    """Acceptance: an unnoticed culture carrier's +2 is in "other", never named; once noticed
-    it appears as a teammate term. No response carries the hidden tag. (Until M6 this used a
-    toxic teammate; from M6 that tag acts through relationships, 16.7.)"""
+    """Acceptance: an unnoticed culture carrier's +2 is never named; once noticed it appears
+    as a teammate term. No response carries the hidden tag. (Until M6 this used a toxic
+    teammate; from M6 that tag acts through relationships, 16.7.) M67r-B (review 11 rulings 1
+    and 3): it no longer reaches "other" either, which showed +2 there whenever a hidden tag
+    was present; the page reads as it would without the tag."""
     api = make_api(3, p3="culture_carrier")
     api.post(f"{BASE}/org/units", {"kind": "team", "name": "Platform"}, 201)
     for pid in (2, 3):
@@ -280,7 +283,8 @@ def test_hidden_teammate_tag_shows_only_as_other(make_api: Any) -> None:
     breakdown = api.get(f"{BASE}/people/2/morale")
     keys = [t["key"] for t in breakdown["terms"]]
     assert all(not k.startswith("teammate:") for k in keys)
-    assert term(breakdown, "other") == pytest.approx(2.0)
+    outside = api.get(f"{BASE}/people/4/morale")  # not in the carrier's unit
+    assert term(breakdown, "other") == term(outside, "other") == 0  # no trace of the tag
     assert sum(t["value"] for t in breakdown["terms"]) == pytest.approx(breakdown["target"])
     for url in (f"{BASE}/people/2/morale", f"{BASE}/org", f"{BASE}/people", f"{BASE}/people/3"):
         assert "culture" not in json.dumps(api.get(url)), url

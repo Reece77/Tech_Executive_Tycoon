@@ -13,6 +13,7 @@ from tst.api.schemas.intelligence import (
 )
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
+from tst.sim.people.approaches import visible_moves
 from tst.sim.press.names import rival_ceo_name
 from tst.sim.rivals.models import RivalMove
 from tst.sim.rivals.setup import main_category
@@ -35,6 +36,9 @@ EVENT_WORDS = {
 
 
 def intelligence_out(state: GameState, data: LoadedData) -> IntelligenceOut:
+    # M67r-B (review 11 item 1): an approach the person did not tell of is no observed move:
+    # the moves, the guess and its index all read the moves the player has seen (68.7)
+    state = state.evolve(rival_moves=tuple(visible_moves(state, state.rival_moves)))
     b, gd = data.balance, data.game_data
     gb = b.strategy.guess
     rng = RngFactory(state.save_meta.master_seed)

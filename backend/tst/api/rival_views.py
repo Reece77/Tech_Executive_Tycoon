@@ -30,6 +30,7 @@ from tst.sim.calendar import format_turn
 from tst.sim.hiring.formulas import energy_cost
 from tst.sim.ledger import AccountCode, CurrencyCode
 from tst.sim.negotiation.deals import offer_band
+from tst.sim.people.ambitions import MID_TRAIT
 from tst.sim.people.approaches import visible_moves
 from tst.sim.people.formulas import potential_phrase
 from tst.sim.people.models import PA_KEY
@@ -356,15 +357,19 @@ def news_months(moves: list[RivalMove]) -> list[NewsMonthOut]:
 def band(
     state: GameState, approach: PoachApproach, data: LoadedData, salary: int | None = None
 ) -> str:
-    """The band from what the player knows: true salary, offer and options, the displayed
-    loyalty midpoint, morale exactly (15.6). Never the probability."""
+    """The band from what the player knows: true salary and options, the middle of the shown
+    offer band and of the displayed loyalty range (the scale's middle if none), morale exactly
+    (15.6). Never the probability. M67r-B (review 11 item 2): never the true offer or
+    loyalty."""
     employment = state.employment_of(approach.person_id)
     person = state.person(approach.person_id)
     reveal = state.reveal(state.player.id, person.id)
-    loyalty = None
+    loyalty = MID_TRAIT
     if reveal is not None:
         lo, hi = revealed_range(person, reveal, "loyalty")
         loyalty = (lo + hi) / 2
+    offer_lo, offer_hi = offer_band(approach.offer_cents)
+    approach = replace(approach, offer_cents=(offer_lo + offer_hi) // 2)
     view = state
     if salary is not None and employment is not None:
         view = with_employment(state, replace(employment, salary_cents=salary))

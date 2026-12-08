@@ -9,9 +9,10 @@ tst.api.negotiation_views list exactly what they read)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Final, Literal
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.negotiation.config import DealKind, MoveKind
 
 type Unit = Literal["cents", "bp"]
@@ -71,26 +72,35 @@ class DealRef:
     key: tuple[int, ...]  # the deal's stream key after the kind index (ADR-0013)
     subject: str
     terms: tuple[TermSpec, ...]
-    medians: tuple[int, ...]
+    medians: tuple[int, ...] = field(metadata=HIDDEN)
     counterpart: Counterpart
     facts: tuple[str, ...]  # public facts the player may cite (a `justify` names one)
-    zones: tuple[tuple[int, int], ...] | None = None
+    zones: tuple[tuple[int, int], ...] | None = field(default=None, metadata=HIDDEN)
+    # M67r-B (review 11 ruling 2): the same from what the player can see (a shown band's
+    # middle, the observed stance, stated wishes, a shown trait's middle); None = `medians`
+    # and `zones` read nothing hidden. The opening, ranges and Skip come from these; the true
+    # `medians` and `zones` give the reservation, the acceptance check's only.
+    public_medians: tuple[int, ...] | None = None
+    public_zones: tuple[tuple[int, int], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class Hidden:
     """The counterpart's hidden values (58.2). Never shown, never in a prompt."""
 
-    aspiration: tuple[int, ...]
-    reservation: tuple[int, ...]
-    medians: tuple[int, ...]
-    patience: int
-    priorities: tuple[float, ...]
-    openness: float
-    offsets: tuple[float, ...]
-    skill: float  # the negotiator's factor from true skills (58.3)
+    aspiration: tuple[int, ...] = field(metadata=HIDDEN)
+    reservation: tuple[int, ...] = field(metadata=HIDDEN)
+    medians: tuple[int, ...] = field(metadata=HIDDEN)
+    patience: int = field(metadata=HIDDEN)
+    priorities: tuple[float, ...] = field(metadata=HIDDEN)
+    openness: float = field(metadata=HIDDEN)
+    offsets: tuple[float, ...] = field(metadata=HIDDEN)
+    skill: float = field(metadata=HIDDEN)  # the negotiator's factor from true skills (58.3)
     # M57r-B: each round's concession factor's draw, in [-1, 1) (empty in talks opened before)
-    jitter: tuple[float, ...] = ()
+    jitter: tuple[float, ...] = field(default=(), metadata=HIDDEN)
+    # M67r-B (ruling 2): the reservation as the player could estimate it, the shown ranges'
+    # centre (empty in talks opened before: the true reservation, as then)
+    public_reservation: tuple[int, ...] = field(default=(), metadata=HIDDEN)
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,8 +137,9 @@ class Negotiation:
     facts: tuple[str, ...]
     persona: tuple[str, ...]  # the negotiator's public persona traits that count (32.4)
     hidden: Hidden
-    level: float  # HIDDEN: the counterpart's demand, 1 = its aspiration, 0 = its reservation
-    patience_left: int  # HIDDEN
+    # HIDDEN: the counterpart's demand, 1 = its aspiration, 0 = its reservation
+    level: float = field(metadata=HIDDEN)
+    patience_left: int = field(metadata=HIDDEN)  # HIDDEN
     counter: tuple[int, ...]  # its offer as shown
     opening: tuple[int, ...]  # its first offer as shown
     offer: tuple[int, ...] | None = None  # the player's last offer

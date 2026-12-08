@@ -12,9 +12,10 @@ import pickle
 from pathlib import Path
 
 from tst.balance import m43a
+from tst.balance.report import exit_code
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--seeds", default="1-10")
@@ -26,8 +27,10 @@ def main() -> None:
     results = m43a.run_all(args.jobs, seeds, args.turns)
     if args.save:
         args.save.write_bytes(pickle.dumps(results))
-    print(m43a.report(results))
+    text = m43a.report(results)
+    print(text)
+    return exit_code(text)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -170,7 +170,10 @@ def fallback_text(
     """(template text, facts) for a read-only text (16.8)."""
     company = state.player
     if kind == "headlines":
-        moves = [m for m in state.rival_moves if m.turn == turn and m.detail]
+        from tst.sim.people.approaches import visible_moves
+
+        # M67r-B (review 11 item 1): never an approach the player was not told of
+        moves = [m for m in visible_moves(state, state.rival_moves) if m.turn == turn and m.detail]
         lines = [m.detail for m in moves[:3]]  # news details already name the rival
         facts = lines or [f"A quiet month for software companies; {company.name} kept working."]
         text = "\n".join(

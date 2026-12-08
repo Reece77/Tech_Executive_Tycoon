@@ -4,8 +4,10 @@ reach the API (28.8)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
+
+from tst.sim.hidden import HIDDEN
 
 type Problem = Literal["tech_debt", "key_person_risk", "customer_concentration"]
 PROBLEMS: tuple[Problem, ...] = ("tech_debt", "key_person_risk", "customer_concentration")
@@ -55,7 +57,7 @@ class TargetFile:
     blocked_until: int | None = None  # no new bid before this turn (talks ended, tender failed)
     # M15b (negotiation, playtest 3): the counter before rounding (hidden), the rounds of
     # counters so far, and the lowballs that used up the target's patience
-    counter_exact: int | None = None
+    counter_exact: int | None = field(default=None, metadata=HIDDEN)
     rounds: int = 0
     strikes: int = 0
 
@@ -80,7 +82,8 @@ class Deal:
     review_end_turn: int | None = None
     combined_share: float = 0.0  # the highest S_c (shown: the review is public)
     market: str = ""  # the market that share is in, "category/segment/region"
-    blocked_draw: float | None = None  # the review's uniform, hidden; blocked if below p
+    # the review's uniform, hidden; blocked if below p
+    blocked_draw: float | None = field(default=None, metadata=HIDDEN)
     remedy_product_id: int | None = None  # the overlapping product a remedy would divest
     own_remedy_product_id: int | None = None  # M15b: the acquirer's own overlapping product
     mode: Mode | None = None  # chosen at closing

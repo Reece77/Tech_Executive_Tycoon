@@ -12,13 +12,15 @@ says who is across the table:
 - `counter`: an employee with a rival's approach the player knows of.
 
 The reservation and the person's ambitions, morale and loyalty behind it are HIDDEN: they go
-to the engine as the deal's zone (`DealRef.zones`) and nowhere else."""
+to the engine as the deal's zone (`DealRef.zones`) and nowhere else. The opening, ranges and
+Skip come from the same formula on what the player sees (`public_inputs`, M67r-B ruling 2)."""
 
 from __future__ import annotations
 
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from typing import TYPE_CHECKING, Any, Final, Literal
 
 from simcore.kernel.money import Cents, format_money
@@ -71,6 +73,27 @@ def renewal_due(state: GameState, person_id: int, balance: Balance) -> bool:
         and e.status == "active"
         and state.turn >= until
     )
+
+
+def months_overdue(state: GameState, person_id: int, balance: Balance) -> int:
+    """Months the person's contract has run on past its end without a renewal (ruling 6:
+    it rolls on month by month at current pay); 0 for anyone not on the player's staff."""
+    if not renewal_due(state, person_id, balance):
+        return 0
+    until = contract_until(state, person_id, balance)
+    assert until is not None
+    return state.turn - until
+
+
+def overdue_leave_factor(state: GameState, person_id: int, balance: Balance) -> float:
+    """Ruling 6: the resignation chance x (1 + overdue_leave x months overdue), the months
+    capped where the morale cost stops."""
+    cfg = balance.careers.contract
+    months = months_overdue(state, person_id, balance)
+    if not months:
+        return 1.0
+    cap = math.ceil(cfg.overdue_morale_max / cfg.overdue_morale) if cfg.overdue_morale else 0
+    return 1.0 + cfg.overdue_leave * min(months, cap)
 
 
 def _occasion(params: Params) -> Occasion:
@@ -185,6 +208,74 @@ def market_value(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class Inputs:
+    """What 68.6's reservation reads about the person: the true values (HIDDEN, the
+    acceptance check's) or the public ones (`public_inputs`, the opening's, ranges' and
+    Skip's: M67r-B, review 11 ruling 2)."""
+
+    ambitions: tuple[str, ...]
+    morale: float | None  # None: none to read (a hire), counted at the midpoint
+    loyalty: float
+
+
+def true_inputs(
+    state: GameState, pid: int, occasion: Occasion, rng: RngFactory, balance: Balance
+) -> Inputs:
+    """HIDDEN: the stored ambitions, the morale here (a poach candidate's at the rival, 68.7;
+    a hire has none) and true loyalty."""
+    from tst.sim.people.ambitions import ambitions_of
+
+    morale = state.person_state(pid).morale if occasion != "hire" else None
+    loyalty = state.person(pid).personality["loyalty"]
+    return Inputs(ambitions_of(state, pid, rng, balance), morale, loyalty)
+
+
+def public_inputs(state: GameState, pid: int, occasion: Occasion) -> Inputs:
+    """What the player sees: only the ambitions the person has stated (68.2), their morale if
+    they work here (a candidate's is not shown), and the middle of the loyalty range the
+    company is shown (the scale's middle if none)."""
+    from tst.sim.people.ambitions import MID_TRAIT
+    from tst.sim.people.reveal import revealed_range
+
+    record = state.careers.record(pid)
+    stated = record.stated if record is not None and occasion in EMPLOYEE_OCCASIONS else ()
+    morale = state.person_state(pid).morale if occasion in EMPLOYEE_OCCASIONS else None
+    reveal = state.reveal(state.player.id, pid)
+    loyalty = MID_TRAIT
+    if reveal is not None:
+        lo, hi = revealed_range(state.person(pid), reveal, "loyalty")
+        loyalty = (lo + hi) / 2
+    return Inputs(stated, morale, loyalty)
+
+
+def _q(x: float) -> Fraction:
+    """A tunable or a trait as an exact rational (a balance value as its decimal)."""
+    return Fraction(str(x))
+
+
+def share_fraction(
+    inputs: Inputs, occasion: Occasion, package: Package, balance: Balance
+) -> Fraction:
+    """R / V = clamp(1 + money + mood + loyalty + occasion - package, r_clamp) (68.6), exact
+    (M67r-B, review 11 item 8: a float product decided a cent)."""
+    from tst.sim.people.ambitions import MID_TRAIT, TRAIT_SPAN
+
+    cfg = balance.careers.contract
+    ambitions = inputs.ambitions
+    morale = inputs.morale if inputs.morale is not None else cfg.morale_mid
+    mood = _q(cfg.morale_weight) * (_q(cfg.morale_mid) - _q(morale)) / 100
+    loyalty = -_q(cfg.loyalty_weight) * (_q(inputs.loyalty) - _q(MID_TRAIT)) / _q(TRAIT_SPAN)
+    money = _q(cfg.money_premium) if "money" in ambitions else Fraction(0)
+    package_part = Fraction(package.equity_bp, PCT_BP) * _q(cfg.equity_value)
+    if package.title:
+        package_part += _q(cfg.title_value[1 if "title" in ambitions else 0])
+    if package.term and "stability" in ambitions:
+        package_part += _q(cfg.term_value) * max(0, package.term // MONTHS_A_YEAR - 1)
+    share = 1 + money + mood + loyalty + _q(cfg.occasion[occasion]) - package_part
+    return max(_q(cfg.r_clamp.lo), min(_q(cfg.r_clamp.hi), share))
+
+
 def reservation_share(
     state: GameState,
     pid: int,
@@ -193,25 +284,53 @@ def reservation_share(
     rng: RngFactory,
     balance: Balance,
 ) -> float:
-    """HIDDEN. R / V = clamp(1 + money + mood + loyalty + occasion - package, r_clamp)."""
-    from tst.sim.people.ambitions import MID_TRAIT, TRAIT_SPAN, ambitions_of
+    """HIDDEN. R / V from the person's true ambitions, morale and loyalty."""
+    inputs = true_inputs(state, pid, occasion, rng, balance)
+    return float(share_fraction(inputs, occasion, package, balance))
 
-    cfg = balance.careers.contract
-    ambitions = ambitions_of(state, pid, rng, balance)
-    person = state.person(pid)
-    # an employee's morale here, a poach candidate's at the rival (68.7); a hire has none
-    morale = state.person_state(pid).morale if occasion != "hire" else None
-    mood = cfg.morale_weight * (cfg.morale_mid - (morale if morale is not None else cfg.morale_mid))
-    loyalty = -cfg.loyalty_weight * (person.personality["loyalty"] - MID_TRAIT) / TRAIT_SPAN
-    money = cfg.money_premium if "money" in ambitions else 0.0
-    # money-exact: ratio (an equity grant's worth as a share of salary)
-    package_part = package.equity_bp / PCT_BP * cfg.equity_value
-    if package.title:
-        package_part += cfg.title_value[1 if "title" in ambitions else 0]
-    if package.term and "stability" in ambitions:
-        package_part += cfg.term_value * max(0, package.term // MONTHS_A_YEAR - 1)
-    share = 1 + money + mood / 100 + loyalty + cfg.occasion[occasion] - package_part
-    return max(cfg.r_clamp.lo, min(cfg.r_clamp.hi, share))
+
+@dataclass(frozen=True, slots=True)
+class Reservation:
+    """A contract talk's subject and its reservation, true (HIDDEN) and as the player could
+    estimate it (`public`, from `public_inputs` and the shown offer band's middle)."""
+
+    occasion: Occasion
+    pid: int
+    package: Package
+    value: Cents
+    true: Cents
+    public: Cents
+
+
+def reservation_of(
+    state: GameState,
+    params: Params,
+    rng: RngFactory,
+    balance: Balance,
+    data: GameData,
+) -> Reservation:
+    """(occasion, person, package, V, R, public R) for a contract talk's parameters."""
+    from tst.sim.negotiation.actions import pending_approach
+    from tst.sim.negotiation.deals import offer_band
+
+    occasion, pid = subject_of(state, params)
+    if occasion == "renewal" and not renewal_due(state, pid, balance):
+        raise NegotiationRuleError("their contract has not come up for renewal")
+    package = package_of(params, balance)
+    check_package(state, occasion, pid, package)
+    v = market_value(state, pid, occasion, package.title, balance, data)
+    true = share_fraction(
+        true_inputs(state, pid, occasion, rng, balance), occasion, package, balance
+    )
+    seen = share_fraction(public_inputs(state, pid, occasion), occasion, package, balance)
+    r, public = math.ceil(v * true), math.ceil(v * seen)  # exact: rationals (item 8)
+    if occasion == "counter":
+        counter = _q(balance.careers.contract.counter_share)
+        offer = pending_approach(state, int(params["approach_id"])).offer_cents
+        lo, hi = offer_band(offer)
+        r = max(r, math.ceil(offer * counter))
+        public = max(public, math.ceil(Fraction(lo + hi, 2) * counter))
+    return Reservation(occasion, pid, package, v, r, public)
 
 
 def reservation_cents(
@@ -222,21 +341,37 @@ def reservation_cents(
     data: GameData,
 ) -> tuple[Occasion, int, Package, Cents, Cents]:
     """HIDDEN. (occasion, person, package, V, R) for a contract talk's parameters."""
-    from tst.sim.negotiation.actions import pending_approach
+    res = reservation_of(state, params, rng, balance, data)
+    return res.occasion, res.pid, res.package, res.value, res.true
 
-    occasion, pid = subject_of(state, params)
-    if occasion == "renewal" and not renewal_due(state, pid, balance):
-        raise NegotiationRuleError("their contract has not come up for renewal")
-    package = package_of(params, balance)
-    check_package(state, occasion, pid, package)
-    v = market_value(state, pid, occasion, package.title, balance, data)
-    share = reservation_share(state, pid, occasion, package, rng, balance)
-    r = math.ceil(v * share)  # money-exact: a share of V (68.6)
-    if occasion == "counter":
-        offer = pending_approach(state, int(params["approach_id"])).offer_cents
-        floor = math.ceil(offer * balance.careers.contract.counter_share)  # money-exact: share
-        r = max(r, floor)
-    return occasion, pid, package, v, r
+
+def agreement_energy(state: GameState, params: Params, balance: Balance) -> int:
+    """The founder energy a contract talk's agreement spends: an offer for a hire or a poach;
+    a raise (and a promotion, for a title) for an employee. Checked when the talks open, so
+    Skip, always available (ADR-0023 point 5), isn't refused for energy (M67r-B, item 17)."""
+    from tst.sim.hiring.formulas import energy_cost
+
+    occasion = str(params.get("occasion", ""))
+    if occasion in CANDIDATE_OCCASIONS:
+        return energy_cost("offer", balance)
+    cost = energy_cost("give_raise", balance)
+    if bool(params.get("title", False)):
+        cost += energy_cost("promote", balance)
+    return cost
+
+
+def check_agreement_energy(
+    state: GameState, actor_id: int, params: Params, balance: Balance
+) -> None:
+    """Raise InsufficientEnergyError if the actor can't pay for the agreement this month."""
+    from tst.sim.errors import InsufficientEnergyError
+
+    energy = state.person_state(actor_id).energy
+    need = agreement_energy(state, params, balance)
+    if energy is not None and energy < need:
+        raise InsufficientEnergyError(
+            f"agreeing this contract needs {need} energy; {energy} left this month"
+        )
 
 
 # --- Agreement and walk-away (68.6) ---------------------------------------------------------

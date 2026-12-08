@@ -48,13 +48,20 @@ def load_modes(
     )
 
 
+def _mode_key(mode: GameMode | None) -> tuple[GameMode | None, tuple[int, ...]]:
+    """The mode as written: its compared fields and M67r-B's `talked_targets` (left out of
+    the mode's equality so the M30 digest is unchanged)."""
+    return mode, mode.talked_targets if mode is not None else ()
+
+
 def sync_modes(
     session: Session, old: GameState, new: GameState, has_table: Callable[[Session, Any], bool]
 ) -> None:
     """Append new scores and rankings (they are never changed) and write the mode."""
-    if (old.scores, old.mode, old.rankings, old.quarter_marks, old.ventures) == (
+    mode_old, mode_new = _mode_key(old.mode), _mode_key(new.mode)
+    if (old.scores, mode_old, old.rankings, old.quarter_marks, old.ventures) == (
         new.scores,
-        new.mode,
+        mode_new,
         new.rankings,
         new.quarter_marks,
         new.ventures,
@@ -70,7 +77,7 @@ def sync_modes(
         for s in new.scores
         if (s.company_id, s.turn) not in known
     )
-    if new.mode != old.mode:
+    if mode_new != mode_old:
         if new.mode is None:
             session.execute(delete(GameModeRow))
         else:

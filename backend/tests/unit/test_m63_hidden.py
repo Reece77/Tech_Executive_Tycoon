@@ -12,7 +12,7 @@ from pathlib import Path
 from tests.helpers import fresh_game, make_person, with_employee
 from tst.api import careers_views, org_views
 from tst.loader import load_all
-from tst.sim.negotiation import deals
+from tst.sim.negotiation import deals, engine
 from tst.sim.people.ambitions import put_record
 from tst.sim.people.career_phase import careers_month
 from tst.sim.people.mentoring import chemistry_factors
@@ -61,20 +61,40 @@ def _shown(state: GameState, pid: int) -> list[str]:
 
 
 def _contract_public(state: GameState, pid: int) -> str:
+    """The talk's public reference and, M67r-B (review 11 item 22), what the player sees once
+    it opens: the opening, the revealed range and Skip's terms."""
+    rng = RngFactory(state.save_meta.master_seed)
     deal = deals.deal_for(
         state, "contract", {"occasion": "renewal", "person_id": pid},
-        RngFactory(state.save_meta.master_seed), {}, B, D,  # type: ignore[arg-type]
+        rng, {}, B, D,  # type: ignore[arg-type]
     )  # fmt: skip
     r = deal.ref
-    return repr((r.subject, r.terms, r.counterpart, r.facts))
+    neg = engine.open_negotiation(r, rng, state.turn, 1.0, (), 0, B)
+    shown = (
+        neg.opening,
+        engine.revealed(neg, B.negotiation),
+        engine.skip(neg, B.negotiation).final,
+    )
+    return repr((r.subject, r.terms, r.counterpart, r.facts, shown))
+
+
+def _unrevealed(state: GameState, pid: int) -> GameState:
+    """No range of the person shown (the loyalty a talk reads is then the scale's middle)."""
+    return state.evolve(reveals=tuple(r for r in state.reveals if r.person_id != pid))
 
 
 def test_ambitions_change_nothing_shown() -> None:
-    """('money',) and ('money', 'learning') give the same W_amb in a record's first month
-    (learning reads 0 before a year's mark), so nothing shown may differ."""
+    """M67r-B (review 11 item 22): ambitions whose W_amb and reservation differ ('money'
+    against 'impact'; the old pair was chosen to give equal W_amb), so the test fails if
+    either reaches what is shown."""
     state, (pid, *_rest) = _team()
     a = _plant_ambitions(state, pid, ("money",))
-    b = _plant_ambitions(state, pid, ("money", "learning"))
+    b = _plant_ambitions(state, pid, ("impact",))
+    rng = RngFactory(state.save_meta.master_seed)
+    params = {"occasion": "renewal", "person_id": pid}
+    da = deals.deal_for(a, "contract", params, rng, {}, B, D)  # type: ignore[arg-type]
+    db = deals.deal_for(b, "contract", params, rng, {}, B, D)  # type: ignore[arg-type]
+    assert da.ref.zones != db.ref.zones  # the pair differs where it is hidden
     assert _shown(a, pid) == _shown(b, pid)
     assert _contract_public(a, pid) == _contract_public(b, pid)
 
@@ -107,6 +127,9 @@ def test_loyalty_changes_nothing_in_the_career_views() -> None:
 
     a, b = with_loyalty(4.0), with_loyalty(17.0)
     assert careers_views.career_out(a, pid, LOADED) == careers_views.career_out(b, pid, LOADED)
+    # M67r-B (review 11 item 22): loyalty reaches the reservation, never the talk's opening,
+    # range or Skip (with no range shown, both read the scale's middle)
+    a, b = _unrevealed(a, pid), _unrevealed(b, pid)
     assert _contract_public(a, pid) == _contract_public(b, pid)
 
 
@@ -125,3 +148,5 @@ def test_chemistry_shows_labels_not_values() -> None:
     assert careers_views.chemistry_out(a, LOADED) == careers_views.chemistry_out(b, LOADED)
     for pid in (x, y):
         assert careers_views.career_out(a, pid, LOADED) == careers_views.career_out(b, pid, LOADED)
+        # M67r-B (review 11 item 5): the morale page's relationships term, from the labels
+        assert _shown(a, pid) == _shown(b, pid)

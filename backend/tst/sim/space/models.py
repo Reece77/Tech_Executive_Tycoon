@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.space.config import ConstellationKind, ReuseLevel
 
 
@@ -144,7 +145,7 @@ class SpaceWorld:
     `terminals`: user terminals made by the player, all time (the cost's learning curve)."""
 
     growth: tuple[tuple[int, float], ...] = ()
-    debris_turn: int | None = None
+    debris_turn: int | None = field(default=None, metadata=HIDDEN)
     terminals: float = 0.0
 
     def growth_of(self, year: int) -> float | None:

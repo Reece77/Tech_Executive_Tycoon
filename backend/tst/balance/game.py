@@ -128,12 +128,41 @@ class Game:
                 for line in e.lines
             ]
 
+    def renew_contracts(self) -> None:
+        """M67r-B (ruling 6; CLAUDE.md section 9 rule 2): a contract that has run out costs its
+        holder morale each month, so every script renews each one when it falls due, as a
+        sensible player would: the renewal talk opened and closed by Skip (the median outcome,
+        58.4). After the script's own actions, so it spends only the energy they left; a refused
+        renewal (no energy) is tried again next month."""
+        from tst.sim.negotiation import deals, engine
+        from tst.sim.people.contracts import renewal_due
+
+        b, d = self.loaded.balance, self.loaded.game_data
+        due = [
+            e.person_id for e in self.state.staff(PLAYER) if renewal_due(self.state, e.person_id, b)
+        ]
+        if not due:
+            return
+        rng = RngFactory(self.state.save_meta.master_seed)
+        skills, persona = deals.negotiator(self.state, b)
+        skill = engine.skill_factor(skills, b.negotiation)
+        for pid in due:
+            params = {"occasion": "renewal", "person_id": pid}
+            try:
+                deal = deals.deal_for(self.state, "contract", params, rng, self.balances, b, d)
+            except SimError:
+                continue
+            neg = engine.open_negotiation(deal.ref, rng, self.state.turn, skill, persona, 0, b)
+            terms = engine.skip_terms(neg, b.negotiation)
+            self.act(deals.agreement(deal, terms, self.founder_id, deal.ref.terms[0].base))
+
     def turn(self) -> None:
         """Answer an open critical event with its first choice, play the month, write the
         next month's events and record the month end."""
         for event in self.state.open_events(PLAYER):
             if event.severity == "critical" and event.status == "open":
                 self.act(ChooseEvent(self.founder_id, event.id, event.choices[0].key))
+        self.renew_contracts()
         types = {a.code: a.type for a in self.loaded.game_data.accounts}
         turn = self.state.turn
         result = advance_turn(

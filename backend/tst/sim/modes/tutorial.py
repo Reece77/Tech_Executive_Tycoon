@@ -19,7 +19,7 @@ from tst.sim.errors import InvalidModeError
 from tst.sim.ledger import LedgerBalances
 from tst.sim.modes.tutorial_config import TUTORIAL_PREFIX, TutorialChapter, TutorialStep
 from tst.sim.products.models import SELLING, Product
-from tst.sim.state import GameState, public_of, with_product_segment
+from tst.sim.state import GameState, public_of, with_company, with_product_segment
 
 CENTS_A_DOLLAR: Final = 100  # tunable-exempt: cents in a dollar
 MONTHS_A_YEAR: Final = 12  # tunable-exempt: calendar
@@ -131,7 +131,13 @@ def step_done(
         return confidence is not None and confidence >= balance.ipo.board_min_confidence
     if kind == "listed":
         return public_of(state, cid) is not None
-    closed = [a for a in state.acquisitions if a.acquirer_id == cid and a.closed_turn >= start_turn]
+    # M67r-B (review 11 item 19): only an acquisition agreed in a negotiation counts
+    talked = state.mode.talked_targets if state.mode is not None else ()
+    closed = [
+        a
+        for a in state.acquisitions
+        if a.acquirer_id == cid and a.closed_turn >= start_turn and a.target_id in talked
+    ]
     if kind == "acquired":
         return bool(closed)
     return any(a.mode == "integrate" for a in closed)  # integrated
@@ -200,26 +206,69 @@ def coach_line(ch: TutorialChapter, done: tuple[StepState, ...]) -> str:
 # --- The start -------------------------------------------------------------------------------
 
 
-def apply_start(state: GameState, key: str, data: GameData) -> GameState:
-    """Chapter 3's scripted rival (`undercut`): the rival product with the most customers in
-    the first product's category, priced at `share` of the player's start price in every
-    segment both sell to (and at `quality`, if given). Other chapters: unchanged."""
-    ch = chapter(data, key)
-    if ch.undercut is None or not ch.products:
-        return state
-    spec = ch.products[0]
-    rivals = [
+def _rivals(state: GameState, ch: TutorialChapter) -> list[Product]:
+    category = ch.products[0].category
+    return [
         p
         for p in state.products
-        if p.company_id != state.player.id and p.category == spec.category and p.status in SELLING
+        if p.company_id != state.player.id and p.category == category and p.status in SELLING
     ]
-    if not rivals:
-        return state
+
+
+def undercut_of(state: GameState, ch: TutorialChapter) -> Product | None:
+    """Chapter 3's undercut rival product, the same at the start and at any month after
+    (M67r-B, review 11 item 19): the named company's product in the first product's category;
+    else the rival product with the most customers in the segments the player sells to, among
+    those priced in one of them (a product with no priced shared segment is never chosen)."""
+    if ch.undercut is None or not ch.products:
+        return None
+    spec = ch.products[0]
+    rivals = _rivals(state, ch)
+    named = ch.undercut.company
+    if named is not None:
+        for p in sorted(rivals, key=lambda p: p.id):
+            if state.company(p.company_id).name == named:
+                return p
+
+    def priced(p: Product) -> bool:
+        return any(
+            s.segment in spec.segments and s.price_cents is not None
+            for s in state.segments_of(p.id)
+        )
 
     def shared(p: Product) -> float:
         return sum(s.customers for s in state.segments_of(p.id) if s.segment in spec.segments)
 
-    rival = max(rivals, key=lambda p: (shared(p), -p.id))
+    candidates = [p for p in rivals if priced(p)]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda p: (shared(p), -p.id))
+
+
+def _seed_arr(state: GameState) -> GameState:
+    """M67r-B (review 11 item 30): the start month's MRR as the history's first month, so ARR
+    (and the Fundraising tab's gate) reads the chapter's revenue before a month has played."""
+    from tst.sim.org.pitches import product_mrr
+
+    player = state.player
+    mrr = sum(
+        product_mrr(state, p.id) for p in state.company_products(player.id) if p.status == "live"
+    )
+    if not mrr or player.mrr_history:
+        return state
+    return with_company(state, replace(player, mrr_history=(mrr,)))
+
+
+def apply_start(state: GameState, key: str, data: GameData) -> GameState:
+    """Every chapter: ARR seeded at the start (`_seed_arr`). Chapter 3's scripted rival
+    (`undercut`, `undercut_of`), priced at `share` of the player's start price in every segment
+    both sell to (and at `quality`, if given)."""
+    ch = chapter(data, key)
+    state = _seed_arr(state)
+    rival = undercut_of(state, ch)
+    if rival is None or ch.undercut is None:
+        return state
+    spec = ch.products[0]
     cut = ch.undercut
     for seg in state.segments_of(rival.id):
         mine = spec.segments.get(seg.segment)
@@ -234,22 +283,8 @@ def apply_start(state: GameState, key: str, data: GameData) -> GameState:
 
 
 def rival_of(state: GameState, data: GameData) -> Product | None:
-    """Chapter 3's rival as the coach names it: the cheapest rival product in the first
-    product's category, else None."""
+    """Chapter 3's rival as the coach names it: the product `apply_start` undercut."""
     ch = of_state(state, data)
-    if ch is None or ch.undercut is None or not ch.products:
+    if ch is None:
         return None
-    category = ch.products[0].category
-    rivals = [
-        p
-        for p in state.products
-        if p.company_id != state.player.id and p.category == category and p.status in SELLING
-    ]
-    if not rivals:
-        return None
-
-    def low(p: Product) -> int:
-        prices = [s.price_cents for s in state.segments_of(p.id) if s.price_cents is not None]
-        return min(prices) if prices else 0
-
-    return min(rivals, key=lambda p: (low(p), p.id))
+    return undercut_of(state, ch)

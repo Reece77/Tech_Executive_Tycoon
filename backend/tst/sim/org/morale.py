@@ -42,6 +42,7 @@ class MoraleTerms:
     ambitions: float = 0.0  # W_amb (M63, 68.3): the player's people only
     ambition_key: str = ""  # the ambition moving W_amb most (a morale reason, 68.8)
     memory: float = 0.0  # a broken promise remembered (M63, 68.5)
+    overdue: float = 0.0  # an expired contract running on (M67r-B, ruling 6; 68.6)
 
     @property
     def team_total(self) -> float:
@@ -66,6 +67,7 @@ class MoraleTerms:
             + self.founder
             + self.ambitions
             + self.memory
+            + self.overdue
             + self.events
         )
 
@@ -145,8 +147,8 @@ def _career_terms(
     data: GameData,
     crowded: set[int],
 ) -> MoraleTerms:
-    """W_amb from the person's stored ambitions (none before their first month's record) and
-    the memory of a broken promise (68.3, 68.5)."""
+    """W_amb from the person's stored ambitions (none before their first month's record), the
+    memory of a broken promise (68.3, 68.5) and an expired contract (ruling 6)."""
     from tst.sim.org.rules import is_remote
     from tst.sim.people.ambitions import ambition_term, facts_for
     from tst.sim.people.promises import remembers_broken
@@ -172,4 +174,20 @@ def _career_terms(
         data=data,
     )
     value, key = ambition_term(record.ambitions, facts, balance)
-    return replace(terms, ambitions=value, ambition_key=key, memory=memory)
+    return replace(
+        terms,
+        ambitions=value,
+        ambition_key=key,
+        memory=memory,
+        overdue=overdue_term(state, employment.person_id, balance),
+    )
+
+
+def overdue_term(state: GameState, person_id: int, balance: Balance) -> float:
+    """Ruling 6 (M67r-B): -overdue_morale a month since the contract ran out, to the max."""
+    from tst.sim.people.contracts import months_overdue
+
+    cfg = balance.careers.contract
+    return -min(
+        cfg.overdue_morale * months_overdue(state, person_id, balance), cfg.overdue_morale_max
+    )

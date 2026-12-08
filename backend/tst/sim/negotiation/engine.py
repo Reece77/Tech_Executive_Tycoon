@@ -133,30 +133,40 @@ def open_negotiation(
     asp: list[int] = []
     res: list[int] = []
     medians: list[int] = []
+    public_res: list[int] = []
     for t, term in enumerate(ref.terms):
+        side = 1 if term.wants == "lower" else -1  # the counterpart's aspiration's side
+        skew = Fraction(1) + Fraction(str(b.reservation_skew)) * Fraction(2 * skew_u[t] - 1)
         if ref.zones is not None:
-            a, r = ref.zones[t]
+            a_true, r = ref.zones[t]
+            pa, pr = ref.public_zones[t] if ref.public_zones is not None else (a_true, r)
             # M57r-B: the aspiration's distance from the given reservation x (1 +/- skew) by a
             # draw, so the opening no longer gives the reservation (a listed target's board
-            # bar was its opening / (1 + 2 x spread), review 10 F2)
-            skew = Fraction(1) + Fraction(str(b.reservation_skew)) * Fraction(2 * skew_u[t] - 1)
-            a = max(1, r + round(Fraction(a - r) * skew))
+            # bar was its opening / (1 + 2 x spread), review 10 F2). M67r-B (ruling 2): both
+            # from the public zone, so the opening reads nothing hidden.
+            a = max(1, pr + round(Fraction(pa - pr) * skew))
+            q = (a + pr) // 2
             asp.append(a)
-            res.append(r)
-            medians.append((a + r) // 2)
+            res.append(_no_harder(r, q, side))
+            medians.append(q)
+            public_res.append(pr)
             continue
         p = ref.medians[t]
+        q = ref.public_medians[t] if ref.public_medians is not None else p
         jitter = 1 + b.spread_jitter * (2 * spread_u[t] - 1)
-        half = Fraction(abs(p)) * Fraction(str(b.spread[ref.kind])) * Fraction(jitter)
-        floor = Fraction(abs(p) * b.min_spread_bp, BP)
-        d = max(1, round(max(half, floor)))
-        # the reservation's distance is skewed from the aspiration's (an asymmetric zone)
-        skew = Fraction(1) + Fraction(str(b.reservation_skew)) * Fraction(2 * skew_u[t] - 1)
-        d_res = max(1, round(Fraction(d) * skew))
-        side = 1 if term.wants == "lower" else -1
-        asp.append(p + side * d)
-        res.append(max(1, p - side * d_res))
-        medians.append(p)
+
+        def half_of(m: int, jitter: float = jitter) -> int:
+            half = Fraction(abs(m)) * Fraction(str(b.spread[ref.kind])) * Fraction(jitter)
+            return max(1, round(max(half, Fraction(abs(m) * b.min_spread_bp, BP))))
+
+        # the reservation's distance is skewed from the aspiration's (an asymmetric zone); the
+        # aspiration from the public median (ruling 2), the reservation from the true one
+        d_pub, d_true = half_of(q), half_of(p)
+        r = max(1, p - side * max(1, round(Fraction(d_true) * skew)))
+        asp.append(q + side * d_pub)
+        res.append(_no_harder(r, q, side))
+        medians.append(q)
+        public_res.append(max(1, q - side * max(1, round(Fraction(d_pub) * skew))))
     hidden = Hidden(
         aspiration=tuple(asp),
         reservation=tuple(res),
@@ -167,6 +177,7 @@ def open_negotiation(
         offsets=offsets,
         skill=skill,
         jitter=concession_draws,
+        public_reservation=tuple(public_res),
     )
     neg = Negotiation(
         kind=ref.kind,
@@ -185,6 +196,14 @@ def open_negotiation(
     )
     opening = shown_at(neg, 1.0, b)
     return replace(neg, counter=opening, opening=opening)
+
+
+def _no_harder(reservation: int, median: int, side: int) -> int:
+    """The true reservation, but never harder for the player than the public median (M67r-B,
+    ruling 2): what the player cannot see only ever makes a counterpart easier to talk down,
+    so the opening, ranges and Skip, all public, stay inside its zone. Equal to the true
+    reservation whenever nothing hidden prices the deal (the median is then the true one)."""
+    return min(reservation, median) if side == 1 else max(reservation, median)
 
 
 def nominal_zone(neg: Negotiation, t: int, b: NegotiationBalance) -> Fraction:
@@ -213,7 +232,9 @@ def revealed(neg: Negotiation, b: NegotiationBalance) -> tuple[tuple[int, int], 
         # a better negotiator sees it narrower: x (lo + hi - factor) ^ power (1.2 shows 0.8^p)
         skill = dmath.pow(b.skill.band.lo + b.skill.band.hi - h.skill, b.range.skill_power)
         start = Fraction(b.range.start * skill) * zone
-        centre = Fraction(h.reservation[t]) + Fraction(h.offsets[t] * b.range.centre) * start
+        # M67r-B (ruling 2): around the public estimate (the true reservation before)
+        r = h.public_reservation[t] if h.public_reservation else h.reservation[t]
+        centre = Fraction(r) + Fraction(h.offsets[t] * b.range.centre) * start
         narrowed = start * Fraction(dmath.pow(1 - b.range.narrow * h.openness, rounds))
         half = max(narrowed, Fraction(b.range.centre) * start, Fraction(b.range.floor) * zone)
         out.append(_outward(centre - half, centre + half, step_of(h.medians[t], b)))
@@ -405,13 +426,26 @@ def accept_counter(neg: Negotiation) -> Negotiation:
     return replace(neg, status="agreed", final=neg.counter)
 
 
-def skip(neg: Negotiation) -> Negotiation:
+def skip_terms(neg: Negotiation, b: NegotiationBalance) -> tuple[int, ...]:
+    """58.4's median outcome as Skip gives it (M67r-B, ruling 2): the public median rounded to
+    the shown step in the counterpart's favour (so inside its zone, whose reservation is never
+    harder than that median). Talks opened before M67r-B keep their exact median."""
+    h = neg.hidden
+    if not h.public_reservation:
+        return h.medians
+    return tuple(
+        _favour(term, Fraction(h.medians[t]), step_of(h.medians[t], b))
+        for t, term in enumerate(neg.terms)
+    )
+
+
+def skip(neg: Negotiation, b: NegotiationBalance) -> Negotiation:
     """58.4: the median outcome, today's terms, at any time while the talks are open."""
     from tst.sim.errors import NegotiationRuleError
 
     if neg.status != "open":
         raise NegotiationRuleError(f"these talks are over ({neg.status})")
-    return replace(neg, status="skipped", final=neg.hidden.medians)
+    return replace(neg, status="skipped", final=skip_terms(neg, b))
 
 
 def replay(

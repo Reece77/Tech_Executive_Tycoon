@@ -274,18 +274,42 @@ def start_mode(
     opening = list(opening_entries(world, balances, start_turn))
     equity = next((ln.account for e in starting for ln in e.lines if ln.account != CASH), None)
     if cash and equity is not None:
-        opening.insert(
-            0,
-            LedgerEntry.transfer(
-                turn=start_turn,
-                entity_id=player,
-                memo="Starting cash",
-                debit=CASH,
-                credit=equity,
-                amount=cash,
-            ),
-        )
+        for i, (account, amount) in enumerate(_starting_equity(world, spec, equity, cash)):
+            opening.insert(
+                i,
+                LedgerEntry.transfer(
+                    turn=start_turn,
+                    entity_id=player,
+                    memo="Starting cash",
+                    debit=CASH,
+                    credit=account,
+                    amount=amount,
+                ),
+            )
     return world, (*opening, *extra)
+
+
+def _starting_equity(
+    world: GameState, spec: ModeSpec, equity: str, cash: int
+) -> list[tuple[str, int]]:
+    """Where the starting cash is credited. M67r-B (review 11 item 30): a tutorial chapter's
+    preferred equity is what its closed rounds raised, the rest common equity, so the ledger
+    and the funding history agree (chapter 5 had $300M of preferred equity beside one $1.5M
+    seed). Other starts: all to the background's account, as before."""
+    from tst.sim.ledger import COMMON_EQUITY, PREFERRED_EQUITY
+    from tst.sim.modes import tutorial
+
+    tutorial_start = spec.kind == "scenario" and tutorial.is_tutorial_key(spec.scenario or "")
+    if not tutorial_start or equity != PREFERRED_EQUITY:
+        return [(equity, cash)]
+    raised = sum(
+        r.amount_cents or 0
+        for r in world.rounds
+        if r.company_id == world.player.id and r.status == "closed"
+    )
+    preferred = min(cash, raised)
+    split = [(PREFERRED_EQUITY, preferred), (COMMON_EQUITY, cash - preferred)]
+    return [(a, c) for a, c in split if c > 0]
 
 
 def _growth_delta(custom: CustomScenario | None) -> tuple[tuple[str, float], ...]:

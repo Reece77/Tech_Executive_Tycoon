@@ -9,9 +9,10 @@ import argparse
 import os
 
 from tst.balance import m34
+from tst.balance.report import exit_code
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", default="1-10")
     parser.add_argument("--workers", type=int, default=os.cpu_count() or 1)
@@ -21,8 +22,10 @@ def main() -> None:
     results = m34.run(seeds, args.workers)
     for r in results:
         print(r)
-    print(m34.report(results))
+    text = m34.report(results)
+    print(text)
+    return exit_code(text)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -8,6 +8,8 @@ these are the four that had no action taking terms:
 - `AgreeSettlement`: the regulator's settlement is chosen (the event's own `settle` answer) and
   its fine becomes the agreed one (the difference posted as a separate line).
 - `WalkAway`: the counterpart walked away (58.4): the deal is lost the way that deal is lost.
+- `AgreeAcquisition` (M67r-B): the acquisition's bid at the agreed price, as `BidForCompany`,
+  and the target recorded as agreed in talks (the tutorial's fifth chapter reads it).
 
 Each is set only by the negotiation service, which has checked the terms against the
 counterpart's zone; replays apply them from the decision log like any action."""
@@ -27,6 +29,7 @@ from tst.sim.ledger import CASH, FINES, LedgerBalances, LedgerEntry
 from tst.sim.log import inbox_item
 from tst.sim.negotiation.config import DealKind
 from tst.sim.rivals.models import PoachApproach
+from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
     target_file,
@@ -74,8 +77,19 @@ class WalkAway:
     kind: Literal["negotiation_walk_away"] = "negotiation_walk_away"
 
 
+@dataclass(frozen=True, slots=True)
+class AgreeAcquisition:
+    actor_id: int
+    target_id: int
+    price_cents: int
+    cash_share: float = 1.0
+    mode: str = "integrate"
+    kind: Literal["negotiation_acquisition"] = "negotiation_acquisition"
+
+
 type NegotiationAction = AgreeRetention | AgreeContractValue | AgreeSettlement | WalkAway
 ACTION_TYPES: Final[dict[str, type]] = {
+    "negotiation_acquisition": AgreeAcquisition,
     "negotiation_retention": AgreeRetention,
     "negotiation_contract": AgreeContractValue,
     "negotiation_settlement": AgreeSettlement,
@@ -259,3 +273,39 @@ def apply_negotiation(
             return _settle(state, action, balance, data, balances)
         case WalkAway():
             return _walk(state, action, balance, data, balances)
+
+
+def agree_acquisition(
+    state: GameState,
+    action: AgreeAcquisition,
+    rng: RngFactory,
+    balance: Balance,
+    data: GameData,
+    balances: LedgerBalances,
+) -> Outcome:
+    """The agreed price as the existing bid (28.3), every rule of it unchanged; once the
+    target has accepted, the target is recorded as agreed in talks (M67r-B, item 19)."""
+    from tst.sim.actions.mna import apply_mna
+    from tst.sim.mna.deals import BidForCompany
+    from tst.sim.mna.models import OPEN_DEALS
+
+    bid = BidForCompany(
+        action.actor_id,
+        action.target_id,
+        action.price_cents,
+        cash_share=action.cash_share,
+        mode=action.mode,  # type: ignore[arg-type]
+    )
+    out = apply_mna(state, bid, rng, balance, data, balances)
+    new = out.state
+    agreed = any(
+        d.target_id == action.target_id
+        and d.acquirer_id == new.player.id
+        and d.status in OPEN_DEALS
+        for d in new.deals
+    )
+    mode = new.mode
+    if agreed and mode is not None and action.target_id not in mode.talked_targets:
+        talked = tuple(sorted((*mode.talked_targets, action.target_id)))
+        new = new.evolve(mode=replace(mode, talked_targets=talked))
+    return Outcome(new, out.entries, out.log)

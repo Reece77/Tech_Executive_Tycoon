@@ -8,10 +8,12 @@ results, which the API may show. Ranges are stored as a centre and a half-width 
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Final, Literal
 
 from simcore.kernel import dmath
+
+from tst.sim.hidden import HIDDEN
 
 type ProjectStatus = Literal["active", "permitted", "refused", "sold", "relinquished", "lapsed"]
 type StageKey = Literal[
@@ -45,15 +47,21 @@ class GeoBlock:
 
     region: str
     index: int  # 0 .. geology.blocks_per_region - 1
-    depth_m: float  # to the top of the ore; empty blocks have one too (drilling costs)
-    true_commodity: str | None = None
-    true_kind: str | None = None
-    true_tonnage_mt: float = 0.0
-    true_grade: float = 0.0  # fraction of ore that is saleable product
-    true_recovery: float = 0.0
-    true_infra_km: float = 0.0
-    true_difficulty: float = 1.0  # permitting difficulty, x the region's permit years
-    true_sensitivity: float = 0.5  # tunable-exempt: a default; every block draws its own
+    # to the top of the ore; empty blocks have one too (drilling costs)
+    depth_m: float = field(metadata=HIDDEN)
+    true_commodity: str | None = field(default=None, metadata=HIDDEN)
+    true_kind: str | None = field(default=None, metadata=HIDDEN)
+    true_tonnage_mt: float = field(default=0.0, metadata=HIDDEN)
+    # fraction of ore that is saleable product
+    true_grade: float = field(default=0.0, metadata=HIDDEN)
+    true_recovery: float = field(default=0.0, metadata=HIDDEN)
+    true_infra_km: float = field(default=0.0, metadata=HIDDEN)
+    # permitting difficulty, x the region's permit years
+    true_difficulty: float = field(default=1.0, metadata=HIDDEN)
+    true_sensitivity: float = field(
+        default=0.5,  # tunable-exempt: a default; every block draws its own
+        metadata=HIDDEN,
+    )
 
 
 @dataclass(frozen=True, slots=True)

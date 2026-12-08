@@ -4,7 +4,10 @@ decision did not give, or runs long, is replaced by the template's.
 
 M57r-B (review 10 item 21): a reply's money and percentages are compared with their units ("12"
 from "12 months" no longer licenses "$12"), amounts in words are refused, and the wording may
-not state an outcome the engine did not decide ("we have a deal" on a walk-away)."""
+not state an outcome the engine did not decide ("we have a deal" on a walk-away).
+
+M67r-B (review 11 item 31): currency symbols other than the allowed text's, currency and
+numbers in words, and more claims ("Done deal.", "Sold!", "I quit.") are refused too."""
 
 from __future__ import annotations
 
@@ -25,17 +28,33 @@ AMOUNT_WORDS = re.compile(
     r"thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+(percent|per cent|dollars?|bucks|k)\b",
     re.IGNORECASE,
 )
+# M67r-B (review 11 item 31): currency in words or symbols, and numbers in words, are refused
+# unless the allowed text says the same ("ten grand", "£", "fifty quid", "three more years")
+CURRENCY_WORDS = re.compile(
+    r"\b(dollars?|bucks?|grand|quid|pounds?|sterling|euros?|yen|yuan|rupees?|cents?|pence|"
+    r"k)\b",
+    re.IGNORECASE,
+)
+CURRENCY_SYMBOLS = re.compile(r"[£€¥₹₩₽¢₿]|\b(usd|gbp|eur|jpy|cny|inr)\b", re.IGNORECASE)
+NUMBER_WORDS = re.compile(
+    r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|"
+    r"fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|"
+    r"eighty|ninety|half|double|triple|twice|quarter)\b",
+    re.IGNORECASE,
+)
 type OutcomeClass = Literal["agreed", "walked", "open", "any"]
 # What a reply may not say unless the engine decided it (word boundaries, any case)
 CLAIMS: dict[str, re.Pattern[str]] = {
     "agreed": re.compile(
-        r"\b(we have a deal|it'?s a deal|deal done|you have a deal|we('re| are) agreed|"
-        r"agreed|we accept|i accept|accepted|let'?s sign|shake on it|signed)\b",
+        r"\b(we have a deal|it'?s a deal|deal done|done deal|you have a deal|we('re| are) "
+        r"agreed|agreed|we accept|i accept|accepted|let'?s sign|shake on it|signed|"
+        r"you'?ve got yourself a deal)\b|\bsold\s*!|^\W*sold\W*$",
         re.IGNORECASE,
     ),
     "walked": re.compile(
         r"\b(walk(ing)? away|we('re| are) done|no deal|we('re| are) out|end(ing)? (these|the) "
-        r"talks|goodbye|we('re| are) leaving)\b",
+        r"talks|goodbye|we('re| are) leaving|i quit|i resign|i'?m (leaving|out|done)|"
+        r"my notice|i'?ll leave|i'?m walking)\b",
         re.IGNORECASE,
     ),
 }
@@ -125,6 +144,11 @@ def reply_ok(
         return None
     if AMOUNT_WORDS.search(clean):
         return None
+    words_given = " ".join(given)
+    for pattern in (CURRENCY_WORDS, CURRENCY_SYMBOLS, NUMBER_WORDS):
+        said = {m.group(0).lower() for m in pattern.finditer(clean)}
+        if said - {m.group(0).lower() for m in pattern.finditer(words_given)}:
+            return None
     if outcome != "any":
         for claim, pattern in CLAIMS.items():
             if claim != outcome and pattern.search(clean):

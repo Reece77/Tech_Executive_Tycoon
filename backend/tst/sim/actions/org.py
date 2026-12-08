@@ -457,8 +457,11 @@ def raise_morale_change(
     return 0.0
 
 
-def give_raise(state: GameState, action: GiveRaise, balance: Balance) -> Outcome:
-    """The new salary applies from the next payroll (phase 6)."""
+def give_raise(
+    state: GameState, action: GiveRaise, balance: Balance, data: GameData | None = None
+) -> Outcome:
+    """The new salary applies from the next payroll (phase 6). With the game data, a raise
+    that meets an open raise request's condition answers it (M67r-B, item 18)."""
     company = acting_company(state, action.actor_id)
     employment = employee(state, company, action.person_id, "be given a raise")
     if action.salary_cents <= 0:
@@ -476,6 +479,10 @@ def give_raise(state: GameState, action: GiveRaise, balance: Balance) -> Outcome
         from tst.sim.people.reasons import add_reason
 
         state = add_reason(state, action.person_id, "raise", change, balance)
+    if data is not None:
+        from tst.sim.people.career_phase import answer_raise_request
+
+        state = answer_raise_request(state, action.person_id, balance, data)
     return Outcome(state)
 
 

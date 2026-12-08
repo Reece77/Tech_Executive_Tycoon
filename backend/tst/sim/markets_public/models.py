@@ -7,8 +7,10 @@ its own. Fields marked hidden never reach the API or an LLM prompt (25.8, ADR-00
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
+
+from tst.sim.hidden import HIDDEN
 
 ListingStatus = Literal[
     "hired",  # banks hired; the S-1 event comes next month
@@ -38,7 +40,8 @@ class Listing:
     ambition: str | None = None  # high, middle or low
     share_choice: str | None = None  # low, middle or high: ipo.share_sold
     dual_class: bool | None = None
-    demand: float | None = None  # hidden: the book's draw (25.8 shows only its word)
+    # hidden: the book's draw (25.8 shows only its word)
+    demand: float | None = field(default=None, metadata=HIDDEN)
     price_choice: PriceChoice | None = None
     shares_before: int = 0  # fully diluted shares at the pricing
     new_shares: int = 0
@@ -77,8 +80,9 @@ class PublicCompany:
     dual_class: bool
     listing_price_cents: int
     price_cents: int  # the share price at the last month end
-    sentiment: float  # hidden (25.8): S, which also carries the future's drift
-    value_cents: int  # hidden (25.8): V_f at the last month end
+    # hidden (25.8): S, which also carries the future's drift
+    sentiment: float = field(metadata=HIDDEN)
+    value_cents: int = field(metadata=HIDDEN)  # hidden (25.8): V_f at the last month end
     analysts: tuple[Analyst, ...] = ()
     below_value_months: int = 0  # months P < activist share x V_f per share (25.4)
     below_takeover_months: int = 0  # months cap < takeover share x V_f (25.4)

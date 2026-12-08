@@ -34,7 +34,11 @@ REASON_WORDS: Final[dict[str, tuple[str, str]]] = {
     "events": ("recent events", "recent events"),
     "founder": ("the founder", "the founder"),
     "memory": ("a promise kept", "a broken promise they remember"),
+    "overdue": ("their contract", "a contract left to run out"),
     "mood": ("a good month", "a bad month"),
+    # M67r-B (review 11 ruling 3): the ambition term under a neutral key unless the person
+    # has stated that wish (68.8, 68.10)
+    "wishes": ("what they want from their career", "what they want from their career"),
     "ambition:title": ("a recent promotion", "no promotion for a long time"),
     "ambition:money": ("their pay", "pay that does not match their ambitions"),
     "ambition:impact": ("a launch they worked on", "no launch to their name lately"),
@@ -59,6 +63,7 @@ DRIFT_TERMS: Final = (
     "pay",
     "ambitions",
     "memory",
+    "overdue",
     "manager",
     "team",
     "relationships",
@@ -111,6 +116,7 @@ def add_reasons(
     new: dict[int, list[ReasonEntry]] = defaultdict(list)
     for pid, key, points in items:
         if abs(points) >= floor:
+            key = public_key(state, pid, key)
             new[pid].append(ReasonEntry(state.turn, key, round(points, POINT_DIGITS)))
     if not new:
         return state
@@ -121,6 +127,20 @@ def add_reasons(
         logs[pid] = ReasonLog(pid, (*kept, *entries))
     out = tuple(logs[k] for k in sorted(logs))
     return state.evolve(careers=replace(state.careers, reasons=out))
+
+
+AMBITION_PREFIX: Final = "ambition:"
+WISHES: Final = "wishes"
+
+
+def public_key(state: GameState, person_id: int, key: str) -> str:
+    """M67r-B (review 11 ruling 3): an ambition's key only for a wish the person has stated;
+    any other ambition is recorded and shown as "wishes", never its true kind."""
+    if not key.startswith(AMBITION_PREFIX):
+        return key
+    record = state.careers.record(person_id)
+    stated = record.stated if record is not None else ()
+    return key if key.removeprefix(AMBITION_PREFIX) in stated else WISHES
 
 
 def add_reason(

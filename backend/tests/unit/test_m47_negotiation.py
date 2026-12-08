@@ -61,12 +61,12 @@ def test_the_zone_wraps_todays_price_and_skip_is_the_median(loaded: LoadedData) 
         skew = b.reservation_skew
         assert d * (1 - skew) - 1 <= BP - h.reservation[0] <= d * (1 + skew) + 1
         assert 3 <= h.patience <= 8
-        assert engine.skip(neg).final == (BP,)
+        assert engine.skip(neg, b).final == (BP,)
         lo, hi = engine.revealed(neg, b)[0]
         assert lo <= h.reservation[0] <= hi
     seller = opened(loaded, wants="higher", median=1_000_000)
     assert seller.hidden.aspiration[0] < 1_000_000 < seller.hidden.reservation[0]
-    assert engine.skip(seller).final == (1_000_000,)
+    assert engine.skip(seller, b).final == (1_000_000,)
 
 
 def test_the_opening_is_shown_rounded_in_the_counterparts_favour(loaded: LoadedData) -> None:

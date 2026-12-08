@@ -3,7 +3,7 @@
 - `ambition_pull`: what the person's ambitions (HIDDEN) and the memory of a broken promise add
   to section 15.6's poach score.
 - `decide_told`: whether the person tells the player of an approach made this month (stream
-  `careers`, key `(2, rival company id, person id, month)`); an untold approach is noted and
+  `careers`, key `(2, *rival's stream key, person id, month)`); an untold approach is noted and
   shows nowhere: no inbox item, no market-news line or rival stance, no counter-offer or
   retention talk. The player learns of it only if the person resigns.
 
@@ -23,7 +23,7 @@ from tst.sim.people.ambitions import (
     satisfaction,
 )
 from tst.sim.people.careers import ApproachNote
-from tst.sim.rivals.models import PoachApproach, RivalMove
+from tst.sim.rivals.models import PoachApproach, RivalMove, stream_key
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
@@ -110,8 +110,11 @@ def decide_told(
 ) -> tuple[GameState, frozenset[int]]:
     """Phase 2, after the rivals' month: each approach made this month to one of the player's
     people (with a career record) is told or not. Returns the untold approaches' person ids."""
+    from tst.sim.rivals.strategy.ledger import relate
+
     notes = {n.approach_id: n for n in state.careers.notes}
     untold: set[int] = set()
+    told_by: list[int] = []  # the rivals whose approach the player learns of now
     for a in sorted(state.approaches, key=lambda x: x.id):
         if a.made_turn != state.turn or a.id in notes:
             continue
@@ -119,12 +122,21 @@ def decide_told(
         if e is None or e.company_id != state.player.id:
             continue
         if state.careers.record(a.person_id) is None:
-            continue  # a person without a record (hired this month) tells, as before M63
-        gen = career_gen(rng, state.turn, APPROACH_FAMILY, a.rival_id, a.person_id, state.turn)
+            told_by.append(a.rival_id)  # without a record (hired this month) they tell
+            continue
+        # M67r-B (review 11 item 9): keyed by the rival's stable identity, never its id
+        rival = state.company(a.rival_id)
+        key = stream_key(rival.id, rival.rival_key)
+        gen = career_gen(rng, state.turn, APPROACH_FAMILY, *key, a.person_id, state.turn)
         told = float(gen.random()) < tell_chance(state, a.person_id, balance)
         notes[a.id] = ApproachNote(a.id, told, a.rival_id, a.made_turn)
-        if not told:
+        if told:
+            told_by.append(a.rival_id)
+        else:
             untold.add(a.person_id)
+    # M67r-B (review 11 item 1): the stance event only once the player knows (68.7)
+    for rival_id in told_by:
+        state = relate(state, rival_id, state.player.id, "poaching", balance)
     if len(notes) == len(state.careers.notes):
         return state, frozenset()
     out = tuple(notes[k] for k in sorted(notes))

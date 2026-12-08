@@ -10,9 +10,10 @@ never returns them, and incident and approval draws are never stored."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Final
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.rng import turn_key
 from tst.sim.robotics.config import ZoneSize
 
@@ -97,7 +98,8 @@ class Zone:
     size: ZoneSize
     status: str
     applied_turn: int
-    decision_turn: int | None = None  # the review's least end (hidden before)
+    # the review's least end (hidden before)
+    decision_turn: int | None = field(default=None, metadata=HIDDEN)
     approved_turn: int | None = None
     suspended_until: int | None = None
     cars: int = 0
@@ -163,7 +165,7 @@ class RoboticsWorld:
     growth: tuple[tuple[str, int, float], ...] = ()
     adoption: tuple[tuple[str, float], ...] = ()
     actuator_units: float = 0.0
-    home_turn: int | None = None
+    home_turn: int | None = field(default=None, metadata=HIDDEN)
     rival_cities: tuple[RivalCity, ...] = ()
 
     def growth_of(self, region: str, year: int) -> float | None:

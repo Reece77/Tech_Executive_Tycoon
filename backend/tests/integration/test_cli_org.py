@@ -46,7 +46,7 @@ def test_manual_check_flow(save_dir: Path) -> None:
     assert "manages 12 (limit 7, S 0.58)" in out
 
     flat = run("morale", "--save", SAVE, "--person", "9")
-    assert manager_term(flat) == pytest.approx(-3.68, abs=0.01)
+    assert manager_term(flat) == pytest.approx(-3.7)  # -3.68 shown rounded (M67r-B, ruling 3)
     assert "heading for" in flat and "Other" in flat
 
     assert "Created team 1: Alpha" in run(

@@ -17,6 +17,7 @@ Its fields are JSON-plain, as the decision log stores them."""
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Final, Literal
@@ -269,7 +270,12 @@ def _one_to_one(
     if a.morale:  # M63 (68.8): every morale change has a reason
         from tst.sim.people.reasons import add_reason
 
-        state = add_reason(state, pid, "one_to_one", float(a.morale), balance)
+        # M67r-B (review 11 item 7): the change is scaled by hidden traits, so the reason
+        # records its direction only, as the talk's own view does
+        floor = balance.careers.reasons.min_points
+        if abs(a.morale) >= floor:
+            direction = math.copysign(floor, a.morale)
+            state = add_reason(state, pid, "one_to_one", direction, balance)
     if a.loyalty:
         person = state.person(pid)
         loyalty = person.personality["loyalty"] + float(a.loyalty)
@@ -391,7 +397,10 @@ def _holds_seat(state: GameState, person_id: int) -> bool:
 
 
 def summary_words(talk: Talk) -> str:
-    """The inbox's line, from the engine's effects only (public words)."""
+    """The inbox's line, from the engine's effects only (public words). M67r-B (review 11
+    item 7): an amount scaled by a hidden factor (brand, credibility, morale) is worded by its
+    direction only, as `talk_view._effects` shows it; persona points come from the published
+    table and stay exact."""
     from tst.sim.talks.opening import subject_title
 
     e = talk.effects
@@ -400,13 +409,13 @@ def summary_words(talk: Talk) -> str:
     if e.tone:
         parts.append(f"a {e.tone} answer")
     if e.brand_pct:
-        parts.append(f"brand target {e.brand_pct:+.1f}% for {e.brand_months} months")
+        parts.append(f"brand {'up' if e.brand_pct > 0 else 'down'} for {e.brand_months} months")
     if e.credibility:
-        parts.append(f"credibility {e.credibility:+.1f}")
+        parts.append(f"credibility {'up' if e.credibility > 0 else 'down'}")
     if e.persona is not None:
         parts.append(f"{e.persona[0]} {e.persona[1]:+.1f}")
     if e.morale:
-        parts.append(f"morale {e.morale:+.1f}")
+        parts.append(f"morale {'up' if e.morale > 0 else 'down'}")
     if e.offer_raise:
         parts.append("a raise")
     if e.equity_bp:
