@@ -9,7 +9,8 @@ import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import { formatShare } from '../hooks/platforms';
 import {
@@ -48,20 +49,18 @@ export function RegulationScreen() {
 export function RegulationBody({ saveId, r }: { saveId: string; r: Regulation }) {
   const comply = useComplyDuties(saveId);
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            {r.running
-              ? 'Regulators test, investigate and rule each month from January 2026.'
-              : 'To 2025, designations, cases and fines follow the historical record.'}{' '}
-            Fines to date: {formatMoneyWhole(r.fines_cents)}{' '}
-            <Explain metric="regulation_fines" label="Fines" />
-          </span>
-        }
-      >
-        Regulation
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          {r.running
+            ? 'Regulators test, investigate and rule each month from January 2026.'
+            : 'To 2025, designations, cases and fines follow the historical record.'}{' '}
+          Fines to date: {formatMoneyWhole(r.fines_cents)}{' '}
+          <Explain metric="regulation_fines" label="Fines" />
+        </>
+      }
+      testId="regulation-page"
+    >
       {r.breaches.length > 0 && (
         <Alert color="red" title="Non-compliance" data-testid="breaches">
           {r.breaches.join('; ')}. Breaking a duty raises the risk of a case and doubles its fine.{' '}
@@ -95,7 +94,7 @@ export function RegulationBody({ saveId, r }: { saveId: string; r: Regulation })
           {r.explain.structural} <Term term="regulation.structural_remedy">Structural remedy</Term>
         </p>
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 

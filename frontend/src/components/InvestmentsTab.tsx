@@ -31,7 +31,13 @@ import {
   type OpenRound,
   type Trade,
 } from '../hooks/investing';
-import { formatMoneyShort, formatMoneyWhole, formatWhole, humanize } from '../lib/format';
+import {
+  formatMoneyShort,
+  formatMoneyWhole,
+  formatPercentValue,
+  formatWhole,
+  humanize,
+} from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
@@ -152,7 +158,9 @@ function AngelPanel({ saveId, inv }: { saveId: string; inv: Investments }) {
           id: 'inv.stake_pct',
           header: 'Stake',
           sortFn: 'basic',
-          cell: ({ getValue }) => <span className="tst-num">{getValue().toFixed(2)}%</span>,
+          cell: ({ getValue }) => (
+            <span className="tst-num">{formatPercentValue(getValue(), 2)}</span>
+          ),
         }),
         stakeHelper.accessor('cost_cents', {
           id: 'inv.stake_cost',
@@ -645,7 +653,7 @@ export function PersonalInvestPanel({ saveId, companyId }: { saveId: string; com
     <Panel title="Your own money" testId="personal-invest">
       <Row label="Personal cash" value={formatMoneyWhole(inv.personal_cash_cents)} />
       {stake && (
-        <Row label="Your stake" value={`${stake.stake_pct.toFixed(2)}%`} testId="my-stake" />
+        <Row label="Your stake" value={formatPercentValue(stake.stake_pct, 2)} testId="my-stake" />
       )}
       {held && <Row label="Your shares" value={formatWhole(held.shares)} testId="my-shares" />}
       {round && (
