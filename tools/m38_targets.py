@@ -24,10 +24,12 @@ def main() -> int:
     os.chdir(BACKEND)
     sys.path.insert(0, str(BACKEND))
     from tst.balance import m38
+    from tst.balance.report import exit_code
 
     results = m38.run(tuple(args.seeds), args.jobs)
-    print(m38.report(results))
-    return 0
+    text = m38.report(results)
+    print(text)
+    return exit_code(text)
 
 
 if __name__ == "__main__":

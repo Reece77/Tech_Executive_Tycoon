@@ -134,8 +134,17 @@ def test_the_ranges_width_is_the_same_whatever_the_true_zone(loaded: LoadedData)
     )
     off = h.offsets[0] + shift / (b.range.centre * half0)
     assert -1.0 <= off <= 1.0
+    # M67r-B (ruling 2): the centre is the public estimate's, which moves with the offset
+    # held as before; the true reservation alone moves nothing
     other = replace(
         neg,
-        hidden=replace(h, reservation=(h.reservation[0] - shift,), offsets=(off,)),
+        hidden=replace(
+            h,
+            reservation=(h.reservation[0] - shift,),
+            public_reservation=(h.public_reservation[0] - shift,),
+            offsets=(off,),
+        ),
     )
     assert engine.revealed(other, b) == start
+    alone = replace(neg, hidden=replace(h, reservation=(h.reservation[0] - shift,)))
+    assert engine.revealed(alone, b) == start

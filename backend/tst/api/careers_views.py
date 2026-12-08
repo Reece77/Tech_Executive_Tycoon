@@ -24,7 +24,7 @@ from tst.sim.people.careers_config import PERSON_PROMISES
 from tst.sim.people.contracts import contract_until, renewal_due
 from tst.sim.people.person_offers import WISH_WORDS
 from tst.sim.people.promises import person_of, promise_words
-from tst.sim.people.reasons import top_reasons, words
+from tst.sim.people.reasons import public_key, top_reasons, words
 from tst.sim.people.relationships import pair_key, relationship_label
 from tst.sim.state import GameState
 
@@ -55,8 +55,17 @@ def _mentor_out(
     )
 
 
-def _reasons(items: tuple[tuple[str, float], ...]) -> list[ReasonOut]:
-    return [ReasonOut(key=k, words=words(k, v), points=round(v, 1)) for k, v in items]
+def _reasons(
+    state: GameState, person_id: int, items: tuple[tuple[str, float], ...]
+) -> list[ReasonOut]:
+    """M67r-B (ruling 3): a reason stored before the fix under an unstated ambition's key is
+    shown under "wishes", as new reasons are recorded."""
+    return [
+        ReasonOut(
+            key=(key := public_key(state, person_id, k)), words=words(key, v), points=round(v, 1)
+        )
+        for k, v in items
+    ]
 
 
 def career_out(state: GameState, person_id: int, data: LoadedData) -> CareerOut:
@@ -112,8 +121,8 @@ def career_out(state: GameState, person_id: int, data: LoadedData) -> CareerOut:
             _mentor_out(state, m.mentee_id, m.mentee_id, person_id, m.start_turn, data)
             for m in mentees
         ],
-        reasons_now=_reasons(top_reasons(log, state.turn, 1, TOP)),
-        reasons_year=_reasons(top_reasons(log, state.turn, YEAR, TOP)),
+        reasons_now=_reasons(state, person_id, top_reasons(log, state.turn, 1, TOP)),
+        reasons_year=_reasons(state, person_id, top_reasons(log, state.turn, YEAR, TOP)),
         contract_until=until,
         contract_ends=format_turn(until) if until is not None else None,
         renewal_due=bool(due),

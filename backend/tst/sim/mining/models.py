@@ -10,10 +10,12 @@ each month's reconciled grade, output, costs and sales.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Final, Literal
 
 from simcore.kernel.money import exact
+
+from tst.sim.hidden import HIDDEN
 
 type MineStatus = Literal["building", "producing", "care", "restarting", "seized", "closed"]
 type CloseReason = Literal["depleted", "chosen", "sold_to_state", "seized", "sold"]
@@ -53,10 +55,11 @@ class Mine:
     ordered_turn: int
     ready_turn: int  # the first production month
     estimate_cents: int  # the study's capex for this capacity (public)
-    hidden_overrun: float  # share over the estimate (hidden until revised)
-    hidden_ore_mt: float  # the deposit's true tonnage (hidden)
-    hidden_grade: float  # its true grade (hidden; months reveal it as mined)
-    hidden_recovery: float  # its true recovery (hidden)
+    hidden_overrun: float = field(metadata=HIDDEN)  # share over the estimate (hidden until revised)
+    hidden_ore_mt: float = field(metadata=HIDDEN)  # the deposit's true tonnage (hidden)
+    # its true grade (hidden; months reveal it as mined)
+    hidden_grade: float = field(metadata=HIDDEN)
+    hidden_recovery: float = field(metadata=HIDDEN)  # its true recovery (hidden)
     status: MineStatus = "building"
     revised_cents: int | None = None  # the whole capex once the cost to complete is revised
     capex_paid_cents: int = 0

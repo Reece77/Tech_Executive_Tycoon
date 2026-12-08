@@ -8,8 +8,10 @@ observe), and the analysts' guess computed from them (67.6)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
+
+from tst.sim.hidden import HIDDEN
 
 type RelationKind = Literal[
     "hostile_bid", "poaching", "price_war", "joint_venture", "supply_deal", "licence"
@@ -31,11 +33,13 @@ class RivalStrategy:
     and a switch at the yearly review store one."""
 
     company_id: int
-    archetype: str  # hidden: a rivals.yaml archetype key
+    archetype: str = field(metadata=HIDDEN)  # hidden: a rivals.yaml archetype key
     since_turn: int
-    bad_years: int = 0  # hidden: bad years running at the last review
+    # hidden: bad years running at the last review
+    bad_years: int = field(default=0, metadata=HIDDEN)
     reviewed_turn: int | None = None  # the last January it was reviewed
-    share: float | None = None  # hidden: its core category's served share at that review
+    # hidden: its core category's served share at that review
+    share: float | None = field(default=None, metadata=HIDDEN)
     ceo_id: int | None = None  # its CEO at that review (a new one raises the switch chance)
 
 
@@ -45,7 +49,7 @@ class Relation:
 
     a_id: int
     b_id: int
-    score: float  # hidden
+    score: float = field(metadata=HIDDEN)  # hidden
 
 
 @dataclass(frozen=True, slots=True)

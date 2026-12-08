@@ -130,6 +130,31 @@ def careers_month(
     return state, tuple(logs)
 
 
+def raise_satisfied(state: GameState, e: Employment, balance: Balance, data: GameData) -> bool:
+    """68.3: pay no longer below raise_request.below x the market mid (the request's cause)."""
+    from tst.sim.org.morale import market_mid_for
+
+    below = balance.careers.raise_request.below
+    mid = market_mid_for(state, e, balance, data)
+    return not mid or e.salary_cents >= mid * below  # money-exact: comparison
+
+
+def answer_raise_request(
+    state: GameState, person_id: int, balance: Balance, data: GameData
+) -> GameState:
+    """M67r-B (item 18): an open raise request is answered by a raise that meets it, with no
+    lapse (an ordinary raise, not only the contract talk)."""
+    from tst.sim.people.ambitions import put_record
+
+    record = state.careers.record(person_id)
+    e = state.employment_of(person_id)
+    if record is None or record.raise_asked_turn is None or e is None:
+        return state
+    if not raise_satisfied(state, e, balance, data):
+        return state
+    return put_record(state, replace(record, raise_asked_turn=None))
+
+
 def _raise_request(
     state: GameState,
     r: CareerRecord,
@@ -139,8 +164,6 @@ def _raise_request(
     data: GameData,
 ) -> tuple[CareerRecord, LogItem | None, bool]:
     """68.3: a request made this month (an inbox item), or an open one that lapsed."""
-    from tst.sim.org.morale import market_mid_for
-
     rq = balance.careers.raise_request
     if r.raise_asked_turn is not None:
         if state.turn - r.raise_asked_turn >= rq.wait_months:
@@ -150,8 +173,7 @@ def _raise_request(
         return r, None, False
     if r.last_request_turn is not None and state.turn - r.last_request_turn < rq.every_months:
         return r, None, False
-    mid = market_mid_for(state, e, balance, data)
-    if not mid or e.salary_cents >= mid * rq.below:  # money-exact: comparison
+    if raise_satisfied(state, e, balance, data):
         return r, None, False
     gen = career_gen(rng, state.turn, DECISION_FAMILY, r.person_id, state.turn, REQUEST_KIND)
     if float(gen.random()) >= rq.chance:

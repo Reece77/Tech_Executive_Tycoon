@@ -844,11 +844,8 @@ def _decide(
     if c.action == "poach":
         made = max(state.approaches, key=lambda a: a.id)
         logs.append(approach_note(state, made))
-        from tst.sim.rivals.strategy.ledger import relate
-
-        target = state.employment_of(made.person_id)
-        if target is not None:
-            state = relate(state, company.id, target.company_id, "poaching", balance)
+        # M67r-B (review 11 item 1): the "poaching" relation event is recorded when the
+        # player learns of the approach (approaches.decide_told, or on leaving), never before
     return state
 
 

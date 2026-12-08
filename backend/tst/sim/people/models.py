@@ -7,11 +7,12 @@ separate `RevealState` per (observer, person); the API only ever sees ranges bui
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal, Self
 
 from tst.sim.calendar import age_at
 from tst.sim.data_models import GameData, Role
+from tst.sim.hidden import HIDDEN
 from tst.sim.people.formulas import current_ability as _ca
 from tst.sim.scale import ATTR_MAX, ATTR_MIN
 
@@ -92,9 +93,10 @@ class Person:
     role: str | None  # role the person was generated for; None = founder (best-fit role)
     level: str | None
     skills: Skills
-    personality: Personality
-    hidden: HiddenTraits
-    potential_ability: float  # hidden, 10-200, never changes
+    # true values: an observer sees revealed ranges (M67r-B marks it hidden for the harness)
+    personality: Personality = field(metadata=HIDDEN)
+    hidden: HiddenTraits = field(metadata=HIDDEN)
+    potential_ability: float = field(metadata=HIDDEN)  # hidden, 10-200, never changes
     interests: tuple[str, ...]
     work_style: str
     tags: tuple[str, ...]  # true behavior tags (hidden until revealed per observer)

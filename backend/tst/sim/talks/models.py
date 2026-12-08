@@ -7,9 +7,10 @@ builders read a talk only through `tst.conversations.talk_view.public`."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.talks.config import TalkKind
 
 type TalkStatus = Literal["open", "done", "skipped"]
@@ -50,9 +51,10 @@ class TalkHidden:
     talk opens; the founder's (or delegate's) factor; a person's personality factors by move
     (from their true ego, ambition and loyalty)."""
 
-    receptiveness: tuple[float, ...]
-    skill: float
-    traits: tuple[tuple[str, float], ...] = ()  # move -> personality factor (one-to-ones)
+    receptiveness: tuple[float, ...] = field(metadata=HIDDEN)
+    skill: float = field(metadata=HIDDEN)
+    # move -> personality factor (one-to-ones)
+    traits: tuple[tuple[str, float], ...] = field(default=(), metadata=HIDDEN)
 
 
 @dataclass(frozen=True, slots=True)

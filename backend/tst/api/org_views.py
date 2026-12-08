@@ -32,6 +32,7 @@ from tst.sim.actions.org import departments_unlocked, next_level
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import ORG_TAGS, Balance
 from tst.sim.errors import SimError, UnknownPersonError
+from tst.sim.events.modifiers import person_factor
 from tst.sim.hiring.formulas import benefits_cents, monthly_salary_cents, pay_term
 from tst.sim.hiring.recruit import leadership_fit
 from tst.sim.org.delegates import activity_text, still_needed
@@ -46,6 +47,7 @@ from tst.sim.org.formulas import (
 )
 from tst.sim.org.models import HiringPlan
 from tst.sim.org.morale import market_mid_for, morale_terms
+from tst.sim.org.relationships import unit_mate_values
 from tst.sim.org.rules import (
     COMMUNICATION,
     LEADERSHIP,
@@ -57,6 +59,7 @@ from tst.sim.org.rules import (
     org_view,
     teammate_tag_holders,
 )
+from tst.sim.people.relationships import relationship_label, relationship_morale
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
@@ -383,15 +386,20 @@ def morale_breakdown(
         MoraleTermOut(key="runway", label="Cash runway", value=terms.runway),
         MoraleTermOut(key="manager", label="Their manager", value=terms.manager),
         MoraleTermOut(key="remote", label="Work-location policy", value=terms.remote),
-        # W_rel (M6, 16.7): the morale term, never a relationship's own number.
+        # W_rel (M6, 16.7) from the shown labels' points (M67r-B, review 11 item 5): the
+        # true values would give the pair sums and with them 68.4's chemistry
         MoraleTermOut(
-            key="relationships", label="Relationships with teammates", value=terms.relationships
+            key="relationships",
+            label="Relationships with teammates",
+            value=_shown_relationships(state, view, person_id, data.balance),
         ),
     ]
     if terms.support:  # W_support from stage 3 (M8, 18.4): coverage is shown as counts
         shown.append(MoraleTermOut(key="support", label="Admin and support", value=terms.support))
     if terms.crowded:  # M9 (19.2): more people than seats in their office
         shown.append(MoraleTermOut(key="crowded", label="Crowded office", value=terms.crowded))
+    if terms.overdue:  # M67r-B (ruling 6): an expired contract running on
+        shown.append(MoraleTermOut(key="overdue", label="Contract ran out", value=terms.overdue))
     if terms.founder:  # M24 (32.3-32.4): the founder's persona and foundation
         shown.append(MoraleTermOut(key="founder", label="The founder", value=terms.founder))
     holders = teammate_tag_holders(state, view, person_id)
@@ -406,19 +414,42 @@ def morale_breakdown(
                     value=tag_term(tag, len(noticed), data.balance.org),
                 )
             )
-    other = terms.target - sum(t.value for t in shown)
-    shown.append(MoraleTermOut(key=OTHER, label="Other", value=round(other, 9) + 0.0))
+    # M67r-B (review 11 item 5, ruling 3): the target as the company can see it, the sum of
+    # what it is shown. "Other" is the fixed workload term and the month's event modifiers on
+    # that shown sum; ambitions (68.3), a remembered broken promise (68.5), an unknown
+    # profile's fit and unnoticed tags never reach it. Every shown value is rounded.
+    public = sum(t.value for t in shown) + terms.workload
+    factor = person_factor(
+        state, employment.company_id, person_id, employment.unit_id, "morale_target"
+    )
+    other = terms.workload + public * (factor - 1)
+    shown.append(MoraleTermOut(key=OTHER, label="Other", value=other))
+    shown = [t.model_copy(update={"value": round(t.value, SHOWN_DP) + 0.0}) for t in shown]
     manager = manager_terms(state, view, person_id, data.balance).manager_id
     ps = state.person_state(person_id)
     return MoraleBreakdownOut(
         person_id=person_id,
         morale=ps.morale if ps.morale is not None else data.balance.morale.new_hire,
-        target=terms.target,
+        target=round(sum(t.value for t in shown), SHOWN_DP) + 0.0,
         rate=data.balance.morale.rate,
         terms=shown,
         manager_id=manager,
         manager_name=None if manager is None else person_name(state.person(manager)),
     )
+
+
+SHOWN_DP = 1  # tunable-exempt: display: morale terms are shown to one decimal place
+
+
+def _shown_relationships(state: GameState, view: OrgView, person_id: int, b: Balance) -> float:
+    """W_rel from each unit-mate relationship's shown label, at the points that label stands
+    for (chemistry.label_points, as the chemistry estimate reads them; 68.10)."""
+    points = b.chemistry.label_points
+    values = [
+        points[relationship_label(v, b.relationships)]
+        for v in unit_mate_values(state, view, person_id)
+    ]
+    return relationship_morale(values, b.relationships)
 
 
 def _noticed(state: GameState, company_id: int, person_id: int, tag: str) -> bool:

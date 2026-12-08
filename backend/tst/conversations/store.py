@@ -62,6 +62,7 @@ def load(d: dict[str, Any]) -> Negotiation:
             offsets=_tuple(h["offsets"]),
             skill=h["skill"],
             jitter=_tuple(h.get("jitter")),
+            public_reservation=_tuple(h.get("public_reservation")),  # M67r-B
         ),
         level=d["level"],
         patience_left=d["patience_left"],

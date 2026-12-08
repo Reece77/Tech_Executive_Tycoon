@@ -137,6 +137,10 @@ def answer_approaches(
         )
         if not accepted and not known(state, approach.id):
             continue
+        if not known(state, approach.id):  # M67r-B (review 11 item 1): disclosed on leaving
+            from tst.sim.rivals.strategy.ledger import relate
+
+            state = relate(state, approach.rival_id, state.player.id, "poaching", balance)
         if accepted:
             state = with_employment(
                 state,
