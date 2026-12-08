@@ -11,7 +11,9 @@ import { useParams } from 'react-router';
 import { OpenNegotiation } from '../components/NegotiationPanel';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { MoneyCell, NumberCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
   usePlaceBid,
@@ -27,7 +29,7 @@ import {
   type RivalAward,
   type Tender,
 } from '../hooks/government';
-import { formatMoney, formatMoneyShort } from '../lib/format';
+import { formatCount, formatMoney, formatMoneyShort } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const tenderHelper = createColumnHelper<GameTableFeatures, Tender>();
@@ -69,10 +71,11 @@ function GovernmentBody({ saveId, g }: { saveId: string; g: Government }) {
   const [selected, setSelected] = useState<number | null>(null);
   if (!g.enabled) {
     return (
-      <>
-        <ScreenTitle>Government</ScreenTitle>
-        <Panel>This game has no government tenders.</Panel>
-      </>
+      <ScreenPage>
+        <EmptyState title="No government tenders in this game" testId="government-closed">
+          This game has no government tenders.
+        </EmptyState>
+      </ScreenPage>
     );
   }
   const tenders = g.tenders.filter(
@@ -87,24 +90,21 @@ function GovernmentBody({ saveId, g }: { saveId: string; g: Government }) {
   const chosen = g.tenders.find((t) => t.id === selected) ?? null;
   const r = g.record;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }} data-testid="government-record">
-            {r.awards} defence awards ·{' '}
-            <Term term="government.past_performance">past performance</Term>{' '}
-            {r.past_performance.toFixed(0)} · {r.reactions} staff letters
-            {r.controlled_products.length > 0 && (
-              <>
-                {' '}
-                · <Term term="government.itar">controlled</Term>: {r.controlled_products.join(', ')}
-              </>
-            )}
-          </span>
-        }
-      >
-        Government
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <span data-testid="government-record">
+          {r.awards} defence awards ·{' '}
+          <Term term="government.past_performance">past performance</Term>{' '}
+          {formatCount(r.past_performance)} · {r.reactions} staff letters
+          {r.controlled_products.length > 0 && (
+            <>
+              {' '}
+              · <Term term="government.itar">controlled</Term>: {r.controlled_products.join(', ')}
+            </>
+          )}
+        </span>
+      }
+    >
       <Panel
         title="Tenders"
         testId="government-tenders"
@@ -149,7 +149,7 @@ function GovernmentBody({ saveId, g }: { saveId: string; g: Government }) {
       <Panel title="Rivals' published awards" testId="government-rivals">
         <RivalTable g={g} />
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -175,7 +175,7 @@ function TenderTable({ tenders, onSelect }: { tenders: Tender[]; onSelect: (id: 
         tenderHelper.accessor('area', { header: 'Area' }),
         tenderHelper.accessor('ceiling_cents', {
           header: 'Value',
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         tenderHelper.accessor('contract', {
           header: 'Contract',
@@ -214,7 +214,13 @@ function TenderTable({ tenders, onSelect }: { tenders: Tender[]; onSelect: (id: 
     data: tenders,
   });
   return (
-    <DataTable table={table} label="Tenders" rowTestId="tender-row" empty="No tenders open now." />
+    <DataTable
+      table={table}
+      label="Tenders"
+      rowTestId="tender-row"
+      empty="No tenders open now."
+      filter={{ placeholder: 'Tender or government  ( / )' }}
+    />
   );
 }
 
@@ -309,7 +315,7 @@ function TenderPanel({ saveId, g, t }: { saveId: string; g: Government; t: Tende
                 size="xs"
                 data={t.options.map((o) => ({
                   value: String(o.product_id),
-                  label: `${o.product} (quality ${o.quality.toFixed(0)})${o.unmet.length ? ' — unmet' : ''}`,
+                  label: `${o.product} (quality ${formatCount(o.quality)})${o.unmet.length ? ' — unmet' : ''}`,
                 }))}
                 value={product}
                 onChange={(x) => setProduct(x ?? '')}
@@ -390,22 +396,22 @@ function ContractTable({ saveId, g }: { saveId: string; g: Government }) {
         }),
         contractHelper.accessor('award_cents', {
           header: 'Value',
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         contractHelper.accessor('status', { header: 'Status' }),
         contractHelper.accessor('options', { header: 'Options' }),
         contractHelper.accessor('performance', {
           header: 'Performance',
           meta: { term: 'government.past_performance' },
-          cell: (c) => c.getValue().toFixed(0),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         contractHelper.accessor('revenue_cents', {
           header: 'Revenue',
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         contractHelper.accessor('cost_cents', {
           header: 'Cost',
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         contractHelper.accessor('end', { header: 'Ends' }),
         contractHelper.display({
@@ -557,7 +563,14 @@ function RivalTable({ g }: { g: Government }) {
     columns,
     data: g.rivals,
   });
-  return <DataTable table={table} label="Rivals' awards" empty="No published awards yet." />;
+  return (
+    <DataTable
+      table={table}
+      label="Rivals' awards"
+      empty="No published awards yet."
+      filter={{ placeholder: 'Rival or tender  ( / )' }}
+    />
+  );
 }
 
 function BudgetTable({ g }: { g: Government }) {
@@ -567,11 +580,11 @@ function BudgetTable({ g }: { g: Government }) {
         buyerHelper.accessor('label', { header: 'Government' }),
         buyerHelper.accessor('defence_cents_year', {
           header: 'Defence this year',
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         buyerHelper.accessor('civil_cents_year', {
           header: 'Civil technology',
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         buyerHelper.accessor((x) => `${x.open_to.join(', ')}${x.you_may_bid ? '' : ' (not you)'}`, {
           id: 'open_to',

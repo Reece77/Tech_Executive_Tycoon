@@ -11,7 +11,9 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
   useCancelTitle,
@@ -36,7 +38,7 @@ import {
   type ServiceMonth,
   type Title,
 } from '../hooks/media';
-import { formatMoney, formatMoneyShort } from '../lib/format';
+import { formatCount, formatMoneyShort, formatPercent } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const titleHelper = createColumnHelper<GameTableFeatures, Title>();
@@ -47,10 +49,8 @@ const monthHelper = createColumnHelper<GameTableFeatures, ServiceMonth>();
 const gameHelper = createColumnHelper<GameTableFeatures, GameTitle>();
 const adHelper = createColumnHelper<GameTableFeatures, AdMarket>();
 
-const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;
-const big = (x: number) => Math.round(x).toLocaleString();
 const millions = (x: number | null | undefined) =>
-  x === null || x === undefined ? '—' : `${x.toFixed(1)}M`;
+  x === null || x === undefined ? '—' : `${formatCount(x, 1)}M`;
 const range = (r: { lo: number; hi: number }) => (r.lo === r.hi ? `${r.lo}` : `${r.lo}-${r.hi}`);
 
 function useMediaScreen(): { saveId: string; q: ReturnType<typeof useMedia> } {
@@ -82,19 +82,16 @@ export function StudioScreen() {
     );
   const m = q.data;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            <Term term="media.content_asset">Content assets</Term>{' '}
-            {formatMoneyShort(m.studio.catalogue_book_cents)} · catalogue value{' '}
-            {formatMoneyShort(m.studio.catalogue_value_cents)}
-            {m.studio.strikes.length > 0 ? ` · on strike: ${m.studio.strikes.join(', ')}` : ''}
-          </span>
-        }
-      >
-        Studio
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          <Term term="media.content_asset">Content assets</Term>{' '}
+          {formatMoneyShort(m.studio.catalogue_book_cents)} · catalogue value{' '}
+          {formatMoneyShort(m.studio.catalogue_value_cents)}
+          {m.studio.strikes.length > 0 ? ` · on strike: ${m.studio.strikes.join(', ')}` : ''}
+        </>
+      }
+    >
       <Panel title="Green-light a title" testId="studio-greenlight">
         <Greenlight saveId={saveId} m={m} />
       </Panel>
@@ -110,7 +107,7 @@ export function StudioScreen() {
       <Panel title="Leads on offer" testId="studio-offers">
         <Offers saveId={saveId} m={m} />
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -327,7 +324,7 @@ function Released({ titles }: { titles: Title[] }) {
         titleHelper.accessor('quality', {
           header: 'Quality',
           meta: { term: 'media.quality' },
-          cell: (c) => (c.getValue() ?? 0).toFixed(2),
+          cell: (c) => <NumberCell value={c.getValue()} digits={2} />,
         }),
         titleHelper.accessor('revenue_cents', {
           header: 'Revenue',
@@ -377,7 +374,7 @@ function Leads({ leads }: { leads: Lead[] }) {
         leadHelper.accessor('reputation', {
           header: 'Reputation',
           meta: { term: 'media.creative_lead' },
-          cell: (c) => c.getValue().toFixed(2),
+          cell: (c) => <NumberCell value={c.getValue()} digits={2} />,
         }),
         leadHelper.accessor('morale', {
           header: 'Morale',
@@ -486,31 +483,28 @@ export function StreamingScreen() {
     );
   const s = q.data.streaming;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            <Term term="media.ad_tier">Ad tiers</Term>{' '}
-            {s.ad_tier_open ? 'open' : `from ${s.ad_tier_from}`} · music pays {pct(s.music_payout)}{' '}
-            to rights holders
-          </span>
-        }
-      >
-        Streaming
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          <Term term="media.ad_tier">Ad tiers</Term>{' '}
+          {s.ad_tier_open ? 'open' : `from ${s.ad_tier_from}`} · music pays{' '}
+          {formatPercent(s.music_payout, 0)} to rights holders
+        </>
+      }
+    >
       {s.services.length === 0 ? (
         <Panel title="Your services" testId="streaming-none">
-          <p className="tst-muted">
-            No video or music service yet: make a Video streaming or Music streaming line on
-            Products, then green-light titles for it on the Studio screen.
-          </p>
+          <EmptyState title="No streaming service yet">
+            Make a Video streaming or Music streaming line on Products, then green-light titles for
+            it on the Studio screen.
+          </EmptyState>
         </Panel>
       ) : (
         s.services.map((x) => (
           <ServicePanel key={x.product_id} saveId={saveId} s={x} adOpen={s.ad_tier_open} />
         ))
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -522,17 +516,17 @@ function RegionTable({ rows, label }: { rows: RegionCustomers[]; label: string }
         regionHelper.accessor('customers', {
           header: label,
           meta: { term: 'media.engagement' },
-          cell: (c) => `${big(c.getValue())} of ${big(c.row.original.market)}`,
+          cell: (c) => `${formatCount(c.getValue())} of ${formatCount(c.row.original.market)}`,
         }),
         regionHelper.accessor('share', {
           header: 'Share',
           meta: { term: 'media.network_effect' },
-          cell: (c) => pct(c.getValue(), 1),
+          cell: (c) => <PercentCell share={c.getValue()} digits={1} />,
         }),
         regionHelper.accessor('price_cents', {
           header: 'Price a month',
           meta: { term: 'media.arpu' },
-          cell: (c) => (c.getValue() === null ? '—' : formatMoney(c.getValue() ?? 0)),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="cents" />,
         }),
       ]),
     [label],
@@ -556,7 +550,7 @@ function ServicePanel({ saveId, s, adOpen }: { saveId: string; s: Service; adOpe
         monthHelper.accessor('customers', {
           header: 'Subscribers',
           meta: { term: 'media.engagement' },
-          cell: (c) => big(c.getValue()),
+          cell: (c) => formatCount(c.getValue()),
         }),
         monthHelper.accessor('revenue_cents', {
           header: 'Revenue',
@@ -589,8 +583,8 @@ function ServicePanel({ saveId, s, adOpen }: { saveId: string; s: Service; adOpe
   return (
     <Panel title={`${s.name} (${video ? 'video' : 'music'})`} testId={`service-${s.product_id}`}>
       <p style={{ margin: 0 }}>
-        {big(s.customers)} subscribers · <Term term="media.engagement">engagement</Term>{' '}
-        {s.engagement.toFixed(2)} · churn x {s.churn_mult.toFixed(2)} · content last month{' '}
+        {formatCount(s.customers)} subscribers · <Term term="media.engagement">engagement</Term>{' '}
+        {formatCount(s.engagement, 2)} · churn x {formatCount(s.churn_mult, 2)} · content last month{' '}
         {formatMoneyShort(s.content_cents)} ·{' '}
         <span data-testid={`ad-revenue-${s.product_id}`}>
           ad revenue {formatMoneyShort(s.ad_revenue_cents)}
@@ -663,18 +657,15 @@ export function GamesScreen() {
     );
   const g = q.data.games;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            Store fee {pct(g.store_fee)}
-            {g.epic_open ? ` (Epic's ${pct(g.epic_fee)} on PC)` : ''} · generations:{' '}
-            {g.generations.map((x) => `${x.label} ${x.month}`).join(', ') || 'none yet'}
-          </span>
-        }
-      >
-        Games
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          Store fee {formatPercent(g.store_fee, 0)}
+          {g.epic_open ? ` (Epic's ${formatPercent(g.epic_fee, 0)} on PC)` : ''} · generations:{' '}
+          {g.generations.map((x) => `${x.label} ${x.month}`).join(', ') || 'none yet'}
+        </>
+      }
+    >
       <Panel title="Your games" testId="games-titles">
         <GameTable saveId={saveId} rows={g.titles} />
         <p className="tst-muted" style={{ fontSize: 13 }}>
@@ -683,7 +674,7 @@ export function GamesScreen() {
           decline.
         </p>
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -718,14 +709,14 @@ function GameTable({ saveId, rows }: { saveId: string; rows: GameTitle[] }) {
           meta: { term: 'media.live_service' },
           cell: (c) =>
             c.row.original.title.monetisation === 'free_to_play'
-              ? `${millions(c.getValue())} (-${pct(c.row.original.decay, 1)} a month)`
+              ? `${millions(c.getValue())} (-${formatPercent(c.row.original.decay, 1)} a month)`
               : millions(c.row.original.title.audience),
         }),
         gameHelper.accessor((r) => r.title.revenue_cents, {
           id: 'revenue',
           header: 'Revenue',
           meta: { term: 'media.audience' },
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         gameHelper.display({
           id: 'live',
@@ -751,7 +742,15 @@ function GameTable({ saveId, rows }: { saveId: string; rows: GameTitle[] }) {
     columns,
     data: rows,
   });
-  return <DataTable table={table} label="Games" rowTestId="game-row" empty="No games yet." />;
+  return (
+    <DataTable
+      table={table}
+      label="Games"
+      rowTestId="game-row"
+      empty="No games yet."
+      filter={{ placeholder: 'Game or platform  ( / )' }}
+    />
+  );
 }
 
 // --- Social ----------------------------------------------------------------------------------
@@ -765,22 +764,19 @@ export function SocialScreen() {
     );
   const s = q.data.social;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            <Term term="media.format_era">Formats</Term>:{' '}
-            {s.formats.map((f) => `${f.label} (${f.month})`).join(', ')}
-          </span>
-        }
-      >
-        Social
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          <Term term="media.format_era">Formats</Term>:{' '}
+          {s.formats.map((f) => `${f.label} (${f.month})`).join(', ')}
+        </>
+      }
+    >
       {s.networks.length === 0 ? (
         <Panel title="Your networks" testId="social-none">
-          <p className="tst-muted">
-            No social network yet: make a Social networks line on Products.
-          </p>
+          <EmptyState title="No social network yet">
+            Make a Social networks line on Products.
+          </EmptyState>
         </Panel>
       ) : (
         s.networks.map((n) => <NetworkPanel key={n.product_id} saveId={saveId} n={n} m={s} />)
@@ -791,7 +787,7 @@ export function SocialScreen() {
       <Panel title="The ad market" testId="social-ads">
         <AdTable rows={s.ads} />
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -808,8 +804,8 @@ function NetworkPanel({ saveId, n, m }: { saveId: string; n: Network; m: Media['
   return (
     <Panel title={n.name} testId={`network-${n.product_id}`}>
       <p style={{ margin: 0 }}>
-        {big(n.users)} users · <Term term="media.network_effect">network effect</Term> x{' '}
-        {n.network_effect.toFixed(2)} · <Term term="media.format_era">format</Term>{' '}
+        {formatCount(n.users)} users · <Term term="media.network_effect">network effect</Term> x{' '}
+        {formatCount(n.network_effect, 2)} · <Term term="media.format_era">format</Term>{' '}
         {n.format_label ?? '—'}
         {n.advantage ? ' (newest: an advantage)' : ''} · ad revenue{' '}
         {formatMoneyShort(n.ad_revenue_cents)} a month
@@ -866,7 +862,11 @@ function NetworkPanel({ saveId, n, m }: { saveId: string; n: Network; m: Media['
 function Apps({ saveId, m }: { saveId: string; m: Media['social'] }) {
   const set = useSetMediaLine(saveId);
   if (m.consumer_apps.length === 0) {
-    return <p className="tst-muted">No consumer apps.</p>;
+    return (
+      <EmptyState title="No consumer apps" testId="social-apps-empty">
+        Your consumer app lines on Products appear here, to move to ad pricing.
+      </EmptyState>
+    );
   }
   return (
     <>
@@ -900,17 +900,17 @@ function AdTable({ rows }: { rows: AdMarket[] }) {
         adHelper.accessor('spend_cents', {
           header: 'Ad spend a month',
           meta: { term: 'media.arpu' },
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         adHelper.accessor('digital_cents', {
           header: 'Digital',
           meta: { term: 'media.arpu' },
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         adHelper.accessor('cpm_cents', {
           header: 'Price a thousand',
           meta: { term: 'media.ad_load' },
-          cell: (c) => formatMoney(Math.round(c.getValue())),
+          cell: (c) => <MoneyCell cents={Math.round(c.getValue())} form="cents" />,
         }),
       ]),
     [],

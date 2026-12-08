@@ -20,7 +20,9 @@ import { Link, useParams } from 'react-router';
 import { OpenNegotiation } from '../components/NegotiationPanel';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { NumberCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
   formatBand,
@@ -41,7 +43,7 @@ import {
   type RxProgramme,
   type RxRival,
 } from '../hooks/pharma';
-import { formatMoneyWhole, humanize } from '../lib/format';
+import { formatCount, formatMoneyWhole, formatPercent, humanize } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const progHelper = createColumnHelper<GameTableFeatures, RxProgramme>();
@@ -89,17 +91,9 @@ export function PharmaScreen() {
 
 export function PharmaBody({ saveId, m }: { saveId: string; m: Pharma }) {
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            Discovery {m.in_discovery}/{m.discovery_slots} · {m.researchers} research staff · AI
-            discovery {m.ai_ready ? 'ready' : 'not available'}
-          </span>
-        }
-      >
-        Pharma
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={`Discovery ${m.in_discovery}/${m.discovery_slots} · ${m.researchers} research staff · AI discovery ${m.ai_ready ? 'ready' : 'not available'}`}
+    >
       <StartForm saveId={saveId} m={m} />
       <Pipeline saveId={saveId} m={m} />
       <Drugs saveId={saveId} m={m} />
@@ -113,7 +107,7 @@ export function PharmaBody({ saveId, m }: { saveId: string; m: Pharma }) {
                 {humanize(x.kind)} with {x.counterparty}
                 {x.programme ? ` (${x.programme})` : ''}, {x.signed}: upfront{' '}
                 {formatMoneyWhole(x.upfront_cents)}
-                {x.royalty > 0 ? `, royalty ${Math.round(x.royalty * 100)}%` : ''}
+                {x.royalty > 0 ? `, royalty ${formatPercent(x.royalty, 0)}` : ''}
                 {x.fee_cents > 0 ? `, ${formatMoneyWhole(x.fee_cents)} a month` : ''}
               </li>
             ))}
@@ -170,7 +164,7 @@ export function PharmaBody({ saveId, m }: { saveId: string; m: Pharma }) {
           <Term term="pharma.rnpv">rNPV</Term>
         </p>
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -392,11 +386,16 @@ function Pipeline({ saveId, m }: { saveId: string; m: Pharma }) {
   return (
     <Panel title="Pipeline" testId="pipeline">
       {m.programmes.length === 0 ? (
-        <Alert color="blue" data-testid="no-programmes">
-          No programmes yet: start one above, or license one from a biotech below.
-        </Alert>
+        <EmptyState title="No programmes yet" testId="no-programmes">
+          Start one above, or license one from a biotech below.
+        </EmptyState>
       ) : (
-        <DataTable table={table} label="Programmes" rowTestId="rx-row" />
+        <DataTable
+          table={table}
+          label="Programmes"
+          rowTestId="rx-row"
+          filter={{ placeholder: 'Programme or stage  ( / )' }}
+        />
       )}
     </Panel>
   );
@@ -454,7 +453,7 @@ function Drugs({ saveId, m }: { saveId: string; m: Pharma }) {
         drugHelper.accessor('indication_label', { header: 'Indication' }),
         drugHelper.accessor('patients', {
           header: 'Patients',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         drugHelper.accessor('revenue_cents', {
           header: 'Last month',
@@ -605,7 +604,7 @@ function Assets({ saveId, m }: { saveId: string; m: Pharma }) {
         assetHelper.accessor('upfront_cents', {
           header: 'Upfront · royalty',
           cell: (c) =>
-            `${formatMoneyWhole(c.getValue())} · ${Math.round(c.row.original.royalty * 100)}%`,
+            `${formatMoneyWhole(c.getValue())} · ${formatPercent(c.row.original.royalty, 0)}`,
         }),
         assetHelper.display({
           id: 'take',
@@ -684,7 +683,12 @@ function Rivals({ m }: { m: Pharma }) {
   });
   return (
     <Panel title="Rivals" testId="pharma-rivals">
-      <DataTable table={table} label="Pharma rivals" rowTestId="rx-rival-row" />
+      <DataTable
+        table={table}
+        label="Pharma rivals"
+        rowTestId="rx-rival-row"
+        filter={{ placeholder: 'Company or drug  ( / )' }}
+      />
     </Panel>
   );
 }
@@ -704,14 +708,20 @@ export function PharmaProgrammeScreen() {
       />
     );
   const p = q.data.programmes.find((x) => String(x.id) === programmeId);
-  if (!p) return <Alert color="red">No such programme.</Alert>;
+  if (!p)
+    return (
+      <ScreenPage>
+        <EmptyState title="No such programme" testId="rx-missing">
+          It may have been stopped or sold; the pipeline lists every programme.
+        </EmptyState>
+      </ScreenPage>
+    );
   const preclinical =
     p.preclinical_months < p.preclinical_months_without_ai
       ? `${p.preclinical_months} months with AI discovery (${p.preclinical_months_without_ai} without)`
       : `${p.preclinical_months} months`;
   return (
-    <>
-      <ScreenTitle aside={<Link to="../..">Back to Pharma</Link>}>{p.name}</ScreenTitle>
+    <ScreenPage title={p.name}>
       <Panel title={`${p.indication_label} · ${humanize(p.modality)}`} testId="rx-programme">
         <Group gap="xs" mb="xs">
           <Badge>{stageWord(p.stage)}</Badge>
@@ -793,7 +803,7 @@ export function PharmaProgrammeScreen() {
             ))}
         </ul>
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -811,17 +821,23 @@ export function PharmaPlantScreen() {
       />
     );
   const p = q.data.plants.find((x) => String(x.id) === plantId);
-  if (!p) return <Alert color="red">No such plant.</Alert>;
+  if (!p)
+    return (
+      <ScreenPage>
+        <EmptyState title="No such plant" testId="rx-plant-missing">
+          The Manufacturing panel on Pharma lists your plants.
+        </EmptyState>
+      </ScreenPage>
+    );
   return (
-    <>
-      <ScreenTitle aside={<Link to="../..">Back to Pharma</Link>}>{p.label}</ScreenTitle>
+    <ScreenPage title={p.label}>
       <Panel title={p.region} testId="rx-plant">
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           <li>
             Ordered {p.ordered}, {p.live ? 'running' : `ready ${p.ready}`}; capex{' '}
             {formatMoneyWhole(p.capex_cents)}
           </li>
-          <li>Makes {p.patient_years_k.toLocaleString()} thousand patient-years a year</li>
+          <li>Makes {formatCount(p.patient_years_k)} thousand patient-years a year</li>
         </ul>
         <Group gap="xs" mt="xs">
           {(['low', 'standard', 'high'] as const).map((level) => (
@@ -837,6 +853,6 @@ export function PharmaPlantScreen() {
         </Group>
         {quality.error && <Alert color="red">{quality.error.message}</Alert>}
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
