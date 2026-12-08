@@ -9,7 +9,7 @@ import {
   type Meeting,
   type MeetingMoveIn,
 } from '../hooks/meetings';
-import { formatMoney } from '../lib/format';
+import { formatCount, formatMoney } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { LoadError, Loading } from './ScreenState';
@@ -59,7 +59,7 @@ function Room({ saveId, m }: { saveId: string; m: Meeting }) {
               : `Template mode${m.mode.reason ? ` (${m.mode.reason})` : ''}`}
           </Badge>
           <Badge variant="outline" data-testid="meeting-credibility">
-            <Term term="credibility">Credibility</Term> {m.credibility.toFixed(0)}
+            <Term term="credibility">Credibility</Term> {formatCount(m.credibility)}
           </Badge>
         </div>
         {m.plan_subject && (
@@ -118,7 +118,7 @@ function Speaker({ m, index }: { m: Meeting; index: number }) {
       {s.confidence !== null && s.confidence !== undefined && (
         <>
           {' '}
-          · <Term term="kpi.board_confidence">confidence</Term> {s.confidence.toFixed(0)}
+          · <Term term="kpi.board_confidence">confidence</Term> {formatCount(s.confidence)}
         </>
       )}
       {s.rating && ` · rated ${s.rating}, target ${formatMoney(s.target_cents)}`}

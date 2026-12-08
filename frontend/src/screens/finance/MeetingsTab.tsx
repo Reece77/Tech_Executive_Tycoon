@@ -8,6 +8,7 @@ import { LoadError, Loading } from '../../components/ScreenState';
 import { Term } from '../../components/Term';
 import { useMeetings, useOpenMeeting, type MeetingList } from '../../hooks/meetings';
 import { type GameTableFeatures } from '../../lib/table';
+import { formatCount } from '../../lib/format';
 
 // Finance > Meetings (M48, formulas.md 59): this month's board meeting, earnings call and
 // investor day (with its planner), the meeting room, past meetings and the commitments made in
@@ -36,7 +37,8 @@ export function MeetingsTab({ saveId }: { saveId: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} data-testid="meetings-tab">
       <p style={{ margin: 0 }} data-testid="meetings-credibility">
-        <Term term="credibility">Credibility</Term>: <strong>{list.credibility.toFixed(0)}</strong>
+        <Term term="credibility">Credibility</Term>:{' '}
+        <strong>{formatCount(list.credibility)}</strong>
       </p>
       <ThisMonth saveId={saveId} list={list} onOpen={setId} />
       {id !== null && <MeetingRoom saveId={saveId} id={id} />}

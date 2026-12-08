@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
   useApplyCharter,
@@ -600,8 +601,27 @@ function InsuranceBody({ saveId, f }: { saveId: string; f: Finserv }) {
 
 // --- Currency -------------------------------------------------------------------------------
 
+// M66: Currency is a tab of Accounts (docs/ui/navigation.md): the destination's header and tabs.
 export function CurrencyScreen() {
-  return useScreen('Currency', (saveId, f) => <CurrencyBody saveId={saveId} f={f} />);
+  const { saveId = '' } = useParams();
+  const q = useFinserv(saveId);
+  if (q.isPending) return <Loading />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load Currency" error={q.error} onRetry={() => void q.refetch()} />
+    );
+  return (
+    <ScreenPage
+      tabTestIds={{
+        finance: 'finance-tab-statements',
+        'finance/divisions': 'finance-tab-divisions',
+        'finance/currency': 'finance-tab-currency',
+      }}
+      subtitle={`${q.data.month}${q.data.history ? ' · rivals follow their history to 2025' : ''}`}
+    >
+      <CurrencyBody saveId={saveId} f={q.data} />
+    </ScreenPage>
+  );
 }
 
 function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {

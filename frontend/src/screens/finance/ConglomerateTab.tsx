@@ -8,7 +8,7 @@ import { LoadError, Loading, Panel } from '../../components/ScreenState';
 import { Sparkline } from '../../components/Sparkline';
 import { Term } from '../../components/Term';
 import { useConglomerate, type IndustryFigures } from '../../hooks/group';
-import { formatMoneyShort } from '../../lib/format';
+import { formatMoneyShort, formatPercent } from '../../lib/format';
 import { type GameTableFeatures } from '../../lib/table';
 
 type Figures = Schemas['FiguresOut'];
@@ -18,9 +18,8 @@ type Allocation = Schemas['AllocationOut'];
 type Proposal = Schemas['WaitingProposalOut'];
 
 /** 0.153 -> "15.3%"; null -> "—" (display only). */
-function pct(value: number | null | undefined): string {
-  return value === null || value === undefined ? '—' : `${(value * 100).toFixed(1)}%`;
-}
+const share = (value: number | null | undefined): string =>
+  value === null || value === undefined ? '—' : formatPercent(value, 1);
 
 function Money({ cents }: { cents: number }) {
   return (
@@ -122,19 +121,19 @@ export function ConglomerateTab({ saveId }: { saveId: string }) {
 function GroupSummary({ figures: f }: { figures: Figures }) {
   const rows: [string, string, React.ReactNode][] = [
     ['conglomerate.revenue', 'Revenue', <Money cents={f.revenue_cents} />],
-    ['conglomerate.gross_margin', 'Gross margin', pct(f.gross_margin)],
+    ['conglomerate.gross_margin', 'Gross margin', share(f.gross_margin)],
     [
       'conglomerate.operating_profit',
       'Operating profit',
       <Money cents={f.operating_profit_cents} />,
     ],
-    ['conglomerate.operating_margin', 'Operating margin', pct(f.operating_margin)],
+    ['conglomerate.operating_margin', 'Operating margin', share(f.operating_margin)],
     [
       'conglomerate.capital_employed',
       'Capital employed',
       <Money cents={f.capital_employed_cents} />,
     ],
-    ['conglomerate.return_on_capital', 'Return on capital', pct(f.return_on_capital)],
+    ['conglomerate.return_on_capital', 'Return on capital', share(f.return_on_capital)],
   ];
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
@@ -167,13 +166,13 @@ function IndustryTable({ rows }: { rows: IndustryFigures[] }) {
         industryHelper.accessor('share_of_revenue', {
           header: 'Share',
           meta: { term: 'conglomerate.share' },
-          cell: (c) => pct(c.getValue()),
+          cell: (c) => share(c.getValue()),
         }),
         industryHelper.accessor((r) => r.figures.gross_margin ?? -9, {
           id: 'gross_margin',
           header: 'Gross margin',
           meta: { term: 'conglomerate.gross_margin' },
-          cell: (c) => pct(c.row.original.figures.gross_margin),
+          cell: (c) => share(c.row.original.figures.gross_margin),
         }),
         industryHelper.accessor((r) => r.figures.operating_profit_cents, {
           id: 'operating_profit',
@@ -191,13 +190,13 @@ function IndustryTable({ rows }: { rows: IndustryFigures[] }) {
           id: 'return_on_capital',
           header: 'Return on capital',
           meta: { term: 'conglomerate.return_on_capital' },
-          cell: (c) => pct(c.row.original.figures.return_on_capital),
+          cell: (c) => share(c.row.original.figures.return_on_capital),
         }),
         industryHelper.accessor((r) => r.growth ?? -9, {
           id: 'growth',
           header: 'Growth',
           meta: { term: 'conglomerate.growth' },
-          cell: (c) => pct(c.row.original.growth),
+          cell: (c) => share(c.row.original.growth),
         }),
         industryHelper.accessor('risk', {
           header: 'Risk',
@@ -276,7 +275,7 @@ function CompanyTable({ rows }: { rows: CompanyRow[] }) {
           id: 'return_on_capital',
           header: 'Return on capital',
           meta: { term: 'conglomerate.return_on_capital' },
-          cell: (c) => pct(c.row.original.figures.return_on_capital),
+          cell: (c) => share(c.row.original.figures.return_on_capital),
         }),
       ]),
     [],
@@ -303,13 +302,13 @@ function AllocationTable({ rows }: { rows: Allocation[] }) {
           id: 'return_on_capital',
           header: 'Return on capital',
           meta: { term: 'conglomerate.return_on_capital' },
-          cell: (c) => pct(c.row.original.return_on_capital),
+          cell: (c) => share(c.row.original.return_on_capital),
         }),
         allocationHelper.accessor((r) => r.growth ?? -9, {
           id: 'growth',
           header: 'Growth',
           meta: { term: 'conglomerate.growth' },
-          cell: (c) => pct(c.row.original.growth),
+          cell: (c) => share(c.row.original.growth),
         }),
         allocationHelper.accessor('risk', { header: 'Risk', meta: { term: 'conglomerate.risk' } }),
         allocationHelper.accessor((r) => r.planned.committed_cents, {

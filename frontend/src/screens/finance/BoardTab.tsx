@@ -8,7 +8,7 @@ import { DataTable } from '../../components/DataTable';
 import { Sparkline } from '../../components/Sparkline';
 import { CredibilityTile } from '../../components/CredibilityTile';
 import { KpiTile } from '../../components/KpiTile';
-import { LoadError, Loading, Panel } from '../../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../../components/ScreenState';
 import { useBoard, useNameNominee, type Board, type Director } from '../../hooks/api';
 import { confidenceColor, formatGrowth, labelText, seatsText } from '../../lib/finance';
 import { formatWhole } from '../../lib/format';
@@ -280,10 +280,9 @@ export function BoardTab({ saveId, companyId }: { saveId: string; companyId?: nu
   if (board.directors.length === 0) {
     return (
       <Panel title="Board">
-        <p className="tst-muted" style={{ margin: 0 }} data-testid="no-board">
-          You have no board yet. Your first priced round seats one: the lead investor takes a seat
-          beside you.
-        </p>
+        <EmptyState title="No board yet" testId="no-board">
+          Your first priced round seats one: the lead investor takes a seat beside you.
+        </EmptyState>
       </Panel>
     );
   }

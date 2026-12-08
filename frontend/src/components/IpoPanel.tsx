@@ -12,7 +12,7 @@ import {
   type PriceOption,
   type PublicCompany,
 } from '../hooks/api';
-import { formatMoney, formatMoneyShort, formatMoneyWhole } from '../lib/format';
+import { formatCount, formatMoney, formatMoneyShort, formatMoneyWhole } from '../lib/format';
 import { formatShares } from '../lib/finance';
 import { pct } from '../lib/org';
 import { openIpoEvent, pctText } from '../lib/public';
@@ -242,7 +242,7 @@ export function Offering({ ipo }: { ipo: Ipo }) {
         {ipo.implied_cap_cents > 0 ? formatMoneyShort(ipo.implied_cap_cents) : 'set at pricing'}
       </Row>
       <Row label="Price-to-sales">
-        {ipo.price_to_sales !== null ? `${ipo.price_to_sales.toFixed(1)}× ARR` : '—'}
+        {ipo.price_to_sales !== null ? `${formatCount(ipo.price_to_sales, 1)}× ARR` : '—'}
       </Row>
       <Row label={<Term term="ipo.dual_class">Dual-class shares</Term>}>
         {ipo.dual_class === null ? 'decided on the roadshow' : ipo.dual_class ? 'Yes' : 'No'}

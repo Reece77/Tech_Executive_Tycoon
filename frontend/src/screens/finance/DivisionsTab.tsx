@@ -3,7 +3,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { DataTable } from '../../components/DataTable';
-import { LoadError, Loading, Panel } from '../../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../../components/ScreenState';
 import {
   useDivisionStatements,
   type DivisionColumn,
@@ -11,6 +11,7 @@ import {
 } from '../../hooks/api';
 import { formatThousands } from '../../lib/finance';
 import { type GameTableFeatures } from '../../lib/table';
+import { formatPercent } from '../../lib/format';
 
 const PERIODS: { value: StatementPeriodKind; label: string }[] = [
   { value: 'month', label: 'Month' },
@@ -86,10 +87,9 @@ export function DivisionsTab({ saveId }: { saveId: string }) {
       </div>
       {!shown || divisions.length === 0 ? (
         <Panel title="Divisions">
-          <p className="tst-muted">
-            No division has a month on the books yet. Divisions open at stage 3; create one on the
-            Org screen.
-          </p>
+          <EmptyState title="No division on the books yet" testId="no-divisions">
+            Divisions open at stage 3; create one on the Org screen, and its first month shows here.
+          </EmptyState>
         </Panel>
       ) : (
         <>
@@ -105,17 +105,13 @@ export function DivisionsTab({ saveId }: { saveId: string }) {
                 <div className="tst-row">
                   <span>Operating margin</span>
                   <span className="tst-num">
-                    {c.operating_margin === null
-                      ? '—'
-                      : `${(c.operating_margin * 100).toFixed(0)}%`}
+                    {c.operating_margin === null ? '—' : formatPercent(c.operating_margin, 0)}
                   </span>
                 </div>
                 <div className="tst-row">
                   <span>Revenue growth, 12 months</span>
                   <span className="tst-num">
-                    {c.revenue_growth_12m === null
-                      ? '—'
-                      : `${(c.revenue_growth_12m * 100).toFixed(0)}%`}
+                    {c.revenue_growth_12m === null ? '—' : formatPercent(c.revenue_growth_12m, 0)}
                   </span>
                 </div>
                 <div className="tst-row">
