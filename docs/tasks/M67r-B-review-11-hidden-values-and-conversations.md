@@ -126,6 +126,18 @@ Sub-task 7, guards (item 23, rulings 7 and 8; item 27):
 26. **Item 27:** the CHANGELOG line and M61's decision 6 (and its table row) name M57's MTN incumbent; M56 is no longer blamed.
 27. **Review 11's Resolution column for lane B** is a section of its own at the end of `docs/reviews/review-11-consolidated.md`, so it doesn't conflict with M67r-A's.
 
+Close-out:
+
+28. **The morale page's "Other"** is what the company can see: the workload term and the month's event modifiers. An unnoticed tag's effect no longer shows there. Formulas §9's note had put it in "Other", but rulings 1 and 3 require the page to read the same whatever a hidden value holds. `test_hidden_teammate_tag_shows_only_as_other` now asserts that "Other" is unchanged by the tag, and the 12-report manager term reads −3.7 as shown (−3.68 unrounded).
+29. **Re-records, all for ruled result changes:**
+    - Items 1, 9 and 18 and rulings 3 and 6 change results. Each difference in M50b's 2008 and 2010 runs was traced against `main`, field by field.
+    - The first difference is the reason key (`ambition:learning` becomes `wishes`, same points).
+    - With the key, the overdue term and the raise answer patched back, the runs still diverge. The cause is item 9's draw: one approach told on `main` is untold here, so item 1 holds its stance event and relation back.
+    - Re-recorded: M50b's identity fixture, plus the long fixtures from the weekly's `record-fixture` parts on this branch (CHANGELOG).
+    - Golden snapshots are unchanged.
+30. **Turn time:** the first `check (timing)` on this branch failed (`test_mna_perf`'s integrate case at 1013 ms). That runner ran every test about twice as slow as `main`'s: the product test took 738 ms against 373. Run alone locally and alternated with `main`'s worktree, the case reads 824 and 818 ms here against 821 and 819 on `main`. The next commit's `check (timing)` passed. `main`'s own timing job is red on `test_m60_perf[2069]` (run 47983519627), which is not this lane's.
+31. **M47's e2e flow (c) picks a target with room.** Its third target, a private seller whose first counter is its reservation (a zero-width zone: $60.018B both), Skips at the $61B opening under decision 4's rounding. On `main` it Skipped at the exact $60.018B, below the rounded opening only because the exact median gave the reservation away. The assertion (Skip closes below the opening) is unchanged. `tools/e2e_m47_save.py fresh` now lists first the targets whose talks Skip below their opening, checked by the same read-only opening the API runs. The new third target Skips at $76B against an $82B opening.
+
 ## Follow-ups
 
 - **After M67r-A merges:** apply ruling 6's leave multiplier in `tst/sim/hiring/phases.py` (decision 9); the hunk calls `contracts.overdue_leave_factor` for the player's people.
