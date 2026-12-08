@@ -6,6 +6,9 @@ and closed V3.margin and M10b.T1.spacing."""
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 from tst.balance.known_misses import KNOWN_MISSES, known_miss, verdict
 from tst.balance.report import Row, table
 
@@ -22,10 +25,8 @@ def test_the_list_after_m46() -> None:
     "v6 balance" pass's) moves to M57. M60 closed M37's 2069 month and M52's 2100 month (Reece's
     rule, PM ruling 2026-11-28: every month under 1,000 ms runner-adjusted)."""
     assert [m.target for m in KNOWN_MISSES][:4] == ["V3.ai", "I1", "V4.T4", "M13b.T1"]
-    owners = {m.target: m.owner for m in KNOWN_MISSES}
-    # M57 (its brief, sub-task 7): every row is carried to v7; M61 owns each to a v7
-    # milestone (M62 the rival field's, M67 the rest)
-    assert set(owners.values()) <= {"M62", "M63", "M67"}
+    # M57 (its brief, sub-task 7): every row is carried to v7; M61 owned each to a v7
+    # milestone; M67r-B (ruling 8): only an unmerged one (test_owners_are_unmerged)
     for closed in (
         "T2",
         "M10.T3",
@@ -194,5 +195,65 @@ def test_m61_carried_rows() -> None:
     for target, (bound, owner) in bounds.items():
         assert known_miss(target).owner == owner  # type: ignore[union-attr]
         assert row(target, bound) == "known" and row(target, bound + 0.002) == "fail"
-    assert known_miss("M51.T2.hard_rivals").owner == "M62"  # type: ignore[union-attr]
+    # M67r-B (ruling 8): M62 merged, so its row passed to M67 (test_m67r_b_rows)
+    assert known_miss("M51.T2.hard_rivals").owner == "M67"  # type: ignore[union-attr]
     assert verdict(Reading("M50.T2.rounds", True, -0.1)) == "ok"
+
+
+ROADMAP = Path(__file__).resolve().parents[3] / "docs" / "roadmap.md"
+ROW = re.compile(r"^\| (M\d+[a-z]?(?:-[A-Z])?),[^|]*\|[^|]*\| ([^|]+?) \|$")
+
+
+def unmerged_milestones(text: str) -> set[str]:
+    """The milestones the roadmap's current phase (its last table with a Round column) lists
+    as not done: a row reading `| M67, ... | direction | 3 |` is unmerged; `| done |` merged."""
+    phases = text.split("\n## Phase ")
+    current = phases[-1]
+    rows = [ROW.match(line) for line in current.splitlines()]
+    return {m[1] for m in rows if m and m[2].strip() != "done"}
+
+
+def test_owners_are_unmerged_milestones() -> None:
+    """Review 11 ruling 8 (item 23): only an unmerged milestone can own a row; M51.T2.hard_rivals
+    was still owned by M62 after it merged. The roadmap says which have merged."""
+    open_ = unmerged_milestones(ROADMAP.read_text(encoding="utf-8"))
+    assert "M67" in open_ and "M62" not in open_ and "M61" not in open_
+    stale = {m.target: m.owner for m in KNOWN_MISSES if m.owner not in open_}
+    assert not stale, f"rows owned by merged or unknown milestones: {stale}"
+
+
+def test_the_roadmap_reader() -> None:
+    text = (
+        "## Phase 5: old\n| M50, x | B | 1 |\n## Phase 6: now\n| Milestone | Direction | Round |\n"
+        "| --- | --- | --- |\n| M61, v7: done | A | done |\n| M67, polish | — | 3 |\n"
+        "| M59b, nightly | engineering | 2 |\n"
+    )
+    assert unmerged_milestones(text) == {"M67", "M59b"}
+
+
+def test_every_row_carries_a_number() -> None:
+    """Review 11 ruling 8: every row's reason states its reading; "within its bound" alone is
+    not a reading."""
+    for m in KNOWN_MISSES:
+        assert re.search(r"\d", m.reason.split(":", 1)[-1]), m.target
+        assert "within its bound" not in m.reason, m.target
+
+
+def test_m67r_b_rows() -> None:
+    """M67r-B (review 11 item 23): M50's failures clause, M46's listed capital and M31 T3, red
+    with no row, each bounded at its reading and owned by M67; M51.T2.hard_rivals re-owned from
+    merged M62."""
+    from math import inf
+
+    from tst.balance.known_misses import Reading
+
+    for target, bound in (
+        ("M50.T2.failures", 1.724),  # 0.276x against >= 2x
+        ("M46.listed_capital", 0.0309),  # a 1.9% lift against >= 5%
+        ("M31.T3", 0.009),  # 4.1% against >= 5%
+    ):
+        assert known_miss(target).owner == "M67"  # type: ignore[union-attr]
+        assert verdict(Reading(target, False, bound)) == "known"
+        assert verdict(Reading(target, False, bound + 0.001)) == "fail"
+        assert verdict(Reading(target, False, inf)) == "fail"  # unmeasurable
+    assert known_miss("M51.T2.hard_rivals").owner == "M67"  # type: ignore[union-attr]

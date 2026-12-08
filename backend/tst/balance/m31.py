@@ -381,12 +381,13 @@ def report(results: Sequence[SeedResult]) -> str:
             "2", "tipping, 20 points, T 1.3", f"{strong}/{len(results)}", "at least 5", strong >= 5
         ),
         Row(
-            "3",
+            "M31.T3",  # M67r-B (review 11 item 23): judged by its known miss, as tools exit 1
             "own store pays",
             f"{med(r.fee_share for r in results):.1%} of revenue"
             f" (users {med(r.own_users for r in results):.0%} in 2032)",
             "at least 5%",
             med(r.fee_share for r in results) >= 0.05,
+            score=0.05 - med(r.fee_share for r in results),
         ),
         Row(
             "4",
