@@ -71,6 +71,7 @@ MOVE_TAGS = {
     "price_war": "Price war",  # M62 (67.4)
     "copy": "Launch",
     "buy_threat": "Bid",
+    "buy_threat_tender_failed": "Bid",  # M67r-A
 }
 RUNNING_WORDS = {
     "feature_push": "Feature push",

@@ -42,9 +42,7 @@ def _held(loaded: LoadedData) -> tuple[Game, int, int]:
         game.state, Stake(0, 1, dexcom, 100, COST, CARRYING, game.state.turn - 12, "market")
     )
     state = with_public_holding(state, PublicHolding(founder.id, dexcom, SHARES, HOLDING_COST))
-    state = state.evolve(
-        personal_stakes=(PersonalStake(founder.id, dexcom, 50, state.turn - 6),)
-    )
+    state = state.evolve(personal_stakes=(PersonalStake(founder.id, dexcom, 50, state.turn - 6),))
     game.state = state
     game.balances = {**game.balances, (1, FINANCIAL_INVESTMENTS, USD): CARRYING}
     return game, dexcom, founder.id
@@ -101,9 +99,10 @@ def test_the_founders_shares_are_paid_at_the_deal_price(loaded: LoadedData) -> N
     assert account_cents(out, founder, PERSONAL_CASH) - before == (
         holding_proceeds + personal_proceeds
     )
-    assert account_cents(out, founder, PUBLIC_SHARES) == account_cents(
-        state, founder, PUBLIC_SHARES
-    ) - HOLDING_COST
+    assert (
+        account_cents(out, founder, PUBLIC_SHARES)
+        == account_cents(state, founder, PUBLIC_SHARES) - HOLDING_COST
+    )
     # the holding sold below its cost (a loss); the spin-off shares had no cost (a gain);
     # the personal book carries credits negative
     assert account_cents(out, founder, GAINS) - gains == -personal_proceeds
@@ -115,7 +114,9 @@ def test_the_founders_shares_are_paid_at_the_deal_price(loaded: LoadedData) -> N
 
 def test_a_listed_rivals_bankruptcy_writes_every_holding_off(loaded: LoadedData) -> None:
     game, dexcom, founder = _held(loaded)
-    state = with_company(game.state, replace(game.state.company(dexcom), failed_turn=game.state.turn))
+    state = with_company(
+        game.state, replace(game.state.company(dexcom), failed_turn=game.state.turn)
+    )
     losses = account_cents(state, founder, LOSSES)
     out, entries, _ = settle_gone(state, loaded.balance)
     (entry,) = entries
@@ -127,7 +128,7 @@ def test_a_listed_rivals_bankruptcy_writes_every_holding_off(loaded: LoadedData)
     assert account_cents(out, founder, LOSSES) - losses == HOLDING_COST
     assert not out.personal_stakes
     assert all(h.shares == 0 for h in out.public_holdings)
-    again, more, logs = settle_gone(out, loaded.balance)
+    _, more, logs = settle_gone(out, loaded.balance)
     assert more == () and logs == ()  # settled once
 
 

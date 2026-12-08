@@ -324,8 +324,37 @@ def _rival_integrate(
         blended = mf.blended_lead(mine_lead, lead.lead, balance.integration)
         state = with_research_lead(state, ResearchLead(acquirer, lead.domain, blended))
     state = with_company(state, replace(state.company(target), failed_turn=state.turn))
+    state = _clear_rows(state, target)
     acquisition = replace(acquisition, pool_kept=kept, product_ids=tuple(p.id for p in products))
     return state, acquisition, [], []
+
+
+def _clear_rows(state: GameState, target: int) -> GameState:
+    """M67r-A (review 11 #12): a company folded into a rival leaves nothing running: its
+    listing row goes, its research projects stop, and its strategy, price wars and planned
+    copies end (its relations stay: the record of what happened)."""
+    st = state.rival_strategy
+    if any(x.company_id == target for x in state.rival_listings):
+        state = state.evolve(
+            rival_listings=tuple(x for x in state.rival_listings if x.company_id != target)
+        )
+    projects = tuple(
+        replace(p, status="stopped", end_turn=state.turn)
+        if p.company_id == target and p.is_active
+        else p
+        for p in state.research_projects
+    )
+    if projects != state.research_projects:
+        state = state.evolve(research_projects=projects)
+    cleared = replace(
+        st,
+        strategies=tuple(x for x in st.strategies if x.company_id != target),
+        wars=tuple(x for x in st.wars if x.company_id != target),
+        copies=tuple(x for x in st.copies if x.company_id != target),
+    )
+    if cleared != st:
+        state = state.evolve(rival_strategy=cleared)
+    return state
 
 
 def level_for(skill: float) -> str:

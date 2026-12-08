@@ -3,7 +3,8 @@ launches, shares), a strategic rival may start a price war, copy a breakout or b
 
 Randomness: stream `strategy`, key `(1, *rival key, month, i)` with i the reaction's index
 (price war 0, copy 1, buy a threat 2), drawn only when its trigger holds; a copy's launch delay
-is the same generator's next draw. Poaching is M63's (`poaching.py`); M62 sets its appetite.
+is the same generator's next draw, as are a listed threat's board bar and tender (M67r-A).
+Poaching is M63's (`poaching.py`); M62 sets its appetite.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ import numpy as np
 from simcore.kernel.money import times
 
 from tst.sim.data_models import Balance, CategoryDef, GameData
-from tst.sim.ledger import CASH, LedgerBalances, account_balance
+from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.research import levels
 from tst.sim.research.history_eras import category_open
@@ -44,6 +45,7 @@ from tst.sim.state import (
 REACTION_FAMILY = 1  # tunable-exempt: stream strategy's key family of reactions
 PRICE_WAR, COPY, BUY_THREAT, PROGRAMME = 0, 1, 2, 3  # tunable-exempt: each draw's index in its key
 PERCENT = 100  # tunable-exempt: the relation's scale
+TENDER_FAILED = "buy_threat_tender_failed"  # M67r-A: a rival's failed tender for a threat
 
 
 def startup_category(category: CategoryDef) -> bool:
@@ -319,7 +321,7 @@ def _last_buy(state: GameState) -> dict[int, int]:
     def index() -> dict[int, int]:
         out: dict[int, int] = {}
         for m in moves:
-            if m.action == "buy_threat":
+            if m.action in ("buy_threat", TENDER_FAILED):
                 out[m.company_id] = max(out.get(m.company_id, m.turn), m.turn)
         return out
 
@@ -389,11 +391,14 @@ def threat(
     outside the buyer's group, never a player's, that gained >= buy_threat.gain share points in
     the buyer's core category over the window, with revenue <= size x the buyer's, no deal
     open and able to integrate; the buyer keeps cash_months of costs after the price and
-    antitrust clears it (28.6)."""
+    antitrust clears it (28.6). The buyer is never a subsidiary, and a listed target's price
+    is at least its board's central bar over market cap (M67r-A, ADR-0010)."""
     from tst.sim.mna import antitrust, deals
     from tst.sim.mna.integration import can_integrate
 
     bt = balance.strategy.buy_threat
+    if company.parent_id is not None:  # M67r-A (review 11 #12): a subsidiary never buys
+        return None
     never = -(10**9)  # tunable-exempt: a turn before any bid
     if _last_buy(state).get(company.id, never) > state.turn - bt.cooldown:
         return None
@@ -419,7 +424,7 @@ def threat(
             own_revenue = _revenue(state, company.id)
         if _revenue(state, target_id) > own_revenue * Fraction(str(bt.size)):
             continue
-        price = deals.reservation_cents(state, target_id, balances, balance, data)
+        price = listed_bid_cents(state, target_id, balances, balance, data)
         cash = account_balance(balances, company.id, CASH)
         keep = times(deals.monthly_costs_cents(state, company.id, balance, data), bt.cash_months)
         if price <= 0 or cash - price < keep:  # money-exact: ratio: a threshold
@@ -429,6 +434,73 @@ def threat(
             continue
         return target, price
     return None
+
+
+def listed_bid_cents(
+    state: GameState,
+    target_id: int,
+    balances: LedgerBalances,
+    balance: Balance,
+    data: GameData,
+) -> int:
+    """What a rival offers for a threat (M67r-A, review 11 #12): the target's reservation
+    (28.3, at least its net cash), and for a listed target at least its market cap x (1 +
+    mna.board.bar), the centre of the board's bar, as a player's offer must clear it (28.3)."""
+    from tst.sim.mna import deals, valuation
+
+    price = deals.reservation_cents(state, target_id, balances, balance, data)
+    if not valuation.is_listed(state, target_id, data):
+        return price
+    cap = valuation.market_cap_cents(state, target_id, balances, balance, data) or 0
+    bar = Fraction(cap) * (1 + Fraction(str(balance.mna.board.bar)))
+    return max(price, math.ceil(bar))
+
+
+def approach(
+    state: GameState,
+    company: CompanyState,
+    target: CompanyState,
+    price: int,
+    gen: np.random.Generator,
+    balances: LedgerBalances,
+    balance: Balance,
+    data: GameData,
+) -> tuple[GameState, RivalMove, tuple[LedgerEntry, ...]]:
+    """M67r-A (review 11 #12, ADR-0010): a rival's bid for a threat follows a player's rules.
+    A private target sells at its reservation. A listed target's board accepts a premium over
+    market cap of at least its bar (28.3, z the generator's next normal); below it, the buyer
+    tenders at the same price, which succeeds with 28.3's chance (the next uniform; an
+    aggressive target defends). A failed tender costs mna.tender's fee and counts as the
+    buyer's bid for the cooldown."""
+    from tst.sim.mna import formulas as mf
+    from tst.sim.mna import valuation
+
+    if not valuation.is_listed(state, target.id, data):
+        state, move = buy(state, company, target, price)
+        return state, move, ()
+    mb = balance.mna
+    cap = valuation.market_cap_cents(state, target.id, balances, balance, data) or 0
+    premium = mf.premium_over(price, cap)
+    if premium >= mf.board_bar(float(gen.standard_normal()), mb):
+        state, move = buy(state, company, target, price)
+        return state, move, ()
+    aggressive = target.personality == "aggressive"
+    if float(gen.random()) < mf.tender_chance(premium, aggressive, mb.tender):
+        state, move = buy(state, company, target, price)
+        return state, move, ()
+    fee = mf.tender_fee_cents(price, mb.tender)
+    entry = LedgerEntry.transfer(
+        turn=state.turn,
+        entity_id=company.id,
+        memo=f"Failed tender for {target.name}: fees",
+        debit=GENERAL_ADMIN,
+        credit=CASH,
+        amount=fee,
+    )
+    state, move = _record(
+        state, company, TENDER_FAILED, f"failed in a tender for {target.name}", None
+    )
+    return state, move, (entry,)
 
 
 def buy(
@@ -516,10 +588,10 @@ def react(
     balances: LedgerBalances,
     balance: Balance,
     data: GameData,
-) -> tuple[GameState, tuple[RivalMove, ...]]:
+) -> tuple[GameState, tuple[RivalMove, ...], tuple[LedgerEntry, ...]]:
     """A strategic rival's copies due this month launch and its research programme may start
     (67.1); then at most one reaction fires, the first in order whose trigger holds and whose
-    draw is under its chance."""
+    draw is under its chance. Entries: a failed tender's fee (M67r-A)."""
     state, moves = launch_copies(state, company, arch, balance, data)
     state, started = research_programme(state, company, arch, rng, balance, data)
     moves = (*moves, *started)
@@ -547,22 +619,27 @@ def react(
             p *= relation_factor(state, company.id, target.other.company_id, balance)
             if u < min(1.0, p):
                 state, move = start_price_war(state, company, target, balance, data)
-                return state, (*moves, move)
+                return state, (*moves, move), ()
     if arch.copy_ > 0 and breakouts(state, balance):
         gen = _gen(rng, state, company, COPY)
         if float(gen.random()) < min(1.0, arch.copy_ * mult):
             source = copy_source(state, company, balance, data)
             if source is not None:
-                return plan_copy(state, company, source, float(gen.random()), balance), moves
+                planned = plan_copy(state, company, source, float(gen.random()), balance)
+                return planned, moves, ()
     if (
         arch.buy_threat > 0
         and company.rival_key[:1] != (2,)
         and not company.is_startup
         and top >= balance.strategy.buy_threat.gain
-        and _draw(rng, state, company, BUY_THREAT) < min(1.0, arch.buy_threat * mult)
+        and company.parent_id is None
     ):
-        found = threat(state, company, balances, balance, data)
-        if found is not None:
-            state, move = buy(state, company, *found)
-            return state, (*moves, move)
-    return state, moves
+        gen = _gen(rng, state, company, BUY_THREAT)
+        if float(gen.random()) < min(1.0, arch.buy_threat * mult):
+            found = threat(state, company, balances, balance, data)
+            if found is not None:
+                state, move, entries = approach(
+                    state, company, *found, gen, balances, balance, data
+                )
+                return state, (*moves, move), entries
+    return state, moves, ()
