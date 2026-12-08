@@ -56,6 +56,7 @@
 13. **Labels with no data entry** were not invented: regulator `part` (eu, united_states, rest), government tender `area`, media `monetisation`, and licensable countries on the export-control buttons (`Request licence (china)`, asserted by `world.test.tsx`). Plain words already readable (low/standard/high, small/medium/large, statuses) stay as they are. "Fab crew 1" and the like are unit names the balance strategies and scenarios store, not keys.
 14. **How the work was split:** the seven groups were moved by parallel agents in their own worktrees against `m66.test.ts`'s guard, each group merged and committed separately; the shell's shared components (Term, DesktopPrompts, ScreenState) were moved last and the guard's pending list emptied.
 15. **History's 500** (audit finding 10) was already fixed on `main` before M66 started.
+16. **Determinism red, inherited (CLAUDE.md §9 rule 3):** the `determinism` workflow's `compare` job fails on the pull request (run 48149110314 on 2b87a7d): `full_integrator/2: first differs after turn 97`, Linux against Windows. It is the failure `main` carries since M67r-B (its decision 34: one bit of a generated person's skill through NumPy's ziggurat `log1p`), which Reece settled on 2026-12-08: merge with it red, fix (inverse-CDF normals) in a later milestone. M66 changes no engine code; not M66's to fix.
 
 ## Follow-ups
 
