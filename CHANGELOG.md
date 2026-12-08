@@ -39,7 +39,15 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
     - unmeasurable balance readings fail;
     - known misses belong only to unmerged milestones and carry their readings;
     - M62's targets have a nightly test, and the target tools exit 1 on a miss.
-  - Golden snapshots and M30's state cache are unchanged (`GameMode.talked_targets` is outside the digest).
+  - Golden snapshots unchanged (`GameMode.talked_targets` is outside the digest).
+  - **M50b's identity fixture re-recorded** (`tests/fixtures/m50b_identity_hashes.json`), for five ruled result changes. Each difference from the old fixture was traced state by state against `main` to one of them:
+    - ruling 3's neutral `wishes` reason key: points identical, first seen in a 2008 game's August;
+    - item 9's told-or-not draw on the rival's stable key, which flips whether some approaches are told;
+    - item 1's stance event, held until disclosure;
+    - item 18's raise answering a request;
+    - ruling 6's overdue morale.
+
+    With the reason key, the overdue term and the raise answer patched back, the runs still differ: by item 9's draw and the stance event it holds back (a 2008 game's month 16).
 
 - M59b the nightly at scale (engineering; no game code, fixture, golden snapshot or state cache changed; `docs/tasks/M59b-nightly-at-scale.md`; `docs/ci.md`):
   - The nightly runs in ten shards of two parts each (pooled tests alone, then single-core tests under xdist), split by CI-measured seconds (`backend/tests/nightly_times.json`, re-measured on M62's code); every shard finished in 45-110 of its 180 minutes.
