@@ -58,8 +58,10 @@ class GeoBlock:
     true_infra_km: float = field(default=0.0, metadata=HIDDEN)
     # permitting difficulty, x the region's permit years
     true_difficulty: float = field(default=1.0, metadata=HIDDEN)
-    # tunable-exempt: a default; every block draws its own
-    true_sensitivity: float = field(default=0.5, metadata=HIDDEN)
+    true_sensitivity: float = field(
+        default=0.5,  # tunable-exempt: a default; every block draws its own
+        metadata=HIDDEN,
+    )
 
 
 @dataclass(frozen=True, slots=True)

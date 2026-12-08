@@ -860,7 +860,7 @@ Each tag affects the other members of its holder's unit (not the holder), using 
 
 ### 13.11 What the API may explain
 
-A person's morale breakdown may show pay, fit (revealed interests only), runway, manager, remote policy, and teammate-tag effects for tags the company has noticed. Anything else is grouped as "other", so morale never reveals a hidden tag.
+A person's morale breakdown may show pay, fit (revealed interests only), runway, manager, remote policy, and teammate-tag effects for tags the company has noticed. Anything else is grouped as "other", so morale never reveals a hidden tag. M67r-B (review 11 rulings 1 and 3): "other" is only what the company can see (the workload term and the month's event modifiers); an unnoticed tag's effect, an ambition and a remembered broken promise reach neither "other" nor the shown target, so the page reads the same whatever a hidden value holds, and every term is shown to one decimal place.
 
 ### 13.12 Worked examples
 
