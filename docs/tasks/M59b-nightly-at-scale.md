@@ -24,8 +24,8 @@
 
 ## Acceptance criteria
 
-- [ ] Every nightly and weekly job finishes under its limit with the same tests.
-- [ ] The turn-time guards read the same verdict on three consecutive runs of the same code.
+- [x] Every nightly and weekly job finishes under its limit with the same tests.
+- [x] The turn-time guards read the same verdict on three consecutive runs of the same code.
 - [ ] `check`, `e2e` and `determinism` green; merged with `Milestone-Tag: m59b-done`.
 
 ## Decisions made
@@ -127,6 +127,73 @@ Sum of medians: 148631 s (41.3 test-hours).
 | weekly (weekly-v3-shocks) | 2 | 3 | 2, 3, 2, 3 |
 
 
+### Close-out on main's code (2026-12-08)
+
+The branch (sub-tasks 1-3) was 97 commits behind `main`; `main` (M62, M63, M65, the timing fixes
+#131, the M66 brief) was merged in twice, keeping both sides (the Makefile's `.PHONY` and
+`docs/ci.md`'s guard list: M63's check factor and the nightly and weekly lines). No engine code
+differs from `main`.
+
+1. **Re-measured on the merged code.** A full nightly and weekly ran twice on the branch (nightly
+   runs 47578069342 and 47605990738, weekly runs 47578071284 and 47605992167).
+   `backend/tests/nightly_times.json` takes each test's slower reading of the two (a test's
+   time varied up to 1.7x between them: `test_m51_balance`'s targets 5,890 s, then 3,521 s), and
+   `backend/tests/weekly_times.json` each job's slower minutes, the rule the weekly file already
+   used. The plan predicts 83-101 minutes a nightly shard; the slowest is one indivisible test
+   (M51's targets, 98 minutes), so 11 or 12 shards predict the same 101 and `NIGHTLY_SHARDS`
+   stays 10. The weekly's split stays: every job's slowest reading is at most 192.5 of 360 minutes.
+2. **Every job finished inside its limit** (minutes of the limit, the second run's split shown
+   first, then the first's):
+
+   | Suite | Limit | Run 47605990738 / 47605992167 | Run 47578069342 / 47578071284 |
+   | --- | ---: | --- | --- |
+   | nightly, 10 shards | 180 | 45-110 (max 61%) | 54-150 (max 83%, shard 3 on the old times) |
+   | nightly (balance) | 180 | 53 | 53 |
+   | weekly, unsplit jobs | 360 | 2-192 (max 53%) | 2-192 (max 53%) |
+   | weekly play halves | 360 | 64-156 (max 43%) | 73-157 (max 44%) |
+   | weekly judges | 360 | under 1 | under 1 (the step bug below) |
+
+   For comparison, `main`'s unsplit weekly the same day (run 47657792976, 35e435c) took 323 of 360
+   minutes on `weekly-v4-b`. The second nightly's slowest shard (110 minutes, 61%) is just over
+   the brief's 60% aim and under the guard's 70% warning; the re-planned split predicts at most
+   101 (56%), the single M51 test's floor.
+3. **The judge step's bug.** On the first weekly all nine judges failed in seconds: the step ran
+   `ls /tmp/tst-v4 /tmp/tst-v5` and the absent folder's exit 2 ended it under GitHub's `bash -e`
+   before `make`. Fixed (`|| true` on the listing); on the second weekly every judge ran.
+4. **The split judges read what the unsplit shards read.** Three judges fail on the second weekly,
+   with exactly the readings `main`'s unsplit weekly (47657792976) gives: V4.T2 on seeds 21-30
+   (5 wins for litho_bet, band <= 4), V5.T1.cloud_first on seeds 1-5 (0.85x, band 0.90-1.40x) and
+   16-20 (0.88x). Inherited from `main` (CLAUDE.md section 9 rule 3); they belong to the next
+   balance milestone. Not added to `known_misses.py`.
+5. **An inherited nightly miss.** `test_m46_balance::test_listed_capital_pays` reads 1.019x
+   (target 1.05x) on both nightly runs here and on a clean `main` worktree at 2ddd993 (run alone,
+   1.019x, failed); `main`'s last nightly before M62 (185edcc) passed it, so M62's rivals moved
+   it. Rule 3: recorded, for the next balance milestone. `main`'s weekly also failed
+   `weekly-v6-s13-16` with its log expired; it passed in both of this branch's weeklies.
+6. **The turn-time guards' verdict repeats.** `check (timing)` ran three times on the same commit
+   (c0cac15; check run 47605991697, attempts 1-3), each pass, each guard far from its line
+   (runner-adjusted, median of three runs a month):
+
+   | Attempt | Runner (raw M&A month) | M60 2069 median / worst | M60 2100 median / worst |
+   | ---: | --- | --- | --- |
+   | 1 | 435 ms | 825 / 915 ms | 751 / 881 ms |
+   | 2 | 669 ms | 785 / 873 ms | 737 / 851 ms |
+   | 3 | 691 ms | 796 / 892 ms | 768 / 886 ms |
+
+   Attempts 2 and 3 drew runners about 1.5x slower, and the adjusted readings moved by at most
+   42 ms: the calibration and the median of three hold the verdict. The months over 1,000 ms that
+   failed the branch's own check before (2069's worst 1,009 ms, 2100's 1,058) were real; M62's
+   timing fixes (#131) on `main` removed them, so sub-task 3 needed no engine change here.
+7. **`make check` locally** was stopped at its two-hour background limit in this cloud container
+   (a pytest-xdist worker died at 25%); CI's `check` (all nine jobs) is green on every pushed
+   commit of the merged branch and is the record.
+
 ## Follow-ups
 
-(filled in by the session)
+- The next balance milestone: M46's listed-capital target (1.019x), V4.T2 on seeds 21-30 and
+  V5.T1.cloud_first on seeds 1-5 and 16-20 miss on `main` since M62 (decisions 4-5).
+- `test_m51_balance::test_63_4_targets_1_and_2` alone takes 59-98 minutes of a nightly shard; a
+  shard could drop under 60% for certain only if that test's seeds were split across jobs, as the
+  weekly's play jobs do (a test-harness change for a later engineering lane).
+- The nightly's `durations` job could keep each test's slower reading of the last two runs itself
+  rather than by hand.

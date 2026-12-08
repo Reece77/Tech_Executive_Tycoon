@@ -130,7 +130,8 @@ When the guard warns:
 2. **Playwright:** take `frontend/e2e/durations.json` from the latest nightly's `durations`
    artifact (every file measured on CI with no fixture cache) and commit it.
 3. **Nightly:** take `backend/tests/nightly_times.json` from the latest nightly's `durations`
-   artifact and commit it. **Weekly:** `python tools/ci_measure.py --runs 1 --weekly-out
+   artifact and commit it; a test's time varies up to 1.7x between runs, so with two recent runs
+   keep each test's slower reading (M59b's close-out did). **Weekly:** `python tools/ci_measure.py --runs 1 --weekly-out
    backend/tests/weekly_times.json` after a full weekly (read only runs since the weekly's jobs
    last changed) and commit it.
 4. If a balanced shard is still over 70%, add a shard: the matrix in the workflow, `check-ci-N`
