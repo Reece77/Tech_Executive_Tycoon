@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.calibration import MONTH_S, adjusted, calibrate, runner_note
+from tests.calibration import MONTH_S, time_months
 from tests.helpers import answer_critical
 from tests.integration.test_product_perf import TurnTime
 from tst.db import migrate
@@ -59,24 +59,30 @@ def test_a_late_v6_month(year: str, tmp_path: Path, loaded: LoadedData) -> None:
     if not os.environ.get(var):
         pytest.skip(f"needs {var} (make timing-saves)")
     source = Path(os.environ[var])
-    path = tmp_path / source.name
-    shutil.copy(source, path)
-    migrate.ensure_current(path)
-    with open_session(path) as session:
+    copies = iter(range(1, 100))
+
+    def copy() -> Path:  # M59b: each run from a fresh copy of the save, so the same months
+        folder = tmp_path / f"run{next(copies)}"
+        folder.mkdir()
+        path = folder / source.name
+        shutil.copy(source, path)
+        migrate.ensure_current(path)
+        return path
+
+    first_copy = copy()
+    with open_session(first_copy) as session:
         state = load_state(session)
+    shutil.rmtree(first_copy.parent)
     assert state.turn >= first and not state.ended, state.turn
-    months = _months(path, loaded)
-    median = statistics.median(months)
-    workload = calibrate()
-    mid, top = adjusted(median, workload), adjusted(max(months), workload)
+    t = time_months(copy, lambda path: _months(path, loaded))
     report = (
         f"M60 {year}: from {state.turn} ({len(state.companies)} companies) "
-        f"{median * 1000:.0f} ms median, {max(months) * 1000:.0f} ms at most "
-        f"({[round(m * 1000) for m in months]}); {runner_note(median, workload)}; guard: "
-        f"adjusted median {mid * 1000:.0f} ms and worst {top * 1000:.0f} ms against "
+        f"{statistics.median(t.raw) * 1000:.0f} ms median, {max(t.raw) * 1000:.0f} ms at most "
+        f"of each month's median wall time; {t.note()}; guard: adjusted median "
+        f"{t.median * 1000:.0f} ms and worst {t.worst * 1000:.0f} ms against "
         f"{MONTH_S * 1000:.0f} ms"
     )
     print(report)
     warnings.warn(TurnTime(report), stacklevel=1)
-    assert mid < MONTH_S, report
-    assert top < MONTH_S, report
+    assert t.median < MONTH_S, report
+    assert t.worst < MONTH_S, report

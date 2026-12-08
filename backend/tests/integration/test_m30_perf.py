@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.calibration import MONTH_S, REFERENCE_S, adjusted, calibrate, runner_note
+from tests.calibration import MONTH_S, REFERENCE_S, adjusted, calibrate, time_months
 from tests.helpers import answer_critical, continue_at_end
 from tests.integration.test_product_perf import TurnTime
 from tst import holiday
@@ -78,24 +78,28 @@ def _copy(tmp_path: Path, name: str) -> Path:
 
 
 def test_a_2039_month_and_a_holiday_year(tmp_path: Path, loaded: LoadedData) -> None:
-    path = _copy(tmp_path, "turns")
-    continue_at_end(path, loaded)  # M37 (52.1): playing on past December 2039
-    with open_session(path) as session:
+    copies = iter(range(1, 100))
+
+    def months(path: Path) -> list[float]:  # M59b: each run from a fresh copy: the same months
+        continue_at_end(path, loaded)  # M37 (52.1): playing on past December 2039
+        for _ in range(WARM_UP):
+            answer_critical(path, loaded)
+            run_turn(path, loaded)
+        out = []
+        for _ in range(MONTHS):
+            answer_critical(path, loaded)
+            start = time.perf_counter()
+            run_turn(path, loaded)
+            out.append(time.perf_counter() - start)
+        return out
+
+    first_copy = _copy(tmp_path, "state")
+    with open_session(first_copy) as session:
         state = load_state(session)
-    assert not state.ended
-    for _ in range(WARM_UP):
-        answer_critical(path, loaded)
-        run_turn(path, loaded)
-    months = []
-    for _ in range(MONTHS):
-        answer_critical(path, loaded)
-        start = time.perf_counter()
-        run_turn(path, loaded)
-        months.append(time.perf_counter() - start)
-    median, worst = statistics.median(months), max(months)
+    shutil.rmtree(first_copy.parent)
+    t = time_months(lambda: _copy(tmp_path, f"turns{next(copies)}"), months)
     workload = calibrate()
     ratio = workload / REFERENCE_S
-    measured, top = adjusted(median, workload), adjusted(worst, workload)
 
     path = _copy(tmp_path, "holiday")
     continue_at_end(path, loaded)
@@ -107,15 +111,15 @@ def test_a_2039_month_and_a_holiday_year(tmp_path: Path, loaded: LoadedData) -> 
         spent += time.perf_counter() - start
         played += max(out.months_played, 1)
     report = (
-        f"M30: from {state.turn} ({len(state.staff(1))} staff) a month {median * 1000:.0f} ms "
-        f"median, {worst * 1000:.0f} ms at most ({[round(m * 1000) for m in months]}); "
-        f"12 months of Holiday {spent:.1f} s; {runner_note(median, workload)}; "
-        f"guard: adjusted median {measured * 1000:.0f} ms and worst {top * 1000:.0f} ms against "
-        f"{MONTH_S * 1000:.0f} ms, Holiday {adjusted(spent, workload):.1f} s adjusted against "
-        f"{HOLIDAY_MONTHS * MONTH_S:.0f} s (runner x{ratio:.2f})"
+        f"M30: from {state.turn} ({len(state.staff(1))} staff) a month "
+        f"{statistics.median(t.raw) * 1000:.0f} ms median, {max(t.raw) * 1000:.0f} ms at most of "
+        f"each month's median wall time; {t.note()}; 12 months of Holiday {spent:.1f} s; "
+        f"guard: adjusted median {t.median * 1000:.0f} ms and worst {t.worst * 1000:.0f} ms "
+        f"against {MONTH_S * 1000:.0f} ms, Holiday {adjusted(spent, workload):.1f} s adjusted "
+        f"against {HOLIDAY_MONTHS * MONTH_S:.0f} s (runner x{ratio:.2f})"
     )
     print(report)
     warnings.warn(TurnTime(report), stacklevel=1)
-    assert measured < MONTH_S, report
-    assert top < MONTH_S, report
+    assert t.median < MONTH_S, report
+    assert t.worst < MONTH_S, report
     assert adjusted(spent, workload) <= HOLIDAY_MONTHS * MONTH_S, report

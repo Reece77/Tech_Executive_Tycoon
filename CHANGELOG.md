@@ -30,7 +30,11 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
   - **One page:** every routed screen on `PageLayout` (through `ScreenPage`) with breadcrumbs from the map and no duplicate back links; every table a `DataTable` with saved views; the shared empty, loading and error states (errors offer Try again); every number through `format.ts` (a guard test, `src/lib/m66.test.ts`, fails on a local formatter, a hand-written table or a screen off the layout).
   - **Labels, not keys:** the API sends labels for regions, countries, cities, autonomy levels and cell makers beside the keys (`tst/api/labels.py`); four spots a flow asserts still show the key, pending Reece's answer.
   - **Screenshots re-shot** at the new paths (`docs/ui/screens/`), and the audit's findings marked fixed or left with a reason.
-
+- M59b the nightly at scale (engineering; no game code, fixture, golden snapshot or state cache changed; `docs/tasks/M59b-nightly-at-scale.md`; `docs/ci.md`):
+  - The nightly runs in ten shards of two parts each (pooled tests alone, then single-core tests under xdist), split by CI-measured seconds (`backend/tests/nightly_times.json`, re-measured on M62's code); every shard finished in 45-110 of its 180 minutes.
+  - The weekly's long v4 and M43 30-year shards play their runs in two `play` jobs each and a judge job reads them (the same targets and readings as the unsplit shards); every weekly job finished in at most 192 of its 360 minutes.
+  - The turn-time guards take the median of three calibrated runs a month; three runs of one commit gave the same verdict.
+  - The shard guard covers the nightly and weekly (warn at 70%, fail at 90%).
 - M62 rivals with strategies (lane A; `docs/tasks/M62-rivals-with-strategies.md`, formulas §67):
   - **Rivals have strategies** from January 2026 (or the first month with Hard rivals): seven archetypes with lever weights, real companies' 2010 strategies sourced in `rivals.yaml`, a yearly review that can switch strategy after bad years or a new leader, and January repricing toward each archetype's price position.
   - **Reactions:** price wars against an undercutting competitor, copies of breakout products, buying threats and research programmes; relations remember hostile bids, poaching, wars and deals, decay each January, and bend reactions and negotiations (bounded).

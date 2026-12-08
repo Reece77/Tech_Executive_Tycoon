@@ -1,7 +1,9 @@
 """M43's v5 balance targets (tst.balance.v5): weekly (.github/workflows/weekly.yml). A recorded
 known miss within its bound xfails. TST_V5_SEEDS ("1-10", "11-20", ...) picks the shard and
 TST_V5_SAVE writes its runs as JSON (tools/v5_targets.py --load combines them);
-TST_V5_DYNASTY=1 plays the v5 strategies with a family to December 2069 instead."""
+TST_V5_DYNASTY=1 plays the v5 strategies with a family to December 2069 instead. M59b: TST_V5_LOAD
+(saved files, separated by spaces) judges runs CI's play jobs played (tools/weekly_play.py)
+instead of playing them; together they must be exactly the shard's runs."""
 
 from __future__ import annotations
 
@@ -20,12 +22,27 @@ def _seeds() -> list[int]:
     return list(range(int(lo), int(hi or lo) + 1))
 
 
+def _loaded(runs: list[v5.V5Run], names: tuple[str, ...]) -> list[v5.V5Run]:
+    """The shard's runs in run_all's order; every one played, once (M59b)."""
+    plan = [(s, seed) for s in names for seed in _seeds()]
+    by_job = {(r.strategy, r.seed): r for r in runs}
+    assert len(by_job) == len(runs), "a run saved twice"
+    assert sorted(by_job) == sorted(plan), (
+        sorted(set(plan) - set(by_job)),
+        sorted(set(by_job) - set(plan)),
+    )
+    return [by_job[j] for j in plan]
+
+
 @pytest.mark.weekly
 def test_v5_runs() -> None:
     jobs = int(os.environ.get("TST_BALANCE_JOBS", str(os.cpu_count() or 1)))
     dynasty = os.environ.get("TST_V5_DYNASTY") == "1"
     names = tuple(v5.V5) if dynasty else v5.PLAYED
-    runs = v5.run_all(names, _seeds(), jobs=jobs, dynasty=dynasty)
+    if files := os.environ.get("TST_V5_LOAD", "").split():
+        runs = _loaded([r for f in files for r in v5.load(Path(f))], names)
+    else:
+        runs = v5.run_all(names, _seeds(), jobs=jobs, dynasty=dynasty)
     if path := os.environ.get("TST_V5_SAVE"):
         v5.save(runs, Path(path))
     print("\n" + v5.run_table(runs) + "\n\n" + v5.rung_table(runs))

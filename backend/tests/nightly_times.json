@@ -1,0 +1,538 @@
+{
+ "tests/balance/test_balance_targets.py::test_balance_targets": {
+  "s": 2287.06,
+  "cpu": 8850.63
+ },
+ "tests/balance/test_balance_targets.py::test_known_misses[NOTSET]": {
+  "s": 0.0,
+  "cpu": 0.0
+ },
+ "tests/balance/test_m10_balance.py::test_2_debt_bankruptcy_risk": {
+  "s": 552.33,
+  "cpu": 2161.58
+ },
+ "tests/balance/test_m10_balance.py::test_2_debt_saves_dilution": {
+  "s": 0.0,
+  "cpu": 0.0
+ },
+ "tests/balance/test_m10_balance.py::test_3_covenants_bite_sometimes": {
+  "s": 238.76,
+  "cpu": 821.95
+ },
+ "tests/balance/test_m10_balance.py::test_5_later_rounds_happen": {
+  "s": 230.52,
+  "cpu": 751.82
+ },
+ "tests/balance/test_m10b_balance.py::test_1_critical_events_for_grown_companies": {
+  "s": 183.82,
+  "cpu": 636.77
+ },
+ "tests/balance/test_m10c_balance.py::test_24_5_targets": {
+  "s": 340.07,
+  "cpu": 1174.02
+ },
+ "tests/balance/test_m10d_balance.py::test_staff_lost_to_rivals": {
+  "s": 444.42,
+  "cpu": 1653.95
+ },
+ "tests/balance/test_m11_balance.py::test_21_8_targets": {
+  "s": 681.81,
+  "cpu": 2578.09
+ },
+ "tests/balance/test_m12a_balance.py::test_22_7_targets": {
+  "s": 59.44,
+  "cpu": 159.66
+ },
+ "tests/balance/test_m12b_balance.py::test_26_6_targets": {
+  "s": 712.71,
+  "cpu": 2623.07
+ },
+ "tests/balance/test_m13_balance.py::test_25_9_targets": {
+  "s": 539.91,
+  "cpu": 2076.71
+ },
+ "tests/balance/test_m13b_balance.py::test_27_5_targets": {
+  "s": 599.69,
+  "cpu": 2280.55
+ },
+ "tests/balance/test_m14_balance.py::test_28_9_targets": {
+  "s": 779.61,
+  "cpu": 2667.01
+ },
+ "tests/balance/test_m14b_balance.py::test_29_7_targets": {
+  "s": 510.61,
+  "cpu": 1986.19
+ },
+ "tests/balance/test_m17_balance.py::test_33_6_targets": {
+  "s": 235.87,
+  "cpu": 480.07
+ },
+ "tests/balance/test_m19_balance.py::test_35_6_targets": {
+  "s": 73.78,
+  "cpu": 166.69
+ },
+ "tests/balance/test_m20_balance.py::test_36_5_targets": {
+  "s": 913.2,
+  "cpu": 2490.52
+ },
+ "tests/balance/test_m21_balance.py::test_38_5_targets": {
+  "s": 159.71,
+  "cpu": 551.48
+ },
+ "tests/balance/test_m22_balance.py::test_39_4_targets": {
+  "s": 213.63,
+  "cpu": 468.27
+ },
+ "tests/balance/test_m24_balance.py::test_32_7_targets": {
+  "s": 643.65,
+  "cpu": 2327.41
+ },
+ "tests/balance/test_m26_balance.py::test_37_6_targets": {
+  "s": 1536.28,
+  "cpu": 5151.54
+ },
+ "tests/balance/test_m27_balance.py::test_40_10_targets": {
+  "s": 615.42,
+  "cpu": 2126.46
+ },
+ "tests/balance/test_m28_history.py::test_history_holds_on_every_seed": {
+  "s": 459.1,
+  "cpu": 1579.93
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[full_integrator-1]": {
+  "s": 507.86,
+  "cpu": 502.58
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[full_integrator-2]": {
+  "s": 442.87,
+  "cpu": 437.67
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[full_integrator-3]": {
+  "s": 373.22,
+  "cpu": 373.16
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[integrator-1]": {
+  "s": 550.11,
+  "cpu": 549.99
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[integrator-2]": {
+  "s": 430.7,
+  "cpu": 430.65
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[integrator-3]": {
+  "s": 548.89,
+  "cpu": 548.8
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[research_heavy-1]": {
+  "s": 277.6,
+  "cpu": 277.58
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[research_heavy-2]": {
+  "s": 412.79,
+  "cpu": 412.76
+ },
+ "tests/balance/test_m30_state_cache.py::test_360_months_identical_to_the_fixture[research_heavy-3]": {
+  "s": 344.62,
+  "cpu": 344.58
+ },
+ "tests/balance/test_m32_balance.py::test_history_holds_on_every_seed": {
+  "s": 1127.34,
+  "cpu": 4347.31
+ },
+ "tests/balance/test_m32_balance.py::test_targets_2_to_5": {
+  "s": 1864.65,
+  "cpu": 6288.41
+ },
+ "tests/balance/test_m36_balance.py::test_45_8_targets": {
+  "s": 1532.25,
+  "cpu": 5518.27
+ },
+ "tests/balance/test_m37_balance.py::test_52_5_target_1_nothing_moves_before_2040[dynasty]": {
+  "s": 1570.73,
+  "cpu": 5389.71
+ },
+ "tests/balance/test_m37_balance.py::test_52_5_target_1_nothing_moves_before_2040[standard]": {
+  "s": 1604.04,
+  "cpu": 5528.02
+ },
+ "tests/balance/test_m37_balance.py::test_52_5_target_1_same_code_differential[dynasty]": {
+  "s": 0.0,
+  "cpu": 0.0
+ },
+ "tests/balance/test_m37_balance.py::test_52_5_target_1_same_code_differential[standard]": {
+  "s": 1573.53,
+  "cpu": 5399.64
+ },
+ "tests/balance/test_m37_balance.py::test_52_5_targets_2_to_4": {
+  "s": 3056.11,
+  "cpu": 10474.3
+ },
+ "tests/balance/test_m37_balance.py::test_a_short_dynasty_run_repeats": {
+  "s": 1080.57,
+  "cpu": 1067.58
+ },
+ "tests/balance/test_m46_balance.py::test_listed_capital_pays": {
+  "s": 655.2,
+  "cpu": 2479.31
+ },
+ "tests/balance/test_m49_balance.py::test_61_3_targets_2_to_4": {
+  "s": 395.82,
+  "cpu": 1502.47
+ },
+ "tests/balance/test_m50_balance.py::test_60_3_targets_2_and_3": {
+  "s": 168.34,
+  "cpu": 631.28
+ },
+ "tests/balance/test_m50b_identity.py::test_2008_and_2010_games_identical_to_main_before_m50b[2008/full_integrator/1]": {
+  "s": 192.11,
+  "cpu": 187.98
+ },
+ "tests/balance/test_m50b_identity.py::test_2008_and_2010_games_identical_to_main_before_m50b[2008/full_integrator/2]": {
+  "s": 202.41,
+  "cpu": 196.78
+ },
+ "tests/balance/test_m50b_identity.py::test_2008_and_2010_games_identical_to_main_before_m50b[2008/research_heavy/1]": {
+  "s": 203.01,
+  "cpu": 197.59
+ },
+ "tests/balance/test_m50b_identity.py::test_2008_and_2010_games_identical_to_main_before_m50b[2008/research_heavy/2]": {
+  "s": 203.92,
+  "cpu": 197.28
+ },
+ "tests/balance/test_m50b_identity.py::test_2008_and_2010_games_identical_to_main_before_m50b[2010/full_integrator/1]": {
+  "s": 204.0,
+  "cpu": 198.23
+ },
+ "tests/balance/test_m50b_identity.py::test_2008_and_2010_games_identical_to_main_before_m50b[2010/full_integrator/2]": {
+  "s": 198.76,
+  "cpu": 194.59
+ },
+ "tests/balance/test_m50b_identity.py::test_2008_and_2010_games_identical_to_main_before_m50b[2010/research_heavy/1]": {
+  "s": 200.08,
+  "cpu": 195.45
+ },
+ "tests/balance/test_m50b_identity.py::test_2008_and_2010_games_identical_to_main_before_m50b[2010/research_heavy/2]": {
+  "s": 193.92,
+  "cpu": 190.52
+ },
+ "tests/balance/test_m50b_identity.py::test_the_2000_world_holds_its_history": {
+  "s": 484.58,
+  "cpu": 1001.65
+ },
+ "tests/balance/test_m51_balance.py::test_63_4_targets_1_and_2": {
+  "s": 5890.26,
+  "cpu": 22817.82
+ },
+ "tests/balance/test_m52_balance.py::test_66_4_target_2_every_scenario_round_trips": {
+  "s": 1403.48,
+  "cpu": 5099.27
+ },
+ "tests/balance/test_m53_balance.py::test_62_5_targets_2_to_4": {
+  "s": 1332.89,
+  "cpu": 4548.81
+ },
+ "tests/balance/test_m54_balance.py::test_64_6_targets_2_to_5": {
+  "s": 723.79,
+  "cpu": 2483.67
+ },
+ "tests/balance/test_m54_balance.py::test_north_america_only_is_unchanged_by_currencies[1]": {
+  "s": 416.14,
+  "cpu": 415.96
+ },
+ "tests/balance/test_m54_balance.py::test_north_america_only_is_unchanged_by_currencies[2]": {
+  "s": 415.43,
+  "cpu": 415.39
+ },
+ "tests/balance/test_m54_balance.py::test_north_america_only_is_unchanged_by_currencies[3]": {
+  "s": 417.29,
+  "cpu": 417.27
+ },
+ "tests/balance/test_m55_balance.py::test_65_8_targets_2_to_5": {
+  "s": 3283.72,
+  "cpu": 11351.16
+ },
+ "tests/balance/test_m55_consumer_apps.py::test_consumer_apps_before_2026_is_mains[1]": {
+  "s": 182.1,
+  "cpu": 105.24
+ },
+ "tests/balance/test_m55_consumer_apps.py::test_consumer_apps_before_2026_is_mains[2]": {
+  "s": 114.59,
+  "cpu": 102.19
+ },
+ "tests/balance/test_m55_consumer_apps.py::test_consumer_apps_before_2026_is_mains[3]": {
+  "s": 85.33,
+  "cpu": 85.28
+ },
+ "tests/balance/test_m63_balance.py::test_68_9_targets_1_to_5": {
+  "s": 217.68,
+  "cpu": 749.89
+ },
+ "tests/balance/test_m65_balance.py::test_every_chapter_is_completable_and_none_by_waiting": {
+  "s": 1132.27,
+  "cpu": 4353.76
+ },
+ "tests/balance/test_m8_balance.py::test_m8_target[blitz]": {
+  "s": 677.74,
+  "cpu": 2182.3
+ },
+ "tests/balance/test_m8_balance.py::test_m8_target[seats]": {
+  "s": 242.61,
+  "cpu": 839.96
+ },
+ "tests/balance/test_m8_balance.py::test_m8_target[support]": {
+  "s": 234.76,
+  "cpu": 816.91
+ },
+ "tests/balance/test_m8_targets.py::test_fintech_earn_and_burn_band": {
+  "s": 456.83,
+  "cpu": 362.84
+ },
+ "tests/balance/test_m8r_exec_pay.py::test_an_executive_at_the_default_salary_stays": {
+  "s": 588.2,
+  "cpu": 574.25
+ },
+ "tests/balance/test_m9_balance.py::test_target_2_expansion_lifts_the_ceiling": {
+  "s": 679.79,
+  "cpu": 2211.16
+ },
+ "tests/balance/test_m9_balance.py::test_target_5_rivals_spread": {
+  "s": 213.36,
+  "cpu": 724.86
+ },
+ "tests/integration/test_event_balance.py::test_event_balance": {
+  "s": 2328.67,
+  "cpu": 2094.09
+ },
+ "tests/integration/test_funding_diagnostics.py::test_funding_balance_targets": {
+  "s": 739.65,
+  "cpu": 728.19
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_approach_save-None-/overview-False]": {
+  "s": 7.49,
+  "cpu": 7.43
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_event_save-None-/events-False]": {
+  "s": 6.13,
+  "cpu": 6.11
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m10_save-breach-/overview-False]": {
+  "s": 5.77,
+  "cpu": 5.77
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m10_save-spinout-/overview-False]": {
+  "s": 4.14,
+  "cpu": 4.14
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m10c_save-cfo-/scaleup-False]": {
+  "s": 4.74,
+  "cpu": 4.74
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m10c_save-cro-/scaleup-False]": {
+  "s": 5.95,
+  "cpu": 5.93
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m11_save-ahead-/research-False]": {
+  "s": 6.6,
+  "cpu": 6.59
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m11_save-lab-/research-False]": {
+  "s": 6.01,
+  "cpu": 6.0
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m11_save-rival-/research-False]": {
+  "s": 6.44,
+  "cpu": 6.42
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m12a_save-cloud-/infrastructure-False]": {
+  "s": 4.36,
+  "cpu": 4.36
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m12a_save-outage-/infrastructure-False]": {
+  "s": 5.4,
+  "cpu": 5.4
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m12a_save-product-/infrastructure-False]": {
+  "s": 5.21,
+  "cpu": 5.2
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m12b_save-chip-/hardware-False]": {
+  "s": 3.65,
+  "cpu": 3.64
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m12b_save-device-/hardware-False]": {
+  "s": 3.06,
+  "cpu": 3.06
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m12b_save-live_device-/hardware-False]": {
+  "s": 3.81,
+  "cpu": 3.81
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m13_save-eligible-/overview-False]": {
+  "s": 3.39,
+  "cpu": 3.39
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m13_save-listed-/overview-False]": {
+  "s": 10.15,
+  "cpu": 10.08
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m13_save-miss-/overview-False]": {
+  "s": 10.28,
+  "cpu": 10.26
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m13b_save-cpo-/scaleup-False]": {
+  "s": 4.09,
+  "cpu": 4.09
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m13b_save-holiday-/scaleup-False]": {
+  "s": 6.9,
+  "cpu": 6.9
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m14_save-blocked-/overview-False]": {
+  "s": 3.37,
+  "cpu": 3.36
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m14_save-exit-/overview-False]": {
+  "s": 13.87,
+  "cpu": 13.78
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m14_save-startup-/overview-False]": {
+  "s": 5.36,
+  "cpu": 5.36
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m14b_save-jab-/overview-False]": {
+  "s": 4.26,
+  "cpu": 4.25
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m14b_save-launch-/overview-False]": {
+  "s": 4.72,
+  "cpu": 4.72
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m14b_save-layoffs-/overview-False]": {
+  "s": 4.18,
+  "cpu": 4.19
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m14b_save-poached-/overview-False]": {
+  "s": 4.49,
+  "cpu": 4.49
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m15b_save-deadline-/overview-False]": {
+  "s": 56.33,
+  "cpu": 56.33
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m15b_save-december-/overview-False]": {
+  "s": 9.52,
+  "cpu": 9.5
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m15b_save-pitch-/overview-False]": {
+  "s": 43.3,
+  "cpu": 43.07
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m16_save-complaint-/group-False]": {
+  "s": 28.05,
+  "cpu": 27.97
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m16_save-eligible-/group-False]": {
+  "s": 14.53,
+  "cpu": 14.51
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m16_save-formed-/group-False]": {
+  "s": 19.25,
+  "cpu": 19.23
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m17_save-device2020-/commodities-False]": {
+  "s": 5.99,
+  "cpu": 5.97
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m17_save-power-/commodities-False]": {
+  "s": 6.36,
+  "cpu": 6.35
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m17_save-y2023-/commodities-False]": {
+  "s": 4.95,
+  "cpu": 4.94
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m24_save-december-/overview-False]": {
+  "s": 22.65,
+  "cpu": 22.57
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m24_save-fresh-/overview-False]": {
+  "s": 4.5,
+  "cpu": 4.48
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m24_save-over-/overview-False]": {
+  "s": 5.71,
+  "cpu": 5.68
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m25_save-live-/overview-False]": {
+  "s": 10.08,
+  "cpu": 10.05
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m25_save-ready-/overview-False]": {
+  "s": 6.32,
+  "cpu": 6.31
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m26_save-dividend-/founder/investments-False]": {
+  "s": 7.39,
+  "cpu": 7.37
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m26_save-leaver-/founder/investments-False]": {
+  "s": 5.15,
+  "cpu": 5.11
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m26_save-rounds-/founder/investments-False]": {
+  "s": 7.69,
+  "cpu": 7.69
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m8_save-stage3-/org-False]": {
+  "s": 5.18,
+  "cpu": 5.18
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m9_save-geo-/geo-False]": {
+  "s": 6.58,
+  "cpu": 6.58
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_m9_save-small-/geo-False]": {
+  "s": 6.9,
+  "cpu": 6.9
+ },
+ "tests/integration/test_m23c_fixtures.py::test_every_older_practice_save_opens_people_and_org[e2e_series_a_save-None-/finance/summary-False]": {
+  "s": 5.76,
+  "cpu": 5.75
+ },
+ "tests/integration/test_rival_balance.py::test_1_living_market": {
+  "s": 1172.37,
+  "cpu": 1139.5
+ },
+ "tests/integration/test_rival_balance.py::test_1_living_market_launches": {
+  "s": 0.0,
+  "cpu": 0.0
+ },
+ "tests/integration/test_rival_balance.py::test_2_and_3_rivals_respond_and_still_winnable": {
+  "s": 360.59,
+  "cpu": 349.79
+ },
+ "tests/integration/test_rival_balance.py::test_4_poaching_felt_not_crushing": {
+  "s": 521.82,
+  "cpu": 333.7
+ },
+ "tests/integration/test_ten_years.py::test_a_ten_year_run_through_the_api": {
+  "s": 152.63,
+  "cpu": 159.84
+ },
+ "tests/unit/test_delegates.py::test_better_judgment_narrows_ranges_faster": {
+  "s": 664.92,
+  "cpu": 662.63
+ },
+ "tests/unit/test_hiring_phases.py::test_acceptance_gap_over_1000_seeded_offers": {
+  "s": 2112.84,
+  "cpu": 1872.39
+ },
+ "tests/unit/test_hiring_phases.py::test_underpaid_misfits_lose_morale_and_resign_more": {
+  "s": 311.24,
+  "cpu": 311.16
+ },
+ "tests/unit/test_potential_m2b.py::test_judgment_spots_potential": {
+  "s": 1246.03,
+  "cpu": 1244.93
+ }
+}
