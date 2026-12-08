@@ -48,6 +48,7 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
     - ruling 6's overdue morale.
 
     With the reason key, the overdue term and the raise answer patched back, the runs still differ: by item 9's draw and the stance event it holds back (a 2008 game's month 16).
+  - **CI:** `check` runs in eleven shards (eight before), for the hidden-value harness's time; the new tests' durations are measured (decision 32).
   - **Long state fixtures re-recorded** (weekly `record-fixture` parts, run 48002910883 on 338c383c): M30's state cache (`m30_state_hashes.json`), M37's target-1 reference (`m37_pre_2040_hashes.json`), M45's dynasty fixture (`m45_dynasty_hashes.json`) and M32's history to 2025 (`m32_history.json`), for the same ruled changes. M30's runs first differed at months 2 to 24 (seed 1's at month 24, when its first contracts run out: ruling 6). With the reason key, the overdue term and the raise answer patched back, they first differ at months 26 to 56, and one job not within 60 months: item 9's draw, as above.
 
 - M59b the nightly at scale (engineering; no game code, fixture, golden snapshot or state cache changed; `docs/tasks/M59b-nightly-at-scale.md`; `docs/ci.md`):
