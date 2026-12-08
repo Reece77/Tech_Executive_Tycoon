@@ -4,6 +4,7 @@ import { usePeople } from '../hooks/api';
 import { useAssignMentor, useCareer, useEndMentoring, type Career } from '../hooks/careers';
 import { OpenNegotiation } from './NegotiationPanel';
 import { Panel } from './ScreenState';
+import { formatSigned } from '../lib/format';
 
 // People depth on a person's profile (M63, formulas.md 68): what they have said they want,
 // promises with their deadlines, their mentor and mentees, why their morale moved, and their
@@ -45,8 +46,7 @@ function Reasons({
           {items.map((r) => (
             <li key={r.key} data-testid="morale-reason">
               <span className={r.points < 0 ? 'tst-negative' : 'tst-positive'}>
-                {r.points > 0 ? '+' : ''}
-                {r.points.toFixed(1)}
+                {formatSigned(r.points, 1)}
               </span>{' '}
               {r.words}
             </li>

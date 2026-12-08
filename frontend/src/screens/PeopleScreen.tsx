@@ -12,8 +12,7 @@ import { MoraleBar } from '../components/MoraleBar';
 import { LeadershipFit } from '../components/LeadershipFit';
 import { LeadsChip } from '../components/OrgNode';
 import { LoadError, Loading } from '../components/ScreenState';
-import { PageLayout } from '../components/PageLayout';
-import { useUnlockedKeys } from '../hooks/onboarding';
+import { ScreenPage } from '../components/ScreenPage';
 import { StatusChip } from '../components/StatusChip';
 import {
   useNewGameMeta,
@@ -29,11 +28,6 @@ import { statusOf } from '../lib/status';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 type View = 'overview' | 'skills';
-// M64 (docs/ui/navigation.md): the People destination's tabs
-const PEOPLE_TABS = [
-  { key: 'roster', label: 'Roster', path: 'people', unlock: null },
-  { key: 'family', label: 'Family', path: 'people/family', unlock: 'family' },
-] as const;
 const helper = createColumnHelper<GameTableFeatures, Person>();
 const TOP_SKILLS = 3;
 
@@ -313,20 +307,12 @@ function PeopleBody({
     getRowId: (p) => String(p.person_id),
     ...views.tableProps,
   });
-  const unlocked = useUnlockedKeys(saveId);
-  const tabs = PEOPLE_TABS.filter(
-    (t) => t.unlock === null || unlocked === null || unlocked.has(t.unlock),
-  );
 
   const interestLabel = new Map(meta.interests.map((i) => [i.key, i.label]));
   const team = overview.team;
   return (
-    <PageLayout
-      title="People"
+    <ScreenPage
       subtitle={`${team.headcount} staff`}
-      tabs={tabs.map((t) => ({ key: t.key, label: t.label, to: `/game/${saveId}/${t.path}` }))}
-      activeTab="roster"
-      tabsLabel="People"
       summary={
         <>
           <KpiTile
@@ -422,6 +408,6 @@ function PeopleBody({
         Skill values are ranges until you know someone well; colors follow the range midpoint: grey
         1–5, white 6–10, green 11–15, gold 16–20.
       </p>
-    </PageLayout>
+    </ScreenPage>
   );
 }

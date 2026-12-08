@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { usePublic, usePublicAction, type Ceo } from '../hooks/api';
 import { scopeLabel } from '../lib/public';
 import { Term } from './Term';
+import { EmptyState } from './ScreenState';
 
 /**
  * The CEO seat on the Executive team panel (M13, formulas.md 25.6): you, until the company is
@@ -55,10 +56,13 @@ function NoCeo({ saveId, ceo }: { saveId: string; ceo: Ceo | undefined }) {
             </span>
           )}
           {candidates.length === 0 ? (
-            <span className="tst-muted" style={{ fontSize: 13 }}>
-              No one on the staff can take the seat yet.{' '}
-              <Link to={`/game/${saveId}/recruitment`}>Open an exec-level search</Link>.
-            </span>
+            <EmptyState
+              title="No one on the staff can take the seat yet"
+              testId="ceo-candidates-empty"
+              action={<Link to={`/game/${saveId}/recruitment`}>Open an exec-level search</Link>}
+            >
+              An exec-level hire can be appointed CEO.
+            </EmptyState>
           ) : (
             <div role="radiogroup" aria-label="CEO candidates">
               {candidates.map((c) => (
@@ -172,9 +176,9 @@ function WithCeo({
           <Term term="ceo.override">The CEO&apos;s decisions</Term>
         </h4>
         {ceo.decisions.length === 0 && (
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            None yet: the CEO acts at Continue.
-          </span>
+          <EmptyState title="None yet" testId="ceo-decisions-empty">
+            The CEO acts at Continue.
+          </EmptyState>
         )}
         {ceo.decisions.map((d) => (
           <div
