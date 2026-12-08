@@ -40094,6 +40094,13 @@
             "type": "array",
             "title": "Regions"
           },
+          "region_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Region Labels"
+          },
           "km": {
             "type": "number",
             "title": "Km"
@@ -40120,6 +40127,7 @@
           "facility_id",
           "name",
           "regions",
+          "region_labels",
           "km",
           "tbps",
           "status",
@@ -41454,6 +41462,11 @@
             "type": "string",
             "title": "Country"
           },
+          "country_label": {
+            "type": "string",
+            "title": "Country Label",
+            "description": "The country's name (M66)"
+          },
           "price_mult": {
             "type": "number",
             "title": "Price Mult"
@@ -41468,6 +41481,7 @@
           "key",
           "name",
           "country",
+          "country_label",
           "price_mult",
           "share"
         ],
@@ -41486,6 +41500,10 @@
           "region": {
             "type": "string",
             "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
           },
           "chemistry": {
             "type": "string",
@@ -41551,6 +41569,7 @@
           "facility_id",
           "name",
           "region",
+          "region_label",
           "chemistry",
           "capacity_mwh",
           "status",
@@ -42195,6 +42214,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "chargers": {
             "type": "integer",
             "title": "Chargers"
@@ -42229,6 +42252,7 @@
           "facility_id",
           "name",
           "region",
+          "region_label",
           "chargers",
           "status",
           "exclusive",
@@ -44267,6 +44291,14 @@
             "type": "array",
             "title": "Covered"
           },
+          "covered_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Covered Labels",
+            "description": "`covered`'s labels, in order (M66)"
+          },
           "capacity_gbps": {
             "type": "number",
             "title": "Capacity Gbps"
@@ -44303,6 +44335,7 @@
           "vehicle_product_id",
           "satellite_cents",
           "covered",
+          "covered_labels",
           "capacity_gbps",
           "payback",
           "history"
@@ -46131,6 +46164,10 @@
             "type": "string",
             "title": "City"
           },
+          "city_label": {
+            "type": "string",
+            "title": "City Label"
+          },
           "cars": {
             "type": "integer",
             "title": "Cars",
@@ -46150,6 +46187,7 @@
           "facility_id",
           "name",
           "city",
+          "city_label",
           "cars",
           "status",
           "ready"
@@ -46470,6 +46508,14 @@
             "type": "object",
             "title": "Catalogue Points",
             "description": "Feature points by region (from 2026)"
+          },
+          "region_labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Region Labels",
+            "description": "`catalogue_points`' region keys and their labels (M66)"
           }
         },
         "type": "object",
@@ -46480,7 +46526,8 @@
           "platform_name",
           "previous_name",
           "previous_share",
-          "catalogue_points"
+          "catalogue_points",
+          "region_labels"
         ],
         "title": "DeviceLineOut"
       },
@@ -47925,6 +47972,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "scheme": {
             "type": "string",
             "title": "Scheme"
@@ -47948,6 +47999,7 @@
         "type": "object",
         "required": [
           "region",
+          "region_label",
           "scheme",
           "amount_cents",
           "eligible",
@@ -48520,6 +48572,12 @@
           "region": {
             "type": "string",
             "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label",
+            "description": "The region's label (M66; always sent, optional only for older typed fixtures)",
+            "default": ""
           },
           "rate": {
             "type": "number",
@@ -50665,6 +50723,14 @@
             "type": "array",
             "title": "Regions"
           },
+          "region_options": {
+            "items": {
+              "$ref": "#/components/schemas/KeyLabelOut"
+            },
+            "type": "array",
+            "title": "Region Options",
+            "description": "`regions` with labels (M66)"
+          },
           "countries": {
             "items": {
               "$ref": "#/components/schemas/FabCountryOut"
@@ -50688,6 +50754,7 @@
           "process_level",
           "sizes",
           "regions",
+          "region_options",
           "build_energy",
           "upgrade_energy"
         ],
@@ -51755,6 +51822,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "homes_thousands": {
             "type": "integer",
             "title": "Homes Thousands"
@@ -51776,6 +51847,7 @@
         "required": [
           "facility_id",
           "region",
+          "region_label",
           "homes_thousands",
           "status",
           "ready",
@@ -57298,9 +57370,17 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "level": {
             "type": "string",
             "title": "Level"
+          },
+          "level_label": {
+            "type": "string",
+            "title": "Level Label"
           },
           "cars_recalled": {
             "type": "number",
@@ -57317,7 +57397,9 @@
           "when",
           "product",
           "region",
+          "region_label",
           "level",
+          "level_label",
           "cars_recalled",
           "cost_cents"
         ],
@@ -58453,6 +58535,25 @@
           "cents"
         ],
         "title": "JoinRoundIn"
+      },
+      "KeyLabelOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "KeyLabelOut",
+        "description": "A key the API takes back (a region, a kind) and the label a screen shows for it (M66)."
       },
       "KeyPersonOut": {
         "properties": {
@@ -59649,9 +59750,17 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "level": {
             "type": "string",
             "title": "Level"
+          },
+          "level_label": {
+            "type": "string",
+            "title": "Level Label"
           },
           "approved": {
             "items": {
@@ -59659,13 +59768,24 @@
             },
             "type": "array",
             "title": "Approved"
+          },
+          "approved_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Approved Labels",
+            "description": "`approved`' labels, in order (M66)"
           }
         },
         "type": "object",
         "required": [
           "region",
+          "region_label",
           "level",
-          "approved"
+          "level_label",
+          "approved",
+          "approved_labels"
         ],
         "title": "LevelRegionOut"
       },
@@ -64267,9 +64387,17 @@
             "title": "Level",
             "description": "The highest level its cars run in a region now"
           },
+          "level_label": {
+            "type": "string",
+            "title": "Level Label"
+          },
           "capable_level": {
             "type": "string",
             "title": "Capable Level"
+          },
+          "capable_level_label": {
+            "type": "string",
+            "title": "Capable Level Label"
           },
           "customers": {
             "type": "number",
@@ -64346,7 +64474,9 @@
           "spec",
           "range_km",
           "level",
+          "level_label",
           "capable_level",
+          "capable_level_label",
           "customers",
           "units_last_month",
           "price_cents",
@@ -69370,6 +69500,22 @@
             },
             "type": "array",
             "title": "Facts"
+          },
+          "plant_kinds": {
+            "items": {
+              "$ref": "#/components/schemas/KeyLabelOut"
+            },
+            "type": "array",
+            "title": "Plant Kinds",
+            "description": "The plants it can build (M66)"
+          },
+          "plant_regions": {
+            "items": {
+              "$ref": "#/components/schemas/KeyLabelOut"
+            },
+            "type": "array",
+            "title": "Plant Regions",
+            "description": "Where it can build a plant (M66)"
           }
         },
         "type": "object",
@@ -69393,7 +69539,9 @@
           "recalls",
           "rivals",
           "rules",
-          "facts"
+          "facts",
+          "plant_kinds",
+          "plant_regions"
         ],
         "title": "PharmaOut"
       },
@@ -69761,6 +69909,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "units_month": {
             "type": "integer",
             "title": "Units Month",
@@ -69833,6 +69985,7 @@
           "name",
           "kind",
           "region",
+          "region_label",
           "units_month",
           "robots",
           "own_robots",
@@ -74065,6 +74218,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "level": {
             "type": "string",
             "title": "Level"
@@ -74078,6 +74235,7 @@
         "required": [
           "facility_id",
           "region",
+          "region_label",
           "level",
           "cents_month"
         ],
@@ -74158,6 +74316,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "generation": {
             "type": "string",
             "title": "Generation"
@@ -74233,6 +74395,7 @@
         "required": [
           "facility_id",
           "region",
+          "region_label",
           "generation",
           "vendor",
           "vendor_label",
@@ -75683,6 +75846,12 @@
           "region": {
             "type": "string",
             "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label",
+            "description": "The region's label (M66; always sent, optional only for older typed fixtures)",
+            "default": ""
           },
           "blocked": {
             "type": "number",
@@ -77767,6 +77936,10 @@
             "type": "string",
             "title": "City"
           },
+          "city_label": {
+            "type": "string",
+            "title": "City Label"
+          },
           "since": {
             "type": "string",
             "title": "Since"
@@ -77789,6 +77962,7 @@
         "required": [
           "operator",
           "city",
+          "city_label",
           "since",
           "running",
           "fleet",
@@ -77802,6 +77976,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "share": {
             "type": "number",
             "title": "Share",
@@ -77811,6 +77989,7 @@
         "type": "object",
         "required": [
           "region",
+          "region_label",
           "share"
         ],
         "title": "RivalShareOut"
@@ -77888,6 +78067,10 @@
             "type": "string",
             "title": "City"
           },
+          "city_label": {
+            "type": "string",
+            "title": "City Label"
+          },
           "serious": {
             "type": "boolean",
             "title": "Serious"
@@ -77913,6 +78096,7 @@
           "month",
           "zone_id",
           "city",
+          "city_label",
           "serious",
           "cost_cents",
           "suspended_until"
@@ -78132,6 +78316,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "share": {
             "type": "number",
             "title": "Share",
@@ -78141,6 +78329,7 @@
         "type": "object",
         "required": [
           "region",
+          "region_label",
           "share"
         ],
         "title": "RobotShareOut"
@@ -82308,6 +82497,14 @@
             },
             "type": "array",
             "title": "Regions"
+          },
+          "region_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Region Labels",
+            "description": "`regions`' labels, in order (M66)"
           }
         },
         "type": "object",
@@ -82317,7 +82514,8 @@
           "satellites",
           "size",
           "complete",
-          "regions"
+          "regions",
+          "region_labels"
         ],
         "title": "ShellOut"
       },
@@ -83023,6 +83221,14 @@
             "type": "array",
             "title": "Site Regions"
           },
+          "site_region_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Site Region Labels",
+            "description": "`site_regions`' labels, in order (M66)"
+          },
           "bought_launch_cents": {
             "type": "integer",
             "title": "Bought Launch Cents",
@@ -83055,6 +83261,7 @@
           "d2d_open",
           "debris_rule",
           "site_regions",
+          "site_region_labels",
           "bought_launch_cents",
           "bought_payload_kg"
         ],
@@ -84694,6 +84901,11 @@
             "type": "string",
             "title": "Country"
           },
+          "country_label": {
+            "type": "string",
+            "title": "Country Label",
+            "description": "The country's name (M66)"
+          },
           "amount_cents": {
             "type": "integer",
             "title": "Amount Cents",
@@ -84723,6 +84935,7 @@
         "required": [
           "title",
           "country",
+          "country_label",
           "amount_cents",
           "price_cap_cents",
           "rules"
@@ -88932,6 +89145,14 @@
             "type": "array",
             "title": "Cell Sources"
           },
+          "cell_source_options": {
+            "items": {
+              "$ref": "#/components/schemas/KeyLabelOut"
+            },
+            "type": "array",
+            "title": "Cell Source Options",
+            "description": "`cell_sources` with labels: a maker's name (country), or your own (M66)"
+          },
           "cell_plant_sizes": {
             "items": {
               "type": "integer"
@@ -88983,6 +89204,7 @@
           "platforms",
           "levels",
           "cell_sources",
+          "cell_source_options",
           "cell_plant_sizes",
           "charging_sizes",
           "vehicle_plant_sizes",
@@ -89127,6 +89349,10 @@
             "type": "string",
             "title": "Region"
           },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
           "cars_month": {
             "type": "integer",
             "title": "Cars Month",
@@ -89154,6 +89380,7 @@
           "facility_id",
           "name",
           "region",
+          "region_label",
           "cars_month",
           "status",
           "ready",
@@ -89224,6 +89451,14 @@
             },
             "type": "array",
             "title": "Approved Levels"
+          },
+          "approved_level_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Approved Level Labels",
+            "description": "`approved_levels`' labels (M66)"
           }
         },
         "type": "object",
@@ -89238,7 +89473,8 @@
           "coverage",
           "subsidies",
           "tariffs",
-          "approved_levels"
+          "approved_levels",
+          "approved_level_labels"
         ],
         "title": "VehicleRegionOut"
       },
@@ -89260,6 +89496,11 @@
             "type": "string",
             "title": "Autonomy"
           },
+          "autonomy_label": {
+            "type": "string",
+            "title": "Autonomy Label",
+            "description": "The autonomy level's label (M66)"
+          },
           "platform": {
             "type": "string",
             "title": "Platform"
@@ -89267,6 +89508,11 @@
           "cells": {
             "type": "string",
             "title": "Cells"
+          },
+          "cells_label": {
+            "type": "string",
+            "title": "Cells Label",
+            "description": "The cell maker's name, or your own plants (M66)"
           },
           "os_product_id": {
             "anyOf": [
@@ -89286,8 +89532,10 @@
           "chemistry",
           "charge_kw",
           "autonomy",
+          "autonomy_label",
           "platform",
           "cells",
+          "cells_label",
           "os_product_id"
         ],
         "title": "VehicleSpecOut"
@@ -91406,9 +91654,19 @@
             "type": "string",
             "title": "Origin"
           },
+          "origin_label": {
+            "type": "string",
+            "title": "Origin Label",
+            "description": "The origin country's (or bloc's) name (M66)"
+          },
           "market": {
             "type": "string",
             "title": "Market"
+          },
+          "market_label": {
+            "type": "string",
+            "title": "Market Label",
+            "description": "The market country's (or bloc's) name (M66)"
           },
           "rate": {
             "type": "number",
@@ -91419,7 +91677,9 @@
         "required": [
           "title",
           "origin",
+          "origin_label",
           "market",
+          "market_label",
           "rate"
         ],
         "title": "TariffOut"

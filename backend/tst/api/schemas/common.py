@@ -27,6 +27,13 @@ class ErrorOut(BaseModel):
     )
 
 
+class KeyLabelOut(BaseModel):
+    """A key the API takes back (a region, a kind) and the label a screen shows for it (M66)."""
+
+    key: str
+    label: str
+
+
 class BreakdownItemOut(BaseModel):
     """One driver of a number (M7b tooltips)."""
 

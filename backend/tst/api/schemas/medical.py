@@ -118,6 +118,7 @@ class StudyKindOut(BaseModel):
 class QualityPlantOut(BaseModel):
     facility_id: int
     region: str
+    region_label: str
     level: str
     cents_month: int
 

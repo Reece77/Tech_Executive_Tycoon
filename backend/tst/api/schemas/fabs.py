@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+from tst.api.schemas.common import KeyLabelOut
 from tst.api.schemas.people import EnergyOut
 
 
@@ -165,6 +166,7 @@ class FabsOut(BaseModel):
     process_level: float
     sizes: list[int]
     regions: list[str]
+    region_options: list[KeyLabelOut] = Field(description="`regions` with labels (M66)")
     countries: list[FabCountryOut] = Field(default_factory=list)
     build_energy: int
     upgrade_energy: int

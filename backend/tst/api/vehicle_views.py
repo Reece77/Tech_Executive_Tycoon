@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from tst.api.labels import country_label, humanize, region_label
+from tst.api.schemas.common import KeyLabelOut
 from tst.api.schemas.vehicles import (
     BatteryOut,
     CarMonthOut,
@@ -33,6 +35,7 @@ from tst.api.schemas.vehicles import (
 )
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn, turn_to_ym, ym_to_turn
+from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.facilities.config import month_to_turn
 from tst.sim.facilities.lifecycle import facility_name, staffing
@@ -42,10 +45,35 @@ from tst.sim.products.models import Product
 from tst.sim.state import GameState
 from tst.sim.vehicles import cells, charging, demand, sales, subsidies
 from tst.sim.vehicles import spec as vs
-from tst.sim.vehicles.config import CHEMISTRIES, LEVELS, PLATFORM_CHOICES
+from tst.sim.vehicles.config import CHEMISTRIES, LEVELS, OWN, PLATFORM_CHOICES
 from tst.sim.vehicles.data import file, in_history, is_vehicle, rival_def, year_at
 
 DECEMBER: Final = 12  # tunable-exempt: calendar
+
+
+def level_label(balance: Balance, key: str) -> str:
+    """balance.yaml's label for an autonomy level key (M66: never the key on screen)."""
+    lv = balance.vehicles.levels.get(key)
+    return lv.label if lv is not None else humanize(key)
+
+
+OWN_CELLS_LABEL: Final = "Your own cell plants"  # tunable-exempt: display text
+
+
+def cells_label(data: GameData, key: str) -> str:
+    """A car's cell source: vehicles.yaml's maker name, or the group's own plants (M66)."""
+    if key == OWN:
+        return OWN_CELLS_LABEL
+    m = next((m for m in file(data).cell_makers if m.key == key), None)
+    return m.name if m is not None else humanize(key)
+
+
+def cell_source_label(data: GameData, key: str) -> str:
+    """An option's label: a maker's name and country, or the group's own plants (M66)."""
+    m = next((m for m in file(data).cell_makers if m.key == key), None)
+    if m is None:
+        return cells_label(data, key)
+    return f"{m.name} ({country_label(data, m.country)})"
 
 
 def _year_turns(state: GameState) -> list[tuple[int, int]]:
@@ -84,7 +112,16 @@ def _tariffs_into(state: GameState, region: str, data: LoadedData) -> list[Tarif
         if "vehicles" in s.goods and s.market in countries:
             rate = s.rate_at(state.turn)
             if rate > 0:
-                out.append(TariffOut(title=s.title, origin=s.origin, market=s.market, rate=rate))
+                out.append(
+                    TariffOut(
+                        title=s.title,
+                        origin=s.origin,
+                        origin_label=country_label(d, s.origin),
+                        market=s.market,
+                        market_label=country_label(d, s.market),
+                        rate=rate,
+                    )
+                )
     return out
 
 
@@ -97,6 +134,7 @@ def _subsidies(state: GameState, region: str, data: LoadedData) -> list[SubsidyO
             SubsidyOut(
                 title=s.title,
                 country=s.country,
+                country_label=country_label(data.game_data, s.country),
                 amount_cents=round(s.amount_at(state.turn)),
                 price_cap_cents=round(cap) if cap > 0 else None,
                 rules=rules,
@@ -120,6 +158,7 @@ def region_out(state: GameState, region: str, data: LoadedData) -> VehicleRegion
         subsidies=_subsidies(state, region, data),
         tariffs=_tariffs_into(state, region, data),
         approved_levels=approved,
+        approved_level_labels=[level_label(b, k) for k in approved],
     )
 
 
@@ -154,6 +193,7 @@ def battery_out(state: GameState, data: LoadedData) -> BatteryOut:
                 key=m.key,
                 name=m.name,
                 country=m.country,
+                country_label=country_label(d, m.country),
                 price_mult=m.price_mult,
                 share=_interp(m.share, at),
             )
@@ -205,7 +245,11 @@ def rivals_out(state: GameState, data: LoadedData) -> list[RivalCarOut]:
             )
             total = demand_by.get((region, "consumer"), 0.0)
             if total > 0 and mine > 0:
-                shares.append(RivalShareOut(region=region, share=mine / total))
+                shares.append(
+                    RivalShareOut(
+                        region=region, region_label=region_label(d, region), share=mine / total
+                    )
+                )
         out.append(
             RivalCarOut(
                 company_id=company.id,
@@ -233,16 +277,20 @@ def car_out(state: GameState, p: Product, data: LoadedData) -> MyCarOut:
     months = [m for m in state.vehicle_months if m.product_id == p.id]
     last = months[-1] if months else None
     regions = _regions_of(state, p, home)
-    levels = [
-        LevelRegionOut(
-            region=r,
-            level=vs.level_in(state, p, r, b, d, capable),
-            approved=[
-                k for k in LEVELS if k in b.vehicles.levels and vs.approved(state, r, k, b, d)
-            ],
+    levels = []
+    for r, _ in regions:
+        running = vs.level_in(state, p, r, b, d, capable)
+        approved = [k for k in LEVELS if k in b.vehicles.levels and vs.approved(state, r, k, b, d)]
+        levels.append(
+            LevelRegionOut(
+                region=r,
+                region_label=region_label(d, r),
+                level=running,
+                level_label=level_label(b, running),
+                approved=approved,
+                approved_labels=[level_label(b, k) for k in approved],
+            )
         )
-        for r, _ in regions
-    ]
     eligibility = []
     for r, price in regions:
         if not price:
@@ -251,6 +299,7 @@ def car_out(state: GameState, p: Product, data: LoadedData) -> MyCarOut:
             eligibility.append(
                 EligibilityOut(
                     region=r,
+                    region_label=region_label(d, r),
                     scheme=title,
                     amount_cents=amount,
                     eligible=not failed,
@@ -285,13 +334,17 @@ def car_out(state: GameState, p: Product, data: LoadedData) -> MyCarOut:
             chemistry=spec.chemistry,
             charge_kw=spec.charge_kw,
             autonomy=spec.autonomy,
+            autonomy_label=level_label(b, spec.autonomy),
             platform=spec.platform,
             cells=spec.cells,
+            cells_label=cells_label(d, spec.cells),
             os_product_id=spec.os_product_id,
         ),
         range_km=vs.range_km(spec, state.turn, b, d),
         level=last.level if last is not None else "none",
+        level_label=level_label(b, last.level if last is not None else "none"),
         capable_level=capable,
+        capable_level_label=level_label(b, capable),
         customers=cars,
         units_last_month=last.units if last is not None else 0.0,
         price_cents=_price(state, p.id),
@@ -347,6 +400,7 @@ def vehicles_out(state: GameState, data: LoadedData) -> VehiclesScreenOut:
                 facility_id=f.id,
                 name=facility_name(f, b, d),
                 region=f.region,
+                region_label=region_label(d, f.region),
                 chemistry=cp.chemistry,
                 capacity_mwh=f.capacity,
                 status=_status(state, f.ready_turn, f.status == "closed"),
@@ -368,6 +422,7 @@ def vehicles_out(state: GameState, data: LoadedData) -> VehiclesScreenOut:
             facility_id=f.id,
             name=facility_name(f, b, d),
             region=f.region,
+            region_label=region_label(d, f.region),
             cars_month=f.capacity,
             status=_status(state, f.ready_turn, f.status == "closed"),
             ready=format_turn(f.ready_turn),
@@ -388,6 +443,7 @@ def vehicles_out(state: GameState, data: LoadedData) -> VehiclesScreenOut:
                 facility_id=f.id,
                 name=facility_name(f, b, d),
                 region=n.region,
+                region_label=region_label(d, n.region),
                 chargers=f.capacity,
                 status=_status(state, f.ready_turn, f.status == "closed"),
                 exclusive=n.exclusive,
@@ -404,7 +460,9 @@ def vehicles_out(state: GameState, data: LoadedData) -> VehiclesScreenOut:
             when=format_turn(i.turn),
             product=names.get(i.product_id, f"product {i.product_id}"),
             region=i.region,
+            region_label=region_label(d, i.region),
             level=i.level,
+            level_label=level_label(b, i.level),
             cars_recalled=i.cars_recalled,
             cost_cents=i.cost_cents,
         )
@@ -439,6 +497,9 @@ def vehicles_out(state: GameState, data: LoadedData) -> VehiclesScreenOut:
                 for k, lv in vb.levels.items()
             ],
             cell_sources=list(cells.cell_sources(d)),
+            cell_source_options=[
+                KeyLabelOut(key=k, label=cell_source_label(d, k)) for k in cells.cell_sources(d)
+            ],
             cell_plant_sizes=list(kinds[vb.cell_plant.kind].sizes or ()),
             charging_sizes=list(kinds[vb.charging.kind].sizes or ()),
             vehicle_plant_sizes=list(kinds[vb.plant.kind].sizes or ()),

@@ -14,6 +14,8 @@ from typing import Final
 
 from simcore.kernel.money import format_money
 
+from tst.api.labels import region_options
+from tst.api.schemas.common import KeyLabelOut
 from tst.api.schemas.pharma import (
     PharmaOut,
     RxAssetOut,
@@ -478,4 +480,6 @@ def pharma_out(state: GameState, loaded: LoadedData) -> PharmaOut:
         rivals=_rivals(state, b, d),
         rules=rules,
         facts=facts,
+        plant_kinds=[KeyLabelOut(key=x.kind, label=x.label) for x in pf.plants],
+        plant_regions=region_options(d, d.region_keys),
     )

@@ -165,7 +165,9 @@ def world_out(state: GameState, data: LoadedData) -> WorldOut:
             if p.status not in ("live", "sunset", "development"):
                 continue
             regions = [
-                RegionAccessOut(region=r, blocked=a.blocked, variant=a.variant)
+                RegionAccessOut(
+                    region=r, region_label=d.region(r).label, blocked=a.blocked, variant=a.variant
+                )
                 for r in d.region_keys
                 if not (a := sales.access(state, p, r, b, d)).free
             ]

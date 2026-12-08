@@ -52,6 +52,7 @@ class OperatorShareOut(BaseModel):
 class RadioOut(BaseModel):
     facility_id: int
     region: str
+    region_label: str
     generation: str
     vendor: str
     vendor_label: str
@@ -74,6 +75,7 @@ class RadioOut(BaseModel):
 class FibreOut(BaseModel):
     facility_id: int
     region: str
+    region_label: str
     homes_thousands: int
     status: str
     ready: str
@@ -84,6 +86,7 @@ class CableOut(BaseModel):
     facility_id: int
     name: str
     regions: list[str]
+    region_labels: list[str]
     km: float
     tbps: int
     status: str

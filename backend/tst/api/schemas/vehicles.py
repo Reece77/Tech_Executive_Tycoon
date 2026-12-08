@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+from tst.api.schemas.common import KeyLabelOut
 from tst.api.schemas.people import EnergyOut
 
 
@@ -19,6 +20,7 @@ class YearValueOut(BaseModel):
 class SubsidyOut(BaseModel):
     title: str
     country: str
+    country_label: str = Field(description="The country's name (M66)")
     amount_cents: int = Field(description="A buyer's subsidy for an eligible car, 2010 cents")
     price_cap_cents: int | None
     rules: list[str] = Field(description="Sourcing and assembly rules running now")
@@ -27,7 +29,9 @@ class SubsidyOut(BaseModel):
 class TariffOut(BaseModel):
     title: str
     origin: str
+    origin_label: str = Field(description="The origin country's (or bloc's) name (M66)")
     market: str
+    market_label: str = Field(description="The market country's (or bloc's) name (M66)")
     rate: float
 
 
@@ -43,10 +47,12 @@ class VehicleRegionOut(BaseModel):
     subsidies: list[SubsidyOut]
     tariffs: list[TariffOut]
     approved_levels: list[str]
+    approved_level_labels: list[str] = Field(description="`approved_levels`' labels (M66)")
 
 
 class RivalShareOut(BaseModel):
     region: str
+    region_label: str
     share: float = Field(description="Its share of the region's EV buyers now")
 
 
@@ -77,6 +83,7 @@ class CellMakerOut(BaseModel):
     key: str
     name: str
     country: str
+    country_label: str = Field(description="The country's name (M66)")
     price_mult: float
     share: float
 
@@ -94,19 +101,25 @@ class VehicleSpecOut(BaseModel):
     chemistry: str
     charge_kw: float
     autonomy: str
+    autonomy_label: str = Field(description="The autonomy level's label (M66)")
     platform: str
     cells: str
+    cells_label: str = Field(description="The cell maker's name, or your own plants (M66)")
     os_product_id: int | None
 
 
 class LevelRegionOut(BaseModel):
     region: str
+    region_label: str
     level: str
+    level_label: str
     approved: list[str]
+    approved_labels: list[str] = Field(description="`approved`' labels, in order (M66)")
 
 
 class EligibilityOut(BaseModel):
     region: str
+    region_label: str
     scheme: str
     amount_cents: int
     eligible: bool
@@ -128,7 +141,9 @@ class MyCarOut(BaseModel):
     spec: VehicleSpecOut
     range_km: float
     level: str = Field(description="The highest level its cars run in a region now")
+    level_label: str
     capable_level: str
+    capable_level_label: str
     customers: float = Field(description="Cars on the road")
     units_last_month: float
     price_cents: int | None
@@ -146,6 +161,7 @@ class CellPlantOut(BaseModel):
     facility_id: int
     name: str
     region: str
+    region_label: str
     chemistry: str
     capacity_mwh: int
     status: str
@@ -166,6 +182,7 @@ class VehiclePlantOut(BaseModel):
     facility_id: int
     name: str
     region: str
+    region_label: str
     cars_month: int = Field(description="The plant's size, cars a month")
     status: str
     ready: str
@@ -177,6 +194,7 @@ class ChargingOut(BaseModel):
     facility_id: int
     name: str
     region: str
+    region_label: str
     chargers: int
     status: str
     exclusive: bool
@@ -191,7 +209,9 @@ class IncidentOut(BaseModel):
     when: str
     product: str
     region: str
+    region_label: str
     level: str
+    level_label: str
     cars_recalled: float
     cost_cents: int
 
@@ -210,6 +230,9 @@ class VehicleOptionsOut(BaseModel):
     platforms: list[str]
     levels: list[LevelOptionOut]
     cell_sources: list[str]
+    cell_source_options: list[KeyLabelOut] = Field(
+        description="`cell_sources` with labels: a maker's name (country), or your own (M66)"
+    )
     cell_plant_sizes: list[int]
     charging_sizes: list[int]
     vehicle_plant_sizes: list[int]
