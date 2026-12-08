@@ -7,7 +7,6 @@ from pathlib import Path
 from sqlalchemy import select
 
 from tests.golden.test_golden import snapshots
-from tests.helpers import FIRST_PRODUCT
 from tst.db.models import ProductMonthRow
 from tst.db.repository import (
     create_save,
@@ -33,8 +32,15 @@ from tst.sim.actions import (
     UnassignUnit,
 )
 from tst.sim.actions.products import launch_problems
+from tst.sim.state import GameState
 
-PRODUCT = FIRST_PRODUCT
+NAME = "Pipeline"
+
+
+def _pipeline(state: GameState) -> int:
+    """The player's product by name: a rival startup founded in the first month takes the next
+    product id first on some seeds (M67r-A: seed 17 founds one now), so its id is looked up."""
+    return next(p.id for p in state.company_products(1) if p.name == NAME)
 
 
 def build(tmp_path: Path, loaded: LoadedData) -> Path:
@@ -50,28 +56,30 @@ def build(tmp_path: Path, loaded: LoadedData) -> Path:
         ask = state.person(candidate.person_id).salary_expectation_cents or 0
         run_action(path, loaded, Interview(1, candidate.person_id))
         run_action(path, loaded, MakeOffer(1, candidate.person_id, round(ask * 1.3), 0))
-    run_action(path, loaded, CreateProduct(1, "Pipeline", "b2b_saas", ("smb",)))
-    run_action(path, loaded, SetPrice(1, PRODUCT, "smb", 4500))
-    run_action(path, loaded, AssignUnit(1, PRODUCT, None))
-    run_action(path, loaded, SetMarketing(1, PRODUCT, 800_000))
+    run_action(path, loaded, CreateProduct(1, NAME, "b2b_saas", ("smb",)))
+    with open_session(path) as session:
+        product_id = _pipeline(load_state(session))
+    run_action(path, loaded, SetPrice(1, product_id, "smb", 4500))
+    run_action(path, loaded, AssignUnit(1, product_id, None))
+    run_action(path, loaded, SetMarketing(1, product_id, 800_000))
     for turn in range(1, 16):
         with open_session(path) as session:
             state = load_state(session)
-        product = state.product(PRODUCT)
+        product = state.product(product_id)
         assert product is not None
         if product.status == "in_development" and not launch_problems(
             state, product, loaded.balance, loaded.game_data
         ):
-            run_action(path, loaded, LaunchProduct(1, PRODUCT))
+            run_action(path, loaded, LaunchProduct(1, product_id))
         if turn == 7:
-            run_action(path, loaded, SetPrice(1, PRODUCT, "smb", 3500))
-            run_action(path, loaded, AddSegment(1, PRODUCT, "mid_market"))
-            run_action(path, loaded, SetPrice(1, PRODUCT, "mid_market", 60_000))
+            run_action(path, loaded, SetPrice(1, product_id, "smb", 3500))
+            run_action(path, loaded, AddSegment(1, product_id, "mid_market"))
+            run_action(path, loaded, SetPrice(1, product_id, "mid_market", 60_000))
         if turn == 10:
             run_action(path, loaded, CreateUnit(1, "team", "Core"))
             hired = sorted(e.person_id for e in state.staff(1) if e.person_id != 1)
             run_action(path, loaded, MovePerson(1, hired[0], 1))
-            run_action(path, loaded, AssignUnit(1, PRODUCT, 1))
+            run_action(path, loaded, AssignUnit(1, product_id, 1))
             run_action(path, loaded, UnassignUnit(1, None))
         run_turn(path, loaded)
     return path
@@ -94,7 +102,7 @@ def test_replay_reproduces_products(tmp_path: Path, loaded: LoadedData) -> None:
     replayed = replay_save(source, tmp_path / "b", "prodrep", loaded)
     with open_session(source) as a, open_session(replayed) as b:
         first, second = load_state(a), load_state(b)
-    product = first.product(PRODUCT)
+    product = first.product(_pipeline(first))
     assert product is not None and product.status == "live"
     assert first.products == second.products
     assert first.product_segments == second.product_segments
