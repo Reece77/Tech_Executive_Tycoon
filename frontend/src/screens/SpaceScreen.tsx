@@ -383,11 +383,7 @@ function ConstellationCard({ c }: { c: ConstellationRow }) {
         ))}
       </ul>
       <span data-testid="coverage">
-        Covers:{' '}
-        {c.covered.length > 0
-          ? c.covered.map((r) => r.replaceAll('_', ' ')).join(', ')
-          : 'nothing yet'}
-        .
+        Covers: {c.covered.length > 0 ? c.covered_labels.join(', ') : 'nothing yet'}.
       </span>{' '}
       Cash flow so far {formatMoneyShort(c.payback.cash_cents)}
       {c.payback.paid_back

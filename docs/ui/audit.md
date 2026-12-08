@@ -40,10 +40,10 @@ M66 (`docs/tasks/M66-screen-consolidation.md`) re-shot every route at its new pa
 | 3. Two tab styles | **Fixed.** Destination tabs come from the map in `PageLayout`'s one style; Market's 40-button grid is one category select with Commodities as a tab. In-panel view toggles (People, Inbox, Statements) stay `SegmentedControl`s: they switch a view, not a page. |
 | 4. Tables | **Fixed.** No hand-written `<table>` in a screen or component (only `DataTable` renders one); every table has saved column views through `useGameTable`. Per-column filters are not added (not in the brief). |
 | 5. Empty states | **Fixed.** The shared `EmptyState` everywhere, inside tables and panels; blue `Alert`s used as empty or info states are gone. |
-| 6. Number formats | **Fixed.** No `toFixed`/`toLocaleString` or local `pct`/`fmt` helper in a screen or component (`src/lib/m66.test.ts`); World news shows its amounts short (`$25.2M`); Statements' column reads "$ thousands". `lib/org.ts` still has a shared `pct` (follow-up 6). |
-| 7. Raw keys | **Fixed, with four left.** The API sends labels beside the keys; Pharma's regions, a car line's cell maker and autonomy, Space's launch sites and the rest show labels. Four spots a Playwright flow asserts stay raw pending Reece (m22, m38, m39, m40; decision 12); regulator parts, tender areas, media monetisation and licensable countries have no data label (follow-up 2). "Fab crew 1" is a unit's stored name, not a key. |
+| 6. Number formats | **Fixed.** No `toFixed`/`toLocaleString` or local `pct`/`fmt` helper in a screen or component (`src/lib/m66.test.ts`); World news shows its amounts short (`$25.2M`); Statements' column reads "$ thousands". `lib/org.ts` still has a shared `pct` (follow-up 5). |
+| 7. Raw keys | **Fixed.** The API sends labels beside the keys; Pharma's regions, a car line's cell maker and autonomy, Space's launch sites and coverage, the exposure rows and the rest show labels (four flows' expected text changed with Reece's agreement; decision 12). Regulator parts, tender areas, media monetisation and licensable countries have no data label yet (follow-up 1). "Fab crew 1" is a unit's stored name, not a key. |
 | 8. Explain coverage | **Left:** not in M66's brief (no new Explain metrics without engine work); unchanged. |
-| 9. Loading and errors | **Fixed in part.** Every `LoadError` offers Try again; it still shows the server's message as sent (a friendlier message per status is follow-up 9). |
+| 9. Loading and errors | **Fixed in part.** Every `LoadError` offers Try again; it still shows the server's message as sent (a friendlier message per status is follow-up 8). |
 | 10. History 500 | **Fixed on `main` before M66** (M65). |
 
 ## Outside a game (8 routes)

@@ -58,7 +58,7 @@ test('(a) design and launch an EV with bought cells', async ({ page }) => {
   await choose(page, 'spec-chemistry', 'LFP');
   await choose(page, 'spec-cells', /LG Energy Solution/);
   await page.getByTestId('save-spec').click();
-  await expect(page.getByTestId('car-summary')).toContainText('cells lges');
+  await expect(page.getByTestId('car-summary')).toContainText('cells LG Energy Solution');
   await page.getByTestId('car-product-link').click();
   await page.getByTestId('launch').click();
   await answerBlocking(page);

@@ -63,7 +63,7 @@ const WORLD: World = {
       product_id: 7,
       product: 'Accel',
       company_id: 1,
-      regions: [{ region: 'east_asia', blocked: 0.55, variant: 0 }],
+      regions: [{ region: 'east_asia', region_label: 'East Asia', blocked: 0.55, variant: 0 }],
       licensable: ['china'],
       restricted: ['china'],
       variant_possible: true,
@@ -82,7 +82,7 @@ describe('World', () => {
     const html = render(<WorldBody saveId={SAVE} w={WORLD} />, WORLD);
     expect(html).toContain('US advanced computing and semiconductor rules');
     expect(html).toContain('US-China tension 75/100');
-    expect(html).toContain('east_asia: 55% closed');
+    expect(html).toContain('East Asia: 55% closed');
     expect(html).toContain('Request licence (china)');
     expect(html).toContain('Launch compliant variant');
     expect(html).toContain('licence (25% base)');

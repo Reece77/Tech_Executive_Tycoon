@@ -570,7 +570,7 @@ function CarBody({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles }
           {car.spec.pack_kwh} kWh {car.spec.chemistry.toUpperCase()}, {formatCount(car.range_km)}{' '}
           km, {car.spec.charge_kw} kW charging, autonomy {car.level_label} (capable{' '}
           {car.capable_level_label}), {car.spec.platform} platform, cells{' '}
-          {car.spec.cells === 'own' ? 'from your own plants' : car.spec.cells}; {car.status}.
+          {car.spec.cells === 'own' ? 'from your own plants' : car.spec.cells_label}; {car.status}.
         </p>
         <SpecForm saveId={saveId} car={car} v={v} />
       </Panel>

@@ -245,7 +245,7 @@ function ProductsTable({
             p.regions
               .map(
                 (r) =>
-                  `${r.region}: ${shareText(r.blocked)} closed${r.variant ? `, ${shareText(r.variant)} as variant` : ''}`,
+                  `${r.region_label || r.region}: ${shareText(r.blocked)} closed${r.variant ? `, ${shareText(r.variant)} as variant` : ''}`,
               )
               .join('; '),
           { id: 'access', header: 'Markets' },

@@ -292,10 +292,7 @@ function PlantTable({ saveId, r }: { saveId: string; r: Robotics }) {
     () =>
       plantHelper.columns([
         plantHelper.accessor('name', { header: 'Plant' }),
-        plantHelper.accessor('region', {
-          header: 'Region',
-          cell: (c) => c.getValue().replaceAll('_', ' '),
-        }),
+        plantHelper.accessor('region_label', { id: 'region', header: 'Region' }),
         plantHelper.accessor('robots', {
           header: 'Robots',
           cell: (c) => `${formatCount(c.getValue())} of ${formatCount(c.row.original.max_robots)}`,
