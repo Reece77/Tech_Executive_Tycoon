@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from simcore.kernel.errors import SaveTooNewError
 from sqlalchemy.exc import OperationalError
 
 from tst.api.error_log import ErrorLogMiddleware
@@ -79,7 +80,6 @@ from tst.api.schemas.common import ErrorOut
 from tst.config import get_settings
 from tst.conversations.common import ConversationCallError, ConversationMovedError
 from tst.db.custom_io import CustomScenarioMismatchError
-from tst.db.migrate import SaveTooNewError
 from tst.db.repository import BUSY_MESSAGE, is_locked_error
 from tst.db.saves import IronmanSaveError
 from tst.sim.errors import (

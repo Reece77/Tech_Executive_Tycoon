@@ -241,12 +241,17 @@ class RngFactory(_core.RngFactory):
     __slots__ = ()
 
     def __init__(self, master_seed: int, table: StreamTable = TABLE) -> None:
-        super().__init__(master_seed, table)
+        super().__init__(master_seed, table, exact=True)
 
     def stream(self, turn: int, name: str, *key: int) -> np.random.Generator:
         """sim-core's `stream` (`derive` on the table's id) with its checks inline, as TST's
         own was before M56 (decision 15: about 1,900 streams a late month). The seed was checked
-        once by `__init__`; the generator is sim-core's derivation, unchanged."""
+        once by `__init__`; the generator is sim-core's derivation, unchanged.
+
+        M67r-A (decision 19; sim-core 0.6, SC-0020): `exact=True`, so every stream is sim-core's
+        `ExactGenerator` on the same `PCG64`: `normal`, `standard_normal` and `poisson` give the
+        same bits on Windows and Linux (numpy's call the platform's C maths library on rare
+        paths). `tests/unit/test_m35a_dmath.py` bans numpy's other C-library distributions."""
         ids = self._table.ids
         if name not in ids:
             raise UnknownStreamError(f"unknown RNG stream {name!r}; register it")
@@ -264,4 +269,4 @@ class RngFactory(_core.RngFactory):
         else:
             spawned = (turn_key(turn), ids[name], *(turn_key(p) for p in key))
         seq = np.random.SeedSequence(entropy=self._master_seed, spawn_key=spawned)
-        return np.random.Generator(np.random.PCG64(seq))
+        return self.generator_type(np.random.PCG64(seq))

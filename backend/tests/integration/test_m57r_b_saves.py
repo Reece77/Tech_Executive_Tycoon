@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from simcore.kernel.errors import SaveTooNewError
 
 from tst.api.app import create_app
 from tst.config import Settings, get_settings
@@ -135,7 +136,7 @@ def test_a_save_from_a_newer_build_is_refused_untouched(
     _sql(path, "UPDATE alembic_version SET version_num = '0099_future'")
     migrate.MIGRATOR._at_head.clear()  # M56: the memo is sim-core's Migrator's
     before = path.read_bytes()
-    with pytest.raises(migrate.SaveTooNewError, match="newer version"):
+    with pytest.raises(SaveTooNewError, match="newer version"):
         migrate.ensure_current(path)
     assert path.read_bytes() == before
     assert not list((save_dir / "backups").glob("*")) if (save_dir / "backups").exists() else True
