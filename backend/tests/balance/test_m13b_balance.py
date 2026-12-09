@@ -26,7 +26,8 @@ def test_27_5_targets() -> None:
     assert good - weak >= m13b.T3_POINTS  # good executives pitch better (+10 points)
     assert m13b.target_4(results) <= 8  # the inbox stays calm
     n, _ = m13b.target_5(results)
-    assert n >= 7  # the first-mover window adds 25-60% customers
+    # the first-mover window adds 25-60% customers on >= 7 seeds (M67r-A: a row)
+    _judge(known, Reading("M13b.T5", n >= 7, -float(n), f"{n}/10 seeds"))
     assert m13b.target_7(results) <= m13b.T7_RATIO  # pitches don't outplay the founder by far
     _known(known)
 

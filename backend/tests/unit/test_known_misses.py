@@ -270,6 +270,7 @@ def test_m67r_a_rows() -> None:
 
     for target, reading, bound in (
         ("M13b.stage3", -6.0, -6.0),  # 6 of 10 seeds reach stage 3
+        ("M13b.T5", -6.0, -6.0),  # the first-mover window on 6 of 10 seeds
         ("M17.T5", 1.0, 1.0),  # germanium on 5 of 10 seeds
         ("M19.T1", 0.10 - 0.09759532143438054, 0.00241),  # a 9.76% median IRR
         ("M21.T3", 0.12 - 0.11355667512944134, 0.00645),  # 11.36% at 80% use
@@ -280,6 +281,6 @@ def test_m67r_a_rows() -> None:
         row = known_miss(target)
         assert row is not None and row.owner == "M67" and row.worse_than == bound, target
         assert verdict(Reading(target, False, reading)) == "known", target
-        assert reading <= bound < reading + 0.0001 or target == "M13b.stage3", target
+        assert reading <= bound < reading + 0.0001, target
     assert verdict(Reading("M13b.stage3", False, -5.0)) == "fail"  # 5 of 10
     assert verdict(Reading("M17.T5", False, 2.0)) == "fail"  # 4 of 10

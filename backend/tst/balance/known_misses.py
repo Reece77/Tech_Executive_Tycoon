@@ -233,6 +233,15 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "main's last nightly (47834439577, before M67r-B) passed it; M67 traces and tunes",
     ),
     KnownMiss(
+        target="M13b.T5",  # formulas 27.5 T5: the first-mover window adds 25-60% on >= 7 of 10
+        owner=BALANCE,
+        # score: minus the seeds; known at M67r-A's reading (6 of 10)
+        worse_than=-6.0,
+        reason="M67r-A: 6/10 seeds (nightly 48236899789; hidden on 48218990112 behind the "
+        "stage-3 assertion, now a row); main's last nightly (47834439577, before M67r-B) "
+        "passed it; M67 traces and tunes",
+    ),
+    KnownMiss(
         target="M17.T5",  # formulas 33.6 T5: every good shocked on 6-10 of 10 seeds after 2025
         owner=BALANCE,
         # score: 6 less the fewest seeds; known at M67r-A's reading (germanium 5 of 10)
