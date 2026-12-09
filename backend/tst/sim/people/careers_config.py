@@ -130,6 +130,11 @@ class ContractBalance(_Frozen):
     r_clamp: Range  # R / V bounds
     spread: float = Field(gt=0)  # the aspiration is R x (1 + spread)
     walk_morale: float = Field(ge=0)  # morale a renewal's or raise's walk-away costs
+    # M67r-B (ruling 6): an expired contract rolls on at current pay, costing morale and
+    # raising the leaving chance each month until it is renewed
+    overdue_morale: float = Field(ge=0)  # morale target points a month overdue
+    overdue_morale_max: float = Field(ge=0)  # ...at most
+    overdue_leave: float = Field(ge=0)  # resignation chance x (1 + this x months overdue)
 
     @model_validator(mode="after")
     def _check(self) -> ContractBalance:

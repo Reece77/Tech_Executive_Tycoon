@@ -68,6 +68,7 @@ from tst.sim.errors import CriticalEventOpenError, SimError
 from tst.sim.finance import statements as fs
 from tst.sim.hiring.phases import monthly_costs
 from tst.sim.hiring.rules import offer_preview
+from tst.sim.people.approaches import visible_moves
 from tst.sim.people.founder import FounderSpec
 from tst.sim.people.models import current_ability, growth_role
 from tst.sim.setup import DEFAULT_FOUNDER
@@ -1893,7 +1894,9 @@ def rivals(
     from tst.api import rival_views
 
     _, data, state, balances = _rival_view(save)
-    out = rival_views.rivals_out(state, balances, data, list(state.rival_moves), view)
+    out = rival_views.rivals_out(
+        state, balances, data, visible_moves(state, state.rival_moves), view
+    )
     typer.echo(
         f"{out.established} established, {out.startups_alive} startups alive, "
         f"{out.startups_failed} failed"
@@ -1920,7 +1923,9 @@ def rival(
     company = next((c for c in state.companies if c.id == rival_id and not c.is_player), None)
     if company is None:
         raise _fail(f"no rival {rival_id}")
-    p = rival_views.rival_profile(state, company, balances, data, list(state.rival_moves))
+    p = rival_views.rival_profile(
+        state, company, balances, data, visible_moves(state, state.rival_moves)
+    )
     typer.echo(f"{p.name} ({p.personality_label}): {p.style_text}")
     typer.echo(
         f"Staff ~{p.staff_estimate}, money {p.money_label or '-'}, {p.stance}: {p.stance_reason}"
@@ -1949,7 +1954,7 @@ def news(save: SaveOpt) -> None:
     from tst.api import rival_views
 
     _, _, state = _game(save)
-    months = rival_views.news_months(list(state.rival_moves))
+    months = rival_views.news_months(visible_moves(state, state.rival_moves))
     if not months:
         typer.echo("No market news yet.")
     for month in months:
@@ -4251,7 +4256,9 @@ def company_cmd(
     if not found:
         raise _fail(f"no rival named {rival!r}")
     company = min(found, key=lambda c: c.id)
-    p = rival_views.rival_profile(state, company, balances, data, list(state.rival_moves))
+    p = rival_views.rival_profile(
+        state, company, balances, data, visible_moves(state, state.rival_moves)
+    )
     typer.echo(f"{p.name} ({p.personality_label}){' - failed' if p.failed else ''}")
     w = p.world
     if w is None:

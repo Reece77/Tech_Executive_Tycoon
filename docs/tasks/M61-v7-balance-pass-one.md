@@ -71,7 +71,7 @@ The full nightly (run 46705379335) and weekly (run 46705384353) on `6c80f56`, M5
 | V5.cells steady_regions / research_heavy (weekly-v5) | 73% of 120 / 69% of 96 | >= 75% (known while <= 30% empty) | 1-10 | known / FAIL |
 | V5.cats (weekly-v5) | 6 category-decades each | none (known, v7) | 1-10 | known |
 | M30 2039 month (weekly-v6-integrator) | median 925 ms, worst 1,972 ms, runner x1.38 | 1,000 ms adjusted | v6 save | FAIL (weekly-v6 itself passed) |
-| M37 52.5 T1 pre-2040 hashes, M32 history (nightly shard 4) | every run differs after turn 0 | identical | 1-3 | FAIL: M56 changed the state digest, not results |
+| M37 52.5 T1 pre-2040 hashes, M32 history (nightly shard 4) | every run differs after turn 0 | identical | 1-3 | FAIL: M57's MTN incumbent changed the 2010 world (first written as M56's; corrected by M67r-B, review 11 item 27) |
 | M50 60.3 T2 rounds clause (nightly shard 2) | -7% (5/26 vs 12/67) | >= 40% fewer | 1-10 | FAIL |
 | M50 60.3 T2 failures clause | 1/18 vs 0/5 (no ratio) | >= 2x | 1-10 | unmeasurable, printed |
 | M31 T3 own store (nightly) | 4.1% of revenue (M57) | >= 5% | 1-10 | not reached: its shard was cancelled; M57's reading |
@@ -98,7 +98,7 @@ Scripts first (rule 2), then the game's keys; the field printed before and after
 3. **M50's crisis rounds (60.3 T2):** 5/26 rounds closed per attempt in Q4 2008-Q2 2009 against 12/67 in 2010, a 7.4% rise (main: the same); term sheets fall 42% and V_base 36%, so the crisis is felt, but the window holds too few attempts to measure. Carried as `M50.T2.rounds` to M67 at its reading (Reece, 2026-12-02); `test_m50_balance.py` now judges that reading against the known miss.
 4. **M31 T3 (own store pays at least 5%):** 4.1% of revenue (weekly-v4-systems, as M57), printed, not asserted; left to M67 (follow-up).
 5. **V5.cells:** research_heavy 69% of 96 (main 69%), steady_regions 73% of 120. The lever, `rivals.startup.max_alive`, conflicts with V4 (decision 2.1). The bound moved from 30% to 31.3% empty, M61's reading, and the row goes to M62, whose rival strategies decide what startups found (Reece, 2026-12-02).
-6. **State fixtures:** M37's and M32's re-recorded for M56's digest change (failing on main from turn 0), M45's for M61's balance changes (CHANGELOG). M30's state cache and the golden snapshots are unchanged.
+6. **State fixtures:** M37's and M32's re-recorded for M57's digest change (MTN's incumbent; failing on main from turn 0. Corrected by M67r-B, review 11 item 27: this first said M56's, which changed no digest), M45's for M61's balance changes (CHANGELOG). M30's state cache and the golden snapshots are unchanged.
 7. **Turn time:** M60's late months read 894-909 ms worst on `615e65b` and `d02ef2b` and 1,035 ms on `2c69095`, whose code is identical (fixtures only): runner noise; the job re-run. M52's 2101 month read 1,006 ms adjusted against 1,000 (989 ms raw) and M30's integrator year a 1.9 s month (main 2.2 s); see the close-out's readings.
 
 ### 4. The 15 `v7` rows (sub-task 4)

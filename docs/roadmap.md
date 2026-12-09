@@ -127,13 +127,13 @@ All of v6 is built and merged: the first balance pass (M46), negotiations, meeti
 
 | Milestone | Direction | Round |
 | --- | --- | --- |
-| M61, v7 balance pass one | A | 1 |
-| M64, interface audit and information architecture | B | 1 |
+| M61, v7 balance pass one: done | A | done |
+| M64, interface audit and information architecture: done | B | done |
 | M56, the shared core (TST onto sim-core): done 2026-12-01 | engineering | done |
-| M62, rivals with strategies | A | 2 |
-| M63, people depth | A | 2 |
-| M65, onboarding and the tutorial campaign | B | 2 |
-| M59b, the nightly at scale | engineering | 2 |
+| M62, rivals with strategies: done | A | done |
+| M63, people depth: done | A | done |
+| M65, onboarding and the tutorial campaign: done | B | done |
+| M59b, the nightly at scale: done | engineering | done |
 | M66, screen consolidation | B | 3 |
 | M67, v7 balance and polish; releases v7.0.0 | — | 3 |
 

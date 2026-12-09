@@ -7,9 +7,10 @@ a meeting only through `tst.conversations.meeting_view.public`."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.meetings.config import MeetingKind, PlanKind, Topic
 
 type MeetingStatus = Literal["open", "done", "skipped"]
@@ -67,9 +68,9 @@ class MeetingHidden:
     """HIDDEN (59.5): each speaker's priority weights over TOPICS (summing to 1) and its
     receptiveness this meeting, drawn when the meeting opens; the founder's factor."""
 
-    priorities: tuple[tuple[float, ...], ...]
-    receptiveness: tuple[float, ...]
-    skill: float
+    priorities: tuple[tuple[float, ...], ...] = field(metadata=HIDDEN)
+    receptiveness: tuple[float, ...] = field(metadata=HIDDEN)
+    skill: float = field(metadata=HIDDEN)
 
 
 @dataclass(frozen=True, slots=True)

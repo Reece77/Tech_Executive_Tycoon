@@ -18,7 +18,7 @@ def test_63_4_targets_1_and_2() -> None:
     runs = m51.run_table(m51.NEW, workers=jobs)
     rows = m51.target_2(workers=jobs)
     print(m51.report(runs, rows))
-    from tst.balance.known_misses import Reading, known_miss, verdict
+    from tst.balance.known_misses import Reading, known_text, verdict
 
     one = all(ok for *_, ok in m51.target_1([r for r in runs if r.key in m51.NEW]))
     assert one, m51.report(runs, rows)
@@ -30,6 +30,8 @@ def test_63_4_targets_1_and_2() -> None:
     ]
     failed = [r for r in readings if verdict(r) == "fail"]
     assert not failed, (failed, m51.report(runs, rows))
-    known = [known_miss(r.target) for r in readings if verdict(r) == "known"]
-    if known:
-        pytest.xfail("; ".join(f"KNOWN MISS ({k.owner}): {k.reason}" for k in known if k))
+    # M67r-B (ruling 8): every rule's drop in the message, met or known
+    shown = ", ".join(f"{rule} {drop:+.1%}" for rule, _base, _hit, drop in rows)
+    if any(verdict(r) == "known" for r in readings):
+        pytest.xfail(f"drops {shown}; {known_text(readings)}")
+    print(f"M51.T2 drops: {shown}")

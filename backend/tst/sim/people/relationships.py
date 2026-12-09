@@ -5,9 +5,10 @@ the player sees. The monthly phase is tst.sim.org.relationships.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from tst.sim.data_models import RelationshipsBalance
+from tst.sim.hidden import HIDDEN
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,8 +17,8 @@ class Relationship:
 
     a: int
     b: int
-    value: float
-    start: float
+    value: float = field(metadata=HIDDEN)
+    start: float = field(metadata=HIDDEN)
     since_turn: int
 
     @property
