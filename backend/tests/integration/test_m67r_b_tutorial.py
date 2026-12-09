@@ -40,13 +40,13 @@ def client(save_dir: Path) -> Iterator[TestClient]:
         yield c
 
 
-def _open(client: TestClient, save_dir: Path, key: str) -> str:
+def _open(client: TestClient, save_dir: Path, key: str, seed: int = 1) -> str:
     """The chapter's save, made as the new-game screen makes it (earlier chapters done)."""
     stored = kept.load(save_dir)
     for before in CHAPTERS[: CHAPTERS.index(key)]:
         stored.setdefault(f"tutorial/{before}", {})["done"] = {"result": "success"}
     kept._write(kept.results_path(save_dir), kept.profile_name(), stored)
-    body = {"name": key[:12], "seed": 1, "scenario": "garage_bootstrap", "company_name": "Tut"}
+    body = {"name": key[:12], "seed": seed, "scenario": "garage_bootstrap", "company_name": "Tut"}
     r = client.post("/api/saves", json={**body, "tutorial": key})
     assert r.status_code == 201, r.text
     return str(r.json()["save_id"])
@@ -134,7 +134,9 @@ def test_chapter_5_counts_an_acquisition_only_from_the_negotiation(
     negotiation (talks opened and closed by Skip here); the target is recorded on the mode."""
     from tst.sim.mna.integration import can_integrate
 
-    save = _open(client, save_dir, "first_acquisition")
+    # M67r-A: seed 4, whose 2019 world has small startups to buy in the player's markets (since
+    # M67r-A's stable stream keys, seed 1's has only SAP, about $5.9B against $300M of cash)
+    save = _open(client, save_dir, "first_acquisition", seed=4)
     state = _state(save_dir, save)
     b = loaded.balance
     mine = {p.category for p in state.company_products(state.player.id)}
