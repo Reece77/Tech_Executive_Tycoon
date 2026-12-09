@@ -95,6 +95,7 @@ The P1s here (8 and 10) are reported and ruled: **fix them; don't stop for them.
     | Guard | Reading | Row (bound) |
     | --- | --- | --- |
     | 27.5: the pitches arm reaches stage 3 on >= 7 of 10 | 6/10 | `M13b.stage3` (-6) |
+    | 27.5 T5: the first-mover window adds 25-60% on >= 7 of 10 | 6/10 (nightly 48236899789; hidden on 48218990112 behind the stage-3 assertion) | `M13b.T5` (-6) |
     | 33.6 T5: every good shocked on 6-10 seeds | germanium 5/10 | `M17.T5` (1.0) |
     | 35.6 T1: median mine IRR >= 10% | 9.760% | `M19.T1` (0.00241) |
     | 38.5 T3: edge fab IRR at 80% use > 12% | 11.356% (seeds 1-3: 11.6, 12.6, 11.4%) | `M21.T3` (0.00645) |
@@ -102,7 +103,7 @@ The P1s here (8 and 10) are reported and ruled: **fix them; don't stop for them.
     | 60.3 T2: short-runway failures >= 2x | 0x (0/14 against 2/5) | `M50.T2.failures` 1.724 -> 2.0 |
     | 64.6 T5: a hedge cuts the spread >= 15% | 12.785% | `M54.T5` 0.01 -> 0.02216 |
 
-    `M50.T2.failures` at 0x is the worst a measured ratio can read, so the row now fails only when the clause is unmeasurable (ruling 7): M67 should tighten it when it tunes. M8 support (1.121 >= 1.08), M27's 40.10 targets and M37 target 1's same-code differential pass; M37's `nothing_moves_before_2040` failed only against the fixture re-recorded after that nightly started. New since decision 20: **M51 63.4 target 1, `ev_maker` 9/10** against 3-8. Seed variance (CLAUDE §9 rule 4): seeds 1-10 9/10 on the branch, 8/10 on `main` (eaf00b6a); seeds 11-40 24/30 on the branch, 22/30 on `main`, in band on both. Recorded here with both readings and no row (rule 3), for M67.
+    `M50.T2.failures` at 0x is the worst a measured ratio can read, so the row now fails only when the clause is unmeasurable (ruling 7): M67 should tighten it when it tunes. M8 support (1.121 >= 1.08), M27's 40.10 targets and M37 target 1's same-code differential pass; M37's `nothing_moves_before_2040` failed only against the fixture re-recorded after that nightly started. New since decision 20: **M51 63.4 target 1, `ev_maker` 9/10** against 3-8. Seed variance (CLAUDE §9 rule 4): seeds 1-10 9/10 on the branch, 8/10 on `main` (eaf00b6a); seeds 11-40 24/30 on the branch, 22/30 on `main`, in band on both. Recorded here with both readings and no row (rule 3), for M67. The confirming nightly on 909922db (48236899789) xfails every row within its bound and fails only M51's `ev_maker` and M13b target 5, which the earlier stage-3 failure had hidden; target 5 is recorded the same way (`M13b.T5`, 6/10; locally the test then xfails on it alone).
 
 ## Follow-ups
 
