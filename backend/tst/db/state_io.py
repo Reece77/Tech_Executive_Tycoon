@@ -1506,6 +1506,18 @@ def _sync_public(session: Session, old: GameState, new: GameState) -> None:
         session.execute(delete(PublicCompanyRow).where(PublicCompanyRow.company_id.in_(gone)))
     for g in _changed(old.guidance, new.guidance, lambda g: (g.company_id, g.quarter_turn)):
         session.merge(GuidanceRow(**asdict(g)))
+    # Guidance that moved (a holding company takes the listing's, 31.2) or went: its old rows
+    # go too, or the save keeps the operating company's quarters beside the holding's (M67r-A:
+    # found when M16's e2e save first reached a quarter with guidance)
+    held = {(g.company_id, g.quarter_turn) for g in new.guidance}
+    for g in old.guidance:
+        if (g.company_id, g.quarter_turn) not in held:
+            session.execute(
+                delete(GuidanceRow).where(
+                    GuidanceRow.company_id == g.company_id,
+                    GuidanceRow.quarter_turn == g.quarter_turn,
+                )
+            )
     for m in _changed(old.share_months, new.share_months, lambda m: (m.company_id, m.turn)):
         session.merge(ShareMonthRow(**asdict(m)))
     for c in _changed(old.ceos, new.ceos, lambda c: c.id):

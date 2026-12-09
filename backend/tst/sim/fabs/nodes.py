@@ -23,7 +23,7 @@ from tst.sim.dynasty.nodes import successors
 from tst.sim.fabs.config import FabBalance, FoundryDef, NodesFile
 from tst.sim.fabs.draws import FUTURE, GROWTH, LAG, fab_draws, node_window_draw
 from tst.sim.facilities.config import month_to_turn
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 
 MONTHS: Final = 12
 FIRST_YEAR: Final = 2010  # tunable-exempt: turn 0 is January 2010 (calendar definition)
@@ -94,7 +94,8 @@ def build(seed: int, nodes: NodesFile, fb: FabBalance) -> Timeline:
     for j, fut in enumerate(nodes.future):
         u = node_window_draw(rng, j)
         arrival[fut.key] = fut.start_turn + min(fut.months - 1, math.floor(u * fut.months))
-        w, c = (float(x) for x in fab_draws(rng, 0, FUTURE, j).random(2))
+        # M67r-A (F42): a node's, a foundry's keys are text_key(data key), never positions
+        w, c = (float(x) for x in fab_draws(rng, 0, FUTURE, text_key(fut.key)).random(2))
         wafer[fut.key] = wafer[prev] * _lerp(fb.future_wafer_mult.lo, fb.future_wafer_mult.hi, w)
         capital[fut.key] = capital[prev] * _lerp(
             fb.future_capital_mult.lo, fb.future_capital_mult.hi, c
@@ -108,14 +109,13 @@ def build(seed: int, nodes: NodesFile, fb: FabBalance) -> Timeline:
         price_turn[step.key] = step.arrival
         prev = step.key
     later = (*nodes.future, *nodes.dynasty_future)
-    for i, f in enumerate(nodes.foundries):
+    for f in nodes.foundries:
         if not _can_go_on(f):
             continue
         for fut in later:
             if _blocked(f, fut.key, keys):
                 break
-            g = keys.index(fut.key)
-            u = float(fab_draws(rng, 0, LAG, i, g).random())
+            u = float(fab_draws(rng, 0, LAG, text_key(f.key), text_key(fut.key)).random())
             reach[(f.key, fut.key)] = arrival[fut.key] + round(_lerp(f.lag.lo, f.lag.hi, u))
     # the first to a future node arrives at the scheduled month: the leader's lag counts
     for fut in later:
@@ -124,8 +124,8 @@ def build(seed: int, nodes: NodesFile, fb: FabBalance) -> Timeline:
             arrival[fut.key] = min(got)
     growth: dict[tuple[str, int], float] = {}
     last_year = FIRST_YEAR + HISTORY_END // MONTHS
-    for i, f in enumerate(nodes.foundries):
-        gen = fab_draws(rng, 0, GROWTH, i)
+    for f in nodes.foundries:
+        gen = fab_draws(rng, 0, GROWTH, text_key(f.key))
         for y, u in enumerate(gen.random(_GROWTH_YEARS)):
             growth[(f.key, last_year + 1 + y)] = _lerp(
                 fb.capacity.growth.lo, fb.capacity.growth.hi, float(u)

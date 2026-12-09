@@ -20,6 +20,9 @@ from simcore.kernel.rng import StreamTable
 # would change every save's outcomes. Ids 1-19 and 99 are sim-core's core streams, with TST's
 # names and meanings (people_gen 1 ... poach 19, misc 99; TST's `board` is the alias of core
 # `governance` 17); 4, 5, 15, 16 and 18 stay TST's through `legacy_reserved`.
+# M67r-A (review 11 #35, F42): where a key below names a data list's index (a region, good,
+# category, foundry, regulator ...), that part is now the entry's `text_key`; ADR-0013's
+# rows give each stream's key as built.
 OWN_ROWS: Final = MappingProxyType(
     {
         "market": 4,
@@ -238,12 +241,17 @@ class RngFactory(_core.RngFactory):
     __slots__ = ()
 
     def __init__(self, master_seed: int, table: StreamTable = TABLE) -> None:
-        super().__init__(master_seed, table)
+        super().__init__(master_seed, table, exact=True)
 
     def stream(self, turn: int, name: str, *key: int) -> np.random.Generator:
         """sim-core's `stream` (`derive` on the table's id) with its checks inline, as TST's
         own was before M56 (decision 15: about 1,900 streams a late month). The seed was checked
-        once by `__init__`; the generator is sim-core's derivation, unchanged."""
+        once by `__init__`; the generator is sim-core's derivation, unchanged.
+
+        M67r-A (decision 19; sim-core 0.6, SC-0020): `exact=True`, so every stream is sim-core's
+        `ExactGenerator` on the same `PCG64`: `normal`, `standard_normal` and `poisson` give the
+        same bits on Windows and Linux (numpy's call the platform's C maths library on rare
+        paths). `tests/unit/test_m35a_dmath.py` bans numpy's other C-library distributions."""
         ids = self._table.ids
         if name not in ids:
             raise UnknownStreamError(f"unknown RNG stream {name!r}; register it")
@@ -261,4 +269,4 @@ class RngFactory(_core.RngFactory):
         else:
             spawned = (turn_key(turn), ids[name], *(turn_key(p) for p in key))
         seq = np.random.SeedSequence(entropy=self._master_seed, spawn_key=spawned)
-        return np.random.Generator(np.random.PCG64(seq))
+        return self.generator_type(np.random.PCG64(seq))

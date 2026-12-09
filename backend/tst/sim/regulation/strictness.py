@@ -6,8 +6,8 @@ influence, within `regulation.strictness.bounds`.
   January adds a drift `u x sd x sqrt(3)` (u uniform in [-1, 1]: a yearly step of sd `sd`)
   and, in an election year, a political swing uniform in `swing`; clamped to `bounds` each
   year. Elections come every `election_years`, the first in a seeded year of the first cycle.
-  Stream `regulation` key (3, regulator index, year - 2010): uniform draws only (no libm call,
-  so the path is the same on every platform: M35a).
+  Stream `regulation` key (3, text_key(regulator), year - 2010) (M67r-A: was the regulator's
+  position): uniform draws only (no libm call, so the path is the same on every platform: M35a).
 - **Influence:** the path x (1 - `influence_cut` x I / 100), I the most influence any company
   holds in the regulator's region (32.5, public), then clamped to `bounds` again.
 
@@ -23,7 +23,7 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.regulation import data as rdata
 from tst.sim.regulation import draws
 from tst.sim.regulation.config import RegulatorDef, StrictnessBalance
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 PATH: Final = 3  # tunable-exempt: the draws module's key family for the strictness path
@@ -37,15 +37,15 @@ def _clamp(x: float, bounds: tuple[float, float]) -> float:
 
 @cache
 def _path(
-    seed: int, index: int, start_value: float, first_year: int, year: int, sb: StrictnessBalance
+    seed: int, regulator: int, start_value: float, first_year: int, year: int, sb: StrictnessBalance
 ) -> float:
     """The drawn path's value in `year` (> first_year), before influence."""
     rng = RngFactory(seed)
-    phase = draws.gen(rng, 0, PATH, index, 0)
+    phase = draws.gen(rng, 0, PATH, regulator, 0)
     first_election = first_year + 1 + int(phase.integers(0, sb.election_years))
     value = start_value
     for y in range(first_year + 1, year + 1):
-        g = draws.gen(rng, 0, PATH, index, y - rdata.FIRST_YEAR)
+        g = draws.gen(rng, 0, PATH, regulator, y - rdata.FIRST_YEAR)
         u, w = (float(x) for x in g.random(2))
         value += (2 * u - 1) * sb.sd * SQRT3
         if y >= first_election and (y - first_election) % sb.election_years == 0:
@@ -67,8 +67,9 @@ def strictness(
     if year <= last:
         return base
     sb = balance.regulation.strictness
-    index = rdata.regulator_index(data, reg.key)
-    path = _path(state.save_meta.master_seed, index, reg.strictness_in(last), last, year, sb)
+    # M67r-A (F42): text_key(the regulator's key), never its position in regulation.yaml
+    regulator = text_key(reg.key)
+    path = _path(state.save_meta.master_seed, regulator, reg.strictness_in(last), last, year, sb)
     most = max((i.value for i in state.influence if i.region == reg.region), default=0.0)
     return _clamp(path * (1 - sb.influence_cut * most / PCT), sb.bounds)
 

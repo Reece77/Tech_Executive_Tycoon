@@ -27,6 +27,7 @@ from tst.sim.hiring.formulas import (
     benefits_cents,
     is_lowball,
     market_mid_cents,
+    month_pay_cents,
     monthly_salary_cents,
     morale_noise_sd,
     morale_step,
@@ -382,8 +383,9 @@ def _monthly_cost_lines(
     employees: dict[int | None, float] = {d: 0 for d in divisions}
     for e in staff:
         d = division(e)
-        salaries[d] += monthly_salary_cents(e.salary_cents)
-        benefits[d] += benefits_cents(monthly_salary_cents(e.salary_cents), balance.payroll)
+        pay = month_pay_cents(e.salary_cents, state.turn)  # M67r-A: exact over a year
+        salaries[d] += pay
+        benefits[d] += benefits_cents(pay, balance.payroll)
         office[d] += employee_office_cents(state, e, balance, data)  # 8, 19.2 (M9)
         if not state.person(e.person_id).is_founder:
             employees[d] += 1

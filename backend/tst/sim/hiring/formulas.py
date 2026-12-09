@@ -95,6 +95,19 @@ def monthly_salary_cents(annual_salary_cents: Cents) -> Cents:
     return round_half_even(annual_salary_cents, MONTHS_PER_YEAR)
 
 
+def month_pay_cents(annual_salary_cents: Cents, turn: int) -> Cents:
+    """What payroll posts in `turn` (M67r-A, review 11 #8): the difference of cumulative
+    entitlements, floor(salary x (k + 1) / 12) - floor(salary x k / 12) with k the calendar
+    month (turn mod 12). Any twelve months in a row at one salary pay exactly the salary (a
+    10,000,001-cent salary books 10,000,001 cents, not 12 rounded twelfths), and a salary
+    change restarts the sum with no stored anchor: twelve months from it cover every k once."""
+    k = turn % MONTHS_PER_YEAR
+    return (
+        annual_salary_cents * (k + 1) // MONTHS_PER_YEAR
+        - annual_salary_cents * k // MONTHS_PER_YEAR
+    )
+
+
 def benefits_cents(monthly_salary: Cents, payroll: PayrollBalance) -> Cents:
     return pct_of(monthly_salary, payroll.benefits_bp)
 

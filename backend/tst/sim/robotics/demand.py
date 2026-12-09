@@ -5,10 +5,10 @@
     D = installations a year (robotics.yaml, real) x the segment's share x robotics.scale
         x replacement_months / 12 / units_per_customer
 
-so a month's replacements (`D / replacement_months` customers) are about a month's
-installations at the game's scale. Installations are the data's to 2025; from `robotics.start`
-a region's grow each year by a rate drawn in `growth_after` (stream robotics (0, region_index,
-year)), drawn a year ahead so the mid-year interpolation always has its next point.
+so a month's replacements (`D / replacement_months` customers) are about a month's installations at
+the game's scale. Installations are the data's to 2025; from `robotics.start` a region's grow each
+year by a rate drawn in `growth_after` (stream robotics (0, text_key(region), year); M67r-A), drawn
+a year ahead so the mid-year interpolation always has its next point.
 
 **Humanoids** (53.2). Closed (D = 0) until the humanoid era arrives. Then for a region:
 
@@ -36,7 +36,7 @@ from tst.sim.facilities.compute import home_region_of
 from tst.sim.geo.formulas import regional_price_cents
 from tst.sim.geo.models import RegionalSegment
 from tst.sim.products.models import MarketSegment, Product, ProductSegment
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.robotics import draws
 from tst.sim.robotics.data import (
     MILLION,
@@ -329,11 +329,12 @@ def world_month(state: GameState, rng: RngFactory, balance: Balance, data: GameD
     year = turn_to_ym(state.turn)[0]
     growth = list(world.growth)
     have = {(r, y) for r, y, _ in growth}
-    for i, region in enumerate(data.region_keys):
+    for region in data.region_keys:
+        r = text_key(region)  # M67r-A (F42): the region's key, never its position
         for y in range(_start_year(balance), year + 2):
             if (region, y) in have:
                 continue
-            u = float(draws.gen(rng, rb.start_turn, draws.WORLD, i, y).random())
+            u = float(draws.gen(rng, rb.start_turn, draws.WORLD, r, y).random())
             growth.append(
                 (region, y, rb.growth_after.lo + (rb.growth_after.hi - rb.growth_after.lo) * u)
             )
@@ -359,7 +360,8 @@ def _adoption(
     hb = balance.robotics.humanoids
     if not world.adoption:
         start = logit(hb.adoption_seed / hb.adoption_cap)
-        u = float(draws.gen(rng, era, draws.WORLD, len(data.region_keys)).random())
+        # M67r-A (F42): a named key, never the region count (an appended region moved it)
+        u = float(draws.gen(rng, era, draws.WORLD, draws.HOME_WINDOW_KEY).random())
         years = hb.home_window.lo + (hb.home_window.hi - hb.home_window.lo) * u
         return replace(
             world,

@@ -1,9 +1,10 @@
 """Stream `equipment` (id 61, ADR-0013): the one place M33 draws.
 
-Keys: `(0, generation index)` a quarter's allocation jitter, one uniform an open order in id
-order; `(1, company id, stage index, attempt)` a programme stage's draws at its start (work,
-overrun, success) and at success (throughput, yield cut); `(2, foundry index)` a Chinese
-foundry's own EUV-class tools' month, drawn once at turn 0."""
+Keys: `(0, text_key(generation key))` a quarter's allocation jitter, one uniform an open order
+in id order; `(1, company id, stage index, attempt)` a programme stage's draws at its start
+(work, overrun, success) and at success (throughput, yield cut); `(2, text_key(foundry key))` a
+Chinese foundry's own EUV-class tools' month, drawn once at turn 0 (M67r-A: the generation's and
+the foundry's positions were the keys)."""
 
 from __future__ import annotations
 

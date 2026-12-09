@@ -43,6 +43,7 @@ from tst.sim.state import GameState, with_acquisition
 
 FOUNDER = 1  # the founder's person id in every new save
 BRANDS = 2
+QUARTERS = 4  # at most this many quarters played waiting for BRANDS startups
 PREMIUM = 1.2  # a brand's price: its book equity x this (goodwill the rest)
 
 
@@ -115,6 +116,16 @@ def eligible(save_dir: Path, name: str, data: LoadedData) -> Path:
     path = listed_eligible(save_dir, name, data)
     play_chain(path, data)
     state = _state(path)
+    # M67r-A: whole quarters until BRANDS rival startups are in business (the founding stream's
+    # stable keys found one by July 2010 on this seed, a second by October; it was two by July)
+    for _ in range(QUARTERS):
+        if len(_candidates(state, data)) >= BRANDS:
+            break
+        for _ in range(3):
+            _answer(path, data)
+            run_turn(path, data)
+        _answer(path, data)
+        state = _state(path)
     for target in _candidates(state, data)[:BRANDS]:
         keep_brand(path, data, target)
     return path

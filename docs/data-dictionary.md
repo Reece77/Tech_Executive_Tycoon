@@ -296,7 +296,7 @@ A generated person available to one company. Primary key `person_id`.
 | `resolved_turn` | INTEGER | yes | Turn the status left `open`. |
 | `interviewed_turn` | INTEGER | yes | Turn the company first interviewed them (founder or delegate); an offer needs one (ADR-0016, M2a). Backfilled from `decision_log` by `0005_org`. |
 
-Index `ix_candidate_company_status (company_id, status)`.
+Index `ix_candidate_company_status (company_id, status)`. M67r-A (`0074_m67ra`, `schema_version` 74): partial expression index `ix_candidate_closed (COALESCE(resolved_turn, expires_turn), person_id) WHERE status != 'open'`, which June's candidate prune reads a chunk at a time in (closed, id) order with no scan or temporary sort.
 
 ### offer
 

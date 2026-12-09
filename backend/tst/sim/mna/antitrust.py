@@ -20,7 +20,7 @@ from tst.sim.mna.draws import mna_draws
 from tst.sim.mna.models import Deal
 from tst.sim.products.models import SELLING
 from tst.sim.rng import RngFactory
-from tst.sim.state import GameState, derived, with_company, with_deal, with_product
+from tst.sim.state import GameState, derived_from, with_company, with_deal, with_product
 from tst.sim.state import owner_of as state_owner_of
 
 FIRST_YEAR = 2010  # tunable-exempt: turn 0 is January 2010
@@ -72,9 +72,12 @@ def _markets(
 ) -> tuple[tuple[Market, dict[int, float]], ...]:
     """`customers_by_market` in market order, kept per state (M60's budget: a quarter's
     acquisition pitches screened every target against the whole market again)."""
-    return derived(
+    # M67r-A (review 11 #26): kept for this balance and data only (the home region is read
+    # from them)
+    return derived_from(
         state,
         ("antitrust_markets", without),
+        (balance, data),
         lambda: tuple(
             (market, dict(owners))
             for market, owners in sorted(customers_by_market(state, balance, data, without).items())

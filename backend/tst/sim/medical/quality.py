@@ -36,7 +36,7 @@ from tst.sim.medical.config import FINDINGS, RECALL_CLASSES, Finding, QualityLev
 from tst.sim.medical.models import Inspection, PlantQuality, Recall
 from tst.sim.products.models import Product, ProductSegment
 from tst.sim.regulation import data as rdata
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState, with_product, with_queued
 
 CLASS_I_RECALL: Final = "medical_class_i_recall"  # tunable-exempt: event template id
@@ -253,14 +253,15 @@ def inspections_month(
     logs: list[LogItem] = []
     chance = md.file(data).inspections.chance_year / MONTHS
     for company_id in sorted(md.medical_companies(state)):
-        for i, reg in enumerate(md.health_regulators(data)):
+        for reg in md.health_regulators(data):
             if not any(
                 c.authority == reg.key and c.from_turn <= state.turn
                 for c in state.med_clearances
                 if (p := state.product(c.product_id)) is not None and p.company_id == company_id
             ):
                 continue
-            g = draws.gen(rng, state.turn, draws.INSPECTION, company_id, i)
+            # M67r-A (F42): the regulator's key, never its position
+            g = draws.gen(rng, state.turn, draws.INSPECTION, company_id, text_key(reg.key))
             if g.random() >= chance * rdata.strictness(reg, state.turn):
                 continue
             state, e, lg = inspect(state, company_id, reg.key, float(g.random()), balance, data)

@@ -21,7 +21,7 @@ from tst.sim.medical import draws
 from tst.sim.medical.config import RouteDef, UseDef
 from tst.sim.medical.models import Clearance, Design, Submission
 from tst.sim.products.models import Product
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 OPEN_STATUSES = ("review", "more_info")
@@ -274,9 +274,8 @@ def _clear(
         auth = md.RELY + rel.region
         if s.regulator not in rel.relies_on or auth in have:
             continue
-        g = draws.gen(
-            rng, turn, draws.SUBMISSION, s.id, draws.RELIANCE + data.region_index(rel.region)
-        )
+        # M67r-A (F42): the region's key, never RELIANCE + its position
+        g = draws.gen(rng, turn, draws.SUBMISSION, s.id, draws.RELIANCE, text_key(rel.region))
         months = int(g.integers(rel.months[0], rel.months[1], endpoint=True))
         keep.append(Clearance(s.product_id, auth, rel.region, turn + months, "reliance", s.id))
         have.add(auth)

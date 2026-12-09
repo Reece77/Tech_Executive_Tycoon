@@ -331,7 +331,10 @@ def test_closing_entries_balance(
     )
     assert after.get((1, COMMON_EQUITY, USD), 0) == -(price - cash_part)
     equity = target_cash - target_debt
-    assert after.get((1, GOODWILL, USD), 0) == price - equity
+    # M67r-A (review 11 #10, ruling 4): goodwill is never negative; a price below book equity
+    # books the difference as a bargain-purchase gain (4900)
+    assert after.get((1, GOODWILL, USD), 0) == max(0, price - equity) >= 0
+    assert after.get((1, "4900_other_income", USD), 0) == -max(0, equity - price)
     if mode == "integrate":
         assert all(
             v == 0 for (c, a, _), v in after.items() if c == target and a in (CASH, "2500_debt")

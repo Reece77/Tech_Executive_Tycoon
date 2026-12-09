@@ -17,7 +17,7 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.research import levels
 from tst.sim.research.data import EraDef
 from tst.sim.research.projects import Lab, progress
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 CENTRE = 0.5  # tunable-exempt: a uniform draw centred on 0
@@ -78,16 +78,17 @@ def lead_range(
 ) -> tuple[int, int]:
     """Another company's lead as whole points (21.7): +-rnd.reveal.range around the true
     value, +-licensed_range once the two have a licence, offset by a seeded draw (stream
-    `lead_reveal`, key (observer, company id, domain index), drawn at turn 0) so the midpoint
-    is not the true lead. Never below 0."""
+    `lead_reveal`, key (observer, company id, text_key(domain)), drawn at turn 0; M67r-A: was
+    the domain's position) so the midpoint is not the true lead. Never below 0."""
     if observer_id == company_id:
         lead = state.research_lead(company_id, domain)
         return math.floor(lead), math.ceil(lead)
     licensed = any(x.involves(observer_id, company_id) for x in state.licenses)
     half = balance.rnd.reveal.licensed_range if licensed else balance.rnd.reveal.range
-    index = levels.domain_keys(data).index(domain)
+    if domain not in levels.domain_keys(data):
+        raise ValueError(f"unknown research domain {domain!r}")
     gen = RngFactory(state.save_meta.master_seed).stream(
-        0, "lead_reveal", observer_id, company_id, index
+        0, "lead_reveal", observer_id, company_id, text_key(domain)
     )
     offset = (float(gen.random()) - CENTRE) * half
     lead = state.research_lead(company_id, domain)

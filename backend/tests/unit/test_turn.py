@@ -23,8 +23,15 @@ _BASE_DATA = _LOADED.game_data
 
 
 def make_balance(overhead: int = OVERHEAD) -> Balance:
-    """The real balance with the M0 overhead overridden."""
-    return _BASE.model_copy(update={"company": CompanyBalance(base_monthly_cost_cents=overhead)})
+    """The real balance with the M0 overhead overridden, and no startups founded: these tests
+    read the companies they build (M67r-A: the spawn stream's new key founds one in January 2010
+    on seed 1)."""
+    rivals = _BASE.rivals.model_copy(
+        update={"startup": _BASE.rivals.startup.model_copy(update={"found_rate": 0.0})}
+    )
+    return _BASE.model_copy(
+        update={"company": CompanyBalance(base_monthly_cost_cents=overhead), "rivals": rivals}
+    )
 
 
 def make_state(n_companies: int = 2) -> GameState:

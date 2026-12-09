@@ -156,7 +156,10 @@ def test_incumbents_keep_books(loaded: LoadedData) -> None:
     """From M5 every rival in business has a ledger and a month-end snapshot (15.1)."""
     state = fresh_game(loaded)
     result = turn(state, loaded)
-    ids = {c.id for c in state.companies}
+    # every company in business after the month, a startup founded in it included (M67r-A:
+    # the spawn stream's new key founds one in January 2010 on this seed)
+    ids = {c.id for c in result.new_state.companies if c.failed_turn is None}
+    assert {c.id for c in state.companies} <= ids
     assert {e.entity_id for e in result.ledger_entries} == ids
     assert [s.company_id for s in result.snapshot.companies] == sorted(ids)
 

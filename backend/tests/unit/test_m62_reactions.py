@@ -145,7 +145,7 @@ def test_a_sure_war_fires_and_a_grudge_raises_the_chance(loaded: LoadedData) -> 
     arch = levers(state, dell, b, data)
     assert arch is not None
     sure = arch.model_copy(update={"price_war": 1.0})
-    _, moves = react(state, dell, sure, RngFactory(3), {}, b, data)
+    _, moves, _ = react(state, dell, sure, RngFactory(3), {}, b, data)
     assert [m.action for m in moves] == ["price_war"]
     bitter = relate(state, other.company_id, dell.id, "hostile_bid", b)
     assert relation_factor(bitter, dell.id, other.company_id, b) == pytest.approx(

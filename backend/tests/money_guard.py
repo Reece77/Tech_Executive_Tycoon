@@ -318,9 +318,38 @@ def _scopes(tree: ast.Module) -> Iterator[ast.AST]:
             yield node
 
 
+def core_files() -> list[Path]:
+    """sim-core's pure package (M67r-A, review 11 #25): since M56 moved `dmath` and the money
+    kernel there, their float-returning functions (`dmath.exp`, `dmath.log`, ...) are read
+    from sim-core's own annotations, as TST's were before the move."""
+    import simcore
+
+    core = Path(simcore.__file__).resolve().parent
+    return sorted(p for p in core.rglob("*.py") if p.name not in SKIP_FILES)
+
+
+def core_float_functions() -> frozenset[str]:
+    """sim-core's public module-level functions declared `float` (`dmath.exp`, `money`'s ...),
+    the ones TST calls by name. Methods are left out (M67r-A on sim-core 0.6): its people and
+    org Protocols declare float properties named `min`, `max`, `base`, `total` ..., which by
+    name alone would make TST's builtin `max(...)` and its own `total` floats."""
+    funcs: set[str] = set()
+    for path in core_files():
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        funcs.update(
+            node.name
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+            and not node.name.startswith("_")
+            and _is_float_annotation(node.returns)
+        )
+    return frozenset(funcs)
+
+
 def scan(root: Path = SIM) -> list[Hit]:
     files = sorted(p for p in root.rglob("*.py") if p.name not in SKIP_FILES)
     fields, funcs = declared_floats(files)
+    funcs |= core_float_functions()
     hits: dict[tuple[str, int], Hit] = {}
     for path in files:
         text = path.read_text(encoding="utf-8")

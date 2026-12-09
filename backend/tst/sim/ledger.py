@@ -179,14 +179,29 @@ def division_of(line: LedgerLine) -> int | None:
     return None
 
 
+def check_recordable(line: LedgerLine, memo: str) -> None:
+    """M67r-A (review 11 #25): a line TST can save: US cents (ADR-0025 point 1) and no
+    dimension but an int `division_id`. Persistence writes account, amount and division only,
+    so anything else would reload as something it is not; refused when the entry is made."""
+    if line.currency != USD:
+        raise UnbalancedEntryError(f"entry {memo!r}: {line.currency} line; TST posts US cents only")
+    if not line.dims:
+        return
+    (name, value), *rest = line.dims
+    if rest or name != DIVISION or isinstance(value, bool) or not isinstance(value, int):
+        raise UnbalancedEntryError(f"entry {memo!r}: unknown dimensions {line.dims!r}")
+
+
 @dataclass(frozen=True, slots=True)
 class LedgerEntry(_core.LedgerEntry):
     """sim-core's entry, in the company book: a 9xxx (personal) line is refused when the entry
-    is made, not only when it is posted (M24, 32.2: the founder's book is apart)."""
+    is made, not only when it is posted (M24, 32.2: the founder's book is apart), as is a line
+    TST cannot save (`check_recordable`, M67r-A)."""
 
     def __post_init__(self) -> None:
         _core.LedgerEntry.__post_init__(self)
         for line in self.lines:
+            check_recordable(line, self.memo)
             if line.account[0] == PERSONAL_DIGIT:
                 raise UnbalancedEntryError(
                     f"entry {self.memo!r}: {line.account} is a personal account, not a company's"

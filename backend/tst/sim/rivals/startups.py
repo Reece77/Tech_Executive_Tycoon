@@ -2,11 +2,11 @@
 player's products by their own individuals, funded or cut back when cash runs low, and gone
 when bankrupt (14.7).
 
-Randomness: founding uses stream `rival_spawn`, key `(category_index,)`, one generator per
-category per month, draws in this order: the founding roll; then, if founded, the name, the
-personality, the team size, the cash, the number of segments and the segments. The team is
-generated with stream `people_gen`, key `(company_id, 1)`. Funding answers draw from the
-startup's monthly `rivals` generator (decisions.py), after its action noise.
+Randomness: founding uses stream `rival_spawn`, key `(text_key(category key),)` (M67r-A: was the
+category's position), one generator per category per month, draws in this order: the founding roll;
+then, if founded, the name, the personality, the team size, the cash, the number of segments and the
+segments. The team is generated with stream `people_gen`, key `(company_id, 1)`. Funding answers
+draw from the startup's monthly `rivals` generator (decisions.py), after its action noise.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from tst.sim.research.eras import annual_growth
 from tst.sim.research.history_eras import category_open
 from tst.sim.rivals.models import ENTRANT_KEY, STARTUP_KEY, RivalMove, stream_key
 from tst.sim.rivals.setup import hire_key_people, key_people_split
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import (
     CompanyState,
     GameState,
@@ -122,7 +122,8 @@ def found_startups(
             continue
         if not category_open(state, data, category.key):  # M50b (60.5): its era is ahead
             continue
-        gen = rng.stream(state.turn, "rival_spawn", index)
+        # M67r-A (F42): keyed by the category's key, never its categories.yaml position
+        gen = rng.stream(state.turn, "rival_spawn", text_key(category.key))
         growth = annual_growth(state, data, category.key)  # with era boosts (M11, 21.4)
         chance = sb.found_rate * mood * (1 + growth)
         if weather is not None:
@@ -429,7 +430,7 @@ def found_entrants(
     state: GameState, rng: RngFactory, balance: Balance, data: GameData
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[RivalMove, ...]]:
     """Phase 9: each entrant founded in its real month, on every seed (18.7). Founding draws
-    nothing; its people (all senior) come from stream `entrants`, key (entrant_index,)."""
+    nothing; its people (all senior) come from stream `entrants`, key (text_key(name),)."""
     entries: list[LedgerEntry] = []
     moves: list[RivalMove] = []
     begun = world_start_turn(state.mode)
@@ -454,7 +455,8 @@ def found_entrants(
             rng,
             balance,
             data,
-            gen=rng.stream(state.turn, "entrants", index),
+            # M67r-A (F42): keyed by the entrant's name (its data key), never its list position
+            gen=rng.stream(state.turn, "entrants", text_key(entrant.name)),
             rival_key=(ENTRANT_KEY, index),  # ADR-0013 amendment (M12a)
         )
         entries.append(entry)

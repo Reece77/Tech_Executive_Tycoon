@@ -1,6 +1,7 @@
 """Opening a meeting (docs/formulas.md 59.1-59.3): when each kind is held, who speaks, and the
 agenda built from the engine's displayed facts. The speakers' priorities and receptiveness are
-drawn here (stream `meetings`, key (kind index, meeting turn); ADR-0013) and kept HIDDEN.
+drawn here (stream `meetings`, key (text_key(kind), meeting turn); ADR-0013; M67r-A: was the
+kind's index in MEETING_KINDS) and kept HIDDEN.
 
 A director's priorities come from their personality (true values, the engine's only: growth
 from ambition, margin from professionalism, risk from caution, governance from integrity),
@@ -38,7 +39,7 @@ from tst.sim.modes.models import world_start_turn
 from tst.sim.negotiation.deals import negotiator
 from tst.sim.people.generator import draw_name
 from tst.sim.press.moments import credibility
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState, guidance_for, public_of
 
 QUARTER: Final = 3  # tunable-exempt: months in a quarter (25.4)
@@ -60,8 +61,12 @@ def meeting_gen(rng: RngFactory, turn: int, *key: int) -> np.random.Generator:
     return rng.stream(turn, "meetings", *key)
 
 
-def kind_index(kind: MeetingKind) -> int:
-    return MEETING_KINDS.index(kind)
+def kind_key(kind: MeetingKind) -> int:
+    """A meeting kind's stream key part (M67r-A, F42): text_key of its name, never its
+    position in MEETING_KINDS."""
+    if kind not in MEETING_KINDS:
+        raise MeetingRuleError(f"unknown meeting kind {kind!r}")
+    return text_key(kind)
 
 
 def money_words(cents: int) -> str:
@@ -185,7 +190,9 @@ def facts(
     if avg is not None:
         out["board"] = f"the board's average confidence is {avg:.0f}"
     public = public_of(state, cid)
-    if public is not None and state.turn:
+    # M67r-A (review 11 #29): last quarter exists after the game's first month, whichever
+    # year it began (turn 0 is an ordinary month in a 2000 or 2008 game)
+    if public is not None and state.turn > world_start_turn(state.mode):
         g_last = guidance_for(state, cid, quarter_start(state.turn - 1))
         if g_last is not None and g_last.reported and g_last.actual_revenue_cents is not None:
             out["result"] = (
@@ -256,7 +263,7 @@ def _analysts(state: GameState, rng: RngFactory, balance: Balance, data: GameDat
     out = []
     for a in public.analysts:
         # an analyst's name and focus are theirs for the listing: key (call, 0, index)
-        gen = meeting_gen(rng, public.listed_turn, kind_index("call"), 0, a.index)
+        gen = meeting_gen(rng, public.listed_turn, kind_key("call"), 0, a.index)
         first, last = draw_name(gen, balance.founder.default_region, data)
         focus = ANALYST_FOCUS[int(gen.integers(0, len(ANALYST_FOCUS)))]
         out.append(
@@ -531,7 +538,7 @@ def open_meeting(
         raise MeetingRuleError(why)
     mb = balance.meetings
     cid = state.player.id
-    gen = meeting_gen(rng, state.turn, kind_index(kind), state.turn)
+    gen = meeting_gen(rng, state.turn, kind_key(kind), state.turn)
     f = facts(state, cid, cash_cents, balance, data)
     cred = credibility(state, cid, balance)
     guidance_base: tuple[int, int] | None = None

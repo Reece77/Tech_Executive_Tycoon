@@ -27,7 +27,7 @@ from tst.sim.power import draws, grid
 from tst.sim.power import formulas as pf
 from tst.sim.power.config import FUELLED, PlantTypeDef, interp
 from tst.sim.power.models import Plant
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState, with_facility, with_plant
 
 PLANT_KIND: Final = "plant"  # tunable-exempt: balance.facility.kinds key (module power)
@@ -289,16 +289,16 @@ def plants_month(
 
 
 def draw_world(state: GameState, rng: RngFactory, balance: Balance, data: GameData) -> GameState:
-    """The game-wide draws at power.plants.smr_start (stream power (3, type_index)): each type's
-    yearly learning after 2025 and the SMR era's first year (46.2). Drawn once."""
+    """The game-wide draws at power.plants.smr_start (stream power (3, text_key(type)); M67r-A):
+    each type's yearly learning after 2025 and the SMR era's first year (46.2). Drawn once."""
     if data.power is None or state.power_world.learning:
         return state
     if state.turn < month_to_turn(balance.power.plants.smr_start):
         return state
     learning_: list[tuple[str, float]] = []
     smr_year = None
-    for i, t in enumerate(data.power.plant_types):
-        gen = draws.gen(rng, state.turn, WORLD_FAMILY, i)
+    for t in data.power.plant_types:
+        gen = draws.gen(rng, state.turn, WORLD_FAMILY, text_key(t.key))
         u, v = (float(x) for x in gen.random(2))
         span = balance.power.plants.learning[t.key]
         learning_.append((t.key, span.lo + (span.hi - span.lo) * u))

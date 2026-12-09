@@ -4,13 +4,14 @@ is recomputed where it is used and must be equal; a broken memo fails here."""
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from tst.balance import m30
-from tst.balance.game import start_game
+from tst.balance.game import Game, start_game
 from tst.balance.report import SCENARIO
 from tst.db import repository
 from tst.db.repository import create_save, read_session, read_state
@@ -28,6 +29,56 @@ def test_derived_values_match_a_recompute_while_a_group_plays(
         script(game)
         game.turn()
     assert game.state.turn == 30
+
+
+def _early_strategies(months: int) -> Game:
+    """M67r-A (review 11 #26, F17): M62 acts from 2026, so a 2010 game never reached its
+    caches; with strategy.from_turn lowered to 3 its reviews, reactions and memos run."""
+    loaded = m30.loaded()
+    strategy = loaded.balance.strategy.model_copy(update={"from_turn": 3})
+    early = dataclasses.replace(
+        loaded, balance=loaded.balance.model_copy(update={"strategy": strategy})
+    )
+    game = start_game(early, 2, SCENARIO)
+    script = m30.strategy("full_integrator")
+    for _ in range(months):
+        script(game)
+        game.turn()
+    return game
+
+
+def test_m62s_memos_match_a_recompute(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(st, "MEMO_CHECK", True)
+    assert _early_strategies(15).state.turn == 15
+
+
+@pytest.mark.nightly
+def test_memos_match_a_recompute_on_a_late_save_with_a_ceo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """M67r-A (review 11 #26): a January 2030 save (the dynasty scenario) at stage 4 with an
+    appointed CEO, three months under MEMO_CHECK: M62's strategies, PR #131's caches and the
+    CEO's phase-2 decisions all recompute equal (about five minutes: nightly)."""
+    from tests.helpers import make_person, with_employee
+    from tst.balance.m51 import start_scenario
+    from tst.sim.org.ceo_rules import appoint
+
+    loaded = m30.loaded()
+    game = start_scenario(loaded, "the_dynasty", 1)
+    state = game.state
+    state = replace(
+        state, companies=tuple(replace(c, stage=4) if c.id == 1 else c for c in state.companies)
+    )
+    ceo = 990_000  # tunable-exempt: a person id beyond any generated one
+    state = with_employee(
+        loaded, state, make_person(loaded, ceo, "product_manager", "senior"), 25_000_000
+    )
+    game.state = appoint(state, 1, ceo, loaded.balance, loaded.game_data)
+    assert st.ceo_of(game.state, 1) is not None
+    monkeypatch.setattr(st, "MEMO_CHECK", True)
+    for _ in range(3):
+        game.turn()
+    assert game.state.turn == 243 and st.ceo_of(game.state, 1) is not None
 
 
 def test_a_new_state_starts_with_an_empty_memo() -> None:

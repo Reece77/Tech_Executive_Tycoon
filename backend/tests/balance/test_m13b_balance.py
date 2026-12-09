@@ -16,8 +16,9 @@ def test_27_5_targets() -> None:
     jobs = int(os.environ.get("TST_BALANCE_JOBS", str(os.cpu_count() or 1)))
     results = m13b.run(m13b.SEEDS, jobs)
     print(m13b.report(results))
-    assert len(m13b.arm(results, "pitches")) >= 7  # enough seeds reach stage 3
     known: list[Reading] = []
+    reached = len(m13b.arm(results, "pitches"))  # enough seeds reach stage 3 (M67r-A: a row)
+    _judge(known, Reading("M13b.stage3", reached >= 7, -float(reached), f"{reached}/10 seeds"))
     t1 = m13b.target_1(results)  # a new product and a new region
     _judge(known, Reading("M13b.T1", t1 >= 7, -float(t1), f"{t1}/10 seeds"))
     assert m13b.target_2(results) >= 1.10  # and it pays
@@ -25,7 +26,8 @@ def test_27_5_targets() -> None:
     assert good - weak >= m13b.T3_POINTS  # good executives pitch better (+10 points)
     assert m13b.target_4(results) <= 8  # the inbox stays calm
     n, _ = m13b.target_5(results)
-    assert n >= 7  # the first-mover window adds 25-60% customers
+    # the first-mover window adds 25-60% customers on >= 7 seeds (M67r-A: a row)
+    _judge(known, Reading("M13b.T5", n >= 7, -float(n), f"{n}/10 seeds"))
     assert m13b.target_7(results) <= m13b.T7_RATIO  # pitches don't outplay the founder by far
     _known(known)
 

@@ -35,6 +35,15 @@ BANNED_MODULES = (
     "sqlalchemy",
     "fastapi",
     "anthropic",
+    # M67r-A (review 11 #25): sim-core's side packages (persistence, LLM, test tooling) and
+    # the standard library's database, identity, secret and temporary-file modules
+    "simcore_db",
+    "simcore_llm",
+    "simcore_testing",
+    "sqlite3",
+    "uuid",
+    "secrets",
+    "tempfile",
 )
 BANNED_BUILTIN_CALLS = ("open", "__import__", "eval", "exec")
 CLOCK_ATTRS = ("now", "utcnow", "today")
@@ -174,6 +183,13 @@ def fake_sim(tmp_path: Path) -> Path:
         ("import sqlalchemy\n", "imports sqlalchemy"),
         ("from fastapi import FastAPI\n", "imports fastapi"),
         ("import anthropic\n", "imports anthropic"),
+        ("from simcore_db import turns\n", "imports simcore_db"),
+        ("import simcore_llm.adapter\n", "imports simcore_llm"),
+        ("from simcore_testing import purity\n", "imports simcore_testing"),
+        ("import sqlite3\n", "imports sqlite3"),
+        ("import uuid\n", "imports uuid"),
+        ("from secrets import token_hex\n", "imports secrets"),
+        ("import tempfile\n", "imports tempfile"),
         ("data = open('x').read()\n", "calls open()"),
         ("import datetime\nx = datetime.datetime.now()\n", "reads the clock"),
         ("from datetime import date\nx = date.today()\n", "reads the clock"),

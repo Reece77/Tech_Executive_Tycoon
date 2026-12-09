@@ -305,8 +305,8 @@ def write_pending(
         session.add_all(event_inbox_row(e) for e in opened)
         sync_state(session, before, state)
         cached = session.info.get(CACHED_STATE)  # writing events posts no ledger lines
-        same_turn = cached is not None and cached.turn == state.turn
-        balances = session.info.get(CACHED_BALANCES) if same_turn else None
+        unchanged_month = cached is not None and cached.turn == state.turn
+        balances = session.info.get(CACHED_BALANCES) if unchanged_month else None
         publish(session, state, balances)
     if writer is not None and (writer.records or writer.spent_cents):
         from tst.conversations.budget import locked_add_spend  # review 11 item 16

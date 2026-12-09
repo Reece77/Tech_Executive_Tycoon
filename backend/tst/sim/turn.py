@@ -51,7 +51,7 @@ from tst.sim.geopolitics import phase as geopolitics
 from tst.sim.government import phase as government_phase
 from tst.sim.group.holding import holding_month
 from tst.sim.group.ownership import disposals
-from tst.sim.group.stakes import stakes_month
+from tst.sim.group.stakes import settle_gone, stakes_month
 from tst.sim.group.subsidiaries import group_month
 from tst.sim.group.transfer import transfer_month
 from tst.sim.hiring import phases
@@ -864,6 +864,12 @@ def p7_world(ctx: TurnContext) -> TurnContext:
 
 @_step("financing")
 def p7_stakes(ctx: TurnContext) -> TurnContext:
+    s = ctx.state
+    if s.stakes or s.public_holdings or s.personal_stakes:
+        # M67r-A (review 11 #11): holdings in a company bought this month are paid at the
+        # deal's price; holdings in a failed company are written off
+        state, settled, settled_logs = settle_gone(s, ctx.balance)
+        ctx = replace(ctx, state=state).post(*settled).log(*settled_logs)
     if ctx.state.stakes:  # M16 (31.3): associates' share of the month; December fair value
         types = {a.code: a.type for a in ctx.data.accounts}
         targets = {x.company_id for x in ctx.state.stakes if x.is_open}

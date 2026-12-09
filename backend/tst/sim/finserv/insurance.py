@@ -33,7 +33,7 @@ from __future__ import annotations
 from typing import Final
 
 from simcore.kernel import dmath
-from simcore.kernel.money import times
+from simcore.kernel.money import ceil_div, times, times_over
 
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
@@ -45,7 +45,6 @@ from tst.sim.finserv.models import Catastrophe, InsuranceMonth, Insurer
 from tst.sim.fx.rates import policy_rate
 from tst.sim.ledger import CASH, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money_ext import ceil_div, times_over
 from tst.sim.products.models import SELLING, Product
 from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState

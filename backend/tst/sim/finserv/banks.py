@@ -48,7 +48,7 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import Any, Final
 
-from simcore.kernel.money import BP_DENOMINATOR, exact, round_half_even, times
+from simcore.kernel.money import BP_DENOMINATOR, exact, round_half_even, times, times_over
 
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData
@@ -62,7 +62,6 @@ from tst.sim.fx.rates import policy_rate
 from tst.sim.geo.models import RegionalSegment
 from tst.sim.ledger import CASH, DISPOSAL, LedgerEntry, ledger_line
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.money_ext import times_over
 from tst.sim.products.models import SELLING, ProductSegment
 from tst.sim.rivals.models import stream_key
 from tst.sim.rng import RngFactory, text_key

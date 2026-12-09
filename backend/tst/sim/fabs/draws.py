@@ -1,7 +1,9 @@
 """M21's stream, from one call site (ADR-0013; tests/unit/test_rng_call_sites.py): `fab` (id
 54), each key a leading tag. Future nodes' months use stream `era_window` (id 31) at turn 0,
 key (FUTURE_NODE_KEY + j,): appended after eras' indices so adding an era or a node moves no
-other's month (38.1)."""
+other's month (38.1). M67r-A (F42): `fab`'s future node, lag and growth keys name the node and
+the foundry by text_key(data key) ((2, node), (3, foundry, node), (4, foundry)), never their
+positions in nodes.yaml."""
 
 from __future__ import annotations
 

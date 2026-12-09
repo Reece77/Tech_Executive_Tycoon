@@ -3798,6 +3798,21 @@ def derived[T](state: GameState, key: object, compute: Callable[[], T]) -> T:
     return value
 
 
+def derived_from[T](
+    state: GameState, key: object, inputs: tuple[object, ...], compute: Callable[[], T]
+) -> T:
+    """`derived` for a value that also reads objects outside the state (the balance, the game
+    data, a category's definition; M67r-A, review 11 #26): kept under `key` and the inputs'
+    ids, holding the inputs so an id is never reused while the value is kept, and returned
+    only for the very same inputs (another balance recomputes)."""
+    kept: tuple[tuple[object, ...], T] = derived(
+        state, (key, *map(id, inputs)), lambda: (inputs, compute())
+    )
+    if all(a is b for a, b in zip(kept[0], inputs, strict=True)):
+        return kept[1]
+    return compute()
+
+
 def _first_by_id(companies: tuple[CompanyState, ...]) -> dict[int, CompanyState]:
     out: dict[int, CompanyState] = {}
     for c in companies:

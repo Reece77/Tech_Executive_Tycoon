@@ -1,7 +1,7 @@
 """M35a sub-task 1: the same game on Windows and Linux. tst.sim.dmath is correctly rounded (so
 the same bits on every platform), and the sim calls no platform maths: no math.exp, log, pow
 and the like, no statistics.NormalDist, and no `**` on floats (CPython hands those to the C
-library's pow)."""
+library's pow). M67r-A: and numpy draws only platform-exact distributions (sim-core 0.6)."""
 
 from __future__ import annotations
 
@@ -14,6 +14,10 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from simcore.kernel import dmath
+from simcore.kernel.exact import ExactGenerator
+from simcore_testing.draw_guard import check_draws
+
+from tst.sim.rng import TABLE, RngFactory
 
 ROOTS = [Path(__file__).resolve().parents[2] / "tst" / d for d in ("sim", "events")]
 # math's functions whose last bit is the C library's (sqrt, floor, ceil, fsum, isfinite,
@@ -65,6 +69,41 @@ def test_the_sim_calls_no_platform_maths() -> None:
 
 def _reference(d: Decimal) -> float:
     return float(WIDE.plus(d))
+
+
+# M67r-A (decision 19, sim-core 0.6's SC-0020): numpy's normal and Poisson called the C maths
+# library on rare paths (the ziggurat's tail and wedges, Poisson's log-gamma), so one seed gave
+# a different game on Windows. Every stream is now sim-core's `ExactGenerator`, and the sim calls
+# no numpy distribution that still uses the C library, and builds no generator of its own.
+
+
+def test_the_sim_draws_only_platform_exact_distributions() -> None:
+    problems: list[str] = []
+    for root in ROOTS:
+        problems += check_draws(sorted(root.rglob("*.py")), root.parent)
+    assert problems == []
+
+
+def test_the_draw_guard_catches_a_planted_draw(tmp_path: Path) -> None:
+    sim = tmp_path / "sim"
+    sim.mkdir()
+    (sim / "planted.py").write_text(
+        "import numpy as np\n"
+        "def f(rng):\n"
+        "    return rng.gamma(2.0) + np.random.default_rng(1).random()\n",
+        encoding="utf-8",
+    )
+    problems = check_draws(sorted(sim.rglob("*.py")), tmp_path)
+    assert len(problems) == 2, problems
+    assert all(p.startswith("sim/planted.py:3") for p in problems)
+
+
+def test_every_stream_is_platform_exact() -> None:
+    factory = RngFactory(42)
+    assert factory.exact
+    for name in sorted(TABLE.ids):
+        assert type(factory.stream(5, name, 1)) is ExactGenerator, name
+    assert type(factory.stream(-24, "people_gen")) is ExactGenerator  # a 2008 month
 
 
 @given(st.floats(min_value=-700, max_value=700))
