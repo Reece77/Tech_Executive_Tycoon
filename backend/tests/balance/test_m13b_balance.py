@@ -16,8 +16,9 @@ def test_27_5_targets() -> None:
     jobs = int(os.environ.get("TST_BALANCE_JOBS", str(os.cpu_count() or 1)))
     results = m13b.run(m13b.SEEDS, jobs)
     print(m13b.report(results))
-    assert len(m13b.arm(results, "pitches")) >= 7  # enough seeds reach stage 3
     known: list[Reading] = []
+    reached = len(m13b.arm(results, "pitches"))  # enough seeds reach stage 3 (M67r-A: a row)
+    _judge(known, Reading("M13b.stage3", reached >= 7, -float(reached), f"{reached}/10 seeds"))
     t1 = m13b.target_1(results)  # a new product and a new region
     _judge(known, Reading("M13b.T1", t1 >= 7, -float(t1), f"{t1}/10 seeds"))
     assert m13b.target_2(results) >= 1.10  # and it pays

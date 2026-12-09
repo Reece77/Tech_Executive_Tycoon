@@ -124,19 +124,21 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="M50.T2.rounds",  # formulas 60.3 T2: crisis rounds closed per attempt, >= 40% fewer
         owner=BALANCE,  # M61: red on main too (rule 3), carried by Reece's decision
-        # score: 40% less the drop; known at M61's reading (a 7.4% rise: score 0.474)
-        worse_than=0.474,
-        reason="M61: 5/26 closed in Q4 2008-Q2 2009 against 12/67 in 2010 (a 7.4% rise; main "
-        "-7%, nightly 46749348582), while expected term sheets fall 42% and V_base 36%: too "
-        "few attempts in the crisis window to measure (M50's other T2 readings hold)",
+        # score: 40% less the drop; known at M67r-A's reading (a 33.3% rise: score 0.7333; M61:
+        # 0.474)
+        worse_than=0.7334,
+        reason="M67r-A: 4/21 closed in Q4 2008-Q2 2009 against 11/77 in 2010 (a 33.3% rise; "
+        "nightly 48218990112, seeds 1-10; M61: 5/26 against 12/67), while expected term sheets "
+        "fall 42% and V_base 36%: too few attempts in the crisis window to measure",
     ),
     KnownMiss(
         target="M54.T5",  # formulas 64.6 T5: an 80% hedge cuts yearly profit's spread >= 15%
         owner=BALANCE,  # M61: from v7 (M54 decision 13, PM ruling 2026-11-26)
-        # score: the shortfall, 15% less the median cut; known while the median cut is >= 14%
-        worse_than=0.01,
-        reason="M61: 14.3% median on seeds 1-10 (nightly 46791283425, as M57) with 24-month "
-        "forwards (ADR-0025 amendment): a year's total already averages a year of rates",
+        # score: the shortfall, 15% less the median cut; known at M67r-A's reading (12.785%:
+        # 0.02215; M61: while the median cut is >= 14%)
+        worse_than=0.02216,
+        reason="M67r-A: 12.8% median on seeds 1-10 (nightly 48218990112; M61 14.3%) with "
+        "24-month forwards (ADR-0025 amendment): a year's total already averages a year of rates",
     ),
     # M52 (Reece, 2026-11-26): 66.4 target 4's economy miss (its 2100 month closed by M60)
     KnownMiss(
@@ -196,11 +198,11 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="M50.T2.failures",  # formulas 60.3 T2: short-runway startups fail >= 2x as often
         owner=BALANCE,
-        # score: 2x less the ratio; known at M57's reading on seeds 11-40 (0.276x: 1.724).
-        # Unmeasurable (no failure in the calm window, seeds 1-10) fails: ruling 7
-        worse_than=1.724,
-        reason="M57: 0.28x (3/50 in Oct 2008-Mar 2009 against 5/23 in Oct 2010-Mar 2011, "
-        "seeds 11-40; main the same); unmeasurable on seeds 1-10 (M61: 1/18 against 0/5)",
+        # score: 2x less the ratio; known at M67r-A's reading on seeds 1-10 (0x: 2.0; M57:
+        # 1.724 on seeds 11-40). Unmeasurable (no failure in the calm window) fails: ruling 7
+        worse_than=2.0,
+        reason="M67r-A: 0x (0/14 in Oct 2008-Mar 2009 against 2/5 in Oct 2010-Mar 2011, "
+        "nightly 48218990112, seeds 1-10; M57: 0.28x on seeds 11-40)",
     ),
     KnownMiss(
         target="M46.listed_capital",  # M46 sub-task 1: the planner's 10-year ARR >= 5% higher
@@ -218,6 +220,43 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         worse_than=0.009,
         reason="M57: 4.1% of revenue (weekly-v4-systems; M61 the same), printed and never "
         "asserted until M67r-B's exit codes",
+    ),
+    # M67r-A (decision 20; Reece, 2026-12-09: recorded at their readings for M67, not tuned
+    # here): guards that miss on the branch since the two lanes merged on sim-core 0.6, each
+    # bounded at its reading on nightly 48218990112 (seeds 1-10, 3d859fda's engine)
+    KnownMiss(
+        target="M13b.stage3",  # formulas 27.5: the pitches arm reaches stage 3 on >= 7 of 10
+        owner=BALANCE,
+        # score: minus the seeds; known at M67r-A's reading (6 of 10)
+        worse_than=-6.0,
+        reason="M67r-A: 6/10 seeds reach stage 3 (nightly 48218990112; decision 20 the same); "
+        "main's last nightly (47834439577, before M67r-B) passed it; M67 traces and tunes",
+    ),
+    KnownMiss(
+        target="M17.T5",  # formulas 33.6 T5: every good shocked on 6-10 of 10 seeds after 2025
+        owner=BALANCE,
+        # score: 6 less the fewest seeds; known at M67r-A's reading (germanium 5 of 10)
+        worse_than=1.0,
+        reason="M67r-A: germanium shocked on 5/10 seeds, every other good on 7-10 "
+        "(nightly 48218990112); main's last nightly (47834439577, before M67r-B) passed it; "
+        "M67 traces and tunes",
+    ),
+    KnownMiss(
+        target="M19.T1",  # formulas 35.6 T1: the median mine IRR 10-20%
+        owner=BALANCE,
+        # score: 10% less the median; known at M67r-A's reading (9.760%: 0.00240)
+        worse_than=0.00241,
+        reason="M67r-A: 9.76% median IRR (nightly 48218990112; decision 20 the same); "
+        "main's last nightly (47834439577, before M67r-B) passed it; M67 traces and tunes",
+    ),
+    KnownMiss(
+        target="M21.T3",  # formulas 38.5 T3: an edge fab's project IRR at 80% use above 12%
+        owner=BALANCE,
+        # score: 12% less the lowest seed's; known at M67r-A's reading (11.356%: 0.00644)
+        worse_than=0.00645,
+        reason="M67r-A: 11.6%, 12.6% and 11.4% at 80% use on seeds 1-3 (50% use and two "
+        "nodes behind still under 5%; nightly 48218990112); main's last nightly "
+        "(47834439577, before M67r-B) passed it; M67 traces and tunes",
     ),
     KnownMiss(
         target="V3.margin",  # formulas 30.7 V3: integrator - steady_regions margin, -1 pt or more

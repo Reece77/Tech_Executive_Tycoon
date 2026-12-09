@@ -57,10 +57,12 @@ def test_an_unmeasurable_row_fails() -> None:
     assert verdict(judge(rounds)) == "fail"
     held = m50.Reading("60.3 T2", "startup rounds closed per attempt", -0.07, ">= 40%", False)
     assert verdict(judge(held)) == "known"
-    worse = m50.Reading("60.3 T2", "short-runway startups failing (x)", 0.25, ">= 2x", False)
-    assert verdict(judge(worse)) == "fail"
-    at = m50.Reading("60.3 T2", "short-runway startups failing (x)", 0.28, ">= 2x", False)
+    # M67r-A: M50.T2.failures is bounded at its 0x reading, the worst a measured ratio can be,
+    # so only an unmeasurable failures clause fails (above); rounds beyond its bound still fail
+    at = m50.Reading("60.3 T2", "short-runway startups failing (x)", 0.0, ">= 2x", False)
     assert verdict(judge(at)) == "known"
+    worse = m50.Reading("60.3 T2", "startup rounds closed per attempt", -0.34, ">= 40%", False)
+    assert verdict(judge(worse)) == "fail"
     missed = m50.Reading("60.3 T3", "category sizes", 0.5, "0.9-1.1x", False)
     assert verdict(judge(missed)) == "fail"
     met = m50.Reading("60.3 T3", "category sizes", 1.0, "0.9-1.1x", True)

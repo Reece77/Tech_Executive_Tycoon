@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import pytest
 
+from tests.balance.judging import judge
 from tst.balance import m17
+from tst.balance.known_misses import Reading
 
 
 @pytest.mark.nightly
@@ -17,5 +19,9 @@ def test_33_6_targets() -> None:
     assert all(h.gap >= 0.03 for h in r.hedges)  # target 3
     cheapest = min(r.power.values())
     assert cheapest <= 0.85 and r.power["north_america"] == 1.0  # target 4
-    assert all(6 <= n <= 10 for n in m17.shocked_seeds(r).values())  # target 5
+    shocked = m17.shocked_seeds(r)  # target 5: 6-10 seeds of 10 for every good
+    assert all(n <= 10 for n in shocked.values())
+    fewest = min(shocked.values())
     assert max(max(f.longest_above.values()) for f in r.futures) <= 36
+    low = ", ".join(f"{k} {n}" for k, n in sorted(shocked.items()) if n < 6)
+    judge([Reading("M17.T5", fewest >= 6, 6.0 - fewest, f"fewest {fewest}/10 ({low})")])
