@@ -328,11 +328,28 @@ def core_files() -> list[Path]:
     return sorted(p for p in core.rglob("*.py") if p.name not in SKIP_FILES)
 
 
+def core_float_functions() -> frozenset[str]:
+    """sim-core's public module-level functions declared `float` (`dmath.exp`, `money`'s ...),
+    the ones TST calls by name. Methods are left out (M67r-A on sim-core 0.6): its people and
+    org Protocols declare float properties named `min`, `max`, `base`, `total` ..., which by
+    name alone would make TST's builtin `max(...)` and its own `total` floats."""
+    funcs: set[str] = set()
+    for path in core_files():
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        funcs.update(
+            node.name
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+            and not node.name.startswith("_")
+            and _is_float_annotation(node.returns)
+        )
+    return frozenset(funcs)
+
+
 def scan(root: Path = SIM) -> list[Hit]:
     files = sorted(p for p in root.rglob("*.py") if p.name not in SKIP_FILES)
     fields, funcs = declared_floats(files)
-    _, core_funcs = declared_floats(core_files())
-    funcs |= core_funcs
+    funcs |= core_float_functions()
     hits: dict[tuple[str, int], Hit] = {}
     for path in files:
         text = path.read_text(encoding="utf-8")
