@@ -41,6 +41,7 @@ TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-t
 COUNTER_LEVELS: Final = TALK_LEVELS  # whose told approaches the player counters
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
+MENTOR_MARGIN: Final = 4.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
 NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
@@ -127,6 +128,17 @@ def _label(game: Game, x: int, y: int) -> str:
     return "neutral"
 
 
+def _shown_mentoring(game: Game, person_id: int) -> float:
+    """The midpoint of the mentoring range the player sees (0 when unseen)."""
+    from tst.sim.people.reveal import revealed_range
+
+    reveal = game.state.reveal(PLAYER, person_id)
+    if reveal is None:
+        return 0.0
+    lo, hi = revealed_range(game.state.person(person_id), reveal, "mentoring")
+    return (lo + hi) / 2
+
+
 def best_mentor(game: Game, mentee_id: int) -> int | None:
     from tst.sim.people.mentoring import check_pair
 
@@ -138,6 +150,8 @@ def best_mentor(game: Game, mentee_id: int) -> int | None:
         label = _label(game, mentee_id, e.person_id)
         if label not in LABEL_RANK:
             continue
+        if _shown_mentoring(game, e.person_id) < b.mentoring.q_mid + MENTOR_MARGIN:
+            continue  # a mentor the player cannot see teaching costs output for nothing (68.4)
         rank = (LABEL_RANK.index(label), e.person_id)
         if best is None or rank < best:
             best = rank
