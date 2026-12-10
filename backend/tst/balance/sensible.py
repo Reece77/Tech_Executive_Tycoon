@@ -40,6 +40,7 @@ TALKS_A_MONTH: Final = 1  # one-to-ones a month
 TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-to-one
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
+NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
 LABEL_RANK: Final = ("close", "good", "neutral", "strained")
@@ -141,6 +142,8 @@ def best_mentor(game: Game, mentee_id: int) -> int | None:
 def _pair(game: Game, mentee_id: int) -> bool:
     from tst.sim.people.mentoring import AssignMentor
 
+    if game.notes.get(NO_MENTORING):
+        return False  # a measurement's controlled arms (m63's target 3) pair by themselves
     mentor = best_mentor(game, mentee_id)
     if mentor is None:
         return False

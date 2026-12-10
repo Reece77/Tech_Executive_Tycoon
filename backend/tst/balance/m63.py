@@ -30,6 +30,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Final
 
+from tst.balance import sensible as v7
 from tst.balance.game import PLAYER, Game, start_game
 from tst.balance.m30 import loaded
 from tst.balance.m47 import sensible
@@ -216,6 +217,9 @@ def _ca(game: Game, pid: int) -> float | None:
 
 
 def _mentoring(game: Game) -> tuple[float | None, float | None]:
+    # M67: the sensible step's own pairs are undone first, as on a game that never had them
+    game = _fork(game)
+    game.state = game.state.evolve(careers=replace(game.state.careers, mentors=()))
     pair = _pair(game)
     if pair is None:
         return None, None
@@ -225,6 +229,8 @@ def _mentoring(game: Game) -> tuple[float | None, float | None]:
     paired.state = _good_mentor(game.state, mentee, mentor)
     # the unpaired arm gets the same skill and relationship, without the pair
     unpaired.state = _strip_pair(_good_mentor(game.state, mentee, mentor), mentee)
+    for arm in (paired, unpaired):  # M67: the sensible step pairs no one in either arm
+        arm.notes[v7.NO_MENTORING] = 1
     for _ in range(MENTOR_MONTHS):
         _step(paired)
         _step(unpaired)
