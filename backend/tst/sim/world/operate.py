@@ -33,6 +33,7 @@ from typing import Any, Final
 from simcore.kernel import dmath
 from simcore.kernel.money import Cents, exact, times
 
+from tst.sim.calendar import ym_to_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.fabs import market
 from tst.sim.fabs import nodes as nd
@@ -67,6 +68,7 @@ MONTHS: Final = 12  # tunable-exempt: calendar
 PERCENT: Final = 100.0  # tunable-exempt: the base rate is in % a year
 SHORT: Final = 0.7  # tunable-exempt: 41.8 target 3's "supply under 70% of demand"
 THOUSAND: Final = 1000  # tunable-exempt: fab slots are thousand starts a month
+HALF: Final = 0.5  # tunable-exempt: a half-life halves
 
 
 # --- Demand and the player's flows ---------------------------------------------------------------
@@ -80,10 +82,23 @@ def cycle_mean(state: GameState) -> float:
 
 def baseline(state: GameState, good: str, turn: int, balance: Balance, data: GameData) -> float:
     """The rest of the world's demand a year in `turn`: December 2025's output grown at the
-    data's rate."""
+    data's rate; from dynasty.beyond.start_year that rate decays toward a mature one (M67,
+    66.3), compounded continuously: years T past the start add
+    T ln(1 + m) + (ln(1 + g) - ln(1 + m)) h / ln 2 (1 - 2^(-T / h)) to the log."""
     start = wd.world_capacity(data, good, nd.HISTORY_END) * balance.world.base_utilisation
-    years = max(0, turn - nd.HISTORY_END) / MONTHS
-    return float(start * dmath.pow(1 + wd.demand_growth(data, good), years))
+    growth = wd.demand_growth(data, good)
+    beyond = balance.dynasty.beyond
+    first = ym_to_turn(beyond.start_year, 1)
+    years = max(0, min(turn, first) - nd.HISTORY_END) / MONTHS
+    level = start * dmath.pow(1 + growth, years)
+    if turn <= first:
+        return float(level)
+    t = (turn - first) / MONTHS
+    hl = beyond.goods.half_life_years
+    lm = dmath.log1p(min(beyond.goods.mature_growth, growth))
+    lg = dmath.log1p(growth)
+    gap = (lg - lm) * hl / dmath.log(2.0) * (1 - dmath.pow(HALF, t / hl))
+    return float(level * dmath.exp(t * lm + gap))
 
 
 def player_flows(
