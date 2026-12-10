@@ -886,10 +886,11 @@ def rival_month(
         if arch is not None:
             from tst.sim.rivals.strategy.reactions import react
 
-            state, reacted = react(
+            state, reacted, fees = react(
                 state, state.company(company.id), arch, rng, balances, balance, data
             )
             moves += reacted
+            entries += fees  # M67r-A: a failed tender's fee
     return state, tuple(moves), tuple(logs), tuple(entries)
 
 

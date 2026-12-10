@@ -23,7 +23,7 @@ from tst.sim.medical import data as md
 from tst.sim.medical import draws
 from tst.sim.medical.models import Adoption, Coverage
 from tst.sim.products.models import Product
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 NOVEL_ROUTES = ("de_novo", "pma")  # tunable-exempt: route keys TCET reads (medical.yaml)
@@ -103,7 +103,7 @@ def request(
     if old is not None and old.status in ("pending", "covered"):
         raise MedicalRuleError("coverage is already " + old.status)
     lo, hi = window(state, product, region, data)
-    g = draws.gen(rng, state.turn, draws.PRODUCT, product.id, data.region_index(region))
+    g = draws.gen(rng, state.turn, draws.PRODUCT, product.id, text_key(region))  # M67r-A
     months = int(g.integers(lo, hi, endpoint=True))
     c = Coverage(product.id, region, state.turn, "pending", state.turn + months)
     rest = tuple(
@@ -141,7 +141,7 @@ def month(
     for c in state.med_coverage:
         product = state.product(c.product_id)
         if c.status == "pending" and turn >= c.due_turn and product is not None:
-            g = draws.gen(rng, turn, draws.PRODUCT, c.product_id, data.region_index(c.region))
+            g = draws.gen(rng, turn, draws.PRODUCT, c.product_id, text_key(c.region))  # M67r-A
             ok = bool(g.random() < approve_chance(state, c.product_id, c.region, data))
             c = replace(c, status="covered" if ok else "denied", decided_turn=turn)
             logs.append(

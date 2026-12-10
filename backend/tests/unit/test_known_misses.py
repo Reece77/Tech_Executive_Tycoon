@@ -140,12 +140,12 @@ def test_m43a_misses_are_known_to_m57_within_their_bounds() -> None:
 
 
 def test_m57_rows() -> None:
-    """M57: M54.T5 known while the median cut is at least 14% (24-month forwards), M52's
-    economy while 2100 revenue is at least about 333x below int64."""
+    """M57: M54.T5 known while the median cut is at least 14% (24-month forwards; M67r-A: at
+    its 12.785% reading), M52's economy while 2100 revenue is at least about 333x below int64."""
     from tst.balance.known_misses import Reading
 
-    assert verdict(Reading("M54.T5", False, 0.007)) == "known"
-    assert verdict(Reading("M54.T5", False, 0.011)) == "fail"
+    assert verdict(Reading("M54.T5", False, 0.02215)) == "known"  # M67r-A's reading
+    assert verdict(Reading("M54.T5", False, 0.0222)) == "fail"
     assert verdict(Reading("M52.economy_2100", False, 2.85)) == "known"
     assert verdict(Reading("M52.economy_2100", False, 3.1)) == "fail"
 
@@ -191,7 +191,7 @@ def test_m61_carried_rows() -> None:
         "V4.T1.3": (0.257, "M67"),  # 0.893x
         "V5.T1.ev_integrator": (0.446, "M67"),  # 0.705x
         "V5.T1.space_and_defence": (0.255, "M67"),  # 0.896x
-        "M50.T2.rounds": (0.474, "M67"),  # a 7.4% rise
+        "M50.T2.rounds": (0.7334, "M67"),  # M67r-A: a 33.3% rise (M61: 7.4%, 0.474)
     }
     for target, (bound, owner) in bounds.items():
         assert known_miss(target).owner == owner  # type: ignore[union-attr]
@@ -250,7 +250,7 @@ def test_m67r_b_rows() -> None:
     from tst.balance.known_misses import Reading
 
     for target, bound in (
-        ("M50.T2.failures", 1.724),  # 0.276x against >= 2x
+        ("M50.T2.failures", 2.0),  # M67r-A: 0x (M57: 0.276x, 1.724) against >= 2x
         ("M46.listed_capital", 0.0309),  # a 1.9% lift against >= 5%
         ("M31.T3", 0.009),  # 4.1% against >= 5%
         ("V3.margin", 0.0189),  # -1.89 pts against -1 or more (the scripts' renewals)
@@ -260,3 +260,27 @@ def test_m67r_b_rows() -> None:
         assert verdict(Reading(target, False, bound + 0.001)) == "fail"
         assert verdict(Reading(target, False, inf)) == "fail"  # unmeasurable
     assert known_miss("M51.T2.hard_rivals").owner == "M67"  # type: ignore[union-attr]
+
+
+def test_m67r_a_rows() -> None:
+    """M67r-A (decision 20; Reece, 2026-12-09): the guards that miss on the branch, each
+    bounded at its reading on nightly 48218990112 and owned by M67; M50's and M54's rows moved
+    to their readings."""
+    from tst.balance.known_misses import Reading
+
+    for target, reading, bound in (
+        ("M13b.stage3", -6.0, -6.0),  # 6 of 10 seeds reach stage 3
+        ("M13b.T5", -6.0, -6.0),  # the first-mover window on 6 of 10 seeds
+        ("M17.T5", 1.0, 1.0),  # germanium on 5 of 10 seeds
+        ("M19.T1", 0.10 - 0.09759532143438054, 0.00241),  # a 9.76% median IRR
+        ("M21.T3", 0.12 - 0.11355667512944134, 0.00645),  # 11.36% at 80% use
+        ("M54.T5", 0.022150003242795285, 0.02216),  # a 12.785% median cut
+        ("M50.T2.rounds", 0.7333333333333333, 0.7334),  # 4/21 against 11/77
+        ("M50.T2.failures", 2.0, 2.0),  # 0/14 against 2/5
+    ):
+        row = known_miss(target)
+        assert row is not None and row.owner == "M67" and row.worse_than == bound, target
+        assert verdict(Reading(target, False, reading)) == "known", target
+        assert reading <= bound < reading + 0.0001, target
+    assert verdict(Reading("M13b.stage3", False, -5.0)) == "fail"  # 5 of 10
+    assert verdict(Reading("M17.T5", False, 2.0)) == "fail"  # 4 of 10

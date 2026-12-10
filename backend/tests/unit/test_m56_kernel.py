@@ -1,6 +1,7 @@
 """M56 sub-task 3 (SC-3; sim-core plan guard 15): money, dmath and the generic errors are
 sim-core's. TST's copies are gone, nothing under tst/ redefines a sim-core kernel name, and
-the one thin module (money_ext, the two helpers sim-core 0.3 lacks) holds only those two."""
+the thin module (money_ext, the two helpers sim-core 0.3 lacked) is gone since sim-core 0.5
+has both (M67r-A; Reece77/Sim-core#2)."""
 
 from __future__ import annotations
 
@@ -14,10 +15,10 @@ from simcore.kernel import dmath as core_dmath
 from simcore.kernel import errors as core_errors
 from simcore.kernel import money as core_money
 
-from tst.sim import errors, money_ext
+from tst.sim import errors
 
 TST = Path(__file__).resolve().parents[2] / "tst"
-EXT_NAMES = frozenset({"times_over", "ceil_div"})
+EXT_NAMES = frozenset({"times_over", "ceil_div"})  # money_ext's, now sim-core's (0.5)
 
 
 def _public(module: object) -> frozenset[str]:
@@ -62,10 +63,18 @@ def test_no_module_carries_a_copy_of_a_kernel_function() -> None:
     assert not [p for p in TST.rglob("*.py") if p.name in ("money.py", "dmath.py")]
 
 
-def test_the_thin_module_holds_only_what_sim_core_lacks() -> None:
-    assert set(_functions(TST / "sim" / "money_ext.py")) == EXT_NAMES
-    # When sim-core 0.4 ships them (Reece77/Sim-core#2), this fails: delete money_ext then.
-    assert not EXT_NAMES & _public(core_money)
+def test_the_thin_module_is_gone_and_sim_core_has_its_helpers() -> None:
+    """M67r-A: sim-core 0.5 ships `times_over` and `ceil_div` (Reece77/Sim-core#2), so TST's
+    thin `money_ext` is deleted and nothing under tst/ defines either name again."""
+    assert not (TST / "sim" / "money_ext.py").exists()
+    assert _public(core_money) >= EXT_NAMES
+    redefined = sorted(
+        f"{p.relative_to(TST.parent)}:{name}"
+        for p in sorted(TST.rglob("*.py"))
+        for name in _functions(p)
+        if name in EXT_NAMES
+    )
+    assert redefined == []
 
 
 def test_generic_errors_are_sim_cores_classes() -> None:
@@ -109,12 +118,12 @@ def test_times_over_is_the_exact_value_rounded_half_even_once(
     want = Fraction(amount) / divisor
     for r in rates:
         want *= core_money.exact(r)
-    assert money_ext.times_over(amount, divisor, *rates) == round(want)
+    assert core_money.times_over(amount, divisor, *rates) == round(want)
 
 
 @given(st.integers(-(10**12), 10**12), st.integers(1, 10**6))
 def test_ceil_div_rounds_up(n: int, d: int) -> None:
-    q = money_ext.ceil_div(n, d)
+    q = core_money.ceil_div(n, d)
     assert q * d >= n > (q - 1) * d
 
 
@@ -127,7 +136,7 @@ def test_the_copy_check_catches_a_renamed_copy(tmp_path: Path) -> None:
 
 
 REPO = TST.parent.parent
-GONE = frozenset({"tst.sim.money", "tst.sim.dmath"})
+GONE = frozenset({"tst.sim.money", "tst.sim.dmath", "tst.sim.money_ext"})
 
 
 def test_nothing_imports_a_deleted_kernel_copy() -> None:

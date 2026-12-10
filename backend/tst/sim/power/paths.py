@@ -1,7 +1,7 @@
 """Regions' power paths after 2025 (docs/formulas.md 46.3, 46.4): each year's carbon price, grid
-carbon intensity and median queue wait, drawn in the year's first month from the last year's
-(the data's for 2026), on stream power (0, region_index). Only the current year is kept (46.9:
-nothing ahead is stored).
+carbon intensity and median queue wait, drawn in the year's first month from the last year's (the
+data's for 2026), on stream power (0, text_key(region)) (M67r-A). Only the current year is kept
+(46.9: nothing ahead is stored).
 
 - **Carbon:** a region with a price moves by exp(drift + sd x z), and with chance `step_rate` a
   policy step raises it by a draw in `step`; a region without one starts a scheme with chance
@@ -23,10 +23,10 @@ from tst.sim.facilities.config import month_to_turn
 from tst.sim.power import draws, grid
 from tst.sim.power.config import interp
 from tst.sim.power.models import RegionPath
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
-REGION_FAMILY: Final = 0  # tunable-exempt: stream power family (0, region_index)
+REGION_FAMILY: Final = 0  # tunable-exempt: stream power family (0, text_key(region))
 HISTORY_YEAR: Final = 2025  # tunable-exempt: the data's last year
 PATH_TAG: Final = 1  # tunable-exempt: the third key part for a region's yearly path draw
 
@@ -89,23 +89,25 @@ def paths_month(state: GameState, rng: RngFactory, balance: Balance, data: GameD
     if any(p.year == year for p in state.region_paths):
         return state
     out = []
-    for i, r in enumerate(data.power.regions):
-        gen = draws.gen(rng, state.turn, REGION_FAMILY, i, PATH_TAG)
+    for r in data.power.regions:
+        # M67r-A (F42): the region's key, never its position in power.yaml
+        gen = draws.gen(rng, state.turn, REGION_FAMILY, text_key(r.key), PATH_TAG)
         z_c, z_i, z_q = (float(x) for x in gen.standard_normal(3))  # tunable-exempt: draws
         u, v = (float(x) for x in gen.random(2))
         prev = _previous(state, r.key, year, data)
-        late = long_run_carbon(rng, i, balance) if year >= balance.dynasty.start_year else None
+        late = long_run_carbon(rng, r.key, balance) if year >= balance.dynasty.start_year else None
         args = (z_c, z_i, u, v, z_q)
         out.append(step_region(prev, year, args, r.demand_growth, r.key, balance, late))
     return state.evolve(region_paths=tuple(out))
 
 
-def long_run_carbon(rng: RngFactory, region_index: int, balance: Balance) -> float:
+def long_run_carbon(rng: RngFactory, region: str, balance: Balance) -> float:
     """M37 (52.2): a region's long-run carbon price from 2040, dollars a tonne: one uniform in
-    dynasty.carbon.long_run from stream dynasty, key (SERIES, CARBON, region_index)."""
+    dynasty.carbon.long_run from stream dynasty, key (SERIES, CARBON, text_key(region)) (M67r-A:
+    was the region's position)."""
     from tst.sim.dynasty.draws import CARBON, SERIES, gen
 
-    u = float(gen(rng, 0, SERIES, CARBON, region_index).random())
+    u = float(gen(rng, 0, SERIES, CARBON, text_key(region)).random())
     return balance.dynasty.carbon.long_run.at(u)
 
 

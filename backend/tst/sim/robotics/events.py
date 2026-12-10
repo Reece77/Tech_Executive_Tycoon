@@ -24,7 +24,6 @@ from tst.sim.ledger import CASH, GENERAL_ADMIN, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.rng import RngFactory
 from tst.sim.robotics import draws
-from tst.sim.robotics.data import file
 from tst.sim.robotics.models import Zone
 from tst.sim.state import GameState, with_product, with_queued
 
@@ -83,9 +82,9 @@ def robotics_step(
                 state, replace(product, brand=min(100.0, product.brand + eb.recover_points))
             )
     elif step == "contest" and until is not None:
-        n = len(file(data).robotaxi.cities)
         rng = RngFactory(state.save_meta.master_seed)
-        u = float(draws.gen(rng, turn, draws.INCIDENT, zone.id, n).random())
+        # M67r-A (F42): a named key, never the city count (an appended city moved it)
+        u = float(draws.gen(rng, turn, draws.INCIDENT, zone.id, draws.CONTEST_KEY).random())
         if u < eb.contest_chance:
             until += eb.contest_months
     current = state.zone(zone.id)

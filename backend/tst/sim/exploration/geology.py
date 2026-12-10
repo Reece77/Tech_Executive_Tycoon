@@ -1,9 +1,10 @@
 """Geology at game start (docs/formulas.md 34.1): blocks, their hidden deposits, the ore body's
 drill positions, and suppliers' starting licences.
 
-Every block draws the same fixed list of numbers on stream `geology` (turn 0, key (region index,
-block index)) whether or not it holds a deposit, so appending a commodity or a region to the
-data never changes another block (ADR-0013)."""
+Every block draws the same fixed list of numbers on stream `geology` (turn 0, key
+(text_key(region key), block index); M67r-A: was the region's index in regions.yaml) whether or
+not it holds a deposit, so appending a commodity or a region to the data never changes another
+block (ADR-0013)."""
 
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from tst.sim.exploration.config import GeologyFile
 from tst.sim.exploration.draws import GEOLOGY_TURN, geology_draws
 from tst.sim.exploration.m17 import buyers_of
 from tst.sim.exploration.models import GeoBlock, SupplierLicence
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 CELLS_TAG = 1  # key (region, block, 1): the ore body's drill positions
@@ -86,21 +87,21 @@ def generate_blocks(rng: RngFactory, balance: Balance, data: GameData) -> tuple[
     if geo is None:
         return ()
     out = []
-    for r, region in enumerate(data.region_keys):
+    for region in data.region_keys:
+        r = text_key(region)  # M67r-A (F42): the region's key, never its position
         for b in range(balance.geology.blocks_per_region):
             gen = geology_draws(rng, r, b)
             out.append(draw_block(gen, region, b, geo, balance))
     return tuple(sorted(out, key=lambda b: (b.region, b.index)))  # the database's order
 
 
-def cell_deviations(
-    rng: RngFactory, region_index: int, block: int, cells: int
-) -> tuple[float, ...]:
+def cell_deviations(rng: RngFactory, region_key: int, block: int, cells: int) -> tuple[float, ...]:
     """The ore body's drill positions (34.2, M18 decision): standard normal deviations of each
     position's log grade from the deposit's, re-centred and re-scaled so their mean is exactly
     0 and their sd exactly 1. The deposit's true grade is then the geometric mean of its
-    positions, which the running mean of distinct holes converges to."""
-    z = geology_draws(rng, region_index, block, CELLS_TAG).standard_normal(cells)
+    positions, which the running mean of distinct holes converges to. `region_key` is
+    text_key(the region's key) (M67r-A: was its regions.yaml index)."""
+    z = geology_draws(rng, region_key, block, CELLS_TAG).standard_normal(cells)
     z = z - z.mean()
     sd = float(z.std())
     return tuple(float(x) / sd for x in z) if sd > 0 else tuple(0.0 for _ in z)
@@ -118,7 +119,8 @@ def supplier_licences(
         return ()
     out: list[SupplierLicence] = []
     held: set[tuple[str, int]] = set()
-    for r, region in enumerate(data.region_keys):
+    for region in data.region_keys:
+        r = text_key(region)  # M67r-A (F42): the region's key, never its position
         mine = [b for b in blocks if b.region == region]
         noise = {
             b.index: geology_draws(rng, r, b.index, SIGNAL_TAG).standard_normal(

@@ -75,6 +75,25 @@ Owners:
 7. **M50's failures clause (#23):** an unmeasurable row fails. M67 re-measures it on seeds 1–30; if it is still unmeasurable, it stops and asks for a re-band.
 8. **Known misses:** only unmerged milestones can own a row (the owner check reads the roadmap). Every row carries a number. `M51.T2.hard_rivals` is removed if it passes on M67r-B's nightly.
 
+## Resolution: lane A (M67r-A)
+
+Lane A's items, as built on branch `m67r-a` (`docs/tasks/M67r-A-review-11-engine-fixes.md` has the decisions and the readings):
+
+| # | Resolution |
+| --- | --- |
+| 8 | Lane A's part fixed. Payroll pays each month's cumulative entitlement (`month_pay_cents`), so a 10,000,001¢ salary books 10,000,001¢ over a calendar year. January repricing is exact (`stepped_price_cents`: integer bisection, nearest cent, ties to the even cent; 27¢ toward 0.75 is 4¢). Lane B owns `contracts.py` and `deals.py`. |
+| 10 | Fixed. A target's value, reservation and listed market cap are floored at net cash (cash less debt, deposits and claims reserves). A price below book equity books a bargain gain to 4900; goodwill is `max(0, price - equity)` (property test). The three reproductions are tests. |
+| 11 | Fixed. In phase 7, after closings, every `Stake`, `PublicHolding` and `PersonalStake` in a company bought this month is paid at the deal price against its carrying amount, with the gain or loss. A failed company's holdings are written off. Tests cover Dexcom, the founder's shares and a bankruptcy. |
+| 12 | Fixed. A subsidiary never buys. A listed threat's board takes a premium at or above its bar; otherwise a tender at 28.3's chance, and a failed tender pays fees and counts as the buyer's bid. Integration clears the target's listing, research, strategies, wars and copies. |
+| 24 | Fixed. M30's digest refuses a `CoreState.meta` that disagrees with `save_meta`, and uses `isinstance`. |
+| 25 | Fixed. The money guard reads sim-core's float-returning functions (a planted `cents * dmath.exp(...)` is flagged). The purity guard bans `simcore_db`, `simcore_llm`, `simcore_testing`, `sqlite3`, `uuid`, `secrets` and `tempfile`. A ledger entry refuses non-USD lines and unknown dimensions. |
+| 26 | Fixed. `MEMO_CHECK` plays M62's strategies from turn 3 (in `check`) and a 2030 dynasty save with a CEO (nightly). `_revenue` and the other balance- and data-reading memos key on their inputs (`derived_from`). |
+| 28 | Fixed. The prune runs before 2010 and uses the partial index `ix_candidate_closed` (migration 0074); the test reads the query plan. |
+| 29 | Fixed. `is not None` at every site; the turn guard covers all of `tst/` and catches every truth test of a turn. |
+| 35 | Fixed. 25 streams key data entities by `text_key` or a stable id; insertion and reorder tests cover them. ADR-0013's rows and amendment say what is still positional, and why. Fixtures re-recorded once. |
+| 37 | Fixed. ADR-0027 records the sim-core dependency; the index rows for 0021 and 0027 are added; ADR-0013's `negotiation` row matches the code. M59b owns CLAUDE.md's counts. |
+| 39 | Lane A's part fixed. The price-war threshold is compared in exact fractions. |
+
 ## Resolution, lane B (M67r-B)
 
 Each item's fix, and the test that reproduces it (`docs/tasks/M67r-B-review-11-hidden-values-and-conversations.md`, Decisions made):

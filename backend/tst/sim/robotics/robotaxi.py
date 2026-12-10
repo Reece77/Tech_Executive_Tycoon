@@ -6,7 +6,7 @@ city (robotics.yaml), a size (its share of the city's ride-hailing trips) and a 
 - **Permits.** A zone can be applied for where the city's region has approved L4 (M38's automotive
   regulators, `vehicles.spec.approved`) and the company can drive at L4 (its autonomy lead and AI
   quality, `vehicles.levels.l4`). The review takes the size's `review_months`, then each month a
-  decision comes with `approval_chance` (stream robotics (2, region_index, zone_id)); it refuses
+  decision comes with `approval_chance` (stream robotics (2, text_key(region), zone_id)); it refuses
   with `refusal_share` plus `incident_refusal` for each serious incident of the company's in the
   last 24 months. Neither the draw nor the decision month is shown ahead.
 - **Rides.** A month's covered trips are the city's ride-hailing trips (robotics.yaml, x
@@ -25,13 +25,14 @@ city (robotics.yaml), a size (its share of the city's ride-hailing trips) and a 
 - **Incidents.** A zone's month has a Poisson number of incidents with mean km / 1e6 x
   incident_rate x 0.5 ** (the company's driverless km / maturity_km) x (1 - ai_cut x the AI
   model's quality above the L4 threshold, as a share of the rest to 100) (stream robotics (1,
-  zone_id, city_index)); each is serious with `serious_share`. A minor one costs `minor_cents` and
-  a little brand. A serious one costs `serious_cents` and brand, suspends the zone's permit for
-  `suspend_months` (as Cruise's in October 2023: no rides, the cars still cost their insurance and
-  depreciation) and is a critical event for the player. The draws are never stored or shown.
+  zone_id, text_key(city)); M67r-A: was the city's position); each is serious with
+  `serious_share`. A minor one costs `minor_cents` and a little brand. A serious one costs
+  `serious_cents` and brand, suspends the zone's permit for `suspend_months` (as Cruise's in
+  October 2023: no rides, the cars still cost their insurance and depreciation) and is a critical
+  event for the player. The draws are never stored or shown.
 - **Rivals** (data to 2025): Waymo, Cruise (ended), Apollo Go, Pony.ai, WeRide, Tesla, Zoox. After
-  2025 their fleets grow `rival_growth` a year and each December an operator enters a new city
-  with `rival_entry` (stream robotics (3, operator_index)) where the city's region has approved L4.
+  2025 their fleets grow `rival_growth` a year and each December an operator enters a new city with
+  `rival_entry` (stream robotics (3, text_key(operator))) where the city's region has approved L4.
 """
 
 from __future__ import annotations
@@ -55,7 +56,7 @@ from tst.sim.ledger import (
     ledger_line,
 )
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.robotics import draws
 from tst.sim.robotics.config import CityDef, CityServiceDef
 from tst.sim.robotics.data import MILLION, MONTHS, THOUSAND, TINY, WEEKS_PER_MONTH, file, year_at
@@ -231,10 +232,11 @@ def december_rivals(
         return state
     f = file(data).robotaxi
     added = list(state.robotics_world.rival_cities)
-    for i, op in enumerate(f.operators):
+    for op in f.operators:
         if op.ended is not None:
             continue
-        u = float(draws.gen(rng, state.turn, draws.RIVAL, i).random())
+        # M67r-A (F42): the operator's key, never its position in robotics.yaml
+        u = float(draws.gen(rng, state.turn, draws.RIVAL, text_key(op.key)).random())
         if u >= rb.robotaxi.rival_entry:
             continue
         served = {s.city for s in op.services} | {rc.city for rc in added if rc.operator == op.key}
@@ -389,7 +391,6 @@ def zones_month(
     out: list[Zone] = []
     keep = balance.robotics.history_months
     months: list[ZoneMonth] = []
-    f = file(data).robotaxi
     for zone in sorted(state.zones, key=lambda z: z.id):
         c = city(data, zone.city)
         product = state.product(zone.product_id)
@@ -399,8 +400,8 @@ def zones_month(
             and zone.decision_turn is not None
             and turn >= zone.decision_turn
         ):
-            region_index = data.region_index(c.region)
-            gen = draws.gen(rng, turn, draws.APPROVAL, region_index, zone.id)
+            # M67r-A (F42): the region's key, never its position
+            gen = draws.gen(rng, turn, draws.APPROVAL, text_key(c.region), zone.id)
             if float(gen.random()) < rb.approval_chance:
                 refuse = rb.refusal_share + rb.incident_refusal * serious_recent(
                     state, zone.company_id
@@ -493,7 +494,8 @@ def zones_month(
         # incidents (never stored as draws)
         if km > 0:
             mean = km / MILLION * incident_rate(state, company, balance)
-            gen = draws.gen(rng, turn, draws.INCIDENT, zone.id, f.city_index(zone.city))
+            # M67r-A (F42, review 10): the city's key, never its position (was f.city_index)
+            gen = draws.gen(rng, turn, draws.INCIDENT, zone.id, draws.incident_city_key(zone.city))
             n = int(gen.poisson(mean))
             for _ in range(n):
                 serious = float(gen.random()) < rb.serious_share

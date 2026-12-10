@@ -24,7 +24,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 # Bumped by any migration that changes the schema; stored in save_meta.schema_version.
 # M57r-B: 0071 (data only); M63: 0072
-SCHEMA_VERSION = 73  # M62: 0073; M63: 0072; M57r-B: 0071
+SCHEMA_VERSION = 74  # M67r-A: 0074; M62: 0073; M63: 0072; M57r-B: 0071
 # M55: 0070; M54: 0069; M52: 0068; M53: 0067; M50: 0066; M47: 0065; M25: 0040
 # M17: 0041; M18: 0042
 # M19: 0043; M26: 0044; M20: 0045
@@ -359,6 +359,14 @@ class CandidateRow(Base):
     __table_args__ = (
         Index("ix_candidate_company_status", "company_id", "status"),
         Index("ix_candidate_status", "status"),  # M30: a load reads the open ones of 20,000+
+        # M67r-A (review 11 #28): June's prune reads closed candidates in (closed, id) order a
+        # chunk at a time; this partial expression index serves it with no scan or sort
+        Index(
+            "ix_candidate_closed",
+            text("COALESCE(resolved_turn, expires_turn)"),
+            "person_id",
+            sqlite_where=text("status != 'open'"),
+        ),
     )
 
     person_id: Mapped[int] = mapped_column(ForeignKey("person.id"), primary_key=True)

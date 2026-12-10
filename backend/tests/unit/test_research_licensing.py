@@ -177,8 +177,15 @@ def test_rival_research_pays_its_premium_every_month(loaded: LoadedData) -> None
     def payroll(s: GameState) -> int:
         return sum(amount for _, _, amount in monthly_costs(s, SALESFORCE, b, g))
 
-    base = payroll(state)
+    base_state = state
     state, _ = start_research(state, state.company(SALESFORCE), "software_platform", b, g)
+    started = state
+
+    def premium_at(turn: int) -> int:  # M67r-A: a month's pay is exact, so it varies by a cent
+        return payroll(replace(started, turn=turn)) - payroll(replace(base_state, turn=turn))
+
+    t0 = state.turn
+    base = payroll(base_state)
     premium = payroll(state) - base
     builders = sum(
         p.headcount for p in game.state.company_pools(SALESFORCE) if p.function == "builder"
@@ -189,7 +196,9 @@ def test_rival_research_pays_its_premium_every_month(loaded: LoadedData) -> None
         state = replace(state, turn=state.turn + (month > 0))
         state = month_start(state, quiet)  # phase 1
         state = rival_research_month(state, RngFactory(1), quiet)  # phase 3
+        base = payroll(replace(base_state, turn=state.turn))
         premiums.append(payroll(state) - base)  # phase 6
-    assert premiums[:6] == [premium] * 6
-    assert sum(premiums[:6]) == 6 * premium
+    expected = [premium_at(t0 + m) for m in range(6)]
+    assert premiums[:6] == expected
+    assert all(abs(e - premium) <= 1 for e in expected)  # one cent of calendar rounding at most
     assert premiums[6] == 0

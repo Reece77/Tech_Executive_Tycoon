@@ -170,5 +170,12 @@ def blended_lead(mine: float, theirs: float, ib: IntegrationBalance) -> float:
 
 
 def goodwill_cents(price_cents: int, book_equity_cents: int) -> int:
-    """Price - the target's book equity, posted to 1800 at closing (28.3)."""
-    return price_cents - book_equity_cents
+    """Price - the target's book equity, posted to 1800 at closing (28.3); never negative
+    (M67r-A, review 11 #10, ruling 4): a price below book equity is a bargain purchase."""
+    return max(0, price_cents - book_equity_cents)
+
+
+def bargain_gain_cents(price_cents: int, book_equity_cents: int) -> int:
+    """Book equity - price when the price is below it (M67r-A, ruling 4): a bargain purchase,
+    booked as a gain at closing (4900) instead of negative goodwill."""
+    return max(0, book_equity_cents - price_cents)

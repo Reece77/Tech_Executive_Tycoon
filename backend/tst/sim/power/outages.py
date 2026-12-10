@@ -1,7 +1,7 @@
 """Grid outages (docs/formulas.md 46.5), from `power.start`: each month each region has an
 outage with chance rate / 12, the rate its data's interruptions a year (power.yaml
 `outages_a_year`) x (1 + `outage.tight_factor` x (the region's power balance factor - 1)) when its
-market is tight, capped at `outage.max_rate` (stream power (0, region_index), one uniform).
+market is tight, capped at `outage.max_rate` (stream power (0, text_key(region)), one uniform).
 
 A fab in an outage region loses `outage.wafer_loss` x its exposure of the month's starts (phase
 4, tst.sim.fabs.plants); a data centre has a 22.5 outage with chance its exposure (phase 6,
@@ -21,10 +21,10 @@ from tst.sim.facilities.models import Facility
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.power import demand, draws
 from tst.sim.power.models import GridOutage
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
-REGION_FAMILY: Final = 0  # tunable-exempt: stream power family (0, region_index)
+REGION_FAMILY: Final = 0  # tunable-exempt: stream power family (0, text_key(region))
 OUTAGE_TAG: Final = 0  # tunable-exempt: the third key part for a region's monthly outage draw
 MONTHS: Final = 12  # tunable-exempt: calendar
 
@@ -55,8 +55,9 @@ def outages_month(
     if data.power is None or state.turn < month_to_turn(balance.power.start):
         return state, []
     hit: list[GridOutage] = []
-    for i, r in enumerate(data.power.regions):
-        u = float(draws.gen(rng, state.turn, REGION_FAMILY, i, OUTAGE_TAG).random())
+    for r in data.power.regions:
+        # M67r-A (F42): the region's key, never its position in power.yaml
+        u = float(draws.gen(rng, state.turn, REGION_FAMILY, text_key(r.key), OUTAGE_TAG).random())
         if u < rate(state, r.key, balance, data) / MONTHS:
             hit.append(GridOutage(state.turn, r.key))
     keep = state.turn - balance.power.history_months

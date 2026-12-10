@@ -262,7 +262,11 @@ def programme_out(state: GameState, data: LoadedData) -> LithoProgrammeOut:
                 attempt=run.attempt if run else 0,
                 started_label=format_turn(run.started_turn) if run else None,
                 months_running=(
-                    (run.ended_turn or state.turn) - run.started_turn + 1 if run else None
+                    (run.ended_turn if run.ended_turn is not None else state.turn)
+                    - run.started_turn
+                    + 1
+                    if run
+                    else None
                 ),
                 funding=run.funding if run else None,
                 spent_cents=run.spent_cents if run else 0,

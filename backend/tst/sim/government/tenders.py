@@ -30,7 +30,7 @@ from tst.sim.government import draws
 from tst.sim.government.config import AREAS, CONTRACT_TYPES, LEVELS, GovernmentDef
 from tst.sim.government.data import MONTHS, budget_cents, file, january, scale, year_of
 from tst.sim.government.models import Tender
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 HALF: Final = 50.0  # tunable-exempt: tension's midpoint (0-100)
@@ -111,8 +111,9 @@ def draw_year(state: GameState, rng: RngFactory, balance: Balance, data: GameDat
     tenders: list[Tender] = []
     next_id = world.next_tender
     tension = tension_at(state, data) if world_enabled(data) else HALF
-    for i, gov in enumerate(f.governments):
-        g = draws.gen(rng, january(year), draws.BUDGET, i, year)
+    for gov in f.governments:
+        # M67r-A (F42): the government's key, never its position in government.yaml
+        g = draws.gen(rng, january(year), draws.BUDGET, text_key(gov.key), year)
         if january(year) >= gb.start_turn:
             b = gb.budgets
             rate = b.trend + b.tension * (tension - HALF) / HALF + b.noise * float(g.normal())

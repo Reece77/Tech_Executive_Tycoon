@@ -165,7 +165,10 @@ def answer_open(path: Path, data: LoadedData) -> list[str]:
     """Answer every open event with its first choice; returns their template ids."""
     state = _state(path)
     done = []
-    for event in state.open_events(state.player.id):
+    # a critical decision first: until it is answered the save is read only (M67r-A: the M16 save
+    # now meets an activist fund's while other events are open)
+    events = sorted(state.open_events(state.player.id), key=lambda e: e.severity != "critical")
+    for event in events:
         if event.status == "open" and event.choices:
             run_action(path, data, ChooseEvent(FOUNDER, event.id, event.choices[0].key))
             done.append(event.template_id)

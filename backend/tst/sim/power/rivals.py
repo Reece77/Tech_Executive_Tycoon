@@ -6,10 +6,10 @@ capacity) power their fabs:
 - **PPAs:** each keeps `rivals.ppa_share` (by personality) of its load (its foundry capacity x
   `rivals.mwh_per_wafer`) under PPAs with its region's largest producer, as M28 offtakes of the
   region's power good for `rivals.ppa_years`.
-- **Plants:** with chance `rivals.plant_rate` (by personality; stream power (4, chain index)) it
-  orders a plant of its own: a world facility of the power good of `rivals.plant_share` x its
-  load a year, low on the cost curve, ready after power.yaml `build_months`, its capex paid at
-  the order as M28's expansions are.
+- **Plants:** with chance `rivals.plant_rate` (by personality; stream power (4, text_key(chain
+  company key))) it orders a plant of its own: a world facility of the power good of
+  `rivals.plant_share` x its load a year, low on the cost curve, ready after power.yaml
+  `build_months`, its capex paid at the order as M28's expansions are.
 
 Rival hyperscalers are static incumbents without facilities (ADR-0017), so they have no load to
 contract (M32 decision; a follow-up).
@@ -35,7 +35,7 @@ from tst.sim.ledger import (
     ledger_line,
 )
 from tst.sim.power import draws
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 from tst.sim.world import data as wd
 from tst.sim.world import query as wq
@@ -43,7 +43,7 @@ from tst.sim.world.config import FOUNDRY_GOOD
 from tst.sim.world.models import WorldFacility, WorldOfftake
 from tst.sim.world.news import Item
 
-RIVAL_FAMILY: Final = 4  # tunable-exempt: stream power family (4, chain index)
+RIVAL_FAMILY: Final = 4  # tunable-exempt: stream power family (4, text_key(chain key))
 MONTHS: Final = 12  # tunable-exempt: calendar
 DECEMBER: Final = 11  # tunable-exempt: month index
 TWH: Final = 1e6  # tunable-exempt: MWh a TWh
@@ -126,7 +126,8 @@ def rivals_month(
                     good=good,
                 )
             )
-        u = float(draws.gen(rng, turn, RIVAL_FAMILY, rec.index).random())
+        # M67r-A (F42): the chain company's data key, never its position (rec.index)
+        u = float(draws.gen(rng, turn, RIVAL_FAMILY, text_key(rec.key)).random())
         if u >= rb.plant_rate.get(personality, 0.0):
             continue
         size = rb.plant_share * load

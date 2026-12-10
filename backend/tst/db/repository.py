@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, cast
 
+from simcore.kernel.errors import SaveTooNewError
 from simcore.kernel.money import Cents
 from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
@@ -165,7 +166,7 @@ def existing_save_path(save_dir: Path, slug: str) -> Path:
         raise SaveBusyError(BUSY_MESSAGE)
     try:
         migrate.ensure_current(path)
-    except migrate.SaveTooNewError:
+    except SaveTooNewError:
         raise  # M57r-B: a newer build's save, left untouched: its own message
     except Exception as exc:
         log.warning("Save %s needs an upgrade that failed: %s", slug, exc)

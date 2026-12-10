@@ -7,7 +7,7 @@ from fractions import Fraction
 
 from hypothesis import given
 from hypothesis import strategies as st
-from simcore.kernel.money import times
+from simcore.kernel.money import ceil_div, times, times_over
 
 import tst.sim.actions  # noqa: F401
 from tests.helpers import fresh_game
@@ -16,7 +16,6 @@ from tst.sim.calendar import ym_to_turn
 from tst.sim.finserv import banks, insurance
 from tst.sim.finserv.models import Bank, Insurer
 from tst.sim.media.streaming import licence_month_cents
-from tst.sim.money_ext import ceil_div, times_over
 from tst.sim.rng import RngFactory
 from tst.sim.telecom.spectrum import clock, next_price
 

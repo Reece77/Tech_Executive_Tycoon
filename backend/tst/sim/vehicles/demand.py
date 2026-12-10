@@ -29,7 +29,7 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.geo.formulas import regional_price_cents
 from tst.sim.products.models import MarketSegment, Product
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState, with_all_markets, with_segments
 from tst.sim.vehicles import draws
 from tst.sim.vehicles.data import (
@@ -200,12 +200,14 @@ def world_month(state: GameState, rng: RngFactory, balance: Balance, data: GameD
 
         logits = []
         ks = []
-        for i, region in enumerate(data.region_keys):
+        for region in data.region_keys:
             share = file(data).region(region).share_at(year_at(vb.start_turn - 1))
             logits.append((region, logit(share)))
-            u = float(draws.gen(rng, vb.start_turn, draws.WORLD, i).random())
+            # M67r-A (F42): the region's key, never its position
+            u = float(draws.gen(rng, vb.start_turn, draws.WORLD, text_key(region)).random())
             ks.append((region, vb.s_curve.k.lo + (vb.s_curve.k.hi - vb.s_curve.k.lo) * u))
-        u = float(draws.gen(rng, vb.start_turn, draws.WORLD, len(data.region_keys)).random())
+        # M67r-A (F42): a named key, never the region count (an appended region moved it)
+        u = float(draws.gen(rng, vb.start_turn, draws.WORLD, draws.LEARNING_KEY).random())
         rate = vb.learning.rate.lo + (vb.learning.rate.hi - vb.learning.rate.lo) * u
         base = cells.history_cumulative_gwh(data)
         world = replace(

@@ -38,7 +38,7 @@ from tst.sim.ledger import CASH, COMMON_EQUITY, USD, LedgerEntry, apply_entries
 from tst.sim.people.generator import generate_person
 from tst.sim.people.models import Employment
 from tst.sim.people.reveal import new_reveal_state
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import (
     GameState,
     reach_stage,
@@ -367,7 +367,7 @@ def _hole(state: GameState, project: Project, n: int, f: float, loaded: LoadedDa
     block = block_of(state, project.region, project.block)
     assert block is not None
     c = d.geology.commodity(project.commodity)
-    r = d.region_keys.index(project.region)
+    r = text_key(project.region)  # M67r-A: the engine's key (exploration/pipeline.py)
     rng = RngFactory(state.save_meta.master_seed)
     devs = cell_deviations(rng, r, project.block, b.geology.cells)
     perm = rng.stream(GEOLOGY_TURN, "geology", r, project.block, xp.PERM_TAG).permutation(

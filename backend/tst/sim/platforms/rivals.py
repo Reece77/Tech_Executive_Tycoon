@@ -28,7 +28,7 @@ from tst.sim.platforms import draws
 from tst.sim.platforms import formulas as pf
 from tst.sim.platforms.models import DeviceRun, RivalStore
 from tst.sim.platforms.phase import by_region, leader_catalogue, live_in
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 COIN: Final = 0.5  # tunable-exempt: a weak signal moves the fee half the time
@@ -142,7 +142,8 @@ def _stores(state: GameState, rng: RngFactory, balance: Balance, data: GameData)
     rb = balance.platforms.rivals
     year = pdata.year_of(state.turn)
     stores = list(state.rival_stores)
-    for r_index, region in enumerate(data.region_keys):
+    for region in data.region_keys:
+        r_key = text_key(region)  # M67r-A (F42): the region's key, never its position
         if any(s.region == region and pdata.year_of(s.opened_turn) == year for s in stores):
             continue
         for p in state.platforms:
@@ -153,7 +154,7 @@ def _stores(state: GameState, rng: RngFactory, balance: Balance, data: GameData)
             if any(s.platform_id == p.id and s.region == region for s in stores):
                 continue
             if (
-                float(draws.gen(rng, state.turn, draws.OWNER, p.id, r_index).random())
+                float(draws.gen(rng, state.turn, draws.OWNER, p.id, r_key).random())
                 >= rb.store_chance
             ):
                 continue

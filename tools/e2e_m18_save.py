@@ -64,15 +64,22 @@ def explorer(save_dir: Path, name: str, data: LoadedData) -> Path:
     return path
 
 
+def _blocks(state: GameState) -> list[int]:
+    """The free copper blocks in REGION, in order."""
+    return [
+        b.index
+        for b in state.geo_blocks
+        if b.region == REGION
+        and b.true_commodity == COMMODITY
+        and xp.holder_of(state, b.region, b.index) is None
+    ]
+
+
 def _block(state: GameState) -> int:
-    for b in state.geo_blocks:
-        if (
-            b.region == REGION
-            and b.true_commodity == COMMODITY
-            and xp.holder_of(state, b.region, b.index) is None
-        ):
-            return b.index
-    raise RuntimeError("no free copper block")
+    blocks = _blocks(state)
+    if not blocks:
+        raise RuntimeError("no free copper block")
+    return blocks[0]
 
 
 def _write(path: Path, data: LoadedData, step: object) -> None:
@@ -87,8 +94,8 @@ def _write(path: Path, data: LoadedData, step: object) -> None:
             session.add(entry_to_row(replace(entry, turn=before.turn)))
 
 
-def _project(run: m18.Run) -> xp.Project:
-    block = _block(run.state)
+def _project(run: m18.Run, block: int | None = None) -> xp.Project:
+    block = _block(run.state) if block is None else block
     out = run.act(TakeLicence(run.founder, REGION, block))
     assert out is not None
     return run.state.projects[-1]
@@ -111,8 +118,8 @@ def sampled(save_dir: Path, name: str, data: LoadedData) -> Path:
     return path
 
 
-def _studied(run: m18.Run, data: LoadedData) -> xp.Project:
-    p = _project(run)
+def _studied(run: m18.Run, data: LoadedData, block: int | None = None) -> xp.Project:
+    p = _project(run, block)
     rng = RngFactory(run.state.save_meta.master_seed)
     b, d = data.balance, data.game_data
     p = replace(p, commodity=COMMODITY, reading="strong", kind="hard_rock")
@@ -162,10 +169,19 @@ def permitted(save_dir: Path, name: str, data: LoadedData) -> Path:
     path = explorer(save_dir, name, data)
 
     def step(run: m18.Run) -> None:
-        p = _studied(run, data)
+        # M67r-A: the first free copper block whose studied deposit a supplier would buy (the
+        # geology stream's stable keys made the first block's uneconomic on this seed)
         t = run.state.turn
-        p = replace(p, status="permitted", permit_start=t, hidden_due_turn=t, permit_turn=t)
-        run.state = xp.with_project(run.state, p)
+        for block in _blocks(run.state):
+            trial = m18.Run(run.loaded, run.state, dict(run.balances), seq=run.seq)
+            p = _studied(trial, data, block)
+            p = replace(p, status="permitted", permit_start=t, hidden_due_turn=t, permit_turn=t)
+            trial.state = xp.with_project(trial.state, p)
+            if xp.sale_price_cents(trial.state, p, data.balance, data.game_data) > 0:
+                run.state, run.balances, run.seq = trial.state, trial.balances, trial.seq
+                run.posted.extend(trial.posted)
+                return
+        raise RuntimeError("no copper block a supplier would buy")
 
     _write(path, data, step)
     return path

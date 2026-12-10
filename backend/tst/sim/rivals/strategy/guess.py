@@ -38,6 +38,7 @@ LEVER_OF_MOVE = {  # 67.6: an observed move kind -> the lever whose weight expla
     "price_war": "price_war",
     "copy": "copy",
     "buy_threat": "acquisition",
+    "buy_threat_tender_failed": "acquisition",  # M67r-A: a public bid that failed
     "acquired": "acquisition",
 }
 

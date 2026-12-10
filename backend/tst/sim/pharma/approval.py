@@ -32,7 +32,7 @@ from tst.sim.pharma import data as pd
 from tst.sim.pharma import draws
 from tst.sim.pharma import pipeline as pl
 from tst.sim.pharma.models import Authorisation, Drug, Hta, Programme, Review
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import GameState
 
 HALF: Final = 2  # tunable-exempt: the committee meets half way through the review
@@ -178,7 +178,7 @@ def _authorise(
     rows = [Authorisation(p.id, regulator, reg.region, turn)]
     if regulator in (pd.us_regulator(data).key, pd.eu_regulator(data).key):
         lo, hi = pd.file(data).approval.reliance_months
-        for i, region in enumerate(data.region_keys):
+        for region in data.region_keys:
             if pd.reliance_share(data, region) <= 0:
                 continue
             if any(
@@ -186,7 +186,8 @@ def _authorise(
                 for a in state.pharma_authorisations
             ):
                 continue
-            g = draws.gen(rng, turn, draws.REVIEW, review_id, draws.RELIANCE + i)
+            # M67r-A (F42): the region's key, never RELIANCE + its position
+            g = draws.gen(rng, turn, draws.REVIEW, review_id, draws.RELIANCE, text_key(region))
             months = round(lo + (hi - lo) * float(g.random()))
             rows.append(Authorisation(p.id, pd.RELY + region, region, turn + months))
     state = state.evolve(pharma_authorisations=(*state.pharma_authorisations, *rows))
@@ -225,7 +226,7 @@ def _request_hta(
             continue
         if any(h.programme_id == p.id and h.region == a.region for h in (*state.pharma_hta, *new)):
             continue
-        g = draws.gen(rng, state.turn, draws.HTA, p.id, data.region_index(a.region))
+        g = draws.gen(rng, state.turn, draws.HTA, p.id, text_key(a.region))  # M67r-A
         months = round(lo + (hi - lo) * float(g.random()))
         new.append(Hta(p.id, a.region, state.turn, max(a.from_turn, state.turn) + months))
     return state.evolve(pharma_hta=(*state.pharma_hta, *new)) if new else state

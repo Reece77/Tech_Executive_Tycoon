@@ -41,7 +41,11 @@ def _readiness(state: GameState, m: FamilyMember, data: LoadedData) -> Readiness
     fit = rules.shown_ceo_fit(state, m.person_id, b)
     in_group = rules.in_group(state, m.person_id) is not None and m.company_turn is not None
     years = (
-        min(rb.years_cap, (state.turn - (m.company_turn or state.turn)) / MONTHS_A_YEAR)
+        min(
+            rb.years_cap,
+            (state.turn - (m.company_turn if m.company_turn is not None else state.turn))
+            / MONTHS_A_YEAR,
+        )
         if in_group
         else 0.0
     )

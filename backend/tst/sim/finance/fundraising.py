@@ -1,6 +1,7 @@
 """Fundraising (docs/formulas.md 14.3-14.5, ADR-0018): investors' base value, SAFE answers,
 term sheets, and closing a priced round. Randomness uses stream `finance`, key `(safe_id,)`
-for a SAFE and `(round_id, firm_index)` for a firm's answer to a round.
+for a SAFE and `(round_id, text_key(firm key))` for a firm's answer to a round (M67r-A: was the
+firm's position in investors.yaml).
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ from tst.sim.finance.models import (
 from tst.sim.ledger import CASH, GENERAL_ADMIN, PREFERRED_EQUITY, SAFES, LedgerEntry
 from tst.sim.log import LinkKind, LogItem, inbox_item
 from tst.sim.org.executives import CFO, multiplier
-from tst.sim.rng import RngFactory
+from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import (
     GameState,
     with_cap_entry,
@@ -50,7 +51,8 @@ FINANCE_LINK: LinkKind = "finance"
 
 def finance_stream(rng: RngFactory, turn: int, *key: int) -> np.random.Generator:
     """Stream `finance` (ADR-0018 section 5): key (safe_id,) for a SAFE's answer, or
-    (round_id, firm_index) for a firm's answer to a round. The two key lengths never meet."""
+    (round_id, text_key(firm key)) for a firm's answer to a round (M67r-A). The two key lengths
+    never meet."""
     return rng.stream(turn, "finance", *key)
 
 
@@ -227,12 +229,13 @@ def deliver_term_sheets(
         heat = round_heat(state, rnd.company_id, rnd.series, balance)
         year = turn_to_ym(state.turn)[0]
         count = 0
-        for index, firm in enumerate(data.investors):
+        for firm in data.investors:
             if rnd.series not in firm.series:
                 continue
             if firm.from_year is not None and year < firm.from_year:
                 continue  # M10: SoftBank's Vision Fund answers from 2017 (20.2)
-            gen = finance_stream(rng, state.turn, rnd.id, index)
+            # M67r-A (F42): the firm's key, never its position in investors.yaml
+            gen = finance_stream(rng, state.turn, rnd.id, text_key(firm.key))
             chance = f.response_chance(firm.response, mood, rb.max_response, heat)
             answers = float(gen.random()) < chance
             z = float(gen.standard_normal())

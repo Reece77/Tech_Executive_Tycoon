@@ -369,7 +369,8 @@ def mines_for(loaded: LoadedData, seed: int, commodity_key: str, n: int) -> list
                 _irr(flows),
                 aisc,
                 final.hidden_grade / d.geology.commodity(commodity_key).grade_median,
-                (final.closed_turn or run.state.turn) - final.ready_turn,
+                (final.closed_turn if final.closed_turn is not None else run.state.turn)
+                - final.ready_turn,
             )
         )
     return results

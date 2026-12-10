@@ -112,7 +112,7 @@ def finance_games(loaded: LoadedData) -> FinanceGames:
     lapsed.act(StartRound(1, "seed", 150_000_000))
     for _ in range(3):
         lapsed.turn()
-    nobody = garage(loaded, seed=2)  # no firm answers this seed's round
+    nobody = garage(loaded, seed=3)  # no firm answers this seed's round (M67r-A: was 2)
     nobody.act(StartRound(1, "seed", 150_000_000))
     nobody.turn()
     bankrupt = broke_game(loaded, "garage_bootstrap")
