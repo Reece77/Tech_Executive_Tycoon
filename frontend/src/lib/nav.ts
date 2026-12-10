@@ -253,6 +253,18 @@ function screenAt(path: string): Screen {
   return screen;
 }
 
+/** M66 (review 11 #13): whether a path (a screen, a detail page under one, with or without a
+ * query) is open. `null` (the unlocks not loaded yet) counts only always-shown screens as open,
+ * so the palette never offers a locked screen while its query is pending. */
+export function pathIsOpen(path: string, unlocked: ReadonlySet<string> | null): boolean {
+  const bare = path.split(/[?#]/)[0] ?? '';
+  const screen = SCREENS.filter((x) => bare === x.path || bare.startsWith(`${x.path}/`)).sort(
+    (x, y) => y.path.length - x.path.length,
+  )[0];
+  if (!screen) return unlocked !== null;
+  return screen.unlock === null || (unlocked !== null && unlocked.has(screen.unlock));
+}
+
 /** A destination's tabs, every one (open or not). */
 export function tabsOf(d: Destination): Tab[] {
   return d.tabs.map((t) =>

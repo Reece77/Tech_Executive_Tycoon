@@ -10,6 +10,7 @@ import {
   FINANCE_TAB_HOMES,
   groupJump,
   GROUPS,
+  pathIsOpen,
   homePath,
   legacyKey,
   REDIRECTS,
@@ -267,5 +268,21 @@ describe('keys', () => {
     expect(tabStep('people', 1, new Set())).toBeNull(); // Family closed: one tab
     expect(tabStep('people', 1, new Set(['family']))).toBe('people/family');
     expect(tabStep('overview', 1, all)).toBeNull();
+  });
+});
+
+describe('pathIsOpen (M66, review 11 #13)', () => {
+  it('offers only always-shown screens until the unlocks arrive', () => {
+    expect(pathIsOpen('people', null)).toBe(true);
+    expect(pathIsOpen('people/12', null)).toBe(true);
+    expect(pathIsOpen('power', null)).toBe(false);
+    expect(pathIsOpen('power/plants/4', null)).toBe(false);
+  });
+  it('reads a detail page or a query against the screen it sits under', () => {
+    const open = new Set(['fabs']);
+    expect(pathIsOpen('chips/fabs', open)).toBe(true);
+    expect(pathIsOpen('chips/fabs?fab=3', open)).toBe(true);
+    expect(pathIsOpen('power/plants/4', open)).toBe(false);
+    expect(pathIsOpen('power/plants/4', new Set(['power']))).toBe(true);
   });
 });

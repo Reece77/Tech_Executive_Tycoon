@@ -29,6 +29,7 @@ from tst.sim.coo import coo_of
 from tst.sim.errors import NotFoundError
 from tst.sim.facilities.lifecycle import facility_name
 from tst.sim.modes import tutorial
+from tst.sim.power import plants
 from tst.sim.state import GameState, company_cash
 from tst.sim.whatnext import what_next
 from tst.ui_settings import (
@@ -38,6 +39,35 @@ from tst.ui_settings import (
     load_ui,
     save_onboarding,
 )
+
+# M66 (review 11 #13): the map screen that lists each facility kind (`balance.facility.kinds`);
+# fabs, refineries and power plants are matched first. A test checks every kind is here.
+FACILITY_SCREENS: dict[str, str] = {  # tunable-exempt: screen paths
+    "data_centre_general": "cloud",
+    "data_centre_gpu": "cloud",
+    "assembly_plant": "hardware",
+    "silicon_smelter": "resources/refineries",
+    "poly_plant": "resources/refineries",
+    "poly_plant_semi": "resources/refineries",
+    "wafer_plant": "resources/refineries",
+    "li_converter": "resources/refineries",
+    "co_refinery": "resources/refineries",
+    "ree_separator": "resources/refineries",
+    "byproduct_recovery": "resources/refineries",
+    "mine": "resources/mines",
+    "fab": "chips/fabs",
+    "vehicle_plant": "vehicles/cars",
+    "cell_plant": "vehicles/cars",
+    "charging_network": "vehicles/cars",
+    "depot": "vehicles/mobility",
+    "launch_site": "space",
+    "satellite_plant": "space",
+    "tower": "telecom",
+    "radio": "telecom",
+    "fibre": "telecom",
+    "subsea_cable": "telecom",
+    "plant": "power",
+}
 
 router = APIRouter(prefix="/api/saves/{save_id}", tags=["onboarding"])
 settings_router = APIRouter(prefix="/api/settings/ui", tags=["settings"])
@@ -207,7 +237,9 @@ def palette(state: GameState, data: LoadedData) -> list[PaletteEntryOut]:
             )
         )
     for prod in state.products:
-        if prod.company_id in ids:
+        # M66 (review 11 #13): only what Products' detail opens (`own_product`): the player's
+        # own, unretired products; a subsidiary's lines are on Group.
+        if prod.company_id == state.player.id and prod.status != "retired":
             out.append(
                 PaletteEntryOut(
                     kind="product",
@@ -223,13 +255,13 @@ def palette(state: GameState, data: LoadedData) -> list[PaletteEntryOut]:
         if f.company_id not in ids:
             continue
         if f.id in fabs:
-            where = "products/fabs"
+            where = "chips/fabs"
         elif f.id in refineries:
-            where = "products/refineries"
-        elif f.kind.startswith("assembly"):
-            where = "products/hardware"
+            where = "resources/refineries"
+        elif f.kind == plants.PLANT_KIND:
+            where = f"power/plants/{f.id}"
         else:
-            where = "products/infrastructure"
+            where = FACILITY_SCREENS.get(f.kind, "cloud")
         out.append(
             PaletteEntryOut(
                 kind="facility",
@@ -247,7 +279,7 @@ def palette(state: GameState, data: LoadedData) -> list[PaletteEntryOut]:
                     id=m.id,
                     label=f"{m.commodity.replace('_', ' ').capitalize()} mine",
                     detail=d.region(m.region).label,
-                    path=f"products/mines?mine={m.id}",
+                    path=f"resources/mines?mine={m.id}",
                 )
             )
     for c in state.companies:

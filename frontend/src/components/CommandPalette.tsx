@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useUnlockedKeys } from '../hooks/onboarding';
 import { useSearch, type SearchResult } from '../hooks/search';
-import { destinationOf, homePath, isOpen, SCREENS } from '../lib/nav';
+import { destinationOf, homePath, pathIsOpen, SCREENS } from '../lib/nav';
 import { matchOptions, type Option } from '../lib/palette';
 import { pushRecent, readRecent } from '../lib/recent';
 
@@ -68,7 +68,7 @@ function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void 
 
   const screens = useMemo<Option[]>(
     () =>
-      SCREENS.filter((s) => isOpen(s, unlocked)).map((s) => {
+      SCREENS.filter((s) => pathIsOpen(s.path, unlocked)).map((s) => {
         const d = destinationOf(s.path);
         return {
           key: `screen-${s.path}`,
@@ -82,10 +82,14 @@ function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void 
   );
   // Screens first (matched here), then the server's results for the same words.
   const found =
-    search.data && search.data.query === query.trim() ? search.data.results.map(toOption) : [];
+    search.data && search.data.query === query.trim()
+      ? search.data.results.filter((r) => pathIsOpen(r.path, unlocked)).map(toOption)
+      : [];
   const shown: Option[] = query.trim()
     ? [...matchOptions(screens, query), ...found].slice(0, MAX_SHOWN)
-    : recent.map((r) => ({ key: `recent-${r.path}`, ...r, detail: KIND_LABELS[r.kind] ?? '' }));
+    : recent
+        .filter((r) => pathIsOpen(r.path, unlocked))
+        .map((r) => ({ key: `recent-${r.path}`, ...r, detail: KIND_LABELS[r.kind] ?? '' }));
 
   const go = (o: Option) => {
     pushRecent(saveId, { label: o.label, path: o.path, kind: o.kind });
