@@ -55,7 +55,16 @@
 
 ## Decisions made
 
-(filled in by the session)
+1. **Docs branch `docs-m67` (PR #139).** Its push-event `check (timing)` failed (M60 2069: 1,021 ms adjusted worst month against 1,000; raw 1,401 ms) while the pull-request `check` and `e2e` on the same commit passed. Review 11 ruling 5 forbids re-running a failed required check, and a red `check` blocks the merge, so the docs branch was merged into `m67-balance` instead (5ddd257) and lands with M67's merge; PR #139 closes when it does.
+2. **Sub-task 2: v7's sensible player in every balance script** (`tst.balance.sensible`, called by `Game.turn` after the script's own actions in place of M67r-B's `renew_contracts`; CLAUDE.md section 9 rule 2, first step). Each month, in order, with what energy the script leaves:
+   - **contract talks** (M67r-B): every due renewal, then any open raise request, then a counter to every told approach on an active member of staff, each by a contract talk closed with Skip, each person at most once a month;
+   - **promises kept** (M63): a raise promise is paid to its baseline with `GiveRaise` (when cash covers two months of the salary); a mentor promise is met with `AssignMentor`;
+   - **mentoring** (M63): one pair a month, a junior or mid without a mentor and the senior-or-above colleague of the same skill family the player knows best (relationship label close, good, neutral, then strained; hostile pairs are never made; then by id);
+   - **promises only where they can be kept**: every 12 months a one-to-one with each senior-or-above member of staff without an open promise, promising only a raise or a mentor (the kinds the script keeps) when a wish is stated, and only listening otherwise;
+   - **a price war met part way** (M62): while a rival's war targets one of the group's companies, each of that company's live products in the war's category and segment is priced at the rival's price, never more than `WAR_CUT` (10%) below its price before the war;
+   - **no hostile moves against allies** (M62): no script makes a hostile bid or a poach search, so no rule is needed; the docstring records it.
+
+   Smoke run (steady_regions, seed 1, 120 months): founder value $1,186M without the step, $1,444M with it; 34 mentoring pairs, 13 promises (12 kept, 1 broken when the person left the same month), 74 counters, 1 raise answered. Field (V1's strategies, seeds 1-5, 120 months, mean founder value of months 109-120): wins move from steady_regions 3 / research_heavy 2 to 2 / 3; per-run ratios with/without 0.74-1.26, research_heavy seed 2 bankrupt in month 21 in both arms (decision 18 of M67r-A). M51 target 1, ev_maker: 9/10 sensible wins on `main` (nightly 48479220388, the nightly's one failure) and 7/10 with the step (local, seeds 1-10; band 3-8).
 
 ## Follow-ups
 
