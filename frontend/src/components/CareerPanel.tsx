@@ -1,10 +1,10 @@
-import { Badge, Button, Group, NumberInput, Select, Switch } from '@mantine/core';
+import { Badge, Button, Group, Select, Switch } from '@mantine/core';
 import { useState } from 'react';
 import { usePeople } from '../hooks/api';
 import { useAssignMentor, useCareer, useEndMentoring, type Career } from '../hooks/careers';
 import { OpenNegotiation } from './NegotiationPanel';
 import { Panel } from './ScreenState';
-import { formatSigned } from '../lib/format';
+import { formatPercentValue, formatSigned } from '../lib/format';
 
 // People depth on a person's profile (M63, formulas.md 68): what they have said they want,
 // promises with their deadlines, their mentor and mentees, why their morale moved, and their
@@ -124,9 +124,10 @@ function CareerBody({ saveId, c }: { saveId: string; c: Career }) {
 }
 
 function ContractTalks({ saveId, c }: { saveId: string; c: Career }) {
-  const [equity, setEquity] = useState<string>('0');
+  // M66 (review 11 #33): the steps and terms come from the API (balance careers.contract)
+  const [equity, setEquity] = useState<string>(String(c.equity_options_bp[0] ?? 0));
   const [title, setTitle] = useState(false);
-  const [term, setTerm] = useState<number | string>(24);
+  const [term, setTerm] = useState<string>(String(c.default_term));
   return (
     <div style={{ marginTop: 10 }} data-testid="career-contract">
       <div className="tst-muted" style={{ fontSize: 12 }}>
@@ -151,9 +152,9 @@ function ContractTalks({ saveId, c }: { saveId: string; c: Career }) {
             <Select
               size="xs"
               label="Options"
-              data={['0', '10', '25', '50'].map((v) => ({
-                value: v,
-                label: `${Number(v) / 100}%`,
+              data={c.equity_options_bp.map((bp) => ({
+                value: String(bp),
+                label: formatPercentValue(bp / 100, 2),
               }))}
               value={equity}
               onChange={(v) => setEquity(v ?? '0')}
@@ -165,15 +166,15 @@ function ContractTalks({ saveId, c }: { saveId: string; c: Career }) {
               checked={title}
               onChange={(e) => setTitle(e.currentTarget.checked)}
             />
-            <NumberInput
+            <Select
               size="xs"
               label="Term (months)"
+              data={c.term_options.map((m) => ({ value: String(m), label: String(m) }))}
               value={term}
-              onChange={setTerm}
-              step={12}
-              min={12}
-              max={36}
+              onChange={(v) => setTerm(v ?? String(c.default_term))}
+              allowDeselect={false}
               w={110}
+              data-testid="contract-term"
             />
           </Group>
           <Group gap={8} mt={6}>

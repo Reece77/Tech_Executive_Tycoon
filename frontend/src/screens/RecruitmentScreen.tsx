@@ -885,10 +885,18 @@ function OfferPanel({
         >
           Send offer
         </Button>
+        {/* M66 (review 11 #15): the contract talk (M63, 68.6), its occasion from the channel the
+            candidate came through; the engine refuses the wrong one. */}
         <OpenNegotiation
           saveId={saveId}
-          kind="hire"
-          params={{ candidate_id: candidate.person_id, equity_bp: equityBp }}
+          kind="contract"
+          label="Negotiate"
+          disabled={Boolean(candidate.candidacy?.offer_blocked_reason)}
+          params={{
+            occasion: candidate.candidacy?.channel === 'poach' ? 'poach' : 'hire',
+            person_id: candidate.person_id,
+            equity_bp: equityBp,
+          }}
         />
         <Button h={44} variant="default" onClick={onClose}>
           Cancel

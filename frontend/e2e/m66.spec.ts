@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { setupGame } from './helpers.ts';
+import { continueMonth, setupGame } from './helpers.ts';
 
 // M66 flows (docs/tasks/M66-screen-consolidation.md): (a) the top bar on one row at 1440 x 900;
 // (b) an event's links, written into the save with the paths from before M66, followed through
-// the live redirects; (c) old bookmarks land on the map's paths with their query strings.
+// the live redirects; (c) old bookmarks land on the map's paths with their query strings, and
+// unknown paths show the in-game not-found; (d) Recruitment's Negotiate opens the contract talk.
 test.describe.configure({ mode: 'serial' });
 
 const stamp = Date.now();
@@ -94,4 +95,35 @@ test('(c) old bookmarks land on the map, keeping their query strings', async ({ 
     await expect(page.getByTestId('top-bar'), unknown).toBeVisible();
     expect(new URL(page.url()).pathname, unknown).toBe(`/game/${save}/${unknown}`);
   }
+});
+
+test("(d) Recruitment's Negotiate opens a hire's contract talk (review 11 #15)", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await setupGame(page, { company: `Talks ${stamp}` });
+  const current = await (await page.request.get('/api/settings/llm')).json();
+  const llm = await page.request.put('/api/settings/llm', {
+    data: {
+      adapter: current.adapter,
+      monthly_budget_cents: current.budget_cents,
+      model_events: current.model_events,
+      model_story: current.model_story,
+      conversation_mode: 'template',
+    },
+  });
+  expect(llm.ok()).toBeTruthy();
+  const save = new URL(page.url()).pathname.split('/')[2];
+  await page.goto(`/game/${save}/recruitment`);
+  await page.getByTestId('open-search').click();
+  await expect(page.getByTestId('search-row')).toContainText('pending');
+  await continueMonth(page);
+  const row = page.getByTestId('candidate-row').first();
+  await row.getByTestId('interview').click();
+  await expect(row.getByTestId('offer')).toBeEnabled();
+  await row.getByTestId('offer').click();
+  const panel = page.getByRole('complementary', { name: 'Make an offer' });
+  await panel.getByTestId('open-negotiation-contract').click();
+  await expect(page.getByTestId('negotiation-subject')).toContainText('(hire)');
+  await expect(page.getByTestId('negotiation-status')).toContainText('open');
 });

@@ -10195,6 +10195,21 @@ export interface components {
              * @description Contract talks open now: renewal | raise | counter (68.6)
              */
             occasions: string[];
+            /**
+             * Equity Options Bp
+             * @description Options a package may offer, bp
+             */
+            equity_options_bp: number[];
+            /**
+             * Term Options
+             * @description Terms a package may choose, months
+             */
+            term_options: number[];
+            /**
+             * Default Term
+             * @description The term offered unless chosen, months
+             */
+            default_term: number;
         };
         /** CaseOut */
         CaseOut: {
