@@ -326,11 +326,12 @@ function Released({ titles }: { titles: Title[] }) {
           meta: { term: 'media.quality' },
           cell: (c) => <NumberCell value={c.getValue()} digits={2} />,
         }),
-        titleHelper.accessor('revenue_cents', {
+        titleHelper.accessor('total_revenue_cents', {
+          id: 'revenue_cents', // the column's id before M66, so saved views keep it
           header: 'Revenue',
           meta: { term: 'media.audience' },
           cell: (c) =>
-            `${formatMoneyShort(c.getValue() + c.row.original.attributed_cents)} on ${formatMoneyShort(c.row.original.spent_cents)}`,
+            `${formatMoneyShort(c.getValue())} on ${formatMoneyShort(c.row.original.spent_cents)}`,
         }),
         titleHelper.accessor('book_cents', {
           header: 'Book',

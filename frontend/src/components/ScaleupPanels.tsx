@@ -11,8 +11,7 @@ import {
   type Scaleup,
   type Seat,
 } from '../hooks/api';
-import { formatCount, formatMoneyShort, formatMoneyWhole } from '../lib/format';
-import { pct } from '../lib/org';
+import { formatCount, formatMoneyShort, formatMoneyWhole, formatSignedPct } from '../lib/format';
 import { CeoSeat } from './CeoSeat';
 import { EmptyState, Panel } from './ScreenState';
 import { Term } from './Term';
@@ -87,7 +86,7 @@ function Body({ saveId, org, s }: { saveId: string; org: Org; s: Scaleup }) {
               <span style={{ color: p.covered ? 'var(--tst-good)' : 'var(--tst-warn)' }}>
                 {p.covered
                   ? 'Covered'
-                  : `Output ${pct(p.output_effect_pct)} (est.), morale ${formatCount(p.morale_effect, 1)}`}
+                  : `Output ${formatSignedPct(p.output_effect_pct)} (est.), morale ${formatCount(p.morale_effect, 1)}`}
               </span>
             </div>
           ))}
@@ -98,7 +97,7 @@ function Body({ saveId, org, s }: { saveId: string; org: Org; s: Scaleup }) {
               <div key={c.product_id} className="tst-row">
                 <span>
                   {c.product_name} is built in {c.division_names.join(' and ')}: output{' '}
-                  {pct(c.output_effect_pct)}
+                  {formatSignedPct(c.output_effect_pct)}
                 </span>
                 <span className="tst-muted">{c.fix}</span>
               </div>
@@ -304,7 +303,7 @@ function SeatRow({
             <span className="tst-muted">
               {seat.fit} for {seat.label}
               {seat.estimated_effect_pct !== null &&
-                ` · ${seat.effect_label} ${pct(seat.estimated_effect_pct)} (est.)`}
+                ` · ${seat.effect_label} ${formatSignedPct(seat.estimated_effect_pct)} (est.)`}
               {seat.record && seat.record.pitches > 0 && (
                 <span data-testid="seat-record">
                   {' '}
@@ -320,7 +319,7 @@ function SeatRow({
             vacant{' '}
             {seat.vacancy_penalty_pct !== null && (
               <span style={{ color: 'var(--tst-warn)' }} data-testid="vacancy-penalty">
-                {seat.effect_label} {pct(seat.vacancy_penalty_pct)}
+                {seat.effect_label} {formatSignedPct(seat.vacancy_penalty_pct)}
               </span>
             )}
           </>
@@ -511,7 +510,7 @@ function AppointDialog({
                   <strong>{c.name}</strong>{' '}
                   <span className="tst-muted">
                     {c.role} · {c.level} · {c.fit} · {data.seat.effect_label}{' '}
-                    {pct(c.estimated_effect_pct)} (est.)
+                    {formatSignedPct(c.estimated_effect_pct)} (est.)
                   </span>
                   {c.problem && (
                     <div className="tst-muted" style={{ fontSize: 12 }}>

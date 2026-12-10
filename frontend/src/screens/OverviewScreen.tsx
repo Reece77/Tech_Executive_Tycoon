@@ -19,11 +19,12 @@ import {
   formatMoneyShort,
   formatMoneyWhole,
   formatRunway,
+  formatSignedPct,
   formatWhole,
   scoreNote,
 } from '../lib/format';
 import { formatFraction } from '../lib/finance';
-import { pct, MANAGER_LABELS } from '../lib/org';
+import { MANAGER_LABELS } from '../lib/org';
 
 // Phase-6 memo labels (backend/tst/sim/hiring/phases.py) as the wireframe words them.
 const COST_LABELS: Record<string, string> = {
@@ -213,7 +214,7 @@ export function OverviewScreen() {
             warn={data.support.pools_short > 0}
             note={
               data.support.pools_short > 0
-                ? `${data.support.pools_short} short · output ${pct(data.support.output_effect_pct)} (est.)`
+                ? `${data.support.pools_short} short · output ${formatSignedPct(data.support.output_effect_pct)} (est.)`
                 : 'Covered'
             }
             hint="Finance, recruiting and operations staff and executives against one per 15 staff"

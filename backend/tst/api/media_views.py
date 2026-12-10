@@ -90,6 +90,7 @@ def title_out(t: Title, state: GameState) -> TitleOut:
         quality=t.quality if released else None,
         revenue_cents=t.revenue_cents,
         attributed_cents=t.attributed_cents,
+        total_revenue_cents=t.revenue_cents + t.attributed_cents,
         players=t.players if released else 0.0,
         earned_back=released and t.revenue_cents + t.attributed_cents >= t.spent_cents,
     )

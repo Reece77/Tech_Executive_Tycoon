@@ -158,3 +158,10 @@ export function formatPercentValue(value: number, digits = 1): string {
 export function formatSignedPercent(share: number, digits = 1): string {
   return `${formatSigned(share * 100, digits)}%`;
 }
+
+/** M66 (from lib/org.ts's `pct`): a signed percentage the API computed, already in percent:
+ * 5 -> "+5%", -5.25 -> "−5.3%" (a true minus sign, one place, ".0" dropped). Display only. */
+export function formatSignedPct(value: number): string {
+  const text = formatCount(Math.abs(value), 1).replace(/\.0$/, '');
+  return `${value < 0 ? '−' : '+'}${text}%`;
+}

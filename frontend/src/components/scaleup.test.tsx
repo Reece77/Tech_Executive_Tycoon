@@ -1,15 +1,15 @@
 // M8: the scale-up display helpers and the division badge. Static markup, as in org.test.
 import { MantineProvider } from '@mantine/core';
+import { formatSignedPct } from '../lib/format';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { pct } from '../lib/org';
 import { UnitKindBadge } from './OrgNode';
 
-describe('pct', () => {
+describe('formatSignedPct', () => {
   it('signs percentages the API computed with a true minus', () => {
-    expect(pct(5)).toBe('+5%');
-    expect(pct(-5.6)).toBe('−5.6%');
-    expect(pct(0)).toBe('+0%');
+    expect(formatSignedPct(5)).toBe('+5%');
+    expect(formatSignedPct(-5.6)).toBe('−5.6%');
+    expect(formatSignedPct(0)).toBe('+0%');
   });
 });
 

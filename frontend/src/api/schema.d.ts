@@ -29596,6 +29596,11 @@ export interface components {
              */
             attributed_cents: number;
             /**
+             * Total Revenue Cents
+             * @description Revenue plus the attributed share: what Studio shows (M66)
+             */
+            total_revenue_cents: number;
+            /**
              * Players
              * @description A free-to-play game's current players, millions
              */

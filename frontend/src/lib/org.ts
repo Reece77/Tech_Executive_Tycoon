@@ -43,9 +43,3 @@ export function signed(value: number): string {
   if (rounded < 0) return `−${text}`;
   return '0';
 }
-
-/** A signed percentage the API computed: +5%, −5% (true minus sign). Display only (M8). */
-export function pct(value: number): string {
-  const text = Math.abs(value).toFixed(1).replace(/\.0$/, '');
-  return `${value < 0 ? '−' : '+'}${text}%`;
-}

@@ -18,9 +18,8 @@ import { DataTable } from '../../components/DataTable';
 import { LoadError, Loading, Panel } from '../../components/ScreenState';
 import { Term } from '../../components/Term';
 import { usePublic, usePublicAction, type GuidanceRow, type Stock } from '../../hooks/api';
-import { formatMoney, formatMoneyShort } from '../../lib/format';
+import { formatMoney, formatMoneyShort, formatSignedPct } from '../../lib/format';
 import { formatShares } from '../../lib/finance';
-import { pct } from '../../lib/org';
 import { pctText } from '../../lib/public';
 import { type GameTableFeatures } from '../../lib/table';
 
@@ -148,7 +147,7 @@ export function PriceBlock({ stock }: { stock: Stock }) {
             style={{ color: change < 0 ? 'var(--tst-warn)' : 'var(--tst-good)' }}
             data-testid="stock-change"
           >
-            {pct(change)} this month
+            {formatSignedPct(change)} this month
           </span>
         )}
       </div>

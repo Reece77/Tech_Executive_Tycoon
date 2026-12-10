@@ -87675,6 +87675,11 @@
             "title": "Attributed Cents",
             "description": "Its share of its own service's revenue (shown)"
           },
+          "total_revenue_cents": {
+            "type": "integer",
+            "title": "Total Revenue Cents",
+            "description": "Revenue plus the attributed share: what Studio shows (M66)"
+          },
           "players": {
             "type": "number",
             "title": "Players",
@@ -87718,6 +87723,7 @@
           "quality",
           "revenue_cents",
           "attributed_cents",
+          "total_revenue_cents",
           "players",
           "earned_back"
         ],
