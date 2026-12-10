@@ -21,7 +21,7 @@ import {
 } from './nav';
 
 const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
-const gameBlock = app.slice(app.indexOf('path="/game/:saveId"'), app.indexOf('path="*"'));
+const gameBlock = app.slice(app.indexOf('path="/game/:saveId"'), app.lastIndexOf('path="*"'));
 const gameRoutes = [...gameBlock.matchAll(/<Route\s+path="([^"]+)"/g)]
   .map((m) => m[1])
   .filter((p) => p !== '/game/:saveId');
@@ -133,7 +133,7 @@ const example = (pattern: string) =>
     .split('/')
     .map((p) => (p.startsWith(':') ? SAMPLE[p.slice(1).replace(/\?$/, '')] : p))
     .join('/');
-const CATCH_ALL = new Set([':section', 'finance/:tab']);
+const CATCH_ALL = new Set(['*', 'finance/:tab']);
 const live = gameRoutes.filter((r) => !CATCH_ALL.has(r));
 
 /** The live (non-redirect) route a concrete path renders, by React Router's own matching. */
@@ -148,8 +148,8 @@ function liveRoute(path: string): string | null {
 function land(path: string): string | null {
   for (let hop = 0; hop < 3; hop++) {
     const bare = path.split('?')[0];
-    const moved = Object.keys(REDIRECTS).find(
-      (from) => from !== ':section' && matchPath({ path: `/${from}`, end: true }, `/${bare}`),
+    const moved = Object.keys(REDIRECTS).find((from) =>
+      matchPath({ path: `/${from}`, end: true }, `/${bare}`),
     );
     if (moved) {
       path = homePath(path);
@@ -161,11 +161,7 @@ function land(path: string): string | null {
       path = FINANCE_TAB_HOMES[tab.params.tab ?? ''] ?? 'finance/statements';
       continue;
     }
-    if (matchPath({ path: '/:section', end: true }, `/${bare}`)) {
-      path = REDIRECTS[':section'];
-      continue;
-    }
-    return null;
+    return '*'; // M66 (review 11 #14): the in-game not-found page
   }
   return null;
 }
@@ -184,6 +180,10 @@ describe('M66: the new paths and their live redirects', () => {
     expect(OLD_ROUTES).toHaveLength(60);
     for (const old of OLD_ROUTES) {
       const landed = land(example(old));
+      if (old === ':section') {
+        expect(landed, old).toBe('*'); // the retired placeholder: the in-game not-found
+        continue;
+      }
       expect(landed, old).not.toBeNull();
       expect(liveRoute((landed ?? '').split('?')[0]), old).not.toBeNull();
     }
@@ -284,5 +284,24 @@ describe('pathIsOpen (M66, review 11 #13)', () => {
     expect(pathIsOpen('chips/fabs?fab=3', open)).toBe(true);
     expect(pathIsOpen('power/plants/4', open)).toBe(false);
     expect(pathIsOpen('power/plants/4', new Set(['power']))).toBe(true);
+  });
+});
+
+describe('not found (M66, review 11 #14)', () => {
+  it('serves an in-game not-found for any path no screen serves', () => {
+    expect(gameRoutes.at(-1)).toBe('*');
+    expect(app).toMatch(/<Route path="\*" element=\{<NotFound \/>\} \/>\s*<\/Route>/);
+    expect(land('not-a-screen')).toBe('*');
+    expect(land('a/b/c')).toBe('*');
+  });
+  it('guards every detail route whose parameter is an id', () => {
+    const idRoutes = gameRoutes.filter((r) => /:[a-zA-Z]+Id\??(\/|$)/.test(r));
+    expect(idRoutes.length).toBeGreaterThanOrEqual(9);
+    for (const r of idRoutes) {
+      const at = app.indexOf(`path="${r}"`);
+      const element = app.slice(at, app.indexOf('/>\n', app.indexOf('</', at)));
+      const param = /:([a-zA-Z]+Id)/.exec(r)?.[1];
+      expect(element, r).toContain(`<NumericIds params={['${param}']}>`);
+    }
   });
 });

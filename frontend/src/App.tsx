@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { DesktopPrompts } from './components/DesktopPrompts';
+import { NotFound, NumericIds } from './components/NotFound';
 import { AchievementsScreen } from './screens/AchievementsScreen';
 import { ScenariosScreen } from './screens/ScenariosScreen';
 import { EditorScreen } from './screens/EditorScreen';
@@ -77,19 +78,47 @@ export default function App() {
         <Route path="/game/:saveId" element={<GameLayout />}>
           <Route index element={<Navigate to="inbox" replace />} />
           {/* One route, so opening a message (M7c deep link) keeps the folder filter. */}
-          <Route path="inbox/:itemId?" element={<InboxScreen />} />
-          <Route path="events/:eventId" element={<EventRedirect />} />
+          <Route
+            path="inbox/:itemId?"
+            element={
+              <NumericIds params={['itemId']}>
+                <InboxScreen />
+              </NumericIds>
+            }
+          />
+          <Route
+            path="events/:eventId"
+            element={
+              <NumericIds params={['eventId']}>
+                <EventRedirect />
+              </NumericIds>
+            }
+          />
           <Route path="overview" element={<OverviewScreen />} />
           <Route path="press" element={<PressScreen />} />
           <Route path="people" element={<PeopleScreen />} />
           <Route path="people/family" element={<FamilyScreen />} />
-          <Route path="people/:personId" element={<PersonScreen />} />
+          <Route
+            path="people/:personId"
+            element={
+              <NumericIds params={['personId']}>
+                <PersonScreen />
+              </NumericIds>
+            }
+          />
           <Route path="recruitment" element={<RecruitmentScreen />} />
           <Route path="org" element={<OrgScreen />} />
           <Route path="org/offices" element={<OfficesScreen />} />
           <Route path="products" element={<ProductsScreen />} />
           <Route path="products/research" element={<ResearchScreen />} />
-          <Route path="products/:productId" element={<ProductScreen />} />
+          <Route
+            path="products/:productId"
+            element={
+              <NumericIds params={['productId']}>
+                <ProductScreen />
+              </NumericIds>
+            }
+          />
           {/* M66: the map's paths (docs/ui/navigation.md); the old ones redirect, below. */}
           <Route path="markets" element={<MarketScreen />} />
           <Route path="markets/:category" element={<MarketScreen />} />
@@ -97,7 +126,14 @@ export default function App() {
           <Route path="cloud" element={<InfrastructureScreen />} />
           <Route path="vehicles" element={<DestinationIndex destination="vehicles" />} />
           <Route path="vehicles/cars" element={<VehiclesScreen />} />
-          <Route path="vehicles/cars/:productId" element={<VehicleCarScreen />} />
+          <Route
+            path="vehicles/cars/:productId"
+            element={
+              <NumericIds params={['productId']}>
+                <VehicleCarScreen />
+              </NumericIds>
+            }
+          />
           <Route path="vehicles/mobility" element={<MobilityScreen />} />
           <Route path="vehicles/robotics" element={<RoboticsScreen />} />
           <Route path="space" element={<SpaceScreen />} />
@@ -114,8 +150,22 @@ export default function App() {
           <Route path="health" element={<DestinationIndex destination="health" />} />
           <Route path="health/medical" element={<MedicalScreen />} />
           <Route path="health/pharma" element={<PharmaScreen />} />
-          <Route path="health/pharma/programme/:programmeId" element={<PharmaProgrammeScreen />} />
-          <Route path="health/pharma/plant/:plantId" element={<PharmaPlantScreen />} />
+          <Route
+            path="health/pharma/programme/:programmeId"
+            element={
+              <NumericIds params={['programmeId']}>
+                <PharmaProgrammeScreen />
+              </NumericIds>
+            }
+          />
+          <Route
+            path="health/pharma/plant/:plantId"
+            element={
+              <NumericIds params={['plantId']}>
+                <PharmaPlantScreen />
+              </NumericIds>
+            }
+          />
           <Route path="government" element={<GovernmentScreen />} />
           <Route path="resources" element={<DestinationIndex destination="resources" />} />
           <Route path="resources/exploration" element={<ExplorationScreen />} />
@@ -125,7 +175,14 @@ export default function App() {
           <Route path="chips/fabs" element={<FabsScreen />} />
           <Route path="chips/equipment" element={<EquipmentScreen />} />
           <Route path="power" element={<PowerScreen />} />
-          <Route path="power/plants/:facilityId" element={<PowerPlantScreen />} />
+          <Route
+            path="power/plants/:facilityId"
+            element={
+              <NumericIds params={['facilityId']}>
+                <PowerPlantScreen />
+              </NumericIds>
+            }
+          />
           <Route path="finance" element={<FinanceScreen tab="statements" />} />
           <Route path="finance/statements" element={<FinanceScreen tab="statements" />} />
           <Route path="finance/divisions" element={<FinanceScreen tab="divisions" />} />
@@ -145,7 +202,14 @@ export default function App() {
           <Route path="competitors/intelligence" element={<IntelligenceScreen />} />
           <Route path="competitors/rankings" element={<RankingsScreen />} />
           <Route path="competitors/news" element={<WorldNewsScreen />} />
-          <Route path="competitors/:rivalId" element={<RivalScreen />} />
+          <Route
+            path="competitors/:rivalId"
+            element={
+              <NumericIds params={['rivalId']}>
+                <RivalScreen />
+              </NumericIds>
+            }
+          />
           <Route path="platforms" element={<PlatformsScreen />} />
           <Route path="regulation" element={<RegulationScreen />} />
           <Route path="world" element={<WorldScreen />} />
@@ -158,6 +222,7 @@ export default function App() {
           {Object.entries(REDIRECTS).map(([from, to]) => (
             <Route key={from} path={from} element={<Moved to={to} />} />
           ))}
+          <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

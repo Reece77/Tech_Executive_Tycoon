@@ -456,7 +456,6 @@ export const REDIRECTS: Readonly<Record<string, string>> = {
   'competitors/platforms': 'platforms',
   'competitors/regulation': 'regulation',
   'competitors/world': 'world',
-  ':section': 'inbox', // an unknown path: the placeholder screen is retired
 };
 
 /** Finance's old tab keys (`finance/:tab`) and their homes: kept for links that name a tab. */
@@ -495,7 +494,6 @@ export function homePath(path: string): string {
   const parts = patternParts(bare);
   let best: { to: string; params: Record<string, string>; score: number } | null = null;
   for (const [from, to] of Object.entries(REDIRECTS)) {
-    if (from === ':section') continue; // unknown paths are left alone
     const pat = patternParts(from);
     if (pat.length !== parts.length) continue;
     const params: Record<string, string> = {};

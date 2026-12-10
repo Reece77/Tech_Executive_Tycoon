@@ -80,11 +80,18 @@ test('(c) old bookmarks land on the map, keeping their query strings', async ({ 
     ['finance/meetings', /\/board\/meetings$/],
     ['competitors/world-news?company=1', /\/competitors\/news\?company=1$/],
     ['products/markets/b2b_saas', /\/markets\/b2b_saas$/],
-    ['not-a-screen', /\/inbox$/],
   ];
   for (const [old, now] of cases) {
     await page.goto(`/game/${save}/${old}`);
     await expect(page, old).toHaveURL(now);
     await expect(page.getByRole('heading', { level: 1 }).first(), old).toBeVisible();
+  }
+  // Review 11 #14: a path no screen serves, at any depth, and a detail page whose id is not a
+  // number, show the in-game not-found page (the top bar stays) instead of the main menu or a spinner.
+  for (const unknown of ['not-a-screen', 'not/a/screen', 'competitors/abc', 'people/x7']) {
+    await page.goto(`/game/${save}/${unknown}`);
+    await expect(page.getByTestId('not-found'), unknown).toBeVisible();
+    await expect(page.getByTestId('top-bar'), unknown).toBeVisible();
+    expect(new URL(page.url()).pathname, unknown).toBe(`/game/${save}/${unknown}`);
   }
 });
