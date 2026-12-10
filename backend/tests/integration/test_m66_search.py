@@ -81,7 +81,8 @@ def test_retired_and_subsidiary_products_are_not_offered(
     )
     monkeypatch.setattr(onboarding.unlocks, "group_ids", lambda _s: {me, sub})
     shown = {
-        e.label for e in onboarding.palette(replace(state, products=products), loaded)
+        e.label
+        for e in onboarding.palette(replace(state, products=products), loaded)
         if e.kind == "product"
     }
     assert "Kept" in shown
