@@ -4,8 +4,8 @@ would. `Game.turn` runs it; each step spends only the energy the script's own ac
 a step the rules refuse (no energy, no cash) is simply not taken that month.
 
 - **Contract talks (68.6):** a contract that falls due is renewed (M67r-B, ruling 6), a raise
-  request is answered and a rival's approach the person told of is countered, each by a
-  contract talk closed by Skip (the zone's midpoint, ADR-0023).
+  request is answered and a rival's approach a senior or above told of is countered (juniors
+  and mids are let go), each by a contract talk closed by Skip (the zone's midpoint, ADR-0023).
 - **Mentoring (68.4):** each month one junior or mid without a mentor is paired with a senior
   of their skill family whose relationship the player sees is not hostile, the best label
   first (the player's view: `tst.api.careers_views`).
@@ -38,6 +38,7 @@ PLAYER: Final = 1
 TALK_EVERY: Final = 12  # months between one-to-ones with one person
 TALKS_A_MONTH: Final = 1  # one-to-ones a month
 TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-to-one
+COUNTER_LEVELS: Final = TALK_LEVELS  # whose told approaches the player counters
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
 NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
@@ -97,7 +98,11 @@ def contract_talks(game: Game) -> None:
         if _talk(game, {"occasion": "raise", "person_id": e.person_id}):
             done.add(e.person_id)
             game.notes["raises_answered"] = game.notes.get("raises_answered", 0) + 1
-    mine = {e.person_id for e in game.state.staff(PLAYER) if e.status == "active"}
+    mine = {  # counters only for key people: a sensible player lets juniors and mids go
+        e.person_id
+        for e in game.state.staff(PLAYER)
+        if e.status == "active" and e.level in COUNTER_LEVELS
+    }
     for a in game.state.approaches:
         if a.status != "pending" or a.person_id not in mine or a.person_id in done:
             continue
