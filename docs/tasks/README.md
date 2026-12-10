@@ -105,6 +105,7 @@ Each brief is a self-contained prompt for a coding agent. Hand one brief to Clau
 | [M66-screen-consolidation.md](M66-screen-consolidation.md) | Screen consolidation (v7, lane B): every screen on M64's map with new paths and live redirects, one layout, table, empty state and number format, labels not keys, a one-row top bar | M64, M62, M63, M65 |
 | [M67r-A-review-11-engine-fixes.md](M67r-A-review-11-engine-fixes.md) | Review 11's engine fixes (lane A): acquisitions at net cash, stakes settled, exact payroll and repricing, stable keys for every old stream, guards' reach after M56 | M62, M63, M65 |
 | [M67r-B-review-11-hidden-values-and-conversations.md](M67r-B-review-11-hidden-values-and-conversations.md) | Review 11's hidden values, conversations and guards (lane B): one generic hidden-value harness over every route, inbox item and prompt; the leaks it finds; Skip, budget and contract fixes; tutorial and balance guards | M62, M63, M65 |
+| [M67-v7-balance-and-polish.md](M67-v7-balance-and-polish.md) | v7 balance and polish (closes v7): 26 known misses met or carried to v8, nightly green, scripts at v7's sensible player, then v7.0.0 after M66 | M67r-A, M67r-B, M59b |
 
 Briefs for M2 onward are written after the previous milestone's retrospective, so they reflect what was actually built.
 
