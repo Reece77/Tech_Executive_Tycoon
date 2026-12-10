@@ -9,7 +9,8 @@ a step the rules refuse (no energy, no cash) is simply not taken that month.
 - **Mentoring (68.4):** each month one junior or mid without a mentor is paired with a senior
   of their skill family whose relationship the player sees is not hostile, the best label
   first (the player's view: `tst.api.careers_views`).
-- **Promises (68.5):** a yearly one-to-one with each senior or above: `listen` while nothing is
+- **Promises (68.5):** a one-to-one, at most yearly, with each senior or above whose shown
+  morale is under `TALK_MORALE`: `listen` while nothing is
   stated; once a wish is stated, a promise only where the script will keep it (a raise, or a
   mentor for a junior or mid when one is free), kept the month after it is made. Nothing else
   is promised, so no promise is ever broken.
@@ -37,11 +38,12 @@ if TYPE_CHECKING:
 PLAYER: Final = 1
 TALK_EVERY: Final = 12  # months between one-to-ones with one person
 TALKS_A_MONTH: Final = 1  # one-to-ones a month
+TALK_MORALE: Final = 60.0  # shown morale (0-100) under which a senior gets a one-to-one
 TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-to-one
 COUNTER_LEVELS: Final = TALK_LEVELS  # whose told approaches the player counters
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
-MENTOR_MARGIN: Final = 4.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
+MENTOR_MARGIN: Final = 1.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
 NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
@@ -245,6 +247,8 @@ def one_to_ones(game: Game) -> None:
         if has_open_promise(game.state, e.person_id):
             continue
         morale = game.state.person_state(e.person_id).morale
+        if morale is None or morale >= TALK_MORALE:
+            continue  # a one-to-one for someone who looks unhappy, not a yearly round
         try:
             talk = opening.open_one_to_one(
                 game.state,

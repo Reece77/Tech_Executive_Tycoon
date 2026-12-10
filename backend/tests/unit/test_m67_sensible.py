@@ -41,8 +41,33 @@ def _wish(game: Game, pid: int, wish: str) -> None:
     game.state = put_record(game.state, replace(record, stated=(wish,), stated_turn=24))
 
 
+def _teacher(game: Game, pid: int, skill: float = 18.0) -> None:
+    """The player sees `pid`'s mentoring skill exactly (a half-width of 0)."""
+    from tst.sim.people.models import RevealRecord, RevealState
+    from tst.sim.state import with_person, with_reveal
+
+    person = game.state.person(pid)
+    state = with_person(
+        game.state, replace(person, skills=person.skills.updated({"mentoring": skill}))
+    )
+    old = state.reveal(1, pid)
+    kept = tuple((k, r) for k, r in old.attributes if k != "mentoring") if old else ()
+    rec = RevealRecord(0.0, 0.0, state.turn)
+    attrs = (*kept, ("mentoring", rec))
+    reveal = RevealState(1, pid, attrs, None, ()) if old is None else replace(old, attributes=attrs)
+    game.state = with_reveal(state, reveal)
+
+
+def _unhappy(game: Game, pid: int) -> None:
+    from tst.sim.state import with_person_state
+
+    ps = game.state.person_state(pid)
+    game.state = with_person_state(game.state, replace(ps, morale=sensible.TALK_MORALE - 10))
+
+
 def test_a_junior_gets_a_mentor_of_their_family() -> None:
     game, (junior, senior) = _game(("junior", "senior"))
+    _teacher(game, senior)
     sensible.mentoring(game)
     pair = game.state.careers.mentor_of(junior)
     assert pair is not None and pair.mentor_id == senior
@@ -53,6 +78,24 @@ def test_no_mentor_no_pair() -> None:
     game, (junior,) = _game(("junior",))
     sensible.mentoring(game)
     assert game.state.careers.mentor_of(junior) is None
+
+
+def test_a_mentor_who_cannot_be_seen_to_teach_is_not_paired() -> None:
+    game, (junior, senior) = _game(("junior", "senior"))
+    _teacher(game, senior, B.mentoring.q_mid)  # teaches nothing (68.4)
+    sensible.mentoring(game)
+    assert game.state.careers.mentor_of(junior) is None
+
+
+def test_a_content_senior_gets_no_one_to_one() -> None:
+    game, (pid,) = _game(("senior",))
+    _wish(game, pid, "money")
+    from tst.sim.state import with_person_state
+
+    ps = game.state.person_state(pid)
+    game.state = with_person_state(game.state, replace(ps, morale=sensible.TALK_MORALE + 10))
+    sensible.one_to_ones(game)
+    assert f"talk:{pid}" not in game.notes
 
 
 def test_an_open_raise_request_is_answered_by_a_contract_talk() -> None:
@@ -72,6 +115,7 @@ def test_an_open_raise_request_is_answered_by_a_contract_talk() -> None:
 def test_a_money_wish_is_promised_as_a_raise_and_kept() -> None:
     game, (pid,) = _game(("senior",))
     _wish(game, pid, "money")
+    _unhappy(game, pid)
     sensible.one_to_ones(game)
     promise = next(p for p in game.state.promises if p.level == pid)
     assert promise.kind == "raise" and promise.open
@@ -84,6 +128,7 @@ def test_a_money_wish_is_promised_as_a_raise_and_kept() -> None:
 def test_a_wish_the_script_cannot_keep_is_only_heard() -> None:
     game, (pid,) = _game(("senior",))
     _wish(game, pid, "autonomy")  # a team of their own: never promised by a script
+    _unhappy(game, pid)
     sensible.one_to_ones(game)
     assert not [p for p in game.state.promises if p.level == pid]
     assert game.notes[f"talk:{pid}"] == 24
@@ -97,6 +142,8 @@ def test_the_month_is_seeded() -> None:
         record = game.state.careers.record(pid)
         assert record is not None
         game.state = put_record(game.state, replace(record, raise_asked_turn=24))
+        _teacher(game, _senior)
+        _unhappy(game, _senior)
         sensible.step(game)
         return m30.month_digest(m30.Digester(), game)
 
