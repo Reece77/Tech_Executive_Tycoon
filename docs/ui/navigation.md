@@ -10,7 +10,7 @@ Built from the audit (`docs/ui/audit.md`): 69 routes, 53 navigation entries in 8
 - **Progressive unlocking (M29) is unchanged:** a destination shows once any of its tabs is open; a tab shows once its system is open. "Show everything" opens them all.
 - **Saves and Settings leave the side bar** for the top bar's menu (they are not about the company). Achievements, Scenarios, the editor and mods stay on the main menu.
 - **Search-only:** the guides (`guide/<key>`) and detail pages (a person, a product, a rival, a plant, a car line, a programme) are reached from their tables, the inbox and global search, as now.
-- **Every old route redirects** to its new home (table below), keeping query strings, so e2e flows, inbox links (`event_links.py` writes old paths into saves) and bookmarks keep working. The redirects live in one table in `nav.ts` and a unit test proves each old path lands on a live screen.
+- **Every old route redirects** to its new home (table below), keeping query strings, so e2e flows, inbox links (`event_links.py` writes old paths into saves) and bookmarks keep working. Since M66 the redirects are live: `nav.ts`'s `REDIRECTS` table becomes routes in `App.tsx` (each a `Moved` that keeps parameters, query and hash); `nav.test.ts` follows each old path to a live screen by React Router's own matching, and `e2e/m66.spec.ts` follows an event's old links and old bookmarks in the browser. A path no screen serves, at any depth, and a detail route whose id is not a number (`competitors/abc`) show the in-game not-found page (review 11 #14).
 
 ## Destinations
 
