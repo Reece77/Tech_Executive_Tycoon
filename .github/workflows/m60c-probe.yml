@@ -36,4 +36,4 @@ jobs:
           path: /tmp/tst-timing/m60_2069.tst.sqlite
           key: timing-save-2069-${{ github.sha }}
           restore-keys: timing-save-2069-
-      - run: cd backend && uv run python ../tools/calibration_probe.py /tmp/tst-timing/m60_2069.tst.sqlite --months 6
+      - run: cd backend && uv run python ../tools/calibration_probe.py /tmp/tst-timing/m60_2069.tst.sqlite --months 8

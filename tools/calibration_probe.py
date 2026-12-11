@@ -23,7 +23,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-SAMPLES = 9
+SAMPLES = 7
 
 
 def w_current() -> int:
@@ -99,6 +99,30 @@ def w_sql() -> int:
     return total
 
 
+def w_mem() -> int:
+    # a large heap walked in a scattered order: cache and TLB misses, as a month's state does
+    n = 150_000
+    items = [(i, i * 3, str(i)) for i in range(n)]
+    order, x = [], 1
+    for _ in range(n):
+        x = (x * 1103515245 + 12345) % 2_147_483_648
+        order.append(x % n)
+    total = 0
+    for _ in range(2):
+        for j in order:
+            total += items[j][1]
+    return total
+
+
+def w_alloc() -> int:
+    # short-lived dicts, lists and objects: the allocator and the cyclic collector
+    out = 0
+    for i in range(60_000):
+        d = {"a": i, "b": [i, i + 1], "c": _Row(i, "x", i, 0.5, ())}
+        out += len(d["b"]) + d["c"].value
+    return out
+
+
 CANDIDATES: dict[str, Callable[[], int]] = {
     "current": w_current,
     "dict": w_dict,
@@ -106,6 +130,8 @@ CANDIDATES: dict[str, Callable[[], int]] = {
     "sha": w_sha,
     "obj": w_obj,
     "sql": w_sql,
+    "mem": w_mem,
+    "alloc": w_alloc,
 }
 
 
@@ -134,10 +160,10 @@ def main() -> None:
     parser.add_argument("save", type=Path)
     parser.add_argument("--months", type=int, default=6)
     args = parser.parse_args()
+    from tests.conftest import DATA_DIR
     from tests.helpers import answer_critical
     from tst.db import migrate
     from tst.db.repository import run_turn
-    from tests.conftest import DATA_DIR
     from tst.loader import load_all
 
     loaded = load_all(DATA_DIR)
