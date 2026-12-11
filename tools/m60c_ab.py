@@ -2,7 +2,7 @@
 two warm-up months, on a fresh copy, with this checkout's engine. Run from a checkout's
 backend/ with its own environment; prints one JSON line.
 
-    uv run python ../tools/m60c_ab.py <save> <label>
+    uv run python ../tools/m60c_ab.py <save> <label> [months, 12]
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from tst.loader import load_all  # noqa: E402
 
 def main() -> None:
     src, label = Path(sys.argv[1]), sys.argv[2]
+    count = int(sys.argv[3]) if len(sys.argv) > 3 else 12
     loaded = load_all(DATA_DIR)
     folder = Path(tempfile.mkdtemp())
     path = folder / src.name
@@ -37,7 +38,7 @@ def main() -> None:
         answer_critical(path, loaded)
         run_turn(path, loaded)
     months: dict[int, float] = {}
-    for _ in range(12):
+    for _ in range(count):
         with open_session(path) as session:
             turn = load_state(session).turn
         answer_critical(path, loaded)

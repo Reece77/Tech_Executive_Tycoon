@@ -144,11 +144,12 @@ jobs:
           here=$PWD
           cal() { (cd $here/backend && uv run python -c "from tests.calibration import samples; print('CAL', [round(x, 5) for x in samples()])"); }
           cal
-          for save in /tmp/tst-v6/v6.tst.sqlite /tmp/tst-v6/v6i.tst.sqlite /tmp/tst-timing/m60_2069.tst.sqlite /tmp/tst-timing/m60_2100.tst.sqlite; do
+          for spec in /tmp/tst-v6/v6.tst.sqlite:12 /tmp/tst-v6/v6i.tst.sqlite:12 /tmp/tst-timing/m60_2069.tst.sqlite:10 /tmp/tst-timing/m60_2100.tst.sqlite:12; do
+            save=${spec%:*}; n=${spec#*:}
             for rep in 1 2; do
-              (cd /tmp/main/backend && uv run python $here/tools/m60c_ab.py $save main)
+              (cd /tmp/main/backend && uv run python $here/tools/m60c_ab.py $save main $n)
               cal
-              (cd $here/backend && uv run python $here/tools/m60c_ab.py $save branch)
+              (cd $here/backend && uv run python $here/tools/m60c_ab.py $save branch $n)
               cal
             done
           done
