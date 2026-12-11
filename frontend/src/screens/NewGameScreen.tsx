@@ -125,7 +125,7 @@ export function NewGameScreen() {
           New game · January 2010
         </span>
         <Link to="/" style={{ marginLeft: 'auto', fontSize: 14, textDecoration: 'none' }}>
-          ← Saved games
+          Saved games
         </Link>
       </header>
       <main
@@ -632,7 +632,11 @@ function SetupForm({
           </Alert>
         )}
         {preview.error && (
-          <LoadError title="Could not check the founder build" error={preview.error} />
+          <LoadError
+            title="Could not check the founder build"
+            error={preview.error}
+            onRetry={() => void preview.refetch()}
+          />
         )}
         <p className="tst-muted" style={{ margin: 0, fontSize: 12 }}>
           Green numbers are your background&apos;s bonus. Values and points come from the server as

@@ -148,7 +148,7 @@ test('(c) run out of cash, see the insolvency badge and bridge, ignore it, reach
   await expect(badge).toBeVisible();
   await expect(badge).toContainText('bridge offered');
   await badge.click();
-  await expect(page).toHaveURL(/\/finance\/fundraising$/);
+  await expect(page).toHaveURL(/\/capital\/fundraising$/);
   await expect(page.getByTestId('bridge-offer')).toBeVisible();
   await expect(page.getByTestId('bridge-amount')).toHaveText(/^\$[\d,]+$/);
   await expect(page.getByTestId('accept-bridge')).toHaveText('Accept the bridge · 5 energy');

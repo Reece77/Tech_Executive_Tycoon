@@ -1,11 +1,12 @@
 import { Alert, Button, NumberInput } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState, type ReactNode } from 'react';
 import { DataTable } from '../../components/DataTable';
 import { DilutionPreview } from '../../components/DilutionPreview';
 import { IpoPanel } from '../../components/IpoPanel';
-import { LoadError, Loading, Panel } from '../../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../../components/ScreenState';
 import {
   useAcceptBridge,
   useAcceptTermSheet,
@@ -31,7 +32,7 @@ import {
   formatSharePrice,
   formatShares,
 } from '../../lib/finance';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { type GameTableFeatures } from '../../lib/table';
 
 const PREVIEW_DEBOUNCE_MS = 250;
 const helper = createColumnHelper<GameTableFeatures, TermSheet>();
@@ -186,8 +187,7 @@ function TermSheets({
       ]),
     [selected, onSelect],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('fundraising.term-sheets', {
     columns,
     data: round.term_sheets,
     getRowId: (t) => String(t.sheet_id),
@@ -225,7 +225,13 @@ function SheetPreview({
   const accept = useAcceptTermSheet(saveId);
   if (preview.isPending) return <Loading label="Loading the dilution preview" />;
   if (preview.error)
-    return <LoadError title="Could not preview the term sheet" error={preview.error} />;
+    return (
+      <LoadError
+        title="Could not preview the term sheet"
+        error={preview.error}
+        onRetry={() => void preview.refetch()}
+      />
+    );
   return (
     <DilutionPreview
       preview={preview.data}
@@ -370,7 +376,13 @@ function RaiseSafe({ saveId, safes }: { saveId: string; safes: Safes }) {
             </span>
           </div>
         )}
-        {hint.error && <LoadError title="Could not read the SAFE" error={hint.error} />}
+        {hint.error && (
+          <LoadError
+            title="Could not read the SAFE"
+            error={hint.error}
+            onRetry={() => void hint.refetch()}
+          />
+        )}
         {h && h.problems.length > 0 && (
           <Alert color="warn" data-testid="safe-problems">
             {h.problems.join('; ')}
@@ -470,9 +482,9 @@ function Past({ rounds, safes }: { rounds: Round[]; safes: Safe[] }) {
   return (
     <Panel title="Past rounds and SAFEs" label="Past rounds">
       {items.length === 0 ? (
-        <p className="tst-muted" style={{ margin: 0 }}>
-          Nothing raised yet.
-        </p>
+        <EmptyState title="Nothing raised yet" testId="no-raises">
+          Rounds and SAFEs you close are listed here.
+        </EmptyState>
       ) : (
         items.map((item, i) => (
           <div
@@ -501,6 +513,11 @@ export function FundraisingTab({ saveId }: { saveId: string }) {
       <LoadError
         title="Could not load fundraising"
         error={rounds.error ?? safes.error ?? summary.error}
+        onRetry={() => {
+          void rounds.refetch();
+          void safes.refetch();
+          void summary.refetch();
+        }}
       />
     );
   }

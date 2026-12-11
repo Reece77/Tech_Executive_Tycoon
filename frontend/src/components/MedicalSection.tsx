@@ -26,7 +26,7 @@ export function MedicalSection({ saveId, productId }: { saveId: string; productI
       <p className="tst-muted" style={{ fontSize: 13 }}>
         {cleared.length > 0 ? `Cleared by ${cleared.join(', ')}. ` : 'Not cleared anywhere yet. '}
         <Term term="medical.pivotal_study">Evidence</Term> comes from studies.{' '}
-        <Link to={`/game/${saveId}/products/medical`}>Open the Medical screen</Link>
+        <Link to={`/game/${saveId}/health/medical`}>Open the Medical screen</Link>
       </p>
     </Panel>
   );

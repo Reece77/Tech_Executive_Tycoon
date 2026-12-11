@@ -51,6 +51,7 @@ On macOS or Linux, run `make dev` and open http://localhost:5173.
 | `Make desktop shortcut.cmd` | Adds a Tech Startup Tycoon shortcut to the Windows desktop (M29) |
 | `packaging/`, `backend/tst/desktop/` | The installed game (M58): the PyInstaller spec, the Inno Setup installer, the release smoke test, and the window's entry point (`python -m tst.desktop`) |
 | `docs/ui/` | The interface (M64): the audit of every screen with screenshots, the navigation map, and the shared components' guide |
+| `frontend/src/lib/nav.ts`, `frontend/src/components/ScreenPage.tsx` | The screens' map (M66): every destination's path, group, tabs and the old paths' redirects, and the page layout every screen uses |
 | `backend/data/tutorial.yaml`, `backend/data/unlock_cards.yaml`, `tools/tutorial_saves.py` | Onboarding (M65): the tutorial's five chapters, the first-unlock cards for every system, and the chapters' prepared saves |
 | `docs/ci.md` | How CI runs: the `check` and `e2e` shards, the fixture cache, the shard guard and rebalancing (M59) |
 | `.github/workflows/release.yml` | Builds, smoke-tests and publishes the Windows installer to GitHub Releases (M58) |

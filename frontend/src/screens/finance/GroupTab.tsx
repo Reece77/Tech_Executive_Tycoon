@@ -2,7 +2,8 @@
 // (the holding company once formed) down, each company's stake, treatment and public numbers,
 // and the holding company's gate. Numbers come from the API; nothing is computed here.
 import { Alert, Button, NativeSelect, NumberInput, SegmentedControl } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { DataTable } from '../../components/DataTable';
@@ -20,8 +21,8 @@ import {
 } from '../../hooks/group';
 import { useMines, useMiningAction } from '../../hooks/mining';
 import { FoundForm } from '../MinesScreen';
-import { formatBpPercent, formatMoneyShort } from '../../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { formatBpPercent, formatMoneyShort, formatPercent } from '../../lib/format';
+import { type GameTableFeatures } from '../../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, GroupEntity>();
 const ROLE: Record<string, string> = {
@@ -106,7 +107,7 @@ export function GroupTab({ saveId }: { saveId: string }) {
             const m = getValue();
             return (
               <span className="tst-num">
-                {m === null || m === undefined ? '—' : `${(m * 100).toFixed(1)}%`}
+                {m === null || m === undefined ? '—' : formatPercent(m, 1)}
               </span>
             );
           },
@@ -242,13 +243,19 @@ export function GroupTab({ saveId }: { saveId: string }) {
       ]),
     [saveId, act, pct, holdingId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('group.group-tab', {
     columns,
     data: group.data?.entities ?? [],
     getRowId: (e) => String(e.company_id),
   });
-  if (group.error) return <LoadError title="Could not load the group" error={group.error} />;
+  if (group.error)
+    return (
+      <LoadError
+        title="Could not load the group"
+        error={group.error}
+        onRetry={() => void group.refetch()}
+      />
+    );
   if (!group.data) return <Loading />;
   const g = group.data;
   return (
@@ -312,8 +319,8 @@ export function GroupTab({ saveId }: { saveId: string }) {
           </Term>
           <p data-testid="group-discount-text">
             Analysts value the parts at {formatMoneyShort(g.discount.parts_cents)} and apply a{' '}
-            {(g.discount.discount * 100).toFixed(1)}% conglomerate discount ({g.discount.segments}{' '}
-            segments, {(g.discount.intra_share * 100).toFixed(1)}% of revenue intra-group):{' '}
+            {formatPercent(g.discount.discount, 1)} conglomerate discount ({g.discount.segments}{' '}
+            segments, {formatPercent(g.discount.intra_share, 1)} of revenue intra-group):{' '}
             {formatMoneyShort(g.discount.after_discount_cents)}.
           </p>
         </Panel>
@@ -469,7 +476,8 @@ function FoundSubsidiary({ saveId }: { saveId: string }) {
     <Panel title="Found a subsidiary" testId="group-found">
       <p className="tst-muted" style={{ fontSize: 12, marginTop: 0 }}>
         A new, wholly owned company with its own cash. Move projects and facilities into it from the{' '}
-        <Link to={`/game/${saveId}/products/mines`}>Mines screen</Link>, and give it a mandate here.
+        <Link to={`/game/${saveId}/resources/mines`}>Mines screen</Link>, and give it a mandate
+        here.
       </p>
       <FoundForm x={mines.data} busy={act.isPending} onAct={(a) => act.mutate(a)} />
       {act.error && (
@@ -593,8 +601,7 @@ function CapitalHistory({ saveId }: { saveId: string }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('group.capital-history', {
     columns,
     data: history.data?.actions ?? [],
     getRowId: (a) => `${a.turn}-${a.kind}-${a.company_id}-${a.proceeds_cents}`,
@@ -670,7 +677,7 @@ function GroupMines({ saveId }: { saveId: string }) {
           </li>
         ))}
       </ul>
-      <Link to={`/game/${saveId}/products/mines`} style={{ fontSize: 13 }}>
+      <Link to={`/game/${saveId}/resources/mines`} style={{ fontSize: 13 }}>
         Open Mines
       </Link>
     </Panel>

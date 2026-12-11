@@ -1,10 +1,11 @@
 import { Alert, Button, Modal, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
-import { Term } from '../components/Term';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import {
   useBackups,
   useDeleteSave,
@@ -13,11 +14,12 @@ import {
   useRestoreBackup,
   useSaves,
   useScenarios,
+  type Backup,
   type Save,
 } from '../hooks/api';
 import { useBackUp } from '../hooks/onboarding';
 import { formatBytes, formatWhen, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 // The saves manager (M7b): open, rename, duplicate, delete, and restore a backup as a new save.
 // Reached from the main menu and the left nav.
@@ -305,60 +307,22 @@ function BackupsDialog({
       {backups.isPending ? (
         <Loading />
       ) : backups.error ? (
-        <LoadError title="Could not list backups" error={backups.error} />
-      ) : backups.data.length === 0 ? (
-        <p className="tst-muted">No backups yet. One is taken every 12 months of play.</p>
+        <LoadError
+          title="Could not list backups"
+          error={backups.error}
+          onRetry={() => void backups.refetch()}
+        />
       ) : (
-        <table className="tst-table" aria-label="Backups" style={{ width: '100%' }}>
-          <thead>
-            <tr>
-              <th>
-                <Term term="turn">Game date</Term>
-              </th>
-              <th>
-                <Term term="backup_kind">Kind</Term>
-              </th>
-              <th>
-                <Term term="backup_taken">Taken</Term>
-              </th>
-              <th>
-                <Term term="size_bytes">Size</Term>
-              </th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {backups.data.map((b) => (
-              <tr key={b.backup_id} data-testid="backup-row">
-                <td className="tst-num">{b.date_label}</td>
-                <td>
-                  {b.kind === 'periodic'
-                    ? 'Periodic'
-                    : b.kind === 'manual'
-                      ? 'Backed up by you'
-                      : 'Before an upgrade'}
-                </td>
-                <td className="tst-num">{formatWhen(b.created)}</td>
-                <td className="tst-num">{formatBytes(b.size_bytes)}</td>
-                <td>
-                  <Button
-                    size="compact-sm"
-                    disabled={restore.isPending}
-                    onClick={() =>
-                      restore.mutate(
-                        { saveId: save.save_id, backupId: b.backup_id },
-                        { onSuccess: onRestored },
-                      )
-                    }
-                    data-testid="restore-backup"
-                  >
-                    Restore as new save
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <BackupsTable
+          backups={backups.data}
+          busy={restore.isPending}
+          onRestore={(b) =>
+            restore.mutate(
+              { saveId: save.save_id, backupId: b.backup_id },
+              { onSuccess: onRestored },
+            )
+          }
+        />
       )}
       {restore.error && (
         <Alert color="red" title="Not restored" mt="sm">
@@ -383,8 +347,7 @@ export function SavesManager({ current }: { current?: string }) {
     [scenarios.data],
   );
   const cols = useMemo(() => columns((id) => names.get(id) ?? humanize(id), setDialog), [names]);
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('saves.saves-manager', {
     columns: cols,
     data: saves.data ?? [],
     getRowId: (s) => s.save_id,
@@ -395,7 +358,14 @@ export function SavesManager({ current }: { current?: string }) {
     setDialog(null);
   };
   if (saves.isPending) return <Loading />;
-  if (saves.error) return <LoadError title="Could not load saves" error={saves.error} />;
+  if (saves.error)
+    return (
+      <LoadError
+        title="Could not load saves"
+        error={saves.error}
+        onRetry={() => void saves.refetch()}
+      />
+    );
   return (
     <>
       {notice && (
@@ -470,19 +440,86 @@ export function SavesManager({ current }: { current?: string }) {
 export function SavesScreen() {
   const { saveId = '' } = useParams();
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <Button component={Link} to="/new" ml="auto" h={36} variant="default">
-            New game
-          </Button>
-        }
-      >
-        Saves
-      </ScreenTitle>
+    <ScreenPage
+      title="Saves"
+      actions={
+        <Button component={Link} to="/new" variant="default">
+          New game
+        </Button>
+      }
+    >
       <Panel>
         <SavesManager current={saveId} />
       </Panel>
-    </>
+    </ScreenPage>
+  );
+}
+
+const backupHelper = createColumnHelper<GameTableFeatures, Backup>();
+const BACKUP_KIND: Record<string, string> = {
+  periodic: 'Periodic',
+  manual: 'Backed up by you',
+};
+
+/** M66: a save's backups, a DataTable like every other. */
+function BackupsTable({
+  backups,
+  busy,
+  onRestore,
+}: {
+  backups: Backup[];
+  busy: boolean;
+  onRestore: (b: Backup) => void;
+}) {
+  const columns = useMemo(
+    () =>
+      backupHelper.columns([
+        backupHelper.accessor('date_label', {
+          id: 'turn',
+          header: 'Game date',
+          cell: (c) => <span className="tst-num">{c.getValue()}</span>,
+        }),
+        backupHelper.accessor((b) => BACKUP_KIND[b.kind] ?? 'Before an upgrade', {
+          id: 'backup_kind',
+          header: 'Kind',
+        }),
+        backupHelper.accessor('created', {
+          id: 'backup_taken',
+          header: 'Taken',
+          cell: (c) => <span className="tst-num">{formatWhen(c.getValue())}</span>,
+        }),
+        backupHelper.accessor('size_bytes', {
+          header: 'Size',
+          cell: (c) => <span className="tst-num">{formatBytes(c.getValue())}</span>,
+        }),
+        backupHelper.display({
+          id: 'restore',
+          header: '',
+          cell: ({ row }) => (
+            <Button
+              size="compact-sm"
+              disabled={busy}
+              onClick={() => onRestore(row.original)}
+              data-testid="restore-backup"
+            >
+              Restore as new save
+            </Button>
+          ),
+        }),
+      ]),
+    [busy, onRestore],
+  );
+  const table = useGameTable('saves.backups', {
+    columns,
+    data: backups,
+    getRowId: (b) => String(b.backup_id),
+  });
+  return (
+    <DataTable
+      table={table}
+      label="Backups"
+      rowTestId="backup-row"
+      empty="No backups yet. One is taken every 12 months of play."
+    />
   );
 }

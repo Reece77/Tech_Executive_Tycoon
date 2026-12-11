@@ -129,6 +129,9 @@ def career_out(state: GameState, person_id: int, data: LoadedData) -> CareerOut:
         raise_asked_turn=asked,
         approach_id=approach.id if approach is not None else None,
         occasions=occasions,
+        equity_options_bp=list(b.careers.contract.equity_bp),
+        term_options=list(b.careers.contract.terms),
+        default_term=b.careers.contract.default_term,
     )
 
 

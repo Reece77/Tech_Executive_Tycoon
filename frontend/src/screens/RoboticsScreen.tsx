@@ -4,15 +4,17 @@
 // robots installed in the player's assembly and vehicle plants with the conversion cost a unit
 // before and after. No game values are computed here: figures are formatted.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
-  pct,
   useInstallRobots,
   useRobotics,
   useSetHumanoidSpec,
@@ -22,8 +24,8 @@ import {
   type RobotRegion,
   type Robotics,
 } from '../hooks/robotics';
-import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoney, formatPercent } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const regionHelper = createColumnHelper<GameTableFeatures, RobotRegion>();
 const makerHelper = createColumnHelper<GameTableFeatures, RobotMaker>();
@@ -39,23 +41,17 @@ export function RoboticsScreen() {
   const { saveId = '' } = useParams();
   const q = useRobotics(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load robotics" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load robotics" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <RoboticsBody saveId={saveId} r={q.data} />;
 }
 
 function RoboticsBody({ saveId, r }: { saveId: string; r: Robotics }) {
   const h = r.humanoids;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            <Term term="robotics.scale">{r.scale_basis}</Term>
-          </span>
-        }
-      >
-        Robotics
-      </ScreenTitle>
+    <ScreenPage subtitle={<Term term="robotics.scale">{r.scale_basis}</Term>}>
       <Panel title="Markets" testId="robotics-regions">
         <p style={{ margin: '0 0 8px' }}>
           A robot {formatMoney(Math.round(r.options.robot_cents))}, installed{' '}
@@ -74,9 +70,9 @@ function RoboticsBody({ saveId, r }: { saveId: string; r: Robotics }) {
             <>
               <Term term="robotics.actuators">Actuators</Term>{' '}
               {formatMoney(Math.round(h.actuator_cents))} a robot (index{' '}
-              {h.actuator_index.toFixed(2)}
+              {formatCount(h.actuator_index, 2)}
               ); best <Term term="robotics.capability">capability</Term>{' '}
-              {h.best_capability.toFixed(0)}.{h.homes_open ? ' Homes buy humanoids now.' : ''}
+              {formatCount(h.best_capability)}.{h.homes_open ? ' Homes buy humanoids now.' : ''}
             </>
           )}
         </p>
@@ -92,15 +88,11 @@ function RoboticsBody({ saveId, r }: { saveId: string; r: Robotics }) {
       </Panel>
       <Panel title="Your robot lines" testId="robotics-lines">
         <LineTable saveId={saveId} r={r} />
-        <p className="tst-muted" style={{ fontSize: 13 }}>
-          Make a robot line from Products (Industrial robots, or Humanoid robots once their era
-          arrives) and assemble it in an assembly plant or under a contract from Hardware.
-        </p>
       </Panel>
       <Panel title="Plant automation" testId="robotics-plants">
         <PlantTable saveId={saveId} r={r} />
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -112,30 +104,29 @@ function RegionTable({ r }: { r: Robotics }) {
         regionHelper.accessor('installations_year', {
           header: 'Robots a year',
           meta: { term: 'robotics.installations' },
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         regionHelper.accessor('game_installations_year', {
           header: 'In the game',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         regionHelper.accessor('density', {
           header: 'Density',
           meta: { term: 'robotics.density' },
-          cell: (c) => (c.getValue() == null ? '—' : Math.round(c.getValue() ?? 0).toString()),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         regionHelper.accessor('labour_cents_hour', {
           header: 'Labour an hour',
-          cell: (c) => formatMoney(Math.round(c.getValue())),
+          cell: (c) => <MoneyCell cents={Math.round(c.getValue())} form="cents" />,
         }),
         regionHelper.accessor('humanoid_adoption', {
           header: 'Humanoid adoption',
-          cell: (c) => (c.getValue() > 0 ? pct(c.getValue(), 2) : '—'),
+          cell: (c) => <PercentCell share={c.getValue() > 0 ? c.getValue() : null} digits={2} />,
         }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('robotics.region-table', {
     columns,
     data: r.regions,
     getRowId: (x) => x.region,
@@ -157,27 +148,33 @@ function MakerTable({ r }: { r: Robotics }) {
           header: 'Price',
           cell: (c) => {
             const p = c.getValue();
-            return p == null ? 'not selling' : formatMoneyShort(p);
+            return p == null ? 'not selling' : <MoneyCell cents={p} form="short" />;
           },
         }),
         makerHelper.accessor(
           (m) =>
             m.shares
               .filter((s) => s.share >= 0.005)
-              .map((s) => `${s.region.replaceAll('_', ' ')} ${pct(s.share, 0)}`)
+              .map((s) => `${s.region_label} ${formatPercent(s.share, 0)}`)
               .join(', ') || '—',
           { id: 'shares', header: 'Shares of served buyers' },
         ),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('robotics.maker-table', {
     columns,
     data: r.makers,
     getRowId: (m) => String(m.company_id),
   });
-  return <DataTable table={table} label="Robot makers" rowTestId="robot-maker-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Robot makers"
+      rowTestId="robot-maker-row"
+      filter={{ placeholder: 'Maker or line  ( / )' }}
+    />
+  );
 }
 
 function LineTable({ saveId, r }: { saveId: string; r: Robotics }) {
@@ -190,19 +187,22 @@ function LineTable({ saveId, r }: { saveId: string; r: Robotics }) {
           cell: (c) => CATEGORY[c.getValue()] ?? c.getValue(),
         }),
         lineHelper.accessor('status', { header: 'Status' }),
-        lineHelper.accessor('quality', { header: 'Quality', cell: (c) => c.getValue().toFixed(0) }),
+        lineHelper.accessor('quality', {
+          header: 'Quality',
+          cell: (c) => <NumberCell value={c.getValue()} />,
+        }),
         lineHelper.accessor('capability', {
           header: 'Capability',
           meta: { term: 'robotics.capability' },
-          cell: (c) => (c.getValue() == null ? '—' : (c.getValue() ?? 0).toFixed(0)),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         lineHelper.accessor('customers', {
           header: 'Customers',
-          cell: (c) => c.getValue().toFixed(0),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         lineHelper.accessor('unit_cost_cents', {
           header: 'Materials a unit',
-          cell: (c) => formatMoney(Math.round(c.getValue())),
+          cell: (c) => <MoneyCell cents={Math.round(c.getValue())} form="cents" />,
         }),
         lineHelper.display({
           id: 'design',
@@ -217,14 +217,27 @@ function LineTable({ saveId, r }: { saveId: string; r: Robotics }) {
       ]),
     [saveId, r],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('robotics.line-table', {
     columns,
     data: r.lines,
     getRowId: (l) => String(l.product_id),
   });
-  if (r.lines.length === 0) return <p className="tst-muted">You make no robots yet.</p>;
-  return <DataTable table={table} label="Your robot lines" rowTestId="robot-line-row" />;
+  const how =
+    'Make a robot line from Products (Industrial robots, or Humanoid robots once their era arrives) and assemble it in an assembly plant or under a contract from Hardware.';
+  if (r.lines.length === 0)
+    return (
+      <EmptyState title="No robot lines yet" testId="robotics-lines-empty">
+        {how}
+      </EmptyState>
+    );
+  return (
+    <>
+      <DataTable table={table} label="Your robot lines" rowTestId="robot-line-row" />
+      <p className="tst-muted" style={{ fontSize: 13 }}>
+        {how}
+      </p>
+    </>
+  );
 }
 
 function HumanoidDesign({ saveId, r, line }: { saveId: string; r: Robotics; line: RobotLine }) {
@@ -279,24 +292,20 @@ function PlantTable({ saveId, r }: { saveId: string; r: Robotics }) {
     () =>
       plantHelper.columns([
         plantHelper.accessor('name', { header: 'Plant' }),
-        plantHelper.accessor('region', {
-          header: 'Region',
-          cell: (c) => c.getValue().replaceAll('_', ' '),
-        }),
+        plantHelper.accessor('region_label', { id: 'region', header: 'Region' }),
         plantHelper.accessor('robots', {
           header: 'Robots',
-          cell: (c) =>
-            `${c.getValue().toLocaleString()} of ${c.row.original.max_robots.toLocaleString()}`,
+          cell: (c) => `${formatCount(c.getValue())} of ${formatCount(c.row.original.max_robots)}`,
         }),
         plantHelper.accessor('level', {
           header: 'Automation',
           meta: { term: 'robotics.automation' },
-          cell: (c) => pct(c.getValue(), 0),
+          cell: (c) => <PercentCell share={c.getValue()} digits={0} />,
         }),
         plantHelper.accessor((p) => p.cost_without.total_cents, {
           id: 'without',
           header: 'Cost a unit, no robots',
-          cell: (c) => formatMoney(Math.round(c.getValue())),
+          cell: (c) => <MoneyCell cents={Math.round(c.getValue())} form="cents" />,
         }),
         plantHelper.accessor((p) => p.cost_with.total_cents, {
           id: 'with',
@@ -320,14 +329,17 @@ function PlantTable({ saveId, r }: { saveId: string; r: Robotics }) {
       ]),
     [saveId, r],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('robotics.plant-table', {
     columns,
     data: r.plants,
     getRowId: (p) => String(p.facility_id),
   });
   if (r.plants.length === 0)
-    return <p className="tst-muted">You own no assembly or vehicle plants to automate.</p>;
+    return (
+      <EmptyState title="No plants to automate yet" testId="robotics-plants-empty">
+        Robots go into your assembly and vehicle plants, built from Hardware and Vehicles.
+      </EmptyState>
+    );
   return <DataTable table={table} label="Plant automation" rowTestId="plant-automation-row" />;
 }
 

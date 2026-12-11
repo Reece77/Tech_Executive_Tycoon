@@ -2,13 +2,14 @@
 // lately, and the search-by-interest filter for searches and hiring plans. Values and the
 // reasons Replace is not offered come from the API.
 import { Alert, Button, NativeSelect } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import type { NewGameMeta } from '../hooks/api';
 import { useReplace, useReplaceable, type Replaceable } from '../hooks/press';
 import { humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
 import { Term } from './Term';
@@ -73,8 +74,7 @@ export function ReplaceBody({ saveId, rows }: { saveId: string; rows: Replaceabl
       ]),
     [saveId, replace],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('replace-panel.replace-body', {
     columns,
     data: rows,
     getRowId: (r) => String(r.person_id),

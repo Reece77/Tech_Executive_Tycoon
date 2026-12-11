@@ -1,7 +1,9 @@
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import type { City } from '../hooks/api';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
+import { NumberCell, RatioCell } from './Cells';
 import { DataTable } from './DataTable';
 
 const helper = createColumnHelper<GameTableFeatures, City>();
@@ -26,13 +28,13 @@ export function CitiesTable({ cities }: { cities: City[] }) {
           header: 'Salary',
           meta: { term: 'geo.salary_index' },
           sortFn: 'basic',
-          cell: ({ getValue }) => <span className="tst-num">×{getValue().toFixed(2)}</span>,
+          cell: ({ getValue }) => <RatioCell value={getValue()} />,
         }),
         helper.accessor('rent_index', {
           header: 'Rent',
           meta: { term: 'geo.rent_index' },
           sortFn: 'basic',
-          cell: ({ getValue }) => <span className="tst-num">×{getValue().toFixed(2)}</span>,
+          cell: ({ getValue }) => <RatioCell value={getValue()} />,
         }),
         helper.display({
           id: 'talent',
@@ -45,16 +47,15 @@ export function CitiesTable({ cities }: { cities: City[] }) {
           header: 'Your people',
           meta: { term: 'geo.people' },
           sortFn: 'basic',
-          cell: ({ getValue }) => <span className="tst-num">{getValue()}</span>,
+          cell: ({ getValue }) => <NumberCell value={getValue()} />,
         }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('offices.cities', {
     columns,
     data: cities,
     getRowId: (c) => c.key,
   });
-  return <DataTable table={table} label="Cities" rowTestId="city-row" />;
+  return <DataTable table={table} label="Cities" rowTestId="city-row" filter={{}} />;
 }

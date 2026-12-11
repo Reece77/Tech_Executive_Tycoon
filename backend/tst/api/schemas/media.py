@@ -47,6 +47,9 @@ class TitleOut(BaseModel):
     quality: float | None = Field(description="Its quality multiplier, shown from release")
     revenue_cents: int = Field(description="Booked (licences, box office, sales, in-app)")
     attributed_cents: int = Field(description="Its share of its own service's revenue (shown)")
+    total_revenue_cents: int = Field(
+        description="Revenue plus the attributed share: what Studio shows (M66)"
+    )
     players: float = Field(description="A free-to-play game's current players, millions")
     earned_back: bool
 

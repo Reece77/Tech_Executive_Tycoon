@@ -21,7 +21,9 @@ import {
 } from '../lib/table';
 import { filterText, queryWords, rowMatches } from '../lib/tableFilter';
 import type { TableViewsApi } from '../hooks/useTableViews';
+import { viewsOf } from '../hooks/useGameTable';
 import { ColumnsMenu } from './ColumnsMenu';
+import { EmptyState } from './ScreenState';
 import { Term } from './Term';
 import { ViewsMenu } from './ViewsMenu';
 
@@ -153,10 +155,16 @@ export function DataTable<T extends RowData>({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td className="tst-muted" colSpan={columns}>
-                {words.length > 0 && allRows.length > 0
-                  ? `No rows match “${query.trim()}”.`
-                  : (empty ?? 'Nothing to show.')}
+              <td colSpan={columns}>
+                {/* M66: the shared empty state, inside the table */}
+                <EmptyState
+                  title={
+                    words.length > 0 && allRows.length > 0
+                      ? `No rows match “${query.trim()}”.`
+                      : (empty ?? 'Nothing to show yet.')
+                  }
+                  testId="table-empty"
+                />
               </td>
             </tr>
           ) : (
@@ -193,8 +201,10 @@ export function DataTable<T extends RowData>({
       </table>
     </div>
   );
-  const chooser = views ? (
-    <ViewsMenu table={table} views={views} label={label} />
+  // M66: a table made by useGameTable brings its saved views with it.
+  const savedViews = views ?? viewsOf(table);
+  const chooser = savedViews ? (
+    <ViewsMenu table={table} views={savedViews} label={label} />
   ) : columnsMenu ? (
     <ColumnsMenu table={table} label={label} />
   ) : null;

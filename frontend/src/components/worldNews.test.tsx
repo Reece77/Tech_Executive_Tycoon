@@ -2,6 +2,7 @@
 // answers. The screens show what the API sends: links to each company, a cost band (never a
 // cost position), and estimated ranges for a private company.
 import { MantineProvider } from '@mantine/core';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -13,7 +14,9 @@ import { WorldCompanyPanel } from './WorldCompanyPanel';
 function render(node: ReactNode): string {
   return renderToStaticMarkup(
     <MantineProvider>
-      <MemoryRouter>{node}</MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>{node}</MemoryRouter>
+      </QueryClientProvider>
     </MantineProvider>,
   );
 }
@@ -109,7 +112,7 @@ describe('A chain company page', () => {
     expect(html).toContain('202,500 t');
     expect(html).toContain('Middle');
     expect(html).toContain('estimated: private');
-    expect(html).toContain('/game/s/competitors/world-news?company=47');
+    expect(html).toContain('/game/s/competitors/news?company=47');
   });
 });
 
@@ -117,15 +120,17 @@ describe('World news paging (M30)', () => {
   it('offers the older items the server holds', () => {
     const html = renderToStaticMarkup(
       <MantineProvider>
-        <MemoryRouter>
-          <WorldNewsBody
-            saveId="s"
-            n={{ ...NEWS, total: NEWS.items.length + 150 }}
-            params={new URLSearchParams()}
-            onSet={() => {}}
-            onMore={() => {}}
-          />
-        </MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <WorldNewsBody
+              saveId="s"
+              n={{ ...NEWS, total: NEWS.items.length + 150 }}
+              params={new URLSearchParams()}
+              onSet={() => {}}
+              onMore={() => {}}
+            />
+          </MemoryRouter>
+        </QueryClientProvider>
       </MantineProvider>,
     );
     expect(html).toContain(`${NEWS.items.length + 150} items`);

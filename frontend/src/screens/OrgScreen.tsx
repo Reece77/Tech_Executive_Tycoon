@@ -1,7 +1,8 @@
 import { ChemistryPanel } from '../components/ChemistryTable';
 import { TeamMoodLine } from '../components/Relationships';
 import { Alert, Button, Menu, NativeSelect } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState, type DragEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -12,7 +13,8 @@ import { WorksOn } from '../components/WorksOn';
 import { ChangeDialog, type Pending } from '../components/OrgChangeDialog';
 import { ScaleupPanels } from '../components/ScaleupPanels';
 import { AcquiredBadge } from '../components/AcquiredBadge';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { OrgBrands } from './finance/DealsTab';
 import {
   useOrg,
@@ -27,7 +29,7 @@ import {
 } from '../hooks/api';
 import { humanize } from '../lib/format';
 import { MANAGER_LABELS, POLICY_LABELS, type UnitKind } from '../lib/org';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const ROOT = 'root'; // selection key of the company root (unit_id null)
 const DRAG_PERSON = 'application/x-tst-person';
@@ -44,7 +46,18 @@ export function OrgScreen() {
   const meta = useOrgMeta();
   const people = usePeople(saveId);
   const error = org.error ?? meta.error ?? people.error;
-  if (error) return <LoadError title="Could not load the org" error={error} />;
+  if (error)
+    return (
+      <LoadError
+        title="Could not load the org"
+        error={error}
+        onRetry={() => {
+          void org.refetch();
+          void meta.refetch();
+          void people.refetch();
+        }}
+      />
+    );
   if (!org.data || !meta.data || !people.data) return <Loading />;
   return <OrgBody saveId={saveId} org={org.data} meta={meta.data} people={people.data} />;
 }
@@ -164,97 +177,91 @@ function OrgBody({
   const unitCount = org.units.length - 1;
 
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <>
-            <span className="tst-muted" style={{ fontSize: 13 }} data-testid="org-summary">
-              {org.headcount} people · {unitCount} {unitCount === 1 ? 'unit' : 'units'} ·{' '}
-              {org.managers_over_span} {org.managers_over_span === 1 ? 'manager' : 'managers'} over
-              span
-            </span>
-            <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginLeft: 'auto' }}>
-              <Button
-                variant="default"
-                h={36}
-                data-testid="new-team"
-                onClick={() =>
-                  open({
-                    change: {
-                      change: 'create_unit',
-                      kind: 'team',
-                      name: '',
-                      parent_id:
-                        unit.kind === 'department' || unit.kind === 'division'
-                          ? unit.unit_id
-                          : null,
-                    },
-                    title: 'New team',
-                    confirmLabel: 'Create team',
-                    nameInput: true,
-                  })
-                }
-              >
-                New team · {costs.create_unit}
-              </Button>
-              {org.departments_unlocked && (
-                <Button
-                  variant="default"
-                  h={36}
-                  data-testid="new-department"
-                  onClick={() =>
-                    open({
-                      change: {
-                        change: 'create_unit',
-                        kind: 'department',
-                        name: '',
-                        parent_id: unit.kind === 'division' ? unit.unit_id : null,
-                      },
-                      title: 'New department',
-                      confirmLabel: 'Create department',
-                      nameInput: true,
-                    })
-                  }
-                >
-                  New department · {costs.create_unit}
-                </Button>
-              )}
-              {org.divisions_unlocked && (
-                <Button
-                  variant="default"
-                  h={36}
-                  data-testid="new-division"
-                  onClick={() =>
-                    open({
-                      change: { change: 'create_unit', kind: 'division', name: '' },
-                      title: 'New division',
-                      subtitle:
-                        'A division has a president and its own P&L. Move departments and teams into it.',
-                      confirmLabel: 'Create division',
-                      nameInput: true,
-                    })
-                  }
-                >
-                  New division · {costs.create_unit}
-                </Button>
-              )}
-            </span>
-          </>
-        }
-      >
-        Org
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <span data-testid="org-summary">
+          {org.headcount} people · {unitCount} {unitCount === 1 ? 'unit' : 'units'} ·{' '}
+          {org.managers_over_span} {org.managers_over_span === 1 ? 'manager' : 'managers'} over span
+        </span>
+      }
+      actions={
+        <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <Button
+            variant="default"
+            h={36}
+            data-testid="new-team"
+            onClick={() =>
+              open({
+                change: {
+                  change: 'create_unit',
+                  kind: 'team',
+                  name: '',
+                  parent_id:
+                    unit.kind === 'department' || unit.kind === 'division' ? unit.unit_id : null,
+                },
+                title: 'New team',
+                confirmLabel: 'Create team',
+                nameInput: true,
+              })
+            }
+          >
+            New team · {costs.create_unit}
+          </Button>
+          {org.departments_unlocked && (
+            <Button
+              variant="default"
+              h={36}
+              data-testid="new-department"
+              onClick={() =>
+                open({
+                  change: {
+                    change: 'create_unit',
+                    kind: 'department',
+                    name: '',
+                    parent_id: unit.kind === 'division' ? unit.unit_id : null,
+                  },
+                  title: 'New department',
+                  confirmLabel: 'Create department',
+                  nameInput: true,
+                })
+              }
+            >
+              New department · {costs.create_unit}
+            </Button>
+          )}
+          {org.divisions_unlocked && (
+            <Button
+              variant="default"
+              h={36}
+              data-testid="new-division"
+              onClick={() =>
+                open({
+                  change: { change: 'create_unit', kind: 'division', name: '' },
+                  title: 'New division',
+                  subtitle:
+                    'A division has a president and its own P&L. Move departments and teams into it.',
+                  confirmLabel: 'Create division',
+                  nameInput: true,
+                })
+              }
+            >
+              New division · {costs.create_unit}
+            </Button>
+          )}
+        </span>
+      }
+      tabTestIds={{ 'org/offices': 'offices-link' }}
+      keepTabs={['org/offices']}
+      testId="org-page"
+    >
       <OrgBrands saveId={saveId} />
-      <p className="tst-muted" style={{ margin: '-6px 0 0', fontSize: 12 }} data-testid="org-help">
+      <p className="tst-muted" style={{ margin: 0, fontSize: 12 }} data-testid="org-help">
         {org.departments_unlocked
           ? `Departments unlocked at ${meta.department_unlock_headcount} staff. `
           : `Departments unlock at ${meta.department_unlock_headcount} staff (you have ${org.headcount}) or once the company is venture-backed. `}
         Drag a person onto a unit to move them, or drag a team onto a department or division. Every
         change shows its morale cost before you confirm. Numbers after an action are its energy
-        cost.{' '}
-        <Link to={`/game/${saveId}/org/offices`} data-testid="offices-link">
-          Offices and cities
-        </Link>
+        cost.
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
         <section
@@ -340,7 +347,7 @@ function OrgBody({
           }}
         />
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -487,8 +494,7 @@ function UnitPanel({
       ]),
     [personHref, destinations, onChange, movePerson, costs.move_person, isRoot],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('org.unit-panel', {
     columns,
     data: members,
     getRowId: (m) => String(m.person_id),
@@ -689,6 +695,7 @@ function UnitPanel({
         table={table}
         label={`Members of ${unit.name}`}
         rowTestId="member-row"
+        filter={{}}
         empty="No members yet."
         rowProps={(m) =>
           m.is_founder

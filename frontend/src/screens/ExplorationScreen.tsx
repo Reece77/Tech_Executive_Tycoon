@@ -1,9 +1,12 @@
 import { Alert, Button, Modal, NumberInput, Progress, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
+import { MoneyCell, NumberCell } from '../components/Cells';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Explain } from '../components/Explain';
 import { Term } from '../components/Term';
 import {
@@ -16,8 +19,8 @@ import {
   type StageName,
 } from '../hooks/exploration';
 import { formatGrade, formatRange } from '../lib/exploration';
-import { formatMoneyWhole, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoneyWhole, formatPercent, humanize } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const projectHelper = createColumnHelper<GameTableFeatures, ExplorationProject>();
 const holeHelper = createColumnHelper<GameTableFeatures, ExplorationProject['holes'][number]>();
@@ -35,7 +38,13 @@ export function ExplorationScreen() {
   const exploration = useExploration(saveId);
   if (exploration.isPending) return <Loading />;
   if (exploration.error) {
-    return <LoadError title="Could not load exploration" error={exploration.error} />;
+    return (
+      <LoadError
+        title="Could not load exploration"
+        error={exploration.error}
+        onRetry={() => void exploration.refetch()}
+      />
+    );
   }
   return <Body saveId={saveId} x={exploration.data} />;
 }
@@ -59,41 +68,44 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
   const project = x.projects.find((p) => p.id === selected) ?? x.projects[0] ?? null;
   const running = x.desk_studies.filter((s) => !s.done && s.region === region);
   return (
-    <>
-      <div style={{ display: 'flex', gap: 12, fontSize: 13 }}>
-        <Link to={`/game/${saveId}/products`} style={{ textDecoration: 'none' }}>
-          ← Products
-        </Link>
-        <Link
-          to={`/game/${saveId}/products/mines`}
-          style={{ textDecoration: 'none' }}
-          data-testid="mines-link"
-        >
-          Mines
-        </Link>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Exploration</h1>
-        <span className="tst-muted" style={{ fontSize: 13 }} data-testid="explorer-line">
-          {explorer
-            ? `${explorer.name}: ${explorer.geologists} geologist${explorer.geologists === 1 ? '' : 's'}, ${explorer.busy} busy`
-            : ''}
-          {explorer && explorer.gate.length > 0 ? ` · ${explorer.gate.join('; ')}` : ''}
-        </span>
-        {x.gate_how && (
-          <span className="tst-muted" style={{ fontSize: 12 }} data-testid="gate-how">
-            How: {x.gate_how}
+    <ScreenPage
+      tabTestIds={{ 'resources/mines': 'mines-link' }}
+      subtitle={
+        <>
+          <span data-testid="explorer-line">
+            {explorer
+              ? `${explorer.name}: ${explorer.geologists} geologist${explorer.geologists === 1 ? '' : 's'}, ${explorer.busy} busy`
+              : ''}
+            {explorer && explorer.gate.length > 0 ? ` · ${explorer.gate.join('; ')}` : ''}
           </span>
-        )}
-        <span className="tst-muted" style={{ fontSize: 12 }}>
-          Every <Term term="exploration.range">estimate</Term> is a range at{' '}
-          {Math.round(x.confidence * 100)}% confidence; the truth is never shown.
-        </span>
-      </div>
+          {x.gate_how && <span data-testid="gate-how"> · How: {x.gate_how}</span>}
+        </>
+      }
+      testId="exploration-page"
+    >
       {act.error && (
         <Alert color="warn" data-testid="exploration-error">
           {act.error.message}
         </Alert>
+      )}
+      <Panel title="Your blocks and projects" testId="projects-panel">
+        <p className="tst-muted" style={{ fontSize: 12, marginTop: 0 }}>
+          Every block your group holds, across all regions, with its next step. Pick one to open it
+          and show its region on the map. Every <Term term="exploration.range">estimate</Term> is a
+          range at {formatPercent(x.confidence, 0)} confidence; the truth is never shown.
+        </p>
+        <ProjectsTable
+          projects={x.projects}
+          regions={x.regions}
+          onSelect={(id) => {
+            setSelected(id);
+            const p = x.projects.find((q) => q.id === id);
+            if (p) setRegion(p.region);
+          }}
+        />
+      </Panel>
+      {project && (
+        <ProjectPanel key={project.id} p={project} x={x} busy={act.isPending} onAct={run} />
       )}
       <Panel
         title="Region map"
@@ -135,8 +147,11 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
             style={{ fontSize: 12, marginTop: 0 }}
             data-testid="region-facts"
           >
-            Prospectivity for {humanize(commodity)}: {info.prospectivity[commodity]?.toFixed(2)} (
-            {info.basis[commodity]}). Licence {formatMoneyWhole(info.licence_fee_cents)}, survey{' '}
+            Prospectivity for {humanize(commodity)}:{' '}
+            {info.prospectivity[commodity] === undefined
+              ? ''
+              : formatCount(info.prospectivity[commodity], 2)}{' '}
+            ({info.basis[commodity]}). Licence {formatMoneyWhole(info.licence_fee_cents)}, survey{' '}
             {formatMoneyWhole(info.survey_cost_cents)}, holes{' '}
             {formatMoneyWhole(info.hole_cost_low_cents)}–
             {formatMoneyWhole(info.hole_cost_high_cents)}, permits {info.permit_years_low}–
@@ -180,25 +195,7 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
           }}
         />
       )}
-      <Panel title="Your blocks and projects" testId="projects-panel">
-        <p className="tst-muted" style={{ fontSize: 12, marginTop: 0 }}>
-          Every block your group holds, across all regions, with its next step. Pick one to open it
-          and show its region on the map.
-        </p>
-        <ProjectsTable
-          projects={x.projects}
-          regions={x.regions}
-          onSelect={(id) => {
-            setSelected(id);
-            const p = x.projects.find((q) => q.id === id);
-            if (p) setRegion(p.region);
-          }}
-        />
-      </Panel>
-      {project && (
-        <ProjectPanel key={project.id} p={project} x={x} busy={act.isPending} onAct={run} />
-      )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -239,7 +236,8 @@ function BlockGrid({
             }
             onClick={() => (mine && b.project_id !== null ? onOpen(b.project_id) : onLicence(b))}
             style={{
-              height: 34,
+              height: 24,
+              padding: 0,
               fontSize: 11,
               border: mine ? '2px solid var(--tst-text)' : '1px solid var(--tst-border)',
               background: band ? BAND_COLOR[band] : 'transparent',
@@ -298,13 +296,12 @@ function ProjectsTable({
         projectHelper.accessor('spent_cents', {
           header: 'Spent',
           meta: { term: 'field.spent_cents' },
-          cell: ({ getValue }) => formatMoneyWhole(getValue()),
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
         }),
         projectHelper.accessor('npv_mid_cents', {
           header: 'NPV (mid)',
           meta: { term: 'field.npv_mid_cents' },
-          cell: ({ getValue }) =>
-            getValue() === null ? '—' : formatMoneyWhole(getValue() as number),
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
         }),
         projectHelper.accessor('next_step', {
           header: 'Next step',
@@ -318,13 +315,20 @@ function ProjectsTable({
       ]),
     [onSelect, regions],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('exploration.projects-table', {
     columns,
     data: projects,
     getRowId: (p) => String(p.id),
   });
-  return <DataTable table={table} label="Projects" rowTestId="project-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Projects"
+      rowTestId="project-row"
+      filter={{}}
+      empty="No blocks yet: click a free block on the region map below to licence it"
+    />
+  );
 }
 
 const NEXT_STAGES: StageName[] = [
@@ -373,7 +377,7 @@ function ProjectPanel({
               term="exploration.reading"
               value={
                 p.reading
-                  ? `${p.reading} anomaly${p.kind ? `, ${humanize(p.kind)}` : ''} · ${Math.round((p.deposit_chance_low ?? 0) * 100)}–${Math.round((p.deposit_chance_high ?? 0) * 100)}% chance of a deposit`
+                  ? `${p.reading} anomaly${p.kind ? `, ${humanize(p.kind)}` : ''} · ${formatCount((p.deposit_chance_low ?? 0) * 100)}–${formatPercent(p.deposit_chance_high ?? 0, 0)} chance of a deposit`
                   : '—'
               }
             />
@@ -393,7 +397,7 @@ function ProjectPanel({
               term="exploration.category"
               value={
                 p.category && p.est_tonnage_mt && p.est_grade
-                  ? `${p.category}: ${formatRange(p.est_tonnage_mt, (v) => `${v.toFixed(1)} Mt`)} at ${formatRange(p.est_grade, grade)}`
+                  ? `${p.category}: ${formatRange(p.est_tonnage_mt, (v) => `${formatCount(v, 1)} Mt`)} at ${formatRange(p.est_grade, grade)}`
                   : '—'
               }
             />
@@ -401,7 +405,7 @@ function ProjectPanel({
               label={p.level ? `${humanize(p.level)} study` : 'Feasibility'}
               value={
                 p.npv_mid_cents !== null
-                  ? `NPV ${formatMoneyWhole(p.npv_low_cents ?? 0)} to ${formatMoneyWhole(p.npv_high_cents ?? 0)} (mid ${formatMoneyWhole(p.npv_mid_cents)})${p.capex_usd ? `; capex $${(p.capex_usd.low / 1e6).toFixed(0)}–${(p.capex_usd.high / 1e6).toFixed(0)}M` : ''}`
+                  ? `NPV ${formatMoneyWhole(p.npv_low_cents ?? 0)} to ${formatMoneyWhole(p.npv_high_cents ?? 0)} (mid ${formatMoneyWhole(p.npv_mid_cents)})${p.capex_usd ? `; capex $${formatCount(p.capex_usd.low / 1e6)}–${formatCount(p.capex_usd.high / 1e6)}M` : ''}`
                   : '—'
               }
               testId="npv-range"
@@ -559,7 +563,11 @@ function HolesTable({ holes, unit }: { holes: ExplorationProject['holes']; unit:
   const columns = useMemo(
     () =>
       holeHelper.columns([
-        holeHelper.accessor('n', { header: 'Hole', meta: { term: 'field.n' } }),
+        holeHelper.accessor('n', {
+          header: 'Hole',
+          meta: { term: 'field.n' },
+          cell: ({ getValue }) => <NumberCell value={getValue()} />,
+        }),
         holeHelper.accessor('assay', {
           header: 'Assay',
           meta: { term: 'field.assay' },
@@ -567,19 +575,24 @@ function HolesTable({ holes, unit }: { holes: ExplorationProject['holes']; unit:
         }),
         holeHelper.accessor('cost_cents', {
           header: 'Cost',
-
-          cell: ({ getValue }) => formatMoneyWhole(getValue()),
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
         }),
       ]),
     [unit],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('exploration.holes-table', {
     columns,
     data: holes,
     getRowId: (h) => String(h.n),
   });
-  return <DataTable table={table} label="Drill holes" rowTestId="hole-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Drill holes"
+      rowTestId="hole-row"
+      empty="No holes drilled yet"
+    />
+  );
 }
 
 /** The progress line toward the next resource category (M23c): holes drilled against the

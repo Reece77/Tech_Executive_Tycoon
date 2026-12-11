@@ -1,10 +1,12 @@
+import { FINANCE_TAB_HOMES } from '../lib/nav';
 import { Button, NativeSelect } from '@mantine/core';
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { EventCard } from '../components/EventCard';
 import { KindBadge } from '../components/KindBadge';
 import { ApproachPanel } from './CompetitorsScreen';
-import { LoadError, Loading, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import {
   useEventItem,
   useInboxItem,
@@ -91,7 +93,14 @@ export function InboxScreen() {
   const pinned = useInboxItem(saveId, selectedId, !inbox.isPending && !onPage);
 
   if (inbox.isPending) return <Loading />;
-  if (inbox.error) return <LoadError title="Could not load the inbox" error={inbox.error} />;
+  if (inbox.error)
+    return (
+      <LoadError
+        title="Could not load the inbox"
+        error={inbox.error}
+        onRetry={() => void inbox.refetch()}
+      />
+    );
 
   const items = inbox.data.items;
   const selected =
@@ -105,100 +114,79 @@ export function InboxScreen() {
   };
 
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <>
-            <span className="tst-muted" style={{ fontSize: 13 }} data-testid="inbox-unread">
-              {inbox.data.unread} unread{overview.data ? ` · ${overview.data.date_label}` : ''}
-            </span>
-            <Button
-              size="compact-sm"
-              variant="subtle"
-              disabled={inbox.data.unread === 0}
-              loading={bulk.isPending && bulk.variables === 'read-all'}
-              onClick={() => bulk.mutate('read-all')}
-              data-testid="inbox-read-all"
-            >
-              Mark all as read
-            </Button>
-            <Button
-              size="compact-sm"
-              variant="subtle"
-              disabled={filter === 'archived'}
-              loading={bulk.isPending && bulk.variables === 'archive-read'}
-              onClick={() => bulk.mutate('archive-read')}
-              data-testid="inbox-archive-read"
-            >
-              Archive all read
-            </Button>
-            <div
-              role="group"
-              aria-label="Filter messages"
-              style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}
-            >
-              {FILTERS.map((f) => (
-                <Button
-                  key={f.key}
-                  size="sm"
-                  h={36}
-                  variant="default"
-                  fw={filter === f.key ? 600 : 400}
-                  styles={{
-                    root: {
-                      background: filter === f.key ? 'var(--tst-panel-active)' : 'transparent',
-                      color: filter === f.key ? 'var(--tst-text)' : 'var(--tst-text-2)',
-                    },
-                  }}
-                  aria-pressed={filter === f.key}
-                  onClick={() => {
-                    setFilter(f.key);
-                    setOffset(0);
-                  }}
-                >
-                  {f.label}
-                </Button>
-              ))}
-            </div>
-          </>
-        }
-      >
-        Inbox
-      </ScreenTitle>
-      <div
-        role="tablist"
-        aria-label="Inbox tabs"
-        style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
-      >
-        {tabs.map((t) => (
+    <ScreenPage
+      subtitle={
+        <span data-testid="inbox-unread">
+          {inbox.data.unread} unread{overview.data ? ` · ${overview.data.date_label}` : ''}
+        </span>
+      }
+      tabs={tabs.map((t) => ({ key: t.key, label: t.label, testId: `inbox-tab-${t.key}` }))}
+      activeTab={tab}
+      onSelectTab={(key) => setTab(key as InboxTab)}
+      tabsLabel="Inbox tabs"
+      actions={
+        <>
           <Button
-            key={t.key}
-            role="tab"
-            aria-selected={tab === t.key}
-            size="compact-md"
-            variant={tab === t.key ? 'filled' : 'default'}
-            onClick={() => setTab(t.key)}
-            data-testid={`inbox-tab-${t.key}`}
+            size="compact-sm"
+            variant="subtle"
+            disabled={inbox.data.unread === 0}
+            loading={bulk.isPending && bulk.variables === 'read-all'}
+            onClick={() => bulk.mutate('read-all')}
+            data-testid="inbox-read-all"
           >
-            {t.label}
+            Mark all as read
           </Button>
-        ))}
-        <NativeSelect
-          aria-label="Kind"
-          size="xs"
-          ml="auto"
-          value={kindLabelFilter}
-          onChange={(e) => {
-            setKindLabelFilter(e.currentTarget.value);
-            setOffset(0);
-          }}
-          data={[
-            { value: '', label: 'Every kind' },
-            ...kindChoices().map((c) => ({ value: c.label, label: c.label })),
-          ]}
-          data-testid="inbox-kind"
-        />
-      </div>
+          <Button
+            size="compact-sm"
+            variant="subtle"
+            disabled={filter === 'archived'}
+            loading={bulk.isPending && bulk.variables === 'archive-read'}
+            onClick={() => bulk.mutate('archive-read')}
+            data-testid="inbox-archive-read"
+          >
+            Archive all read
+          </Button>
+          <div role="group" aria-label="Filter messages" style={{ display: 'flex', gap: 8 }}>
+            {FILTERS.map((f) => (
+              <Button
+                key={f.key}
+                size="sm"
+                h={36}
+                variant="default"
+                fw={filter === f.key ? 600 : 400}
+                styles={{
+                  root: {
+                    background: filter === f.key ? 'var(--tst-panel-active)' : 'transparent',
+                    color: filter === f.key ? 'var(--tst-text)' : 'var(--tst-text-2)',
+                  },
+                }}
+                aria-pressed={filter === f.key}
+                onClick={() => {
+                  setFilter(f.key);
+                  setOffset(0);
+                }}
+              >
+                {f.label}
+              </Button>
+            ))}
+          </div>
+          <NativeSelect
+            aria-label="Kind"
+            size="xs"
+            value={kindLabelFilter}
+            onChange={(e) => {
+              setKindLabelFilter(e.currentTarget.value);
+              setOffset(0);
+            }}
+            data={[
+              { value: '', label: 'Every kind' },
+              ...kindChoices().map((c) => ({ value: c.label, label: c.label })),
+            ]}
+            data-testid="inbox-kind"
+          />
+        </>
+      }
+    >
       <EventsHeader saveId={saveId} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
         <section
@@ -207,15 +195,28 @@ export function InboxScreen() {
           style={{ flex: '1 1 420px', padding: 0, overflow: 'hidden' }}
         >
           {items.length === 0 ? (
-            <p className="tst-muted" style={{ margin: 0, padding: 16 }}>
-              {tab === 'needs_you'
-                ? 'Nothing needs you right now.'
-                : filter === 'all'
-                  ? 'Nothing in the inbox. Archived messages are under Archived.'
-                  : filter === 'archived'
-                    ? 'Nothing archived yet.'
-                    : 'No messages match this filter.'}
-            </p>
+            <div style={{ padding: 12 }}>
+              <EmptyState
+                title={
+                  tab === 'needs_you'
+                    ? 'Nothing needs you right now.'
+                    : filter === 'all'
+                      ? 'Nothing in the inbox.'
+                      : filter === 'archived'
+                        ? 'Nothing archived yet.'
+                        : 'No messages match this filter.'
+                }
+                testId="inbox-empty"
+              >
+                {tab === 'needs_you'
+                  ? 'Events to answer, proposals and approaches arrive here as months pass.'
+                  : filter === 'all'
+                    ? 'Archived messages are under Archived.'
+                    : filter === 'archived'
+                      ? 'Read messages archive themselves after a while, or with Archive all read.'
+                      : 'Choose Every kind, or another folder.'}
+              </EmptyState>
+            </div>
           ) : (
             items.map((m) => (
               <button
@@ -313,7 +314,7 @@ export function InboxScreen() {
           />
         )}
       </div>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -524,7 +525,7 @@ function MessageDetail({
         {kindLabel(item.kind) === 'Finance' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/finance/${financeTab(item.kind)}`}
+            to={`/game/${saveId}/${FINANCE_TAB_HOMES[financeTab(item.kind)] ?? 'finance'}`}
             h={44}
             data-testid="view-finance"
           >
@@ -542,19 +543,14 @@ function MessageDetail({
           </Button>
         )}
         {item.link_kind === 'fab' && (
-          <Button
-            component={Link}
-            to={`/game/${saveId}/products/fabs`}
-            h={44}
-            data-testid="view-fabs"
-          >
+          <Button component={Link} to={`/game/${saveId}/chips/fabs`} h={44} data-testid="view-fabs">
             Open Fabs
           </Button>
         )}
         {item.link_kind === 'regulation' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/competitors/regulation`}
+            to={`/game/${saveId}/regulation`}
             h={44}
             data-testid="view-regulation"
           >
@@ -564,7 +560,7 @@ function MessageDetail({
         {item.link_kind === 'studio' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/products/studio`}
+            to={`/game/${saveId}/media/studio`}
             h={44}
             data-testid="view-studio"
           >
@@ -574,7 +570,7 @@ function MessageDetail({
         {item.link_kind === 'platforms' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/competitors/platforms`}
+            to={`/game/${saveId}/platforms`}
             h={44}
             data-testid="view-platforms"
           >
@@ -582,19 +578,14 @@ function MessageDetail({
           </Button>
         )}
         {item.link_kind === 'world' && (
-          <Button
-            component={Link}
-            to={`/game/${saveId}/competitors/world`}
-            h={44}
-            data-testid="view-world"
-          >
+          <Button component={Link} to={`/game/${saveId}/world`} h={44} data-testid="view-world">
             Open World
           </Button>
         )}
         {item.link_kind === 'refinery' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/products/refineries`}
+            to={`/game/${saveId}/resources/refineries`}
             h={44}
             data-testid="view-refineries"
           >
@@ -604,7 +595,7 @@ function MessageDetail({
         {item.link_kind === 'mine' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/products/mines${item.link_id !== null ? `?mine=${item.link_id}` : ''}`}
+            to={`/game/${saveId}/resources/mines${item.link_id !== null ? `?mine=${item.link_id}` : ''}`}
             h={44}
             data-testid="view-mines"
           >
@@ -613,12 +604,7 @@ function MessageDetail({
         )}
         {item.link_kind === 'group' && (
           // M23c: a subsidiary's request for capital is answered on the Group screen
-          <Button
-            component={Link}
-            to={`/game/${saveId}/finance/group`}
-            h={44}
-            data-testid="view-group"
-          >
+          <Button component={Link} to={`/game/${saveId}/group`} h={44} data-testid="view-group">
             {item.kind === 'group_pitch' ? 'Answer it on the Group screen' : 'Open Group'}
           </Button>
         )}
@@ -630,7 +616,7 @@ function MessageDetail({
         {item.link_kind === 'exploration' && (
           <Button
             component={Link}
-            to={`/game/${saveId}/products/exploration${item.link_id !== null ? `?project=${item.link_id}` : ''}`}
+            to={`/game/${saveId}/resources/exploration${item.link_id !== null ? `?project=${item.link_id}` : ''}`}
             h={44}
             data-testid="view-exploration"
           >
@@ -782,7 +768,14 @@ function Fact({
 export function EventRedirect() {
   const { saveId = '', eventId = '' } = useParams();
   const item = useEventItem(saveId, Number(eventId));
-  if (item.error) return <LoadError title="Could not find this event" error={item.error} />;
+  if (item.error)
+    return (
+      <LoadError
+        title="Could not find this event"
+        error={item.error}
+        onRetry={() => void item.refetch()}
+      />
+    );
   if (!item.data) return <Loading />;
   return <Navigate to={`/game/${saveId}/inbox/${item.data.item_id}`} replace />;
 }

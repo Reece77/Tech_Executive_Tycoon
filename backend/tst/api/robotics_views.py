@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Final
 
+from tst.api.labels import humanize, region_label
 from tst.api.schemas.robotics import (
     AnnouncementOut,
     AutomationMonthOut,
@@ -35,6 +36,7 @@ from tst.api.schemas.robotics import (
 )
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn, turn_to_ym
+from tst.sim.data_models import GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.facilities.lifecycle import facility_name
 from tst.sim.group.assets import group_ids
@@ -50,6 +52,12 @@ from tst.sim.vehicles.config import interp
 
 THOUSAND: Final = 1_000  # tunable-exempt: installations are thousands
 VEHICLES: Final = "vehicles"  # tunable-exempt: categories.yaml key of M38's cars
+
+
+def _city_label(data: GameData, key: str) -> str:
+    """robotics.yaml's label for a robotaxi city key (M66: never the key on screen)."""
+    c = file(data).robotaxi.city(key)
+    return c.label if c is not None else humanize(key)
 
 
 def _month(turn: int) -> str:
@@ -125,7 +133,9 @@ def makers_out(state: GameState, data: LoadedData) -> list[RobotMakerOut]:
                 if q.id == p.id:
                     mine[rs.region] = mine.get(rs.region, 0.0) + rs.customers
         shares = [
-            RobotShareOut(region=r, share=mine.get(r, 0.0) / served[r])
+            RobotShareOut(
+                region=r, region_label=region_label(d, r), share=mine.get(r, 0.0) / served[r]
+            )
             for r in d.region_keys
             if served.get(r, 0.0) > 0 and mine.get(r, 0.0) > 0
         ]
@@ -246,6 +256,7 @@ def plants_out(state: GameState, data: LoadedData) -> list[PlantAutomationOut]:
                 name=facility_name(f, b, d),
                 kind=f.kind,
                 region=f.region,
+                region_label=region_label(d, f.region),
                 units_month=f.capacity,
                 robots=robots,
                 own_robots=a.own_robots if a is not None else 0,
@@ -344,6 +355,7 @@ def mobility_out(state: GameState, data: LoadedData) -> MobilityScreenOut:
         RivalServiceOut(
             operator=r.operator,
             city=r.city,
+            city_label=_city_label(d, r.city),
             since=_month(r.since),
             running=r.running,
             fleet=r.fleet,
@@ -402,6 +414,7 @@ def mobility_out(state: GameState, data: LoadedData) -> MobilityScreenOut:
                 facility_id=fac.id,
                 name=facility_name(fac, b, d),
                 city=dp.city,
+                city_label=_city_label(d, dp.city),
                 cars=fac.capacity,
                 status=fac.status,
                 ready=_month(fac.ready_turn),
@@ -412,6 +425,7 @@ def mobility_out(state: GameState, data: LoadedData) -> MobilityScreenOut:
             month=_month(i.turn),
             zone_id=i.zone_id,
             city=i.city,
+            city_label=_city_label(d, i.city),
             serious=i.serious,
             cost_cents=i.cost_cents,
             suspended_until=_month(i.suspended_until) if i.suspended_until is not None else None,

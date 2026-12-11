@@ -84,12 +84,3 @@ export function Panel({
     </section>
   );
 }
-
-export function ScreenTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-      <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>{children}</h1>
-      {aside}
-    </div>
-  );
-}

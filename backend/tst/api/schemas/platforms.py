@@ -77,6 +77,9 @@ class DeviceLineOut(BaseModel):
     previous_name: str | None
     previous_share: float = Field(description="Customers still on the old platform")
     catalogue_points: dict[str, float] = Field(description="Feature points by region (from 2026)")
+    region_labels: dict[str, str] = Field(
+        description="`catalogue_points`' region keys and their labels (M66)"
+    )
 
 
 class ListingOut(BaseModel):

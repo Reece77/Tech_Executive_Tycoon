@@ -21,7 +21,7 @@ export function RivalDealPanel({ saveId, companyId }: { saveId: string; companyI
       <Panel title="Acquisition">
         <p data-testid="deal-status" style={{ margin: 0 }}>
           You own {owned.name} ({owned.mode === 'brand' ? 'kept as a brand' : 'integrated'}).{' '}
-          <Link to={`/game/${saveId}/finance/deals`}>Deals</Link>
+          <Link to={`/game/${saveId}/group/deals`}>Deals</Link>
         </p>
       </Panel>
     ) : null;
@@ -121,7 +121,7 @@ function DealBody({
       )}
       {dealStatus ? (
         <p data-testid="deal-status" style={{ margin: '8px 0 0' }}>
-          Deal {humanize(dealStatus)}. <Link to={`/game/${saveId}/finance/deals`}>Deals</Link>
+          Deal {humanize(dealStatus)}. <Link to={`/game/${saveId}/group/deals`}>Deals</Link>
         </p>
       ) : (
         <div

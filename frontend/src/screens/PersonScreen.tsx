@@ -13,7 +13,8 @@ import { OneToOnePanel } from '../components/OneToOnePanel';
 import { CareerPanel } from '../components/CareerPanel';
 import { MoraleBreakdownPanel, PersonActions, UnitManagerLine } from '../components/PersonOrg';
 import { BreakdownTip, Term } from '../components/Term';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { StatusChip } from '../components/StatusChip';
 import { FormerProfileView } from './FormerProfile';
 import {
@@ -57,12 +58,16 @@ export function PersonScreen() {
   const error = person.error ?? meta.error ?? hiring.error ?? overview.error;
   if (error) {
     return (
-      <>
-        <Link to={`/game/${saveId}/people`} style={{ fontSize: 13, textDecoration: 'none' }}>
-          ← People
-        </Link>
-        <LoadError title="Could not load this person" error={error} />
-      </>
+      <LoadError
+        title="Could not load this person"
+        error={error}
+        onRetry={() => {
+          void person.refetch();
+          void meta.refetch();
+          void hiring.refetch();
+          void overview.refetch();
+        }}
+      />
     );
   }
   if (!person.data || !meta.data || !hiring.data || !overview.data) return <Loading />;
@@ -145,23 +150,16 @@ function ProfileBody({
     list.find((x) => x.key === key)?.label ?? humanize(key);
   const emp = p.employment;
   const firstName = p.name.split(' ')[0];
-  const backTo = p.candidacy ? 'recruitment' : 'people';
   const spark = p.morale_history.slice(-SPARK_MONTHS);
 
   return (
-    <>
-      <Link to={`/game/${saveId}/${backTo}`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← {p.candidacy ? 'Recruitment' : 'People'}
-      </Link>
+    <ScreenPage title={<span data-testid="profile-name">{p.name}</span>} testId="person-page">
       <section
         className="tst-panel"
         aria-label="Summary"
         style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 260px' }}>
-          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700 }} data-testid="profile-name">
-            {p.name}
-          </h1>
           <span style={{ fontSize: 14, color: 'var(--tst-text-2)' }}>
             {[
               p.role_label,
@@ -310,9 +308,9 @@ function ProfileBody({
           <div>
             <h2 className="tst-ptitle">Noticed traits</h2>
             {p.noticed_tags.length === 0 ? (
-              <span className="tst-muted" style={{ fontSize: 13 }}>
-                Nothing noticed yet.
-              </span>
+              <EmptyState title="Nothing noticed yet" testId="noticed-empty">
+                Traits show as you work together.
+              </EmptyState>
             ) : (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {p.noticed_tags.map((t) => (
@@ -395,9 +393,9 @@ function ProfileBody({
                     Morale, last {SPARK_MONTHS} months
                   </h2>
                   {spark.length === 0 ? (
-                    <span className="tst-muted" style={{ fontSize: 13 }}>
-                      No month closed yet.
-                    </span>
+                    <EmptyState title="No month closed yet" testId="morale-history-empty">
+                      Morale is recorded at each month&apos;s close.
+                    </EmptyState>
                   ) : (
                     <>
                       <div
@@ -523,7 +521,7 @@ function ProfileBody({
           </Group>
         </Modal>
       )}
-    </>
+    </ScreenPage>
   );
 }
 

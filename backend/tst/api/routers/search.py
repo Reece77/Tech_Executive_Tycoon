@@ -35,7 +35,7 @@ def index(state: GameState, data: LoadedData) -> list[GlobalSearchResultOut]:
         for e in palette(state, data)
     ]
     for n in reversed(state.world_news):
-        where = "competitors/world-news"
+        where = "competitors/news"
         if n.company_id is not None:
             where += f"?company={n.company_id}"
         out.append(

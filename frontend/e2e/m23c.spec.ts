@@ -72,7 +72,7 @@ test('(b) a critical event set aside to look around read only, and answered late
     .click(); // M29: a group is titled People too
   await expect(banner).toBeVisible();
   await banner.getByRole('link', { name: /mine #\d+/ }).click();
-  await expect(page).toHaveURL(/products\/mines\?mine=\d+/);
+  await expect(page).toHaveURL(/resources\/mines\?mine=\d+/);
   await expect(page.getByTestId('mine-status')).toContainText(/producing/i);
   // read only: an action is refused until the decision is answered
   await page.getByTestId('care').click();

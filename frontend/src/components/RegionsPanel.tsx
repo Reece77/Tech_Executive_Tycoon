@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { Alert, Button, Modal, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import {
   useProductRegions,
@@ -8,9 +9,14 @@ import {
   type ProductRegion,
   type ProductRegions,
 } from '../hooks/api';
-import { formatMoneyWhole, parseDollars } from '../lib/format';
+import {
+  formatCount as formatFixed,
+  formatMoneyWhole,
+  formatPercent,
+  parseDollars,
+} from '../lib/format';
 import { formatCount } from '../lib/products';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
 
@@ -91,9 +97,9 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
               '—'
             ) : (
               <span className="tst-num" data-testid={`region-marketing-${row.original.region}`}>
-                {Math.round(row.original.marketing_share * 100)}%
+                {formatPercent(row.original.marketing_share, 0)}
                 {row.original.awareness_factor !== null &&
-                  ` · awareness ×${row.original.awareness_factor.toFixed(2)}`}
+                  ` · awareness ×${formatFixed(row.original.awareness_factor, 2)}`}
               </span>
             ),
         }),
@@ -152,8 +158,7 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('regions-panel.body', {
     columns,
     data: r.regions,
     getRowId: (x) => x.region,
@@ -204,7 +209,7 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
       <p className="tst-muted" style={{ fontSize: 13 }} data-testid="team-spread">
         Builders: {r.team.map((t) => `${t.label} ${t.builders}`).join(', ') || 'none assigned'}
         {r.time_zone_factor < 1
-          ? ` — working across regions costs output (×${r.time_zone_factor.toFixed(2)})`
+          ? ` — working across regions costs output (×${formatFixed(r.time_zone_factor, 2)})`
           : ''}
       </p>
       {launching && (

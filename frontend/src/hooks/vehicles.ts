@@ -74,8 +74,3 @@ export function useSetChargingAccess(saveId: string) {
     ),
   );
 }
-
-/** A share as a percentage: formatting only. */
-export function pct(share: number, digits = 1): string {
-  return `${(share * 100).toFixed(digits)}%`;
-}

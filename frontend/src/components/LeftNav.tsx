@@ -1,20 +1,13 @@
 import { Link, useLocation } from 'react-router';
 import { useUnlockedKeys } from '../hooks/onboarding';
-import { destinationOf, hotkeyOf, screenOf, sideGroups } from '../lib/nav';
+import { destinationOf, hotkeyOf, legacyKey, screenOf, sideGroups } from '../lib/nav';
 
 // The side bar (M29, 42.4; M64, docs/ui/navigation.md): 30 destinations in 7 groups, each group
 // with its G + letter key. A destination links to its first open tab; the destination on screen
 // lists its open tabs beneath it. Locked screens are hidden (42.1) until they unlock or Settings'
 // Show everything is on; a destination with no open tab, and a group with none, are left out.
-export function LeftNav({
-  saveId,
-  unread,
-  onSearch,
-}: {
-  saveId: string;
-  unread: number;
-  onSearch?: () => void;
-}) {
+// M66: search moved to the top bar.
+export function LeftNav({ saveId, unread }: { saveId: string; unread: number }) {
   const unlocked = useUnlockedKeys(saveId);
   const { pathname } = useLocation();
   const here = pathname.replace(`/game/${saveId}/`, '');
@@ -22,24 +15,6 @@ export function LeftNav({
   const screen = screenOf(here)?.path;
   return (
     <nav className="tst-nav" aria-label="Game screens">
-      {onSearch && (
-        <button
-          type="button"
-          className="tst-navlink"
-          onClick={onSearch}
-          data-testid="palette-open"
-          style={{
-            border: '1px solid var(--tst-rule)',
-            background: 'transparent',
-            cursor: 'pointer',
-          }}
-        >
-          Go to…
-          <span className="tst-muted" style={{ marginLeft: 'auto', fontSize: 11 }}>
-            Ctrl+K
-          </span>
-        </button>
-      )}
       {sideGroups(unlocked).map((group) => (
         <div key={group.key} className="tst-navgroup" data-testid={`nav-group-${group.key}`}>
           <div
@@ -61,7 +36,7 @@ export function LeftNav({
                   to={`/game/${saveId}/${d.path}`}
                   className="tst-navlink"
                   aria-current={isActive ? 'page' : undefined}
-                  data-testid={`nav-${d.path.replace('/', '-')}`}
+                  data-testid={`nav-${legacyKey(d.path)}`}
                 >
                   <span
                     className="tst-key"
@@ -102,7 +77,7 @@ export function LeftNav({
                             ? 'page'
                             : undefined
                         }
-                        data-testid={`nav-tab-${t.path.replace(/\//g, '-')}`}
+                        data-testid={`nav-tab-${legacyKey(t.path)}`}
                       >
                         {t.label}
                       </Link>

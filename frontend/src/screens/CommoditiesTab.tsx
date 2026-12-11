@@ -1,5 +1,6 @@
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import {
   CartesianGrid,
@@ -14,7 +15,7 @@ import type { components } from '../api/schema';
 import { OpenNegotiation } from '../components/NegotiationPanel';
 import { CompanyLink } from '../components/CompanyLink';
 import { DataTable } from '../components/DataTable';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
   useCommodities,
@@ -25,8 +26,8 @@ import {
   type CommodityPlan,
   type OfftakeBody,
 } from '../hooks/api';
-import { formatMoney } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoney, formatPercent, formatSignedPercent } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 type Good = components['schemas']['CommodityOut'];
 type Deal = components['schemas']['CommodityDealOut'];
@@ -37,12 +38,17 @@ const dealHelper = createColumnHelper<GameTableFeatures, Deal>();
 const supplierHelper = createColumnHelper<GameTableFeatures, Supplier>();
 const planHelper = createColumnHelper<GameTableFeatures, CommodityPlan>();
 
-function pct(x: number): string {
-  return `${Math.round(x * 100)}%`;
+/** A whole percentage: 0.25 -> "25%". */
+const share = (x: number) => formatPercent(x, 0);
+
+/** Up to `digits` places, trailing zeros dropped: 3.5 -> "3.5", 80000 -> "80,000". */
+function upTo(x: number, digits: number): string {
+  const text = formatCount(x, digits);
+  return digits > 0 ? text.replace(/\.?0+$/, '') : text;
 }
 
 function price(x: number): string {
-  return x.toLocaleString('en-US', { maximumFractionDigits: x < 100 ? 2 : 0 });
+  return upTo(x, x < 100 ? 2 : 0);
 }
 
 /** The Market screen's Commodities tab (M17, formulas.md 33): prices to this month with their
@@ -52,7 +58,14 @@ export function CommoditiesTab({ saveId }: { saveId: string }) {
   const data = useCommodities(saveId);
   const [selected, setSelected] = useState('lithium_carbonate');
   if (data.isPending) return <Loading />;
-  if (data.error) return <LoadError title="Could not load commodities" error={data.error} />;
+  if (data.error)
+    return (
+      <LoadError
+        title="Could not load commodities"
+        error={data.error}
+        onRetry={() => void data.refetch()}
+      />
+    );
   const c = data.data;
   const good = c.goods.find((g) => g.good === selected) ?? c.goods[0];
   return (
@@ -107,16 +120,13 @@ function GoodsTable({
         goodHelper.accessor('index', {
           header: 'Index',
           meta: { term: 'commodity.index' },
-          cell: ({ getValue }) => <span className="tst-num">{getValue().toFixed(2)}</span>,
+          cell: ({ getValue }) => <span className="tst-num">{formatCount(getValue(), 2)}</span>,
         }),
         goodHelper.accessor('change_12m', {
           header: '12 months',
           meta: { term: 'commodity.change' },
           cell: ({ getValue }) => (
-            <span className="tst-num">
-              {getValue() >= 0 ? '+' : ''}
-              {pct(getValue())}
-            </span>
+            <span className="tst-num">{formatSignedPercent(getValue(), 0)}</span>
           ),
         }),
         goodHelper.accessor('allocation', {
@@ -124,7 +134,7 @@ function GoodsTable({
           meta: { term: 'commodity.allocation' },
           cell: ({ row }) => (
             <span title={row.original.note}>
-              {pct(row.original.allocation)}{' '}
+              {share(row.original.allocation)}{' '}
               <span className="tst-muted" style={{ fontSize: 12 }}>
                 {row.original.note}
               </span>
@@ -143,8 +153,7 @@ function GoodsTable({
       ]),
     [selected, onSelect],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('commodities.goods-table', {
     columns,
     data: goods,
     getRowId: (g) => g.good,
@@ -165,7 +174,7 @@ function PriceChart({ good }: { good: Good }) {
       <p className="tst-muted" style={{ margin: 0, fontSize: 13 }} data-testid="commodity-peak">
         <Term term="commodity.peak">Highest shown</Term>: {price(good.peak_price)} {good.unit} (
         {good.peak_label}) · long-run level {price(good.long_run)} {good.unit} · largest producer{' '}
-        {good.top_country} {pct(good.top_share)}
+        {good.top_country} {share(good.top_share)}
       </p>
       <div role="img" aria-label={`${good.label} price by month`}>
         <ResponsiveContainer width="100%" height={180}>
@@ -218,7 +227,7 @@ function PowerPanel({ c }: { c: Commodities }) {
       {c.power.map((p) => (
         <div key={p.region} className="tst-row" data-testid={`power-${p.region}`}>
           <span>{p.label}</span>
-          <span className="tst-num">{p.index.toFixed(2)}</span>
+          <span className="tst-num">{formatCount(p.index, 2)}</span>
         </div>
       ))}
     </Panel>
@@ -311,8 +320,7 @@ function DealsPanel({ saveId, deals }: { saveId: string; deals: Deal[] }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('commodities.deals-panel', {
     columns,
     data: deals,
     getRowId: (d) => String(d.deal_id),
@@ -391,7 +399,7 @@ function OfftakeForm({
           onChange={(v) => setVolume(Number(v) || 0)}
         />
         <NumberInput
-          label={`Prepay (% of year 1, at most ${pct(c.prepay_max)})`}
+          label={`Prepay (% of year 1, at most ${share(c.prepay_max)})`}
           data-testid="offtake-prepay"
           min={0}
           max={Math.round(c.prepay_max * 100)}
@@ -420,8 +428,8 @@ function OfftakeForm({
           <Term term="commodity.collar">Collar</Term> {price(quote.data.floor)}–
           {price(quote.data.ceiling)} around {price(quote.data.price)} now; a year&apos;s volume{' '}
           {formatMoney(quote.data.year_value_cents)}; prepaid{' '}
-          {formatMoney(quote.data.prepaid_cents)}; take-or-pay {pct(c.offtake_take_or_pay)} of each
-          month&apos;s volume.
+          {formatMoney(quote.data.prepaid_cents)}; take-or-pay {share(c.offtake_take_or_pay)} of
+          each month&apos;s volume.
         </p>
       )}
       {quote.error && <Alert color="red">{quote.error.message}</Alert>}
@@ -448,7 +456,7 @@ function SuppliersTable({ saveId, suppliers }: { saveId: string; suppliers: Supp
               </div>
               <div className="tst-muted" style={{ fontSize: 12 }}>
                 {row.original.region_label} · {row.original.listing} ·{' '}
-                {row.original.goods.map((g) => `${g.label} ${pct(g.share)}`).join(', ') ||
+                {row.original.goods.map((g) => `${g.label} ${share(g.share)}`).join(', ') ||
                   'silicon wafers'}
               </div>
             </div>
@@ -457,7 +465,7 @@ function SuppliersTable({ saveId, suppliers }: { saveId: string; suppliers: Supp
         supplierHelper.accessor('reliability', {
           header: 'Reliability',
           meta: { term: 'commodity.reliability' },
-          cell: ({ getValue }) => <span className="tst-num">{pct(getValue())}</span>,
+          cell: ({ getValue }) => <span className="tst-num">{share(getValue())}</span>,
         }),
         supplierHelper.accessor('revenue_2010_usd_m', {
           header: '2010 revenue',
@@ -473,8 +481,7 @@ function SuppliersTable({ saveId, suppliers }: { saveId: string; suppliers: Supp
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('commodities.suppliers-table', {
     columns,
     data: suppliers,
     getRowId: (s) => s.key,
@@ -487,7 +494,7 @@ function SuppliersTable({ saveId, suppliers }: { saveId: string; suppliers: Supp
 }
 
 function vol(x: number, unit: string): string {
-  return `${x.toLocaleString('en-US', { maximumFractionDigits: x < 10 ? 2 : 0 })} ${unit}`;
+  return `${upTo(x, x < 10 ? 2 : 0)} ${unit}`;
 }
 
 /** The planning view (M23c, playtest 5): each commodity's need over the next 12 months at
@@ -533,7 +540,7 @@ function PlanPanel({ saveId }: { saveId: string }) {
           meta: { term: 'commodity.cover' },
           cell: ({ getValue }) => {
             const v = getValue();
-            return v === null || v === undefined ? '—' : pct(v);
+            return v === null || v === undefined ? '—' : share(v);
           },
         }),
         planHelper.accessor('gap_12m', {
@@ -546,18 +553,24 @@ function PlanPanel({ saveId }: { saveId: string }) {
           header: 'Driven by',
           meta: { term: 'commodity.drivers' },
           cell: ({ row }) =>
-            row.original.drivers.map((d) => `${d.name} ${pct(d.share)}`).join(', ') || '—',
+            row.original.drivers.map((d) => `${d.name} ${share(d.share)}`).join(', ') || '—',
         }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('commodities.plan-panel', {
     columns,
     data: plan.data?.plans ?? [],
     getRowId: (p) => p.good,
   });
-  if (plan.error) return <LoadError title="Could not load the plan" error={plan.error} />;
+  if (plan.error)
+    return (
+      <LoadError
+        title="Could not load the plan"
+        error={plan.error}
+        onRetry={() => void plan.refetch()}
+      />
+    );
   if (!plan.data) return null;
   const shown = plan.data.plans.find((p) => p.good === open) ?? plan.data.plans[0];
   return (
@@ -568,9 +581,9 @@ function PlanPanel({ saveId }: { saveId: string }) {
         projection at the current run rate: new launches and growth add to it.
       </p>
       {plan.data.plans.length === 0 ? (
-        <p className="tst-muted" style={{ fontSize: 13 }}>
-          Your products use no commodities yet: devices and chips do.
-        </p>
+        <EmptyState title="No commodity use yet" testId="plan-empty">
+          Devices and chips use commodities; your products use none yet.
+        </EmptyState>
       ) : (
         <DataTable table={table} label="Commodity plan" rowTestId="plan-row" />
       )}

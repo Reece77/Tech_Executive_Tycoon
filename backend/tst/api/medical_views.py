@@ -279,6 +279,7 @@ def medical_out(state: GameState, data: LoadedData) -> MedicalOut:
         QualityPlantOut(
             facility_id=f,
             region=state.facility(f).region,  # type: ignore[union-attr]
+            region_label=_region_label(d, state.facility(f).region),  # type: ignore[union-attr]
             level=quality.plant_level(state, f),
             cents_month=mf.quality.levels[quality.plant_level(state, f)].cents_month,
         )

@@ -163,3 +163,37 @@ def mark_cards_seen(save_dir: Path, save_id: str, keys: list[str]) -> UISettings
             seen.extend(added)
             _write(save_dir, settings)
     return settings
+
+
+def forget_save(save_dir: Path, save_id: str) -> None:
+    """M66 (review 11 #32): a deleted save's help level, seen cards and dismissed checklist go
+    with it, so a new game given the same name starts afresh."""
+    with _lock:
+        settings = load_ui(save_dir)
+        o = settings.onboarding
+        had = save_id in o.levels or save_id in o.cards_seen or save_id in o.dismissed_checklists
+        o.levels.pop(save_id, None)
+        o.cards_seen.pop(save_id, None)
+        o.dismissed_checklists = [s for s in o.dismissed_checklists if s != save_id]
+        if had:
+            _write(save_dir, settings)
+
+
+def copy_save(save_dir: Path, source_id: str, target_id: str) -> None:
+    """M66 (review 11 #32): a save made from another (Save as, a restored backup) keeps its help
+    level, seen cards and dismissed checklist, so an expert game's copy stays expert."""
+    with _lock:
+        settings = load_ui(save_dir)
+        o = settings.onboarding
+        changed = False
+        if source_id in o.levels:
+            o.levels[target_id] = o.levels[source_id]
+            changed = True
+        if source_id in o.cards_seen:
+            o.cards_seen[target_id] = list(o.cards_seen[source_id])
+            changed = True
+        if source_id in o.dismissed_checklists and target_id not in o.dismissed_checklists:
+            o.dismissed_checklists.append(target_id)
+            changed = True
+        if changed:
+            _write(save_dir, settings)

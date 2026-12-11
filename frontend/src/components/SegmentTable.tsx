@@ -1,10 +1,11 @@
 import { TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { createContext, useContext, useMemo } from 'react';
 import type { ProductSegment } from '../hooks/api';
 import { formatMoneyWhole } from '../lib/format';
 import { formatCount, formatFlow, formatPercent, REACH_TEXT } from '../lib/products';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { BreakdownTip } from './Term';
 
@@ -173,8 +174,7 @@ export function SegmentTable({
     ]);
   }, [selling]);
 
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('segmentle.segment-table', {
     columns,
     data: segments,
     getRowId: (s) => s.segment,

@@ -1,8 +1,9 @@
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import type { StatementPeriod } from '../hooks/api';
 import { formatThousands, pnlLines, type StatementLine } from '../lib/finance';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Explain } from './Explain';
 import { Term } from './Term';
@@ -22,7 +23,7 @@ export function StatementTable({ periods }: { periods: readonly StatementPeriod[
       helper.columns([
         helper.display({
           id: 'label',
-          header: '$k',
+          header: '$ thousands',
           meta: { term: 'statement_line' },
           cell: ({ row }) => (
             <span
@@ -76,8 +77,7 @@ export function StatementTable({ periods }: { periods: readonly StatementPeriod[
       ]),
     [periods],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('statementle.statement-table', {
     columns,
     data: lines,
     getRowId: (l) => l.id,

@@ -1,6 +1,7 @@
 // M3b shared components: ScoreBar, SegmentTable, MarketTable, and the product display helpers.
 // Static markup, as in shared.test. Example values follow docs/formulas.md 11.14.
 import { MantineProvider } from '@mantine/core';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -26,7 +27,9 @@ import { SegmentTable } from './SegmentTable';
 const wrap = (node: ReactNode) =>
   renderToStaticMarkup(
     <MantineProvider>
-      <MemoryRouter>{node}</MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>{node}</MemoryRouter>
+      </QueryClientProvider>
     </MantineProvider>,
   );
 

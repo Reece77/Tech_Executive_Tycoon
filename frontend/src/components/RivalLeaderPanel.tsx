@@ -5,7 +5,7 @@ import { useRivalLeader, type RivalLeader } from '../hooks/press';
 import { AttributeRange } from './AttributeRange';
 import { formatWhole } from '../lib/format';
 import { signed, STATEMENT_KINDS } from '../lib/press';
-import { Panel } from './ScreenState';
+import { EmptyState, Panel } from './ScreenState';
 import { Term } from './Term';
 
 const FEUD_MAX = 100;
@@ -113,9 +113,9 @@ export function RivalLeaderBody({ leader }: { leader: RivalLeader }) {
           Recent statements
         </span>
         {leader.statements.length === 0 && (
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            Nothing said in public lately.
-          </span>
+          <EmptyState title="Nothing said in public lately" testId="leader-statements-empty">
+            Interviews and speeches by their chief executive show here.
+          </EmptyState>
         )}
         {leader.statements.map((s, i) => (
           <span

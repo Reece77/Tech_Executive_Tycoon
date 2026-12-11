@@ -4,12 +4,15 @@
 // region, rivals' public constellations and the milestones so far. No game values are computed
 // here: figures are formatted.
 import { Alert, Button, Checkbox, NumberInput, Select, TextInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { NumberCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
   useApplyLicence,
@@ -27,8 +30,8 @@ import {
   type Space,
   type Vehicle,
 } from '../hooks/space';
-import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoney, formatMoneyShort, formatPercent } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const vehicleHelper = createColumnHelper<GameTableFeatures, Vehicle>();
 const launchHelper = createColumnHelper<GameTableFeatures, LaunchRow>();
@@ -36,7 +39,6 @@ const kgHelper = createColumnHelper<GameTableFeatures, CostPerKg>();
 const regionHelper = createColumnHelper<GameTableFeatures, RegionService>();
 const rivalHelper = createColumnHelper<GameTableFeatures, RivalConstellation>();
 
-const pct = (x: number, digits = 1) => `${(x * 100).toFixed(digits)}%`;
 const LEVEL: Record<string, string> = {
   expendable: 'Expendable',
   recovery: 'First-stage recovery',
@@ -47,34 +49,35 @@ export function SpaceScreen() {
   const { saveId = '' } = useParams();
   const q = useSpace(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load space" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load space" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <SpaceBody saveId={saveId} s={q.data} />;
 }
 
 function SpaceBody({ saveId, s }: { saveId: string; s: Space }) {
   if (!s.open) {
     return (
-      <>
-        <ScreenTitle>Space</ScreenTitle>
-        <p className="tst-muted">This game has no space markets (a save from before M40).</p>
-      </>
+      <ScreenPage>
+        <EmptyState title="No space markets in this game" testId="space-closed">
+          This game has no space markets (a save from before M40).
+        </EmptyState>
+      </ScreenPage>
     );
   }
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            <Term term="space.scale">Markets at the game&apos;s scale</Term> · {s.month}
-          </span>
-        }
-      >
-        Space
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          <Term term="space.scale">Markets at the game&apos;s scale</Term> · {s.month}
+        </>
+      }
+    >
       <Panel title="Reusability" testId="space-reuse">
         <p style={{ margin: '0 0 8px' }}>
           Your <Term term="space.reusability">reusability</Term> lead{' '}
-          {s.reusability_lead.toFixed(1)}
+          {formatCount(s.reusability_lead, 1)}
           {s.programme_started
             ? `, programme since ${s.programme_started}.`
             : ': no programme yet (start a Reusability research project).'}
@@ -93,9 +96,9 @@ function SpaceBody({ saveId, s }: { saveId: string; s: Space }) {
         {s.undesigned.length > 0 && <NewDesign saveId={saveId} s={s} />}
         <p className="tst-muted" style={{ fontSize: 13 }}>
           Make a vehicle line from Products (Launch services), set its design here, and build a
-          launch site (Facilities) in a region with a range: {s.site_regions.join(', ')}. A bought
-          launch costs {formatMoneyShort(s.bought_launch_cents)} for{' '}
-          {Math.round(s.bought_payload_kg).toLocaleString()} kg.
+          launch site (Facilities) in a region with a range: {s.site_region_labels.join(', ')}. A
+          bought launch costs {formatMoneyShort(s.bought_launch_cents)} for{' '}
+          {formatCount(s.bought_payload_kg)} kg.
         </p>
       </Panel>
       <Panel title="Launches" testId="space-launches">
@@ -109,7 +112,10 @@ function SpaceBody({ saveId, s }: { saveId: string; s: Space }) {
       </Panel>
       <Panel title="Subscribers by region" testId="space-regions">
         {s.broadband.length === 0 ? (
-          <p className="tst-muted">You sell no satellite broadband yet.</p>
+          <EmptyState title="No satellite broadband yet" testId="space-broadband-empty">
+            You sell no satellite broadband yet: make a Satellite broadband line from Products and
+            plan a constellation for it.
+          </EmptyState>
         ) : (
           s.broadband.map((b) => <BroadbandCard key={b.product_id} saveId={saveId} b={b} />)
         )}
@@ -124,13 +130,13 @@ function SpaceBody({ saveId, s }: { saveId: string; s: Space }) {
         <p style={{ margin: '0 0 8px' }}>
           {s.world_launches
             .slice(-6)
-            .map((w) => `${w.year}: ${Math.round(w.launches)}`)
+            .map((w) => `${w.year}: ${formatCount(w.launches)}`)
             .join(' · ')}
         </p>
         <ul style={{ margin: 0 }}>
           {s.providers.map((p) => (
             <li key={p.company}>
-              {p.company}: {Math.round(p.launches_year)} launches a year
+              {p.company}: {formatCount(p.launches_year)} launches a year
             </li>
           ))}
         </ul>
@@ -154,7 +160,7 @@ function SpaceBody({ saveId, s }: { saveId: string; s: Space }) {
           </ul>
         </Panel>
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -166,7 +172,7 @@ function VehicleTable({ saveId, s }: { saveId: string; s: Space }) {
         vehicleHelper.accessor('payload_kg', {
           header: 'Payload',
           meta: { term: 'space.leo' },
-          cell: (c) => `${Math.round(c.getValue()).toLocaleString()} kg`,
+          cell: (c) => <NumberCell value={c.getValue()} suffix=" kg" />,
         }),
         vehicleHelper.accessor('level', {
           header: 'Reuse',
@@ -204,16 +210,16 @@ function VehicleTable({ saveId, s }: { saveId: string; s: Space }) {
           header: 'Record',
           meta: { term: 'space.failure' },
           cell: (c) =>
-            `${c.getValue()} flights, ${c.row.original.failures} failed; next ${pct(
+            `${c.getValue()} flights, ${c.row.original.failures} failed; next ${formatPercent(
               c.row.original.failure_rate_lo,
-            )}-${pct(c.row.original.failure_rate_hi)}`,
+            )}-${formatPercent(c.row.original.failure_rate_hi)}`,
         }),
         vehicleHelper.accessor('cadence', {
           header: 'Launches a month',
           cell: (c) =>
             c.row.original.grounded_until
               ? `Grounded until ${c.row.original.grounded_until}`
-              : c.getValue().toFixed(1),
+              : formatCount(c.getValue(), 1),
         }),
         vehicleHelper.display({
           id: 'design',
@@ -223,14 +229,17 @@ function VehicleTable({ saveId, s }: { saveId: string; s: Space }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('space.vehicle-table', {
     columns,
     data: s.vehicles,
     getRowId: (v) => String(v.product_id),
   });
   if (s.vehicles.length === 0)
-    return <p className="tst-muted">You have no launch vehicle with a design yet.</p>;
+    return (
+      <EmptyState title="No launch vehicles yet" testId="space-vehicles-empty">
+        You have no launch vehicle with a design yet: design a Launch services line below.
+      </EmptyState>
+    );
   return <DataTable table={table} label="Your launch vehicles" rowTestId="vehicle-row" />;
 }
 
@@ -324,7 +333,10 @@ function LaunchTable({ s }: { s: Space }) {
           cell: (c) =>
             c.getValue() === 'own' ? (c.row.original.constellation ?? 'Own') : 'A customer',
         }),
-        launchHelper.accessor('satellites', { header: 'Satellites' }),
+        launchHelper.accessor('satellites', {
+          header: 'Satellites',
+          cell: (c) => <NumberCell value={c.getValue()} />,
+        }),
         launchHelper.accessor('ok', {
           header: 'Outcome',
           cell: (c) =>
@@ -339,40 +351,45 @@ function LaunchTable({ s }: { s: Space }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: s.launches });
-  if (s.launches.length === 0) return <p className="tst-muted">No launches flown yet.</p>;
-  return <DataTable table={table} label="Launches" rowTestId="launch-row" />;
+  const table = useGameTable('space.launch-table', {
+    columns,
+    data: s.launches,
+  });
+  return (
+    <DataTable
+      table={table}
+      label="Launches"
+      rowTestId="launch-row"
+      empty="No launches flown yet."
+      filter={{ placeholder: 'Vehicle or month  ( / )' }}
+    />
+  );
 }
 
 function ConstellationCard({ c }: { c: ConstellationRow }) {
   return (
     <div data-testid="constellation" style={{ marginBottom: 12 }}>
       <strong>{c.name}</strong> ({c.kind === 'eo' ? 'Earth observation' : 'broadband'}
-      {c.product ? `, serving ${c.product}` : ''}): {c.in_orbit.toLocaleString()} of{' '}
-      {c.planned.toLocaleString()} satellites in orbit, {c.ground} waiting, {c.lost} lost;{' '}
-      {Math.round(c.capacity_gbps).toLocaleString()} Gbps. A satellite{' '}
-      {formatMoneyShort(c.satellite_cents)}.
+      {c.product ? `, serving ${c.product}` : ''}): {formatCount(c.in_orbit)} of{' '}
+      {formatCount(c.planned)} satellites in orbit, {c.ground} waiting, {c.lost} lost;{' '}
+      {formatCount(c.capacity_gbps)} Gbps. A satellite {formatMoneyShort(c.satellite_cents)}.
       <ul style={{ margin: '4px 0' }}>
         {c.shells.map((sh) => (
           <li key={sh.index} data-testid={`shell-${sh.index}`}>
             <Term term="space.shell">{sh.label}</Term>: {sh.satellites} of {sh.size}{' '}
             {sh.complete ? '(complete)' : ''}
-            {sh.regions.length > 0 ? ` · opens ${sh.regions.join(', ')}` : ''}
+            {sh.regions.length > 0 ? ` · opens ${sh.region_labels.join(', ')}` : ''}
           </li>
         ))}
       </ul>
       <span data-testid="coverage">
-        Covers:{' '}
-        {c.covered.length > 0
-          ? c.covered.map((r) => r.replaceAll('_', ' ')).join(', ')
-          : 'nothing yet'}
-        .
+        Covers: {c.covered.length > 0 ? c.covered_labels.join(', ') : 'nothing yet'}.
       </span>{' '}
       Cash flow so far {formatMoneyShort(c.payback.cash_cents)}
       {c.payback.paid_back
         ? `, paid back ${c.payback.paid_back}`
         : c.payback.months_to_payback != null
-          ? `, about ${Math.round(c.payback.months_to_payback)} months to payback`
+          ? `, about ${formatCount(c.payback.months_to_payback)} months to payback`
           : ''}{' '}
       <Explain metric="constellation_payback" entity={c.id} label="payback" />
     </div>
@@ -394,9 +411,9 @@ function PlanConstellation({ saveId, s }: { saveId: string; s: Space }) {
   const [d2d, setD2d] = useState(false);
   if (s.broadband.length === 0 && s.eo_lines.length === 0)
     return (
-      <p className="tst-muted">
+      <EmptyState title="No constellations yet" testId="space-constellations-empty">
         Make a Satellite broadband or Earth observation line from Products to plan a constellation.
-      </p>
+      </EmptyState>
     );
   return (
     <div data-testid="plan-constellation" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -519,21 +536,20 @@ function BroadbandCard({ saveId, b }: { saveId: string; b: BroadbandLine }) {
         }),
         regionHelper.accessor('subscribers', {
           header: 'Subscribers',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         regionHelper.accessor('serviceable', {
           header: 'Serviceable',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         regionHelper.accessor('d2d_subscribers', {
           header: 'Phones (D2D)',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('space.broadband-card', {
     columns,
     data: b.regions,
     getRowId: (r) => r.region,
@@ -628,8 +644,18 @@ function CostTable({ s }: { s: Space }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: s.cost_per_kg });
-  return <DataTable table={table} label="Cost a kg" rowTestId="cost-row" />;
+  const table = useGameTable('space.cost-table', {
+    columns,
+    data: s.cost_per_kg,
+  });
+  return (
+    <DataTable
+      table={table}
+      label="Cost a kg"
+      rowTestId="cost-row"
+      filter={{ placeholder: 'Vehicle or maker  ( / )' }}
+    />
+  );
 }
 
 function RivalTable({ s }: { s: Space }) {
@@ -641,17 +667,19 @@ function RivalTable({ s }: { s: Space }) {
         rivalHelper.accessor('satellites', {
           header: 'Satellites',
           meta: { term: 'space.constellation' },
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         rivalHelper.accessor('subscribers', {
           header: 'Subscribers (thousands)',
-          cell: (c) =>
-            c.getValue() == null ? '—' : Math.round(c.getValue() ?? 0).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: s.rivals });
+  const table = useGameTable('space.rival-table', {
+    columns,
+    data: s.rivals,
+  });
   return (
     <DataTable table={table} label="Rival constellations" rowTestId="rival-constellation-row" />
   );

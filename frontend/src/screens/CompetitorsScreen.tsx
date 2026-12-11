@@ -7,8 +7,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { RaiseDialog } from '../components/PersonOrg';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
-import { PageLayout } from '../components/PageLayout';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import {
   useApproaches,
   useNews,
@@ -38,44 +38,37 @@ export function CompetitorsScreen() {
   const news = useNews(saveId);
   const approaches = useApproaches(saveId);
   const error = rivals.error ?? news.error ?? approaches.error;
-  if (error) return <LoadError title="Could not load competitors" error={error} />;
+  if (error)
+    return (
+      <LoadError
+        title="Could not load competitors"
+        error={error}
+        onRetry={() => {
+          void rivals.refetch();
+          void news.refetch();
+          void approaches.refetch();
+        }}
+      />
+    );
   if (!rivals.data || !news.data || !approaches.data) return <Loading />;
   const r = rivals.data;
   const month = news.data.months[0];
   return (
-    <PageLayout
-      title="Competitors"
+    <ScreenPage
       subtitle={
         <span data-testid="rival-counts">
           {r.established} established · {r.startups_alive} startups alive · {r.startups_failed}{' '}
           failed
         </span>
       }
-      tabs={[
-        { key: 'rivals', label: 'Rivals', to: `/game/${saveId}/competitors` },
-        {
-          key: 'intelligence',
-          label: 'Intelligence',
-          to: `/game/${saveId}/competitors/intelligence`,
-          testId: 'intelligence-link',
-        },
-        {
-          key: 'rankings',
-          label: 'Rankings',
-          to: `/game/${saveId}/competitors/rankings`,
-          testId: 'rankings-link',
-        },
-        {
-          key: 'news',
-          label: 'News',
-          to: `/game/${saveId}/competitors/world-news`,
-          testId: 'world-news-link',
-        },
-      ]}
-      activeTab="rivals"
-      tabsLabel="Competitors"
+      tabTestIds={{
+        'competitors/intelligence': 'intelligence-link',
+        'competitors/rankings': 'rankings-link',
+        'competitors/news': 'world-news-link',
+      }}
+      keepTabs={['competitors/rankings']}
       actions={
-        <Link to={`/game/${saveId}/competitors/world`} data-testid="world-link">
+        <Link to={`/game/${saveId}/world`} data-testid="world-link">
           Geopolitics
         </Link>
       }
@@ -107,9 +100,9 @@ export function CompetitorsScreen() {
               ))}
             </>
           ) : (
-            <span className="tst-muted" style={{ fontSize: 13 }}>
-              No rival has moved yet.
-            </span>
+            <EmptyState title="No rival has moved yet" testId="news-empty">
+              Launches, price changes and deals show here month by month.
+            </EmptyState>
           )}
           <Link to={`/game/${saveId}/inbox`} style={{ fontSize: 12 }}>
             Earlier months in the inbox
@@ -142,7 +135,7 @@ export function CompetitorsScreen() {
           }
         />
       </section>
-    </PageLayout>
+    </ScreenPage>
   );
 }
 

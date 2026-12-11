@@ -4,15 +4,17 @@
 // happened. Opening a zone, adding cars, setting a price, closing a zone and ordering a depot. No
 // game values are computed here: figures are formatted.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
-  pct,
   useAddRobotaxis,
   useBuildDepot,
   useCloseZone,
@@ -24,8 +26,8 @@ import {
   type RivalService,
   type Zone,
 } from '../hooks/robotics';
-import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoney, formatMoneyShort, formatPercent } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const cityHelper = createColumnHelper<GameTableFeatures, City>();
 const rivalHelper = createColumnHelper<GameTableFeatures, RivalService>();
@@ -35,25 +37,25 @@ export function MobilityScreen() {
   const { saveId = '' } = useParams();
   const q = useMobility(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load mobility" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load mobility" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <MobilityBody saveId={saveId} m={q.data} />;
 }
 
 function MobilityBody({ saveId, m }: { saveId: string; m: Mobility }) {
   const o = m.options;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }} data-testid="l4-status">
-            {o.can_drive_l4
-              ? 'Your autonomy research and AI model reach L4.'
-              : `L4 needs an autonomy lead of ${o.l4_lead} and an AI model of quality ${o.l4_ai_quality}.`}
-          </span>
-        }
-      >
-        Mobility
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <span data-testid="l4-status">
+          {o.can_drive_l4
+            ? 'Your autonomy research and AI model reach L4.'
+            : `L4 needs an autonomy lead of ${o.l4_lead} and an AI model of quality ${o.l4_ai_quality}.`}
+        </span>
+      }
+    >
       <Panel title="Cities" testId="mobility-cities">
         <CityTable m={m} />
       </Panel>
@@ -75,13 +77,14 @@ function MobilityBody({ saveId, m }: { saveId: string; m: Mobility }) {
       </Panel>
       <Panel title="Depots" testId="mobility-depots">
         {m.depots.length === 0 ? (
-          <p className="tst-muted">You have no depots.</p>
+          <EmptyState title="No depots yet" testId="mobility-depots-empty">
+            Order a depot below for the cars of a city&apos;s zones.
+          </EmptyState>
         ) : (
           <ul style={{ margin: 0 }}>
             {m.depots.map((d) => (
               <li key={d.facility_id}>
-                {d.name}: {d.cars.toLocaleString()} cars in {d.city.replaceAll('_', ' ')},{' '}
-                {d.status} (ready {d.ready})
+                {d.name}: {formatCount(d.cars)} cars in {d.city_label}, {d.status} (ready {d.ready})
               </li>
             ))}
           </ul>
@@ -93,15 +96,15 @@ function MobilityBody({ saveId, m }: { saveId: string; m: Mobility }) {
           <ul style={{ margin: 0 }}>
             {m.incidents.map((i) => (
               <li key={`${i.month}-${i.zone_id}-${i.cost_cents}`} data-testid="robotaxi-incident">
-                {i.month}: {i.serious ? 'serious' : 'minor'} incident in{' '}
-                {i.city.replaceAll('_', ' ')}, {formatMoneyShort(i.cost_cents)}
+                {i.month}: {i.serious ? 'serious' : 'minor'} incident in {i.city_label},{' '}
+                {formatMoneyShort(i.cost_cents)}
                 {i.suspended_until ? `; permit suspended until ${i.suspended_until}` : ''}
               </li>
             ))}
           </ul>
         </Panel>
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -116,31 +119,37 @@ function CityTable({ m }: { m: Mobility }) {
         }),
         cityHelper.accessor('trips_month', {
           header: 'Trips a month',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         cityHelper.accessor('fare_cents', {
           header: 'Human fare',
-          cell: (c) => formatMoney(Math.round(c.getValue())),
+          cell: (c) => <MoneyCell cents={Math.round(c.getValue())} form="cents" />,
         }),
         cityHelper.accessor('acceptance', {
           header: 'Acceptance',
           meta: { term: 'mobility.acceptance' },
-          cell: (c) => pct(c.getValue(), 0),
+          cell: (c) => <PercentCell share={c.getValue()} digits={0} />,
         }),
         cityHelper.accessor('rival_fleet', {
           header: 'Rival cars',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mobility.city-table', {
     columns,
     data: m.cities,
     getRowId: (c) => c.key,
   });
-  return <DataTable table={table} label="Robotaxi cities" rowTestId="mobility-city-row" />;
+  return (
+    <DataTable
+      table={table}
+      label="Robotaxi cities"
+      rowTestId="mobility-city-row"
+      filter={{ placeholder: 'City  ( / )' }}
+    />
+  );
 }
 
 function RivalTable({ m }: { m: Mobility }) {
@@ -148,10 +157,7 @@ function RivalTable({ m }: { m: Mobility }) {
     () =>
       rivalHelper.columns([
         rivalHelper.accessor('operator', { header: 'Operator' }),
-        rivalHelper.accessor('city', {
-          header: 'City',
-          cell: (c) => c.getValue().replaceAll('_', ' '),
-        }),
+        rivalHelper.accessor('city_label', { id: 'city', header: 'City' }),
         rivalHelper.accessor('since', { header: 'Since' }),
         rivalHelper.accessor('running', {
           header: 'Status',
@@ -159,23 +165,34 @@ function RivalTable({ m }: { m: Mobility }) {
         }),
         rivalHelper.accessor('fleet', {
           header: 'Cars',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         rivalHelper.accessor('rides_week', {
           header: 'Rides a week',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mobility.rival-table', {
     columns,
     data: m.rivals,
     getRowId: (r) => `${r.operator}-${r.city}`,
   });
-  if (m.rivals.length === 0) return <p className="tst-muted">No driverless service runs yet.</p>;
-  return <DataTable table={table} label="Rival robotaxi services" rowTestId="mobility-rival-row" />;
+  if (m.rivals.length === 0)
+    return (
+      <EmptyState title="No rival services yet" testId="mobility-rivals-empty">
+        No driverless service runs yet; rivals open one once a city approves driverless cars.
+      </EmptyState>
+    );
+  return (
+    <DataTable
+      table={table}
+      label="Rival robotaxi services"
+      rowTestId="mobility-rival-row"
+      filter={{ placeholder: 'Operator or city  ( / )' }}
+    />
+  );
 }
 
 function ZoneTable({ saveId, m }: { saveId: string; m: Mobility }) {
@@ -194,17 +211,20 @@ function ZoneTable({ saveId, m }: { saveId: string; m: Mobility }) {
             return z.status;
           },
         }),
-        zoneHelper.accessor('cars', { header: 'Cars', cell: (c) => c.getValue().toLocaleString() }),
+        zoneHelper.accessor('cars', {
+          header: 'Cars',
+          cell: (c) => <NumberCell value={c.getValue()} />,
+        }),
         zoneHelper.accessor((z) => z.month?.rides ?? 0, {
           id: 'rides',
           header: 'Rides',
-          cell: (c) => Math.round(c.getValue()).toLocaleString(),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         zoneHelper.accessor((z) => z.month?.utilisation ?? 0, {
           id: 'utilisation',
           header: 'Utilisation',
           meta: { term: 'mobility.utilisation' },
-          cell: (c) => pct(c.getValue(), 0),
+          cell: (c) => <PercentCell share={c.getValue()} digits={0} />,
         }),
         zoneHelper.accessor((z) => z.month?.contribution_per_ride_cents ?? null, {
           id: 'per_ride',
@@ -223,12 +243,12 @@ function ZoneTable({ saveId, m }: { saveId: string; m: Mobility }) {
         zoneHelper.accessor((z) => z.month?.revenue_cents ?? 0, {
           id: 'revenue',
           header: 'Revenue',
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         zoneHelper.accessor('breakeven_rides', {
           header: 'Break-even',
           meta: { term: 'mobility.breakeven' },
-          cell: (c) => `${c.getValue().toFixed(1)} rides a car a day`,
+          cell: (c) => `${formatCount(c.getValue(), 1)} rides a car a day`,
         }),
         zoneHelper.display({
           id: 'act',
@@ -254,13 +274,17 @@ function ZoneTable({ saveId, m }: { saveId: string; m: Mobility }) {
       ]),
     [saveId, m, close],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('mobility.zone-table', {
     columns,
     data: m.zones,
     getRowId: (z) => String(z.zone_id),
   });
-  if (m.zones.length === 0) return <p className="tst-muted">You run no robotaxi zones.</p>;
+  if (m.zones.length === 0)
+    return (
+      <EmptyState title="No robotaxi zones yet" testId="mobility-zones-empty">
+        Apply for a permit below in a city that approves driverless cars.
+      </EmptyState>
+    );
   return <DataTable table={table} label="Your zones" rowTestId="mobility-zone-row" />;
 }
 
@@ -370,7 +394,7 @@ function OpenZone({ saveId, m }: { saveId: string; m: Mobility }) {
           size="xs"
           data={m.options.zone_sizes.map((z) => ({
             value: z.key,
-            label: `${z.key} (${pct(z.share, 0)} of trips, review ${z.review_months}+ months)`,
+            label: `${z.key} (${formatPercent(z.share, 0)} of trips, review ${z.review_months}+ months)`,
           }))}
           value={size}
           onChange={(x) => x && setSize(x)}

@@ -1,6 +1,7 @@
 // Challenge rules for a new game (M51, formulas.md 63.2): any campaign, Sandbox or scenario.
 // Each rule is enforced by the engine (its actions are refused) and multiplies the score the
 // result screen shows; the numbers come from the API.
+import { formatCount } from '../lib/format';
 import { Checkbox, Stack, Text } from '@mantine/core';
 import type { NewGameMeta } from '../hooks/api';
 import { Term } from './Term';
@@ -40,7 +41,7 @@ export function ChallengePicker({
                 e.currentTarget.checked ? [...value, c.key] : value.filter((k) => k !== c.key),
               )
             }
-            label={`${c.label} (score ×${c.score_mult.toFixed(2)})`}
+            label={`${c.label} (score ×${formatCount(c.score_mult, 2)})`}
             description={c.description}
             data-testid={`challenge-${c.key}`}
           />

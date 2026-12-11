@@ -1,15 +1,33 @@
 // Finance > Deals (M14, formulas.md 28): open offers and antitrust reviews (with a remedy or
 // walking away), closed acquisitions with integration progress (people kept, let go and
 // departed), and kept brands with their directive. Every value comes from the API.
-import { Button, SegmentedControl, Table } from '@mantine/core';
+import { Button, SegmentedControl } from '@mantine/core';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { LoadError, Loading, Panel } from '../../components/ScreenState';
-import { useMna, useMnaAction, type MnaDeal } from '../../hooks/api';
-import { formatMoneyWhole, humanize } from '../../lib/format';
+import { MoneyCell } from '../../components/Cells';
+import { DataTable } from '../../components/DataTable';
+import { EmptyState, LoadError, Loading, Panel } from '../../components/ScreenState';
+import { useMna, useMnaAction, type Mna, type MnaDeal } from '../../hooks/api';
+import { useGameTable } from '../../hooks/useGameTable';
+import { formatMoneyWhole, formatPercent, humanize } from '../../lib/format';
+import { type GameTableFeatures } from '../../lib/table';
+
+type Acquisition = Mna['acquisitions'][number];
+type Brand = Mna['subsidiaries'][number];
+const acqHelper = createColumnHelper<GameTableFeatures, Acquisition>();
+const brandHelper = createColumnHelper<GameTableFeatures, Brand>();
 
 export function DealsTab({ saveId }: { saveId: string }) {
   const mna = useMna(saveId);
-  if (mna.error) return <LoadError title="Could not load deals" error={mna.error} />;
+  if (mna.error)
+    return (
+      <LoadError
+        title="Could not load deals"
+        error={mna.error}
+        onRetry={() => void mna.refetch()}
+      />
+    );
   if (!mna.data) return <Loading />;
   const open = mna.data.deals.filter((d) => ['accepted', 'review', 'blocked'].includes(d.status));
   const past = mna.data.deals.filter((d) => !open.includes(d));
@@ -17,9 +35,9 @@ export function DealsTab({ saveId }: { saveId: string }) {
     <>
       <Panel title="Open deals">
         {open.length === 0 ? (
-          <p className="tst-muted" style={{ margin: 0 }}>
-            No deal under way. Open a company from Competitors to see its value and make an offer.
-          </p>
+          <EmptyState title="No deal under way" testId="no-open-deals">
+            Open a company from Competitors to see its value and make an offer.
+          </EmptyState>
         ) : (
           open.map((d) => (
             <OpenDeal
@@ -36,46 +54,19 @@ export function DealsTab({ saveId }: { saveId: string }) {
       </Panel>
       <Panel title="Acquisitions">
         {mna.data.acquisitions.length === 0 ? (
-          <p className="tst-muted" style={{ margin: 0 }}>
-            Nothing bought yet.
-          </p>
+          <EmptyState title="Nothing bought yet" testId="no-acquisitions">
+            A deal that closes lands here with its integration progress.
+          </EmptyState>
         ) : (
-          <Table data-testid="acquisitions">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Company</Table.Th>
-                <Table.Th>Mode</Table.Th>
-                <Table.Th>Price</Table.Th>
-                <Table.Th>Key people (left)</Table.Th>
-                <Table.Th>Staff kept / let go</Table.Th>
-                <Table.Th>Problems found</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {mna.data.acquisitions.map((a) => (
-                <Table.Tr key={a.deal_id} data-testid="acquisition-row">
-                  <Table.Td>{a.name}</Table.Td>
-                  <Table.Td>{a.mode === 'brand' ? 'Brand' : 'Integrated'}</Table.Td>
-                  <Table.Td>{formatMoneyWhole(a.price_cents)}</Table.Td>
-                  <Table.Td>
-                    {a.key_people} ({a.departed} left
-                    {a.clash_months_left > 0 ? `; clash ${a.clash_months_left} more months` : ''})
-                  </Table.Td>
-                  <Table.Td>
-                    {a.mode === 'integrate' ? `${a.pool_kept} / ${a.let_go}` : '—'}
-                  </Table.Td>
-                  <Table.Td>{a.problems.map(humanize).join(', ') || 'none'}</Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+          <Acquisitions rows={mna.data.acquisitions} />
         )}
       </Panel>
       <Panel title="Brands">
         {mna.data.subsidiaries.length === 0 ? (
-          <p className="tst-muted" style={{ margin: 0 }}>
-            No kept brands. A brand keeps its own books; its results consolidate into Statements.
-          </p>
+          <EmptyState title="No kept brands yet" testId="no-brands">
+            Keep an acquisition as a brand: it keeps its own books, and its results consolidate into
+            Statements.
+          </EmptyState>
         ) : (
           <Brands saveId={saveId} />
         )}
@@ -95,12 +86,12 @@ export function DealsTab({ saveId }: { saveId: string }) {
 
 function OpenDeal({ saveId, d, allowed }: { saveId: string; d: MnaDeal; allowed: boolean }) {
   const act = useMnaAction(saveId);
-  const share = `${Math.round(d.combined_share * 100)}%`;
+  const share = formatPercent(d.combined_share, 0);
   return (
     <div data-testid="open-deal" style={{ marginBottom: 12 }}>
       <p style={{ margin: '0 0 4px' }}>
         <Link to={`/game/${saveId}/competitors/${d.target_id}`}>{d.target_name}</Link> for{' '}
-        {formatMoneyWhole(d.price_cents)} ({Math.round(d.cash_share * 100)}% cash):{' '}
+        {formatMoneyWhole(d.price_cents)} ({formatPercent(d.cash_share, 0)} cash):{' '}
         <strong data-testid="open-deal-status">{humanize(d.status)}</strong>
         {d.status === 'review' && d.review_end_turn != null
           ? `, review of a ${share} combined share in ${d.market}`
@@ -160,37 +151,105 @@ function OpenDeal({ saveId, d, allowed }: { saveId: string; d: MnaDeal; allowed:
 function Brands({ saveId }: { saveId: string }) {
   const mna = useMna(saveId);
   const act = useMnaAction(saveId);
+  const { mutate } = act;
+  const columns = useMemo(
+    () =>
+      brandHelper.columns([
+        brandHelper.accessor('name', { header: 'Brand' }),
+        brandHelper.accessor('mrr_cents', {
+          header: 'MRR',
+          cell: ({ getValue }) => `${formatMoneyWhole(getValue())} a month`,
+        }),
+        brandHelper.accessor('cash_cents', {
+          header: 'Cash',
+          cell: ({ getValue }) => `${formatMoneyWhole(getValue())} cash`,
+        }),
+        brandHelper.accessor('directive', {
+          header: 'Directive',
+          cell: ({ row }) => (
+            <SegmentedControl
+              size="xs"
+              data-testid="brand-directive"
+              value={row.original.directive}
+              onChange={(v) =>
+                mutate({
+                  kind: 'directive',
+                  companyId: row.original.company_id,
+                  directive: v as 'grow' | 'harvest' | 'defend',
+                })
+              }
+              data={[
+                { value: 'grow', label: 'Grow' },
+                { value: 'harvest', label: 'Harvest' },
+                { value: 'defend', label: 'Defend' },
+              ]}
+            />
+          ),
+        }),
+      ]),
+    [mutate],
+  );
+  const table = useGameTable('deals.brands', {
+    columns,
+    data: mna.data?.subsidiaries ?? [],
+    getRowId: (x) => String(x.company_id),
+  });
   return (
-    <Table data-testid="brands">
-      <Table.Tbody>
-        {(mna.data?.subsidiaries ?? []).map((s) => (
-          <Table.Tr key={s.company_id} data-testid="brand-row">
-            <Table.Td>{s.name}</Table.Td>
-            <Table.Td>{formatMoneyWhole(s.mrr_cents)} a month</Table.Td>
-            <Table.Td>{formatMoneyWhole(s.cash_cents)} cash</Table.Td>
-            <Table.Td>
-              <SegmentedControl
-                size="xs"
-                data-testid="brand-directive"
-                value={s.directive}
-                onChange={(v) =>
-                  act.mutate({
-                    kind: 'directive',
-                    companyId: s.company_id,
-                    directive: v as 'grow' | 'harvest' | 'defend',
-                  })
-                }
-                data={[
-                  { value: 'grow', label: 'Grow' },
-                  { value: 'harvest', label: 'Harvest' },
-                  { value: 'defend', label: 'Defend' },
-                ]}
-              />
-            </Table.Td>
-          </Table.Tr>
-        ))}
-      </Table.Tbody>
-    </Table>
+    <div data-testid="brands">
+      <DataTable table={table} label="Brands" rowTestId="brand-row" />
+    </div>
+  );
+}
+
+/** Closed acquisitions with integration progress (people kept, let go and departed). */
+function Acquisitions({ rows }: { rows: Acquisition[] }) {
+  const columns = useMemo(
+    () =>
+      acqHelper.columns([
+        acqHelper.accessor('name', { header: 'Company' }),
+        acqHelper.accessor((a) => (a.mode === 'brand' ? 'Brand' : 'Integrated'), {
+          id: 'mode',
+          header: 'Mode',
+        }),
+        acqHelper.accessor('price_cents', {
+          header: 'Price',
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} />,
+        }),
+        acqHelper.accessor('key_people', {
+          header: 'Key people (left)',
+          cell: ({ row }) => {
+            const a = row.original;
+            return `${a.key_people} (${a.departed} left${a.clash_months_left > 0 ? `; clash ${a.clash_months_left} more months` : ''})`;
+          },
+        }),
+        acqHelper.accessor('pool_kept', {
+          header: 'Staff kept / let go',
+          cell: ({ row }) =>
+            row.original.mode === 'integrate'
+              ? `${row.original.pool_kept} / ${row.original.let_go}`
+              : '—',
+        }),
+        acqHelper.accessor((a) => a.problems.map(humanize).join(', ') || 'none', {
+          id: 'problems',
+          header: 'Problems found',
+        }),
+      ]),
+    [],
+  );
+  const table = useGameTable('deals.acquisitions', {
+    columns,
+    data: rows,
+    getRowId: (a) => String(a.deal_id),
+  });
+  return (
+    <div data-testid="acquisitions">
+      <DataTable
+        table={table}
+        label="Acquisitions"
+        rowTestId="acquisition-row"
+        filter={rows.length > 10 ? {} : undefined}
+      />
+    </div>
   );
 }
 

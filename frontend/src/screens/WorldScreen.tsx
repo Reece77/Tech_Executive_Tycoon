@@ -1,9 +1,12 @@
 import { Alert, Button } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
+import { MoneyCell } from '../components/Cells';
 import { DataTable } from '../components/DataTable';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Sparkline } from '../components/Sparkline';
 import {
   useWorld,
@@ -15,16 +18,17 @@ import {
   type World,
   type WorldAction,
 } from '../hooks/geopolitics';
-import { formatMoney } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatPercent } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const ruleHelper = createColumnHelper<GameTableFeatures, Rule>();
 const licenceHelper = createColumnHelper<GameTableFeatures, Licence>();
 const productHelper = createColumnHelper<GameTableFeatures, ProductExposure>();
 const supplyHelper = createColumnHelper<GameTableFeatures, SupplyExposure>();
 
-const pct = (v: number | null | undefined) =>
-  v === null || v === undefined ? '—' : `${(v * 100).toFixed(0)}%`;
+/** A share through format.ts, a dash when missing. */
+const shareText = (v: number | null | undefined) =>
+  v === null || v === undefined ? '—' : formatPercent(v, 0);
 
 const STATUS: Record<string, string> = {
   in_force: 'In force',
@@ -39,7 +43,14 @@ export function WorldScreen() {
   const { saveId = '' } = useParams();
   const world = useWorld(saveId);
   if (world.isPending) return <Loading />;
-  if (world.error) return <LoadError title="Could not load the world" error={world.error} />;
+  if (world.error)
+    return (
+      <LoadError
+        title="Could not load the world"
+        error={world.error}
+        onRetry={() => void world.refetch()}
+      />
+    );
   return <WorldBody saveId={saveId} w={world.data} />;
 }
 
@@ -50,20 +61,22 @@ export function WorldBody({ saveId, w }: { saveId: string; w: World }) {
   const past = w.rules.filter((r) => r.status === 'ended');
   const now = w.tension_history.at(-1);
   return (
-    <>
-      <Link to={`/game/${saveId}/competitors`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Competitors
-      </Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>World</h1>
-        <Link to={`/game/${saveId}/competitors/world-news`} data-testid="world-news-link">
+    <ScreenPage
+      subtitle={
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <span data-testid="tension">
+            US-China tension {formatCount(w.tension)}/100 {now ? `(${now.label})` : ''}
+          </span>
+          <Sparkline values={w.tension_history.map((t) => t.value)} label="Tension history" />
+        </span>
+      }
+      actions={
+        <Link to={`/game/${saveId}/competitors/news`} data-testid="world-news-link">
           World news
         </Link>
-        <span className="tst-muted" style={{ fontSize: 13 }} data-testid="tension">
-          US-China tension {w.tension.toFixed(0)}/100 {now ? `(${now.label})` : ''}
-        </span>
-        <Sparkline values={w.tension_history.map((t) => t.value)} label="Tension history" />
-      </div>
+      }
+      testId="world-page"
+    >
       {act.error && (
         <Alert color="warn" data-testid="world-error">
           {act.error.message}
@@ -71,9 +84,9 @@ export function WorldBody({ saveId, w }: { saveId: string; w: World }) {
       )}
       <Panel title="Your exposure" testId="exposure-panel">
         {w.products.length === 0 && w.supply.length === 0 && w.listings.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 12 }} data-testid="no-exposure">
-            No export control touches the group.
-          </p>
+          <EmptyState title="No export control touches the group." testId="no-exposure">
+            Rules that reach your products, supplies or listings show here when announced.
+          </EmptyState>
         ) : (
           <>
             {w.products.length > 0 && (
@@ -110,7 +123,7 @@ export function WorldBody({ saveId, w }: { saveId: string; w: World }) {
         <Panel title="Tariffs this month" testId="tariffs-panel">
           {w.tariffs.map((t) => (
             <div key={t.key} style={{ fontSize: 13 }} data-testid="tariff-row">
-              {t.title}: {pct(t.rate)} on {t.goods.join(', ')} made in {t.origin}, sold in{' '}
+              {t.title}: {shareText(t.rate)} on {t.goods.join(', ')} made in {t.origin}, sold in{' '}
               {t.market} ({t.tag})
             </div>
           ))}
@@ -134,9 +147,9 @@ export function WorldBody({ saveId, w }: { saveId: string; w: World }) {
           </div>
         )}
         {w.licences.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 12 }}>
-            No licence requested.
-          </p>
+          <EmptyState title="No licence requested" testId="no-licence">
+            Request one from Your exposure when a rule closes a market.
+          </EmptyState>
         ) : (
           <LicencesTable licences={w.licences} />
         )}
@@ -152,7 +165,7 @@ export function WorldBody({ saveId, w }: { saveId: string; w: World }) {
           <RulesTable rules={past} rowTestId="past-rule-row" />
         </Panel>
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -169,9 +182,9 @@ function RulesTable({ rules, rowTestId }: { rules: Rule[]; rowTestId: string }) 
           header: 'Regime',
           cell: ({ row }) =>
             row.original.regime === 'licence'
-              ? `licence (${pct(row.original.approval)} base)`
+              ? `licence (${shareText(row.original.approval)} base)`
               : row.original.regime === 'quota'
-                ? `quota ${pct(row.original.quota)}`
+                ? `quota ${shareText(row.original.quota)}`
                 : 'ban',
         }),
         ruleHelper.accessor('status', {
@@ -185,8 +198,7 @@ function RulesTable({ rules, rowTestId }: { rules: Rule[]; rowTestId: string }) 
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world.rules-table', {
     columns,
     data: rules,
     getRowId: (r) => r.key,
@@ -207,8 +219,7 @@ function LicencesTable({ licences }: { licences: Licence[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world.licences-table', {
     columns,
     data: licences,
     getRowId: (x) => String(x.id),
@@ -234,14 +245,14 @@ function ProductsTable({
             p.regions
               .map(
                 (r) =>
-                  `${r.region}: ${pct(r.blocked)} closed${r.variant ? `, ${pct(r.variant)} as variant` : ''}`,
+                  `${r.region_label || r.region}: ${shareText(r.blocked)} closed${r.variant ? `, ${shareText(r.variant)} as variant` : ''}`,
               )
               .join('; '),
           { id: 'access', header: 'Markets' },
         ),
         productHelper.accessor('tariff_cents', {
           header: 'Tariffs',
-          cell: ({ getValue }) => formatMoney(getValue()),
+          cell: ({ getValue }) => <MoneyCell cents={getValue()} form="cents" />,
         }),
         productHelper.display({
           id: 'actions',
@@ -277,8 +288,7 @@ function ProductsTable({
       ]),
     [busy, onAct],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world.products-table', {
     columns,
     data: products,
     getRowId: (p) => String(p.product_id),
@@ -294,22 +304,21 @@ function SupplyTable({ supply }: { supply: SupplyExposure[] }) {
         supplyHelper.accessor('good_label', { header: 'Input' }),
         supplyHelper.accessor('exposed', {
           header: 'From the restricting country',
-          cell: ({ getValue }) => pct(getValue()),
+          cell: ({ getValue }) => shareText(getValue()),
         }),
         supplyHelper.accessor('allocation', {
           header: 'Allocation',
-          cell: ({ getValue }) => pct(getValue()),
+          cell: ({ getValue }) => shareText(getValue()),
         }),
         supplyHelper.accessor('price_premium', {
           header: 'Price premium',
-          cell: ({ getValue }) => `+${pct(getValue())}`,
+          cell: ({ getValue }) => `+${shareText(getValue())}`,
         }),
         supplyHelper.accessor((x) => x.rule ?? '', { id: 'rule', header: 'Rule' }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world.supply-table', {
     columns,
     data: supply,
     getRowId: (x) => `${x.company_id}-${x.good}`,

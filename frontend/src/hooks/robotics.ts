@@ -103,8 +103,3 @@ export function useBuildDepot(saveId: string) {
     unwrap(await api.POST('/api/saves/{save_id}/mobility/depots', { ...path(saveId), body })),
   );
 }
-
-/** A share as a percentage: formatting only. */
-export function pct(share: number, digits = 1): string {
-  return `${(share * 100).toFixed(digits)}%`;
-}

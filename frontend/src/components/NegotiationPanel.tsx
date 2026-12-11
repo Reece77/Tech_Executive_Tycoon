@@ -1,5 +1,6 @@
 import { Alert, Badge, Button, Drawer, NumberInput, Select, Textarea } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import {
   useFinishNegotiation,
@@ -11,7 +12,7 @@ import {
   type Negotiation,
   type NegotiationRound,
 } from '../hooks/negotiations';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Explain } from './Explain';
 import { LoadError, Loading } from './ScreenState';
@@ -90,7 +91,14 @@ const fromInput = (value: number): number => Math.round(value * 100);
 export function NegotiationView({ saveId, id }: { saveId: string; id: number }) {
   const q = useNegotiation(saveId, id);
   if (q.isPending) return <Loading />;
-  if (q.error || !q.data) return <LoadError title="Could not load the talks" error={q.error} />;
+  if (q.error || !q.data)
+    return (
+      <LoadError
+        title="Could not load the talks"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <Talks saveId={saveId} n={q.data} />;
 }
 
@@ -352,7 +360,10 @@ function Debrief({ n }: { n: Negotiation }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: n.rounds });
+  const table = useGameTable('negotiation-panel.debrief', {
+    columns,
+    data: n.rounds,
+  });
   return (
     <section aria-label="Debrief" data-testid="negotiation-debrief">
       <h3 className="tst-ptitle">Debrief</h3>

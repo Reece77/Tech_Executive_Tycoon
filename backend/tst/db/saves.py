@@ -27,6 +27,7 @@ from tst.db.session import forget_engine
 from tst.db.state_io import META_ID
 from tst.sim.calendar import format_turn
 from tst.sim.errors import NotFoundError, SaveBusyError, SimError
+from tst.ui_settings import copy_save, forget_save
 
 IRONMAN = "ironman"
 NAME_MAX = 80  # characters in a display name (save_meta.display_name)
@@ -264,6 +265,7 @@ def duplicate(path: Path, name: str) -> SaveFile:
     target = path.parent / f"{slug_for(path.parent, text)}{SAVE_SUFFIX}"
     with exclusive(path):
         _copy_into(path, target, text)
+    copy_save(path.parent, slug_of(path), slug_of(target))  # M66 (review 11 #32)
     return describe(target)
 
 
@@ -276,6 +278,7 @@ def delete(path: Path) -> None:
             f.unlink(missing_ok=True)
         shutil.rmtree(backup_dir(path), ignore_errors=True)
     repository.remove_from_index(path)
+    forget_save(path.parent, slug_of(path))  # M66 (review 11 #32)
 
 
 def backups(path: Path) -> list[BackupFile]:
@@ -320,6 +323,7 @@ def restore(path: Path, backup_id: str) -> SaveFile:
     target = path.parent / f"{slug_for(path.parent, name)}{SAVE_SUFFIX}"
     with exclusive(path):
         _copy_into(backup_dir(path) / found.backup_id, target, name)
+    copy_save(path.parent, slug_of(path), slug_of(target))  # M66 (review 11 #32)
     return describe(target)
 
 

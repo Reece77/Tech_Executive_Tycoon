@@ -22,7 +22,8 @@ import { MedicalSection } from '../components/MedicalSection';
 import { BreakdownTip, Term } from '../components/Term';
 import { LifecycleChip } from '../components/LifecycleChip';
 import { ScoreBar, ScoreLegend, type ScoreBarItem } from '../components/ScoreBar';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { ActiveEffects } from '../components/ActiveEffects';
 import { SegmentTable } from '../components/SegmentTable';
 import {
@@ -73,7 +74,16 @@ export function ProductScreen() {
   const meta = useProductsMeta();
   if (product.isPending || meta.isPending) return <Loading />;
   if (product.error || meta.error) {
-    return <LoadError title="Could not load the product" error={product.error ?? meta.error} />;
+    return (
+      <LoadError
+        title="Could not load the product"
+        error={product.error ?? meta.error}
+        onRetry={() => {
+          void product.refetch();
+          void meta.refetch();
+        }}
+      />
+    );
   }
   return <ProductBody saveId={saveId} product={product.data} meta={meta.data} />;
 }
@@ -116,34 +126,29 @@ function ProductBody({
   const shownSegment = p.segments.some((s) => s.segment === segment) ? segment : firstSegment;
 
   return (
-    <>
-      <Link to={`/game/${saveId}/products`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Products
-      </Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700 }} data-testid="product-name">
-          {p.name}
-        </h1>
-        <span style={{ fontSize: 14, color: 'var(--tst-text-2)' }}>
-          {p.category_label}
-          {p.launched_label ? ` · launched ${p.launched_label}` : ''}
-        </span>
-        <LifecycleChip product={p} />
-        <DivisionPicker saveId={saveId} p={p} />
-        <Link
-          to={`/game/${saveId}/products/markets/${p.category}`}
-          style={{ fontSize: 13, marginLeft: 'auto' }}
-          data-testid="market-link"
-        >
-          See the {p.category_label} market
-        </Link>
-      </div>
+    <ScreenPage
+      title={<span data-testid="product-name">{p.name}</span>}
+      subtitle={`${p.category_label}${p.launched_label ? ` · launched ${p.launched_label}` : ''}`}
+      actions={
+        <>
+          <LifecycleChip product={p} />
+          <DivisionPicker saveId={saveId} p={p} />
+          <Link
+            to={`/game/${saveId}/markets/${p.category}`}
+            style={{ fontSize: 13 }}
+            data-testid="market-link"
+          >
+            See the {p.category_label} market
+          </Link>
+        </>
+      }
+      summary={<Tiles p={p} />}
+    >
       {act.error && (
         <Alert color="red" title="Could not do that" data-testid="product-error">
           {act.error.message}
         </Alert>
       )}
-      <Tiles p={p} />
       {p.sells_units && <ProductManufacturing saveId={saveId} productId={p.product_id} />}
       {p.team_strength && (
         <p
@@ -223,7 +228,7 @@ function ProductBody({
         )}
         {!developing && <LastYear p={p} meta={meta} run={run} busy={act.isPending} />}
       </div>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -905,9 +910,9 @@ function LastYear({
       style={{ flex: '1 1 380px', display: 'flex', flexDirection: 'column', gap: 8 }}
     >
       {months.length === 0 ? (
-        <p className="tst-muted" style={{ margin: 0, fontSize: 14 }}>
-          No month has closed since launch.
-        </p>
+        <EmptyState title="No closed month yet" testId="product-no-months">
+          The first month after launch closes at the next turn.
+        </EmptyState>
       ) : (
         <div
           role="img"
@@ -1111,7 +1116,7 @@ function ProductManufacturing({ saveId, productId }: { saveId: string; productId
   return (
     <>
       <ManufacturingPanel m={m.data} />
-      <Link to={`/game/${saveId}/products/hardware`} style={{ fontSize: 13 }}>
+      <Link to={`/game/${saveId}/hardware`} style={{ fontSize: 13 }}>
         Contracts and plants on Hardware
       </Link>
     </>

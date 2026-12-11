@@ -1,14 +1,14 @@
 import { Fragment, useMemo } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePalette } from '../hooks/onboarding';
-import { crumbs } from '../lib/nav';
+import { crumbs, homePath } from '../lib/nav';
 
 // Breadcrumbs (M29, 42.4): where this screen sits, e.g. Products / Fabs or People / Ana Ruiz.
 export function Breadcrumbs({ saveId }: { saveId: string }) {
   const { pathname } = useLocation();
   const palette = usePalette(saveId);
   const names = useMemo(
-    () => new Map((palette.data?.entries ?? []).map((e) => [e.path, e.label] as const)),
+    () => new Map((palette.data?.entries ?? []).map((e) => [homePath(e.path), e.label] as const)),
     [palette.data],
   );
   const here = pathname.replace(`/game/${saveId}/`, '');

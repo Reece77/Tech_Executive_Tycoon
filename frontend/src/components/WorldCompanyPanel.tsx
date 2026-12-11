@@ -1,18 +1,18 @@
 // A rival's company page, the living world's part (M28, formulas.md 41.7): owner and group,
 // named executives, facilities, public financials (listed) or estimated ranges (private),
 // deals, offtakes and its World news. Every value comes from the API.
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import type { WorldCompany, WorldFacility } from '../hooks/world';
-import { formatMoneyShort, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoneyShort, humanize } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 import { CompanyLink } from './CompanyLink';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
 
 const facilityHelper = createColumnHelper<GameTableFeatures, WorldFacility>();
-const whole = (v: number) => Math.round(v).toLocaleString('en-US');
 
 export function WorldCompanyPanel({
   saveId,
@@ -88,7 +88,7 @@ export function WorldCompanyPanel({
         <div style={{ fontSize: 13 }} data-testid="company-offtakes">
           {w.offtakes.map((o) => (
             <div key={`${o.buyer.company_id}-${o.seller.company_id}-${o.good_label}`}>
-              {o.buyer.name} buys {whole(o.volume)} {o.unit} of {o.good_label} a year from{' '}
+              {o.buyer.name} buys {formatCount(o.volume)} {o.unit} of {o.good_label} a year from{' '}
               {o.seller.name} to {o.ends_label}
             </div>
           ))}
@@ -102,7 +102,7 @@ export function WorldCompanyPanel({
             </div>
           ))}
           <Link
-            to={`/game/${saveId}/competitors/world-news?company=${companyId}`}
+            to={`/game/${saveId}/competitors/news?company=${companyId}`}
             style={{ fontSize: 12 }}
           >
             All its news
@@ -121,7 +121,7 @@ function FacilitiesTable({ facilities }: { facilities: WorldFacility[] }) {
         facilityHelper.accessor('country_label', { header: 'Where' }),
         facilityHelper.accessor('capacity_year', {
           header: 'Capacity a year',
-          cell: ({ row }) => `${whole(row.original.capacity_year)} ${row.original.unit}`,
+          cell: ({ row }) => `${formatCount(row.original.capacity_year)} ${row.original.unit}`,
         }),
         facilityHelper.accessor('status', {
           header: 'Status',
@@ -135,8 +135,7 @@ function FacilitiesTable({ facilities }: { facilities: WorldFacility[] }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('world-company-panel.facilities-table', {
     columns,
     data: facilities,
     getRowId: (f) => String(f.facility_id),

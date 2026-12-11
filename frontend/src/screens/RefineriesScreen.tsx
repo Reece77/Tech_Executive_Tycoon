@@ -1,10 +1,12 @@
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
+import { ExplainCell, MoneyCell, PercentCell } from '../components/Cells';
 import { DataTable } from '../components/DataTable';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
-import { Explain } from '../components/Explain';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import { useOrg } from '../hooks/api';
 import {
@@ -15,18 +17,20 @@ import {
   type Refineries,
   type RefiningAction,
 } from '../hooks/refining';
-import { formatMoney, formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoney, formatMoneyWhole, formatPercent } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const plantHelper = createColumnHelper<GameTableFeatures, Plant>();
 const dealHelper = createColumnHelper<GameTableFeatures, Refineries['deals'][number]>();
 
-const pct = (v: number | null | undefined) =>
-  v === null || v === undefined ? '—' : `${(v * 100).toFixed(1)}%`;
-const qty = (v: number) =>
-  v >= 100
-    ? Math.round(v).toLocaleString()
-    : v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+/** A share to one decimal place, or a dash when the API sends none. */
+const share = (v: number | null | undefined) =>
+  v === null || v === undefined ? '—' : formatPercent(v, 1);
+/** A quantity: whole above 100, otherwise up to two decimal places without trailing zeros. */
+const qty = (v: number) => (v >= 100 ? formatCount(v) : trimZeros(formatCount(v, 2)));
+const trimZeros = (text: string) => text.replace(/\.?0+$/, '');
+/** A power index the API sends as a multiple: "×1.50". */
+const index = (v: number) => `×${formatCount(v, 2)}`;
 
 /** Refineries (M20, formulas.md 36): each plant's inputs, outputs, yield, power cost and unit
  * cost against market; building, staffing and contracts; power by region; own supply. */
@@ -35,7 +39,13 @@ export function RefineriesScreen() {
   const refineries = useRefineries(saveId);
   if (refineries.isPending) return <Loading />;
   if (refineries.error) {
-    return <LoadError title="Could not load refineries" error={refineries.error} />;
+    return (
+      <LoadError
+        title="Could not load refineries"
+        error={refineries.error}
+        onRetry={() => void refineries.refetch()}
+      />
+    );
   }
   return <Body saveId={saveId} x={refineries.data} />;
 }
@@ -51,38 +61,58 @@ function Body({ saveId, x }: { saveId: string; x: Refineries }) {
   const run = (a: RefiningAction) => act.mutate(a);
   const plant = x.plants.find((p) => p.id === selected) ?? x.plants[0] ?? null;
   return (
-    <>
-      <Link to={`/game/${saveId}/products`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Products
-      </Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Refineries</h1>
-        <span className="tst-muted" style={{ fontSize: 13 }} data-testid="process-level">
-          <Term term="refining.process">Process level</Term> {x.process_level.toFixed(1)}{' '}
+    <ScreenPage
+      subtitle={
+        <span data-testid="process-level">
+          <Term term="refining.process">Process level</Term> {formatCount(x.process_level, 1)}{' '}
           (semiconductor grades need {x.semi_min_level})
         </span>
-      </div>
+      }
+      side={
+        <Panel title="Power by region" testId="power-panel">
+          <dl className="tst-facts" style={{ fontSize: 13, margin: 0 }}>
+            {x.power.map((r) => (
+              <Fact key={r.region} label={r.label} value={index(r.index)} narrow />
+            ))}
+          </dl>
+        </Panel>
+      }
+      testId="refineries-page"
+    >
       {act.error && (
         <Alert color="warn" data-testid="refining-error">
           {act.error.message}
         </Alert>
       )}
       <Panel title="Plants" testId="plants-panel">
-        <PlantsTable plants={x.plants} onSelect={setSelected} />
+        {x.plants.length === 0 ? (
+          <EmptyState title="No plants yet" testId="plants-empty">
+            Build a smelter, refinery or wafer plant below; power is cheapest where the index is
+            lowest.
+          </EmptyState>
+        ) : (
+          <PlantsTable plants={x.plants} onSelect={setSelected} />
+        )}
       </Panel>
       {plant && (
         <PlantPanel key={plant.id} saveId={saveId} p={plant} busy={act.isPending} onAct={run} />
       )}
       <BuildPanel saveId={saveId} x={x} busy={act.isPending} onAct={run} />
       <Panel title="Contracts" testId="deals-panel">
-        <DealsTable deals={x.deals} />
+        {x.deals.length === 0 ? (
+          <EmptyState title="No contracts yet" testId="deals-empty">
+            Sign a contract below to buy inputs or sell output at a fixed price.
+          </EmptyState>
+        ) : (
+          <DealsTable deals={x.deals} />
+        )}
         <DealForm x={x} busy={act.isPending} onAct={run} />
       </Panel>
       <Panel title="Own supply this month" testId="supply-panel">
         {x.supply.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 12 }}>
-            Nothing went to the group this month.
-          </p>
+          <EmptyState title="Nothing went to the group this month" testId="supply-empty">
+            A plant&apos;s output goes to the group&apos;s own products when one uses its good.
+          </EmptyState>
         ) : (
           <ul style={{ fontSize: 13, margin: 0, paddingLeft: 18 }}>
             {x.supply.map((s, i) => (
@@ -101,12 +131,7 @@ function Body({ saveId, x }: { saveId: string; x: Refineries }) {
           </ul>
         )}
       </Panel>
-      <Panel title="Power by region" testId="power-panel">
-        <p style={{ fontSize: 13, margin: 0 }}>
-          {x.power.map((r) => `${r.label} ×${r.index.toFixed(2)}`).join(' · ')}
-        </p>
-      </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -138,39 +163,41 @@ function PlantsTable({ plants, onSelect }: { plants: Plant[]; onSelect: (id: num
           meta: { term: 'refining.unit_cost' },
           cell: ({ row }) =>
             row.original.month ? (
-              <>
-                {formatMoney(Math.round(row.original.month.unit_cost_cents))}{' '}
-                <Explain metric="refinery_cost" entity={row.original.id} label="Unit cost" />
-              </>
+              <ExplainCell metric="refinery_cost" entity={row.original.id} label="Unit cost">
+                <MoneyCell form="cents" cents={Math.round(row.original.month.unit_cost_cents)} />
+              </ExplainCell>
             ) : (
-              '—'
+              <MoneyCell cents={null} />
             ),
         }),
         plantHelper.accessor((p) => p.month?.market_cents ?? 0, {
           id: 'market',
           header: 'Market',
-          cell: ({ row }) =>
-            row.original.month ? formatMoney(Math.round(row.original.month.market_cents)) : '—',
+          cell: ({ row }) => (
+            <MoneyCell
+              form="cents"
+              cents={row.original.month ? Math.round(row.original.month.market_cents) : null}
+            />
+          ),
         }),
         plantHelper.accessor((p) => p.month?.margin ?? null, {
           id: 'margin',
           header: 'Margin',
           meta: { term: 'refining.margin' },
-          cell: ({ getValue }) => pct(getValue()),
+          cell: ({ getValue }) => <PercentCell share={getValue()} />,
         }),
         plantHelper.accessor((p) => p.month?.power_index ?? null, {
           id: 'power',
           header: 'Power',
           cell: ({ row }) =>
             row.original.month
-              ? `${formatMoneyWhole(row.original.month.power_cents)} ×${row.original.month.power_index.toFixed(2)}`
+              ? `${formatMoneyWhole(row.original.month.power_cents)} ${index(row.original.month.power_index)}`
               : '—',
         }),
       ]),
     [onSelect],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('refineries.plants-table', {
     columns,
     data: plants,
     getRowId: (p) => String(p.id),
@@ -242,19 +269,19 @@ function PlantPanel({
         />
         <Fact
           label="Capacity"
-          value={`${p.size.toLocaleString()} ${p.unit}; staff ${p.staff} of ${p.staff_needed} (${pct(p.coverage)})`}
+          value={`${formatCount(p.size)} ${p.unit}; staff ${p.staff} of ${p.staff_needed} (${share(p.coverage)})`}
         />
         <Fact
           label="Yield"
           term="refining.yield"
-          value={`${m ? m.yield.toFixed(2) : p.stated_yield.toFixed(2)} (stated ${p.stated_yield})${p.semi_grade ? ', semiconductor grade' : ''}`}
+          value={`${formatCount(m ? m.yield : p.stated_yield, 2)} (stated ${p.stated_yield})${p.semi_grade ? ', semiconductor grade' : ''}`}
           testId="plant-yield"
         />
         {p.curbed_until && (
           <Fact
             label="Power curb"
             term="refining.curb"
-            value={`running at ${pct(p.curb_run)} until ${p.curbed_until}`}
+            value={`running at ${share(p.curb_run)} until ${p.curbed_until}`}
             testId="plant-curb"
           />
         )}
@@ -275,12 +302,12 @@ function PlantPanel({
             />
             <Fact
               label="Costs"
-              value={`power ${formatMoneyWhole(m.power_cents)} (×${m.power_index.toFixed(2)}), other ${formatMoneyWhole(m.other_cents)}, fixed ${formatMoneyWhole(m.fixed_cents)}, depreciation ${formatMoneyWhole(m.depreciation_cents)}, staff ${formatMoneyWhole(m.staff_cents)}`}
+              value={`power ${formatMoneyWhole(m.power_cents)} (${index(m.power_index)}), other ${formatMoneyWhole(m.other_cents)}, fixed ${formatMoneyWhole(m.fixed_cents)}, depreciation ${formatMoneyWhole(m.depreciation_cents)}, staff ${formatMoneyWhole(m.staff_cents)}`}
             />
             <Fact
               label="Unit cost"
               term="refining.unit_cost"
-              value={`${formatMoney(Math.round(m.unit_cost_cents))} against ${formatMoney(Math.round(m.market_cents))} at market (margin ${pct(m.margin)})`}
+              value={`${formatMoney(Math.round(m.unit_cost_cents))} against ${formatMoney(Math.round(m.market_cents))} at market (margin ${share(m.margin)})`}
               testId="plant-unit-cost"
             />
             <Fact
@@ -366,7 +393,7 @@ function BuildPanel({
           size="xs"
           data={(r?.sizes ?? []).map((s) => ({
             value: String(s),
-            label: `${s.toLocaleString()} ${r?.unit ?? ''}`,
+            label: `${formatCount(s)} ${r?.unit ?? ''}`,
           }))}
           value={capacity === null ? null : String(capacity)}
           onChange={(v) => v && setSize(Number(v))}
@@ -385,12 +412,12 @@ function BuildPanel({
           <Fact
             label="A unit at full output"
             term="refining.unit_cost"
-            value={`${formatMoney(Math.round(q.unit_cost_cents))} before staff, against ${formatMoney(Math.round(q.market_cents))} at market (margin ${pct(q.margin)})`}
+            value={`${formatMoney(Math.round(q.unit_cost_cents))} before staff, against ${formatMoney(Math.round(q.market_cents))} at market (margin ${share(q.margin)})`}
             testId="quote-unit-cost"
           />
           <Fact
             label="Of which power"
-            value={`${formatMoney(Math.round(q.power_cents))} at ×${q.power_index.toFixed(2)}; input ${formatMoney(Math.round(q.input_cents))}`}
+            value={`${formatMoney(Math.round(q.power_cents))} at ${index(q.power_index)}; input ${formatMoney(Math.round(q.input_cents))}`}
             testId="quote-power"
           />
         </dl>
@@ -411,15 +438,14 @@ function DealsTable({ deals }: { deals: Refineries['deals'] }) {
         }),
         dealHelper.accessor('price_cents', {
           header: 'Price',
-          cell: ({ getValue }) => formatMoney(Math.round(getValue())),
+          cell: ({ getValue }) => <MoneyCell form="cents" cents={Math.round(getValue())} />,
         }),
         dealHelper.accessor('end_label', { header: 'Until' }),
         dealHelper.accessor('status', { header: 'Status' }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('refineries.deals-table', {
     columns,
     data: deals,
     getRowId: (d) => String(d.id),
@@ -482,7 +508,7 @@ function DealForm({
       />
       <span className="tst-muted" style={{ fontSize: 12 }}>
         {g
-          ? `${g.unit} a month at ${formatMoney(Math.round(g.price_cents))} now; allocation ${pct(g.allocation)}`
+          ? `${g.unit} a month at ${formatMoney(Math.round(g.price_cents))} now; allocation ${share(g.allocation)}`
           : ''}
       </span>
       <Button
@@ -504,15 +530,17 @@ function Fact({
   value,
   term,
   testId,
+  narrow,
 }: {
   label: string;
   value: string;
   term?: string;
   testId?: string;
+  narrow?: boolean; // the side column's label width
 }) {
   return (
     <div style={{ display: 'flex', gap: 8, padding: '2px 0' }}>
-      <dt className="tst-muted" style={{ width: 170, flexShrink: 0 }}>
+      <dt className="tst-muted" style={{ width: narrow ? 200 : 170, flexShrink: 0 }}>
         {term ? <Term term={term}>{label}</Term> : label}
       </dt>
       <dd style={{ margin: 0 }} data-testid={testId}>

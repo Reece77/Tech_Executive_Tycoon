@@ -1,4 +1,5 @@
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { CapTable, ShareBar } from '../../components/CapTable';
@@ -9,7 +10,7 @@ import { useCapTable, type CapTable as CapTableData, type Grant } from '../../ho
 import { useTableViews } from '../../hooks/useTableViews';
 import { formatMoneyShort } from '../../lib/format';
 import { formatFraction, formatSharePrice, formatShares } from '../../lib/finance';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { type GameTableFeatures } from '../../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Grant>();
 const right = { display: 'block', textAlign: 'right' } as const;
@@ -166,8 +167,7 @@ function Grants({ saveId, cap }: { saveId: string; cap: CapTableData }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('caple.grants', {
     columns,
     data: cap.grants,
     getRowId: (g) => String(g.person_id),
@@ -183,10 +183,17 @@ function Grants({ saveId, cap }: { saveId: string; cap: CapTableData }) {
 }
 
 export function CapTableTab({ saveId, companyId }: { saveId: string; companyId?: number }) {
-  const { data: cap, error, isPending } = useCapTable(saveId, companyId);
+  const { data: cap, error, isPending, refetch } = useCapTable(saveId, companyId);
   const views = useTableViews('captable');
   if (isPending) return <Loading />;
-  if (error) return <LoadError title="Could not load the cap table" error={error} />;
+  if (error)
+    return (
+      <LoadError
+        title="Could not load the cap table"
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    );
   const years = cap.vesting_months / 12;
   return (
     <>

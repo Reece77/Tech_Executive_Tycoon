@@ -3,13 +3,16 @@
 // plant and signing a PPA. A plant's page shows its quote, payments and last month. No game
 // values are computed here: figures are formatted only.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
-import { useMemo, useState } from 'react';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
+import { useMemo, useState, type HTMLAttributes } from 'react';
 import { Link, useParams } from 'react-router';
+import { MoneyCell, NumberCell } from '../components/Cells';
 import { OpenNegotiation } from '../components/NegotiationPanel';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
   formatMwh,
@@ -23,44 +26,52 @@ import {
   useTerminatePpa,
   type Power,
   type PowerPlant,
+  type PlantType,
   type PowerRegion,
   type Ppa,
 } from '../hooks/power';
-import { formatMoneyShort, formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoneyShort, formatPercent } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const regionHelper = createColumnHelper<GameTableFeatures, PowerRegion>();
 const plantHelper = createColumnHelper<GameTableFeatures, PowerPlant>();
 const ppaHelper = createColumnHelper<GameTableFeatures, Ppa>();
-const PERCENT = 100;
+type QueueRow = Power['queue'][number];
+const queueHelper = createColumnHelper<GameTableFeatures, QueueRow>();
+const typeHelper = createColumnHelper<GameTableFeatures, PlantType>();
 
-function pct(part: number, whole: number): string {
-  return whole > 0 ? `${Math.round((part / whole) * PERCENT)}%` : '—';
+/** A source's part of a region's energy, as a whole percentage (a dash with no demand). */
+function mixShare(part: number, whole: number): string {
+  return whole > 0 ? formatPercent(part / whole, 0) : '—';
 }
+
+/** "4–9": a range of months the API sends as two numbers. */
+const months = (lo: number, hi: number) => `${formatCount(lo)}–${formatCount(hi)}`;
 
 export function PowerScreen() {
   const { saveId = '' } = useParams();
   const q = usePower(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load power" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load power" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <PowerBody saveId={saveId} p={q.data} />;
 }
 
 export function PowerBody({ saveId, p }: { saveId: string; p: Power }) {
   const waiting = p.queue.filter((q) => q.connected_turn === null);
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            Emissions this year: scope 1 {p.scope1_year.toFixed(0)} t,{' '}
-            <Term term="power.scope2">scope 2</Term> {p.scope2_year.toFixed(0)} t.{' '}
-            {p.unlocked ? 'You can own plants.' : `Owned plants unlock at stage ${p.min_stage}.`}
-          </span>
-        }
-      >
-        Power
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          Emissions this year: scope 1 {formatCount(p.scope1_year)} t,{' '}
+          <Term term="power.scope2">scope 2</Term> {formatCount(p.scope2_year)} t.{' '}
+          {p.unlocked ? 'You can own plants.' : `Owned plants unlock at stage ${p.min_stage}.`}
+        </>
+      }
+      testId="power-page"
+    >
       <Panel title="Energy by region" testId="power-regions">
         <RegionTable p={p} />
       </Panel>
@@ -74,43 +85,18 @@ export function PowerBody({ saveId, p }: { saveId: string; p: Power }) {
       </Panel>
       <Panel title="Grid queue" testId="power-queue">
         {waiting.length === 0 ? (
-          <p className="tst-muted">Nothing is waiting for a grid connection.</p>
+          <EmptyState title="Nothing is waiting for a grid connection" testId="power-queue-empty">
+            A plant built on the grid joins its region&apos;s queue; one behind the meter skips it.
+          </EmptyState>
         ) : (
-          <table className="tst-table" style={{ width: '100%' }}>
-            <thead>
-              <tr>
-                <th>
-                  <Term term="power.project">Project</Term>
-                </th>
-                <th>
-                  <Term term="power.mw">MW</Term>
-                </th>
-                <th>
-                  <Term term="power.since">Since</Term>
-                </th>
-                <th>
-                  <Term term="power.queue">Typical wait</Term>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {waiting.map((q) => (
-                <tr key={q.id} data-testid={`queue-${q.facility_id}`}>
-                  <td>{q.name}</td>
-                  <td className="tst-num">{q.mw.toFixed(0)}</td>
-                  <td>{turnLabel(q.joined_turn)}</td>
-                  <td>
-                    {q.lo_months.toFixed(0)}–{q.hi_months.toFixed(0)} months
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <QueueTable rows={waiting} />
         )}
       </Panel>
       <Panel title="Outages" testId="power-outages">
         {p.outages.length === 0 ? (
-          <p className="tst-muted">No grid outages in the last two years.</p>
+          <EmptyState title="No grid outages in the last two years" testId="power-outages-empty">
+            An outage in a region stops what runs on its grid; plants behind the meter keep going.
+          </EmptyState>
         ) : (
           <ul data-testid="power-outage-list" style={{ margin: 0 }}>
             {p.outages.map((o) => (
@@ -123,45 +109,93 @@ export function PowerBody({ saveId, p }: { saveId: string; p: Power }) {
         <WafersLost p={p} />
       </Panel>
       <Panel title="Plant types" testId="power-types">
-        <table className="tst-table" style={{ width: '100%' }}>
-          <thead>
-            <tr>
-              <th>
-                <Term term="power.type">Type</Term>
-              </th>
-              <th>$/kW</th>
-              <th>
-                <Term term="power.build">Build</Term>
-              </th>
-              <th>
-                <Term term="power.intensity">tCO2/MWh</Term>
-              </th>
-              <th>
-                <Term term="power.levelised">$/MWh</Term> (North America, Europe)
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {p.plant_types.map((t) => (
-              <tr key={t.key}>
-                <td>
-                  {t.label}
-                  {!t.available && ' (not yet)'}
-                </td>
-                <td className="tst-num">{t.capex_kw_usd.toFixed(0)}</td>
-                <td>{t.build_months} months</td>
-                <td className="tst-num">{t.intensity.toFixed(2)}</td>
-                <td className="tst-num">
-                  {(t.levelised['north_america'] ?? 0).toFixed(0)},{' '}
-                  {(t.levelised['europe'] ?? 0).toFixed(0)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <TypesTable types={p.plant_types} />
       </Panel>
-    </>
+    </ScreenPage>
   );
+}
+
+function QueueTable({ rows }: { rows: QueueRow[] }) {
+  const columns = useMemo(
+    () =>
+      queueHelper.columns([
+        queueHelper.accessor('name', { header: 'Project', meta: { term: 'power.project' } }),
+        queueHelper.accessor('mw', {
+          header: 'MW',
+          meta: { term: 'power.mw' },
+          cell: (c) => <NumberCell value={c.getValue()} />,
+        }),
+        queueHelper.accessor('joined_turn', {
+          header: 'Since',
+          meta: { term: 'power.since' },
+          cell: (c) => turnLabel(c.getValue()),
+        }),
+        queueHelper.accessor('lo_months', {
+          header: 'Typical wait',
+          meta: { term: 'power.queue' },
+          cell: (c) => `${months(c.getValue(), c.row.original.hi_months)} months`,
+        }),
+      ]),
+    [],
+  );
+  const table = useGameTable('power.queue-table', {
+    columns,
+    data: rows,
+    getRowId: (q) => String(q.id),
+  });
+  return (
+    <DataTable
+      table={table}
+      label="Grid queue"
+      rowProps={(q) =>
+        ({ 'data-testid': `queue-${q.facility_id}` }) as HTMLAttributes<HTMLTableRowElement>
+      }
+    />
+  );
+}
+
+function TypesTable({ types }: { types: PlantType[] }) {
+  const columns = useMemo(
+    () =>
+      typeHelper.columns([
+        typeHelper.accessor('label', {
+          header: 'Type',
+          meta: { term: 'power.type' },
+          cell: (c) => `${c.getValue()}${c.row.original.available ? '' : ' (not yet)'}`,
+        }),
+        typeHelper.accessor('capex_kw_usd', {
+          header: '$/kW',
+          cell: (c) => <NumberCell value={c.getValue()} />,
+        }),
+        typeHelper.accessor('build_months', {
+          header: 'Build',
+          meta: { term: 'power.build' },
+          cell: (c) => `${c.getValue()} months`,
+        }),
+        typeHelper.accessor('intensity', {
+          header: 'tCO2/MWh',
+          meta: { term: 'power.intensity' },
+          cell: (c) => <NumberCell value={c.getValue()} digits={2} />,
+        }),
+        typeHelper.accessor((t) => t.levelised['north_america'] ?? 0, {
+          id: 'levelised',
+          header: '$/MWh (North America, Europe)',
+          meta: { term: 'power.levelised' },
+          cell: (c) => (
+            <span className="tst-num" style={{ display: 'block', textAlign: 'right' }}>
+              {formatCount(c.getValue())}, {formatCount(c.row.original.levelised['europe'] ?? 0)}
+            </span>
+          ),
+        }),
+      ]),
+    [],
+  );
+  const table = useGameTable('power.types-table', {
+    columns,
+    data: types,
+    getRowId: (t) => t.key,
+  });
+  return <DataTable table={table} label="Plant types" rowTestId="power-type-row" />;
 }
 
 function WafersLost({ p }: { p: Power }) {
@@ -171,7 +205,7 @@ function WafersLost({ p }: { p: Power }) {
     <ul data-testid="power-wafers-lost" style={{ margin: '8px 0 0' }}>
       {lost.map((h) => (
         <li key={`${h.turn}-${h.region}`}>
-          {turnLabel(h.turn)}: {h.wafers_lost.toFixed(0)} wafer starts lost to the outage
+          {turnLabel(h.turn)}: {formatCount(h.wafers_lost)} wafer starts lost to the outage
         </li>
       ))}
     </ul>
@@ -186,25 +220,22 @@ function RegionTable({ p }: { p: Power }) {
         regionHelper.accessor('grid_usd_mwh', {
           header: 'Grid $/MWh',
           meta: { term: 'power.grid_price' },
-          cell: (c) => c.getValue().toFixed(1),
+          cell: (c) => <NumberCell value={c.getValue()} digits={1} />,
         }),
         regionHelper.accessor('carbon_usd_t', {
           header: 'Carbon $/t',
           meta: { term: 'power.carbon_price' },
-          cell: (c) => c.getValue().toFixed(0),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
-        regionHelper.accessor(
-          (r) => `${r.queue_lo_months.toFixed(0)}–${r.queue_hi_months.toFixed(0)} mo`,
-          {
-            id: 'queue',
-            header: 'Queue',
-            meta: { term: 'power.queue' },
-          },
-        ),
+        regionHelper.accessor((r) => `${months(r.queue_lo_months, r.queue_hi_months)} mo`, {
+          id: 'queue',
+          header: 'Queue',
+          meta: { term: 'power.queue' },
+        }),
         regionHelper.accessor('outages_a_year', {
           header: 'Outages',
           meta: { term: 'power.outages' },
-          cell: (c) => `${c.getValue().toFixed(1)} a year`,
+          cell: (c) => `${formatCount(c.getValue(), 1)} a year`,
         }),
         regionHelper.accessor('demand_mwh', {
           header: 'Energy',
@@ -213,7 +244,7 @@ function RegionTable({ p }: { p: Power }) {
         regionHelper.accessor(
           (r) =>
             r.demand_mwh > 0
-              ? `own ${pct(r.plant_mwh, r.demand_mwh)}, PPA ${pct(r.ppa_mwh, r.demand_mwh)}, grid ${pct(r.grid_mwh, r.demand_mwh)}`
+              ? `own ${mixShare(r.plant_mwh, r.demand_mwh)}, PPA ${mixShare(r.ppa_mwh, r.demand_mwh)}, grid ${mixShare(r.grid_mwh, r.demand_mwh)}`
               : '—',
           { id: 'mix', header: 'Supply' },
         ),
@@ -234,13 +265,12 @@ function RegionTable({ p }: { p: Power }) {
           id: 'emissions',
           header: 'tCO2',
           meta: { term: 'power.scope2' },
-          cell: (c) => (c.getValue() > 0 ? c.getValue().toFixed(0) : '—'),
+          cell: (c) => <NumberCell value={c.getValue() > 0 ? c.getValue() : null} />,
         }),
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('power.region-table', {
     columns,
     data: p.regions,
     getRowId: (r) => r.region,
@@ -255,7 +285,7 @@ function PlantTable({ saveId, p }: { saveId: string; p: Power }) {
         plantHelper.accessor('name', {
           header: 'Plant',
           cell: (c) => (
-            <Link to={`/game/${saveId}/products/power/plants/${c.row.original.facility_id}`}>
+            <Link to={`/game/${saveId}/power/plants/${c.row.original.facility_id}`}>
               {c.getValue()}
             </Link>
           ),
@@ -281,7 +311,7 @@ function PlantTable({ saveId, p }: { saveId: string; p: Power }) {
           meta: { term: 'power.levelised' },
           cell: (c) => (
             <span>
-              {c.getValue().toFixed(1)}{' '}
+              {formatCount(c.getValue(), 1)}{' '}
               <Explain
                 metric="plant_levelised"
                 entity={c.row.original.facility_id}
@@ -293,13 +323,19 @@ function PlantTable({ saveId, p }: { saveId: string; p: Power }) {
       ]),
     [saveId],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('power.plant-table', {
     columns,
     data: p.plants,
     getRowId: (x) => String(x.facility_id),
   });
-  if (p.plants.length === 0) return <p className="tst-muted">You own no plants.</p>;
+  if (p.plants.length === 0)
+    return (
+      <EmptyState title="No plants yet" testId="power-plants-empty">
+        {p.unlocked
+          ? 'Order a plant below: behind the meter of a fab or data centre, or on the grid.'
+          : `Owned plants unlock at stage ${p.min_stage}; until then, sign a power contract.`}
+      </EmptyState>
+    );
   return <DataTable table={table} label="Plants" rowTestId="power-plant-row" />;
 }
 
@@ -357,7 +393,7 @@ function BuildPlant({ saveId, p }: { saveId: string; p: Power }) {
             { value: 'grid', label: 'On the grid' },
             ...sites.map((s) => ({
               value: String(s.facility_id),
-              label: `Behind the meter: ${s.name} (${s.mw.toFixed(0)} MW)`,
+              label: `Behind the meter: ${s.name} (${formatCount(s.mw)} MW)`,
             })),
           ]}
           value={site}
@@ -378,11 +414,11 @@ function BuildPlant({ saveId, p }: { saveId: string; p: Power }) {
         <div data-testid="plant-quote" style={{ fontSize: 13, marginTop: 6 }}>
           {formatMoneyShort(q.capex_cents)} over {q.build_months} months; about{' '}
           {formatMwh(q.mwh_year)} a year (<Term term="power.capacity_factor">capacity factor</Term>{' '}
-          {Math.round(q.capacity_factor * PERCENT)}%);{' '}
-          <Term term="power.levelised">${q.levelised_usd_mwh.toFixed(1)} a MWh</Term>;{' '}
+          {formatPercent(q.capacity_factor, 0)});{' '}
+          <Term term="power.levelised">${formatCount(q.levelised_usd_mwh, 1)} a MWh</Term>;{' '}
           {q.behind_meter
             ? 'behind the meter: no queue'
-            : `grid queue ${(q.queue_lo_months ?? 0).toFixed(0)}–${(q.queue_hi_months ?? 0).toFixed(0)} months`}
+            : `grid queue ${months(q.queue_lo_months ?? 0, q.queue_hi_months ?? 0)} months`}
           {!q.allowed && q.reason && <Alert color="warn">{q.reason}</Alert>}
         </div>
       )}
@@ -400,12 +436,12 @@ function PpaTable({ saveId, p }: { saveId: string; p: Power }) {
         ppaHelper.accessor('region_label', { header: 'Region' }),
         ppaHelper.accessor('mwh_month', {
           header: 'MWh a month',
-          cell: (c) => c.getValue().toFixed(0),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         ppaHelper.accessor('price_usd_mwh', {
           header: '$/MWh',
           meta: { term: 'power.ppa' },
-          cell: (c) => c.getValue().toFixed(1),
+          cell: (c) => <NumberCell value={c.getValue()} digits={1} />,
         }),
         ppaHelper.accessor((x) => `${turnLabel(x.start_turn)}–${turnLabel(x.end_turn)}`, {
           id: 'term',
@@ -414,7 +450,7 @@ function PpaTable({ saveId, p }: { saveId: string; p: Power }) {
         ppaHelper.accessor('status', { header: 'Status' }),
         ppaHelper.accessor('paid_cents', {
           header: 'Last month',
-          cell: (c) => formatMoneyWhole(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} />,
         }),
         ppaHelper.display({
           id: 'act',
@@ -434,13 +470,17 @@ function PpaTable({ saveId, p }: { saveId: string; p: Power }) {
       ]),
     [terminate],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('power.ppa-table', {
     columns,
     data: p.ppas,
     getRowId: (x) => String(x.id),
   });
-  if (p.ppas.length === 0) return <p className="tst-muted">No power contracts.</p>;
+  if (p.ppas.length === 0)
+    return (
+      <EmptyState title="No power contracts yet" testId="power-ppas-empty">
+        Sign a power purchase agreement below to fix a price for a region&apos;s energy.
+      </EmptyState>
+    );
   return <DataTable table={table} label="Power contracts" rowTestId="power-ppa-row" />;
 }
 
@@ -512,10 +552,10 @@ function SignPpa({ saveId, p }: { saveId: string; p: Power }) {
       </div>
       {q && (
         <div data-testid="ppa-quote" style={{ fontSize: 13, marginTop: 6 }}>
-          <Term term="power.ppa">${q.price_usd_mwh.toFixed(1)} a MWh</Term> against a forward of $
-          {q.forward_usd_mwh.toFixed(1)}: {formatMoneyShort(q.monthly_cents)} a month,{' '}
+          <Term term="power.ppa">${formatCount(q.price_usd_mwh, 1)} a MWh</Term> against a forward
+          of ${formatCount(q.forward_usd_mwh, 1)}: {formatMoneyShort(q.monthly_cents)} a month,{' '}
           {turnLabel(q.start_turn)} to {turnLabel(q.end_turn)}; at least{' '}
-          {formatMoneyShort(q.minimum_cents)} a month ({Math.round(p.take_or_pay * PERCENT)}%
+          {formatMoneyShort(q.minimum_cents)} a month ({formatPercent(p.take_or_pay, 0)}
           take-or-pay).
         </div>
       )}
@@ -528,20 +568,18 @@ export function PowerPlantScreen() {
   const { saveId = '', facilityId = '0' } = useParams();
   const q = usePowerPlant(saveId, Number(facilityId));
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load the plant" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load the plant"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   const x = q.data;
   const m = x.month;
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <Link to={`/game/${saveId}/products/power`} className="tst-muted">
-            Power
-          </Link>
-        }
-      >
-        {x.name}
-      </ScreenTitle>
+    <ScreenPage title={x.name} testId="power-plant-page">
       <Panel title="Plant" testId="plant-page">
         <div className="tst-row">
           <span>Status</span>
@@ -567,8 +605,8 @@ export function PowerPlantScreen() {
               <Term term="power.queue">Grid queue</Term>
             </span>
             <span>
-              {x.queued_months ?? 0} months so far; typically {x.queue_lo_months.toFixed(0)}–
-              {x.queue_hi_months.toFixed(0)}
+              {x.queued_months ?? 0} months so far; typically{' '}
+              {months(x.queue_lo_months, x.queue_hi_months)}
             </span>
           </div>
         )}
@@ -577,7 +615,7 @@ export function PowerPlantScreen() {
             <Term term="power.capacity_factor">Capacity factor</Term>
           </span>
           <span>
-            {Math.round(x.capacity_factor * PERCENT)}% ({formatMwh(x.mwh_year)} a year)
+            {formatPercent(x.capacity_factor, 0)} ({formatMwh(x.mwh_year)} a year)
           </span>
         </div>
         <div className="tst-row">
@@ -585,7 +623,7 @@ export function PowerPlantScreen() {
             <Term term="power.levelised">Levelised cost</Term>
           </span>
           <span>
-            ${x.levelised_usd_mwh.toFixed(1)} a MWh{' '}
+            ${formatCount(x.levelised_usd_mwh, 1)} a MWh{' '}
             <Explain metric="plant_levelised" entity={x.facility_id} label="levelised cost" />
           </span>
         </div>
@@ -616,10 +654,10 @@ export function PowerPlantScreen() {
           </div>
           <div className="tst-row">
             <span>Emissions</span>
-            <span>{m.tonnes.toFixed(0)} t CO2</span>
+            <span>{formatCount(m.tonnes)} t CO2</span>
           </div>
         </Panel>
       )}
-    </>
+    </ScreenPage>
   );
 }

@@ -1,13 +1,15 @@
 import { Alert, Button, Modal, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { CitiesTable } from '../components/CitiesTable';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { useGeo, useGeoAction, useLeasePreview, useOrg, type Geo, type Office } from '../hooks/api';
 import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Office>();
 
@@ -16,7 +18,14 @@ export function OfficesScreen() {
   const { saveId = '' } = useParams();
   const geo = useGeo(saveId);
   if (geo.isPending) return <Loading />;
-  if (geo.error) return <LoadError title="Could not load the offices" error={geo.error} />;
+  if (geo.error)
+    return (
+      <LoadError
+        title="Could not load the offices"
+        error={geo.error}
+        onRetry={() => void geo.refetch()}
+      />
+    );
   return <Body saveId={saveId} g={geo.data} />;
 }
 
@@ -26,23 +35,17 @@ function Body({ saveId, g }: { saveId: string; g: Geo }) {
   const [leasing, setLeasing] = useState(params.get('lease') !== null);
   const [closing, setClosing] = useState<Office | null>(null);
   return (
-    <>
-      <Link to={`/game/${saveId}/org`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Org
-      </Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Offices</h1>
-        <span className="tst-muted" style={{ fontSize: 13 }}>
-          HQ {g.hq_label} · home region {g.home_region_label}
-        </span>
-        <Button
-          style={{ marginLeft: 'auto' }}
-          onClick={() => setLeasing(true)}
-          data-testid="lease-open"
-        >
+    <ScreenPage
+      subtitle={`HQ ${g.hq_label} · home region ${g.home_region_label}`}
+      actions={
+        <Button onClick={() => setLeasing(true)} data-testid="lease-open">
           Lease an office
         </Button>
-      </div>
+      }
+      tabTestIds={{ 'org/offices': 'offices-link' }}
+      keepTabs={['org/offices']}
+      testId="offices-page"
+    >
       {act.error && (
         <Alert color="warn" data-testid="geo-error">
           {act.error.message}
@@ -99,7 +102,7 @@ function Body({ saveId, g }: { saveId: string; g: Geo }) {
           </Button>
         </Modal>
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -214,8 +217,7 @@ function OfficesTable({ offices, onClose }: { offices: Office[]; onClose: (o: Of
       ]),
     [onClose],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('offices.offices-table', {
     columns,
     data: offices,
     getRowId: (o) => String(o.office_id ?? 'flex'),

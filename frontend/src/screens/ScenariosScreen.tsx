@@ -1,12 +1,14 @@
-import { Alert, Button, Container, Group, Stack, Title } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { Button, Container, Stack, Group } from '@mantine/core';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { PageLayout } from '../components/PageLayout';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import { useNewGameMeta } from '../hooks/api';
 import { useScenarios, type ScenarioCard } from '../hooks/scenarios';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 import { CustomScenarios } from './CustomScenarios';
 
 // The Scenarios screen (M51, formulas.md 63.3): every scenario with its brief, its difficulty
@@ -16,7 +18,7 @@ import { CustomScenarios } from './CustomScenarios';
 const helper = createColumnHelper<GameTableFeatures, ScenarioCard>();
 
 export function ScenariosScreen() {
-  const { data, error, isPending } = useScenarios();
+  const { data, error, isPending, refetch } = useScenarios();
   const labels = useNewGameMeta().data?.challenges;
   const challengeLabel = useMemo(
     () => new Map((labels ?? []).map((c) => [c.key, c.label])),
@@ -106,17 +108,16 @@ export function ScenariosScreen() {
       ]),
     [challengeLabel],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('scenarios.scenarios-screen', {
     columns,
     data: data?.scenarios ?? [],
     getRowId: (s) => s.key,
   });
   return (
     <Container size="xl" py="xl">
-      <Stack gap="lg">
-        <Group justify="space-between">
-          <Title order={2}>Scenarios</Title>
+      <PageLayout
+        title="Scenarios"
+        actions={
           <Group>
             <Button component={Link} to="/editor" variant="default" data-testid="open-editor">
               Scenario editor
@@ -125,25 +126,34 @@ export function ScenariosScreen() {
               Main menu
             </Button>
           </Group>
-        </Group>
+        }
+      >
         {isPending ? (
           <Loading />
         ) : error || !data ? (
-          <LoadError title="Could not load scenarios" error={error} />
+          <LoadError
+            title="Could not load scenarios"
+            error={error}
+            onRetry={() => void refetch()}
+          />
         ) : (
           <>
-            <Alert color="blue" data-testid="scenarios-rules">
+            <p
+              className="tst-muted"
+              style={{ margin: 0, fontSize: 13 }}
+              data-testid="scenarios-rules"
+            >
               Best results across every save in profile “{data.profile}”: a win beats a loss, then
               the higher score after challenge multipliers. Difficulty is how often a sensible
               scripted player won on ten seeds.
-            </Alert>
+            </p>
             <Panel title="Every scenario" testId="scenarios">
               <DataTable table={table} label="Scenarios" rowTestId="scenario-row" />
             </Panel>
             <CustomScenarios />
           </>
         )}
-      </Stack>
+      </PageLayout>
     </Container>
   );
 }

@@ -12,17 +12,19 @@ import {
 } from '../components/OnboardingPanels';
 import { PressPanels } from '../components/PressPanels';
 import { CoachPanel } from './onboarding/CoachPanel';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { useOverview, type Overview, type OverviewBreakdowns } from '../hooks/api';
 import {
   formatMoneyShort,
   formatMoneyWhole,
   formatRunway,
+  formatSignedPct,
   formatWhole,
   scoreNote,
 } from '../lib/format';
 import { formatFraction } from '../lib/finance';
-import { pct, MANAGER_LABELS } from '../lib/org';
+import { MANAGER_LABELS } from '../lib/org';
 
 // Phase-6 memo labels (backend/tst/sim/hiring/phases.py) as the wireframe words them.
 const COST_LABELS: Record<string, string> = {
@@ -42,7 +44,7 @@ function FundingTile({ saveId, funding: f }: { saveId: string; funding: Overview
   ].filter(Boolean);
   return (
     <Link
-      to={`/game/${saveId}/finance/captable`}
+      to={`/game/${saveId}/capital/captable`}
       style={{ display: 'flex', textDecoration: 'none', color: 'inherit' }}
       data-testid="kpi-funding-link"
     >
@@ -71,16 +73,18 @@ export function OverviewScreen() {
       {value}
     </OverviewTip>
   );
-  const { data, error, isPending } = useOverview(saveId);
+  const { data, error, isPending, refetch } = useOverview(saveId);
 
   if (isPending) return <Loading />;
-  if (error) return <LoadError title="Could not load the overview" error={error} />;
+  if (error)
+    return (
+      <LoadError title="Could not load the overview" error={error} onRetry={() => void refetch()} />
+    );
 
   const lastMonth = data.history.at(-1)?.date_label ?? null;
   const month = data.date_label.split(' ')[0];
   return (
-    <>
-      <ScreenTitle>Overview</ScreenTitle>
+    <ScreenPage subtitle={`${data.date_label} · Stage ${data.stage} · ${data.stage_label}`}>
       {/* M29 (42.2-42.4): one Overview */}
       <OverviewAlerts saveId={saveId} overview={data} />
       <CoachPanel saveId={saveId} />
@@ -210,7 +214,7 @@ export function OverviewScreen() {
             warn={data.support.pools_short > 0}
             note={
               data.support.pools_short > 0
-                ? `${data.support.pools_short} short · output ${pct(data.support.output_effect_pct)} (est.)`
+                ? `${data.support.pools_short} short · output ${formatSignedPct(data.support.output_effect_pct)} (est.)`
                 : 'Covered'
             }
             hint="Finance, recruiting and operations staff and executives against one per 15 staff"
@@ -257,7 +261,7 @@ export function OverviewScreen() {
           ))
         )}
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 

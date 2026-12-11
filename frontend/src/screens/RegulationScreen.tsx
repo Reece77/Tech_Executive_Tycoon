@@ -3,12 +3,14 @@
 // their visible stages, fines, structural warning signs and orders, and history's precedents.
 // No game values are computed here: shares, money and months are formatted only.
 import { Alert, Badge, Button, Group } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import { formatShare } from '../hooks/platforms';
 import {
@@ -22,7 +24,7 @@ import {
   type RegulationTest,
 } from '../hooks/regulation';
 import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const caseHelper = createColumnHelper<GameTableFeatures, RegulationCase>();
 const dutyHelper = createColumnHelper<GameTableFeatures, RegulationDuty>();
@@ -33,27 +35,32 @@ export function RegulationScreen() {
   const { saveId = '' } = useParams();
   const q = useRegulation(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load regulation" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load regulation"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <RegulationBody saveId={saveId} r={q.data} />;
 }
 
 export function RegulationBody({ saveId, r }: { saveId: string; r: Regulation }) {
   const comply = useComplyDuties(saveId);
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            {r.running
-              ? 'Regulators test, investigate and rule each month from January 2026.'
-              : 'To 2025, designations, cases and fines follow the historical record.'}{' '}
-            Fines to date: {formatMoneyWhole(r.fines_cents)}{' '}
-            <Explain metric="regulation_fines" label="Fines" />
-          </span>
-        }
-      >
-        Regulation
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          {r.running
+            ? 'Regulators test, investigate and rule each month from January 2026.'
+            : 'To 2025, designations, cases and fines follow the historical record.'}{' '}
+          Fines to date: {formatMoneyWhole(r.fines_cents)}{' '}
+          <Explain metric="regulation_fines" label="Fines" />
+        </>
+      }
+      testId="regulation-page"
+    >
       {r.breaches.length > 0 && (
         <Alert color="red" title="Non-compliance" data-testid="breaches">
           {r.breaches.join('; ')}. Breaking a duty raises the risk of a case and doubles its fine.{' '}
@@ -87,7 +94,7 @@ export function RegulationBody({ saveId, r }: { saveId: string; r: Regulation })
           {r.explain.structural} <Term term="regulation.structural_remedy">Structural remedy</Term>
         </p>
       </Panel>
-    </>
+    </ScreenPage>
   );
 }
 
@@ -194,8 +201,7 @@ function Tests({ r }: { r: Regulation }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('regulation.tests', {
     columns,
     data: r.tests,
     getRowId: (t) => t.regime,
@@ -260,8 +266,7 @@ function Cases({ r }: { r: Regulation }) {
     () => [...r.cases].sort((a, b) => Number(b.player) - Number(a.player)),
     [r.cases],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('regulation.cases', {
     columns,
     data: rows,
     getRowId: (c) => (c.id === null ? (c.key ?? '') : String(c.id)),
@@ -296,8 +301,7 @@ function Duties({ r }: { r: Regulation }) {
     () => [...r.duties].sort((a, b) => Number(b.player) - Number(a.player)),
     [r.duties],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('regulation.duties', {
     columns,
     data: rows,
     getRowId: (d) => String(d.id),
@@ -328,8 +332,7 @@ function Designations({ r }: { r: Regulation }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('regulation.designations', {
     columns,
     data: r.designations,
     getRowId: (d) => `${d.regime}-${d.company}-${d.since}`,
