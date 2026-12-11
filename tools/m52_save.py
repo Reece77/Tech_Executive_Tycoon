@@ -5,6 +5,12 @@ to December 2069 on seeds 1-3, continued in sandbox and played to December 2100
 the 2100 turn-time guard (tests/integration/test_m52_perf.py, TST_M52_SAVE).
 
     uv run --project backend python tools/m52_save.py <save dir> <name> [--seeds 1,2,3]
+        [--save-only]
+
+M60c: `--save-only` (the timing save, `make timing-save-2100`) writes the save whatever the 2100
+economy reads: that reading is M52's balance target (weekly-m52, weekly-m52-2100), which a turn-time
+fixture does not judge. An error, a game short of December 2100 or an integer past int64 still
+fails, since the save would not be the 2100 world the guard times.
 """
 
 from __future__ import annotations
@@ -37,9 +43,10 @@ def _line(r) -> str:  # type: ignore[no-untyped-def]
     )
 
 
-def _failures(runs: list[LongPlay]) -> list[str]:
+def _failures(runs: list[LongPlay], economy: bool = True) -> list[str]:
     """Target 4's checks on each seed (as tests/balance/test_m52_balance.py): no error, December
-    2100 reached and active, every integer within int64, the economy within its known miss."""
+    2100 reached and active, every integer within int64, the economy within its known miss (unless
+    `economy` is False: then a miss is printed as a note and does not fail)."""
     from tst.balance import m52
     from tst.balance.known_misses import Reading, verdict
 
@@ -54,7 +61,14 @@ def _failures(runs: list[LongPlay]) -> list[str]:
             out.append(f"seed {r.seed}: an integer past int64 ({r.largest_int})")
         score = r.revenue_2100 * m52.ECONOMY_MARGIN / m52.INT64
         if verdict(Reading("M52.economy_2100", score <= 1, score)) == "fail":
-            out.append(f"seed {r.seed}: the 2100 economy at {score:.2f} is past its bound")
+            if economy:
+                out.append(f"seed {r.seed}: the 2100 economy at {score:.2f} is past its bound")
+            else:
+                print(
+                    f"note seed {r.seed}: the 2100 economy at {score:.2f} is past its bound "
+                    "(M52's target; not judged with --save-only)",
+                    file=sys.stderr,
+                )
     return out
 
 
@@ -64,6 +78,7 @@ def main() -> int:
     parser.add_argument("save_dir", type=Path)
     parser.add_argument("name")
     parser.add_argument("--seeds", default="1,2,3")
+    parser.add_argument("--save-only", action="store_true", help="M60c: the timing save")
     args = parser.parse_args()
     seeds = [int(x) for x in args.seeds.split(",")]
     from e2e_m38_save import _write
@@ -81,7 +96,7 @@ def main() -> int:
             print(_line(r), flush=True)
             runs.append(r)
     # M57r-B (review 10 item 27): a failed run fails the job (it printed and exited 0 before)
-    bad = _failures(runs)
+    bad = _failures(runs, economy=not args.save_only)
     for line in bad:
         print(f"FAIL {line}", file=sys.stderr)
     if bad:
