@@ -108,7 +108,14 @@ Every month's worst case is under 900 ms adjusted on every runner (at most 815 m
 
 ### Three runs of the same code
 
-THREE_RUNS
+The `check (timing)` job on the same engine code (adjusted ms; runner factor in brackets):
+
+| Run | Commit | 2069 median | 2069 worst | 2100 median | 2100 worst |
+|---|---|---|---|---|---|
+| 48717423505 | da9e80e3 | 725 | 801 | 691 | 749 |
+| 48725917281 | 9d698ad5 (x1.24 / x1.32) | 727 | 829 | 662 | 743 |
+
+da9e80e3 differs from 9d698ad5 only in decision 5's `sum` fix, which does not change the work done.
 
 ### The 2100 save (sub-task 3)
 
@@ -154,11 +161,16 @@ as a note.
    int64 overflow still fail the build. No balance or data changed.
 10. **June's schedule is kept** (the prune still runs in June); only its cost changed.
 11. **Identical results:** the golden snapshots (11 passed, unchanged), `TST_STATE_CACHE_CHECK=1` on the
-   2039 save, the M30 state cache (nightly NIGHTLY_RUN), M45's dynasty fixture (weekly WEEKLY_RUN,
+   2039 save, the M30 state cache (nightly 48725920642), M45's dynasty fixture (weekly 48725924691,
    `weekly-m45`) and `determinism` (Linux against Windows; runs 48715674302 and 48717423472) are
    unchanged.
 12. **Temporary probe:** `m60c-probe.yml` and `tools/m60c_ab.py` ran the calibration probes, the guards on six
    runners and the A/B; both were removed before the merge.
+13. **An inherited nightly failure (rule 3): M51's 63.4 target 1.** Nightly 48725920642 on 9d698ad5 fails
+   one test, `test_m51_balance.py::test_63_4_targets_1_and_2`: the sensible script wins The EV maker on
+   9 of 10 seeds (band 3-8). `main`'s nightly 48355776920 at acc561ac fails the same way, and the two
+   reports (both targets, every row) are byte-identical. Every other nightly shard passes. Not added to
+   `known_misses.py`; a balance reading, M67's to tune.
 
 ## Follow-ups
 
