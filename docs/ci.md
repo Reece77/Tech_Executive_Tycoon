@@ -60,6 +60,18 @@ about an hour to build, longer than the job's limit, so the job never builds the
   `main`'s) into `/tmp/tst-timing`, and `make check-timing` passes each save it finds to the test;
   a guard whose save is missing skips (the first hour after a cache is evicted, or a fork).
 
+`timing-save-2100` builds with `tools/m52_save.py --save-only` (M60c): the save is judged only
+on reaching December 2100 without an error or overflow, and M52's economy target (M67's) is
+printed as a note, so a balance miss no longer leaves `check (timing)` without its save.
+
+**Runner adjustment (M60c).** Each guard divides its wall times by the runner's ratio: the median of
+every calibration sample taken around the timed save (`tests/calibration.py`, `SAMPLES` = 9 before
+the first run and after each run, so 36 for M60's three runs) over `REFERENCE_S` (89 ms). The workload
+is a frozen-dataclass copy-and-sort pass and an in-memory SQLite pass in the 2:1 mix that tracks a
+late month best across the fleet's CPU types (a month over the workload varied 2.4% between 24
+runners of six CPU types, 4.8% with the old dict-and-Fraction workload). The report prints the ratio, the sample count and the
+interquartile range.
+
 A save built a few commits back is still a 2069 or 2100 world: migrations bring it up to date and
 the engine plays it on. Locally, `make timing-saves` builds both into `TIMING_SAVE_DIR`
 (`/tmp/tst-timing`), and `make check-timing` uses them from then on.

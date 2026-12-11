@@ -33,13 +33,13 @@ from tst.sim.group.conglomerate import (
     Figures,
     Uses,
     growth,
+    industry_labels,
     industry_maps,
     risk_word,
 )
 from tst.sim.state import GameState, holding_of
 
 LETTER = "letter"  # LLMTextRow kind of the January letters (M43)
-CORPORATE_LABEL = "Corporate"
 
 
 def figures_out(f: Figures) -> FiguresOut:
@@ -68,9 +68,7 @@ def _months(state: GameState, year: int) -> int:
 
 
 def labels(data: LoadedData) -> dict[str, str]:
-    out = {i.key: i.label for i in data.balance.conglomerate.industries}
-    out[CORPORATE] = CORPORATE_LABEL
-    return out
+    return industry_labels(data.balance.conglomerate)
 
 
 def _industry_series(b: Books, key: str) -> list[tuple[int, Figures]]:
