@@ -4262,8 +4262,8 @@ mentoring: # 68.4: mentor pairs. A = an assumption, tuned only for 68.9 target 3
   max_mentees: 2 # mentees a mentor takes at most
   gain: 0.6 # a perfect pair's growth term x (1 + this)
   clash: 0.25 # a hostile pair's growth term x (1 - this)
-  q_mid: 6 # mentoring skill that teaches nothing
-  q_span: 10 # ...and this much more teaches fully
+  q_mid: 2 # mentoring skill that teaches nothing (M67, PM note 2026-12-10: 6 -> 2; generated seniors read median 4, 90th percentile 7.8, so at 6 almost no real mentor taught)
+  q_span: 8 # ...and this much more teaches fully (M67: 10 -> 8, so a 10 teaches fully and the median senior a quarter)
   r_span: 20 # relationship (16.7's good) that counts fully
   time_cost: 0.10 # share of the mentor's own output a mentee costs (A)
   mentor_levels: [senior, staff, principal]

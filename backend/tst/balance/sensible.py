@@ -43,7 +43,7 @@ TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-t
 COUNTER_LEVELS: Final = TALK_LEVELS  # whose told approaches the player counters
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
-MENTOR_MARGIN: Final = 1.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
+MENTOR_MARGIN: Final = 2.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
 NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
