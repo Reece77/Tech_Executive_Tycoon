@@ -35,14 +35,14 @@ const helper = createColumnHelper<GameTableFeatures, Product>();
 // M64: the screens Products linked to before the map; Research is now a tab, Markets, Hardware
 // and Cloud destinations of their own (docs/ui/navigation.md). Kept as one line of links.
 const RELATED: readonly (readonly [string, string, string])[] = [
-  ['products/infrastructure', 'Infrastructure', 'infrastructure-link'],
-  ['products/hardware', 'Hardware', 'hardware-link'],
-  ['products/markets', 'Markets', 'markets-link'],
-  ['products/exploration', 'Exploration', 'exploration-link'],
-  ['products/mines', 'Mines', 'mines-link'],
-  ['products/refineries', 'Refineries', 'refineries-link'],
-  ['products/fabs', 'Fabs', 'fabs-link'],
-  ['competitors/world', 'World', 'world-link'],
+  ['cloud', 'Infrastructure', 'infrastructure-link'],
+  ['hardware', 'Hardware', 'hardware-link'],
+  ['markets', 'Markets', 'markets-link'],
+  ['resources/exploration', 'Exploration', 'exploration-link'],
+  ['resources/mines', 'Mines', 'mines-link'],
+  ['resources/refineries', 'Refineries', 'refineries-link'],
+  ['chips/fabs', 'Fabs', 'fabs-link'],
+  ['world', 'World', 'world-link'],
 ];
 
 export function ProductsScreen() {
@@ -60,6 +60,11 @@ export function ProductsScreen() {
       <LoadError
         title="Could not load your products"
         error={products.error ?? portfolio.error ?? meta.error}
+        onRetry={() => {
+          void products.refetch();
+          void portfolio.refetch();
+          void meta.refetch();
+        }}
       />
     );
   }
@@ -358,7 +363,11 @@ function NewProductDialog({
         data-testid="new-product-dialog"
       >
         {categories.error && (
-          <LoadError title="Could not load categories" error={categories.error} />
+          <LoadError
+            title="Could not load categories"
+            error={categories.error}
+            onRetry={() => void categories.refetch()}
+          />
         )}
         <div
           style={{

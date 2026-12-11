@@ -2,12 +2,15 @@
 // and rules by region; the player's own platforms' settings; device lines' platforms; apps' fees
 // and listings; standards contests. No game values are computed here: shares are formatted only.
 import { Alert, Button, NumberInput, Select, Switch } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { NumberCell } from '../components/Cells';
+import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
   formatShare,
@@ -22,8 +25,8 @@ import {
   type Platforms,
   type Standard,
 } from '../hooks/platforms';
-import { formatMoneyWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoneyWhole } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 interface Row {
   platform: Platform;
@@ -42,7 +45,14 @@ export function PlatformsScreen() {
   const { saveId = '' } = useParams();
   const q = usePlatforms(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title="Could not load platforms" error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title="Could not load platforms"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <PlatformsBody saveId={saveId} p={q.data} />;
 }
 
@@ -55,19 +65,14 @@ export function PlatformsBody({ saveId, p }: { saveId: string; p: Platforms }) {
   const [region, setRegion] = useState<string>('north_america');
   const own = p.platforms.filter((x) => x.own);
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            {p.started
-              ? 'Shares, developers and catalogues are computed from January 2026.'
-              : 'To 2025, users and fees follow the historical record.'}{' '}
-            {p.fees_posting ? 'Store fees post monthly.' : 'Store fees post from January 2026.'}
-          </span>
-        }
-      >
-        Platforms
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={`${
+        p.started
+          ? 'Shares, developers and catalogues are computed from January 2026.'
+          : 'To 2025, users and fees follow the historical record.'
+      } ${p.fees_posting ? 'Store fees post monthly.' : 'Store fees post from January 2026.'}`}
+      testId="platforms-page"
+    >
       <Panel
         title="Platforms by region"
         testId="platforms-table"
@@ -91,7 +96,7 @@ export function PlatformsBody({ saveId, p }: { saveId: string; p: Platforms }) {
       <Apps saveId={saveId} p={p} />
       <DeveloperCandidates saveId={saveId} p={p} />
       <Standards saveId={saveId} p={p} />
-    </>
+    </ScreenPage>
   );
 }
 
@@ -143,7 +148,7 @@ function RegionTable({ p, region }: { p: Platforms; region: string }) {
         helper.accessor('catalogue', {
           header: 'Catalogue',
           meta: { term: 'platform.catalogue' },
-          cell: (c) => c.getValue().toFixed(0),
+          cell: (c) => <NumberCell value={c.getValue()} />,
         }),
         helper.accessor('fee', {
           header: 'Store fee',
@@ -154,8 +159,7 @@ function RegionTable({ p, region }: { p: Platforms; region: string }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('platforms.region-table', {
     columns,
     data: rows,
     getRowId: (x) => String(x.platform.platform_id),
@@ -185,7 +189,7 @@ function OwnPlatform({ saveId, pl, range }: { saveId: string; pl: Platform; rang
           : devShares
               .map(
                 (r) =>
-                  `${r.label} ${formatShare(r.users)} users, ${formatShare(r.developer_share ?? 0)} developers, catalogue ${r.catalogue_index.toFixed(0)}`,
+                  `${r.label} ${formatShare(r.users)} users, ${formatShare(r.developer_share ?? 0)} developers, catalogue ${formatCount(r.catalogue_index)}`,
               )
               .join(' · ')}
       </p>
@@ -294,7 +298,7 @@ function DeviceLines({ saveId, p }: { saveId: string; p: Platforms }) {
             <Term term="platform.catalogue">Catalogue effect</Term>:{' '}
             {Object.keys(d.catalogue_points).length === 0
               ? 'from 2026'
-              : `${Math.min(...Object.values(d.catalogue_points)).toFixed(1)} feature points at worst`}
+              : `${formatCount(Math.min(...Object.values(d.catalogue_points)), 1)} feature points at worst`}
             <Explain metric="catalogue_effect" entity={d.product_id} label="Catalogue effect" />
           </span>
           <Select
@@ -450,8 +454,7 @@ function Standards({ saveId, p }: { saveId: string; p: Platforms }) {
       ]),
     [adopt],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('platforms.standards', {
     columns,
     data: p.standards,
     getRowId: (s) => String(s.standard_id),

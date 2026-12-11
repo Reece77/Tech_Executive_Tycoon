@@ -67,50 +67,52 @@ export const SCREENS: readonly Screen[] = [
   s('org/offices', 'Offices', 'offices'),
   s('products', 'Products'),
   s('products/research', 'Research', 'research'),
-  s('products/markets', 'Markets'),
-  s('products/hardware', 'Hardware', 'hardware'),
-  s('products/infrastructure', 'Infrastructure', 'infrastructure'),
-  s('products/vehicles', 'Vehicles', 'vehicles'), // M38
-  s('products/mobility', 'Mobility', 'mobility'), // M39
-  s('products/robotics', 'Robotics', 'robotics'), // M39
-  s('products/space', 'Space', 'space'), // M40
-  s('products/telecom', 'Telecom', 'telecom'), // M53
-  s('products/bank', 'Bank', 'finserv'), // M54
-  s('products/payments', 'Payments', 'finserv'),
-  s('products/insurance', 'Insurance', 'finserv'),
-  s('products/studio', 'Studio', 'studio'), // M55
-  s('products/streaming', 'Streaming', 'streaming'),
-  s('products/games', 'Games', 'games'),
-  s('products/social', 'Social', 'social'),
-  s('products/medical', 'Medical', 'medical'), // M41
-  s('products/pharma', 'Pharma', 'pharma'), // M42
-  s('products/government', 'Government', 'government'), // M44
-  s('products/exploration', 'Exploration', 'exploration'),
-  s('products/mines', 'Mines', 'mines'),
-  s('products/refineries', 'Refineries', 'refineries'),
-  s('products/fabs', 'Fabs', 'fabs'),
-  s('products/equipment', 'Equipment', 'equipment'), // M33
-  s('products/power', 'Power', 'power'), // M32
+  // M66: the map's new paths (docs/ui/navigation.md); the old ones redirect (REDIRECTS below)
+  s('markets', 'Markets'),
+  s('markets/commodities', 'Commodities'),
+  s('hardware', 'Hardware', 'hardware'),
+  s('cloud', 'Infrastructure', 'infrastructure'),
+  s('vehicles/cars', 'Vehicles', 'vehicles'), // M38
+  s('vehicles/mobility', 'Mobility', 'mobility'), // M39
+  s('vehicles/robotics', 'Robotics', 'robotics'), // M39
+  s('space', 'Space', 'space'), // M40
+  s('telecom', 'Telecom', 'telecom'), // M53
+  s('finserv/bank', 'Bank', 'finserv'), // M54
+  s('finserv/payments', 'Payments', 'finserv'),
+  s('finserv/insurance', 'Insurance', 'finserv'),
+  s('media/studio', 'Studio', 'studio'), // M55
+  s('media/streaming', 'Streaming', 'streaming'),
+  s('media/games', 'Games', 'games'),
+  s('media/social', 'Social', 'social'),
+  s('health/medical', 'Medical', 'medical'), // M41
+  s('health/pharma', 'Pharma', 'pharma'), // M42
+  s('government', 'Government', 'government'), // M44
+  s('resources/exploration', 'Exploration', 'exploration'),
+  s('resources/mines', 'Mines', 'mines'),
+  s('resources/refineries', 'Refineries', 'refineries'),
+  s('chips/fabs', 'Fabs', 'fabs'),
+  s('chips/equipment', 'Equipment', 'equipment'), // M33
+  s('power', 'Power', 'power'), // M32
   s('finance', 'Finance'),
   s('finance/statements', 'Statements'),
   s('finance/divisions', 'Divisions'),
   s('finance/currency', 'Currency', 'currency'), // M54
-  s('finance/captable', 'Cap table'),
-  s('finance/fundraising', 'Fundraising'),
-  s('finance/debt', 'Debt'),
-  s('finance/stock', 'Stock'),
-  s('finance/board', 'Board'),
-  s('finance/meetings', 'Meetings'), // M48
-  s('finance/group', 'Group', 'group'),
-  s('finance/deals', 'Deals'),
-  s('finance/conglomerate', 'Conglomerate'), // M43
+  s('capital/captable', 'Cap table'),
+  s('capital/fundraising', 'Fundraising'),
+  s('capital/debt', 'Debt'),
+  s('capital/stock', 'Stock'),
+  s('board', 'Board'),
+  s('board/meetings', 'Meetings'), // M48
+  s('group', 'Group', 'group'),
+  s('group/deals', 'Deals'),
+  s('group/conglomerate', 'Conglomerate'), // M43
   s('competitors', 'Competitors'),
   s('competitors/intelligence', 'Rival intelligence'), // M62
   s('competitors/rankings', 'Rankings', 'rankings'),
-  s('competitors/world-news', 'World news'), // M28
-  s('competitors/platforms', 'Platforms', 'platforms'), // M31
-  s('competitors/regulation', 'Regulation', 'regulation'), // M34
-  s('competitors/world', 'World', 'world'),
+  s('competitors/news', 'World news'), // M28
+  s('platforms', 'Platforms', 'platforms'), // M31
+  s('regulation', 'Regulation', 'regulation'), // M34
+  s('world', 'World', 'world'),
 ];
 
 /** A side-bar destination (M64): its tabs are screens' paths; a tab may relabel its screen. */
@@ -151,44 +153,54 @@ export const DESTINATIONS: readonly Destination[] = [
     group: 'products',
     tabs: [['products', 'Portfolio'], 'products/research'],
   },
-  { key: 'markets', label: 'Markets', group: 'products', tabs: ['products/markets'] },
-  { key: 'hardware', label: 'Hardware', group: 'products', tabs: ['products/hardware'] },
-  { key: 'cloud', label: 'Cloud', group: 'products', tabs: ['products/infrastructure'] },
+  {
+    key: 'markets',
+    label: 'Markets',
+    group: 'products',
+    tabs: [['markets', 'Categories'], 'markets/commodities'],
+  },
+  {
+    key: 'hardware',
+    label: 'Hardware',
+    group: 'products',
+    tabs: [['hardware', 'Plants and chips']],
+  },
+  { key: 'cloud', label: 'Cloud', group: 'products', tabs: ['cloud'] },
   {
     key: 'vehicles',
     label: 'Vehicles and robots',
     group: 'industries',
-    tabs: [['products/vehicles', 'Cars'], 'products/mobility', 'products/robotics'],
+    tabs: [['vehicles/cars', 'Cars'], 'vehicles/mobility', 'vehicles/robotics'],
   },
-  { key: 'space', label: 'Space', group: 'industries', tabs: ['products/space'] },
-  { key: 'telecom', label: 'Telecom', group: 'industries', tabs: ['products/telecom'] },
+  { key: 'space', label: 'Space', group: 'industries', tabs: ['space'] },
+  { key: 'telecom', label: 'Telecom', group: 'industries', tabs: ['telecom'] },
   {
     key: 'finserv',
     label: 'Financial services',
     group: 'industries',
-    tabs: ['products/bank', 'products/payments', 'products/insurance'],
+    tabs: ['finserv/bank', 'finserv/payments', 'finserv/insurance'],
   },
   {
     key: 'media',
     label: 'Media',
     group: 'industries',
-    tabs: ['products/studio', 'products/streaming', 'products/games', 'products/social'],
+    tabs: ['media/studio', 'media/streaming', 'media/games', 'media/social'],
   },
   {
     key: 'health',
     label: 'Health',
     group: 'industries',
-    tabs: [['products/medical', 'Medical devices'], 'products/pharma'],
+    tabs: [['health/medical', 'Medical devices'], 'health/pharma'],
   },
-  { key: 'government', label: 'Government', group: 'industries', tabs: ['products/government'] },
+  { key: 'government', label: 'Government', group: 'industries', tabs: ['government'] },
   {
     key: 'resources',
     label: 'Resources',
     group: 'chain',
-    tabs: ['products/exploration', 'products/mines', 'products/refineries'],
+    tabs: ['resources/exploration', 'resources/mines', 'resources/refineries'],
   },
-  { key: 'chips', label: 'Chips', group: 'chain', tabs: ['products/fabs', 'products/equipment'] },
-  { key: 'power', label: 'Power', group: 'chain', tabs: ['products/power'] },
+  { key: 'chips', label: 'Chips', group: 'chain', tabs: ['chips/fabs', 'chips/equipment'] },
+  { key: 'power', label: 'Power', group: 'chain', tabs: ['power'] },
   {
     key: 'accounts',
     label: 'Accounts',
@@ -199,19 +211,19 @@ export const DESTINATIONS: readonly Destination[] = [
     key: 'capital',
     label: 'Capital',
     group: 'finance',
-    tabs: ['finance/captable', 'finance/fundraising', 'finance/debt', 'finance/stock'],
+    tabs: ['capital/captable', 'capital/fundraising', 'capital/debt', 'capital/stock'],
   },
   {
     key: 'board',
     label: 'Board',
     group: 'finance',
-    tabs: ['finance/board', 'finance/meetings'],
+    tabs: ['board', 'board/meetings'],
   },
   {
     key: 'group',
     label: 'Group',
     group: 'finance',
-    tabs: ['finance/group', 'finance/deals', 'finance/conglomerate'],
+    tabs: ['group', 'group/deals', 'group/conglomerate'],
   },
   {
     key: 'competitors',
@@ -221,12 +233,12 @@ export const DESTINATIONS: readonly Destination[] = [
       ['competitors', 'Rivals'],
       ['competitors/intelligence', 'Intelligence'], // M62
       'competitors/rankings',
-      ['competitors/world-news', 'News'],
+      ['competitors/news', 'News'],
     ],
   },
-  { key: 'platforms', label: 'Platforms', group: 'world', tabs: ['competitors/platforms'] },
-  { key: 'regulation', label: 'Regulation', group: 'world', tabs: ['competitors/regulation'] },
-  { key: 'geopolitics', label: 'Geopolitics', group: 'world', tabs: ['competitors/world'] },
+  { key: 'platforms', label: 'Platforms', group: 'world', tabs: ['platforms'] },
+  { key: 'regulation', label: 'Regulation', group: 'world', tabs: ['regulation'] },
+  { key: 'geopolitics', label: 'Geopolitics', group: 'world', tabs: ['world'] },
 ];
 
 /** A destination tab: its screen's path and the label it shows under the destination. */
@@ -239,6 +251,18 @@ function screenAt(path: string): Screen {
   const screen = SCREENS.find((x) => x.path === path);
   if (!screen) throw new Error(`nav: no screen at ${path}`);
   return screen;
+}
+
+/** M66 (review 11 #13): whether a path (a screen, a detail page under one, with or without a
+ * query) is open. `null` (the unlocks not loaded yet) counts only always-shown screens as open,
+ * so the palette never offers a locked screen while its query is pending. */
+export function pathIsOpen(path: string, unlocked: ReadonlySet<string> | null): boolean {
+  const bare = path.split(/[?#]/)[0] ?? '';
+  const screen = SCREENS.filter((x) => bare === x.path || bare.startsWith(`${x.path}/`)).sort(
+    (x, y) => y.path.length - x.path.length,
+  )[0];
+  if (!screen) return unlocked !== null;
+  return screen.unlock === null || (unlocked !== null && unlocked.has(screen.unlock));
 }
 
 /** A destination's tabs, every one (open or not). */
@@ -384,31 +408,12 @@ export function answerHref(saveId: string, blockingEventIds: readonly number[], 
 }
 
 /**
- * Every game route of App.tsx and its home on the map (docs/ui/navigation.md, Reece 2026-12-02):
- * the path it moves to when M66 moves its screen, with a redirect from the old one. Routes that
- * keep their path map to themselves. Data only until M66: M64 changes no route.
+ * M66 (docs/ui/navigation.md, Reece 2026-12-02): every old route that moved, and where it goes.
+ * App.tsx turns each into a live redirect that keeps the parameters, the query string and the
+ * hash, so inbox links (`event_links.py` writes old paths into saves), bookmarks and flows still
+ * land. `src/lib/nav.test.ts` proves each target is a live route.
  */
-export const ROUTE_HOMES: Readonly<Record<string, string>> = {
-  'inbox/:itemId?': 'inbox/:itemId?',
-  'events/:eventId': 'events/:eventId',
-  overview: 'overview',
-  press: 'press',
-  automation: 'automation',
-  history: 'history',
-  'history/:tab': 'history/:tab',
-  settings: 'settings',
-  saves: 'saves',
-  'guide/:guideKey?': 'guide/:guideKey?',
-  ':section': 'inbox',
-  people: 'people',
-  'people/family': 'people/family',
-  'people/:personId': 'people/:personId',
-  recruitment: 'recruitment',
-  org: 'org',
-  'org/offices': 'org/offices',
-  products: 'products',
-  'products/research': 'products/research',
-  'products/:productId': 'products/:productId',
+export const REDIRECTS: Readonly<Record<string, string>> = {
   'products/markets': 'markets',
   'products/markets/:category': 'markets/:category',
   'products/hardware': 'hardware',
@@ -438,20 +443,22 @@ export const ROUTE_HOMES: Readonly<Record<string, string>> = {
   'products/equipment': 'chips/equipment',
   'products/power': 'power',
   'products/power/plants/:facilityId': 'power/plants/:facilityId',
-  finance: 'finance',
-  'finance/:tab': 'finance/:tab', // statements, divisions stay; the rest per FINANCE_TAB_HOMES
-  'finance/currency': 'finance/currency',
-  competitors: 'competitors',
-  'competitors/:rivalId': 'competitors/:rivalId',
-  'competitors/intelligence': 'competitors/intelligence', // M62
-  'competitors/rankings': 'competitors/rankings',
+  'finance/captable': 'capital/captable',
+  'finance/fundraising': 'capital/fundraising',
+  'finance/debt': 'capital/debt',
+  'finance/stock': 'capital/stock',
+  'finance/board': 'board',
+  'finance/meetings': 'board/meetings',
+  'finance/group': 'group',
+  'finance/deals': 'group/deals',
+  'finance/conglomerate': 'group/conglomerate',
   'competitors/world-news': 'competitors/news',
   'competitors/platforms': 'platforms',
   'competitors/regulation': 'regulation',
   'competitors/world': 'world',
 };
 
-/** Finance's tabs, which share the route `finance/:tab`, and their homes on the map. */
+/** Finance's old tab keys (`finance/:tab`) and their homes: kept for links that name a tab. */
 export const FINANCE_TAB_HOMES: Readonly<Record<string, string>> = {
   statements: 'finance/statements',
   divisions: 'finance/divisions',
@@ -465,3 +472,49 @@ export const FINANCE_TAB_HOMES: Readonly<Record<string, string>> = {
   group: 'group',
   conglomerate: 'group/conglomerate',
 };
+
+function patternParts(pattern: string): string[] {
+  return pattern.split('/').filter(Boolean);
+}
+
+/** A route pattern's target with the parameters of `params` filled in. */
+export function fillPattern(pattern: string, params: Readonly<Record<string, string>>): string {
+  return patternParts(pattern)
+    .map((part) => (part.startsWith(':') ? (params[part.slice(1).replace(/\?$/, '')] ?? '') : part))
+    .filter(Boolean)
+    .join('/');
+}
+
+/** The new path of a concrete game path (no leading slash), with its query string kept: an old
+ * path that moved, rewritten; any other path unchanged. Used where the API still sends old paths
+ * (the palette, search, inbox links) so the front end links straight to the map's path. */
+export function homePath(path: string): string {
+  const [bare, ...rest] = path.split('?');
+  const query = rest.length ? `?${rest.join('?')}` : '';
+  const parts = patternParts(bare);
+  let best: { to: string; params: Record<string, string>; score: number } | null = null;
+  for (const [from, to] of Object.entries(REDIRECTS)) {
+    const pat = patternParts(from);
+    if (pat.length !== parts.length) continue;
+    const params: Record<string, string> = {};
+    let score = 0;
+    const ok = pat.every((p, i) => {
+      if (p.startsWith(':')) {
+        params[p.slice(1)] = parts[i];
+        return true;
+      }
+      score += 1;
+      return p === parts[i];
+    });
+    if (ok && (!best || score > best.score)) best = { to, params, score };
+  }
+  if (!best) return path;
+  return `${fillPattern(best.to, best.params)}${query}`;
+}
+
+/** The test id key of a side-bar link: the path the link had before M66 (flows still find
+ * `nav-products-fabs`), else its own path. */
+export function legacyKey(path: string): string {
+  const old = Object.entries(REDIRECTS).find(([, to]) => to === path)?.[0];
+  return (old ?? path).replace(/\//g, '-');
+}

@@ -12,9 +12,14 @@ import {
   type PriceOption,
   type PublicCompany,
 } from '../hooks/api';
-import { formatMoney, formatMoneyShort, formatMoneyWhole } from '../lib/format';
+import {
+  formatCount,
+  formatMoney,
+  formatMoneyShort,
+  formatMoneyWhole,
+  formatSignedPct,
+} from '../lib/format';
 import { formatShares } from '../lib/finance';
-import { pct } from '../lib/org';
 import { openIpoEvent, pctText } from '../lib/public';
 
 const STEP_COLOR: Record<string, string> = {
@@ -189,13 +194,13 @@ function IpoProgress({ saveId, ipo }: { saveId: string; ipo: Ipo }) {
         {STATUS_TEXT[ipo.status] ?? ipo.status}
         {ipo.status === 'listed' && ipo.listed && ` ${ipo.listed}`}
         {ipo.status === 'listed' && ipo.first_day_pct !== null && (
-          <> · first day {pct(ipo.first_day_pct)}</>
+          <> · first day {formatSignedPct(ipo.first_day_pct)}</>
         )}
         {ipo.status === 'pulled' && ipo.pulled && ` ${ipo.pulled}`}
         {ipo.status === 'listed' && (
           <>
             {' '}
-            · <Link to={`/game/${saveId}/finance/stock`}>see the Stock tab</Link>
+            · <Link to={`/game/${saveId}/capital/stock`}>see the Stock tab</Link>
           </>
         )}
         {ipo.status !== 'listed' && ipo.status !== 'pulled' && (
@@ -242,7 +247,7 @@ export function Offering({ ipo }: { ipo: Ipo }) {
         {ipo.implied_cap_cents > 0 ? formatMoneyShort(ipo.implied_cap_cents) : 'set at pricing'}
       </Row>
       <Row label="Price-to-sales">
-        {ipo.price_to_sales !== null ? `${ipo.price_to_sales.toFixed(1)}× ARR` : '—'}
+        {ipo.price_to_sales !== null ? `${formatCount(ipo.price_to_sales, 1)}× ARR` : '—'}
       </Row>
       <Row label={<Term term="ipo.dual_class">Dual-class shares</Term>}>
         {ipo.dual_class === null ? 'decided on the roadshow' : ipo.dual_class ? 'Yes' : 'No'}

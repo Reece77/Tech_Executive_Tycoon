@@ -6,16 +6,16 @@ import {
   Group,
   NativeSelect,
   NumberInput,
-  Stack,
   Textarea,
   TextInput,
-  Title,
 } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { PageLayout } from '../components/PageLayout';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import {
   exportCustom,
@@ -32,8 +32,8 @@ import {
   type CustomSpec,
   type EditorOptions,
 } from '../hooks/editor';
-import { formatMoneyWhole, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatMoneyWhole, formatNumber, humanize } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 // The scenario editor (M52, formulas.md 66.1-66.2, ADR-0026): open a blank start or any
 // scenario, change the company, rivals, markets, world and rules, and save it as a custom
@@ -48,7 +48,7 @@ type Market = NonNullable<Overrides['markets']>[string];
 
 const rangeText = (ranges: Ranges, key: string, unit = '') => {
   const r = ranges[key];
-  return r ? `Range ${r.lo.toLocaleString()} to ${r.hi.toLocaleString()}${unit}` : undefined;
+  return r ? `Range ${formatNumber(r.lo)} to ${formatNumber(r.hi)}${unit}` : undefined;
 };
 
 function Num({
@@ -225,20 +225,17 @@ function CompanySection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [spec],
   );
-  const staffTable = useTable({
-    features: gameTableFeatures,
+  const staffTable = useGameTable('editor.company-section.staff-table', {
     columns: staffColumns,
     data: staff,
     getRowId: (x, i) => `${x.role}-${x.level}-${i}`,
   });
-  const productTable = useTable({
-    features: gameTableFeatures,
+  const productTable = useGameTable('editor.company-section.product-table', {
     columns: productColumns,
     data: products,
     getRowId: (x) => x.name,
   });
-  const leadTable = useTable({
-    features: gameTableFeatures,
+  const leadTable = useGameTable('editor.company-section.lead-table', {
     columns: leadColumns,
     data: leads,
     getRowId: (x) => x.domain,
@@ -385,8 +382,7 @@ function RivalsSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [spec],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('editor.rivals-section', {
     columns,
     data: rows,
     getRowId: (x) => x.name,
@@ -477,8 +473,7 @@ function MarketsSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [spec],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('editor.markets-section', {
     columns,
     data: rows,
     getRowId: (x) => x.key,
@@ -689,7 +684,16 @@ export function EditorScreen() {
 
   if (opts.isPending || saved.isPending) return <Loading />;
   if (opts.error || saved.error) {
-    return <LoadError title="Could not load the editor" error={opts.error ?? saved.error} />;
+    return (
+      <LoadError
+        title="Could not load the editor"
+        error={opts.error ?? saved.error}
+        onRetry={() => {
+          void opts.refetch();
+          void saved.refetch();
+        }}
+      />
+    );
   }
   const o = opts.data;
   const customKeys = new Set(saved.data.map((c) => c.slug));
@@ -738,9 +742,9 @@ export function EditorScreen() {
 
   return (
     <Container size="xl" py="xl">
-      <Stack gap="lg">
-        <Group justify="space-between">
-          <Title order={2}>Scenario editor</Title>
+      <PageLayout
+        title="Scenario editor"
+        actions={
           <Group>
             <Button component={Link} to="/scenarios" variant="default">
               Scenarios
@@ -749,7 +753,8 @@ export function EditorScreen() {
               Main menu
             </Button>
           </Group>
-        </Group>
+        }
+      >
         <Panel title="Open" testId="editor-open">
           <Group align="flex-end">
             <NativeSelect
@@ -984,7 +989,7 @@ export function EditorScreen() {
             </Panel>
           </Section>
         )}
-      </Stack>
+      </PageLayout>
     </Container>
   );
 }

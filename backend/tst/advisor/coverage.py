@@ -337,6 +337,7 @@ SCREEN_FIELDS: Final[dict[str, dict[str, Covered]]] = {
         "quality": "title_result",
         "revenue_cents": "title_result",
         "attributed_cents": "title_result",
+        "total_revenue_cents": "title_result",  # M66: revenue plus the attributed share
         "players": exempt("a free-to-play game's players: its audience less the monthly decay"),
         "sequel_of": exempt("the id of the title it follows, linked beside it"),
     },

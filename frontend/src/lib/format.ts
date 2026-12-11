@@ -127,7 +127,41 @@ export function formatCount(value: number, digits = 0): string {
   });
 }
 
+/** M66: a small cost in cents that may hold fractions (the AI's spend): 3.5 -> "3.50¢", 250 -> "$2.50". */
+export function formatFineCents(cents: number): string {
+  return cents >= 100 ? `$${formatCount(cents / 100, 2)}` : `${formatCount(cents, 2)}¢`;
+}
+
+/** M66: a plain number with as many decimals as it has (up to 3): 1500 -> "1,500", 0.05 -> "0.05". */
+export function formatNumber(value: number): string {
+  return value.toLocaleString('en-US', { maximumFractionDigits: 3 });
+}
+
 /** M64: a share as a percentage: 0.153 -> "15.3%" (`digits` places, default 1). */
 export function formatPercent(share: number, digits = 1): string {
   return `${(share * 100).toFixed(digits)}%`;
+}
+
+/** M66: a change with its sign: 3 -> "+3", -1.25 -> "-1.3" (`digits` places), 0 -> "0". */
+export function formatSigned(value: number, digits = 0): string {
+  const text = formatCount(Math.abs(value), digits);
+  if (Number(text.replace(/,/g, '')) === 0) return formatCount(0, digits);
+  return `${value < 0 ? '-' : '+'}${text}`;
+}
+
+/** M66: a value the API already gives in percent: 15.3 -> "15.3%" (`digits` places). */
+export function formatPercentValue(value: number, digits = 1): string {
+  return `${formatCount(value, digits)}%`;
+}
+
+/** M66: a change in a share with its sign: 0.012 -> "+1.2%", -0.05 -> "-5.0%". */
+export function formatSignedPercent(share: number, digits = 1): string {
+  return `${formatSigned(share * 100, digits)}%`;
+}
+
+/** M66 (from lib/org.ts's `pct`): a signed percentage the API computed, already in percent:
+ * 5 -> "+5%", -5.25 -> "−5.3%" (a true minus sign, one place, ".0" dropped). Display only. */
+export function formatSignedPct(value: number): string {
+  const text = formatCount(Math.abs(value), 1).replace(/\.0$/, '');
+  return `${value < 0 ? '−' : '+'}${text}%`;
 }

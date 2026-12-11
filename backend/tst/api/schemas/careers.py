@@ -49,6 +49,10 @@ class CareerOut(BaseModel):
     occasions: list[str] = Field(
         description="Contract talks open now: renewal | raise | counter (68.6)"
     )
+    # M66 (review 11 #33): what a contract package may hold (balance careers.contract)
+    equity_options_bp: list[int] = Field(description="Options a package may offer, bp")
+    term_options: list[int] = Field(description="Terms a package may choose, months")
+    default_term: int = Field(description="The term offered unless chosen, months")
 
 
 class UnitChemistryOut(BaseModel):

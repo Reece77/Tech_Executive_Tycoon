@@ -80,5 +80,5 @@ test('(c) coverage opens a region once a shell is complete', async ({ page }) =>
   tool('advance', save, '1');
   await page.goto(`/game/${save}/products/space`);
   await expect(page.getByTestId('shell-0')).toContainText('complete');
-  await expect(page.getByTestId('coverage').first()).toContainText('north america');
+  await expect(page.getByTestId('coverage').first()).toContainText('North America');
 });

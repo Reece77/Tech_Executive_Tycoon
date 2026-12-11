@@ -12,6 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from tst.api.schemas.common import KeyLabelOut
 from tst.api.schemas.people import EnergyOut
 
 
@@ -267,6 +268,8 @@ class PharmaOut(BaseModel):
     rivals: list[RxRivalOut]
     rules: list[RxRuleOut]
     facts: list[RxFactOut]
+    plant_kinds: list[KeyLabelOut] = Field(description="The plants it can build (M66)")
+    plant_regions: list[KeyLabelOut] = Field(description="Where it can build a plant (M66)")
 
 
 # --- requests ------------------------------------------------------------------------------

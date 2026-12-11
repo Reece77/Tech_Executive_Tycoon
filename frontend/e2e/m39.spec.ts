@@ -58,7 +58,7 @@ test('(a) robots in a vehicle plant lower its cost a unit', async ({ page }) => 
   tool('robotics', save);
   await page.goto(`/game/${save}/products/robotics`);
   const row = page.getByTestId('plant-automation-row').first();
-  await expect(row).toContainText('north america');
+  await expect(row).toContainText('North America');
   const cost = row.locator('[data-testid^="plant-unit-cost-"]');
   const before = money(await cost.innerText());
   await row.getByRole('button', { name: 'Install' }).click();

@@ -3,12 +3,14 @@
 // readiness, the adviser's opinions, the dynasty and the family's history. Every value comes
 // from the API; a child's potential is only ever a phrase (CLAUDE.md 8).
 import { Alert, Button, NativeSelect, NumberInput } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState, type HTMLAttributes } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import { useHiringMeta } from '../hooks/api';
 import {
@@ -23,7 +25,7 @@ import {
 } from '../hooks/family';
 import { useGroup } from '../hooks/group';
 import { formatMoney, formatMoneyWhole, formatWhole, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 const COL = { display: 'flex', flexDirection: 'column', gap: 8 } as const;
 
@@ -60,32 +62,42 @@ export function FamilyScreen() {
   const { saveId = '' } = useParams();
   const family = useFamily(saveId);
   if (family.isPending) return <Loading />;
-  if (family.error) return <LoadError title="Could not load the family" error={family.error} />;
+  if (family.error)
+    return (
+      <LoadError
+        title="Could not load the family"
+        error={family.error}
+        onRetry={() => void family.refetch()}
+      />
+    );
   return <FamilyBody saveId={saveId} family={family.data} />;
 }
 
 /** The screen's body for a loaded family (exported for render tests). */
 export function FamilyBody({ saveId, family }: { saveId: string; family: Family }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} data-testid="family-screen">
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Family</h1>
-        {family.exists && (
-          <span className="tst-muted" style={{ fontSize: 13 }} data-testid="family-head">
+    <ScreenPage
+      subtitle={
+        family.exists ? (
+          <span data-testid="family-head">
             {family.head_name} · {headModeText(family.head_mode)}
           </span>
-        )}
+        ) : undefined
+      }
+      actions={
         <Link
           to={`/game/${saveId}/people/${family.head_id ?? ''}?tab=family`}
-          style={{ marginLeft: 'auto', fontSize: 13 }}
+          style={{ fontSize: 13 }}
         >
           Succession and estate planning: the founder&apos;s Family tab
         </Link>
-      </div>
+      }
+      testId="family-screen"
+    >
       {!family.exists ? (
-        <Panel style={COL} testId="family-none">
-          <span className="tst-muted">No family in this game (Family was set to none).</span>
-        </Panel>
+        <EmptyState title="No family in this game (Family was set to none)." testId="family-none">
+          A family is chosen when a new game starts.
+        </EmptyState>
       ) : (
         <>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
@@ -101,7 +113,7 @@ export function FamilyBody({ saveId, family }: { saveId: string; family: Family 
           </div>
         </>
       )}
-    </div>
+    </ScreenPage>
   );
 }
 
@@ -284,8 +296,7 @@ function ChildrenPanel({ saveId, family }: { saveId: string; family: Family }) {
       ]),
     [],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('family.children-panel', {
     columns,
     data: family.children,
     getRowId: (m) => String(m.person_id),
@@ -300,7 +311,7 @@ function ChildrenPanel({ saveId, family }: { saveId: string; family: Family }) {
         table={table}
         label="Children"
         rowTestId="family-member"
-        empty="No children."
+        empty="No children yet."
         rowProps={(m) => ({ 'data-person-id': m.person_id }) as HTMLAttributes<HTMLTableRowElement>}
       />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
@@ -452,7 +463,11 @@ function JobForm({ saveId, m }: { saveId: string; m: FamilyMember }) {
 function OthersPanel({ family }: { family: Family }) {
   return (
     <Panel title="Others" style={{ ...COL, flex: '1 1 260px' }} testId="family-others">
-      {family.others.length === 0 && <span className="tst-muted">Nobody else.</span>}
+      {family.others.length === 0 && (
+        <EmptyState title="Nobody else" testId="family-others-empty">
+          Parents, siblings and former partners appear here.
+        </EmptyState>
+      )}
       {family.others.map((o) => (
         <div
           key={o.person_id}
@@ -495,7 +510,11 @@ function AdviserPanel({ saveId, family }: { saveId: string; family: Family }) {
         <Term term="family.adviser">{a.name}</Term>, {a.age}, on the board; retires at{' '}
         {a.retires_at}.
       </span>
-      {a.opinions.length === 0 && <span className="tst-muted">No opinions yet.</span>}
+      {a.opinions.length === 0 && (
+        <EmptyState title="No opinions yet" testId="adviser-empty">
+          The adviser speaks up on the board&apos;s big decisions.
+        </EmptyState>
+      )}
       {a.opinions.map((o, i) => (
         <div
           key={`${o.turn}-${i}`}
@@ -548,7 +567,11 @@ function NotesPanel({ family }: { family: Family }) {
       style={{ ...COL, flex: '2 1 380px' }}
       testId="family-notes"
     >
-      {family.notes.length === 0 && <span className="tst-muted">Nothing yet.</span>}
+      {family.notes.length === 0 && (
+        <EmptyState title="Nothing yet" testId="family-notes-empty">
+          Births, weddings, schools and jobs are noted here as they happen.
+        </EmptyState>
+      )}
       {family.notes.map((n, i) => (
         <span key={`${n.turn}-${i}`} style={{ fontSize: 13 }} data-testid="family-note">
           <span className="tst-muted">{n.date_label}</span> {n.text}

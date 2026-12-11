@@ -2,18 +2,17 @@ import {
   Alert,
   Button,
   Container,
-  Group,
   NumberInput,
   Select,
-  Stack,
   Switch,
   Tabs,
   TextInput,
-  Title,
 } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { PageLayout } from '../components/PageLayout';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import {
@@ -26,7 +25,7 @@ import {
   type ModChange,
 } from '../hooks/mods';
 import { asText, commentFor, identityField, parseInput, pathKey, type Spec } from '../lib/mods';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 // The data editor (M25 section 3): rivals, entrants, categories, cities, scenarios and
 // balance.yaml as forms generated from the loader's schemas, each field with its YAML comment.
@@ -212,7 +211,10 @@ function RecordList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [field, open, ctx.edits, pathText],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: items });
+  const table = useGameTable('data-editor.record-list', {
+    columns,
+    data: items,
+  });
   const chosen = open === null ? null : items.find((i) => String(i[field]) === open);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -370,7 +372,13 @@ function FileForm({
   const query = useDataFile(file, mod, spoilers);
   if (query.isPending) return <Loading />;
   if (query.error || !query.data)
-    return <LoadError title="Could not load the file" error={query.error} />;
+    return (
+      <LoadError
+        title="Could not load the file"
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
+    );
   const f = query.data;
   return (
     <div data-testid={`editor-form-${file}`}>
@@ -410,20 +418,21 @@ export function DataEditorScreen() {
 
   return (
     <Container size="xl" py="xl">
-      <Stack gap="lg">
-        <Group justify="space-between">
-          <Title order={2}>Data editor</Title>
+      <PageLayout
+        title="Data editor"
+        actions={
           <Button component={Link} to="/" variant="default">
             Main menu
           </Button>
-        </Group>
-        <Alert color="blue">
+        }
+      >
+        <p className="tst-muted" style={{ margin: 0, fontSize: 13 }}>
           Edit rivals, markets, cities, scenarios and balance values, then save them as a named mod.
           A new game can start with a mod; the save keeps its own copy, so editing the mod later
           never changes it. Modded games earn no achievements and are flagged on the Saves list and
           in the Hall of Fame. Values the game keeps hidden in play are shown only with Show spoiler
           fields on.
-        </Alert>
+        </p>
         <Panel title="Mod" testId="mod-panel">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
             <Select
@@ -516,7 +525,11 @@ export function DataEditorScreen() {
         {files.isPending ? (
           <Loading />
         ) : files.error || !files.data ? (
-          <LoadError title="Could not load the data files" error={files.error} />
+          <LoadError
+            title="Could not load the data files"
+            error={files.error}
+            onRetry={() => void files.refetch()}
+          />
         ) : (
           <Tabs value={tab} onChange={setFile} keepMounted={false}>
             <Tabs.List>
@@ -533,7 +546,7 @@ export function DataEditorScreen() {
             ))}
           </Tabs>
         )}
-      </Stack>
+      </PageLayout>
     </Container>
   );
 }

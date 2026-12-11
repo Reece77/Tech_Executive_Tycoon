@@ -122,6 +122,34 @@ CANDIDATE_CHUNK = (
 )
 
 
+def _leading_columns(session: Session, table: str) -> set[str]:
+    """The columns some index of `table` leads with (its integer primary key included)."""
+    out = {
+        str(r[2])
+        for (name,) in [(i[1],) for i in session.execute(text(f'PRAGMA index_list("{table}")'))]
+        for r in session.execute(text(f'PRAGMA index_info("{name}")'))
+        if r[0] == 0
+    }
+    out |= {str(c[1]) for c in session.execute(text(f'PRAGMA table_info("{table}")')) if c[5] == 1}
+    return out
+
+
+def _named_filter(table: str, column: str, indexed: bool) -> str:
+    """June's filter of the people `table` names in `column`. M60c: where an index leads with
+    the column, each person is looked up in it (the history logs grow every month, and reading
+    their whole column each chunk grew with them); else the column is read once, as before.
+    The same people go either way."""
+    if indexed:
+        return (
+            f'DELETE FROM temp.m45_gone WHERE EXISTS (SELECT 1 FROM "{table}" '
+            f'WHERE "{table}"."{column}" = temp.m45_gone.id)'
+        )
+    return (
+        f'DELETE FROM temp.m45_gone WHERE id IN (SELECT "{column}" '
+        f'FROM "{table}" WHERE "{column}" IS NOT NULL)'
+    )
+
+
 def prune_candidates(
     session: Session, played: int, keep: RetentionBalance, live: Iterable[int]
 ) -> int:
@@ -147,6 +175,7 @@ def prune_candidates(
         and fk.column.name == "id"
         and (table.name, fk.parent.name) not in CANDIDATE_OWN
     ]
+    leading = {table: _leading_columns(session, table) for table, _ in named}
     live_rows = [{"id": i} for i in live]
     session.flush()
     session.execute(text("DROP TABLE IF EXISTS temp.m45_gone"))
@@ -171,12 +200,7 @@ def prune_candidates(
         if live_rows:
             session.execute(text("DELETE FROM temp.m45_gone WHERE id = :id"), live_rows)
         for table, column in named:
-            session.execute(
-                text(
-                    f'DELETE FROM temp.m45_gone WHERE id IN (SELECT "{column}" '
-                    f'FROM "{table}" WHERE "{column}" IS NOT NULL)'
-                )
-            )
+            session.execute(text(_named_filter(table, column, column in leading[table])))
         survivors = int(session.scalar(text("SELECT count(*) FROM temp.m45_gone")) or 0)
         if survivors >= PRUNE_BATCH or len(chunk) < PRUNE_CHUNK:
             break

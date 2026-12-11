@@ -1,4 +1,5 @@
 import type { Era } from '../hooks/api';
+import { formatCount } from '../lib/format';
 import { Term } from './Term';
 
 /** The era timeline (M11, formulas.md 21.4): arrived eras with who caused them, the next era
@@ -48,8 +49,8 @@ export function EraTimeline({ eras }: { eras: Era[] }) {
             ) : (
               <span>
                 <Term term="research.threshold">Threshold</Term>{' '}
-                <span className="tst-num">{e.threshold.toFixed(1)}</span>; your level{' '}
-                <span className="tst-num">{e.your_level.toFixed(1)}</span>
+                <span className="tst-num">{formatCount(e.threshold, 1)}</span>; your level{' '}
+                <span className="tst-num">{formatCount(e.your_level, 1)}</span>
                 {e.status === 'next' && (
                   <span className="tst-muted">
                     {' '}

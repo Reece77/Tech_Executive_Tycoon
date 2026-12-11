@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Final
 
+from tst.api.labels import region_label, region_labels
 from tst.api.schemas.telecom import (
     AuctionOut,
     AwardOut,
@@ -154,6 +155,7 @@ def _radios(state: GameState, ids: set[int], data: GameData) -> list[RadioOut]:
             RadioOut(
                 facility_id=r.facility_id,
                 region=r.region,
+                region_label=region_label(data, r.region),
                 generation=r.generation,
                 vendor=r.vendor,
                 vendor_label=_vendor_label(r.vendor, data),
@@ -337,6 +339,7 @@ def telecom_out(state: GameState, loaded: LoadedData) -> TelecomScreenOut:
             FibreOut(
                 facility_id=x.facility_id,
                 region=x.region,
+                region_label=region_label(d, x.region),
                 homes_thousands=fac.capacity,
                 status=fac.status,
                 ready=format_turn(fac.ready_turn),
@@ -350,6 +353,7 @@ def telecom_out(state: GameState, loaded: LoadedData) -> TelecomScreenOut:
                 facility_id=x.facility_id,
                 name=x.name,
                 regions=list(x.regions),
+                region_labels=region_labels(d, x.regions),
                 km=x.km,
                 tbps=fac.capacity,
                 status=fac.status,

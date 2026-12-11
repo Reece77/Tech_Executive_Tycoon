@@ -11,11 +11,12 @@ from fractions import Fraction
 
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
+from tst.sim.products.models import ProductSegment
 from tst.sim.rivals.strategy.archetypes import active, eligible, levers
 from tst.sim.rivals.strategy.ledger import decay_year, in_war, observe_deals, prune
 from tst.sim.rivals.strategy.review import yearly_review
 from tst.sim.rng import RngFactory
-from tst.sim.state import CompanyState, GameState, with_product_segment
+from tst.sim.state import CompanyState, GameState, with_segments
 
 
 def strategic_rivals(
@@ -49,9 +50,13 @@ def stepped_price_cents(old_cents: int, target: Fraction, step: Fraction) -> int
     float decides a cent (27 cents toward 0.75 with step 1/2 is exactly 4.5: 4, not 5)."""
     p, q = step.numerator, step.denominator
     power = _int_power(Fraction(old_cents), q - p) * _int_power(target, p)  # new price ^ q
+    # M60c: (n + 1/2)^q >= P/Q compared as (2n + 1)^q x Q >= P x 2^q, in integers: the same
+    # comparisons as on Fractions (both sides positive), without a gcd on every product
+    rhs = power.numerator * _int_power_int(2, q)
+    den = power.denominator
 
     def at_least(n: int) -> bool:  # (n + 1/2)^q >= power: n is the price or above it
-        return _int_power(Fraction(2 * n + 1, 2), q) >= power
+        return _int_power_int(2 * n + 1, q) * den >= rhs
 
     lo, hi = 0, max(old_cents, -(-target.numerator // target.denominator)) + 1
     while lo < hi:
@@ -60,9 +65,17 @@ def stepped_price_cents(old_cents: int, target: Fraction, step: Fraction) -> int
             hi = mid
         else:
             lo = mid + 1
-    if _int_power(Fraction(2 * lo + 1, 2), q) == power and lo % 2 == 1:  # a tie: to the even cent
+    if _int_power_int(2 * lo + 1, q) * den == rhs and lo % 2 == 1:  # a tie: to the even cent
         lo += 1
     return lo
+
+
+def _int_power_int(x: int, n: int) -> int:
+    """x^n for n >= 0 by repeated multiplication, in integers (M60c)."""
+    out = 1
+    for _ in range(n):
+        out *= x
+    return out
 
 
 def _int_power(x: Fraction, n: int) -> Fraction:
@@ -83,6 +96,9 @@ def reprice(
     step = balance.strategy.reposition.yearly
     if step <= 0:
         return state
+    # M60c: the new prices go into the state at once (`with_segments`): nothing read below
+    # depends on a price set above, and one rebuild replaces a state per segment
+    stepped: list[ProductSegment] = []
     for company in strategic:
         arch = levers(state, company, balance, data)
         if arch is None:
@@ -100,5 +116,5 @@ def reprice(
                     continue
                 price = stepped_price_cents(seg.price_cents, target, Fraction(str(step)))
                 if price != seg.price_cents:
-                    state = with_product_segment(state, replace(seg, price_cents=max(1, price)))
-    return state
+                    stepped.append(replace(seg, price_cents=max(1, price)))
+    return with_segments(state, stepped, [])

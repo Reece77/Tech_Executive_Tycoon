@@ -64,7 +64,7 @@ timing-save-2069:
 	uv run --project backend python tools/profile_m60_v6_arm.py $(TIMING_SAVE_DIR)/m60_2069_base.tst.sqlite $(TIMING_SAVE_DIR)/m60_2069.tst.sqlite
 	rm -f $(TIMING_SAVE_DIR)/m60_2069_base.tst.sqlite*
 timing-save-2100:
-	uv run --project backend python tools/m52_save.py $(TIMING_SAVE_DIR) m60_2100 --seeds 1
+	uv run --project backend python tools/m52_save.py $(TIMING_SAVE_DIR) m60_2100 --seeds 1 --save-only
 	uv run --project backend python -c "import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute('PRAGMA wal_checkpoint(TRUNCATE)')" $(TIMING_SAVE_DIR)/m60_2100.tst.sqlite
 
 # The balance runner (docs/balance-targets.md): 4 strategies x 10 seeds x 120 turns plus steady on

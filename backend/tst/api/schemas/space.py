@@ -95,6 +95,7 @@ class ShellOut(BaseModel):
     size: int
     complete: bool
     regions: list[str]
+    region_labels: list[str] = Field(description="`regions`' labels, in order (M66)")
 
 
 class ConstellationMonthOut(BaseModel):
@@ -139,6 +140,7 @@ class ConstellationOut(BaseModel):
     vehicle_product_id: int | None
     satellite_cents: int = Field(description="A satellite's made cost this month")
     covered: list[str]
+    covered_labels: list[str] = Field(description="`covered`'s labels, in order (M66)")
     capacity_gbps: float
     payback: PaybackOut
     history: list[ConstellationMonthOut]
@@ -216,6 +218,7 @@ class SpaceScreenOut(BaseModel):
         description="The month the tighter debris rule came, once it has"
     )
     site_regions: list[str]
+    site_region_labels: list[str] = Field(description="`site_regions`' labels, in order (M66)")
     bought_launch_cents: int = Field(description="A bought launch's price this month")
     bought_payload_kg: float
 

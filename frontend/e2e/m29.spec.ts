@@ -100,7 +100,7 @@ test('(b) the palette jumps to a person', async ({ page }) => {
   await expect(page.getByTestId('palette-option').first()).toContainText(founder?.label ?? '');
   await page.getByTestId('palette-input').fill('cap table');
   await page.getByTestId('palette-input').press('Enter');
-  await expect(page).toHaveURL(new RegExp(`/game/${save}/finance/captable$`));
+  await expect(page).toHaveURL(new RegExp(`/game/${save}/capital/captable$`));
 });
 
 test("(c) the inbox's Needs you tab", async ({ page }) => {

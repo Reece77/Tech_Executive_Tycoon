@@ -1,14 +1,16 @@
 import { Alert, Badge, Button } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
-import { LoadError, Loading, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import { TalkRoom } from '../components/TalkRoom';
 import { TALK_KIND_LABEL, TALK_STATUS } from '../lib/talks';
 import { Term } from '../components/Term';
 import { useOpenTalk, useTalks, type TalkAvailable, type TalkList } from '../hooks/talks';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 // The press room (M49, formulas.md 61.1): this month's interview (on the open press event) and
 // press conferences (a class I recall, a robotaxi incident), the talk room, and past
@@ -25,16 +27,20 @@ export function PressScreen() {
   const select = (talkId: number) => setParams({ talk: String(talkId) }, { replace: true });
   if (q.isPending) return <Loading />;
   if (q.error || !q.data)
-    return <LoadError title="Could not load the press room" error={q.error} />;
+    return (
+      <LoadError
+        title="Could not load the press room"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   const list = q.data;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} data-testid="press-room">
-      <ScreenTitle>Press room</ScreenTitle>
-      <ModeLine list={list} />
+    <ScreenPage testId="press-room" subtitle={<ModeLine list={list} />}>
       <ThisMonth saveId={saveId} list={list} onOpen={select} />
       {id !== null && Number.isFinite(id) && <TalkRoom key={id} saveId={saveId} id={id} />}
       <Past list={list} onOpen={select} />
-    </div>
+    </ScreenPage>
   );
 }
 
@@ -70,14 +76,13 @@ function ThisMonth({
       { onSuccess: (t) => onOpen(t.talk_id) },
     );
   return (
-    <section aria-label="This month" data-testid="press-this-month">
+    <section aria-label="This month" className="tst-panel" data-testid="press-this-month">
       <h3 className="tst-ptitle">This month</h3>
       {list.available.length === 0 && (
-        <p className="tst-muted" style={{ margin: 0, fontSize: 13 }}>
-          No interview or press conference this month. A{' '}
-          <Term term="press_moment">press moment</Term> brings an interview; a class I recall or a
+        <EmptyState title="No interview or press conference this month." testId="press-empty">
+          A <Term term="press_moment">press moment</Term> brings an interview; a class I recall or a
           robotaxi incident, a press conference.
-        </p>
+        </EmptyState>
       )}
       {list.available.map((a) => (
         <div
@@ -170,7 +175,10 @@ function Past({ list, onOpen }: { list: TalkList; onOpen: (id: number) => void }
     [onOpen],
   );
   const data = useMemo(() => list.items.filter((t) => PRESS_KINDS.has(t.kind)), [list.items]);
-  const table = useTable({ features: gameTableFeatures, columns, data });
+  const table = useGameTable('press.past', {
+    columns,
+    data,
+  });
   return (
     <section aria-label="Past interviews and conferences">
       <h3 className="tst-ptitle">

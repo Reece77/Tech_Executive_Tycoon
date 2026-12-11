@@ -110,9 +110,13 @@ export function UpdateDialog({ d }: { d: Desktop }) {
           {update.notes || 'Fixes and improvements.'}
         </div>
         {working && (
-          <Alert color="blue" data-testid="update-progress">
+          <p
+            className="tst-muted"
+            style={{ margin: 0, fontSize: 13 }}
+            data-testid="update-progress"
+          >
             {step}
-          </Alert>
+          </p>
         )}
         {error && (
           <Alert color="warn" title="The update did not run" data-testid="update-error">

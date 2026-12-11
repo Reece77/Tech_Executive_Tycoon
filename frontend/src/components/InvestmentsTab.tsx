@@ -3,7 +3,8 @@
 // trades, and the family office. Personal money only; values come from the API only (a
 // trade's regulatory risk never reaches the front end: only a "sensitive window" flag).
 import { Alert, Badge, Button, NativeSelect, NumberInput, SegmentedControl } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -30,8 +31,14 @@ import {
   type OpenRound,
   type Trade,
 } from '../hooks/investing';
-import { formatMoneyShort, formatMoneyWhole, formatWhole, humanize } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import {
+  formatMoneyShort,
+  formatMoneyWhole,
+  formatPercentValue,
+  formatWhole,
+  humanize,
+} from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { Panel } from './ScreenState';
 
@@ -151,7 +158,9 @@ function AngelPanel({ saveId, inv }: { saveId: string; inv: Investments }) {
           id: 'inv.stake_pct',
           header: 'Stake',
           sortFn: 'basic',
-          cell: ({ getValue }) => <span className="tst-num">{getValue().toFixed(2)}%</span>,
+          cell: ({ getValue }) => (
+            <span className="tst-num">{formatPercentValue(getValue(), 2)}</span>
+          ),
         }),
         stakeHelper.accessor('cost_cents', {
           id: 'inv.stake_cost',
@@ -282,14 +291,12 @@ function AngelPanel({ saveId, inv }: { saveId: string; inv: Investments }) {
       ]),
     [saveId, amounts, join],
   );
-  const stakes = useTable({
-    features: gameTableFeatures,
+  const stakes = useGameTable('investments.angel-panel.stakes', {
     columns: stakeColumns,
     data: inv.stakes,
     getRowId: (s) => String(s.id),
   });
-  const rounds = useTable({
-    features: gameTableFeatures,
+  const rounds = useGameTable('investments.angel-panel.rounds', {
     columns: roundColumns,
     data: inv.open_rounds,
     getRowId: (r) => String(r.company_id),
@@ -524,20 +531,17 @@ function SharesPanel({ saveId, inv }: { saveId: string; inv: Investments }) {
       ]),
     [],
   );
-  const listed = useTable({
-    features: gameTableFeatures,
+  const listed = useGameTable('investments.shares-panel.listed', {
     columns: listedColumns,
     data: inv.listed,
     getRowId: (c) => String(c.company_id),
   });
-  const holdings = useTable({
-    features: gameTableFeatures,
+  const holdings = useGameTable('investments.shares-panel.holdings', {
     columns: holdingColumns,
     data: inv.holdings,
     getRowId: (h) => String(h.company_id),
   });
-  const trades = useTable({
-    features: gameTableFeatures,
+  const trades = useGameTable('investments.shares-panel.trades', {
     columns: tradeColumns,
     data: inv.trades,
     getRowId: (t) => String(t.id),
@@ -649,7 +653,7 @@ export function PersonalInvestPanel({ saveId, companyId }: { saveId: string; com
     <Panel title="Your own money" testId="personal-invest">
       <Row label="Personal cash" value={formatMoneyWhole(inv.personal_cash_cents)} />
       {stake && (
-        <Row label="Your stake" value={`${stake.stake_pct.toFixed(2)}%`} testId="my-stake" />
+        <Row label="Your stake" value={formatPercentValue(stake.stake_pct, 2)} testId="my-stake" />
       )}
       {held && <Row label="Your shares" value={formatWhole(held.shares)} testId="my-shares" />}
       {round && (

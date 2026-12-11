@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { DesktopPrompts } from './components/DesktopPrompts';
+import { NotFound, NumericIds } from './components/NotFound';
 import { AchievementsScreen } from './screens/AchievementsScreen';
 import { ScenariosScreen } from './screens/ScenariosScreen';
 import { EditorScreen } from './screens/EditorScreen';
@@ -29,7 +30,8 @@ import { OrgScreen } from './screens/OrgScreen';
 import { OverviewScreen } from './screens/OverviewScreen';
 import { PeopleScreen } from './screens/PeopleScreen';
 import { PersonScreen } from './screens/PersonScreen';
-import { PlaceholderScreen } from './screens/PlaceholderScreen';
+import { DestinationIndex, FinanceTabRedirect, Moved } from './components/Redirects';
+import { REDIRECTS } from './lib/nav';
 import { PressScreen } from './screens/PressScreen';
 import { ProductScreen } from './screens/ProductScreen';
 import { ProductsScreen } from './screens/ProductsScreen';
@@ -76,69 +78,151 @@ export default function App() {
         <Route path="/game/:saveId" element={<GameLayout />}>
           <Route index element={<Navigate to="inbox" replace />} />
           {/* One route, so opening a message (M7c deep link) keeps the folder filter. */}
-          <Route path="inbox/:itemId?" element={<InboxScreen />} />
-          <Route path="events/:eventId" element={<EventRedirect />} />
+          <Route
+            path="inbox/:itemId?"
+            element={
+              <NumericIds params={['itemId']}>
+                <InboxScreen />
+              </NumericIds>
+            }
+          />
+          <Route
+            path="events/:eventId"
+            element={
+              <NumericIds params={['eventId']}>
+                <EventRedirect />
+              </NumericIds>
+            }
+          />
           <Route path="overview" element={<OverviewScreen />} />
           <Route path="press" element={<PressScreen />} />
           <Route path="people" element={<PeopleScreen />} />
           <Route path="people/family" element={<FamilyScreen />} />
-          <Route path="people/:personId" element={<PersonScreen />} />
+          <Route
+            path="people/:personId"
+            element={
+              <NumericIds params={['personId']}>
+                <PersonScreen />
+              </NumericIds>
+            }
+          />
           <Route path="recruitment" element={<RecruitmentScreen />} />
           <Route path="org" element={<OrgScreen />} />
           <Route path="org/offices" element={<OfficesScreen />} />
           <Route path="products" element={<ProductsScreen />} />
           <Route path="products/research" element={<ResearchScreen />} />
-          <Route path="products/markets" element={<MarketScreen />} />
-          <Route path="products/infrastructure" element={<InfrastructureScreen />} />
-          <Route path="products/hardware" element={<HardwareScreen />} />
-          <Route path="products/exploration" element={<ExplorationScreen />} />
-          <Route path="products/refineries" element={<RefineriesScreen />} />
-          <Route path="products/fabs" element={<FabsScreen />} />
-          <Route path="products/power" element={<PowerScreen />} />
-          <Route path="products/power/plants/:facilityId" element={<PowerPlantScreen />} />
-          <Route path="products/vehicles" element={<VehiclesScreen />} />
-          <Route path="products/vehicles/cars/:productId" element={<VehicleCarScreen />} />
-          <Route path="products/robotics" element={<RoboticsScreen />} />
-          <Route path="products/mobility" element={<MobilityScreen />} />
-          <Route path="products/space" element={<SpaceScreen />} />
-          <Route path="products/telecom" element={<TelecomScreen />} />
-          <Route path="products/bank" element={<BankScreen />} />
-          <Route path="products/payments" element={<PaymentsScreen />} />
-          <Route path="products/insurance" element={<InsuranceScreen />} />
-          <Route path="finance/currency" element={<CurrencyScreen />} />
-          <Route path="products/studio" element={<StudioScreen />} />
-          <Route path="products/streaming" element={<StreamingScreen />} />
-          <Route path="products/games" element={<GamesScreen />} />
-          <Route path="products/social" element={<SocialScreen />} />
-          <Route path="products/government" element={<GovernmentScreen />} />
-          <Route path="products/equipment" element={<EquipmentScreen />} />
-          <Route path="products/medical" element={<MedicalScreen />} />
-          <Route path="products/pharma" element={<PharmaScreen />} />
           <Route
-            path="products/pharma/programme/:programmeId"
-            element={<PharmaProgrammeScreen />}
+            path="products/:productId"
+            element={
+              <NumericIds params={['productId']}>
+                <ProductScreen />
+              </NumericIds>
+            }
           />
-          <Route path="products/pharma/plant/:plantId" element={<PharmaPlantScreen />} />
-          <Route path="products/mines" element={<MinesScreen />} />
-          <Route path="products/markets/:category" element={<MarketScreen />} />
-          <Route path="products/:productId" element={<ProductScreen />} />
-          <Route path="finance" element={<FinanceScreen />} />
-          <Route path="finance/:tab" element={<FinanceScreen />} />
+          {/* M66: the map's paths (docs/ui/navigation.md); the old ones redirect, below. */}
+          <Route path="markets" element={<MarketScreen />} />
+          <Route path="markets/:category" element={<MarketScreen />} />
+          <Route path="hardware" element={<HardwareScreen />} />
+          <Route path="cloud" element={<InfrastructureScreen />} />
+          <Route path="vehicles" element={<DestinationIndex destination="vehicles" />} />
+          <Route path="vehicles/cars" element={<VehiclesScreen />} />
+          <Route
+            path="vehicles/cars/:productId"
+            element={
+              <NumericIds params={['productId']}>
+                <VehicleCarScreen />
+              </NumericIds>
+            }
+          />
+          <Route path="vehicles/mobility" element={<MobilityScreen />} />
+          <Route path="vehicles/robotics" element={<RoboticsScreen />} />
+          <Route path="space" element={<SpaceScreen />} />
+          <Route path="telecom" element={<TelecomScreen />} />
+          <Route path="finserv" element={<DestinationIndex destination="finserv" />} />
+          <Route path="finserv/bank" element={<BankScreen />} />
+          <Route path="finserv/payments" element={<PaymentsScreen />} />
+          <Route path="finserv/insurance" element={<InsuranceScreen />} />
+          <Route path="media" element={<DestinationIndex destination="media" />} />
+          <Route path="media/studio" element={<StudioScreen />} />
+          <Route path="media/streaming" element={<StreamingScreen />} />
+          <Route path="media/games" element={<GamesScreen />} />
+          <Route path="media/social" element={<SocialScreen />} />
+          <Route path="health" element={<DestinationIndex destination="health" />} />
+          <Route path="health/medical" element={<MedicalScreen />} />
+          <Route path="health/pharma" element={<PharmaScreen />} />
+          <Route
+            path="health/pharma/programme/:programmeId"
+            element={
+              <NumericIds params={['programmeId']}>
+                <PharmaProgrammeScreen />
+              </NumericIds>
+            }
+          />
+          <Route
+            path="health/pharma/plant/:plantId"
+            element={
+              <NumericIds params={['plantId']}>
+                <PharmaPlantScreen />
+              </NumericIds>
+            }
+          />
+          <Route path="government" element={<GovernmentScreen />} />
+          <Route path="resources" element={<DestinationIndex destination="resources" />} />
+          <Route path="resources/exploration" element={<ExplorationScreen />} />
+          <Route path="resources/mines" element={<MinesScreen />} />
+          <Route path="resources/refineries" element={<RefineriesScreen />} />
+          <Route path="chips" element={<DestinationIndex destination="chips" />} />
+          <Route path="chips/fabs" element={<FabsScreen />} />
+          <Route path="chips/equipment" element={<EquipmentScreen />} />
+          <Route path="power" element={<PowerScreen />} />
+          <Route
+            path="power/plants/:facilityId"
+            element={
+              <NumericIds params={['facilityId']}>
+                <PowerPlantScreen />
+              </NumericIds>
+            }
+          />
+          <Route path="finance" element={<FinanceScreen tab="statements" />} />
+          <Route path="finance/statements" element={<FinanceScreen tab="statements" />} />
+          <Route path="finance/divisions" element={<FinanceScreen tab="divisions" />} />
+          <Route path="finance/currency" element={<CurrencyScreen />} />
+          <Route path="finance/:tab" element={<FinanceTabRedirect />} />
+          <Route path="capital" element={<DestinationIndex destination="capital" />} />
+          <Route path="capital/captable" element={<FinanceScreen tab="captable" />} />
+          <Route path="capital/fundraising" element={<FinanceScreen tab="fundraising" />} />
+          <Route path="capital/debt" element={<FinanceScreen tab="debt" />} />
+          <Route path="capital/stock" element={<FinanceScreen tab="stock" />} />
+          <Route path="board" element={<FinanceScreen tab="board" />} />
+          <Route path="board/meetings" element={<FinanceScreen tab="meetings" />} />
+          <Route path="group" element={<FinanceScreen tab="group" />} />
+          <Route path="group/deals" element={<FinanceScreen tab="deals" />} />
+          <Route path="group/conglomerate" element={<FinanceScreen tab="conglomerate" />} />
           <Route path="competitors" element={<CompetitorsScreen />} />
           <Route path="competitors/intelligence" element={<IntelligenceScreen />} />
           <Route path="competitors/rankings" element={<RankingsScreen />} />
-          <Route path="competitors/world" element={<WorldScreen />} />
-          <Route path="competitors/world-news" element={<WorldNewsScreen />} />
-          <Route path="competitors/platforms" element={<PlatformsScreen />} />
-          <Route path="competitors/regulation" element={<RegulationScreen />} />
-          <Route path="competitors/:rivalId" element={<RivalScreen />} />
+          <Route path="competitors/news" element={<WorldNewsScreen />} />
+          <Route
+            path="competitors/:rivalId"
+            element={
+              <NumericIds params={['rivalId']}>
+                <RivalScreen />
+              </NumericIds>
+            }
+          />
+          <Route path="platforms" element={<PlatformsScreen />} />
+          <Route path="regulation" element={<RegulationScreen />} />
+          <Route path="world" element={<WorldScreen />} />
           <Route path="automation" element={<AutomationScreen />} />
           <Route path="settings" element={<SettingsScreen />} />
           <Route path="saves" element={<SavesScreen />} />
           <Route path="history" element={<HistoryScreen />} />
           <Route path="history/:tab" element={<HistoryScreen />} />
           <Route path="guide/:guideKey?" element={<GuideScreen />} />
-          <Route path=":section" element={<PlaceholderScreen />} />
+          {Object.entries(REDIRECTS).map(([from, to]) => (
+            <Route key={from} path={from} element={<Moved to={to} />} />
+          ))}
+          <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -30,6 +30,7 @@ from tst.llm.settings import active_adapter, load_settings, month_spend
 from tst.loader import LoadedData
 from tst.sim.events.models import GameEvent
 from tst.sim.finance.statements import projected_runway
+from tst.sim.group.conglomerate import industry_labels
 from tst.sim.ledger import CASH, account_balance
 from tst.sim.org.reports import EXEC_REPORT
 from tst.sim.rivals.stories import STORY
@@ -176,7 +177,6 @@ def _write_letter(
     """M43: the January letter to shareholders about year `text.ref_id`, from the conglomerate
     view's figures (engine facts only); kept as an inbox item, so it is in History. Replay
     (`writer` None) keeps the copied words."""
-    from tst.api.conglomerate_views import labels
     from tst.db.conglomerate import read_books
 
     year = int(text.ref_id or 0)
@@ -184,7 +184,7 @@ def _write_letter(
     if not letter.has_figures(b, year):
         text.text, text.source, text.status = "", "template", "written"
         return
-    names = labels(data)
+    names = industry_labels(data.balance.conglomerate)
     founder, lines = letter.facts(state, b, year, names)
     if writer is not None:
         fallback = letter.template(founder, state.player.name, year, b, names)

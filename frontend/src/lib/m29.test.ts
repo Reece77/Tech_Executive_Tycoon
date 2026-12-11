@@ -14,15 +14,15 @@ describe('side bar', () => {
   it('hides locked screens and empty groups', () => {
     const groups = sideGroups(new Set());
     expect(paths(new Set())).toContain('inbox');
-    expect(paths(new Set())).toContain('products/markets');
-    expect(paths(new Set())).not.toContain('products/fabs');
+    expect(paths(new Set())).toContain('markets');
+    expect(paths(new Set())).not.toContain('chips/fabs');
     expect(groups.map((g) => g.key)).not.toContain('chain');
     expect(groups.map((g) => g.key)).not.toContain('industries');
   });
 
   it('shows a screen once it unlocks, and everything while loading', () => {
     const chain = sideGroups(new Set(['fabs'])).find((g) => g.key === 'chain');
-    expect(chain?.destinations.map((d) => d.path)).toEqual(['products/fabs']);
+    expect(chain?.destinations.map((d) => d.path)).toEqual(['chips/fabs']);
     const people = (unlocked: Set<string>) =>
       sideGroups(unlocked)
         .find((g) => g.key === 'people')
@@ -35,7 +35,7 @@ describe('side bar', () => {
   it('keeps hotkeys 1-9 and 0 on the first ten screens', () => {
     expect(hotkeyOf('inbox')).toBe('1');
     expect(hotkeyOf('saves')).toBe('0');
-    expect(hotkeyOf('products/fabs')).toBeNull();
+    expect(hotkeyOf('chips/fabs')).toBeNull();
   });
 
   it('has a guide for every unlockable screen', () => {
@@ -52,13 +52,13 @@ describe('breadcrumbs', () => {
       { label: 'Ana Ruiz', path: null },
     ]);
     // M64: a screen's destination heads its crumbs (Fabs is the Chips destination's first tab)
-    expect(crumbs('products/fabs', names)).toEqual([{ label: 'Chips', path: null }]);
-    expect(crumbs('products/equipment', names)).toEqual([
-      { label: 'Chips', path: 'products/fabs' },
+    expect(crumbs('chips/fabs', names)).toEqual([{ label: 'Chips', path: null }]);
+    expect(crumbs('chips/equipment', names)).toEqual([
+      { label: 'Chips', path: 'chips/fabs' },
       { label: 'Equipment', path: null },
     ]);
     expect(crumbs('inbox', names)).toEqual([{ label: 'Inbox', path: null }]);
-    expect(screenOf('finance/captable')?.label).toBe('Cap table');
+    expect(screenOf('capital/captable')?.label).toBe('Cap table');
     expect(crumbs('people/family', names)).toEqual([
       { label: 'People', path: 'people' },
       { label: 'Family', path: null },
@@ -68,7 +68,7 @@ describe('breadcrumbs', () => {
 
 describe('command palette', () => {
   const options: Option[] = [
-    { key: 's', label: 'Fabs', detail: 'Screen', kind: 'screen', path: 'products/fabs' },
+    { key: 's', label: 'Fabs', detail: 'Screen', kind: 'screen', path: 'chips/fabs' },
     { key: 'p', label: 'Ana Ruiz', detail: 'Software engineer', kind: 'person', path: 'people/7' },
     { key: 'r', label: 'Fabrikam', detail: 'Rival', kind: 'rival', path: 'competitors/3' },
   ];
@@ -94,6 +94,6 @@ describe('inbox tabs', () => {
     const item = { key: 'unlock', text: '', link_kind: 'guide', link_id: null, link_key: 'fabs' };
     expect(whatNextHref('s', item)).toBe('/game/s/guide/fabs');
     expect(whatNextHref('s', { ...item, link_kind: 'event', link_id: 4 })).toBe('/game/s/events/4');
-    expect(whatNextHref('s', { ...item, link_kind: 'board' })).toBe('/game/s/finance/board');
+    expect(whatNextHref('s', { ...item, link_kind: 'board' })).toBe('/game/s/board');
   });
 });

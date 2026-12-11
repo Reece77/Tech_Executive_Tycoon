@@ -1,5 +1,6 @@
 import { Alert, Badge, Button, Select, Textarea } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import {
   useAnswerMeeting,
@@ -8,8 +9,8 @@ import {
   type Meeting,
   type MeetingMoveIn,
 } from '../hooks/meetings';
-import { formatMoney } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatCount, formatMoney } from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
 import { LoadError, Loading } from './ScreenState';
 import { Term } from './Term';
@@ -30,7 +31,14 @@ const STATUS: Record<string, string> = {
 export function MeetingRoom({ saveId, id }: { saveId: string; id: number }) {
   const q = useMeeting(saveId, id);
   if (q.isPending) return <Loading />;
-  if (q.error || !q.data) return <LoadError title="Could not load the meeting" error={q.error} />;
+  if (q.error || !q.data)
+    return (
+      <LoadError
+        title="Could not load the meeting"
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return <Room saveId={saveId} m={q.data} />;
 }
 
@@ -51,7 +59,7 @@ function Room({ saveId, m }: { saveId: string; m: Meeting }) {
               : `Template mode${m.mode.reason ? ` (${m.mode.reason})` : ''}`}
           </Badge>
           <Badge variant="outline" data-testid="meeting-credibility">
-            <Term term="credibility">Credibility</Term> {m.credibility.toFixed(0)}
+            <Term term="credibility">Credibility</Term> {formatCount(m.credibility)}
           </Badge>
         </div>
         {m.plan_subject && (
@@ -110,7 +118,7 @@ function Speaker({ m, index }: { m: Meeting; index: number }) {
       {s.confidence !== null && s.confidence !== undefined && (
         <>
           {' '}
-          · <Term term="kpi.board_confidence">confidence</Term> {s.confidence.toFixed(0)}
+          · <Term term="kpi.board_confidence">confidence</Term> {formatCount(s.confidence)}
         </>
       )}
       {s.rating && ` · rated ${s.rating}, target ${formatMoney(s.target_cents)}`}
@@ -298,7 +306,10 @@ function Effects({ m }: { m: Meeting }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: m.effects });
+  const table = useGameTable('meeting-room.effects', {
+    columns,
+    data: m.effects,
+  });
   return (
     <section aria-label="What the meeting did" data-testid="meeting-effects">
       <h4 className="tst-ptitle">What the meeting did</h4>

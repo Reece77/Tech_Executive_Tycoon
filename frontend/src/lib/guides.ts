@@ -81,19 +81,19 @@ export const GUIDES: Record<string, Guide> = {
   },
   infrastructure: {
     title: 'Infrastructure',
-    path: 'products/infrastructure',
+    path: 'cloud',
     what: 'Data centres you own instead of renting compute, and the capacity you sell.',
     start: ['Compare a build with what you pay for cloud compute now.'],
   },
   hardware: {
     title: 'Hardware',
-    path: 'products/hardware',
+    path: 'hardware',
     what: 'Devices and servers: manufacturing contracts, assembly plants and their supply.',
     start: ['A hardware product needs a manufacturing source before it can launch.'],
   },
   markets: {
     title: 'Markets',
-    path: 'products/markets',
+    path: 'markets',
     what: 'Each category and segment: demand, growth, prices and who sells there.',
     start: ['Find a segment that is growing and under-served.'],
   },
@@ -111,7 +111,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   exploration: {
     title: 'Exploration',
-    path: 'products/exploration',
+    path: 'resources/exploration',
     what: 'Finding minerals: desk studies, licences, surveys, drilling and feasibility studies.',
     start: [
       'A desk study tells you where to look; a licence lets you explore a block.',
@@ -120,19 +120,19 @@ export const GUIDES: Record<string, Guide> = {
   },
   mines: {
     title: 'Mines',
-    path: 'products/mines',
+    path: 'resources/mines',
     what: 'Building and running mines on feasible deposits, and selling or using their output.',
     start: ['Build where the feasibility study shows a margin at today’s prices.'],
   },
   refineries: {
     title: 'Refineries',
-    path: 'products/refineries',
+    path: 'resources/refineries',
     what: 'Turning ore and feedstock into refined materials and wafers for chips.',
     start: ['A refinery near your mine cuts freight and secures supply.'],
   },
   fabs: {
     title: 'Fabs',
-    path: 'products/fabs',
+    path: 'chips/fabs',
     what: 'Chip fabrication: process nodes, capacity, tools and foundry contracts.',
     start: ['Until you own a fab, a foundry contract makes your chips.'],
   },
@@ -144,13 +144,13 @@ export const GUIDES: Record<string, Guide> = {
   },
   group: {
     title: 'Group',
-    path: 'finance/group',
+    path: 'group',
     what: 'Your holding company and subsidiaries: mandates, stakes, transfers and listings.',
     start: ['Give each subsidiary a mandate; its CEO runs it within it.'],
   },
   world: {
     title: 'World',
-    path: 'competitors/world',
+    path: 'world',
     what: 'Countries, blocs and export controls: where you may sell and buy, and what it costs.',
     start: ['Check which rules bite your products and inputs before you expand.'],
   },
@@ -164,7 +164,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   equipment: {
     title: 'Equipment',
-    path: 'products/equipment',
+    path: 'chips/equipment',
     what: "Lithography tools: ASML's generations, prices and order queue, your orders and their place as a range of months, the controls on who may receive them, and your own lithography programme.",
     start: [
       "A new buyer waits behind a year or more of rivals' orders; prepaying moves an order up, and a history of deliveries moves you up for good.",
@@ -173,7 +173,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   platforms: {
     title: 'Platforms',
-    path: 'competitors/platforms',
+    path: 'platforms',
     what: 'App stores and operating systems: who has the users and the developers, what each store charges, and the rules a store sets for your apps. Your own OS and store, when you build one, are run from here.',
     start: [
       'Your devices run Android unless you build an operating system: a thin catalogue costs them features.',
@@ -182,7 +182,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   power: {
     title: 'Power',
-    path: 'products/power',
+    path: 'power',
     what: 'Electricity for your data centres, fabs, mines and refineries: grid prices, carbon and outages by region, power contracts (PPAs) with generators, and from stage 4 plants of your own.',
     start: [
       'From 2026 a large data centre or fab waits in its grid queue for years in congested regions; a plant behind its meter that covers the whole load skips the queue.',
@@ -191,7 +191,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   vehicles: {
     title: 'Vehicles',
-    path: 'products/vehicles',
+    path: 'vehicles/cars',
     what: 'Electric cars: EV markets by region, battery prices, subsidies, tariffs and approvals, the rival car makers, and your own cars, vehicle plants, battery cell plants and charging networks.',
     start: [
       'A car line is a product (Electric vehicles); set its pack, chemistry, charging, autonomy, platform and cells on its page here.',
@@ -200,7 +200,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   medical: {
     title: 'Medical',
-    path: 'products/medical',
+    path: 'health/medical',
     what: "Medical devices: wearables and diagnostics, imaging, surgical robots, implants and diagnostic software. Each needs clearance by region before it sells (510(k), De Novo or PMA in the US, CE marking in the EU), and payers' coverage and clinicians' trust before it sells widely.",
     start: [
       "Choose the device's intended use: its class and route follow. A 510(k) needs a predicate on the market and takes months; a PMA needs a pivotal study first and takes years.",
@@ -209,7 +209,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   robotics: {
     title: 'Robotics',
-    path: 'products/robotics',
+    path: 'vehicles/robotics',
     what: 'Industrial robots and humanoids: installations, labour costs and makers by region, the humanoid era and its announcements, your robot lines, and robots in your own assembly and vehicle plants.',
     start: [
       'Robots in your own plants cut the line labour a unit: worth it where labour is dear (North America, Europe), barely in South and Southeast Asia.',
@@ -218,7 +218,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   pharma: {
     title: 'Pharma',
-    path: 'products/pharma',
+    path: 'health/pharma',
     what: 'Drug discovery to the generics cliff: programmes through preclinical work and Phase I-III trials at historical odds, filings with the FDA, EMA, PMDA and NMPA, prices by region and the IRA, plants and contract manufacturers, biotech licences and twelve big-pharma rivals.',
     start: [
       "About 8% of programmes entering Phase I reach approval, and it takes about a decade: run several, and stop the ones whose estimates disappoint. A molecule's true efficacy is never shown; each readout narrows its range.",
@@ -227,7 +227,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   mobility: {
     title: 'Mobility',
-    path: 'products/mobility',
+    path: 'vehicles/mobility',
     what: 'Robotaxis: cities where driverless service is approved, rival operators, and your own zones, fleets, depots, rides and incidents.',
     start: [
       'A robotaxi service is a product (Robotaxi services). Launch it, apply for a zone in an approved city, add L4 cars and a depot.',
@@ -236,7 +236,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   space: {
     title: 'Space',
-    path: 'products/space',
+    path: 'space',
     what: "Launch vehicles and reusability, launches and failures, cost a kg, your constellations (shells, coverage, capacity, payback), broadband subscribers and licences by region, and rivals' public launches and constellations.",
     start: [
       'A launch vehicle is a product (Launch services): set its design here and fly it from a launch site. Reusability research cuts its cost a kg; full reuse takes years.',
@@ -245,7 +245,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   telecom: {
     title: 'Telecom',
-    path: 'products/telecom',
+    path: 'telecom',
     what: "Mobile and fixed broadband networks: subscribers and coverage by region and generation, capacity, spectrum and its auctions, towers, radios, fibre and subsea cables, equipment by vendor and bans, and each network's payback.",
     start: [
       "A mobile line sells only where your sites and spectrum reach: win spectrum at auction, build towers with a generation's radios, then make a Mobile line from Products.",
@@ -254,7 +254,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   finserv: {
     title: 'Financial services',
-    path: 'products/bank',
+    path: 'finserv/bank',
     what: 'Banking, payments and insurance: your banks (deposits, loans, securities, capital, stress tests, run risk as a band), card networks and merchant acquiring, and your insurer (premiums, combined ratio, float, solvency). The Bank, Payments and Insurance screens.',
     start: [
       'Make a Banking line from Products, then take deposits through a partner bank at once or apply for your own charter (a year or two, with opening capital). A low deposit beta widens the margin as rates rise, and deposits leave faster.',
@@ -271,7 +271,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   studio: {
     title: 'Studio',
-    path: 'products/studio',
+    path: 'media/studio',
     what: "Your slate of series, films and games in development with their budgets, leads and stages; released titles' audiences against their cost; content assets and the catalogue's value; creative leads and the leads on offer.",
     start: [
       'Sign a creative lead to an overall deal, then green-light a title with them: its cost is capitalised as it is made and amortised from release.',
@@ -280,7 +280,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   streaming: {
     title: 'Streaming',
-    path: 'products/streaming',
+    path: 'media/streaming',
     what: 'Your video and music services: subscribers by region, churn and catalogue engagement, content spend, licences, ad tiers and ad revenue, and cash since launch.',
     start: [
       "Make a Video streaming line on Products, then green-light series and films for your own service: the catalogue's value keeps subscribers and wins more.",
@@ -289,7 +289,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   games: {
     title: 'Games',
-    path: 'products/games',
+    path: 'media/games',
     what: 'Your games by platform: copies or players and their decay, in-app revenue, live service, console generations and store fees.',
     start: [
       'Green-light a game on the Studio screen for PC, console or mobile, premium or free-to-play.',
@@ -298,7 +298,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   social: {
     title: 'Social',
-    path: 'products/social',
+    path: 'media/social',
     what: "Your social networks: users by region and share, the network effect, format, moderation and ad revenue; consumer apps' ad pricing; the ad market by region.",
     start: [
       "A social network's revenue is ads: its price is its ad revenue a user, set by the ad market; its lever is ad load.",
@@ -307,7 +307,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   government: {
     title: 'Government',
-    path: 'products/government',
+    path: 'government',
     what: 'Governments as customers: tenders by government and area with their requirements, your bids and their score bands, awards and protests, contracts, and staff and facility clearances.',
     start: [
       'Pick a tender in an area you sell in, check its requirements, then bid a price with a capture team of sellers. Classified tenders need cleared staff and a cleared facility: clearances take months.',
@@ -316,7 +316,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   regulation: {
     title: 'Regulation',
-    path: 'competitors/regulation',
+    path: 'regulation',
     what: 'Regulators by region: who is a designated gatekeeper, the duties that brings, investigations and their stages, fines, and the warning signs of a break-up. Your own position against each designation test is here too.',
     start: [
       'A warning comes a year before a designation; duties follow a few months after it.',
@@ -338,7 +338,7 @@ export function whatNextHref(saveId: string, item: WhatNextItem): string {
     case 'rival':
       return item.link_id ? `${base}/competitors/${item.link_id}` : `${base}/competitors`;
     case 'board':
-      return `${base}/finance/board`;
+      return `${base}/board`;
     case 'guide':
       return `${base}/guide/${item.link_key ?? ''}`;
     case 'screen': // M65: a system's own screen

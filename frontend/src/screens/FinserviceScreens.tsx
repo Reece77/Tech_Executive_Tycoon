@@ -5,12 +5,15 @@
 // (exposure by region, forwards and their settlement dates, a what-if of a dollar move). No game
 // values are computed here: figures are formatted.
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { ScreenPage } from '../components/ScreenPage';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
 import {
   useApplyCharter,
@@ -29,36 +32,64 @@ import {
   type Hedge,
   type PaymentsRegion,
 } from '../hooks/finserv';
-import { formatMoney, formatMoneyShort } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import {
+  formatCount,
+  formatMoney,
+  formatMoneyShort,
+  formatPercent,
+  formatPercentValue,
+} from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const paymentsHelper = createColumnHelper<GameTableFeatures, PaymentsRegion>();
 const currencyHelper = createColumnHelper<GameTableFeatures, CurrencyRegion>();
 const hedgeHelper = createColumnHelper<GameTableFeatures, Hedge>();
 
-const pct = (x: number | null | undefined, digits = 1) =>
-  x === null || x === undefined ? '—' : `${(x * 100).toFixed(digits)}%`;
-const rate = (x: number) => `${x.toFixed(2)}%`;
-
 function useScreen(title: string, body: (saveId: string, f: Finserv) => React.ReactNode) {
   const { saveId = '' } = useParams();
   const q = useFinserv(saveId);
   if (q.isPending) return <Loading />;
-  if (q.error) return <LoadError title={`Could not load ${title}`} error={q.error} />;
+  if (q.error)
+    return (
+      <LoadError
+        title={`Could not load ${title}`}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    );
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <span className="tst-muted" style={{ fontSize: 13 }}>
-            {q.data.month}
-            {q.data.history ? ' · rivals follow their history to 2025' : ''}
-          </span>
-        }
-      >
-        {title}
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <>
+          {q.data.month}
+          {q.data.history ? ' · rivals follow their history to 2025' : ''}
+        </>
+      }
+    >
       {body(saveId, q.data)}
-    </>
+    </ScreenPage>
+  );
+}
+
+/** One line of a bank's balance sheet: a label and its figures. */
+function Fact({
+  label,
+  children,
+  testId,
+}: {
+  label: React.ReactNode;
+  children: React.ReactNode;
+  testId?: string;
+}) {
+  return (
+    <div style={{ display: 'flex', gap: 8, padding: '2px 0' }}>
+      <dt className="tst-muted" style={{ width: 220, flexShrink: 0 }}>
+        {label}
+      </dt>
+      <dd style={{ margin: 0 }} data-testid={testId}>
+        {children}
+      </dd>
+    </div>
   );
 }
 
@@ -101,9 +132,9 @@ function BankBody({ saveId, f }: { saveId: string; f: Finserv }) {
     <>
       <Panel title="Start a bank" testId="bank-start">
         {!b.can_charter ? (
-          <p className="tst-muted">
+          <EmptyState title="No charter open to you yet" testId="bank-no-charter">
             A charter needs a Fintech or Banking line (make one from Products).
-          </p>
+          </EmptyState>
         ) : (
           <div style={{ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
             <RegionPicker
@@ -135,7 +166,7 @@ function BankBody({ saveId, f }: { saveId: string; f: Finserv }) {
                 : ''}{' '}
               · opening capital {formatMoneyShort(b.charter_capital_cents)} and a fee of{' '}
               {formatMoneyShort(b.charter_fee_cents)} · a partner keeps{' '}
-              {pct(1 - b.partner_share, 0)} of the interest
+              {formatPercent(1 - b.partner_share, 0)} of the interest
             </span>
           </div>
         )}
@@ -144,7 +175,9 @@ function BankBody({ saveId, f }: { saveId: string; f: Finserv }) {
       </Panel>
       {b.banks.length === 0 ? (
         <Panel title="Your banks" testId="bank-none">
-          <p className="tst-muted">No bank yet.</p>
+          <EmptyState title="No bank yet">
+            Apply for a charter above, or use a partner bank while one is decided.
+          </EmptyState>
         </Panel>
       ) : (
         b.banks.map((x) => <BankPanel key={x.id} saveId={saveId} bank={x} f={f} />)
@@ -177,100 +210,82 @@ function BankPanel({ saveId, bank, f }: { saveId: string; bank: Bank; f: Finserv
         {bank.restricted ? ' · restricted by its regulator' : ''}
         {bank.dividends_frozen_until ? ` · dividends frozen to ${bank.dividends_frozen_until}` : ''}
       </p>
-      <table className="tst-kv" style={{ marginTop: 6 }}>
-        <tbody>
-          <tr>
-            <td>Deposits</td>
-            <td data-testid={`bank-deposits-${bank.region}`}>
-              {formatMoney(bank.deposits_cents)} (consumer{' '}
-              {formatMoneyShort(bank.consumer_deposits_cents)}, business{' '}
-              {formatMoneyShort(bank.business_deposits_cents)})
-            </td>
-          </tr>
-          <tr>
-            <td>Loans</td>
-            <td>
-              {formatMoney(bank.loans_cents)}:{' '}
-              {bank.loans
-                .filter((l) => l.balance_cents > 0)
-                .map(
-                  (l) => `${l.label} ${formatMoneyShort(l.balance_cents)} at ${rate(l.yield_rate)}`,
-                )
-                .join(', ') || 'none'}
-            </td>
-          </tr>
-          <tr>
-            <td>Securities</td>
-            <td>
-              {formatMoney(bank.securities_cents)} at cost, worth{' '}
-              {formatMoney(bank.securities_value_cents)}
-              {bank.unrealised_loss_cents > 0
-                ? ` (unrealised loss ${formatMoneyShort(bank.unrealised_loss_cents)})`
-                : ''}
-            </td>
-          </tr>
-          <tr>
-            <td>Reserves</td>
-            <td>{formatMoney(bank.reserves_cents)}</td>
-          </tr>
-          <tr>
-            <td>
+      <dl style={{ marginTop: 6, marginBottom: 0 }} data-testid={`bank-facts-${bank.region}`}>
+        <Fact label="Deposits" testId={`bank-deposits-${bank.region}`}>
+          {formatMoney(bank.deposits_cents)} (consumer{' '}
+          {formatMoneyShort(bank.consumer_deposits_cents)}, business{' '}
+          {formatMoneyShort(bank.business_deposits_cents)})
+        </Fact>
+        <Fact label="Loans">
+          {formatMoney(bank.loans_cents)}:{' '}
+          {bank.loans
+            .filter((l) => l.balance_cents > 0)
+            .map(
+              (l) =>
+                `${l.label} ${formatMoneyShort(l.balance_cents)} at ${formatPercentValue(l.yield_rate, 2)}`,
+            )
+            .join(', ') || 'none'}
+        </Fact>
+        <Fact label="Securities">
+          {formatMoney(bank.securities_cents)} at cost, worth{' '}
+          {formatMoney(bank.securities_value_cents)}
+          {bank.unrealised_loss_cents > 0
+            ? ` (unrealised loss ${formatMoneyShort(bank.unrealised_loss_cents)})`
+            : ''}
+        </Fact>
+        <Fact label="Reserves">{formatMoney(bank.reserves_cents)}</Fact>
+        <Fact
+          label={
+            <>
               <Term term="finserv.cet1">CET1</Term> /{' '}
               <Term term="finserv.rwa">risk-weighted assets</Term>
-            </td>
-            <td data-testid={`bank-ratio-${bank.region}`}>
-              {formatMoneyShort(bank.cet1_cents)} / {formatMoneyShort(bank.rwa_cents)} ={' '}
-              {pct(bank.ratio)} against a line of {pct(bank.requirement)} (minimum{' '}
-              {pct(bank.minimum)})
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <Term term="finserv.nim">Net interest margin</Term>
-            </td>
-            <td data-testid={`bank-nim-${bank.region}`}>
-              {pct(bank.nim, 2)} over the last year
-              {bank.months.length > 0 && (
-                <>
-                  ,{' '}
-                  <span data-testid={`bank-nim-month-${bank.region}`}>
-                    {pct(bank.months[bank.months.length - 1].nim, 2)}
-                  </span>{' '}
-                  last month
-                </>
-              )}{' '}
-              {live && (
-                <Explain metric="bank_profit" entity={String(bank.id)} label="bank profit" />
-              )}
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <Term term="finserv.deposit_beta">Deposit beta</Term>
-            </td>
-            <td data-testid={`bank-beta-${bank.region}`}>
-              {bank.beta.toFixed(2)}: you pay {rate(bank.deposit_rate)} on deposits; the market{' '}
-              {rate(bank.market_deposit_rate)}; policy rate {rate(bank.policy_rate)}
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <Term term="finserv.uninsured">Uninsured deposits</Term>
-            </td>
-            <td>
-              {pct(bank.uninsured_share, 0)} (insured to{' '}
-              {formatMoneyShort(bank.insured_limit_cents)} a depositor) ·{' '}
-              <Term term="finserv.run_risk">run risk</Term>{' '}
-              <span data-testid={`bank-run-risk-${bank.region}`}>{bank.run_risk}</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+            </>
+          }
+          testId={`bank-ratio-${bank.region}`}
+        >
+          {formatMoneyShort(bank.cet1_cents)} / {formatMoneyShort(bank.rwa_cents)} ={' '}
+          {bank.ratio == null ? '—' : formatPercent(bank.ratio)} against a line of{' '}
+          {formatPercent(bank.requirement)} (minimum {formatPercent(bank.minimum)})
+        </Fact>
+        <Fact
+          label={<Term term="finserv.nim">Net interest margin</Term>}
+          testId={`bank-nim-${bank.region}`}
+        >
+          {bank.nim == null ? '—' : formatPercent(bank.nim, 2)} over the last year
+          {bank.months.length > 0 && (
+            <>
+              ,{' '}
+              <span data-testid={`bank-nim-month-${bank.region}`}>
+                {formatPercent(bank.months[bank.months.length - 1].nim, 2)}
+              </span>{' '}
+              last month
+            </>
+          )}{' '}
+          {live && <Explain metric="bank_profit" entity={String(bank.id)} label="bank profit" />}
+        </Fact>
+        <Fact
+          label={<Term term="finserv.deposit_beta">Deposit beta</Term>}
+          testId={`bank-beta-${bank.region}`}
+        >
+          {formatCount(bank.beta, 2)}: you pay {formatPercentValue(bank.deposit_rate, 2)} on
+          deposits; the market {formatPercentValue(bank.market_deposit_rate, 2)}; policy rate{' '}
+          {formatPercentValue(bank.policy_rate, 2)}
+        </Fact>
+        <Fact label={<Term term="finserv.uninsured">Uninsured deposits</Term>}>
+          {formatPercent(bank.uninsured_share, 0)} (insured to{' '}
+          {formatMoneyShort(bank.insured_limit_cents)} a depositor) ·{' '}
+          <Term term="finserv.run_risk">run risk</Term>{' '}
+          <span data-testid={`bank-run-risk-${bank.region}`}>{bank.run_risk}</span>
+        </Fact>
+      </dl>
       {bank.stress.length > 0 && (
         <p data-testid={`bank-stress-${bank.region}`}>
           <Term term="finserv.stress_test">Stress tests</Term>:{' '}
           {bank.stress
-            .map((s) => `${s.month} ${s.passed ? 'passed' : 'failed'} (${pct(s.ratio_after)})`)
+            .map(
+              (s) =>
+                `${s.month} ${s.passed ? 'passed' : 'failed'} (${formatPercent(s.ratio_after)})`,
+            )
             .join(', ')}
         </p>
       )}
@@ -293,7 +308,10 @@ function BankPanel({ saveId, bank, f }: { saveId: string; bank: Bank; f: Finserv
           Last months:{' '}
           {bank.months
             .slice(-6)
-            .map((m) => `${m.month} NIM ${pct(m.nim, 2)} at ${rate(m.policy_rate)}`)
+            .map(
+              (m) =>
+                `${m.month} NIM ${formatPercent(m.nim, 2)} at ${formatPercentValue(m.policy_rate, 2)}`,
+            )
             .join(' · ')}
         </p>
       )}
@@ -397,27 +415,27 @@ function PaymentsBody({ saveId, f }: { saveId: string; f: Finserv }) {
         paymentsHelper.accessor('acquired_cents', {
           header: 'Volume acquired',
           meta: { term: 'finserv.take_rate' },
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         paymentsHelper.accessor('take_rate', {
           header: 'Take rate',
           meta: { term: 'finserv.take_rate' },
-          cell: (c) => pct(c.getValue(), 2),
+          cell: (c) => <PercentCell share={c.getValue()} digits={2} />,
         }),
         paymentsHelper.accessor('interchange_bp', {
           header: 'Interchange',
           meta: { term: 'finserv.interchange' },
-          cell: (c) => `${c.getValue().toFixed(0)} bp`,
+          cell: (c) => <NumberCell value={c.getValue()} suffix=" bp" />,
         }),
         paymentsHelper.accessor('fraud_cents', {
           header: 'Fraud',
           meta: { term: 'finserv.interchange' },
-          cell: (c) => formatMoneyShort(c.getValue()),
+          cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
         paymentsHelper.accessor('rails_share', {
           header: 'Rails',
           meta: { term: 'finserv.rails' },
-          cell: (c) => pct(c.getValue(), 0),
+          cell: (c) => <PercentCell share={c.getValue()} digits={0} />,
         }),
         paymentsHelper.accessor((r) => Object.keys(r.networks).join(','), {
           id: 'networks',
@@ -425,13 +443,16 @@ function PaymentsBody({ saveId, f }: { saveId: string; f: Finserv }) {
           meta: { term: 'finserv.acceptance' },
           cell: (c) =>
             Object.entries(c.row.original.networks)
-              .map(([n, s]) => `${n} ${pct(s, 0)}`)
+              .map(([n, s]) => `${n} ${formatPercent(s, 0)}`)
               .join(', ') || '—',
         }),
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: p.regions });
+  const table = useGameTable('finservices.payments-body', {
+    columns,
+    data: p.regions,
+  });
   return (
     <>
       <Panel title="Volume by region" testId="payments-regions">
@@ -439,14 +460,16 @@ function PaymentsBody({ saveId, f }: { saveId: string; f: Finserv }) {
       </Panel>
       <Panel title="Your card networks" testId="payments-networks">
         {p.networks.length === 0 ? (
-          <p className="tst-muted">No network yet.</p>
+          <EmptyState title="No card network yet" testId="payments-networks-empty">
+            Launch one below once you have a Payments line.
+          </EmptyState>
         ) : (
           <ul style={{ margin: 0 }}>
             {p.networks.map((n) => (
               <li key={n.id} data-testid={`network-${n.region}`}>
-                {n.label} since {n.since}: {pct(n.share)} of card programmes,{' '}
-                <Term term="finserv.acceptance">acceptance</Term> {pct(n.acceptance, 0)}, volume{' '}
-                {formatMoneyShort(n.volume_cents)} this month
+                {n.label} since {n.since}: {formatPercent(n.share)} of card programmes,{' '}
+                <Term term="finserv.acceptance">acceptance</Term> {formatPercent(n.acceptance, 0)},
+                volume {formatMoneyShort(n.volume_cents)} this month
               </li>
             ))}
           </ul>
@@ -469,7 +492,9 @@ function PaymentsBody({ saveId, f }: { saveId: string; f: Finserv }) {
             </Button>
           </div>
         ) : (
-          <p className="tst-muted">A network needs a Payments line (make one from Products).</p>
+          <p className="tst-muted" style={{ fontSize: 13 }}>
+            A network needs a Payments line (make one from Products).
+          </p>
         )}
         {launch.error && <Alert color="red">{String(launch.error.message)}</Alert>}
       </Panel>
@@ -494,7 +519,9 @@ function InsuranceBody({ saveId, f }: { saveId: string; f: Finserv }) {
     <>
       <Panel title="Your insurer" testId="insurance-insurer">
         {!ins.has_insurer ? (
-          <p className="tst-muted">No insurer yet: apply for a licence below.</p>
+          <EmptyState title="No insurer yet" testId="insurance-none">
+            Apply for a licence below; it needs an Insurance line.
+          </EmptyState>
         ) : (
           <>
             <p style={{ margin: 0 }} data-testid="insurance-solvency">
@@ -518,7 +545,7 @@ function InsuranceBody({ saveId, f }: { saveId: string; f: Finserv }) {
                 <>
                   {' '}
                   · <Term term="finserv.combined_ratio">combined ratio</Term>{' '}
-                  {pct(last.combined_ratio)}
+                  {formatPercent(last.combined_ratio)}
                 </>
               ) : null}
             </p>
@@ -565,14 +592,18 @@ function InsuranceBody({ saveId, f }: { saveId: string; f: Finserv }) {
             )}
           </div>
         ) : (
-          <p className="tst-muted">A licence needs an Insurance line (make one from Products).</p>
+          <p className="tst-muted" style={{ fontSize: 13 }}>
+            A licence needs an Insurance line (make one from Products).
+          </p>
         )}
         {apply.error && <Alert color="red">{String(apply.error.message)}</Alert>}
         {capital.error && <Alert color="red">{String(capital.error.message)}</Alert>}
       </Panel>
       <Panel title="Catastrophes" testId="insurance-cats">
         {ins.catastrophes.length === 0 ? (
-          <p className="tst-muted">None since 2026.</p>
+          <EmptyState title="No catastrophes" testId="insurance-cats-empty">
+            None since 2026.
+          </EmptyState>
         ) : (
           <ul style={{ margin: 0 }}>
             {ins.catastrophes.map((c) => (
@@ -589,8 +620,27 @@ function InsuranceBody({ saveId, f }: { saveId: string; f: Finserv }) {
 
 // --- Currency -------------------------------------------------------------------------------
 
+// M66: Currency is a tab of Accounts (docs/ui/navigation.md): the destination's header and tabs.
 export function CurrencyScreen() {
-  return useScreen('Currency', (saveId, f) => <CurrencyBody saveId={saveId} f={f} />);
+  const { saveId = '' } = useParams();
+  const q = useFinserv(saveId);
+  if (q.isPending) return <Loading />;
+  if (q.error)
+    return (
+      <LoadError title="Could not load Currency" error={q.error} onRetry={() => void q.refetch()} />
+    );
+  return (
+    <ScreenPage
+      tabTestIds={{
+        finance: 'finance-tab-statements',
+        'finance/divisions': 'finance-tab-divisions',
+        'finance/currency': 'finance-tab-currency',
+      }}
+      subtitle={`${q.data.month}${q.data.history ? ' · rivals follow their history to 2025' : ''}`}
+    >
+      <CurrencyBody saveId={saveId} f={q.data} />
+    </ScreenPage>
+  );
 }
 
 function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
@@ -608,12 +658,12 @@ function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
         currencyHelper.accessor('index', {
           header: 'Index',
           meta: { term: 'fx.index' },
-          cell: (x) => `${x.getValue().toFixed(3)} (${x.row.original.currency})`,
+          cell: (x) => `${formatCount(x.getValue(), 3)} (${x.row.original.currency})`,
         }),
         currencyHelper.accessor('change_12m', {
           header: '12 months',
           meta: { term: 'fx.index' },
-          cell: (x) => pct(x.getValue()),
+          cell: (x) => (x.getValue() == null ? '—' : formatPercent(x.getValue() ?? 0)),
         }),
         currencyHelper.accessor('revenue_cents', {
           header: 'Revenue',
@@ -640,18 +690,23 @@ function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
           header: 'Unhedged',
           meta: { term: 'fx.forward' },
           cell: (x) => (
-            <span data-testid={`fx-unhedged-${x.row.original.region}`}>{pct(x.getValue(), 0)}</span>
+            <span data-testid={`fx-unhedged-${x.row.original.region}`}>
+              {x.getValue() == null ? '—' : formatPercent(x.getValue() ?? 0, 0)}
+            </span>
           ),
         }),
         currencyHelper.accessor('what_if_cents', {
-          header: `Dollar +${(c.what_if_move * 100).toFixed(0)}%`,
+          header: `Dollar +${formatPercent(c.what_if_move, 0)}`,
           meta: { term: 'fx.translation' },
           cell: (x) => formatMoneyShort(x.getValue()),
         }),
       ]),
     [c.what_if_move],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: c.regions });
+  const table = useGameTable('finservices.currency-body', {
+    columns,
+    data: c.regions,
+  });
   const hedgeColumns = useMemo(
     () =>
       hedgeHelper.columns([
@@ -665,7 +720,8 @@ function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
         hedgeHelper.accessor('forward_index', {
           header: 'Forward',
           meta: { term: 'fx.forward' },
-          cell: (x) => `${x.getValue().toFixed(4)} (spot ${x.row.original.spot_index.toFixed(4)})`,
+          cell: (x) =>
+            `${formatCount(x.getValue(), 4)} (spot ${formatCount(x.row.original.spot_index, 4)})`,
         }),
         hedgeHelper.accessor('fair_value_cents', {
           header: 'Value',
@@ -678,8 +734,7 @@ function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
       ]),
     [],
   );
-  const hedgeTable = useTable({
-    features: gameTableFeatures,
+  const hedgeTable = useGameTable('finservices.currency-body.hedge-table', {
     columns: hedgeColumns,
     data: c.hedges,
   });
@@ -687,7 +742,7 @@ function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
     <>
       <Panel title="Exposure by region" testId="currency-regions">
         <p className="tst-muted" style={{ fontSize: 13, marginTop: 0 }}>
-          {pct(c.foreign_share, 0)} of revenue is earned abroad ·{' '}
+          {formatPercent(c.foreign_share, 0)} of revenue is earned abroad ·{' '}
           <Term term="fx.translation">translated, not converted</Term> · currency gains less losses
           settled in the last year {formatMoneyShort(c.fx_result_12m_cents)}
         </p>
@@ -757,7 +812,7 @@ function CurrencyBody({ saveId, f }: { saveId: string; f: Finserv }) {
           </Button>
           <span data-testid="programme-status" className="tst-muted" style={{ fontSize: 13 }}>
             {c.programme
-              ? `${pct(c.programme.share, 0)} hedged ${c.programme.term_months} months ahead${c.programme.by_cfo ? ' by your CFO' : ''}`
+              ? `${formatPercent(c.programme.share, 0)} hedged ${c.programme.term_months} months ahead${c.programme.by_cfo ? ' by your CFO' : ''}`
               : 'No programme'}
           </span>
         </div>

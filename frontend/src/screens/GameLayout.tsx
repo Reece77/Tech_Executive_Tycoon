@@ -18,7 +18,7 @@ import { useAdvance, useEvents, useFinanceSummary, useHoliday, useOverview } fro
 import { useContinueUntil } from '../hooks/modes';
 import { usePalette, useUnlockedKeys } from '../hooks/onboarding';
 import { useGameHotkeys } from '../hooks/useGameHotkeys';
-import { answerHref, groupJump, NAV_ITEMS, tabStep } from '../lib/nav';
+import { answerHref, groupJump, homePath, NAV_ITEMS, tabStep } from '../lib/nav';
 import { usePaletteHotkey } from '../lib/palette';
 import { pushRecent } from '../lib/recent';
 import { installReadOnlyGuard, setReadOnly, useSetAside } from '../lib/setAside';
@@ -60,12 +60,12 @@ export function GameLayout() {
   // Recent items (42.4): a person, product or rival page visited goes first in the palette.
   const palette = usePalette(saveId);
   const names = useMemo(
-    () => new Map((palette.data?.entries ?? []).map((e) => [e.path, e] as const)),
+    () => new Map((palette.data?.entries ?? []).map((e) => [homePath(e.path), e] as const)),
     [palette.data],
   );
   useEffect(() => {
     const entry = names.get(here);
-    if (entry) pushRecent(saveId, { label: entry.label, path: entry.path, kind: entry.kind });
+    if (entry) pushRecent(saveId, { label: entry.label, path: here, kind: entry.kind });
   }, [here, names, saveId]);
   const canHoliday = overview.data !== undefined && !ended && !blocked && !away;
 
@@ -127,6 +127,8 @@ export function GameLayout() {
         untilRunning={until.isPending}
         onHoliday={onHoliday}
         onCoo={() => setCooOpen(true)}
+        onSearch={() => setPaletteOpen(true)}
+        onHelp={() => setHelpOpen(true)}
       />
       {cooOpen && <CooPanel saveId={saveId} onClose={() => setCooOpen(false)} />}
       <AchievementToasts saveId={saveId} />
@@ -145,11 +147,7 @@ export function GameLayout() {
       {!ended && !away && <CriticalEventModal saveId={saveId} />}
       {!ended && !away && <SetAsideBanner saveId={saveId} />}
       <div className="tst-shell-body">
-        <LeftNav
-          saveId={saveId}
-          unread={overview.data?.unread_inbox ?? 0}
-          onSearch={() => setPaletteOpen(true)}
-        />
+        <LeftNav saveId={saveId} unread={overview.data?.unread_inbox ?? 0} />
         <main className="tst-main" data-testid="working-pane">
           <Breadcrumbs saveId={saveId} />
           <RunBy />

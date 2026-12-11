@@ -1,11 +1,12 @@
 import { Button, Group, Stack } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import { useCustomScenarios, useDeleteCustom, type CustomCard } from '../hooks/editor';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { type GameTableFeatures } from '../lib/table';
 
 // The Scenarios screen's Custom section (M52, formulas.md 66.2): each custom scenario in
 // saves/scenarios with its best result, from the custom results file (kept apart from M51's
@@ -14,7 +15,7 @@ import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 const helper = createColumnHelper<GameTableFeatures, CustomCard>();
 
 export function CustomScenarios() {
-  const { data, error, isPending } = useCustomScenarios();
+  const { data, error, isPending, refetch } = useCustomScenarios();
   const remove = useDeleteCustom();
   const columns = useMemo(
     () =>
@@ -83,8 +84,7 @@ export function CustomScenarios() {
       ]),
     [remove],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('custom-scenarios.custom-scenarios', {
     columns,
     data: data ?? [],
     getRowId: (c) => c.slug,
@@ -94,7 +94,11 @@ export function CustomScenarios() {
       {isPending ? (
         <Loading />
       ) : error ? (
-        <LoadError title="Could not load custom scenarios" error={error} />
+        <LoadError
+          title="Could not load custom scenarios"
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <DataTable
           table={table}

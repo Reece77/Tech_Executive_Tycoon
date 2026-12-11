@@ -14,7 +14,14 @@ const SERIES: Record<string, (m: Macro['months'][number]) => number> = {
 export function MacroStrip({ saveId }: { saveId: string }) {
   const macro = useMacro(saveId);
   if (macro.isPending) return <Loading />;
-  if (macro.error) return <LoadError title="Could not load the economy" error={macro.error} />;
+  if (macro.error)
+    return (
+      <LoadError
+        title="Could not load the economy"
+        error={macro.error}
+        onRetry={() => void macro.refetch()}
+      />
+    );
   const m = macro.data;
   return (
     <section

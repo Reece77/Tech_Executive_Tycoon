@@ -28,7 +28,7 @@ import {
   type Overview,
   type Person,
 } from '../hooks/api';
-import { formatRatio } from '../lib/format';
+import { formatCount, formatRatio } from '../lib/format';
 import { CHANNEL_LABELS, FOCUS_LABELS } from '../lib/org';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { useTableViews } from '../hooks/useTableViews';
@@ -228,7 +228,14 @@ export function HiringPlansPanel({ saveId, hiring }: { saveId: string; hiring: H
     ...views.tableProps,
   });
 
-  if (plans.error) return <LoadError title="Could not load hiring plans" error={plans.error} />;
+  if (plans.error)
+    return (
+      <LoadError
+        title="Could not load hiring plans"
+        error={plans.error}
+        onRetry={() => void plans.refetch()}
+      />
+    );
   return (
     <section
       aria-label="Hiring plans"
@@ -483,7 +490,7 @@ function PlanDialog({
             value={ratio}
             data-testid="plan-ratio"
             onChange={(v) => setRatio(typeof v === 'number' ? v : 1)}
-            description={`Up to ${maxRatio.toFixed(2)}. Higher offers are accepted more often.`}
+            description={`Up to ${formatCount(maxRatio, 2)}. Higher offers are accepted more often.`}
           />
           <NumberInput
             label="Equity per offer (basis points)"

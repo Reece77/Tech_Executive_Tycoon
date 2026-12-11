@@ -29,34 +29,32 @@ if (!base || !save) {
 const OUTER = ['/', '/new', '/achievements', '/scenarios', '/editor', '/mods', '/saves'];
 const GAME = [
   'inbox', 'overview', 'press', 'people', 'people/family', 'recruitment', 'org', 'org/offices',
-  'products', 'products/research', 'products/markets', 'products/infrastructure',
-  'products/hardware', 'products/exploration', 'products/refineries', 'products/fabs',
-  'products/power', 'products/vehicles', 'products/robotics', 'products/mobility',
-  'products/space', 'products/telecom', 'products/bank', 'products/payments',
-  'products/insurance', 'finance/currency', 'products/studio', 'products/streaming',
-  'products/games', 'products/social', 'products/government', 'products/equipment',
-  'products/medical', 'products/pharma', 'products/mines',
-  'finance', 'finance/statements', 'finance/divisions', 'finance/captable',
-  'finance/fundraising', 'finance/debt', 'finance/stock', 'finance/board', 'finance/meetings',
-  'finance/deals', 'finance/group', 'finance/conglomerate',
-  'competitors', 'competitors/rankings', 'competitors/world', 'competitors/world-news',
-  'competitors/platforms', 'competitors/regulation', 'automation', 'settings', 'saves',
+  'products', 'products/research', 'markets', 'markets/commodities', 'markets/b2b_saas',
+  'markets/nodes', 'hardware', 'cloud', 'vehicles/cars', 'vehicles/mobility',
+  'vehicles/robotics', 'space', 'telecom', 'finserv/bank', 'finserv/payments',
+  'finserv/insurance', 'media/studio', 'media/streaming', 'media/games', 'media/social',
+  'health/medical', 'health/pharma', 'government', 'resources/exploration', 'resources/mines',
+  'resources/refineries', 'chips/fabs', 'chips/equipment', 'power',
+  'finance/statements', 'finance/divisions', 'finance/currency', 'capital/captable',
+  'capital/fundraising', 'capital/debt', 'capital/stock', 'board', 'board/meetings', 'group',
+  'group/deals', 'group/conglomerate',
+  'competitors', 'competitors/intelligence', 'competitors/rankings', 'competitors/news',
+  'platforms', 'regulation', 'world', 'automation', 'settings', 'saves',
   'history', 'history/timeline', 'history/charts', 'history/storylines', 'history/fame',
-  'guide', 'guide/offices', 'not-a-screen', 'products/markets/b2b_saas',
-  'products/markets/commodities', 'products/markets/nodes',
+  'guide', 'guide/offices', 'not-a-screen',
 ];
 // List screens whose rows link to detail routes (searched in the extra saves).
-const LISTS = ['products/power', 'products/vehicles', 'products/pharma'];
+const LISTS = ['power', 'vehicles/cars', 'health/pharma'];
 // Detail routes: [file name, pattern a link's path must match].
 const DETAIL = [
   ['inbox-item', /\/inbox\/\d+$/],
   ['person', /\/people\/\d+$/],
   ['product', /\/products\/\d+$/],
   ['rival', /\/competitors\/\d+$/],
-  ['power-plant', /\/products\/power\/plants\/\d+$/],
-  ['vehicle-car', /\/products\/vehicles\/cars\/\d+$/],
-  ['pharma-programme', /\/products\/pharma\/programme\/\d+$/],
-  ['pharma-plant', /\/products\/pharma\/plant\/\d+$/],
+  ['power-plant', /\/power\/plants\/\d+$/],
+  ['vehicle-car', /\/vehicles\/cars\/\d+$/],
+  ['pharma-programme', /\/health\/pharma\/programme\/\d+$/],
+  ['pharma-plant', /\/health\/pharma\/plant\/\d+$/],
 ];
 
 const slug = (path) => (path === '/' ? 'menu' : path.replace(/^\//, '').replace(/\//g, '--'));

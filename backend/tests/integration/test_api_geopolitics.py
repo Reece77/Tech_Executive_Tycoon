@@ -60,7 +60,14 @@ def test_october_2022_rules_and_a_compliant_variant(
     assert w["tension"] == 75
     [p] = w["products"]
     assert p["restricted"] == ["china"] and p["licensable"] == ["china"]
-    assert p["regions"] == [{"region": "east_asia", "blocked": pytest.approx(0.55), "variant": 0}]
+    assert p["regions"] == [
+        {
+            "region": "east_asia",
+            "region_label": "East Asia",  # M66: the label sent beside the key
+            "blocked": pytest.approx(0.55),
+            "variant": 0,
+        }
+    ]
     out = api.post(f"{base}/world/variant", json={"product_id": p["product_id"]})
     [after] = out["world"]["products"]
     assert after["has_variant"] and after["regions"][0]["variant"] > 0

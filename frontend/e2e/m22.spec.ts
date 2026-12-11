@@ -43,7 +43,7 @@ test('(a) the World screen in October 2022 shows the new chip rules', async ({ p
     .filter({ hasText: 'US advanced computing and semiconductor rules' });
   await expect(rule).toContainText('In force');
   await expect(rule).toContainText('China');
-  await expect(page.getByTestId('exposure-row')).toContainText('east_asia: 55% closed');
+  await expect(page.getByTestId('exposure-row')).toContainText('East Asia: 55% closed');
   // October 2023's update is not announced yet
   await expect(page.getByTestId('rules-panel')).not.toContainText('Update to the October 2022');
 });

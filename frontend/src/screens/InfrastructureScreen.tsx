@@ -1,11 +1,13 @@
 import { Alert, Button, Modal, NumberInput, Select } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { KpiTile } from '../components/KpiTile';
 import { SitingPanel } from '../components/SitingPanel';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
 import {
   useBuildPreview,
   useInfraAction,
@@ -15,21 +17,35 @@ import {
   type Infrastructure,
   type InfraAction,
 } from '../hooks/api';
-import { formatMoneyShort, formatMoneyWhole, formatWhole } from '../lib/format';
-import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import {
+  formatCount,
+  formatMoneyShort,
+  formatMoneyWhole,
+  formatPercent,
+  formatRatio,
+  formatSignedPercent,
+  formatWhole,
+} from '../lib/format';
+import { type GameTableFeatures } from '../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Facility>();
 
-function pct(x: number): string {
-  return `${Math.round(x * 100)}%`;
-}
+/** A whole percentage: 0.25 -> "25%". */
+const share = (x: number) => formatPercent(x, 0);
 
 /** Infrastructure (M12a, formulas.md 22.6): components, data centres, contracts, Cloud hosting. */
 export function InfrastructureScreen() {
   const { saveId = '' } = useParams();
   const infra = useInfrastructure(saveId);
   if (infra.isPending) return <Loading />;
-  if (infra.error) return <LoadError title="Could not load infrastructure" error={infra.error} />;
+  if (infra.error)
+    return (
+      <LoadError
+        title="Could not load infrastructure"
+        error={infra.error}
+        onRetry={() => void infra.refetch()}
+      />
+    );
   return <Body saveId={saveId} infra={infra.data} />;
 }
 
@@ -42,60 +58,57 @@ function Body({ saveId, infra }: { saveId: string; infra: Infrastructure }) {
   const run = (a: InfraAction, done?: () => void) => act.mutate(a, { onSuccess: done });
   const live = infra.facilities.filter((f) => f.status !== 'building').length;
   return (
-    <>
-      <Link to={`/game/${saveId}/products`} style={{ fontSize: 13, textDecoration: 'none' }}>
-        ← Products
-      </Link>
-      <ScreenTitle
-        aside={
-          <>
-            <span className="tst-muted" style={{ fontSize: 13 }} data-testid="infra-summary">
-              {infra.facilities.length} data centres · {formatWhole(infra.total_live_units)} CU live
-              · {formatWhole(infra.total_building_units)} CU building
-            </span>
-            <Button
-              variant="default"
-              style={{ marginLeft: 'auto' }}
-              onClick={() => setContracting(true)}
-              data-testid="contract-open"
-            >
-              Sign a contract · {infra.contract_energy}
-            </Button>
-            <Button onClick={() => setBuilding(true)} data-testid="build-open">
-              Build a data centre · {infra.build_energy}
-            </Button>
-          </>
-        }
-      >
-        Infrastructure
-      </ScreenTitle>
+    <ScreenPage
+      subtitle={
+        <span data-testid="infra-summary">
+          {infra.facilities.length} data centres · {formatWhole(infra.total_live_units)} CU live ·{' '}
+          {formatWhole(infra.total_building_units)} CU building
+        </span>
+      }
+      actions={
+        <>
+          <Button
+            variant="default"
+            onClick={() => setContracting(true)}
+            data-testid="contract-open"
+          >
+            Sign a contract · {infra.contract_energy}
+          </Button>
+          <Button onClick={() => setBuilding(true)} data-testid="build-open">
+            Build a data centre · {infra.build_energy}
+          </Button>
+        </>
+      }
+      summary={
+        <div style={{ display: 'contents' }} data-testid="component-strip">
+          {infra.components.map((c) => (
+            <KpiTile
+              key={c.good}
+              label={c.label}
+              term="infra.component_index"
+              value={formatRatio(c.index)}
+              note={`${formatSignedPercent(c.change_12m, 0)} this year · ${c.note}`}
+              warn={c.allocation < 1}
+              testId={`component-${c.good}`}
+            />
+          ))}
+          {infra.spot.map((s) => (
+            <KpiTile
+              key={s.good}
+              label={`Spot: ${s.label}`}
+              term="infra.spot"
+              value={`${formatMoneyWhole(s.cents_per_unit)} / CU`}
+              note={s.index === 1 ? 'a month' : `a month (AI index ${formatCount(s.index, 2)})`}
+            />
+          ))}
+        </div>
+      }
+    >
       {act.error && (
         <Alert color="warn" data-testid="infra-error">
           {act.error.message}
         </Alert>
       )}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }} data-testid="component-strip">
-        {infra.components.map((c) => (
-          <KpiTile
-            key={c.good}
-            label={c.label}
-            term="infra.component_index"
-            value={`${c.index.toFixed(2)}×`}
-            note={`${c.change_12m >= 0 ? '+' : ''}${pct(c.change_12m)} this year · ${c.note}`}
-            warn={c.allocation < 1}
-            testId={`component-${c.good}`}
-          />
-        ))}
-        {infra.spot.map((s) => (
-          <KpiTile
-            key={s.good}
-            label={`Spot: ${s.label}`}
-            term="infra.spot"
-            value={`${formatMoneyWhole(s.cents_per_unit)} / CU`}
-            note={s.index === 1 ? 'a month' : `a month (AI index ${s.index.toFixed(2)})`}
-          />
-        ))}
-      </div>
       <Panel title="Data centres" testId="facilities-panel">
         <FacilitiesTable
           facilities={infra.facilities}
@@ -107,8 +120,8 @@ function Body({ saveId, infra }: { saveId: string; infra: Infrastructure }) {
         <p className="tst-muted" style={{ fontSize: 12 }}>
           Your products use your own capacity first, in the data centre&apos;s region or its
           neighbour. Spare capacity is sold on the Cloud hosting market. A general data centre
-          breaks even against spot at about {pct(infra.break_even_utilization)} use. Staff it with a
-          unit of DevOps or security engineers; short staffing lowers reliability and brings
+          breaks even against spot at about {share(infra.break_even_utilization)} use. Staff it with
+          a unit of DevOps or security engineers; short staffing lowers reliability and brings
           outages.
         </p>
       </Panel>
@@ -120,16 +133,16 @@ function Body({ saveId, infra }: { saveId: string; infra: Infrastructure }) {
       />
       <Panel title="Component contracts" testId="contracts-panel">
         {infra.contracts.length === 0 ? (
-          <p className="tst-muted" style={{ margin: 0 }}>
-            No contracts. A contract locks a component&apos;s index for {infra.contract_months[0]}–
+          <EmptyState title="No contracts yet" testId="no-infra-contracts">
+            A contract locks a component&apos;s index for {infra.contract_months[0]}–
             {infra.contract_months[1]} months and gives its builds full allocation; any volume left
-            unused at the end costs {pct(infra.take_or_pay)} of its value.
-          </p>
+            unused at the end costs {share(infra.take_or_pay)} of its value.
+          </EmptyState>
         ) : (
           infra.contracts.map((c) => (
             <div key={c.contract_id} className="tst-row" data-testid="contract-row">
               <span>
-                {c.good_label} at {c.index.toFixed(2)}× · {formatWhole(c.used)} of{' '}
+                {c.good_label} at {formatRatio(c.index)} · {formatWhole(c.used)} of{' '}
                 {formatWhole(c.volume)} CU used · until {c.ends}
               </span>
               <span className="tst-num">
@@ -167,7 +180,7 @@ function Body({ saveId, infra }: { saveId: string; infra: Infrastructure }) {
       {selling && (
         <Modal opened onClose={() => setSelling(null)} title={`Sell ${selling.name}`}>
           <p style={{ marginTop: 0 }}>
-            A buyer pays {pct(infra.sale_share)} of book value:{' '}
+            A buyer pays {share(infra.sale_share)} of book value:{' '}
             {formatMoneyWhole(selling.sale_value_cents)}. Its staff stay in their unit; your
             products go back to spot hosting.
           </p>
@@ -184,7 +197,7 @@ function Body({ saveId, infra }: { saveId: string; infra: Infrastructure }) {
           </Button>
         </Modal>
       )}
-    </>
+    </ScreenPage>
   );
 }
 
@@ -203,7 +216,7 @@ function UseBar({ f }: { f: Facility }) {
       </div>
       <div className="tst-muted" style={{ fontSize: 12 }} data-testid="use-text">
         your products {formatWhole(f.own_use)} · sold {formatWhole(f.sold_use)} · free{' '}
-        {formatWhole(f.free)} ({pct(f.utilization)})
+        {formatWhole(f.free)} ({share(f.utilization)})
       </div>
     </div>
   );
@@ -256,7 +269,7 @@ function FacilitiesTable({
           cell: ({ row }) =>
             row.original.status === 'building' ? (
               <span data-testid="build-progress">
-                {pct(row.original.build_progress ?? 0)} built · ready {row.original.ready}
+                {share(row.original.build_progress ?? 0)} built · ready {row.original.ready}
                 {row.original.late_units > 0 &&
                   ` (${formatWhole(row.original.late_units)} CU by ${row.original.late_ready})`}
               </span>
@@ -310,7 +323,7 @@ function FacilitiesTable({
           cell: ({ row }) => (
             <span className="tst-num" data-testid="power-per-cu">
               {formatMoneyWhole(row.original.power_cents ?? 0)}{' '}
-              <span className="tst-muted">× {(row.original.power_index ?? 1).toFixed(2)}</span>
+              <span className="tst-muted">× {formatCount(row.original.power_index ?? 1, 2)}</span>
             </span>
           ),
         }),
@@ -345,17 +358,16 @@ function FacilitiesTable({
       ]),
     [onSell, onStaff, units, busy],
   );
-  const table = useTable({
-    features: gameTableFeatures,
+  const table = useGameTable('infrastructure.facilities-table', {
     columns,
     data: facilities,
     getRowId: (f) => String(f.facility_id),
   });
   if (facilities.length === 0) {
     return (
-      <p className="tst-muted" style={{ margin: 0 }} data-testid="no-facilities">
-        No data centres yet: your products buy compute on spot.
-      </p>
+      <EmptyState title="No data centres yet" testId="no-facilities">
+        Your products buy compute on spot until you build one.
+      </EmptyState>
     );
   }
   return <DataTable table={table} label="Data centres" rowTestId="facility-row" />;
@@ -493,7 +505,7 @@ function BuildDialog({
               { value: 'none', label: 'None' },
               ...contracts.map((c) => ({
                 value: String(c.contract_id),
-                label: `${c.good_label} at ${c.index.toFixed(2)}× (${formatWhole(c.volume - c.used)} CU left)`,
+                label: `${c.good_label} at ${formatRatio(c.index)} (${formatWhole(c.volume - c.used)} CU left)`,
               })),
             ]}
             value={contract}
@@ -521,7 +533,8 @@ function BuildDialog({
             <div className="tst-row">
               <span>Power a CU a month</span>
               <span className="tst-num" data-testid="build-power">
-                {formatMoneyWhole(p.power_cents ?? 0)} (region × {(p.power_index ?? 1).toFixed(2)})
+                {formatMoneyWhole(p.power_cents ?? 0)} (region ×{' '}
+                {formatCount(p.power_index ?? 1, 2)})
               </span>
             </div>
             <div className="tst-row">
@@ -608,9 +621,9 @@ function ContractDialog({
           onChange={(v) => setVolume(Number(v) || 0)}
         />
         <p style={{ margin: 0, fontSize: 14 }}>
-          Locks {component?.label ?? good} at {component?.index.toFixed(2)}× with full allocation
-          for builds worth about {formatMoneyShort(value)}. Any volume unused at the end costs{' '}
-          {pct(infra.take_or_pay)} of its value (take-or-pay).
+          Locks {component?.label ?? good} at {component ? formatRatio(component.index) : ''} with
+          full allocation for builds worth about {formatMoneyShort(value)}. Any volume unused at the
+          end costs {share(infra.take_or_pay)} of its value (take-or-pay).
         </p>
         <p className="tst-muted" style={{ margin: 0 }}>
           Energy {infra.contract_energy}

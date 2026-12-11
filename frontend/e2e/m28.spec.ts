@@ -44,7 +44,7 @@ test('(b) World news filtered by good', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto(`/game/${worldSave}/competitors`);
   await page.getByTestId('world-news-link').click();
-  await expect(page).toHaveURL(/\/competitors\/world-news$/);
+  await expect(page).toHaveURL(/\/competitors\/news$/);
   const items = page.getByTestId('news-item');
   await expect(items.first()).toBeVisible();
   const all = await items.count();

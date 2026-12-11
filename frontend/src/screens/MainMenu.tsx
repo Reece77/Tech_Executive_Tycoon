@@ -1,5 +1,6 @@
-import { Button, Container, Group, Stack, Title } from '@mantine/core';
+import { Button, Container, Group } from '@mantine/core';
 import { Link } from 'react-router';
+import { PageLayout } from '../components/PageLayout';
 import { Panel } from '../components/ScreenState';
 import { useSaves } from '../hooks/api';
 import { useAchievements } from '../hooks/profile';
@@ -12,9 +13,10 @@ export function MainMenu() {
   const last = useSaves().data?.find((s) => s.game_state === 'active' && !s.busy);
   return (
     <Container size="xl" py="xl">
-      <Stack gap="xl">
-        <Group justify="space-between">
-          <Title order={2}>Tech Startup Tycoon</Title>
+      <PageLayout
+        title="Tech Startup Tycoon"
+        testId="main-menu"
+        actions={
           <Group gap="sm">
             <Button
               component={Link}
@@ -79,11 +81,12 @@ export function MainMenu() {
               </Button>
             )}
           </Group>
-        </Group>
+        }
+      >
         <Panel title="Saves">
           <SavesManager />
         </Panel>
-      </Stack>
+      </PageLayout>
     </Container>
   );
 }

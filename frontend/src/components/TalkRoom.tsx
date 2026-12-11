@@ -19,7 +19,10 @@ const MAX_PICKED = 3;
 export function TalkRoom({ saveId, id }: { saveId: string; id: number }) {
   const q = useTalk(saveId, id);
   if (q.isPending) return <Loading />;
-  if (q.error || !q.data) return <LoadError title="Could not load the talk" error={q.error} />;
+  if (q.error || !q.data)
+    return (
+      <LoadError title="Could not load the talk" error={q.error} onRetry={() => void q.refetch()} />
+    );
   return <TalkRoomBody saveId={saveId} t={q.data} />;
 }
 

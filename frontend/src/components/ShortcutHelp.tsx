@@ -17,34 +17,26 @@ const SHORTCUTS: readonly [string, string][] = [
 export function ShortcutHelp({ onClose }: { onClose: () => void }) {
   return (
     <Modal opened onClose={onClose} title="Keyboard shortcuts" centered>
-      <table className="tst-table" style={{ width: '100%' }} data-testid="shortcut-list">
-        <tbody>
-          {SHORTCUTS.map(([key, what]) => (
-            <tr key={key}>
-              <td className="tst-num" style={{ whiteSpace: 'nowrap', paddingRight: 16 }}>
-                <kbd>{key}</kbd>
-              </td>
-              <td>{what}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <table
-        className="tst-table"
-        style={{ width: '100%', marginTop: 12 }}
-        data-testid="group-keys"
-      >
-        <tbody>
-          {GROUPS.map((g) => (
-            <tr key={g.key}>
-              <td className="tst-num" style={{ whiteSpace: 'nowrap', paddingRight: 16 }}>
-                <kbd>G</kbd> <kbd>{g.letter}</kbd>
-              </td>
-              <td>{g.label}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <dl className="tst-keys" data-testid="shortcut-list">
+        {SHORTCUTS.map(([key, what]) => (
+          <div key={key}>
+            <dt>
+              <kbd>{key}</kbd>
+            </dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+      </dl>
+      <dl className="tst-keys" data-testid="group-keys">
+        {GROUPS.map((g) => (
+          <div key={g.key}>
+            <dt>
+              <kbd>G</kbd> <kbd>{g.letter}</kbd>
+            </dt>
+            <dd>{g.label}</dd>
+          </div>
+        ))}
+      </dl>
       <p className="tst-muted" style={{ fontSize: 12, marginBottom: 0 }}>
         Shortcuts are off while you type in a box.
       </p>

@@ -3,6 +3,7 @@ from the player's revealed ranges only; potential is a phrase; hidden traits nev
 
 from __future__ import annotations
 
+from tst.api.labels import region_label
 from tst.api.schemas.dynasty import DynastyOut, GenerationOut
 from tst.api.schemas.family import (
     AdviserOut,
@@ -182,6 +183,7 @@ def family_out(state: GameState, balances: LedgerBalances | None, data: LoadedDa
     region = b.estate_tax[q.region]
     est = EstateOut(
         region=q.region,
+        region_label=region_label(data.game_data, q.region),
         rate=q.rate,
         exemption_cents=q.exemption_cents,
         used_exemption_cents=q.used_exemption_cents,

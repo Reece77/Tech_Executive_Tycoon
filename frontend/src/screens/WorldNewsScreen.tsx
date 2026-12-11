@@ -5,7 +5,9 @@ import { Button, Select } from '@mantine/core';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { CompanyLink } from '../components/CompanyLink';
-import { LoadError, Loading, Panel, ScreenTitle } from '../components/ScreenState';
+import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScreenPage } from '../components/ScreenPage';
+import { formatMoneyShort } from '../lib/format';
 import {
   NEWS_PAGE,
   useWorldNews,
@@ -15,6 +17,17 @@ import {
 } from '../hooks/world';
 
 const FILTERS = ['company', 'region', 'good', 'kind'] as const;
+
+/** M66: the engine writes a deal's price to the cent ("$25,165,684.81"); the feed shows it in
+ * the short money form ("$25.2M"), by reading the printed amount back as integer cents. Display
+ * only: the amount itself is the engine's. */
+function wholeAmounts(message: string): string {
+  return message.replace(
+    /(-?)\$([\d,]+)\.(\d{2})\b/g,
+    (_m, sign: string, whole: string, cents: string) =>
+      formatMoneyShort(Number(`${sign}${whole.replace(/,/g, '')}${cents}`)),
+  );
+}
 
 export function WorldNewsScreen() {
   const { saveId = '' } = useParams();
@@ -35,7 +48,14 @@ export function WorldNewsScreen() {
     setParams(next, { replace: true });
     setLimit(NEWS_PAGE);
   };
-  if (news.error) return <LoadError title="Could not load World news" error={news.error} />;
+  if (news.error)
+    return (
+      <LoadError
+        title="Could not load World news"
+        error={news.error}
+        onRetry={() => void news.refetch()}
+      />
+    );
   if (!news.data) return <Loading />;
   return (
     <WorldNewsBody
@@ -68,19 +88,20 @@ export function WorldNewsBody({
     kind: n.kinds.map((k) => ({ value: k.key, label: k.label })),
   };
   return (
-    <>
-      <ScreenTitle
-        aside={
-          <Link
-            to={`/game/${saveId}/competitors/world`}
-            style={{ marginLeft: 'auto', fontSize: 13 }}
-          >
-            World
-          </Link>
-        }
-      >
-        World news
-      </ScreenTitle>
+    <ScreenPage
+      tabTestIds={{
+        'competitors/intelligence': 'intelligence-link',
+        'competitors/rankings': 'rankings-link',
+        'competitors/news': 'world-news-link',
+      }}
+      subtitle="World news: rivals' deals, capacity and executive moves"
+      actions={
+        <Link to={`/game/${saveId}/world`} style={{ fontSize: 13 }}>
+          Geopolitics
+        </Link>
+      }
+      testId="world-news-page"
+    >
       {!n.started && (
         <p className="tst-muted" style={{ fontSize: 13 }} data-testid="world-not-started">
           Miners, refiners and foundries run as companies from January 2026.
@@ -105,14 +126,15 @@ export function WorldNewsBody({
       </div>
       <Panel title={`${n.total} items`} testId="world-news">
         {n.items.length === 0 ? (
-          <p className="tst-muted" style={{ fontSize: 12 }}>
-            Nothing yet.
-          </p>
+          <EmptyState title="Nothing yet" testId="world-news-empty">
+            Rivals&apos; deals, capacity moves and executive changes are reported here as they
+            happen{params.toString() ? ', for the filters chosen' : ''}.
+          </EmptyState>
         ) : (
           n.items.map((x) => (
             <div key={x.news_id} style={{ fontSize: 13, padding: '3px 0' }} data-testid="news-item">
               <span className="tst-muted">{x.date_label}</span>{' '}
-              <strong style={{ fontWeight: 600 }}>{x.kind_label}</strong> {x.message}
+              <strong style={{ fontWeight: 600 }}>{x.kind_label}</strong> {wholeAmounts(x.message)}
               {(x.company || x.other || x.good || x.region) && (
                 <span className="tst-muted" style={{ fontSize: 12 }}>
                   {' '}
@@ -137,6 +159,6 @@ export function WorldNewsBody({
           </Button>
         )}
       </Panel>
-    </>
+    </ScreenPage>
   );
 }

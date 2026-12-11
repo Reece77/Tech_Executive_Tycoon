@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from tst.api import howto
+from tst.api.labels import region_options
 from tst.api.schemas.fabs import (
     FabCountryOut,
     FabCustomerOut,
@@ -276,6 +277,7 @@ def fabs_out(state: GameState, data: LoadedData) -> FabsOut:
         process_level=fm.process_level(state, player, b, d),
         sizes=list(kind.sizes or ()),
         regions=list(d.region_keys),
+        region_options=region_options(d, d.region_keys),
         countries=[
             FabCountryOut(key=c.key, label=c.label, region=c.region, default=c.default)
             for c in (d.countries.countries if d.countries is not None else ())

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Final
 
+from tst.api.labels import region_labels
 from tst.api.schemas.space import (
     BroadbandLineOut,
     ConstellationMonthOut,
@@ -148,6 +149,9 @@ def _constellations(
                 size=cb.shell_sats,
                 complete=i in complete,
                 regions=list(cb.shells[i].regions) if i < len(cb.shells) else [],
+                region_labels=region_labels(data, cb.shells[i].regions)
+                if i < len(cb.shells)
+                else [],
             )
             for i in range(c.shells)
         ]
@@ -184,6 +188,9 @@ def _constellations(
                 vehicle_product_id=c.vehicle_product_id,
                 satellite_cents=round(con.satellite_cents(state, c, balance, data)),
                 covered=list(con.covered_regions(c, balance)) if c.kind == "broadband" else [],
+                covered_labels=region_labels(data, con.covered_regions(c, balance))
+                if c.kind == "broadband"
+                else [],
                 capacity_gbps=gbps + d2d,
                 payback=payback_out(state, c),
                 history=history,
@@ -257,6 +264,7 @@ def space_out(state: GameState, loaded: LoadedData) -> SpaceScreenOut:
             d2d_open=None,
             debris_rule=None,
             site_regions=[],
+            site_region_labels=[],
             bought_launch_cents=0,
             bought_payload_kg=0.0,
         )
@@ -378,6 +386,7 @@ def space_out(state: GameState, loaded: LoadedData) -> SpaceScreenOut:
         d2d_open=format_turn(f.d2d.open_turn) if state.turn >= f.d2d.open_turn else None,
         debris_rule=format_turn(debris) if debris is not None and state.turn >= debris else None,
         site_regions=list(b.space.site_regions),
+        site_region_labels=region_labels(d, b.space.site_regions),
         bought_launch_cents=round(price),
         bought_payload_kg=payload,
     )

@@ -1,12 +1,14 @@
 import { Alert, Button, NativeSelect } from '@mantine/core';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { DataTable } from '../../components/DataTable';
 import { MeetingRoom } from '../../components/MeetingRoom';
 import { LoadError, Loading } from '../../components/ScreenState';
 import { Term } from '../../components/Term';
 import { useMeetings, useOpenMeeting, type MeetingList } from '../../hooks/meetings';
-import { gameTableFeatures, type GameTableFeatures } from '../../lib/table';
+import { type GameTableFeatures } from '../../lib/table';
+import { formatCount } from '../../lib/format';
 
 // Finance > Meetings (M48, formulas.md 59): this month's board meeting, earnings call and
 // investor day (with its planner), the meeting room, past meetings and the commitments made in
@@ -27,12 +29,16 @@ export function MeetingsTab({ saveId }: { saveId: string }) {
   const q = useMeetings(saveId);
   const [id, setId] = useState<number | null>(null);
   if (q.isPending) return <Loading />;
-  if (q.error || !q.data) return <LoadError title="Could not load meetings" error={q.error} />;
+  if (q.error || !q.data)
+    return (
+      <LoadError title="Could not load meetings" error={q.error} onRetry={() => void q.refetch()} />
+    );
   const list = q.data;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} data-testid="meetings-tab">
       <p style={{ margin: 0 }} data-testid="meetings-credibility">
-        <Term term="credibility">Credibility</Term>: <strong>{list.credibility.toFixed(0)}</strong>
+        <Term term="credibility">Credibility</Term>:{' '}
+        <strong>{formatCount(list.credibility)}</strong>
       </p>
       <ThisMonth saveId={saveId} list={list} onOpen={setId} />
       {id !== null && <MeetingRoom saveId={saveId} id={id} />}
@@ -167,7 +173,10 @@ function Past({ list, onOpen }: { list: MeetingList; onOpen: (id: number) => voi
       ]),
     [onOpen],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: list.items });
+  const table = useGameTable('meetings.past', {
+    columns,
+    data: list.items,
+  });
   return (
     <section aria-label="Past meetings">
       <h3 className="tst-ptitle">Meetings</h3>
@@ -194,7 +203,10 @@ function Commitments({ list }: { list: MeetingList }) {
       ]),
     [],
   );
-  const table = useTable({ features: gameTableFeatures, columns, data: list.commitments });
+  const table = useGameTable('meetings.commitments', {
+    columns,
+    data: list.commitments,
+  });
   return (
     <section aria-label="Commitments">
       <h3 className="tst-ptitle">Commitments</h3>
