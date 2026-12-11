@@ -506,42 +506,48 @@ def _security(state: GameState, balance: Balance, data: GameData) -> tuple[GameS
         return state, []
     offtakes = list(state.world_offtakes)
     news: list[Item] = []
+    # M60c: the next id, each buyer's cover and each seller's free capacity kept as offtakes are
+    # added, not rescanned from every offtake and facility for each good and rival (the
+    # offtakes accumulate over the decades); the same ids, and the same float operations in
+    # the same order as the rescans
+    oid = max((o.id for o in offtakes), default=0) + 1
     for good in gb.security_goods:
         world = wq.world_good(state, good)
         if world is None:
             continue
         demand = wo.baseline(state, good, turn, balance, data)
+        current = [o for o in offtakes if o.good == good and o.end_turn >= turn]
+        covers: dict[int, float] = {}
+        for o in current:
+            covers[o.buyer_id] = covers.get(o.buyer_id, 0) + o.volume
+        free: dict[int, float] = {}
+        for f in state.world_facilities:
+            if f.good == good and f.status == "live" and state.company(f.company_id).alive:
+                free[f.company_id] = free.get(f.company_id, 0.0) + f.capacity
+        for o in current:
+            if o.seller_id in free:
+                free[o.seller_id] -= o.volume
         for c in rivals:
             # money-exact: ratio: a volume, demand x the rival's revenue share
             need = gb.security_need * demand * revenue[c.id] / total
             if need <= 0:
                 continue
-            cover = sum(
-                o.volume
-                for o in offtakes
-                if o.buyer_id == c.id and o.good == good and o.end_turn >= turn
-            )
+            cover = covers.get(c.id, 0)
             if cover >= gb.security_cover * need:
                 continue
-            free: dict[int, float] = {}
-            for f in state.world_facilities:
-                if f.good == good and f.status == "live" and state.company(f.company_id).alive:
-                    free[f.company_id] = free.get(f.company_id, 0.0) + f.capacity
-            for o in offtakes:
-                if o.good == good and o.end_turn >= turn and o.seller_id in free:
-                    free[o.seller_id] -= o.volume
             if not free:
                 continue
             seller = max(free, key=lambda k: (free[k], -k))
             volume = min(gb.security_target * need - cover, max(0.0, free[seller]))
             if volume <= 0:
                 continue
-            oid = max((o.id for o in offtakes), default=0) + 1
             offtakes.append(
                 WorldOfftake(
                     oid, c.id, seller, good, volume, turn, turn + gb.security_years * MONTHS - 1
                 )
             )
+            oid += 1
+            free[seller] -= volume
             news.append(
                 Item(
                     "offtake",

@@ -96,3 +96,59 @@ jobs:
         run: cd backend && TST_V6_SAVE=/tmp/tst-v6/v6i.tst.sqlite uv run pytest -q -n 0 -s -m timing tests/integration/test_m30_perf.py || true
       - name: M30 2039 research_heavy
         run: cd backend && TST_V6_SAVE=/tmp/tst-v6/v6.tst.sqlite uv run pytest -q -n 0 -s -m timing tests/integration/test_m30_perf.py || true
+
+  ab:
+    name: A/B main and branch (${{ matrix.n }})
+    needs: save2039
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --locked
+      - run: git worktree add /tmp/main origin/main && uv sync --project /tmp/main/backend --locked
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/tst-timing/m60_2069.tst.sqlite
+          key: timing-save-2069-${{ github.sha }}
+          restore-keys: timing-save-2069-
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/tst-timing/m60_2100.tst.sqlite
+          key: timing-save-2100-${{ github.sha }}
+          restore-keys: timing-save-2100-
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/tst-v6/v6.tst.sqlite
+          key: m60c-2039-v6-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/tst-v6/v6i.tst.sqlite
+          key: m60c-2039-v6i-v1
+      - run: grep -m1 'model name' /proc/cpuinfo
+      - name: ABAB on each save
+        run: |
+          set -e
+          here=$PWD
+          cal() { (cd $here/backend && uv run python -c "from tests.calibration import samples; print('CAL', [round(x, 5) for x in samples()])"); }
+          cal
+          for save in /tmp/tst-v6/v6.tst.sqlite /tmp/tst-v6/v6i.tst.sqlite /tmp/tst-timing/m60_2069.tst.sqlite /tmp/tst-timing/m60_2100.tst.sqlite; do
+            for rep in 1 2; do
+              (cd /tmp/main/backend && uv run python $here/tools/m60c_ab.py $save main)
+              cal
+              (cd $here/backend && uv run python $here/tools/m60c_ab.py $save branch)
+              cal
+            done
+          done
