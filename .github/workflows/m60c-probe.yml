@@ -5,7 +5,7 @@ name: m60c-probe
 on:
   push:
     branches: [m60c-timing]
-    paths: [".github/workflows/m60c-probe.yml", "tools/calibration_probe.py"]
+    paths: [".github/workflows/m60c-probe.yml", "tools/calibration_probe.py", "backend/tests/calibration.py", "backend/tst/**"]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        n: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,4 +36,5 @@ jobs:
           path: /tmp/tst-timing/m60_2069.tst.sqlite
           key: timing-save-2069-${{ github.sha }}
           restore-keys: timing-save-2069-
-      - run: cd backend && uv run python ../tools/calibration_probe.py /tmp/tst-timing/m60_2069.tst.sqlite --months 8
+      - run: grep -m1 'model name' /proc/cpuinfo
+      - run: cd backend && TST_M60_2069_SAVE=/tmp/tst-timing/m60_2069.tst.sqlite uv run pytest -q -n 0 -s -m timing tests/integration/test_m60_perf.py -k 2069

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.calibration import MONTH_S, REFERENCE_S, adjusted, calibrate, time_months
+from tests.calibration import MONTH_S, adjusted, time_months
 from tests.helpers import answer_critical, continue_at_end
 from tests.integration.test_product_perf import TurnTime
 from tst import holiday
@@ -98,8 +98,7 @@ def test_a_2039_month_and_a_holiday_year(tmp_path: Path, loaded: LoadedData) -> 
         state = load_state(session)
     shutil.rmtree(first_copy.parent)
     t = time_months(lambda: _copy(tmp_path, f"turns{next(copies)}"), months)
-    workload = calibrate()
-    ratio = workload / REFERENCE_S
+    workload, ratio = t.workload, t.ratio  # M60c: the same machine's pooled ratio
 
     path = _copy(tmp_path, "holiday")
     continue_at_end(path, loaded)

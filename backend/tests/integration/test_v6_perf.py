@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.calibration import MONTH_S, adjusted, calibrate, runner_note
+from tests.calibration import MONTH_S, adjusted, runner_note, samples
 from tests.helpers import continue_at_end, play_turn
 from tests.integration.test_product_perf import TurnTime
 from tst.db.repository import load_state, open_session
@@ -48,14 +48,15 @@ def test_a_2039_stage_4_company_keeps_the_turn_budget(tmp_path: Path, loaded: Lo
     continue_at_end(path, loaded)  # M37 (52.1): playing on past December 2039
     for _ in range(WARM_UP):
         play_turn(path, loaded)
-    blocks = []
+    blocks, taken = [], samples()
     for _ in range(BLOCKS):
         start = time.perf_counter()
         for _ in range(BLOCK_TURNS):
             play_turn(path, loaded)
         blocks.append((time.perf_counter() - start) / BLOCK_TURNS)
+        taken += samples()  # M60c: around each block, pooled into one ratio
     per_turn = statistics.median(blocks)
-    workload = calibrate()
+    workload = statistics.median(taken)
     report = (
         f"V6: a stage-{state.player.stage} company after December 2039 with "
         f"{len(state.staff(1))} staff: median {per_turn * 1000:.0f} ms per turn of blocks "
