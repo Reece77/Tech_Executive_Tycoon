@@ -517,9 +517,9 @@ def _security(state: GameState, balance: Balance, data: GameData) -> tuple[GameS
             continue
         demand = wo.baseline(state, good, turn, balance, data)
         current = [o for o in offtakes if o.good == good and o.end_turn >= turn]
-        covers: dict[int, float] = {}
-        for o in current:
-            covers[o.buyer_id] = covers.get(o.buyer_id, 0) + o.volume
+        covers: dict[int, list[float]] = {}  # each buyer's volumes in order: `sum` below, as
+        for o in current:  # before (3.12's `sum` of floats is compensated, not a running `+`)
+            covers.setdefault(o.buyer_id, []).append(o.volume)
         free: dict[int, float] = {}
         for f in state.world_facilities:
             if f.good == good and f.status == "live" and state.company(f.company_id).alive:
@@ -532,7 +532,7 @@ def _security(state: GameState, balance: Balance, data: GameData) -> tuple[GameS
             need = gb.security_need * demand * revenue[c.id] / total
             if need <= 0:
                 continue
-            cover = covers.get(c.id, 0)
+            cover = sum(covers.get(c.id, ()))
             if cover >= gb.security_cover * need:
                 continue
             if not free:
