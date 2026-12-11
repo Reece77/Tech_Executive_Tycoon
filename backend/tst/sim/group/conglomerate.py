@@ -65,6 +65,15 @@ DEAL_MEMOS: Final = (
 )
 EQUITY_PREFIX: Final = "3"
 CORPORATE: Final = "corporate"  # the key of a company's unshared lines (no industry revenue)
+CORPORATE_LABEL: Final = "Corporate"  # CORPORATE's name on the screens and in the letter
+
+
+def industry_labels(config: ConglomerateBalance) -> dict[str, str]:
+    """Each industry key's label, and CORPORATE's (the conglomerate screen and the January
+    letter; M60c: here, so a December turn's letter does not import the API's schemas)."""
+    out = {i.key: i.label for i in config.industries}
+    out[CORPORATE] = CORPORATE_LABEL
+    return out
 
 
 @dataclass(frozen=True, slots=True)

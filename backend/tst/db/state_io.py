@@ -746,45 +746,61 @@ def _sync_research(session: Session, old: GameState, new: GameState) -> None:
     ) or not has_table(session, ResearchLeadRow):
         return
     session.flush()
-    for r in _changed(old.research_leads, new.research_leads, lambda r: (r.company_id, r.domain)):
-        session.merge(ResearchLeadRow(company_id=r.company_id, domain=r.domain, lead=r.lead))
-    for p in _changed(old.research_projects, new.research_projects, lambda p: p.id):
-        session.merge(
-            ResearchProjectRow(
-                id=p.id,
-                company_id=p.company_id,
-                domain=p.domain,
-                unit_id=p.unit_id,
-                start_turn=p.start_turn,
-                status=p.status,
-                budget_cents=p.budget_cents,
-                end_turn=p.end_turn,
-                recent=list(p.recent),
-                gained=p.gained,
-                last_event=p.last_event,
-                last_event_turn=p.last_event_turn,
-            )
-        )
-    for a in _changed(old.era_arrivals, new.era_arrivals, lambda a: a.key):
-        session.merge(
-            EraArrivalRow(
-                key=a.key, turn=a.turn, company_id=a.company_id, months_early=a.months_early
-            )
-        )
-    for x in _changed(old.licenses, new.licenses, lambda x: x.id):
-        session.merge(
-            LicenseRow(
-                id=x.id,
-                licensor_id=x.licensor_id,
-                licensee_id=x.licensee_id,
-                domain=x.domain,
-                points=x.points,
-                turn=x.turn,
-                price_cents=x.price_cents,
-                royalty_bp=x.royalty_bp,
-                royalty_end_turn=x.royalty_end_turn,
-            )
-        )
+    # M60c: through `_write` (one bulk UPDATE for rows that exist, a merge only for new ones):
+    # a merge per changed lead and project cost a SELECT each, about 100 a late month
+    _write(
+        session,
+        old.research_leads,
+        new.research_leads,
+        lambda r: (r.company_id, r.domain),
+        lambda r: ResearchLeadRow(company_id=r.company_id, domain=r.domain, lead=r.lead),
+    )
+    _write(
+        session,
+        old.research_projects,
+        new.research_projects,
+        lambda p: p.id,
+        lambda p: ResearchProjectRow(
+            id=p.id,
+            company_id=p.company_id,
+            domain=p.domain,
+            unit_id=p.unit_id,
+            start_turn=p.start_turn,
+            status=p.status,
+            budget_cents=p.budget_cents,
+            end_turn=p.end_turn,
+            recent=list(p.recent),
+            gained=p.gained,
+            last_event=p.last_event,
+            last_event_turn=p.last_event_turn,
+        ),
+    )
+    _write(
+        session,
+        old.era_arrivals,
+        new.era_arrivals,
+        lambda a: a.key,
+        lambda a: EraArrivalRow(
+            key=a.key, turn=a.turn, company_id=a.company_id, months_early=a.months_early
+        ),
+    )
+    _write(
+        session,
+        old.licenses,
+        new.licenses,
+        lambda x: x.id,
+        lambda x: LicenseRow(
+            id=x.id,
+            licensor_id=x.licensor_id,
+            licensee_id=x.licensee_id,
+            domain=x.domain,
+            points=x.points,
+            turn=x.turn,
+            price_cents=x.price_cents,
+            royalty_bp=x.royalty_bp,
+            royalty_end_turn=x.royalty_end_turn,
+        ),
+    )
 
 
 def _load_geo(session: Session, state: GameState, product_ids: list[int]) -> GameState:
