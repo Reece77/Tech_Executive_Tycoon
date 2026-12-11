@@ -114,8 +114,15 @@ The `check (timing)` job on the same engine code (adjusted ms; runner factor in 
 |---|---|---|---|---|---|
 | 48717423505 | da9e80e3 | 725 | 801 | 691 | 749 |
 | 48725917281 | 9d698ad5 (x1.24 / x1.32) | 727 | 829 | 662 | 743 |
+| 48754668307 | 107a6587, push (x1.45 / x1.48) | 714 | 784 | 667 | 738 |
+| 48754710780 | 107a6587, PR (x1.70 / x1.70) | 696 | 764 | 675 | 738 |
 
-da9e80e3 differs from 9d698ad5 only in decision 5's `sum` fix, which does not change the work done.
+da9e80e3 differs from 9d698ad5 only in decision 5's `sum` fix, which does not change the work done;
+107a6587 changes only docs. Over the last three runs (the same engine) the runner factor ranged from x1.24 to x1.70
+(raw wall-time medians 874-1,186 ms). Adjusted, the medians agree within 5%: 2069 696-727 ms (4.4%),
+2100 662-675 ms (2.0%). So does the 2100 worst (738-743 ms, 0.7%). The 2069 worst does not: 764-829 ms, 8.2%.
+It is one month (June or December), taken as the worst of ten, and it varies more than the median does.
+Every reading is under 900 ms.
 
 ### The 2100 save (sub-task 3)
 
