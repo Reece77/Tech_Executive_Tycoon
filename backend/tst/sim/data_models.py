@@ -12,7 +12,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from simcore.kernel.money import BP_DENOMINATOR
 
-from tst.sim.calendar import MONTHS_PER_YEAR, START_YEARS, TURN_ZERO
+from tst.sim.calendar import MONTHS_PER_YEAR, START_2008, START_YEARS, TURN_ZERO, ym_to_turn
 from tst.sim.chips.config import ChipsBalance
 from tst.sim.commodities.config import (
     CommoditiesFile,
@@ -1955,6 +1955,20 @@ class IncumbentCompany(_Frozen):
         return self
 
 
+def on_sale_at_start(company: IncumbentCompany, product: IncumbentProduct, year: int) -> bool:
+    """The product is on sale with its share in the first month of a game begun in January of
+    `year` (M50c, 60.10; tst.sim.products.setup's rules: history_only companies before 2008,
+    world_before, and launches after the start, which join with no customers)."""
+    start = ym_to_turn(year, 1)
+    if company.history_only and year >= START_2008:
+        return False
+    if company.world_before is not None and year >= company.world_before:
+        return False
+    if product.launched is None:
+        return True
+    return min(ym_to_turn(*product.launched), 0) <= start
+
+
 DEFAULT_INCUMBENT_REGIONS = ("north_america", "europe")  # 19.5: v1 incumbents' regions
 
 
@@ -2435,7 +2449,7 @@ class GameData(_Frozen):
             where = f"categories.yaml {cat.key!r}"
             unknown(where, cat.dev_weights, skills, "skills")
             unknown(where, cat.segment_keys, segment_keys, "segments")
-        shares: dict[tuple[str, str, str], int] = {}
+        shares: dict[tuple[int, str, str, str], int] = {}
         for company in self.incumbents:
             for product in company.products:
                 where = f"incumbents.yaml {company.name!r} {product.name!r}"
@@ -2446,14 +2460,20 @@ class GameData(_Frozen):
                 unknown(where, product.segments, set(found.segment_keys), "segments")
                 regions = incumbent_regions(product)
                 unknown(where, regions, set(self.region_keys), "regions")
-                for region in regions:
-                    for seg, value in product.segments.items():
-                        key = (product.category, seg, region)
-                        shares[key] = shares.get(key, 0) + value.share_bp
-        for (cat_key, seg, region), total in sorted(shares.items()):
+                # M50c (60.10): summed per start year over the products a game begun then
+                # starts with (a later launch joins with no customers)
+                for year in START_YEARS:
+                    if not on_sale_at_start(company, product, year):
+                        continue
+                    for region in regions:
+                        for seg, value in product.segments.items():
+                            key = (year, product.category, seg, region)
+                            shares[key] = shares.get(key, 0) + value.share_bp
+        for (year, cat_key, seg, region), total in sorted(shares.items()):
             if total > BP_DENOMINATOR:
                 problems.append(
-                    f"incumbents.yaml: starting shares in {cat_key}/{seg} ({region}) exceed 100%"
+                    f"incumbents.yaml: starting shares in {cat_key}/{seg} ({region}) exceed"
+                    f" 100% in a {year} game"
                 )
         problems += self._geo_problems(skills)
 

@@ -62,3 +62,15 @@ entrants:
   - { name: Dropbox, year: 2007, month: 5, personality: aggressive, cash_cents: 1500000, staff: 2, category: consumer_apps, segments: [consumer], listed_from: [2018, 3] }
   - { name: Zendesk, year: 2007, month: 10, personality: fast_follower, cash_cents: 50000000, staff: 3, category: b2b_saas, segments: [smb, mid_market], region: europe, listed_from: [2014, 5] }
   - { name: Zuora, year: 2007, month: 10, personality: fast_follower, cash_cents: 650000000, staff: 5, category: b2b_saas, segments: [mid_market, enterprise], listed_from: [2018, 4] }
+  # M50c (ADR-0024, formulas.md 60.10): companies founded January 1995 - December 1999, entering only
+  # a game begun before them (a 2000, 2008 or 2010 game never reaches their months, so it is
+  # unchanged). Months: VeriSign 12 April 1995 (S, en.wikipedia.org "Verisign", read 2026-12-12),
+  # Excite October 1995 (R: Architext renamed Excite), Inktomi February 1996 (R), Ask Jeeves 3 June
+  # 1996 (S, en.wikipedia.org "Ask.com"), E-Loan 1997 (S year; June A). listed_from R (VeriSign
+  # January 1998, Excite April 1996, Inktomi June 1998, Ask Jeeves July 1999, E-Loan June 1999). First
+  # money and staff A, on M50b's scale. Lycos, Akamai and NetSuite are left out (the dossier says why).
+  - { name: VeriSign, year: 1995, month: 4, personality: premium, cash_cents: 500000000, staff: 6, category: cybersecurity, segments: [smb, mid_market, enterprise], listed_from: [1998, 1] }
+  - { name: Excite, year: 1995, month: 10, personality: aggressive, cash_cents: 300000000, staff: 6, category: consumer_apps, segments: [consumer], listed_from: [1996, 4] }
+  - { name: Inktomi, year: 1996, month: 2, personality: fast_follower, cash_cents: 400000000, staff: 6, category: consumer_apps, segments: [consumer], listed_from: [1998, 6] }
+  - { name: Ask Jeeves, year: 1996, month: 6, personality: cost_leader, cash_cents: 100000000, staff: 4, category: consumer_apps, segments: [consumer], listed_from: [1999, 7] }
+  - { name: E-Loan, year: 1997, month: 6, personality: aggressive, cash_cents: 200000000, staff: 5, category: fintech, segments: [consumer], listed_from: [1999, 6] }
