@@ -4222,7 +4222,7 @@ careers: # 68: people depth (M63, v7 lane A2): ambitions, stated wishes, progres
     title_value: [0.02, 0.06] # -R / V for a title, without and with title among the ambitions (A)
     term_value: 0.02 # -R / V a year beyond the first, with stability among the ambitions (A)
     r_clamp: [0.8, 1.5] # R / V bounds
-    spread: 0.10 # the aspiration is R x (1 + this) (share; 58.2's zones) (A)
+    spread: 0.06 # the aspiration is R x (1 + this) (share; 58.2's zones) (A; M68: 0.10 -> 0.06, as the sensible player's Skip talks landed at a median 1.09-1.10x V by strategy, at 68.9 target 5's edge, renewals 1.08x and counters 1.15x)
     walk_morale: 4.0 # morale points a walked-out renewal or raise talk costs (A)
     overdue_morale: 1.0 # M67r-B ruling 6: morale target points an expired contract costs each month it runs on (A)
     overdue_morale_max: 6.0 # ...at most this many points (ruling 6: "to -6")
@@ -4262,9 +4262,9 @@ mentoring: # 68.4: mentor pairs. A = an assumption, tuned only for 68.9 target 3
   max_mentees: 2 # mentees a mentor takes at most
   gain: 0.6 # a perfect pair's growth term x (1 + this)
   clash: 0.25 # a hostile pair's growth term x (1 - this)
-  q_mid: 2 # mentoring skill that teaches nothing (M67, PM note 2026-12-10: 6 -> 2; generated seniors read median 4, 90th percentile 7.8, so at 6 almost no real mentor taught)
-  q_span: 8 # ...and this much more teaches fully (M67: 10 -> 8, so a 10 teaches fully and the median senior a quarter)
-  r_span: 20 # relationship (16.7's good) that counts fully
+  q_mid: 0 # mentoring skill that teaches nothing (M67, PM note 2026-12-10: 6 -> 2; generated seniors read median 4, 90th percentile 7.8, so at 6 almost no real mentor taught; M68: 2 -> 0, as the sensible player's own pairs, mentors of mentoring 3.5-4.6, gained x1.06 against 68.9 target 3's x1.2)
+  q_span: 6 # ...and this much more teaches fully (M67: 10 -> 8, so a 10 teaches fully and the median senior a quarter; M68: 8 -> 6, so a 6 teaches fully and the median senior, about 4, two thirds)
+  r_span: 10 # relationship that counts fully (M68: 20 -> 10; a pair starts from temperament at most +15 (relationships.start_clamp), so at 20 no new pair ever counted fully and a typical one, +8, a fifth of it)
   time_cost: 0.04 # share of the mentor's own output a mentee costs (A; M67, PM note 2026-12-10: 0.10 -> 0.04, as at 0.10 a sensible player's mentoring cost steady_regions 3% of its 10-year ARR, $33.09B against $34.05B without; at 0.04 $34.22B)
   mentor_levels: [senior, staff, principal]
   mentee_levels: [junior, mid]

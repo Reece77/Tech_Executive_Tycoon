@@ -78,7 +78,26 @@ def _talk(game: Game, params: dict[str, object]) -> bool:
         return False
     neg = engine.open_negotiation(deal.ref, rng, game.state.turn, skill, persona, 0, b)
     terms = engine.skip_terms(neg, b.negotiation)
-    return game.act(deals.agreement(deal, terms, game.founder_id, deal.ref.terms[0].base))
+    v = _market_value(game, params)
+    if not game.act(deals.agreement(deal, terms, game.founder_id, deal.ref.terms[0].base)):
+        return False
+    game.talks.append((game.state.turn, str(params["occasion"]), terms[0], v))
+    return True
+
+
+def _market_value(game: Game, params: dict[str, object]) -> int:
+    """V (68.6) of the person a talk is with, before it closes (M68: the talks' fairness)."""
+    from tst.sim.people.contracts import market_value
+
+    s = game.state
+    pid = params.get("person_id")
+    if pid is None:
+        aid = params["approach_id"]
+        pid = next(a.person_id for a in s.approaches if a.id == aid)
+    assert isinstance(pid, int)
+    occasion = params["occasion"]
+    b, d = game.loaded.balance, game.loaded.game_data
+    return market_value(s, pid, occasion, False, b, d)  # type: ignore[arg-type]
 
 
 def contract_talks(game: Game) -> None:
