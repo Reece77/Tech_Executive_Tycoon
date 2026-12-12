@@ -33,6 +33,12 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M50c the 1995 start (lane B; `docs/tasks/M50c-the-1995-start.md`):
+  - **Found your company in January 1995** ("The web arrives, 1995"): every data series back to 1995 with its sources (`docs/v6-research/start-1995-dossier.md`, 664 series), the boom's venture climate rising to M50b's bust without a seam at January 2000, Europe's pre-euro basket, B2B software opening in March 1999, and the web's companies on sale from their real months (Yahoo!, eBay, Google, PayPal, Salesforce and more), with Netscape until AOL buys it in March 1999.
+  - **New scenario "Cash out before the crash"** (January 1998): list before March 2000 and still be solvent in December 2002 (new goal kind `listed_solvent`; sensible script 7/10, passive 0/10).
+  - **Targets** (`tst/balance/m50c.py`, formulas §60.8-§60.11): the boom lifts 9/10; named rivals at January 2000 and 2008 and the bust biting a 1999 listing are carried to v8's balance pass with their readings (the brief's decisions 12-13).
+  - **2000, 2008 and 2010 games unchanged:** M50c's 2000-game identity fixture (`tests/fixtures/m50c_identity_hashes.json`) recorded on `main` before the change and matching; golden snapshots, M30's state cache and M50b's fixtures unchanged. New fixture: M28's history fingerprint for a 1995 world (`tests/fixtures/m50c_history_1995.json`, seeds 1-10, 1995-2009).
+
 - M67 v7 balance and polish (closes v7; `docs/tasks/M67-v7-balance-and-polish.md`):
   - **The balance scripts play v7's sensible player** (`tst/balance/sensible.py`, called by `Game.turn`): contract talks (renewals, raise requests, counters to approaches on seniors), kept promises, mentoring, one-to-ones with unhappy seniors and price-war answers.
   - **Mentoring teaches with real staff:** `mentoring.q_mid` 6 -> 2, `q_span` 10 -> 8, `time_cost` 0.10 -> 0.04 (generated seniors read mentoring 4 on median, so almost none taught before).
