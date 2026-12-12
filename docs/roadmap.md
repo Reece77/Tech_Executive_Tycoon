@@ -150,3 +150,7 @@ Not yet planned. Until Reece schedules v8's milestones, the v8 balance pass owns
 | --- | --- | --- |
 | v8, the balance pass that owns M67's carried known misses | — | next |
 
+## Phase 7: v8 (direction after playtest 7)
+
+**Status (2026-12-12):** v7 is complete: v7.0.0 released (M56, M59b, M60c, M61–M67). v8's direction waits for Reece's playtest of v7.0.0. Round 1 runs now: M68 (v8 balance pass one), M50c (the 1995 start) and review 12 (Codex and Fable, of M60c, M66 and M67).
+
