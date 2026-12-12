@@ -51,9 +51,9 @@ def _game(loaded: LoadedData, year: int, seed: int = 7):  # type: ignore[no-unty
 
 
 def test_january_2008_is_turn_minus_24() -> None:
-    assert START_YEARS == (2000, 2008, 2010)  # M50b: 2000 is the earliest
+    assert START_YEARS == (1995, 2000, 2008, 2010)  # M50b: 2000; M50c: 1995 is the earliest
     assert start_turn_of(2008) == -24
-    assert HISTORY_START_TURN == start_turn_of(2000) == -120
+    assert HISTORY_START_TURN == start_turn_of(1995) == -180
     assert start_turn_of(2010) == 0
     assert format_turn(-24) == "Jan 2008"
     assert format_turn(-1) == "Dec 2009"
@@ -197,8 +197,9 @@ def test_square_is_founded_on_its_real_month_only_in_an_earlier_world(
 
 
 def test_every_series_reaches_back_to_2008(loaded: LoadedData) -> None:
-    """The loader's check passed on load; categories list 2008-2009 growth (M50b: from 2000)."""
-    years = list(range(2000, 2010))
+    """The loader's check passed on load; categories list 2008-2009 growth (M50b: from 2000;
+    M50c: from 1995)."""
+    years = list(range(1995, 2010))
     assert all(sorted(c.early_growth) == years for c in loaded.game_data.categories)
 
 
