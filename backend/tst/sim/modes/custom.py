@@ -72,6 +72,7 @@ GOAL_FIELDS: Final[Mapping[str, tuple[str, ...]]] = {
     "fab_catch_up": ("node_gap",),
     "node_volume": ("node",),
     "family_succession": (),
+    "listed_solvent": ("by",),  # M50c (60.10)
 }
 
 

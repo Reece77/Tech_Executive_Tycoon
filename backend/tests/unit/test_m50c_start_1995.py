@@ -157,3 +157,73 @@ def test_starting_shares_are_checked_per_start_year(loaded: LoadedData) -> None:
     assert not on_sale_at_start(yahoo, yahoo.products[0], 1995)
     assert on_sale_at_start(yahoo, yahoo.products[0], 2000)
     assert not on_sale_at_start(yahoo, yahoo.products[0], 2008)
+
+
+# --- Sub-task 5: the scenario's goal -----------------------------------------------------------
+
+
+def test_cash_out_is_listed_by_february_2000_and_solvent(loaded: LoadedData) -> None:
+    from tests.helpers import fresh_game
+    from tst.sim.ledger import CASH, USD
+    from tst.sim.markets_public.models import PublicCompany
+    from tst.sim.modes import scenarios as sc
+
+    data, balance = loaded.game_data, loaded.balance
+    h = sc.scenario(data, "cash_out_before_the_crash")
+    assert h.year == 1998 and h.goal.kind == "listed_solvent" and h.goal.by == (2000, 2)
+    state = fresh_game(loaded)
+    cid = state.player.id
+
+    def listed(turn: int) -> object:
+        return state.evolve(
+            public_companies=(
+                PublicCompany(cid, turn, "TST", False, 1000, 1000, sentiment=0.0, value_cents=0),
+            )
+        )
+
+    def judged(s: object, cash: int) -> bool:
+        return sc.reached(
+            h.goal,
+            s,
+            {(cid, CASH, USD): cash},
+            data,
+            0,
+            final=True,
+            balance=balance,  # type: ignore[arg-type]
+        )
+
+    assert not judged(state, 100)  # never listed
+    assert judged(listed(ym_to_turn(2000, 2)), 0)  # February 2000 is before March
+    assert not judged(listed(ym_to_turn(2000, 3)), 100)  # too late
+    assert not judged(listed(ym_to_turn(1999, 6)), -1)  # insolvent
+    assert not sc.reached(
+        h.goal, listed(ym_to_turn(1999, 6)), {}, data, 0, final=False, balance=balance
+    )  # judged at the deadline only
+
+
+def test_the_guided_first_year_names_1995s_closed_markets(
+    game_1995: Game, loaded: LoadedData
+) -> None:
+    from tst.sim import unlocks
+
+    steps = unlocks.getting_started(game_1995.state, loaded.balance, loaded.game_data)
+    launch = next(s for s in steps if s.key == "launch")
+    labels = {c.key: c.label for c in loaded.game_data.categories}
+    assert f"{labels['b2b_saas']} (Mar 1999)" in launch.note
+    assert f"{labels['cloud_hosting']} (Mar 2006)" in launch.note
+
+
+def test_the_1995_founder_is_fifteen_years_younger_at_the_2010_mark(game_1995: Game) -> None:
+    later = m50.start(1, 2010)
+    founder_1995 = game_1995.state.person(game_1995.founder_id)
+    founder_2010 = later.state.person(later.founder_id)
+    assert founder_1995.age(0) - founder_2010.age(0) == 15
+
+
+def test_the_editor_opens_cash_out_as_a_custom_start(loaded: LoadedData) -> None:
+    from tst.sim.modes import custom
+    from tst.sim.modes import scenarios as sc
+
+    h = sc.scenario(loaded.game_data, "cash_out_before_the_crash")
+    spec = custom.check(custom.from_historical(h), loaded.balance, loaded.game_data)
+    assert spec.year == 1998 and spec.goal is not None and spec.goal.by == (2000, 2)

@@ -39,6 +39,7 @@ from tst.sim.research.models import ResearchLead
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
+    public_of,
     with_company,
     with_employment,
     with_loan,
@@ -546,6 +547,14 @@ def reached(
 
         margin = trailing_margin(state, cid)
         return account_balance(balances, cid, CASH) >= 0 and margin is not None and margin > 0
+    if goal.kind == "listed_solvent":  # M50c (60.10): listed by `by`'s month end, solvent now
+        assert goal.by is not None
+        listed = public_of(state, cid)
+        return (
+            account_balance(balances, cid, CASH) >= 0
+            and listed is not None
+            and listed.listed_turn <= ym_to_turn(*goal.by)
+        )
     if goal.kind == "solvent_series":  # M51 (63.1): solvent, with the round closed since the start
         raised = any(
             r.series == goal.series

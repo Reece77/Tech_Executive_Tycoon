@@ -182,6 +182,9 @@ type GoalKind = Literal[
     # judged at the deadline: a child of the first head runs the company as its head (not a
     # professional CEO, 45.5), and the family holds control (family.control_bp, 45.6)
     "family_succession",
+    # M50c (60.10): listed (an IPO) by the end of `by` (year, month), and cash at least 0 at the
+    # deadline
+    "listed_solvent",
     # M65: the tutorial's checklist, every step at once (tst.sim.modes.tutorial); a tutorial
     # chapter's own, never a scenarios.yaml or custom goal
     "tutorial",
@@ -206,6 +209,7 @@ class GoalSpec(_Frozen):
     units: int | None = None  # M51: cars a year
     node: str | None = None  # M51: a nodes.yaml key
     node_gap: int | None = None  # M51: nodes behind the leading edge at most
+    by: tuple[int, int] | None = None  # M50c: (year, month) the listing must come by
 
 
 class FamilyStartSpec(_Frozen):
