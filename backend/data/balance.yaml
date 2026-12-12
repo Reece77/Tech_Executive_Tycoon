@@ -3172,6 +3172,9 @@ dynasty: # 52: dynasty mode, January 2040 to December 2069 (M37). Nothing here r
     start_year: 2070 # the first sandbox year (a dynasty game continued in sandbox, or a sandbox begun endless); eras.yaml's beyond_2069 wave is in play from its January
     end_year: 2120 # series 52.2 continues by rule (research baselines by decade, category growth's maturity) are extended at load to this year; a later year reads the last rate (A: eras.yaml's third wave ends here)
     nodes: 4 # process-node successors past dynasty.nodes.count, nodes.yaml's atomic5-atomic8: windows about 2076-2117 as the gaps keep growing 20% a step (52.2's rule)
+    goods: # M67 (66.3): from January 2070 the rest of the world's demand growth for each chain good decays toward a mature rate, as 52.2's categories from 2040 (M52.economy_2100: at a flat 12% a year battery cells alone made CATL 2.2e16 cents of 2100 revenue, 3.16-3.83 of the 1,000x margin's 1)
+      mature_growth: 0.02 # fraction a year (A: as dynasty.markets.mature_growth's default; a good already slower keeps its own rate)
+      half_life_years: 3 # years for the gap between a good's rate and the mature rate to halve (A: as dynasty.markets.half_life_years)
   nodes: # 52.2: seeded successors to nodes.yaml's last future node (A3), stream dynasty (0, series, step)
     count: 6 # successors generated: their windows run past 2069 (A)
     gap_years: 3.0 # years from the last future node's window midpoint to the first successor's (A: IRDS's 2-3 year cadence, slowing)
@@ -4259,10 +4262,10 @@ mentoring: # 68.4: mentor pairs. A = an assumption, tuned only for 68.9 target 3
   max_mentees: 2 # mentees a mentor takes at most
   gain: 0.6 # a perfect pair's growth term x (1 + this)
   clash: 0.25 # a hostile pair's growth term x (1 - this)
-  q_mid: 6 # mentoring skill that teaches nothing
-  q_span: 10 # ...and this much more teaches fully
+  q_mid: 2 # mentoring skill that teaches nothing (M67, PM note 2026-12-10: 6 -> 2; generated seniors read median 4, 90th percentile 7.8, so at 6 almost no real mentor taught)
+  q_span: 8 # ...and this much more teaches fully (M67: 10 -> 8, so a 10 teaches fully and the median senior a quarter)
   r_span: 20 # relationship (16.7's good) that counts fully
-  time_cost: 0.10 # share of the mentor's own output a mentee costs (A)
+  time_cost: 0.04 # share of the mentor's own output a mentee costs (A; M67, PM note 2026-12-10: 0.10 -> 0.04, as at 0.10 a sensible player's mentoring cost steady_regions 3% of its 10-year ARR, $33.09B against $34.05B without; at 0.04 $34.22B)
   mentor_levels: [senior, staff, principal]
   mentee_levels: [junior, mid]
 chemistry: # 68.4: a unit's chemistry from its pairs. A = an assumption, tuned only for 68.9 target 4

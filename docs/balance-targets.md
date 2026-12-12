@@ -735,3 +735,19 @@ Known misses after M57 (all owned by v7; `known_misses.py`): V3.ai +0.0 pts (now
 Known misses after M61 (`known_misses.py`; the brief's decisions 2-4): owned by M62, the rival field's: V5.cells 73% / 69% (bound moved to 31.3% empty, research_heavy's reading on main and M61), V5.cats 62.5%, M51.T2.hard_rivals. Owned by M67: V3.ai, I1 -0.3 pts, V4.T4 +0 months, M13b.T1 6/10, M22.T2.variant 10.6-21.0%, V4.T1.1 0.82-0.92x (bound moved to 0.817x), M54.T5 14.3%, M52.economy_2100, M51.T2.no_acquisitions (0.4% rise) and no_automation, V1 and V2.wins (research_heavy 6 of 10), and, red on `main` too and carried at M61's readings (Reece, 2026-12-02): V4.T1.3 0.89x, V5.T1.ev_integrator 0.70x, V5.T1.space_and_defence 0.896x, M50.T2.rounds (a 7.4% rise). Closed: V4 (1.30x, the CMO at 10% of revenue) and V4.T2 (at most 4 of 10). Printed, not asserted: M31 T3's own store 4.1%.
 
 Known misses after M67r-A (`known_misses.py`; the brief's decisions 20-22; Reece, 2026-12-09: recorded at their readings for M67, not tuned): nightly 48218990112 on sim-core 0.6 with both review-11 lanes. New, owned by M67: M13b.stage3 6/10 seeds, M13b.T5 6/10, M17.T5 germanium 5/10, M19.T1 9.76% median IRR, M21.T3 11.36% at 80% use. Moved to their readings: M50.T2.rounds (a 33.3% rise), M50.T2.failures (0x; now fails only when unmeasurable), M54.T5 12.785%. Passing again: M8 support (1.121), M27 T1, M37 target 1. Seed variance, no row (rule 4): M51 target 1's ev_maker, 9/10 on seeds 1-10 and 24/30 on 11-40 (`main` 8/10 and 22/30).
+
+## M67: v7 balance and polish
+
+The balance scripts play v7's sensible player (`tst/balance/sensible.py`): contract talks (renewals, raise requests and counters to known approaches on seniors), kept promises, mentoring by a mentor shown at mentoring 4 or more, one-to-ones with unhappy seniors, and price-war answers. Mentoring's keys moved so real staff teach (q_mid 6 -> 2, q_span 10 -> 8, time_cost 0.10 -> 0.04; PM note 2026-12-10), and a beyond-2070 goods rule closed M52's 2100 economy. Readings on branch nightly 48716107256 and weekly 48716110469 (b08fd35) against `main`'s nightly 48479220388 and weekly 48479223395 (acc561a):
+
+| Target | `main` | M67 | Band |
+| --- | --- | --- | --- |
+| T2 wins per strategy (seeds 1-10) | research_heavy 5 | research_heavy 6 | each <= 6 |
+| V1 most wins (seeds 1-10) | 6 (known) | 6 (known) | <= 5 |
+| V1 strategies with a win over 30 seeds | 4 | 3 (v8 row) | >= 4 |
+| V2 research_heavy / steady_regions ARR (local, seeds 1-10) | 1.40x | 1.30x | 1.0-1.4x |
+| M63 T3 a good pair's growth | n/a (no pair) | 1.52x | >= 1.3x |
+| M52 2100 economy below int64 | 261-334x | 1,486-1,655x | >= 1,000x |
+| M13b T1 / T5 / stage 3 | 9 / 6 / 10 of 10 | 8 / 7 / 10 of 10 | >= 7 |
+
+Known misses after M67 (`known_misses.py`, all owned by v8; the brief's decisions 6-8). Closed: M13b.T1, M13b.stage3, M13b.T5, V4.T1.3 (0.99-1.03x), V3.margin, M31.T3 (6.7%), M51.T2.hard_rivals (a 10.6% drop), M52.economy_2100. Carried at their readings: V3.ai -0.1 pts, I1 -0.1 pts, V4.T4 +0 months, M22.T2.variant 10.6-21.0%, V5.T1.ev_integrator 0.77-0.93x, M50.T2.rounds (a 33.3% rise) and failures (0x), M54.T5 12.8%, M51.T2.no_acquisitions and no_automation (no drop), V1 and V2.wins (research_heavy 6 of 10), M46.listed_capital (a 4.5% lift), M17.T5 (germanium 5/10), M19.T1 9.76%, M21.T3 11.36%. Bounds at `main`'s worst printed shard, where `main` reads worse than the earlier bound (Reece, 2026-12-11): V4.T1.1 0.75x, V5.T1.space_and_defence 0.88x. New: V1.30 (3 strategies; Reece, 2026-12-12), V4.T2 (litho_bet 6 of 10, as `main`), V5.T1.cloud_first (`main`'s 0.69x; branch 0.71x), M51.T1.ev_maker (9 of 10, as `main`; 24/30 on seeds 11-40 at M67r-A), and seed luck on seeds 1-10 that passes or matches `main` on 11-40: M13b.T3 (-3 points; +26.9 on 11-40, `main` +20.9), M17.T3 (seed 3's 2.93 points; `main` itself misses on 11-40), M24.T3 (blitzscale 4 of 10; 17/30 on 11-40, `main` 18/30).

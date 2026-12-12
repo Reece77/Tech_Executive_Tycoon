@@ -120,6 +120,15 @@ class MortalityRule(_Frozen):
         return self.by_age[keys[-1]] if keys else 0.0
 
 
+class BeyondGoods(_Frozen):
+    """M67 (formulas 66.3): from start_year the rest of the world's demand growth for each chain
+    good (chain_companies.yaml's demand_growth, power regions' own) decays toward a mature rate,
+    as 52.2's categories do from 2040; before start_year nothing changes."""
+
+    mature_growth: float = Field(ge=0)  # fraction a year; a good's rate never rises to it
+    half_life_years: float = Field(gt=0)  # years for the gap to the mature rate to halve
+
+
 class BeyondRule(_Frozen):
     """M52 (66.3): sandbox past 2069. Series continued by 52.2's rules at load are extended to
     `end_year` (a year looked up after it reads its last rate); `nodes` more successors."""
@@ -127,6 +136,7 @@ class BeyondRule(_Frozen):
     start_year: int  # the first sandbox year past a dynasty game's end (2070)
     end_year: int  # the year series are extended to at load
     nodes: int = Field(ge=0)  # successors past dynasty.nodes.count (nodes.yaml lists them)
+    goods: BeyondGoods  # M67: the rest of the world's demand for chain goods matures past 2069
 
 
 class DynastyBalance(_Frozen):

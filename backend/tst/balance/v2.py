@@ -244,11 +244,12 @@ def winners_row_30(results: Sequence[RunResult]) -> Row:
     seeds = len({r.seed for r in results if r.difficulty == "standard"})
     detail = ", ".join(f"{s} {wins[s]}" for s in STRATEGIES if wins.get(s))
     return Row(
-        "V1",
+        "V1.30",  # M67: its own target, so its known miss is not V1's 10-seed row
         f"strategies with a win over {seeds} seeds",
         f"{n} ({detail})",
         f">= {V1_WINNERS}",
         n >= V1_WINNERS,
+        score=float(V1_WINNERS - n),
     )
 
 

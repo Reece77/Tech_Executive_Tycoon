@@ -185,10 +185,19 @@ class PromiseRun:
     leave_ratio: float | None  # resignation chance after / before
 
 
+def _offers_promotion(game: Game, person_id: int) -> bool:
+    from tst.sim.people.person_offers import person_offer
+
+    offer = person_offer(game.state, person_id, game.loaded.balance, game.loaded.game_data)
+    return offer is not None and offer.kind == "promotion"
+
+
 def _best(game: Game) -> int | None:
+    from tst.sim.people.careers_config import PERSON_PROMISES
     from tst.sim.people.models import current_ability
 
     seats = {s.person_id for s in game.state.exec_seats if s.company_id == PLAYER}
+    promised = {p.level for p in game.state.promises if p.kind in PERSON_PROMISES}
     founder = game.founder_id
     people = [
         e
@@ -198,6 +207,8 @@ def _best(game: Game) -> int | None:
         and e.person_id != founder
         and e.level in opening.LADDER[:-1]
         and game.state.person_state(e.person_id).morale is not None
+        and e.person_id not in promised  # M67: none the sensible step has promised to,
+        and _offers_promotion(game, e.person_id)  # and the talk's offer is a promotion (68.5)
     ]
     if not people:
         return None
