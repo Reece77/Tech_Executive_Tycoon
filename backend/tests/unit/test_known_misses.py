@@ -43,7 +43,7 @@ def test_the_list_after_m46() -> None:
         "V5.cats",  # M62: closed (no category-decade empty in more than 2 runs)
         # M67 (sub-task 6): met on branch nightly 48716107256 and weekly 48716110469
         "M13b.T1",  # 8/10 seeds
-        "M13b.stage3",  # 8/10 seeds reach stage 3
+        "M13b.stage3",  # 10/10 seeds reach stage 3
         "M13b.T5",  # 7/10 seeds
         "V4.T1.3",  # 0.99-1.03x
         "V3.margin",  # in its band
@@ -295,7 +295,7 @@ def test_m67r_a_rows() -> None:
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
         assert verdict(Reading(target, False, reading)) == "known", target
         assert reading <= bound < reading + 0.0001, target
-    assert verdict(Reading("M13b.stage3", False, -6.0)) == "fail"  # M67: closed (8 of 10)
+    assert verdict(Reading("M13b.stage3", False, -6.0)) == "fail"  # M67: closed (10 of 10)
     assert verdict(Reading("M17.T5", False, 2.0)) == "fail"  # 4 of 10
 
 

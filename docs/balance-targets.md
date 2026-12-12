@@ -742,12 +742,12 @@ The balance scripts play v7's sensible player (`tst/balance/sensible.py`): contr
 
 | Target | `main` | M67 | Band |
 | --- | --- | --- | --- |
-| T2 wins per strategy (seeds 1-10) | research_heavy 8 | research_heavy 6 | each <= 6 |
+| T2 wins per strategy (seeds 1-10) | research_heavy 5 | research_heavy 6 | each <= 6 |
 | V1 most wins (seeds 1-10) | 6 (known) | 6 (known) | <= 5 |
 | V1 strategies with a win over 30 seeds | 4 | 3 (v8 row) | >= 4 |
 | V2 research_heavy / steady_regions ARR (local, seeds 1-10) | 1.40x | 1.30x | 1.0-1.4x |
 | M63 T3 a good pair's growth | n/a (no pair) | 1.52x | >= 1.3x |
-| M52 2100 economy below int64 | 352-461x | 1,486-1,655x | >= 1,000x |
-| M13b T1 / T5 / stage 3 | 6 / 6 / 6 of 10 | 8 / 7 / 8 of 10 | >= 7 |
+| M52 2100 economy below int64 | 261-334x | 1,486-1,655x | >= 1,000x |
+| M13b T1 / T5 / stage 3 | 9 / 6 / 10 of 10 | 8 / 7 / 10 of 10 | >= 7 |
 
 Known misses after M67 (`known_misses.py`, all owned by v8; the brief's decisions 6-8). Closed: M13b.T1, M13b.stage3, M13b.T5, V4.T1.3 (0.99-1.03x), V3.margin, M31.T3 (6.7%), M51.T2.hard_rivals (a 10.6% drop), M52.economy_2100. Carried at their readings: V3.ai -0.1 pts, I1 -0.1 pts, V4.T4 +0 months, M22.T2.variant 10.6-21.0%, V5.T1.ev_integrator 0.77-0.93x, M50.T2.rounds (a 33.3% rise) and failures (0x), M54.T5 12.8%, M51.T2.no_acquisitions and no_automation (no drop), V1 and V2.wins (research_heavy 6 of 10), M46.listed_capital (a 4.5% lift), M17.T5 (germanium 5/10), M19.T1 9.76%, M21.T3 11.36%. Bounds at `main`'s worst printed shard, where `main` reads worse than the earlier bound (Reece, 2026-12-11): V4.T1.1 0.75x, V5.T1.space_and_defence 0.88x. New: V1.30 (3 strategies; Reece, 2026-12-12), V4.T2 (litho_bet 6 of 10, as `main`), V5.T1.cloud_first (`main`'s 0.69x; branch 0.71x), M51.T1.ev_maker (9 of 10, as `main`; 24/30 on seeds 11-40 at M67r-A), and seed luck on seeds 1-10 that passes or matches `main` on 11-40: M13b.T3 (-3 points; +26.9 on 11-40, `main` +20.9), M17.T3 (seed 3's 2.93 points; `main` itself misses on 11-40), M24.T3 (blitzscale 4 of 10; 17/30 on 11-40, `main` 18/30).
