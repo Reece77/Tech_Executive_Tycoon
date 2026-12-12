@@ -12,7 +12,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from simcore.kernel.money import BP_DENOMINATOR
 
-from tst.sim.calendar import MONTHS_PER_YEAR, TURN_ZERO
+from tst.sim.calendar import MONTHS_PER_YEAR, START_YEARS, TURN_ZERO
 from tst.sim.chips.config import ChipsBalance
 from tst.sim.commodities.config import (
     CommoditiesFile,
@@ -1933,6 +1933,10 @@ class IncumbentCompany(_Frozen):
     # before 2008, never in a 2008 or 2010 game. Its products' share_bp are shares of the
     # world's first-month market (no early_scale).
     history_only: bool = False
+    # M50c (60.10): a history_only company of the 1995 world only (Netscape): only in a world
+    # begun before January of this year (2000), so a 2000 game is unchanged; None = every world
+    # begun before 2008
+    world_before: int | None = None
     # M50b (60.6): its real exit, (year, month): merged into `exit_into` (its customers move to
     # that company's product in the same category and segment), or closed when None
     exit: tuple[int, int] | None = None
@@ -1944,6 +1948,10 @@ class IncumbentCompany(_Frozen):
             raise ValueError(f"{self.name!r}: only a history_only company has an exit")
         if self.exit_into is not None and self.exit is None:
             raise ValueError(f"{self.name!r}: exit_into needs an exit month")
+        if self.world_before is not None and not self.history_only:
+            raise ValueError(f"{self.name!r}: only a history_only company has world_before")
+        if self.world_before is not None and self.world_before not in START_YEARS:
+            raise ValueError(f"{self.name!r}: world_before {self.world_before} is not a start year")
         return self
 
 

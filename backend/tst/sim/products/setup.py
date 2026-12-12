@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from simcore.kernel import dmath
 from simcore.kernel.money import BP_DENOMINATOR
 
-from tst.sim.calendar import START_YEARS, start_turn_of, turn_to_ym, ym_to_turn
+from tst.sim.calendar import START_2008, start_turn_of, turn_to_ym, ym_to_turn
 from tst.sim.data_models import GameData, IncumbentProduct, incumbent_regions
 from tst.sim.geo.formulas import regional_d0, regional_growth, regional_price_cents
 from tst.sim.geo.models import ProductRegion, RegionalMarket, RegionalSegment
@@ -42,7 +42,7 @@ def addressable_at(data: GameData, category: str, segment: str, turn: int) -> fl
     month's year's growth for a category with growth_by_year (18.6)."""
     cat = data.category(category)
     value = cat.market(segment).addressable
-    world_2008 = start_turn_of(START_YEARS[1])
+    world_2008 = start_turn_of(START_2008)
     if not cat.growth_by_year and turn < world_2008:
         # M50b (60.4): before 2008, the 2008 world's first month shrunk by each earlier
         # month's growth (early_growth), so a 2008 game's demand is unchanged
@@ -260,8 +260,14 @@ def initial_market(
             for inc in incumbents
             if inc.products and all(p.regions is None for p in inc.products)
         )
-    if turn >= start_turn_of(START_YEARS[1]):  # M50b (60.6): the 2000 world's own companies
+    if turn >= start_turn_of(START_2008):  # M50b (60.6): the 2000 world's own companies
         incumbents = tuple(inc for inc in incumbents if not inc.history_only)
+    # M50c (60.10): the 1995 world's own companies (Netscape) only in a world begun before them
+    incumbents = tuple(
+        inc
+        for inc in incumbents
+        if inc.world_before is None or turn < start_turn_of(inc.world_before)
+    )
     for offset, inc in enumerate(incumbents):
         company_id = first_company_id + offset
         index = data.incumbents.index(inc)

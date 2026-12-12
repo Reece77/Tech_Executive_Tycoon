@@ -20,6 +20,7 @@ goods:
     label: Server components
     unit: index (January 2010 = 1.0)
     points:
+      "1995-01": 2.3021 # M50c A: held at 2000-01's value
       "2000-01": 2.3021 # M50b D: the -8% trend held back, 1 / 0.92 ^ 10
       "2001-10": 1.6911 # M50b A: the 2001 DRAM collapse (DRAM spot fell about 80% in 2001, R), about 15% under the trend
       "2003-01": 1.7926 # M50b A: back on the trend, 1 / 0.92 ^ 7
@@ -38,6 +39,7 @@ goods:
     label: GPUs
     unit: index (January 2010 = 1.0)
     points:
+      "1995-01": 2.8680 # M50c A: held at 2000-01's value
       "2000-01": 2.8680 # M50b D: the -10% trend held back, 1 / 0.9 ^ 10
       "2008-01": 1.2346 # M50 D: the -10% trend held back, 1 / 0.9 ^ 2
       "2010-01": 1.0
@@ -56,6 +58,7 @@ goods:
     label: Device components
     unit: index (January 2010 = 1.0)
     points:
+      "1995-01": 1.5041 # M50c A: held at 2000-01's value
       "2000-01": 1.5041 # M50b D: the -4% trend held back, 1 / 0.96 ^ 10
       "2008-01": 1.0851 # M50 D: the -4% trend held back, 1 / 0.96 ^ 2
       "2010-01": 1.0
@@ -71,6 +74,7 @@ goods:
     label: Server components
     unit: index (January 2010 = 1.0)
     points:
+      "1995-01": 1.6702 # M50c A: held at 2000-01's value
       "2000-01": 1.6702 # M50b D: the -5% trend held back, 1 / 0.95 ^ 10
       "2008-01": 1.1080 # M50 D: the -5% trend held back, 1 / 0.95 ^ 2
       "2010-01": 1.0
@@ -86,6 +90,7 @@ goods:
     label: Assembly equipment
     unit: index (January 2010 = 1.0)
     points:
+      "1995-01": 1.2239 # M50c A: held at 2000-01's value
       "2000-01": 1.2239 # M50b D: the -2% trend held back, 1 / 0.98 ^ 10
       "2008-01": 1.0412 # M50 D: the -2% trend held back, 1 / 0.98 ^ 2
       "2010-01": 1.0
@@ -97,6 +102,7 @@ goods:
     label: Foundry wafers
     unit: index (January 2010 = 1.0)
     points:
+      "1995-01": 0.7441 # M50c A: held at 2000-01's value
       "2000-01": 0.7441 # M50b D: the +3% trend held back, 1 / 1.03 ^ 10
       "2000-09": 0.8348 # M50b A: the 2000 capacity crunch (foundries sold out, prices raised, R), about 10% over the trend
       "2001-12": 0.6693 # M50b A: the 2001 slump (TSMC utilisation near 40% in 2001, R; wafer prices cut), about 15% under the trend
@@ -120,6 +126,7 @@ goods:
     label: EUV tools
     unit: index (January 2010 = 1.0)
     points:
+      "1995-01": 1.0 # M50c A: held at 2000-01's value
       "2000-01": 1.0 # M50b A: flat before 2010 (EUV LLC research only, 1997-2003, R; no tools sold)
       "2008-01": 1.0 # M50 A: flat before 2010 (EUV pre-production tools only; NXE:3100 shipped 2010, R)
       "2010-01": 1.0
@@ -138,6 +145,7 @@ goods:
     label: Vehicle components
     unit: index (January 2010 = 1.0)
     points:
+      "1995-01": 1.0782 # M50c A: held at 2000-01's value
       "2000-01": 1.0782 # M50b D: the -0.75% trend held back, 1 / 0.9925 ^ 10
       "2003-06": 1.0508 # M50b D: on the trend before the metals boom
       "2004-09": 1.0722 # M50b A: steel prices about doubled in 2004 (hot-rolled coil, R), about +3% on the BOM

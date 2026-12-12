@@ -257,6 +257,14 @@ base_growth:
 # begun before the month (a 2000 game): each arrives by January 2008, so a 2008 or 2010 game
 # has every category open from its first month. Sources: docs/v6-research/start-2000-dossier.md.
 history_eras:
+  # M50c (formulas.md 60.9): before 1999 no software was sold as a hosted service; listed first,
+  # as social networks (same domain) waits for the history eras before it. A 2000 game never
+  # plays it (a history era is played only in a world begun before its month).
+  - key: hosted_software
+    label: Hosted software
+    domain: software_platform
+    arrival: [1999, 3] # S: Salesforce founded 8 March 1999 (the application service providers of 1998-1999, R)
+    opens: [b2b_saas]
   - key: social_networks
     label: Social networks
     domain: software_platform

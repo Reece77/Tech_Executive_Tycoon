@@ -212,6 +212,11 @@ open_source:
 # --- Regional user shares by year (44.1): SC as above; each row sums to 1 --------------------------
 user_shares:
   north_america:
+    1995: { ios: 0.0, android_play: 0.0, blackberry: 0.05, symbian: 0.0, windows_phone: 0.25, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
+    1996: { ios: 0.0, android_play: 0.0, blackberry: 0.05, symbian: 0.0, windows_phone: 0.25, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
+    1997: { ios: 0.0, android_play: 0.0, blackberry: 0.05, symbian: 0.0, windows_phone: 0.25, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
+    1998: { ios: 0.0, android_play: 0.0, blackberry: 0.05, symbian: 0.0, windows_phone: 0.25, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
+    1999: { ios: 0.0, android_play: 0.0, blackberry: 0.05, symbian: 0.0, windows_phone: 0.25, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
     2000: { ios: 0.0, android_play: 0.0, blackberry: 0.05, symbian: 0.0, windows_phone: 0.25, other: 0.7 } # M50b (60.4): PA/GN world shares tilted to North America (A): Palm OS (other) led to 2004, RIM grew from 2002, Pocket PC and Windows Mobile about 25-30%; the iPhone from 29 Jun 2007
     2001: { ios: 0.0, android_play: 0.0, blackberry: 0.08, symbian: 0.0, windows_phone: 0.3, other: 0.62 }
     2002: { ios: 0.0, android_play: 0.0, blackberry: 0.15, symbian: 0.01, windows_phone: 0.3, other: 0.54 }
@@ -239,6 +244,11 @@ user_shares:
     2024: { ios: 0.5467, android_play: 0.4504, symbian: 0.0001, windows_phone: 0.0003, other: 0.0025 }
     2025: { ios: 0.5366, android_play: 0.4611, windows_phone: 0.0001, other: 0.0022 }
   europe:
+    1995: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.05, windows_phone: 0.2, other: 0.75 } # M50c A: 1995-1999 held at 2000's value
+    1996: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.05, windows_phone: 0.2, other: 0.75 } # M50c A: 1995-1999 held at 2000's value
+    1997: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.05, windows_phone: 0.2, other: 0.75 } # M50c A: 1995-1999 held at 2000's value
+    1998: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.05, windows_phone: 0.2, other: 0.75 } # M50c A: 1995-1999 held at 2000's value
+    1999: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.05, windows_phone: 0.2, other: 0.75 } # M50c A: 1995-1999 held at 2000's value
     2000: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.05, windows_phone: 0.2, other: 0.75 } # M50b (60.4): PA/GN tilted to Europe (A): Psion and Palm (other) to 2002, Nokia's Symbian from the 9210 Communicator (2001) dominant from 2003; the iPhone from Nov 2007
     2001: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.1, windows_phone: 0.22, other: 0.67 }
     2002: { ios: 0.0, android_play: 0.0, blackberry: 0.02, symbian: 0.3, windows_phone: 0.2, other: 0.48 }
@@ -266,6 +276,11 @@ user_shares:
     2024: { ios: 0.3261, android_play: 0.6693, windows_phone: 0.0002, other: 0.0044 }
     2025: { ios: 0.3535, android_play: 0.6416, windows_phone: 0.0001, other: 0.0048 }
   east_asia:
+    1995: { ios: 0.0, android_play: 0.0, android_china: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.25, other: 0.73 } # M50c A: 1995-1999 held at 2000's value
+    1996: { ios: 0.0, android_play: 0.0, android_china: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.25, other: 0.73 } # M50c A: 1995-1999 held at 2000's value
+    1997: { ios: 0.0, android_play: 0.0, android_china: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.25, other: 0.73 } # M50c A: 1995-1999 held at 2000's value
+    1998: { ios: 0.0, android_play: 0.0, android_china: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.25, other: 0.73 } # M50c A: 1995-1999 held at 2000's value
+    1999: { ios: 0.0, android_play: 0.0, android_china: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.25, other: 0.73 } # M50c A: 1995-1999 held at 2000's value
     2000: { ios: 0.0, android_play: 0.0, android_china: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.25, other: 0.73 } # M50b (60.4): PA/GN, China-weighted (A): Palm and Linux PDAs (other), Windows CE, then Symbian from 2003; no iPhone or Android sold
     2001: { ios: 0.0, android_play: 0.0, android_china: 0.0, blackberry: 0.0, symbian: 0.05, windows_phone: 0.28, other: 0.67 }
     2002: { ios: 0.0, android_play: 0.0, android_china: 0.0, blackberry: 0.0, symbian: 0.2, windows_phone: 0.25, other: 0.55 }
@@ -293,6 +308,11 @@ user_shares:
     2024: { ios: 0.2648, android_play: 0.0552, android_china: 0.6793, symbian: 0.0001, windows_phone: 0.0002, other: 0.0004 }
     2025: { ios: 0.2588, android_play: 0.056, android_china: 0.6844, symbian: 0.0001, windows_phone: 0.0002, other: 0.0005 }
   south_southeast_asia:
+    1995: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
+    1996: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
+    1997: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
+    1998: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
+    1999: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
     2000: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50b (60.4): PA/GN, India and Indonesia (A): Nokia's Symbian dominant from 2003; Palm, Pocket PC and feature phones before
     2001: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.06, windows_phone: 0.22, other: 0.72 }
     2002: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.25, windows_phone: 0.18, other: 0.56 }
@@ -320,6 +340,11 @@ user_shares:
     2024: { ios: 0.051, android_play: 0.9439, other: 0.0051 }
     2025: { ios: 0.0541, android_play: 0.9444, other: 0.0015 }
   latin_america:
+    1995: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.02, windows_phone: 0.25, other: 0.72 } # M50c A: 1995-1999 held at 2000's value
+    1996: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.02, windows_phone: 0.25, other: 0.72 } # M50c A: 1995-1999 held at 2000's value
+    1997: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.02, windows_phone: 0.25, other: 0.72 } # M50c A: 1995-1999 held at 2000's value
+    1998: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.02, windows_phone: 0.25, other: 0.72 } # M50c A: 1995-1999 held at 2000's value
+    1999: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.02, windows_phone: 0.25, other: 0.72 } # M50c A: 1995-1999 held at 2000's value
     2000: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.02, windows_phone: 0.25, other: 0.72 } # M50b (60.4): PA/GN, Latin America (A): Palm and Pocket PC first, Symbian from 2003, RIM rising from 2005; no iPhone sold
     2001: { ios: 0.0, android_play: 0.0, blackberry: 0.02, symbian: 0.04, windows_phone: 0.28, other: 0.66 }
     2002: { ios: 0.0, android_play: 0.0, blackberry: 0.03, symbian: 0.15, windows_phone: 0.26, other: 0.56 }
@@ -347,6 +372,11 @@ user_shares:
     2024: { ios: 0.1498, android_play: 0.8481, windows_phone: 0.0002, other: 0.0019 }
     2025: { ios: 0.1272, android_play: 0.8713, windows_phone: 0.0002, other: 0.0013 }
   africa:
+    1995: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
+    1996: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
+    1997: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
+    1998: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
+    1999: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50c A: 1995-1999 held at 2000's value
     2000: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.03, windows_phone: 0.2, other: 0.77 } # M50b (60.4): PA/GN, Middle East and Africa (A): Symbian dominant from 2003
     2001: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.06, windows_phone: 0.22, other: 0.72 }
     2002: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.25, windows_phone: 0.18, other: 0.56 }
@@ -374,6 +404,11 @@ user_shares:
     2024: { ios: 0.1253, android_play: 0.8715, windows_phone: 0.0001, other: 0.0031 }
     2025: { ios: 0.1369, android_play: 0.8605, windows_phone: 0.0001, other: 0.0025 }
   oceania:
+    1995: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.28, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
+    1996: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.28, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
+    1997: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.28, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
+    1998: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.28, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
+    1999: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.28, other: 0.7 } # M50c A: 1995-1999 held at 2000's value
     2000: { ios: 0.0, android_play: 0.0, blackberry: 0.0, symbian: 0.02, windows_phone: 0.28, other: 0.7 } # M50b (60.4): PA/GN, Australia (A): Palm and Pocket PC first, Symbian from 2003; the iPhone not sold before Jul 2008
     2001: { ios: 0.0, android_play: 0.0, blackberry: 0.01, symbian: 0.04, windows_phone: 0.3, other: 0.65 }
     2002: { ios: 0.0, android_play: 0.0, blackberry: 0.03, symbian: 0.15, windows_phone: 0.28, other: 0.54 }

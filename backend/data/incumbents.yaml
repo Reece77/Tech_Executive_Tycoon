@@ -56,6 +56,9 @@ companies:
       - name: Sales Cloud
         # M50b (60.4): 2000: R: Salesforce's prototype ran from November 1999; revenue $5.4M (FY Jan 2001) against $1.66B (FY Jan 2011)
         early_scale: { 2000: 0.003, 2008: 0.65 } # M50 (60.2): R: Salesforce revenue $1.08B (FY Jan 2009) against $1.66B (FY Jan 2011)
+        # M50c (60.9): S: founded 8 March 1999, when Hosted software opens b2b_saas (A: the service
+        # went live in February 2000, after a 2000 world's first month, which has it on sale)
+        launched: [1999, 3]
         category: b2b_saas
         quality: 70
         features: 80

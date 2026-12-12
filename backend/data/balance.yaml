@@ -3097,7 +3097,8 @@ vehicles:
     charge_kw: [7, 400]
     usable: 0.92 # usable share of a pack (R: 90-95% buffers)
   bom:
-    drive_cents: { 2000: 450000, 2004: 390000, 2008: 330000, 2010: 300000, 2015: 220000, 2020: 160000, 2024: 130000 } # motors, inverter, onboard charger and thermal system, 2010 dollars (A: falling with volume; ICCT's 2019 cost study puts electric powertrain parts near $2,000 in 2020, R); M50: 2008 runs the 2010-2015 fall back two years (A); M50b: 2000 and 2004 run it back further, flattening (A: hand-built low-volume drives of the EV1 and RAV4 EV era)
+    # M50c A: 1995-1999 held at 2000's value (drive_cents)
+    drive_cents: { 1995: 450000, 2000: 450000, 2004: 390000, 2008: 330000, 2010: 300000, 2015: 220000, 2020: 160000, 2024: 130000 } # motors, inverter, onboard charger and thermal system, 2010 dollars (A: falling with volume; ICCT's 2019 cost study puts electric powertrain parts near $2,000 in 2020, R); M50: 2008 runs the 2010-2015 fall back two years (A); M50b: 2000 and 2004 run it back further, flattening (A: hand-built low-volume drives of the EV1 and RAV4 EV era)
   levels: # 49.4: what each autonomy level needs and gives (A unless noted)
     none: { label: None, lead: 0, ai_quality: 0, chips: { mobile_soc: 1 }, features: 0, attach: 0.0, price_cents: 0, incident_rate: 0.0, approval: false }
     l2: { label: L2 driver assistance, lead: 0, ai_quality: 0, chips: { mobile_soc: 2 }, features: 4, attach: 0.0, price_cents: 0, incident_rate: 0.0, approval: false }
