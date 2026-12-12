@@ -24,6 +24,13 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M67 v7 balance and polish (closes v7; `docs/tasks/M67-v7-balance-and-polish.md`):
+  - **The balance scripts play v7's sensible player** (`tst/balance/sensible.py`, called by `Game.turn`): contract talks (renewals, raise requests, counters to approaches on seniors), kept promises, mentoring, one-to-ones with unhappy seniors and price-war answers.
+  - **Mentoring teaches with real staff:** `mentoring.q_mid` 6 -> 2, `q_span` 10 -> 8, `time_cost` 0.10 -> 0.04 (generated seniors read mentoring 4 on median, so almost none taught before).
+  - **The economy after 2070** (`dynasty.beyond.goods`): goods' growth fades to 2% a year with a 3-year half-life, so the 2100 economy stays more than 1,000x below int64 (M52's row closed).
+  - **Known misses:** eight closed; every other row, and seven new ones that also miss on `main` or are seed luck, owned by v8 with its reading. The roadmap gains v8's phase.
+  - **Fixtures re-recorded (intentional result change: the scripts' sensible player and the mentoring keys change every scripted game from the first month the step acts):** M30's state cache (`tests/fixtures/m30_state_hashes.json`), M32's history to 2025, M37's pre-2040 reference and M45's dynasty digests (weekly 48919282031, `record-fixture`), and M50b's 2008/2010 identity digests. Golden snapshots unchanged (they play no balance script). M28's history, M50b's 2000 world and M43a's bands unchanged.
+
 - M66 screen consolidation (v7, lane B; `docs/tasks/M66-screen-consolidation.md`, `docs/ui/audit.md`; no engine, data or balance change; golden snapshots and M30's state cache unchanged):
   - **The top bar on one row** at 1440 × 900 (59 px, was 205): date, cash, runway, energy, stress, search, Ask COO, Settings, Until needed, Continue and a menu for Holiday, Saves, shortcuts and the main menu.
   - **Every screen on the map's path** (`docs/ui/navigation.md`: 30 destinations in 7 groups), with every old path a live redirect that keeps its query and hash; Finance becomes Accounts, Capital, Board and Group. Four flows changed only their expected URL (m4b, m23c, m28, m29).
