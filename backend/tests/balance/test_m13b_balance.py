@@ -22,8 +22,9 @@ def test_27_5_targets() -> None:
     t1 = m13b.target_1(results)  # a new product and a new region
     _judge(known, Reading("M13b.T1", t1 >= 7, -float(t1), f"{t1}/10 seeds"))
     assert m13b.target_2(results) >= 1.10  # and it pays
-    good, weak = m13b.target_3(results)
-    assert good - weak >= m13b.T3_POINTS  # good executives pitch better (+10 points)
+    good, weak = m13b.target_3(results)  # good executives pitch better (+10 points)
+    gap = good - weak  # M67 (sub-task 6): a row, as it rests on about 25 pitches an arm
+    _judge(known, Reading("M13b.T3", gap >= m13b.T3_POINTS, m13b.T3_POINTS - gap, f"{gap:+.1%}"))
     assert m13b.target_4(results) <= 8  # the inbox stays calm
     n, _ = m13b.target_5(results)
     # the first-mover window adds 25-60% customers on >= 7 seeds (M67r-A: a row)

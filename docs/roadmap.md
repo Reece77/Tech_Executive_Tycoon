@@ -134,6 +134,19 @@ All of v6 is built and merged: the first balance pass (M46), negotiations, meeti
 | M63, people depth: done | A | done |
 | M65, onboarding and the tutorial campaign: done | B | done |
 | M59b, the nightly at scale: done | engineering | done |
-| M66, screen consolidation | B | 3 |
-| M67, v7 balance and polish; releases v7.0.0 | — | 3 |
+| M60c, turn time: done | engineering | done |
+| M66, screen consolidation: done | B | done |
+| M67, v7 balance and polish; releases v7.0.0: done | — | done |
+
+### v7 status (M67, 2026-12-12): closed
+
+All of v7 is built and merged: the first balance pass (M61), the interface audit (M64), the shared core on sim-core (M56), rivals with strategies (M62), people depth (M63), onboarding and the tutorial campaign (M65), the nightly at scale (M59b), review 11's fixes (M67r-A, M67r-B), turn time (M60c), screen consolidation (M66) and the balance and polish pass (M67, `m67-done`; v7.0.0). The balance scripts play v7's sensible player: they keep promises, mentor, hold one-to-ones, renew and counter at contract talks and answer price wars. Mentoring now teaches with real staff (M63's targets hold). Eight known misses closed; every other one, and seven new ones that also miss on `main` or are seed luck, is carried to v8 with its reading (`backend/tst/balance/known_misses.py`; `docs/tasks/M67-v7-balance-and-polish.md`, "Decisions made").
+
+## Phase 7: v8
+
+Not yet planned. Until Reece schedules v8's milestones, the v8 balance pass owns every known miss M67 carried (CLAUDE.md §9; review 11 ruling 8).
+
+| Milestone | Direction | Round |
+| --- | --- | --- |
+| v8, the balance pass that owns M67's carried known misses | — | next |
 

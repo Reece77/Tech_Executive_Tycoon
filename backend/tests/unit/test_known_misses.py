@@ -24,7 +24,7 @@ def test_the_list_after_m46() -> None:
     """M46 sub-task 3: no entry is owned by a finished milestone; every one M43 owned (and the
     "v6 balance" pass's) moves to M57. M60 closed M37's 2069 month and M52's 2100 month (Reece's
     rule, PM ruling 2026-11-28: every month under 1,000 ms runner-adjusted)."""
-    assert [m.target for m in KNOWN_MISSES][:4] == ["V3.ai", "I1", "V4.T4", "M13b.T1"]
+    assert [m.target for m in KNOWN_MISSES][:4] == ["V3.ai", "I1", "V4.T4", "M22.T2.variant"]
     # M57 (its brief, sub-task 7): every row is carried to v7; M61 owned each to a v7
     # milestone; M67r-B (ruling 8): only an unmerged one (test_owners_are_unmerged)
     for closed in (
@@ -38,9 +38,18 @@ def test_the_list_after_m46() -> None:
         "M37.2069_month",
         "M52.2100_month",
         "V4",  # M61: closed by the CMO's 10% (1.30x on seeds 1-10)
-        "V4.T2",  # M61: closed (2, 2 and 4 of 10 on seeds 1-30)
+        # V4.T2: closed by M61 (2, 2 and 4 of 10), reopened by M67 at 6 (test_m67_rows)
         "V5.cells",  # M62: closed (99% and 98% of cells, weekly 47197650772)
         "V5.cats",  # M62: closed (no category-decade empty in more than 2 runs)
+        # M67 (sub-task 6): met on branch nightly 48716107256 and weekly 48716110469
+        "M13b.T1",  # 8/10 seeds
+        "M13b.stage3",  # 8/10 seeds reach stage 3
+        "M13b.T5",  # 7/10 seeds
+        "V4.T1.3",  # 0.99-1.03x
+        "V3.margin",  # in its band
+        "M31.T3",  # 6.7% of revenue
+        "M51.T2.hard_rivals",  # a 10.6% drop
+        "M52.economy_2100",  # 1,486-1,655x below int64 (the beyond-2070 goods rule)
     ):
         assert known_miss(closed) is None
 
@@ -69,15 +78,15 @@ def test_closed_and_unlisted_misses_fail_and_the_table_says_known() -> None:
     assert verdict(Row("T8", "printed", "$1", "printed", None)) == "printed"
     assert verdict(Row("V3.ai", "gap", "x", "y", False)) == "fail"  # no score: no pass
     text = table([_ai(0.009), t2])
-    assert text.splitlines()[0].endswith("KNOWN MISS (M67)") and "FAIL T2" in text
+    assert text.splitlines()[0].endswith("KNOWN MISS (v8)") and "FAIL T2" in text
 
 
 def test_m35b_carries_t4_and_closes_t1_2() -> None:
     """M35b's v4 misses (docs/tasks/M35b-v4-balance.md): T1.2 closed by M57 (1.03-1.07x on
     seeds 1-30), so any miss fails; T4 known while power_hyperscaler's capacity is never later
-    than cloud_steady's, owned by M67 from M61."""
+    than cloud_steady's, owned by M67 from M61 and by v8 from M67."""
     assert [m.target for m in KNOWN_MISSES][2] == "V4.T4"  # M62: V5.cells and V5.cats closed
-    assert known_miss("V4.T4").owner == "M67"  # type: ignore[union-attr]
+    assert known_miss("V4.T4").owner == "v8"  # type: ignore[union-attr]
 
     def t12(r: float) -> Row:
         return Row(
@@ -115,8 +124,8 @@ def test_m43a_misses_are_known_to_m57_within_their_bounds() -> None:
     from tst.balance.known_misses import Reading
     from tst.balance.report import Row
 
-    for target in ("M13b.T1", "M22.T2.variant", "V4.T1.1"):
-        assert known_miss(target).owner == "M67"  # type: ignore[union-attr]
+    for target in ("M22.T2.variant", "V4.T1.1"):
+        assert known_miss(target).owner == "v8"  # type: ignore[union-attr]
     # V2.wins closed by steady_regions' once-a-month marketing (PM ruling 2026-11-21): 4/10;
     # M61 (Reece, 2026-12-01) carries it to M67 at 6 of 10, as V1 (test_m61_rows)
     # closed by M43 sub-task 3 (25.1's floor at the game's economy): 10/10 listed
@@ -127,16 +136,17 @@ def test_m43a_misses_are_known_to_m57_within_their_bounds() -> None:
     assert known_miss("M13.T2.blitzscale") is None
     assert reading("M13.T2.blitzscale", -1.0) == "fail"
     assert verdict(Reading("M13.T2.steady", False, -3.0)) == "fail"  # steady is not covered
-    assert reading("M13b.T1", -6.0) == "known" and reading("M13b.T1", -5.0) == "fail"
+    assert reading("M13b.T1", -6.0) == "fail"  # M67: closed (8 of 10)
     assert reading("M22.T2.variant", 0.215) == "known" and reading("M22.T2.variant", 0.22) == "fail"
 
     def row(target: str, score: float) -> str:
         return verdict(Row(target, "", "", "", False, score=score))
 
-    # closed in M46 (+0.4 pts); reopened by M67r-B at its reading (test_m67r_b_rows)
-    assert row("V3.margin", 0.0189) == "known" and row("V3.margin", 0.0190) == "fail"
-    # M61 (Reece, 2026-12-02): known down to 0.817x, M61's reading (was 0.85x)
-    assert row("V4.T1.1", 0.333) == "known" and row("V4.T1.1", 0.334) == "fail"
+    # closed in M46 (+0.4 pts); reopened by M67r-B; closed again by M67 (in its band)
+    assert row("V3.margin", 0.0189) == "fail"
+    # M67 (Reece, 2026-12-11, "v8 rows at worst reading"): known down to main's worst printed
+    # shard, 0.75x (M61: 0.817x, tighter than main's reading)
+    assert row("V4.T1.1", 0.405) == "known" and row("V4.T1.1", 0.406) == "fail"
 
 
 def test_m57_rows() -> None:
@@ -146,8 +156,9 @@ def test_m57_rows() -> None:
 
     assert verdict(Reading("M54.T5", False, 0.02215)) == "known"  # M67r-A's reading
     assert verdict(Reading("M54.T5", False, 0.0222)) == "fail"
-    assert verdict(Reading("M52.economy_2100", False, 2.85)) == "known"
-    assert verdict(Reading("M52.economy_2100", False, 3.1)) == "fail"
+    # M67: closed by the beyond-2070 goods rule (scores 0.60-0.67, weekly 48716110469)
+    assert verdict(Reading("M52.economy_2100", True, 0.67)) == "ok"
+    assert verdict(Reading("M52.economy_2100", False, 1.1)) == "fail"
 
 
 def test_m57r_b_rows() -> None:
@@ -169,13 +180,14 @@ def test_m57r_b_rows() -> None:
 
 def test_m61_rows() -> None:
     """M61 (Reece, 2026-12-01): research_heavy's 6 of 10 wins (V1, V2.wins) carried to M67,
-    since every research key that closes them takes 21.8 target 2 below its band."""
+    since every research key that closes them takes 21.8 target 2 below its band; M67 carries
+    them to v8 at the same reading."""
 
     def row(target: str, score: float) -> str:
         return verdict(Row(target, "", "", "", False, score=score))
 
     for target in ("V1", "V2.wins"):
-        assert known_miss(target).owner == "M67"  # type: ignore[union-attr]
+        assert known_miss(target).owner == "v8"  # type: ignore[union-attr]
         assert row(target, 6.0) == "known" and row(target, 7.0) == "fail"
 
 
@@ -188,21 +200,22 @@ def test_m61_carried_rows() -> None:
         return verdict(Row(target, "", "", "", False, score=score))
 
     bounds = {
-        "V4.T1.3": (0.257, "M67"),  # 0.893x
-        "V5.T1.ev_integrator": (0.446, "M67"),  # 0.705x
-        "V5.T1.space_and_defence": (0.255, "M67"),  # 0.896x
-        "M50.T2.rounds": (0.7334, "M67"),  # M67r-A: a 33.3% rise (M61: 7.4%, 0.474)
+        "V5.T1.ev_integrator": (0.446, "v8"),  # 0.705x
+        # M67 (Reece, 2026-12-11): main's worst printed shard, 0.88x (M61: 0.896x)
+        "V5.T1.space_and_defence": (0.275, "v8"),
+        "M50.T2.rounds": (0.7334, "v8"),  # M67r-A: a 33.3% rise (M61: 7.4%, 0.474)
     }
     for target, (bound, owner) in bounds.items():
         assert known_miss(target).owner == owner  # type: ignore[union-attr]
         assert row(target, bound) == "known" and row(target, bound + 0.002) == "fail"
-    # M67r-B (ruling 8): M62 merged, so its row passed to M67 (test_m67r_b_rows)
-    assert known_miss("M51.T2.hard_rivals").owner == "M67"  # type: ignore[union-attr]
+    assert known_miss("V4.T1.3") is None  # M67: closed (0.99-1.03x)
+    assert known_miss("M51.T2.hard_rivals") is None  # M67: closed (a 10.6% drop)
     assert verdict(Reading("M50.T2.rounds", True, -0.1)) == "ok"
 
 
 ROADMAP = Path(__file__).resolve().parents[3] / "docs" / "roadmap.md"
-ROW = re.compile(r"^\| (M\d+[a-z]?(?:-[A-Z])?),[^|]*\|[^|]*\| ([^|]+?) \|$")
+# a milestone (M67, M59b, M67r-A) or, from M67, a version whose milestones are not yet named (v8)
+ROW = re.compile(r"^\| (M\d+[a-z]?(?:-[A-Z])?|v\d+),[^|]*\|[^|]*\| ([^|]+?) \|$")
 
 
 def unmerged_milestones(text: str) -> set[str]:
@@ -216,9 +229,10 @@ def unmerged_milestones(text: str) -> set[str]:
 
 def test_owners_are_unmerged_milestones() -> None:
     """Review 11 ruling 8 (item 23): only an unmerged milestone can own a row; M51.T2.hard_rivals
-    was still owned by M62 after it merged. The roadmap says which have merged."""
+    was still owned by M62 after it merged. The roadmap says which have merged. M67 carried
+    every row to v8, the roadmap's next phase."""
     open_ = unmerged_milestones(ROADMAP.read_text(encoding="utf-8"))
-    assert "M67" in open_ and "M62" not in open_ and "M61" not in open_
+    assert "v8" in open_ and "M67" not in open_ and "M62" not in open_
     stale = {m.target: m.owner for m in KNOWN_MISSES if m.owner not in open_}
     assert not stale, f"rows owned by merged or unknown milestones: {stale}"
 
@@ -230,6 +244,8 @@ def test_the_roadmap_reader() -> None:
         "| M59b, nightly | engineering | 2 |\n"
     )
     assert unmerged_milestones(text) == {"M67", "M59b"}
+    v8 = text + "\n## Phase 7: v8\n| Milestone | Direction | Round |\n| --- | --- | --- |\n"
+    assert unmerged_milestones(v8 + "| v8, balance | — | next |\n") == {"v8"}
 
 
 def test_every_row_carries_a_number() -> None:
@@ -243,34 +259,31 @@ def test_every_row_carries_a_number() -> None:
 def test_m67r_b_rows() -> None:
     """M67r-B (review 11 item 23): M50's failures clause, M46's listed capital and M31 T3, red
     with no row, and V3.margin (the scripts' renewals), each bounded at its reading and owned
-    by M67; M51.T2.hard_rivals re-owned from
-    merged M62."""
+    by M67; M51.T2.hard_rivals re-owned from merged M62. M67 closed M31.T3, V3.margin and
+    M51.T2.hard_rivals and carried the other two to v8."""
     from math import inf
 
     from tst.balance.known_misses import Reading
 
     for target, bound in (
         ("M50.T2.failures", 2.0),  # M67r-A: 0x (M57: 0.276x, 1.724) against >= 2x
-        ("M46.listed_capital", 0.0309),  # a 1.9% lift against >= 5%
-        ("M31.T3", 0.009),  # 4.1% against >= 5%
-        ("V3.margin", 0.0189),  # -1.89 pts against -1 or more (the scripts' renewals)
+        ("M46.listed_capital", 0.0309),  # a 1.9% lift against >= 5% (M67: 4.5%)
     ):
-        assert known_miss(target).owner == "M67"  # type: ignore[union-attr]
+        assert known_miss(target).owner == "v8"  # type: ignore[union-attr]
         assert verdict(Reading(target, False, bound)) == "known"
         assert verdict(Reading(target, False, bound + 0.001)) == "fail"
         assert verdict(Reading(target, False, inf)) == "fail"  # unmeasurable
-    assert known_miss("M51.T2.hard_rivals").owner == "M67"  # type: ignore[union-attr]
+    for closed in ("M31.T3", "V3.margin", "M51.T2.hard_rivals"):  # M67: met
+        assert known_miss(closed) is None
 
 
 def test_m67r_a_rows() -> None:
     """M67r-A (decision 20; Reece, 2026-12-09): the guards that miss on the branch, each
     bounded at its reading on nightly 48218990112 and owned by M67; M50's and M54's rows moved
-    to their readings."""
+    to their readings. M67 closed M13b's two and carried the rest to v8."""
     from tst.balance.known_misses import Reading
 
     for target, reading, bound in (
-        ("M13b.stage3", -6.0, -6.0),  # 6 of 10 seeds reach stage 3
-        ("M13b.T5", -6.0, -6.0),  # the first-mover window on 6 of 10 seeds
         ("M17.T5", 1.0, 1.0),  # germanium on 5 of 10 seeds
         ("M19.T1", 0.10 - 0.09759532143438054, 0.00241),  # a 9.76% median IRR
         ("M21.T3", 0.12 - 0.11355667512944134, 0.00645),  # 11.36% at 80% use
@@ -279,8 +292,32 @@ def test_m67r_a_rows() -> None:
         ("M50.T2.failures", 2.0, 2.0),  # 0/14 against 2/5
     ):
         row = known_miss(target)
-        assert row is not None and row.owner == "M67" and row.worse_than == bound, target
+        assert row is not None and row.owner == "v8" and row.worse_than == bound, target
         assert verdict(Reading(target, False, reading)) == "known", target
         assert reading <= bound < reading + 0.0001, target
-    assert verdict(Reading("M13b.stage3", False, -5.0)) == "fail"  # 5 of 10
+    assert verdict(Reading("M13b.stage3", False, -6.0)) == "fail"  # M67: closed (8 of 10)
     assert verdict(Reading("M17.T5", False, 2.0)) == "fail"  # 4 of 10
+
+
+def test_m67_rows() -> None:
+    """M67 (sub-task 6; Reece, 2026-12-11 and 2026-12-12): misses red on main too (rule 3) or
+    seed luck on seeds 1-10 (rule 4), and V1's 30-seed clause, each new row owned by v8 and
+    bounded at its reading (on main's worst printed shard where main reads worse)."""
+    from tst.balance.known_misses import Reading
+
+    for target, reading, bound in (
+        ("V1.30", 1.0, 1.0),  # 3 strategies with a win over 30 seeds (main 4)
+        ("V4.T2", 6.0, 6.0),  # litho_bet 6 of 10 (main 6 on seeds 21-30)
+        ("V5.T1.cloud_first", abs(0.69 - 1.15), 0.465),  # main's 0.69x (branch 0.71x)
+        ("M51.T1.ev_maker", 1.0, 1.0),  # the sensible script 9 of 10 (main 9)
+        ("M13b.T3", 0.10 - (2 / 3 - 0.70), 0.1334),  # -3.3 points (seeds 11-40 +26.9)
+        ("M17.T3", 0.03 - 0.0293, 0.00075),  # seed 3's 2.93 points (main 3.04)
+        ("M24.T3", 2.0, 2.0),  # blitzscale 4 of 10 (seeds 11-40 17 of 30, main 18)
+    ):
+        row = known_miss(target)
+        assert row is not None and row.owner == "v8" and row.worse_than == bound, target
+        assert verdict(Reading(target, False, reading)) == "known", target
+        assert verdict(Reading(target, False, bound + 0.01)) == "fail", target
+    # V1's 30-seed clause is its own target: V1's 10-seed bound (6 wins) never covers it
+    assert verdict(Row("V1.30", "", "", "", False, score=2.0)) == "fail"
+    assert all(m.owner == "v8" for m in KNOWN_MISSES)
