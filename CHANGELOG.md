@@ -2,6 +2,15 @@
 
 All notable changes to this project are recorded here. Golden snapshot regenerations must be listed with their reason.
 
+## v7.0.0
+
+- **Rivals with strategies and memory:** every rival follows a multi-year strategy (cost leader, premium innovator, fast follower, consolidator and more) that it reviews each year; it starts price wars, copies breakout categories, buys threats and remembers what was done to it. You learn it only from what an executive could see.
+- **People with ambitions, promises, mentoring and contract talks:** people want things and remember promises kept and broken; pair a senior with a junior to teach them, see a team's chemistry, negotiate salary, equity, title and term, and keep your people when rivals come calling. Morale always says why.
+- **The tutorial campaign and three ways to start:** Tutorial (a five-chapter campaign from founding to a first acquisition), Guided (first-unlock cards for every system and What next) or Expert (no help).
+- **New navigation and search:** about 30 destinations in seven groups, one page layout and one table everywhere, global search and keyboard navigation; every old link still lands where it should.
+- **Platform-exact randomness:** randomness comes from sim-core, so a seed plays out exactly the same on every computer.
+- **Review fixes and balance:** fixes from the reviews, faster turns, mentoring that pays off and a steadier economy late in the century.
+
 ## v6.1.0
 
 - **Telecom:** win spectrum at auction, build towers, radios and fibre, and run mobile, broadband and wholesale lines against the world's real operators; equipment vendors, 2G to 5G, subsea cables and dated bans and auctions.
