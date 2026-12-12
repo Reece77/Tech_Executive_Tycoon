@@ -122,7 +122,9 @@ def test_a_2000_game_starts_at_minus_120(game_2000: Game) -> None:
 def test_the_2000_world_has_its_own_companies_and_later_worlds_do_not(
     game_2000: Game, loaded: LoadedData
 ) -> None:
-    own = {c.name for c in loaded.game_data.incumbents if c.history_only}
+    own = {  # M50c: a company with world_before (Netscape) is the 1995 world's only
+        c.name for c in loaded.game_data.incumbents if c.history_only and c.world_before is None
+    }
     assert {"Compaq", "Sun Microsystems", "Yahoo", "AOL", "Google"} <= own
     assert own <= {c.name for c in game_2000.state.companies}
     for year in (2008, 2010):
