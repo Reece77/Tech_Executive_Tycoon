@@ -56,7 +56,7 @@
 ## Decisions made
 
 1. **Docs branch `docs-m67` (PR #139).** Its push-event `check (timing)` failed (M60 2069: 1,021 ms adjusted worst month against 1,000; raw 1,401 ms) while the pull-request `check` and `e2e` on the same commit passed. Review 11 ruling 5 forbids re-running a failed required check, and a red `check` blocks the merge, so the docs branch was merged into `m67-balance` instead (5ddd257) and lands with M67's merge; PR #139 closes when it does.
-2. **Sub-task 2: v7's sensible player in every balance script** (`tst.balance.sensible`, called by `Game.turn` after the script's own actions in place of M67r-B's `renew_contracts`; CLAUDE.md section 9 rule 2, first step). Each month, in order, with what energy the script leaves:
+2. **Sub-task 2: v7's sensible player in every balance script, as first committed (decision 3 narrows three of its rules)** (`tst.balance.sensible`, called by `Game.turn` after the script's own actions in place of M67r-B's `renew_contracts`; CLAUDE.md section 9 rule 2, first step). Each month, in order, with what energy the script leaves:
    - **contract talks** (M67r-B): every due renewal, then any open raise request, then a counter to every told approach on an active member of staff, each by a contract talk closed with Skip, each person at most once a month;
    - **promises kept** (M63): a raise promise is paid to its baseline with `GiveRaise` (when cash covers two months of the salary); a mentor promise is met with `AssignMentor`;
    - **mentoring** (M63): one pair a month, a junior or mid without a mentor and the senior-or-above colleague of the same skill family the player knows best (relationship label close, good, neutral, then strained; hostile pairs are never made; then by id);
@@ -72,7 +72,42 @@
    - **mentors the player can see teaching** (shown mentoring at least `q_mid` + 2): a pair costs the mentor output (decision 4), so a player pairs only a mentor they can see is good at it.
 4. **Mentoring fixed in the game (PM note point 1).** Generated seniors read mentoring median 4, 90th percentile 7.8 (research_heavy seeds 1, 3 and 4 at month 60), so at `mentoring.q_mid` 6 almost no real mentor taught, and M63's target 3 passed only with its scripted skill-16 mentor. `q_mid` 6 -> 2 and `q_span` 10 -> 8 (a 10 teaches fully, the median senior a quarter). At `time_cost` 0.10 a sensible player's mentoring still cost steady_regions 3% of its 10-year ARR (seeds 1-10: $33.09B with it, $34.05B without), so `time_cost` 0.10 -> 0.04 ($34.22B with it). M63 targets 1-5 met locally (T3 x1.52 with its skill-16 mentor, 7 pairs); with realistic mentors T3 reads x1.40 at skill 8 and x1.20 at skill 5 (target at least x1.2).
 5. **Contract talks are not too generous (PM note point 2).** The "about 12%" lift to research_heavy was measured against the step fully off (renewals too): `main` (acc561a) reads research_heavy $48.45B and steady_regions $34.66B (seeds 1-10, 1.398x, at V2's 1.4 edge), and the step at 287d684 $48.93B and $33.09B (1.479x): the step costs steady_regions about 4.5% rather than lifting research_heavy. The talks cost the player money: on research_heavy seeds 1-3 a Skip renewal raises pay a median 6.1% (to 1.10x market value, 284 talks) and a counter 5.8% (to 1.25x, 91 talks); counters cut leavers from 66 to 57 (seed 1) and 58 to 55 (seed 3). No game key for the talks changes.
+6. **Sub-task 1: readings on the final code.** Branch nightly 48716107256 and weekly 48716110469 (b08fd35, the step of decision 3 and the keys of decision 4) against `main`'s nightly 48479220388 and weekly 48479223395 (acc561a). Seeds 1-10 unless noted; seeds 11-40 run locally on both checkouts where a guard missed on the branch only (rule 4).
+
+   | Target | `main` | M67 | Band | Verdict |
+   | --- | --- | --- | --- | --- |
+   | T2 wins per strategy | research_heavy 5 | research_heavy 6 | each <= 6 | met |
+   | V1 most wins | 6 (known) | 6 | <= 5 | carried, v8 |
+   | V1 strategies with a win, seeds 1-30 | 4 | 3 | >= 4 | carried, v8 (decision 7) |
+   | V2 ARR ratio (local) | 1.40x | 1.30x | 1.0-1.4x | met |
+   | V2.wins | 6 (known) | 6 | <= 4 | carried, v8 |
+   | V3.margin | known | in band | -1 pt or more | met |
+   | V3.ai, I1 | known | -0.1, -0.1 pts | +3 to +10 | carried, v8 |
+   | V4.T1.1 (seeds 1-10, 11-20, 21-30) | 0.81, 0.92, 0.75x | 0.89, 0.91, 0.79x | 0.90-1.40x | carried at `main`'s 0.75x |
+   | V4.T1.3 | 0.89x (known) | 0.99-1.03x | 0.90-1.40x | met |
+   | V4.T2 | 3, 3, 6 | 6, 3, 6 | <= 4 | new row, v8 (rule 3) |
+   | V5.T1.cloud_first, worst shard | 0.69x | 0.71x | 0.90-1.40x | new row at 0.69x (rule 3) |
+   | V5.T1.space_and_defence, worst shard | 0.88x | 0.88x | 0.90-1.40x | carried at 0.88x (rule 3) |
+   | V5.T1.life_sciences, worst shard | 0.85x | 1.03x | 0.90-1.40x | met |
+   | V5.T1.ev_integrator | 0.78-0.87x | 0.77-0.93x | 0.90-1.40x | carried, v8 |
+   | M13b T1 / stage 3 / T5 | 9 / 10 / 6 | 8 / 10 / 7 | >= 7 | met |
+   | M13b T3 (seeds 11-40) | +25 (+20.9) pts | -3 (+26.9) pts | >= +10 | seed luck, new row (rule 4) |
+   | M17 T3 smallest gap (seeds 11-40) | 3.04 (0.34) pts | 2.93 (0.33) pts | >= 3 | seed luck, new row (rules 3 and 4) |
+   | M24 T3 blitzscale (seeds 11-40) | 6/10 (18/30) | 4/10 (17/30) | >= 6/10 | seed luck, new row (rule 4) |
+   | M51 T1 ev_maker | 9/10 | 9/10 | 3-8 | new row, v8 (rule 3) |
+   | M51 T2 hard_rivals | known | a 10.6% drop | >= 10% | met |
+   | M52 2100 economy | 261-334x | 1,486-1,655x | >= 1,000x | met |
+   | M31 T3 own store | known | 6.7% | >= 5% | met |
+   | M63 T1-T5 | met | met (T3 x1.52) | 68.9 | holds |
+   | M62 67.8, M65 tutorial guard | met | met | | hold |
+   | M28 history, M50b's 2000 world, M43a's bands | met | met | | history holds (M43a in `make check`) |
+
+   Also met on the branch after the step's narrowing and decision 4: M8 support, M11 21.8 T2 to T5, M27 40.10 T1, M10d. The fixtures played through `Game.turn` (M30, M32 history, M37 before 2040, M45, M50b identity) differ from the first month the step acts, as intended; decision 8 re-records them.
+7. **Every row closed or carried (sub-task 6), owner `v8`.** The roadmap gains a Phase 7 (v8) table whose one row, "v8", owns every known miss until Reece schedules v8's milestones; `test_known_misses.py`'s roadmap reader accepts it, and M66 and M67 are marked done. Closed: M13b.T1, M13b.stage3, M13b.T5, V4.T1.3, V3.margin, M31.T3, M51.T2.hard_rivals, M52.economy_2100. Carried with their readings, bounds unchanged: V3.ai, I1, V4.T4, M22.T2.variant, V5.T1.ev_integrator, M50.T2.rounds and failures, M54.T5, M51.T2.no_acquisitions and no_automation, V1, V2.wins, M46.listed_capital, M17.T5, M19.T1, M21.T3. Bounds moved to `main`'s worst printed shard because `main` itself reads worse than the old bound (Reece, 2026-12-11, "v8 rows at worst reading"): V4.T1.1 0.333 -> 0.405 (0.745x) and V5.T1.space_and_defence 0.255 -> 0.275 (0.875x). These two are the only bounds that moved outward; each is red on `main` at that reading. New rows, each at its reading or `main`'s worst printed shard: V1.30 (Reece, 2026-12-12: 3 strategies with a win against `main`'s 4; the step lowers integrator's median founder value 5.1% and raises research_heavy's 3.2%, and dropping any one part of the step only reshuffles single seeds), V4.T2 (6), V5.T1.cloud_first (0.685x), M51.T1.ev_maker (9 of 10), M13b.T3 (-3.3 points), M17.T3 (2.93 points), M24.T3 (4 of 10). To judge them, M51 target 1, M13b T3, M17 T3 and M24 T3 become readings judged against the list (as M67r-A did for M13b's other targets), and V1's 30-seed clause becomes its own target, `V1.30`, with a score, so V1's 10-seed bound cannot cover it.
+8. **Fixtures re-recorded for the v7 sensible player** (an intentional result change; CHANGELOG): M30's state cache, M32's history to 2025, M37's pre-2040 reference and M45's dynasty digests on CI (weekly 48919282031, `record-fixture`), and M50b's 2008/2010 identity digests locally (`m50b.identity_write`). History to 2025 holds without re-recording: M28's history and M50b's 2000 world pass in nightly 48716107256, and M43a's bands in `make check`. `main` (M60c, M66) merged into the branch at 5f3003e before recording; PM note point 4: merged only after `m60c-done` existed.
 
 ## Follow-ups
 
-(filled in by the session)
+- v8's balance pass owns every row in `known_misses.py`; V1.30 and V2.wins share one cause (the sensible player favours research_heavy's retention of researchers), and V4.T1.1 and V5.T1.cloud_first are red on `main` at their bounds.
+- `tools/m50b_identity.py` named in `m50b.py`'s docstring does not exist; the fixture is written with `m50b.identity_write(m50b.identity_hashes(4))`.
+- The S2 worker-minutes row (197.5 on CI against < 140) is printed, not gated, and also misses on `main` (153-160).
