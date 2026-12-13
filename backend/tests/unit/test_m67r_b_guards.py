@@ -20,7 +20,7 @@ def test_a_miss_exits_1_and_a_known_miss_or_a_met_target_0() -> None:
     missed = Row("2", "x", "0", ">= 1", False)
     assert exit_code(table([met])) == 0
     assert exit_code(table([met, missed])) == 1
-    assert exit_code(table([Row("V4.T4", "gap", "+0", ">= 12", False, score=0.0)])) == 0
+    assert exit_code(table([Row("I1", "gap", "-0.5", "+3 to +10", False, score=0.005)])) == 0
     assert exit_code("M62.T2           MISS  a price war on 3 of 10 seeds") == 1
     assert exit_code("gross margin (>= 4): MISSED") == 1
     assert exit_code("| 2039 | 12% | pass |") == 0
@@ -40,6 +40,7 @@ def test_each_target_tool_returns_its_exit_code(name: str) -> None:
 
 
 def test_the_xfail_message_carries_each_reading() -> None:
-    text = known_text([Reading("V4.T4", False, 0.0), Reading("M50.T2.rounds", False, 0.474)])
-    assert "V4.T4 score 0.000 (bound 0)" in text and "M50.T2.rounds score 0.474" in text
-    assert known_text([Reading("V4.T4", True, -24.0)]) == ""
+    # M68: I1 in place of V4.T4, closed (+68 months)
+    text = known_text([Reading("I1", False, 0.005), Reading("M50.T2.rounds", False, 0.474)])
+    assert "I1 score 0.005 (bound 0.01)" in text and "M50.T2.rounds score 0.474" in text
+    assert known_text([Reading("I1", True, -0.04)]) == ""
