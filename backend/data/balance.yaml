@@ -2104,7 +2104,7 @@ power:
     take_or_pay: 0.7 # share of an untaken month's volume still paid (33.3's 70%)
     max_share: 1.5 # a PPA's volume at most this x the company's regional demand when signed (A)
   queue: # 46.3: grid interconnection queues
-    min_mw: 20 # a data centre or fab drawing more than this joins its region's queue (A: utilities' large-load thresholds)
+    min_mw: 10 # a data centre or fab drawing more than this joins its region's queue (A: utilities' large-load thresholds; M68: 20 before, under which no steady cloud company's data centre (2.5-10 MW) ever queued, so power never bound: V4.T4 +0 months on every shard. At 10 a 2,000-CU centre queues: V4.T4 +38 and +64 months on seeds 1-2)
     min_share: 0.5 # no connection before half the median wait; then a monthly hazard sets the median (A)
     shown: [0.7, 1.5] # the screen shows the wait as this range x the region's median (46.9: ranges)
     growth: 12.0 # after 2025 the median grows by this x the region's yearly load growth a year (A: QU25's lengthening with load)
