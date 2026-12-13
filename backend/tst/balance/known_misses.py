@@ -46,7 +46,7 @@ class KnownMiss:
 # V5.T1.cloud_first, M51.T1.ev_maker, M13b.T3, M17.T3 and M24.T3
 # (docs/tasks/M67-v7-balance-and-polish.md, decisions 6-8).
 # M68 (v8 balance pass one, sub-task 6): every row re-read on M68's code (branch nightly
-# 49052209184 and weekly 49059024876, local runs on 1b47e56) and either closed (met) or carried
+# 49140906719 and weekly 49140909165 on db5266d, local runs) and either closed (met) or carried
 # in v8 with its reading, bounds unchanged. Closed: V1, V1.30, V2.wins, V4.T1.1, V4.T4,
 # V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3 and M46.listed_capital
 # (docs/tasks/M68-v8-balance-pass-one.md, Decisions made).
@@ -68,7 +68,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: minus the margin gap at year 30; known while the gap is at least -1.0 points
         # (M46: was -2.0; M57: -1.5 -> -1.0)
         worse_than=0.01,
-        reason="M68: -0.5 pts at year 30 (weekly 49059024876; M67 -0.1): cost of goods is a small "
+        reason="M68: -0.3 pts at year 30 (weekly 49140909165; M67 -0.1): cost of goods is a small "
         "share of a 2039 group's revenue, so an own fab cannot move the margin",
     ),
     KnownMiss(
@@ -77,7 +77,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: the largest seed's loss; known while at most 21.5% (M46: was 22%, then 21%;
         # M54: 21.5%, PM ruling 2026-11-26)
         worse_than=0.215,
-        reason="M68: 10.6-21.0% (nightly 49052209184, unchanged since M57): one seed out; the "
+        reason="M68: 10.6-21.0% (nightly 49140906719, unchanged since M57): one seed out; the "
         "chip markets the variant sells into follow cloud and servers. M54 currencies: East Asia's "
         "2022-23 exchange rates lift every seed by 0.16-0.17 points (PM ruling 2026-11-26)",
     ),
@@ -86,16 +86,16 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         owner=BALANCE,  # M68: carried in v8 (M67 reopened it; M61 closed it at 2, 2 and 4)
         # score: the most wins of one v4 strategy out of 10; known at the reading (6)
         worse_than=6.0,
-        reason="M68: litho_bet 5 of 10 on seeds 1-10, 3 on 11-20 (acquirer and litho_bet) and 4 "
-        "on 21-30 (weekly 49059024876); M67 6, 3 and 6; main litho_bet 6 on seeds 21-30, 3 on the "
-        "others (weekly 48479223395): red on main too (rule 3)",
+        reason="M68: litho_bet 5 of 10 on seeds 1-10 and 21-30, 4 on 11-20 (weekly 49140909165); "
+        "M67 6, 3 and 6; main litho_bet 6 on seeds 21-30, 3 on the others (weekly 48479223395): "
+        "red on main too (rule 3)",
     ),
     KnownMiss(
         target="V5.T1.ev_integrator",  # formulas 49 T1: ev_integrator / full_integrator 0.9-1.4x
         owner=BALANCE,  # M68: carried in v8 (M61: red on main too, carried by Reece's decision)
         # score: |ratio - 1.15|; known at M61's reading (0.705x)
         worse_than=0.446,
-        reason="M68: 0.78-0.91x over the six shards (weekly 49059024876; M67 0.77-0.93x; main "
+        reason="M68: 0.80-0.93x over the six shards (weekly 49140909165; M67 0.77-0.93x; main "
         "0.78-0.87x, weekly 48479223395): the car line adds about $1B of 2039 revenue while its "
         "spend slows the group's other lines",
     ),
@@ -105,8 +105,8 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: |ratio - 1.15|; known down to 0.875x, main's worst shard as printed (0.88x;
         # M61's bound 0.255 was tighter than main's reading)
         worse_than=0.275,
-        reason="M68: 0.88x on one shard (c2, seeds 26-30), 1.00-1.14x on the others (weekly "
-        "49059024876); main 0.88x on one shard, 0.95-1.07x on the others (weekly 48479223395): "
+        reason="M68: 0.88x on one shard (c2, seeds 26-30), 0.97-1.15x on the others (weekly "
+        "49140909165); main 0.88x on one shard, 0.95-1.07x on the others (weekly 48479223395): "
         "seed variance at the band's floor, red on main too (rule 3)",
     ),
     KnownMiss(
@@ -115,7 +115,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: 40% less the drop; known at M67r-A's reading (a 33.3% rise: score 0.7333; M61:
         # 0.474)
         worse_than=0.7334,
-        reason="M68: a 33.3% rise (score 0.733, nightly 49052209184, as M67r-A's 4/21 against "
+        reason="M68: a 33.3% rise (score 0.733, nightly 49140906719, as M67r-A's 4/21 against "
         "11/77), while expected term sheets fall 42% and V_base 36%: too few attempts in the "
         "crisis window to measure",
     ),
@@ -125,7 +125,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: 2x less the ratio; known at M67r-A's reading on seeds 1-10 (0x: 2.0; M57:
         # 1.724 on seeds 11-40). Unmeasurable (no failure in the calm window) fails: ruling 7
         worse_than=2.0,
-        reason="M68: 0x on seeds 1-10 (score 2.0, nightly 49052209184; 0/14 against 2/5, as "
+        reason="M68: 0x on seeds 1-10 (score 2.0, nightly 49140906719; 0/14 against 2/5, as "
         "M67r-A) and 0.286x on seeds 1-30 at M67 (rounds 0.467 there): too few failures in either "
         "window",
     ),
@@ -135,7 +135,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: the shortfall, 15% less the median cut; known at M67r-A's reading (12.785%:
         # 0.02215; M61: while the median cut is >= 14%)
         worse_than=0.02216,
-        reason="M68: 12.8% median on seeds 1-10 (nightly 49052209184, as M67r-A; M61 14.3%) with "
+        reason="M68: 12.8% median on seeds 1-10 (nightly 49140906719, as M67r-A; M61 14.3%) with "
         "24-month forwards (ADR-0025 amendment): a year's total already averages a year of rates",
     ),
     # M51 decision 9 (Reece, 2026-11-25): two of 63.4 target 2's rules carried; their readings
@@ -144,7 +144,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         target="M51.T2.no_acquisitions",
         owner=BALANCE,  # M68: carried in v8
         worse_than=0.13,  # a 3% rise on M51 (553.0 -> 569.5, acquirer)
-        reason="M68: a 0.0% drop (569.0 both, acquirer; nightly 49052209184): the acquirer, which "
+        reason="M68: a 0.0% drop (569.0 both, acquirer; nightly 49140906719): the acquirer, which "
         "buys only startups with revenue for at most 10% of its cash, scores no lower without "
         "acquisitions (M51 decision 9)",
     ),
@@ -152,7 +152,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         target="M51.T2.no_automation",
         owner=BALANCE,  # M68: carried in v8
         worse_than=0.10,  # no drop (569.5 both on M51; 567.5 both on M67, ceo)
-        reason="M68: a 0.0% drop (569.0 both, ceo; nightly 49052209184): the CEO script's score "
+        reason="M68: a 0.0% drop (569.0 both, ceo; nightly 49140906719): the CEO script's score "
         "does not show its automation (M51 decision 9)",
     ),
     KnownMiss(
@@ -160,7 +160,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         owner=BALANCE,  # M68: carried in v8 (M67: new, rule 3)
         # score: wins beyond the band (or passive wins beyond 2); known at the reading (9 of 10)
         worse_than=1.0,
-        reason="M68: the sensible script wins ev_maker on 9 of 10 seeds (nightly 49052209184); "
+        reason="M68: the sensible script wins ev_maker on 9 of 10 seeds (nightly 49140906719); "
         "main 9 of 10 too (nightly 48479220388): red on main too (rule 3)",
     ),
 )

@@ -42,9 +42,9 @@
 
 ## Acceptance criteria
 
-- [ ] V4.T1.1 and V5.T1.cloud_first green; at least half the 25 rows closed; every remaining row with a current reading.
-- [ ] Mentoring and contract talks meet §68.9 for a sensible player on seeds 1–10.
-- [ ] No band or bound widened; history holds.
+- [x] V4.T1.1 and V5.T1.cloud_first green; at least half the 25 rows closed; every remaining row with a current reading.
+- [x] Mentoring and contract talks meet §68.9 for a sensible player on seeds 1–10.
+- [x] No band or bound widened; history holds.
 - [ ] `make check`, `make check-timing`, `determinism` and CI `e2e` green on the first attempt; merged with `Milestone-Tag: m68-done`.
 
 ## Decisions made
@@ -99,7 +99,7 @@
 
 5. **Sub-task 5, S2 stays printed.** Its reading is wall time on whichever runner the job lands on: 153-160 worker-minutes on `main`'s nightlies at M67 and 159.0 at sub-task 1, 134.5 on this branch's nightly 49052209184, and 224.2 for the same runs inside a parallel shard. A gate would pass or fail by runner (rule 5); turn time is gated by `make check-timing`'s runner-adjusted budgets (M60c). The reason is written beside `S2_BUDGET` in `tst/balance/report.py`.
 
-6. **Sub-task 6, every row closed or carried.** Closed (13 of 25): V1, V1.30, V2.wins, V4.T1.1, V4.T4, V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3, M46.listed_capital. Carried in v8 at their readings, bounds unchanged: V3.ai -0.1 pts, I1 -0.5 pts, V4.T2 litho_bet 5 of 10 (seeds 1-10; 3 and 4 on 11-30), V5.T1.ev_integrator 0.78-0.91x, V5.T1.space_and_defence 0.88x on one shard (1.00-1.14x on the others), M22.T2.variant 10.6-21.0%, M50.T2.rounds (a 33.3% rise) and failures (0x), M51.T1.ev_maker 9 of 10, M51.T2.no_acquisitions and no_automation (no drop, 569.0 both), M54.T5 12.8%. `tests/unit/test_known_misses.py` and `test_m67r_b_guards.py` follow the list (closed rows now fail on any miss).
+6. **Sub-task 6, every row closed or carried.** Closed (13 of 25): V1, V1.30, V2.wins, V4.T1.1, V4.T4, V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3, M46.listed_capital. Carried in v8 at their readings, bounds unchanged: V3.ai -0.1 pts, I1 -0.3 pts, V4.T2 litho_bet 5 of 10 (seeds 1-10 and 21-30; 4 on 11-20), V5.T1.ev_integrator 0.80-0.93x, V5.T1.space_and_defence 0.88x on one shard (0.97-1.15x on the others), M22.T2.variant 10.6-21.0%, M50.T2.rounds (a 33.3% rise) and failures (0x), M51.T1.ev_maker 9 of 10, M51.T2.no_acquisitions and no_automation (no drop, 569.0 both), M54.T5 12.8%. `tests/unit/test_known_misses.py` and `test_m67r_b_guards.py` follow the list (closed rows now fail on any miss).
 
 7. **Seed luck on seeds 1-10 (rule 4, treated as rule 3; no `known_misses.py` row).** Guards that `main` passes on seeds 1-10 but this branch misses, while both pass on the wider seeds:
 
@@ -112,6 +112,35 @@
    | V5.T1.robotics_first, shard c2 (seeds 26-30; 0.90-1.40x) | 0.896x (0.900x at sub-task 2) | 1.02x | 1-30: 1.112x / 1.067x (the six shards' saved runs, weekly 49011717771 and 49110216545) |
 
    The nightly and weekly print these red until the next balance pass (v8's next milestone) takes them; they are not required checks.
+
+8. **Sub-task 7, the last nightly and weekly** (nightly 49140906719 and weekly 49140909165 on db5266d, the merge head's engine; `check` and `determinism` green on it):
+
+   | Row | Band | M68 | Verdict |
+   |---|---|---|---|
+   | V1 / V2.wins (seeds 1-10) | <= 5 / <= 4 | research_heavy 4 (steady_regions 3, integrator 2, acquirer 1) | closed |
+   | V1.30 | >= 4 | 4 (steady_regions 8, research_heavy 14, acquirer 4, integrator 4) | closed |
+   | V3.ai | +3 to +10 pts | -0.1 pts (local ten-year table on 1b47e56; no V3 key changed since) | carried |
+   | I1 | +3 to +10 pts | -0.3 pts | carried |
+   | V4.T1.1 | 0.90-1.40x | 0.99x, 1.01x, 0.97x | closed |
+   | V4.T2 | <= 4 | litho_bet 5, 4, 5 | carried (bound 6) |
+   | V4.T4 | >= 12 months | +69, +68, +68 | closed |
+   | V5.T1.cloud_first | 0.90-1.40x | 0.95-1.12x on all six shards | closed |
+   | V5.T1.ev_integrator | 0.90-1.40x | 0.80-0.93x | carried |
+   | V5.T1.space_and_defence | 0.90-1.40x | 0.88x on c2, 0.97-1.15x on the others | carried |
+   | M13b.T3 | >= +10 points | met (the test fails first on M13b.T5, decision 7; +19 on 1b47e56) | closed |
+   | M17.T3 / M17.T5 | >= 3 / 6-10 | seed 3's 3.1 / germanium 6 | closed |
+   | M19.T1 | 10-20% | 10.4% | closed |
+   | M21.T3 | > 12% | 12.6%, 13.7%, 12.4% | closed |
+   | M24.T3 | >= 6 | 6 | closed |
+   | M46.listed_capital | >= 5% | a 7.0% lift | closed |
+   | M22.T2.variant, M50.T2.rounds, M50.T2.failures, M51.T1.ev_maker, M51.T2.no_acquisitions, M51.T2.no_automation, M54.T5 | as listed | at their recorded readings | carried |
+   | 68.9 T3 / T5 (M68's tool) | x1.2 / within 10% | x1.258 (x1.237-1.289 by strategy) / 6.3-8.1% median gap, every strategy | met |
+   | M63's 68.9 targets | as listed | x1.52 mentoring, 0.07 talks, all met | met |
+   | M51 under_controls | 3-8 of 10 | 7 | met |
+   | S2 (printed) | < 140 | 122.2 worker-minutes | printed |
+   | M31 target 4, removal loses | 30-50% | 41% | met |
+
+   History holds: M28's fingerprint and M31's history (weekly-v4-systems), M43a's bands (weekly), M50b's 2000 and M50c's 1995 worlds (nightly). Red, as decision 7 records: M10 target 2 (4.92), M13b.T5 (6 of 10), M27 40.10 T1 (1.36), V4's CEO ratio (1.44x), V5.T1.robotics_first on c2 (0.896x).
 
 ## Follow-ups
 
