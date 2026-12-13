@@ -372,3 +372,32 @@ historical:
     goal: { kind: solvent_margin, text: "Positive cash flow by the end of 2003, without going bankrupt" }
     deadline: [2003, 12]
     sensible_wins: 10 # M50b: the sensible script's wins on seeds 1-10 (tst/balance/m50b.py; above M51's 3-8, a recorded decision)
+
+  - key: cash_out_before_the_crash
+    label: Cash out before the crash
+    description: >-
+      January 1998. A web developer-tools company riding the boom, growing fast and losing
+      money. Take it public before the NASDAQ peaks in March 2000, then make the money last
+      through the bust.
+    year: 1998
+    background: funded_spinout
+    cash_dollars: 10000000 # M50c (60.10): tuned with M51's method (tst/balance/m50c.py)
+    stage: 3
+    staff:
+      - { role: software_engineer, level: mid, count: 40 }
+      - { role: software_engineer, level: senior, count: 10 }
+      - { role: product_manager, level: mid, count: 5 }
+      - { role: sales_representative, level: mid, count: 20 }
+      - { role: account_executive, level: senior, count: 8 }
+      - { role: marketer, level: mid, count: 10 }
+      - { role: finance_manager, level: mid, count: 2 }
+    products:
+      - name: Weblyx
+        category: dev_tools
+        quality: 60
+        features: 150
+        brand: 35
+        segments: { smb: { price_dollars: 200, customers: 1150 }, mid_market: { price_dollars: 1500, customers: 230 }, enterprise: { price_dollars: 8000, customers: 30 } }
+    goal: { kind: listed_solvent, by: [2000, 2], text: "Listed before March 2000, and still solvent in December 2002" }
+    deadline: [2002, 12]
+    sensible_wins: 7 # M50c: the sensible script's wins on seeds 1-10 (tst/balance/m50c.py)

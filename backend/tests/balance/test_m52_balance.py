@@ -26,7 +26,7 @@ def _jobs() -> int:
 def test_66_4_target_2_every_scenario_round_trips() -> None:
     runs = m52.round_trips(workers=_jobs())
     bad = [r for r in runs if not r.identical]
-    assert len(runs) == 12 * len(m52.SEEDS)  # M61: M50b added survive_the_bust (12 scenarios)
+    assert len(runs) == 13 * len(m52.SEEDS)  # M61: M50b survive_the_bust (12); M50c cash_out (13)
     assert bad == [], bad
 
 

@@ -8,6 +8,8 @@ import { answerBlocking, continueMonth } from './helpers.ts';
 // its reason; (c) the result appears as a best result on the Scenarios screen, kept in the
 // app-wide results file rather than the save. (a) and (c) run in order.
 
+// M50c: the row's own title, so "Cash out before the crash" is not a second match
+const THE_CRASH = /^The crash/;
 const stamp = Date.now();
 
 function tool(script: string, args: string[]): string {
@@ -37,7 +39,7 @@ test.describe.serial('the crash', () => {
     test.setTimeout(150_000);
     await page.goto('/');
     await page.getByTestId('scenarios-link').click();
-    await expect(page.getByTestId('scenario-row').filter({ hasText: 'The crash' })).toBeVisible();
+    await expect(page.getByTestId('scenario-row').filter({ hasText: THE_CRASH })).toBeVisible();
     await page.getByTestId('scenario-play-the_crash').click();
     await expect(page.getByTestId('historical-the_crash')).toHaveAttribute('aria-pressed', 'true');
     const save = await startNew(page, company);
@@ -58,7 +60,7 @@ test.describe.serial('the crash', () => {
     const best = page.getByTestId('scenario-best-the_crash');
     await expect(best).toBeVisible();
     await expect(best).toContainText(/Lost|Won/);
-    await expect(page.getByTestId('scenario-row').filter({ hasText: 'The crash' })).toContainText(
+    await expect(page.getByTestId('scenario-row').filter({ hasText: THE_CRASH })).toContainText(
       /hard|medium|easy/,
     );
   });

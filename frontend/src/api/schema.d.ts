@@ -15699,7 +15699,7 @@ export interface components {
             };
         };
         /** @enum {string} */
-        GoalKind: "arr" | "customers" | "solvent_margin" | "unit_share" | "profit_no_down_round" | "solvent_series" | "platform_share" | "vehicles_year" | "fab_catch_up" | "node_volume" | "family_succession" | "tutorial";
+        GoalKind: "arr" | "customers" | "solvent_margin" | "unit_share" | "profit_no_down_round" | "solvent_series" | "platform_share" | "vehicles_year" | "fab_catch_up" | "node_volume" | "family_succession" | "listed_solvent" | "tutorial";
         /** GoalSpec */
         GoalSpec: {
             kind: components["schemas"]["GoalKind"];
@@ -15731,6 +15731,11 @@ export interface components {
             node?: string | null;
             /** Node Gap */
             node_gap?: number | null;
+            /** By */
+            by?: [
+                number,
+                number
+            ] | null;
         };
         /** GovBuyerOut */
         GovBuyerOut: {
