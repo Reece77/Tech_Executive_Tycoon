@@ -751,3 +751,22 @@ The balance scripts play v7's sensible player (`tst/balance/sensible.py`): contr
 | M13b T1 / T5 / stage 3 | 9 / 6 / 10 of 10 | 8 / 7 / 10 of 10 | >= 7 |
 
 Known misses after M67 (`known_misses.py`, all owned by v8; the brief's decisions 6-8). Closed: M13b.T1, M13b.stage3, M13b.T5, V4.T1.3 (0.99-1.03x), V3.margin, M31.T3 (6.7%), M51.T2.hard_rivals (a 10.6% drop), M52.economy_2100. Carried at their readings: V3.ai -0.1 pts, I1 -0.1 pts, V4.T4 +0 months, M22.T2.variant 10.6-21.0%, V5.T1.ev_integrator 0.77-0.93x, M50.T2.rounds (a 33.3% rise) and failures (0x), M54.T5 12.8%, M51.T2.no_acquisitions and no_automation (no drop), V1 and V2.wins (research_heavy 6 of 10), M46.listed_capital (a 4.5% lift), M17.T5 (germanium 5/10), M19.T1 9.76%, M21.T3 11.36%. Bounds at `main`'s worst printed shard, where `main` reads worse than the earlier bound (Reece, 2026-12-11): V4.T1.1 0.75x, V5.T1.space_and_defence 0.88x. New: V1.30 (3 strategies; Reece, 2026-12-12), V4.T2 (litho_bet 6 of 10, as `main`), V5.T1.cloud_first (`main`'s 0.69x; branch 0.71x), M51.T1.ev_maker (9 of 10, as `main`; 24/30 on seeds 11-40 at M67r-A), and seed luck on seeds 1-10 that passes or matches `main` on 11-40: M13b.T3 (-3 points; +26.9 on 11-40, `main` +20.9), M17.T3 (seed 3's 2.93 points; `main` itself misses on 11-40), M24.T3 (blitzscale 4 of 10; 17/30 on 11-40, `main` 18/30).
+
+## M68: v8 balance pass one
+
+The sensible player complies with a store removal the month it shows and spends no marketing on an operating system; mentoring and contract-talk keys meet 68.9; power's queue threshold (10 MW) makes grid power bind; mines, fabs and commodities tuned to their own targets (the brief's decisions 2-5).
+
+| Target | `main` | M68 | Band |
+| --- | --- | --- | --- |
+| V4.T1.1 platform_owner / devices_regions (seeds 1-10, 11-20, 21-30) | 0.89x, 0.91x, 0.79x | 1.02x, 1.05x, 0.98x | 0.90-1.40x |
+| V5.T1.cloud_first (six shards) | 0.71-1.09x | 0.95-1.12x | 0.90-1.40x |
+| V4.T4 months earlier (three shards) | +0, +0, +0 | +69, +68, +68 | >= 12 |
+| V1 most wins / V2.wins (seeds 1-10) | research_heavy 6 | research_heavy 4 | <= 5 / <= 4 |
+| V1 strategies with a win over 30 seeds | 3 | 4 | >= 4 |
+| 68.9 T3 mentoring pairs' growth (seeds 1-10) | x1.06 | x1.26 | >= x1.2 |
+| 68.9 T5 talks' median gap to market value, every strategy | 9-10% | 6.3-8.1% | within 10% |
+| M19 T1 median mine IRR | 9.8% | 10.9% | 10-20% |
+| M21 T3 IRR at 80% use, lowest seed | 11.4% | 12.4% | > 12% |
+| M17 T3 hedge, lowest seed / T5 germanium | 2.9 / 5 of 10 | 3.1 / 6 of 10 | >= 3 / 6-10 |
+
+Known misses after M68 (`known_misses.py`, all carried in v8 at their readings, bounds unchanged; the brief's decision 6). Closed: V1, V1.30, V2.wins, V4.T1.1, V4.T4, V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3, M46.listed_capital. Carried: V3.ai -0.1 pts, I1 -0.5 pts, V4.T2 (litho_bet 5 of 10), V5.T1.ev_integrator 0.78-0.91x, V5.T1.space_and_defence (0.88x on one shard), M22.T2.variant 10.6-21.0%, M50.T2.rounds and failures, M51.T1.ev_maker (9 of 10), M51.T2.no_acquisitions and no_automation, M54.T5 12.8%. Seed luck on seeds 1-10 that passes on the wider seeds for `main` and M68 alike, no row (rule 4): M27 40.10 T1 1.36, M10 target 2 4.92 points, M13b.T5 6 of 10, V4's CEO ratio 1.44x, V5.T1.robotics_first 0.896x on shard c2 (1.067x over seeds 1-30; the brief's decision 7). S2 stays printed (decision 5).

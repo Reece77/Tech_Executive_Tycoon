@@ -36,6 +36,11 @@ E3_MONTHS: Final = 24
 # M12r measured 50-52 worker-minutes on CI on main and its branch alike; 52 plus 25%).
 # M15a re-set 65 -> 140 (product manager's rule above): the runner plays nine strategies, not
 # four; CI's nightly measured 112.2 worker-minutes on the final head (2026-11-07), plus 25%.
+# M68 (sub-task 5): S2 stays printed (Row.gate False), not gated. Its reading is wall time on
+# whichever runner the job lands on: M67's engine read 153-160 worker-minutes on main's nightlies
+# and 197.5 on its branch, M68's 134.5, and the same run reads 224.2 inside a parallel shard.
+# Gating it would pass or fail the nightly by runner, which CLAUDE.md section 9 rule 5 forbids;
+# turn time is gated by `make check-timing`'s runner-adjusted budgets (M60c) instead.
 S2_BUDGET: Final = 140.0
 STARTUP_YEARS_MONTHS: Final = 60  # T7: alive five years after founding
 EARLY_LEAVE_MONTHS: Final = 12  # T6

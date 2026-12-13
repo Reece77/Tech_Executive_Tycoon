@@ -271,6 +271,10 @@
   "s": 1132.27,
   "cpu": 4353.76
  },
+ "tests/balance/test_m68_balance.py::test_68_9_sensible_mentoring_and_talks": {
+  "s": 2400.0,
+  "cpu": 9200.0
+ },
  "tests/balance/test_m8_balance.py::test_m8_target[blitz]": {
   "s": 677.74,
   "cpu": 2182.3

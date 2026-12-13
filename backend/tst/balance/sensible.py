@@ -17,6 +17,10 @@ a step the rules refuse (no energy, no cash) is simply not taken that month.
 - **Price wars (67.4):** while a rival's price war runs against one of the player's segments,
   the player meets it part way: its price at the rival's, but at most `WAR_CUT` below the
   price it held when the war began; the script's own pricing takes over when the war ends.
+- **Store removals (44.5, M68):** an app a store has removed is complied with from the
+  Platforms screen the month it shows as removed: the answer `Game.turn` already gives the
+  removal's critical event, without waiting for the event, which can queue behind other
+  critical events for many months (M46's slot) while the app stays off the store.
 - **Allies (67.5):** no script makes a hostile bid or a poach search (the moves 67.5 scores as
   hostile), so none needs a rule against allies (M67 decision: recorded, no change).
 
@@ -45,6 +49,7 @@ KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
 MENTOR_MARGIN: Final = 2.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
 NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
+NO_COMPLYING: Final = "no_complying"  # a `Game.notes` key: the step leaves store removals be
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
 LABEL_RANK: Final = ("close", "good", "neutral", "strained")
@@ -53,11 +58,38 @@ WAR_CUT: Final = 0.10  # the largest cut below the pre-war price a script makes 
 
 def step(game: Game) -> None:
     """The month's sensible-player moves, after the script's own."""
+    store_removals(game)
     contract_talks(game)
     keep_promises(game)
     mentoring(game)
     one_to_ones(game)
     price_wars(game)
+
+
+# --- Store removals (44.5) ------------------------------------------------------------------
+
+
+def store_removals(game: Game) -> None:
+    """Comply at once with every removal of one of the group's apps (the module's docstring);
+    none while `NO_COMPLYING` is noted (a tool measuring a removal left standing: m31)."""
+    if game.notes.get(NO_COMPLYING):
+        return
+    from tst.balance.game import group_ids
+    from tst.sim.platforms.actions import ComplyListing
+
+    s = game.state
+    group = group_ids(s)
+    removed = sorted(
+        {
+            x.product_id
+            for x in s.platform_listings
+            if x.status == "removed"
+            and (p := s.product(x.product_id)) is not None
+            and p.company_id in group
+        }
+    )
+    for product_id in removed:
+        game.act(ComplyListing(game.founder_id, product_id))
 
 
 # --- Contract talks (68.6) -------------------------------------------------------------------
@@ -78,7 +110,26 @@ def _talk(game: Game, params: dict[str, object]) -> bool:
         return False
     neg = engine.open_negotiation(deal.ref, rng, game.state.turn, skill, persona, 0, b)
     terms = engine.skip_terms(neg, b.negotiation)
-    return game.act(deals.agreement(deal, terms, game.founder_id, deal.ref.terms[0].base))
+    v = _market_value(game, params)
+    if not game.act(deals.agreement(deal, terms, game.founder_id, deal.ref.terms[0].base)):
+        return False
+    game.talks.append((game.state.turn, str(params["occasion"]), terms[0], v))
+    return True
+
+
+def _market_value(game: Game, params: dict[str, object]) -> int:
+    """V (68.6) of the person a talk is with, before it closes (M68: the talks' fairness)."""
+    from tst.sim.people.contracts import market_value
+
+    s = game.state
+    pid = params.get("person_id")
+    if pid is None:
+        aid = params["approach_id"]
+        pid = next(a.person_id for a in s.approaches if a.id == aid)
+    assert isinstance(pid, int)
+    occasion = params["occasion"]
+    b, d = game.loaded.balance, game.loaded.game_data
+    return market_value(s, pid, occasion, False, b, d)  # type: ignore[arg-type]
 
 
 def contract_talks(game: Game) -> None:

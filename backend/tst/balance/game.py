@@ -66,6 +66,8 @@ class Game:
     # M15a: turn -> (revenue, operating result) cents, the month's whole P&L (V3's margin)
     pnl: dict[int, tuple[int, int]] = field(default_factory=dict)
     notes: dict[str, int] = field(default_factory=dict)  # M15a: a v2 script's own memory
+    # M68: the sensible step's closed contract talks, (turn, occasion, agreed salary, V) cents
+    talks: list[tuple[int, str, int, int]] = field(default_factory=list)
     # M23b: turn -> (revenue, operating result) cents of the player's whole group (the player
     # and its subsidiaries, intercompany sales and purchases eliminated: 31.6, ADR-0020)
     group_pnl: dict[int, tuple[int, int]] = field(default_factory=dict)
