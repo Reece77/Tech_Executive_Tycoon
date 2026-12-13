@@ -2341,14 +2341,14 @@ fab: # 38: fabs and process nodes (M21, v3 lane A). Nodes and rival foundries ar
     noise_sd: 0.005 # monthly yield noise (fraction), stream fab, key (1, facility_id)
     bounds: [0.05, 0.95]
   duv: { yield_mult: 0.85, cost_mult: 1.15 } # 7 nm's DUV route (38.1): yield and capex and running costs (dossier 4: N7 and SMIC N+2 by multipatterning)
-  fixed_share: 0.05 # fixed running cost a year as a share of capex: the staff beyond the lead engineers, maintenance, utilities, insurance (A; M21 tuning from 0.09 for 38.5 target 3: use decides); M68 from 0.06 for 38.5 target 3: 11.4% at 80% use on seed 3 before, 12.5% at 0.05, 50% use still under 1%
+  fixed_share: 0.06 # fixed running cost a year as a share of capex: the staff beyond the lead engineers, maintenance, utilities, insurance (A; M21 tuning from 0.09 for 38.5 target 3: use decides)
   materials: # a wafer start's materials (38.2): the substrate wafer and the gases and chemicals
     substrate_good: silicon_wafer # refining.goods key (M20's 300 mm wafer, at market price; M23a: a group wafer plant's own at its transfer price)
     chemicals_share: 0.08 # gases and chemicals a start, as a share of the node's wafer price at index 1 of the mix below (A)
     mix: { neon: 0.5, gallium: 0.25, germanium: 0.25 } # M17 commodities whose index moves them (38.2)
   power_mwh: { base: 0.6, per_generation: 0.2 } # MWh a wafer start: base + per_generation x the node's generation (65 nm = 0): 5 nm about 2 MWh (A; TSMC's ~1.5 MWh a wafer on average)
   slot: # 38.2: spare wafer starts sold as foundry slots
-    discount: 0.9 # x the node's market price (38.2)
+    discount: 0.93 # x the node's market price (38.2); M68 0.9 -> 0.93 for 38.5 target 3: 11.4% at 80% use on seed 3 before, 12.4% after (50% use and two nodes behind under 5%). fixed_share 0.05 did the same but took M51's under_controls to 9 of 10 (band 3-8); at 0.93 it reads 7
     take: 0.85 # share of spare starts rival designers buy in a normal month, x yield / mature yield x reliability (A); all of it in a shortage
   price_decay: 0.145 # a node's wafer price is (1 - this) for each generation it is further behind the edge than at its price month (dearer when nearer) (A; M21 tuning from 0.12 for 38.5 target 3: two nodes behind under 5%)
   median_lag_months: 36 # a chip category's median node is the newest whose first volume was this long ago (A; 38.4)

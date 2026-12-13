@@ -61,7 +61,7 @@ def test_the_list_after_m46() -> None:
         "M17.T3",  # seed 3's 3.1 points
         "M17.T5",  # germanium 6 of 10
         "M19.T1",  # a 10.9% median IRR
-        "M21.T3",  # 12.5% at 80% use on seed 3
+        "M21.T3",  # 12.4% at 80% use on seed 3
         "M24.T3",  # blitzscale 6 of 10
         "M46.listed_capital",  # a 7.0% lift
     ):
@@ -304,7 +304,7 @@ def test_m67r_a_rows() -> None:
         assert verdict(Reading(target, False, reading)) == "known", target
         assert reading <= bound < reading + 0.0001, target
     assert verdict(Reading("M13b.stage3", False, -6.0)) == "fail"  # M67: closed (10 of 10)
-    # M68: closed by its keys (germanium 6 of 10; 10.9% median IRR; 12.5% at 80% use)
+    # M68: closed by its keys (germanium 6 of 10; 10.9% median IRR; 12.4% at 80% use)
     assert verdict(Reading("M17.T5", False, 1.0)) == "fail"
     assert verdict(Reading("M19.T1", False, 0.002)) == "fail"
     assert verdict(Reading("M21.T3", False, 0.006)) == "fail"

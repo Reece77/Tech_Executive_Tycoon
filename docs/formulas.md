@@ -3052,7 +3052,7 @@ Reece's decision (2026-11-06): **named process nodes on their historical timelin
 - **EUV tools** are a market good (`euv_tools`, one supplier, ASML), allocated with a 2-year lead time in shortages; a 5 nm-and-below fab can't complete without its tools. M22 can restrict them.
 - **Yield learning:** a fab's yield on its node starts at `fab.yield_start` (0.35 at the leading edge, 0.7 for a node 3+ years old) and rises toward `fab.yield_mature` (0.9) with months of production, the company's `process` level over the node's requirement, and its fab engineers' skill (new role `fab_engineer`, existing skills).
 - **Costs:** depreciation (5 years), staff, power (the region's index; fabs are heavy users), materials (wafers from M20's market or the group at transfer price, gases, chemicals tied to M17's neon, gallium and germanium).
-- **Use:** the group's own chips first (§26: own-fab chips cost the fab's cost per good die instead of the foundry price), then **foundry sales**: spare wafer starts sell as slots in the foundry market at the node's market price × `fab.slot_discount` (0.9) to rival fabless designers, weighted by the fab's yield and reliability.
+- **Use:** the group's own chips first (§26: own-fab chips cost the fab's cost per good die instead of the foundry price), then **foundry sales**: spare wafer starts sell as slots in the foundry market at the node's market price × `fab.slot.discount` (0.93 from M68; 0.9 before) to rival fabless designers, weighted by the fab's yield and reliability.
 - **Node upgrades:** a fab can be converted to the next node at 60% of a new fab's capex if the company has the research level.
 
 ### 38.3 Rival foundries

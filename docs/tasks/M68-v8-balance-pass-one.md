@@ -93,7 +93,7 @@
 4. **Sub-task 4, the rest by system (own keys, rule 1).** Each from a local run of the target's own tool with only that system's keys changed, the other targets of the same tool re-read:
    - **power:** `power.queue.min_mw` 20 → 10. At 20 no steady cloud company's data centre (2.5-10 MW) ever queued, so power never bound (V4.T4 +0 months on every shard). At 10 a 2,000-CU centre (10.08 MW) queues: V4.T4 +69, +68, +68 months (weekly 49059024876; congested DCs 365-397 against 376-396). Closed. V4.T1.2 0.98x, 1.04x, 1.34x (in band).
    - **mines:** `mining.sustaining_share` 0.07 → 0.06: 35.6 target 1's median IRR 9.8% → 10.9% (10-20%); 35% below 5% (≥ 25%); copper's AISC $2.37/lb (1.5-3.0); targets 3-6 met. M19.T1 closed.
-   - **fabs:** `fab.fixed_share` 0.06 → 0.05: 38.5 target 3 at 80% use 11.6%, 12.6%, 11.4% → 12.6%, 13.6%, 12.5% (> 12%); at 50% use and two nodes behind at most 2.7% (< 5%); target 5's own fab 25.6-25.9% cheaper (10-30%). M21.T3 closed.
+   - **fabs:** `fab.slot.discount` 0.90 → 0.93 (slots sell nearer the node's market price): 38.5 target 3 at 80% use 11.6%, 12.6%, 11.4% → 12.6%, 13.7%, 12.4% (> 12%); at 50% use and two nodes behind at most 2.3% (< 5%); target 5's own fab 23.4-23.8% cheaper (10-30%). M21.T3 closed. `fab.fixed_share` 0.06 → 0.05 closed it too (12.5%), but the final nightly 49110213957 showed it took M51's `under_controls` scenario to 9 of 10 sensible wins (63.4 target 1: 3-8; `main` 6): cheaper running lets every seed's 7 nm fab pay. Back at 0.06 it reads 6, and with the slot discount 7 (a local run of the scenario's ten seeds), so the slot discount replaced it.
    - **commodities:** `commodity.mixes.device_bom.share` 0.033 → 0.035 and `commodity.shocks.supply_disruption.monthly` 0.003 → 0.005: 33.6 target 3's lowest seed 2.9 → 3.1 points (≥ 3), target 2's phone +7.3% → +7.8% (3-8%), target 5's germanium 5 → 6 of 10 seeds (every good 6-10; at 0.0035 germanium stayed at 5), the longest run above 3.0 21 months either way. M17.T3 and M17.T5 closed.
    - **met without a change of their own** (nightly 49052209184; a local M13b run on 1b47e56): M13b.T3 +19 points (+10), M24.T3 blitzscale 6 of 10 (≥ 6), M46.listed_capital a 7.0% lift (≥ 5%). Closed.
 
@@ -109,6 +109,7 @@
    | M10 target 2, debt saves dilution (≥ 5 points) | 4.92 | passes | 1-40: 6.2 / 5.9 |
    | M13b.T5 (≥ 7 of 10 seeds) | 6 | 7 | 11-40: 24 / 24 of 30 |
    | V4 ceo / steady_regions (0.85-1.4x) | 1.44x | 1.29x | 11-40: 1.28x / 1.23x |
+   | V5.T1.robotics_first, shard c2 (seeds 26-30; 0.90-1.40x) | 0.896x (0.900x at sub-task 2) | 1.02x | 1-30: 1.112x / 1.067x (the six shards' saved runs, weekly 49011717771 and 49110216545) |
 
    The nightly and weekly print these red until the next balance pass (v8's next milestone) takes them; they are not required checks.
 
