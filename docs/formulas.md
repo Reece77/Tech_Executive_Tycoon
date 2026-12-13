@@ -4346,7 +4346,7 @@ Reece's order: 1995 third (M50c), after 2008 and 2000.
 1. **History holds:** in a 1995 start, by January 2000, January 2008 and January 2010, category sizes and the named rivals' customers sit within 0.7–1.3× the 2000, 2008 and 2010 starts' (median, seeds 1–10).
 2. **The boom lifts:** on Cash out before the crash's company, the boom raiser (Series A and B as the boom allows, then the IPO) closes every round to March 2000 at a higher price than the one before, with no down round, on at least 7 of 10 seeds.
 3. **The bust bites:** on the same company, a plan that lists in 1999 while losing money (blitzscale's rounds and hiring, never cutting, no private round once listed) fails (bankrupt, founder removed, or insolvent) by the end of 2002 on at least 6 of 10 seeds.
-4. **A 1995 campaign plays:** to December 2024 on seeds 1–3 with no error, every month under 1,000 ms.
+4. **A 1995 campaign plays:** to December 2024 on seeds 1–3 with no error, every month under 1,000 ms, played by M50b's campaign founder (steady, cutting when short) with a developer-tools first product; a bankrupt founder ends a run early and is reported, as §60.7 target 3.
 5. **2000, 2008 and 2010 games unchanged:** golden snapshots, M30's state cache, M50b's identity fixture (2008 and 2010) and M50c's (2000 games, 120 months, seeds 1–3) identical to `main` before M50c.
 
 ## 61. Press conferences, interviews and one-to-ones (M49; v6)

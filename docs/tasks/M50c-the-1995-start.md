@@ -82,8 +82,8 @@ Readings (`uv run python -m tst.balance.m50c --report`, seeds 1-10; T4 alone, on
 | 1 named rivals' customers, January 2010 | 1.138x | 0.7-1.3x | ok |
 | 2 the boom raiser's rounds rise to March 2000 | 9/10 | >= 7/10 | ok (seed 2: its B priced below its A) |
 | 3 the loss-making lister fails by December 2002 | 0/10 | >= 6/10 | **carried** (decision 13) |
-| 4 1995 campaigns to December 2024, no error | T4_FULL | 3/3 | T4_OK |
-| 4 the slowest month, ms | T4_MS | < 1000 | T4_MSOK |
+| 4 1995 campaigns to December 2024, no error | no error on any run; seed 1 to December 2024, seeds 2 and 3 bankrupt (May 1998, February 2003) | 3/3 | **reported** (decision 17) |
+| 4 the slowest month, ms | 988 (seed 1, alone on a 4-CPU cloud container) | < 1000 | ok |
 | 5 2000, 2008 and 2010 games unchanged | identical | identical | ok (decision 14) |
 
 1. **The floor gains 2000** (`history_floor_year`): a read at or after January 2000 sees nothing dated before it, so 2000, 2008 and 2010 games read what they read on `main`. `START_YEARS = (1995, 2000, 2008, 2010)`; code that took `START_YEARS[1]` to mean 2008 now names `START_2008` (products, rivals and finserv setup).
@@ -102,6 +102,7 @@ Readings (`uv run python -m tst.balance.m50c --report`, seeds 1-10; T4 alone, on
 14. **2000, 2008 and 2010 games unchanged:** M50c's identity fixture (2000 games, 120 months, seeds 1-3) was recorded on `main` (9b79e27) before any change and matches; M50b's 2008/2010 fixture, the golden snapshots and M30's state cache are unchanged and untouched.
 15. **The roadmap fix on `docs-v8-round1`:** PR #143 failed `test_known_misses.py::test_owners_are_unmerged_milestones` (v8 unknown); I pushed a docs-only commit (a290d7b) adding round 1's table to `docs/roadmap.md`, its checks went green, and it merged as 8664ebe.
 16. **M28's history fingerprint for 1995** is recorded in `tests/fixtures/m50c_history_1995.json` (seeds 1-10, 1995-2009) and checked nightly with M28's comparison.
+17. **Target 4 is reported, as M50b's target 3 was (its decision 14).** No run errored. The campaign founder is M50b's (steady, cutting when short) with a developer-tools first product (decision 8): seed 1 plays to December 2024 (slowest month 988 ms, one game at a time); seeds 2 and 3 go bankrupt in May 1998 and February 2003, a founder's result. The boom founder (`boom_sensible`, the first choice) errored on no seed either, over seeds 1-6, but none of its games reached 2024 (seed 1 founder removed May 2008; seeds 2, 3, 4, 5 and 6 bankrupt May 1998, February 2003, July 2010, May 2011 and September 1999; slowest month alone 709 ms).
 
 ## Follow-ups
 

@@ -380,13 +380,16 @@ def target_readings(
 
 def campaign_job(seed: int) -> tuple[int, int, str, float]:
     """(seed, last month played, game state, slowest month in ms) of a 1995 campaign to
-    December 2024, played by the boom founder (an exception fails the run)."""
+    December 2024, played by M50b's campaign founder (steady, cutting when short) with a web
+    first product (an exception fails the run; a bankrupt founder ends it early and is
+    reported)."""
     import time
 
     game = m50.start(seed, 1995)
     worst = 0.0
     while game.state.turn <= CAMPAIGN_END and not game.state.ended:
-        boom_sensible(game)
+        web_product(game)
+        m50b.campaign_script(game)
         began = time.perf_counter()  # tunable-exempt: a balance run's timing, never the sim's
         game.turn()
         worst = max(worst, (time.perf_counter() - began) * 1000)
@@ -408,7 +411,7 @@ def campaign_readings(
     return [
         m50.Reading(
             "60.11 T4",
-            "1995 campaigns (the boom founder) reaching December 2024 with no error",
+            f"1995 campaigns ({m50b.CAMPAIGN_STRATEGY}, web first) to December 2024, no error",
             float(full),
             f"{len(seeds)}/{len(seeds)}",
             full == len(seeds),
