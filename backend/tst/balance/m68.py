@@ -170,7 +170,7 @@ def report(runs: Sequence[Run]) -> str:
         gap, med, k = t5(mine)
         parts = []
         for occ in ("renewal", "raise", "counter"):
-            og, om, ok = t5(mine, occ)
+            _gap, om, ok = t5(mine, occ)
             parts.append(f"{occ} {fmt(om)}x/{ok}")
         lines.append(
             f"{s}: T3 x{fmt(g)} ({n} pairs); T5 median |gap| {fmt(gap)} (median {fmt(med)}x, "

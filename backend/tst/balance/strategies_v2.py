@@ -24,7 +24,6 @@ from tst.balance.strategies import (
     fundraise,
     last_revenue,
     runway,
-    set_marketing,
     steady,
 )
 from tst.balance.strategies import STRATEGIES as V1
@@ -37,6 +36,7 @@ from tst.sim.actions import (
     MakeOffer,
     MovePerson,
     OpenSearch,
+    SetMarketing,
     SetPrice,
 )
 from tst.sim.actions.authority import SetAuthority
@@ -51,6 +51,7 @@ from tst.sim.mna.deals import BidForCompany
 from tst.sim.mna.models import Deal
 from tst.sim.org import pitches
 from tst.sim.org.models import SEATS
+from tst.sim.products.models import Product
 from tst.sim.state import ceo_of, with_person_state
 
 # --- Helpers (as M13b's and M14's arms) -------------------------------------
@@ -279,15 +280,30 @@ def new_category_step(game: Game) -> None:
     staff_unit(game, name, BUILDER_ROLE, int(p["team"]))
 
 
+def _unsold(game: Game, product: Product) -> bool:
+    """An operating system (44.1): a pseudo category with no market of its own, sold through
+    the devices that run it, so marketing buys it nothing (a robotaxi service is pseudo too but
+    sells trips on its brand, 53.3)."""
+    b, d = game.loaded.balance, game.loaded.game_data
+    return d.category(product.category).pseudo and product.category != b.robotics.mobility
+
+
 def split_marketing(game: Game) -> None:
     """steady's 20% of last month's revenue as one company budget, split equally over its
     products (each at least STEADY_MARKETING_MIN): steady sets the whole 20% on every product,
-    which with new-category products spent about 80% of revenue (M15a decision)."""
+    which with new-category products spent about 80% of revenue (M15a decision). M68 (CLAUDE.md
+    9 rule 2): an operating system gets none (`_unsold`), as a sensible player spends nothing
+    marketing a product with no market; platform_owner's OS had taken a third of the budget,
+    halving its software's revenue by 2015 and delaying its device line about 15 months."""
     products = [p for p in game.state.company_products(PLAYER) if p.status != "retired"]
-    if not products:
+    sold = [p for p in products if not _unsold(game, p)]
+    if not sold:
         return
-    share = round(STEADY_MARKETING * last_revenue(game) / len(products))
-    set_marketing(game, max(STEADY_MARKETING_MIN, share))
+    share = max(STEADY_MARKETING_MIN, round(STEADY_MARKETING * last_revenue(game) / len(sold)))
+    for product in products:
+        cents = 0 if _unsold(game, product) else share
+        if product.marketing_budget_cents != cents:
+            game.act(SetMarketing(game.founder_id, product.id, cents))
 
 
 def steady_regions(game: Game) -> None:

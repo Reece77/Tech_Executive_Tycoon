@@ -17,6 +17,10 @@ a step the rules refuse (no energy, no cash) is simply not taken that month.
 - **Price wars (67.4):** while a rival's price war runs against one of the player's segments,
   the player meets it part way: its price at the rival's, but at most `WAR_CUT` below the
   price it held when the war began; the script's own pricing takes over when the war ends.
+- **Store removals (44.5, M68):** an app a store has removed is complied with from the
+  Platforms screen the month it shows as removed: the answer `Game.turn` already gives the
+  removal's critical event, without waiting for the event, which can queue behind other
+  critical events for many months (M46's slot) while the app stays off the store.
 - **Allies (67.5):** no script makes a hostile bid or a poach search (the moves 67.5 scores as
   hostile), so none needs a rule against allies (M67 decision: recorded, no change).
 
@@ -53,11 +57,35 @@ WAR_CUT: Final = 0.10  # the largest cut below the pre-war price a script makes 
 
 def step(game: Game) -> None:
     """The month's sensible-player moves, after the script's own."""
+    store_removals(game)
     contract_talks(game)
     keep_promises(game)
     mentoring(game)
     one_to_ones(game)
     price_wars(game)
+
+
+# --- Store removals (44.5) ------------------------------------------------------------------
+
+
+def store_removals(game: Game) -> None:
+    """Comply at once with every removal of one of the group's apps (the module's docstring)."""
+    from tst.balance.game import group_ids
+    from tst.sim.platforms.actions import ComplyListing
+
+    s = game.state
+    group = group_ids(s)
+    removed = sorted(
+        {
+            x.product_id
+            for x in s.platform_listings
+            if x.status == "removed"
+            and (p := s.product(x.product_id)) is not None
+            and p.company_id in group
+        }
+    )
+    for product_id in removed:
+        game.act(ComplyListing(game.founder_id, product_id))
 
 
 # --- Contract talks (68.6) -------------------------------------------------------------------
