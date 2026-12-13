@@ -2013,9 +2013,9 @@ commodity:
   shocks: # after 2025, stream `commodity`: one start draw a month per good against the kinds' summed chance (33.1)
     export_ban: { monthly: 0.002, concentrated_mult: 3, rise: [0.5, 1.5], allocation: [0.5, 0.8], months: [6, 18] } # chance a month (x3 above ban_concentration), price rise (fraction), spot allocation, months
     demand_boom: { monthly: 0.003, rise: [0.3, 1.0], allocation: [0.85, 1.0], months: [12, 30] } # the same fields
-    supply_disruption: { monthly: 0.003, rise: [0.2, 0.6], allocation: [0.6, 0.9], months: [3, 12] } # the same fields
+    supply_disruption: { monthly: 0.005, rise: [0.2, 0.6], allocation: [0.6, 0.9], months: [3, 12] } # the same fields (M68: monthly 0.003 before, germanium shocked on 5 of 10 seeds in 2026-2039, 33.6 target 5 6-10; 6 at 0.0050, 5 still at 0.0035)
   mixes: # what commodities cost the player (33.2): the cost good's index becomes (1 - share) x its own index + share x the mix's index
-    device_bom: { share: 0.033, weights: { lithium_carbonate: 0.30, cobalt: 0.25, copper: 0.20, ndpr_oxide: 0.10, tin: 0.10, tantalum: 0.05 } } # w (fraction) and weights (sum 1), 33.2; M17 tuning from 0.15 (33.6 target 2: 0.15 raised the reference phone 43% at the lithium peak; 0.033 gives 7.3%, and target 3's hedge 3.3 points)
+    device_bom: { share: 0.035, weights: { lithium_carbonate: 0.30, cobalt: 0.25, copper: 0.20, ndpr_oxide: 0.10, tin: 0.10, tantalum: 0.05 } } # w (fraction) and weights (sum 1), 33.2; M17 tuning from 0.15 (33.6 target 2: 0.15 raised the reference phone 43% at the lithium peak; 0.033 gives 7.3%, and target 3's hedge 3.3 points); M68 0.033 -> 0.035 for 33.6 target 3: seed 3's hedge 2.9 -> 3.1 points, target 2's phone +7.3% -> +7.8%
     server_bom: { share: 0.08, weights: { copper: 0.6, tin: 0.2, tantalum: 0.2 } } # the same, 33.2
     foundry_wafer: { share: 0.10, mode: scale, weights: { polysilicon: 0.5, neon: 0.2, gallium: 0.15, germanium: 0.15 } } # v and the chip mix; the wafer price x ((1 - v) + v x the mix), 33.2
   contract_energy: 6 # founder energy to sign a commodity contract (33.3, as M12a's)
