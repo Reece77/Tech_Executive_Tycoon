@@ -31,6 +31,11 @@ goods:
   - key: quartz_hp
     unit: $/t
     years:
+      1995: [8250, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [8250, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [8250, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [8250, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [8250, A] # M50c A: 1995-1999 held at 2000's value
       2000: [8250, D] # M50b: the 2021 level held back (33.1)
       2001: [8250, D]
       2002: [8250, D]
@@ -67,6 +72,11 @@ goods:
   - key: silicon_metal
     unit: ¢/lb
     years:
+      1995: [54.8, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [54.8, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [54.8, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [54.8, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [54.8, A] # M50c A: 1995-1999 held at 2000's value
       2000: [54.8, V] # M50b: USGS MCS 2005 (2000-2003) and MCS 2010 (2005-2007), silicon metal
       2001: [50.5, V]
       2002: [53.2, V]
@@ -100,6 +110,11 @@ goods:
   - key: polysilicon
     unit: $/kg
     years:
+      1995: [35, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [35, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [35, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [35, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [35, A] # M50c A: 1995-1999 held at 2000's value
       2000: [35, R] # M50b: solar-grade/off-spec poly about $30-40/kg before the 2001 glut (Bernreuter, recalled); the months are the shock
       2001: [32, R]
       2002: [28, R]
@@ -134,7 +149,8 @@ goods:
       # M50: Bernreuter spot (recalled): $475/kg peak in 2008, about $55 by December 2009
       # M50b: the 2000-2007 path from January 2000 (Bernreuter, recalled: the 2001-2003 glut, the 2004 solar turn, the 2005-2007 spot squeeze), joined to M50's
       - { label: 2008 polysilicon peak and crash, source: R, points: {
-          "2000-01": 36, "2001-06": 32, "2002-06": 28, "2003-06": 25, "2004-06": 32, "2005-06": 60,
+          # M50c A: held at 2000-01's value (points)
+          "1995-01": 36, "2000-01": 36, "2001-06": 32, "2002-06": 28, "2003-06": 25, "2004-06": 32, "2005-06": 60,
           "2006-06": 150, "2007-06": 300,
           "2008-01": 400, "2008-06": 475, "2008-09": 450, "2008-12": 300, "2009-03": 150, "2009-06": 90, "2009-12": 55 } }
 
@@ -142,6 +158,11 @@ goods:
   - key: gallium
     unit: $/kg
     years:
+      1995: [640, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [640, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [640, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [640, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [640, A] # M50c A: 1995-1999 held at 2000's value
       2000: [640, V] # M50b: USGS MCS 2005 (2000-2003), MCS 2009 (2004), MCS 2010 (2005-2007) year-end 99.99999%
       2001: [640, V]
       2002: [530, V]
@@ -176,6 +197,11 @@ goods:
   - key: germanium
     unit: $/kg
     years:
+      1995: [1250, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [1250, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [1250, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [1250, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [1250, A] # M50c A: 1995-1999 held at 2000's value
       2000: [1250, V] # M50b: USGS MCS 2005 (2000-2003), MCS 2007 (2004), MCS 2010 (2005-2007) year-end zone-refined
       2001: [890, V]
       2002: [620, V]
@@ -210,6 +236,11 @@ goods:
   - key: copper
     unit: ¢/lb
     years:
+      1995: [133, V] # M50c V: FRED PCOPPUSDM, $ a tonne / 22.046, annual means 1995-1999
+      1996: [104, V] # M50c V: FRED PCOPPUSDM, $ a tonne / 22.046, annual means 1995-1999
+      1997: [103.2, V] # M50c V: FRED PCOPPUSDM, $ a tonne / 22.046, annual means 1995-1999
+      1998: [75, V] # M50c V: FRED PCOPPUSDM, $ a tonne / 22.046, annual means 1995-1999
+      1999: [71.3, V] # M50c V: FRED PCOPPUSDM, $ a tonne / 22.046, annual means 1995-1999
       2000: [82.2, V] # M50b: USGS MCS 2005 (2000-2003) and MCS 2009 (2004-2007) LME high grade; the months are the shock below
       2001: [71.6, V]
       2002: [70.7, V]
@@ -240,7 +271,8 @@ goods:
       # M50: IMF monthly means via FRED PCOPPUSDM / 22.0462 (V): the peak in April 2008, the crash to December
       # M50b: the IMF months from January 2000 (FRED PCOPPUSDM / 22.0462, quarterly and the May 2006 peak, V) joined to M50's
       - { label: 2008 boom and crash, source: V, points: {
-          "2000-01": 83.6, "2000-04": 76.3, "2000-07": 81.8, "2000-10": 85.9, "2001-01": 81.1,
+          # M50c A: held at 2000-01's value (points)
+          "1995-01": 83.6, "2000-01": 83.6, "2000-04": 76.3, "2000-07": 81.8, "2000-10": 85.9, "2001-01": 81.1,
           "2001-04": 75.6, "2001-07": 69.3, "2001-10": 62.5, "2002-01": 68.4, "2002-04": 72.1,
           "2002-07": 72.0, "2002-10": 67.4, "2003-01": 74.9, "2003-04": 72.0, "2003-07": 77.7,
           "2003-10": 87.3, "2004-01": 109.8, "2004-04": 132.8, "2004-07": 127.8, "2004-10": 136.5,
@@ -253,6 +285,11 @@ goods:
   - key: tin
     unit: $/t
     years:
+      1995: [6197, V] # M50c V: FRED PTINUSDM, annual means 1995-1999
+      1996: [6159, V] # M50c V: FRED PTINUSDM, annual means 1995-1999
+      1997: [5640, V] # M50c V: FRED PTINUSDM, annual means 1995-1999
+      1998: [5536, V] # M50c V: FRED PTINUSDM, annual means 1995-1999
+      1999: [5391, V] # M50c V: FRED PTINUSDM, annual means 1995-1999
       2000: [5436, V] # M50b: IMF via FRED PTINUSDM annual mean; the months are the shock below
       2001: [4489, V]
       2002: [4061, V]
@@ -283,7 +320,8 @@ goods:
       # M50: IMF monthly means via FRED PTINUSDM (V)
       # M50b: the IMF months from January 2000 (FRED PTINUSDM, quarterly, V) joined to M50's
       - { label: 2008 boom and crash, source: V, points: {
-          "2000-01": 5926, "2000-04": 5398, "2000-07": 5330, "2000-10": 5266, "2001-01": 5168,
+          # M50c A: held at 2000-01's value (points)
+          "1995-01": 5926, "2000-01": 5926, "2000-04": 5398, "2000-07": 5330, "2000-10": 5266, "2001-01": 5168,
           "2001-04": 4950, "2001-07": 4344, "2001-10": 3749, "2002-01": 3868, "2002-04": 4026,
           "2002-07": 4314, "2002-10": 4242, "2003-01": 4445, "2003-04": 4561, "2003-07": 4733,
           "2003-10": 5227, "2004-01": 6432, "2004-04": 8909, "2004-07": 9022, "2004-10": 9043,
@@ -296,6 +334,11 @@ goods:
   - key: tantalum
     unit: $/kg Ta2O5
     years:
+      1995: [485, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [485, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [485, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [485, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [485, A] # M50c A: 1995-1999 held at 2000's value
       2000: [485, D] # M50b: USGS MCS 2005 year-end $220/lb x 2.2046 (the 2000 coltan spike); the months are the shock below
       2001: [82, D] # year-end $37/lb x 2.2046 (MCS 2005)
       2002: [68, D] # $31/lb (MCS 2007)
@@ -326,12 +369,18 @@ goods:
       # M50b: the 2000 coltan spike (PlayStation 2 and handset demand): tantalite about $35/lb in
       # early 2000 to a $220/lb year-end (USGS MCS 2005, V), back to $37/lb by end-2001 (V); the
       # monthly shape between is A. x 2.2046 to $/kg.
-      - { label: 2000 tantalum spike, source: A, points: { "2000-01": 77, "2000-06": 110, "2000-12": 485, "2001-03": 330, "2001-12": 82 } }
+      # M50c A: held at 2000-01's value (points)
+      - { label: 2000 tantalum spike, source: A, points: { "1995-01": 77, "2000-01": 77, "2000-06": 110, "2000-12": 485, "2001-03": 330, "2001-12": 82 } }
 
   # Cobalt cathode, US spot (USGS). The 2017-2018 EV-hype spike is in the annual values.
   - key: cobalt
     unit: $/lb
     years:
+      1995: [15.16, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [15.16, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [15.16, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [15.16, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [15.16, A] # M50c A: 1995-1999 held at 2000's value
       2000: [15.16, V] # M50b: USGS MCS 2005 (2000-2003) and MCS 2009 (2004-2007) spot cathode; the months are the shock below
       2001: [10.55, V]
       2002: [6.91, V]
@@ -364,7 +413,8 @@ goods:
       # M50: about $50/lb in March 2008 to about $13 in early 2009 (Metal Bulletin, recalled); annual means near USGS's
       # M50b: USGS annual means (V) placed mid-year from January 2000, with the Q1 2004 spike (about $28/lb, recalled), joined to M50's
       - { label: 2008 boom and crash, source: R, points: {
-          "2000-01": 16, "2000-07": 15.2, "2001-07": 10.6, "2002-07": 6.9, "2003-07": 10.6,
+          # M50c A: held at 2000-01's value (points)
+          "1995-01": 16, "2000-01": 16, "2000-07": 15.2, "2001-07": 10.6, "2002-07": 6.9, "2003-07": 10.6,
           "2004-03": 28, "2004-07": 24, "2005-07": 16, "2006-07": 17.2, "2007-07": 30.6,
           "2008-01": 40, "2008-03": 50, "2008-06": 46, "2008-09": 40, "2008-10": 32, "2008-12": 15, "2009-02": 13, "2009-06": 17, "2009-09": 22, "2009-12": 21 } }
     allocation:
@@ -374,6 +424,11 @@ goods:
   - key: lithium_carbonate
     unit: $/t
     years:
+      1995: [1450, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [1450, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [1450, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [1450, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [1450, A] # M50c A: 1995-1999 held at 2000's value
       2000: [1450, V] # M50b: USGS Minerals Yearbook 2001, customs unit value of Chilean carbonate ($1.45/kg)
       2001: [1440, V] # MYB 2001 ($1.44/kg)
       2002: [1600, D] # MYB 2003: 2003's $1.55/kg was slightly lower than 2002's
@@ -412,6 +467,11 @@ goods:
   - key: ndpr_oxide
     unit: $/kg
     years:
+      1995: [7, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [7, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [7, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [7, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [7, A] # M50c A: 1995-1999 held at 2000's value
       2000: [7, R] # M50b: Nd oxide FOB China about $6-8/kg in 2000-2004 (Metal-Pages and Lynas reports, recalled)
       2001: [6.5, R]
       2002: [6, R]
@@ -451,6 +511,11 @@ goods:
   - key: neon
     unit: index
     years:
+      1995: [1.0, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [1.0, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [1.0, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [1.0, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [1.0, A] # M50c A: 1995-1999 held at 2000's value
       2000: [1.0, A] # M50b: the pre-2022 level held back
       2001: [1.0, A]
       2002: [1.0, A]
@@ -490,6 +555,11 @@ goods:
   - key: nickel
     unit: $/t
     years:
+      1995: [8224, V] # M50c V: FRED PNICKUSDM, annual means 1995-1999
+      1996: [7504, V] # M50c V: FRED PNICKUSDM, annual means 1995-1999
+      1997: [6925, V] # M50c V: FRED PNICKUSDM, annual means 1995-1999
+      1998: [4624, V] # M50c V: FRED PNICKUSDM, annual means 1995-1999
+      1999: [6003, V] # M50c V: FRED PNICKUSDM, annual means 1995-1999
       2000: [8631, V] # M50b: IMF via FRED PNICKUSDM annual mean (USGS MCS 2005-2009 LME cash agree within 1%); the months are the shock below
       2001: [5970, V]
       2002: [6783, V]
@@ -520,7 +590,8 @@ goods:
       # M50: IMF monthly means via FRED PNICKUSDM (V)
       # M50b: the IMF months from January 2000 (FRED PNICKUSDM, quarterly and the May 2007 peak, V) joined to M50's
       - { label: 2008 boom and crash, source: V, points: {
-          "2000-01": 8315, "2000-04": 9746, "2000-07": 8175, "2000-10": 7651, "2001-01": 6976,
+          # M50c A: held at 2000-01's value (points)
+          "1995-01": 8315, "2000-01": 8315, "2000-04": 9746, "2000-07": 8175, "2000-10": 7651, "2001-01": 6976,
           "2001-04": 6363, "2001-07": 5963, "2001-10": 4831, "2002-01": 6061, "2002-04": 6957,
           "2002-07": 7138, "2002-10": 6819, "2003-01": 8033, "2003-04": 7931, "2003-07": 8832,
           "2003-10": 11040, "2004-01": 15089, "2004-04": 12726, "2004-07": 15020, "2004-10": 14378,
@@ -535,6 +606,11 @@ goods:
   - key: manganese
     unit: $/dmtu
     years:
+      1995: [2.08, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [2.08, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [2.08, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [2.08, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [2.08, A] # M50c A: 1995-1999 held at 2000's value
       2000: [2.08, D] # M50b: USGS MCS 2005 (2000-2003), MCS 2009 (2004) and MCS 2010-2012 (2005-2007) CIF US ports 46-48% x 8.0 / 9.18 (as M50)
       2001: [2.13, D]
       2002: [2.0, D]
@@ -566,6 +642,11 @@ goods:
   - key: graphite
     unit: $/t
     years:
+      1995: [1030, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [1030, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [1030, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [1030, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [1030, A] # M50c A: 1995-1999 held at 2000's value
       2000: [1030, D] # M50b: USGS MCS 2005 (2000-2002), 2007 (2003-2004) and 2010 (2005-2007) flake import value x 1200 / 720 (as M50)
       2001: [870, D]
       2002: [880, D]
@@ -598,6 +679,11 @@ goods:
   - key: battery_cells
     unit: $/kWh
     years:
+      1995: [1402.6, A] # M50c A: 1995-1999 held at 2000's value
+      1996: [1402.6, A] # M50c A: 1995-1999 held at 2000's value
+      1997: [1402.6, A] # M50c A: 1995-1999 held at 2000's value
+      1998: [1402.6, A] # M50c A: 1995-1999 held at 2000's value
+      1999: [1402.6, A] # M50c A: 1995-1999 held at 2000's value
       2000: [1402.6, D] # M50b: pack_usd x cell_share from vehicles.yaml, 2010 dollars
       2001: [1302.5, D]
       2002: [1202.3, D]

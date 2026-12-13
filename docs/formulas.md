@@ -4319,6 +4319,36 @@ Reece's order: **2000 second** (M50b), then 1995 (M50c).
 3. **A 2000 campaign plays:** to December 2029 on seeds 1–3 with no error; its 2039-equivalent month within M60's budget once M60 has merged.
 4. **2008 and 2010 games unchanged:** golden snapshots, M30's state cache and M50b's identity fixture (2008 and 2010 games, 120 months, seeds 1–2) identical to `main` before M50b.
 
+### 60.8 The calendar and history for 1995–1999 (M50c)
+
+Reece's order: 1995 third (M50c), after 2008 and 2000.
+
+- `START_YEARS = (1995, 2000, 2008, 2010)`; January 1995 is turn −180 and `HISTORY_START_YEAR` is 1995. Every data series covers 1995–2009 without a gap (the loader's continuity check; research `docs/v6-research/start-1995-dossier.md`). A series the coverage check reads as sparse carries a 1995 anchor (its 2000 value held, tagged A) rather than five years.
+- **The floor gains 2000.** A read at or after January 2000 sees nothing dated before 2000 (`history_floor_year`), so a 2000, 2008 or 2010 game reads exactly what it read before M50c; a 1995 game's series step once at each of January 2000, January 2008 and January 2010. Year-end readers use January 2000's boundary as M50b's do 2008's.
+- Before January 2000, demand is the 2000 world's first month divided by each earlier year's `early_growth` (as §60.4).
+- **Currencies before the euro (ADR-0025):** Europe's index from January 1995 to December 1998 is the Deutsche Mark, French franc and pound weighted 0.485, 0.306 and 0.209 (their shares of the euro's conversion basket among the three), scaled to join January 1999's euro without a step; the euro area's policy rate is Germany's and France's (0.613, 0.387).
+
+### 60.9 The boom (M50c)
+
+- **The boom is the venture climate,** as the bust is (§60.5): macro_history's monthly climate from January 1995 to December 1999 is (NASDAQ Composite / 758)^0.35, its January 1995 mean 758 (FRED NASDAQCOM), so 1.00 in January 1995 rising to 1.75 in December 1999 and joining M50b's capped 1.8 in January 2000 with a step smaller than the boom's largest month (the test reads every macro and currency series the same way). The IPO window is open throughout 1995–1999.
+- **History eras** gain **Hosted software** (software_platform, March 1999: B2B software), played only in a world begun before it; a 2000 world has B2B software open from its first month, as before.
+
+### 60.10 Rivals and entrants in 1995 (M50c)
+
+- Incumbents on sale in January 1995 start at `early_scale[1995]` of their January 2010 customers where the dossier gives one (Intel Xeon 0.30, Dell PowerEdge 0.08, HP ProLiant 0.10, Norton 0.14, McAfee 0.04, Check Point 0.03, Fiserv 0.17, Dragon 0.02, Finacle 0.006, SuperServer 0.04, Foxconn 0.008, Pegatron 0.012), else their share of the 1995 market. Products first sold from February 1995 to December 1999 take `launched` at their real month (Yahoo! March 1995, eBay September 1995, Cisco PIX November 1995, Kaspersky June 1997, Google Search September 1998, QQ February 1999, Salesforce's Sales Cloud March 1999, PayPal October 1999) and join that month with no customers; a 2000 world has each on sale from its first month, unchanged.
+- **The 1995 world's own company** (`history_only` with `world_before: 2000`): Netscape, exists only in a world begun before 2000; it exits into AOL in March 1999. The loader sums each segment's starting shares per start year over the products a game begun that year starts with.
+- Entrants founded 1995–1999 (VeriSign, Excite, Inktomi, Ask Jeeves, E-Loan) are founded on their months; a 2000, 2008 or 2010 game never reaches them.
+- **Cash out before the crash** (scenario, January 1998): a loss-making web developer-tools company at stage 3 with a Series A to raise; the goal `listed_solvent`: listed (an IPO) by the end of February 2000 and cash at least zero at the end of December 2002.
+- A 1995 founder is fifteen years older at the 2010 mark than a 2010 founder of the same starting age (the founder's age is set at the start month); a 1995 dynasty game still ends in December 2069.
+
+### 60.11 Balance targets (printed; `tst/balance/m50c.py`)
+
+1. **History holds:** in a 1995 start, by January 2000, January 2008 and January 2010, category sizes and the named rivals' customers sit within 0.7–1.3× the 2000, 2008 and 2010 starts' (median, seeds 1–10).
+2. **The boom lifts:** on Cash out before the crash's company, the boom raiser (Series A and B as the boom allows, then the IPO) closes every round to March 2000 at a higher price than the one before, with no down round, on at least 7 of 10 seeds.
+3. **The bust bites:** on the same company, a plan that lists in 1999 while losing money (blitzscale's rounds and hiring, never cutting, no private round once listed) fails (bankrupt, founder removed, or insolvent) by the end of 2002 on at least 6 of 10 seeds.
+4. **A 1995 campaign plays:** to December 2024 on seeds 1–3 with no error, every month under 1,000 ms, played by M50b's campaign founder (steady, cutting when short) with a developer-tools first product; a bankrupt founder ends a run early and is reported, as §60.7 target 3.
+5. **2000, 2008 and 2010 games unchanged:** golden snapshots, M30's state cache, M50b's identity fixture (2008 and 2010) and M50c's (2000 games, 120 months, seeds 1–3) identical to `main` before M50c.
+
 ## 61. Press conferences, interviews and one-to-ones (M49; v6)
 
 The last of v6's conversation milestones, on M47's engine (§58, ADR-0023): the engine decides outcomes within bounds, the LLM classifies the player's messages into moves and words the other side, and every conversation can be skipped (today's outcome) or played in template mode.

@@ -166,6 +166,11 @@ def test_entrants(loaded: LoadedData) -> None:
         ("Dropbox", 2007, 5),
         ("Zendesk", 2007, 10),
         ("Zuora", 2007, 10),
+        ("VeriSign", 1995, 4),  # M50c (60.10): founded on their dates in a 1995 game
+        ("Excite", 1995, 10),
+        ("Inktomi", 1996, 2),
+        ("Ask Jeeves", 1996, 6),
+        ("E-Loan", 1997, 6),
     ]
     assert turn_to_ym(ym_to_turn(2011, 9)) == (2011, 9)
     assert STREAM_IDS["entrants"] == 20

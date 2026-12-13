@@ -66,3 +66,4 @@ achievements:
   - { key: won_failing_chipmaker, title: "Back on the node", description: "Win the failing chipmaker scenario.", kind: scenario_won, param: failing_chipmaker } # M51
   - { key: won_under_controls, title: "Under controls", description: "Win the under controls scenario.", kind: scenario_won, param: under_controls } # M51
   - { key: won_the_dynasty, title: "The dynasty", description: "Win the dynasty scenario.", kind: scenario_won, param: the_dynasty } # M51
+  - { key: won_cash_out_before_the_crash, title: "Cashed out", description: "Win the Cash out before the crash scenario.", kind: scenario_won, param: cash_out_before_the_crash } # M50c (60.10)

@@ -68,7 +68,10 @@ def test_the_file_is_validated() -> None:
 
 
 def test_about_forty_achievements_and_every_kind_used(loaded: LoadedData) -> None:
-    assert 35 <= len(loaded.achievements) <= 50
+    # M50c: every scenario beyond the twelfth (M51's eleven and M50b's) brings its own
+    # scenario_won achievement above the fifty (the second check below needs one per scenario)
+    beyond = max(0, len(loaded.game_data.historical) - 12)
+    assert 35 <= len(loaded.achievements) <= 50 + beyond
     used = {a.kind for a in loaded.achievements}
     assert used == NUMBER_KINDS | FLAG_KINDS | SET_KINDS
     scenarios = {a.param for a in loaded.achievements if a.kind == "scenario_won"}

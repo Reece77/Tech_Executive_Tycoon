@@ -36,8 +36,9 @@ from tst.sim.state import with_era_arrival
 
 
 def test_january_2000_is_turn_minus_120() -> None:
-    assert START_YEARS == (2000, 2008, 2010)
-    assert start_turn_of(2000) == HISTORY_START_TURN == -120
+    assert START_YEARS == (1995, 2000, 2008, 2010)  # M50c: 1995 is the earliest
+    assert start_turn_of(2000) == -120
+    assert HISTORY_START_TURN == start_turn_of(1995) == -180
     assert [history_floor_turn(t) for t in (-120, -25, -24, -1, 0, 400)] == [
         -120,
         -120,
@@ -96,9 +97,9 @@ def test_a_floored_read_never_sees_before_its_start_year(
 
 def test_the_coverage_check_reaches_back_to_2000() -> None:
     assert coverage_problems({"s": {2008: 1, 2009: 1, 2010: 1, 2011: 2}}, "f") == [
-        "f.s starts in 2008; it needs entries from 2000"
+        "f.s starts in 2008; it needs entries from 1995"  # M50c: from 1995
     ]
-    full = {y: 1 for y in range(2000, 2012)}
+    full = {y: 1 for y in range(1995, 2012)}
     assert coverage_problems({"s": full}, "f") == []
     assert coverage_problems({"early_scale": {2008: 0.5}}, "f") == []  # keyed by start year
 
@@ -121,7 +122,9 @@ def test_a_2000_game_starts_at_minus_120(game_2000: Game) -> None:
 def test_the_2000_world_has_its_own_companies_and_later_worlds_do_not(
     game_2000: Game, loaded: LoadedData
 ) -> None:
-    own = {c.name for c in loaded.game_data.incumbents if c.history_only}
+    own = {  # M50c: a company with world_before (Netscape) is the 1995 world's only
+        c.name for c in loaded.game_data.incumbents if c.history_only and c.world_before is None
+    }
     assert {"Compaq", "Sun Microsystems", "Yahoo", "AOL", "Google"} <= own
     assert own <= {c.name for c in game_2000.state.companies}
     for year in (2008, 2010):
@@ -180,7 +183,10 @@ def test_history_eras_arrive_on_their_months_in_order(game_2000: Game, loaded: L
     # music streaming (software platform) waits for video streaming, listed before it
     late = replace(state, turn=ym_to_turn(2008, 1))
     late, _ = history_eras.arrive_history_eras(late, data, balance)
-    assert {a.key for a in late.era_arrivals} == {e.key for e in data.eras.history_eras}
+    # M50c: an era of the 1990s (Hosted software, March 1999) is not played in a 2000 world
+    played = {e.key for e in data.eras.history_eras if history_eras.played(late, e)}
+    assert {a.key for a in late.era_arrivals} == played
+    assert "hosted_software" not in played
     assert not history_eras.still_to_come(late, data)
 
 

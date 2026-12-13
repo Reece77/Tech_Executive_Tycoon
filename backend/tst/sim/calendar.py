@@ -6,10 +6,11 @@ ADR-0024 (M50): a game may start before 2010. Earlier months are negative turns 
 is turn -24), and a save records its start turn (`start_turn_of`). Data series begin at
 `HISTORY_START_YEAR`, the earliest start year offered.
 
-M50b: January 2000 (turn -120) is the earliest. A history read is floored at the latest start
-year at or before it (`history_floor_year`, `history_floor_turn`): a read from January 2008 sees
-nothing before 2008 and one from January 2010 nothing before 2010, so a 2008 and a 2010 game read
-exactly what they read before earlier years were added; a 2000 game's series step at both.
+M50b: January 2000 (turn -120); M50c: January 1995 (turn -180) is the earliest. A history read
+is floored at the latest start year at or before it (`history_floor_year`, `history_floor_turn`):
+a read from January 2008 sees nothing before 2008 and one from January 2010 nothing before 2010
+(M50c: one from January 2000 nothing before 2000), so a 2000, a 2008 and a 2010 game read
+exactly what they read before earlier years were added; a 1995 game's series step at each.
 """
 
 from __future__ import annotations
@@ -22,8 +23,9 @@ TURN_ZERO: Final = (2010, 1)
 MONTHS_PER_YEAR: Final = 12
 # ADR-0024: the years a campaign may start in, earliest first. 2010 is turn 0; every data
 # series covers HISTORY_START_YEAR onward without a gap (the loader checks).
-START_YEARS: Final[tuple[int, ...]] = (2000, 2008, 2010)  # M50b: 2000
+START_YEARS: Final[tuple[int, ...]] = (1995, 2000, 2008, 2010)  # M50b: 2000; M50c: 1995
 HISTORY_START_YEAR: Final = START_YEARS[0]
+START_2008: Final = 2008  # M50b: the start year whose world first has 2008's data
 MONTH_ABBR: Final = (
     "Jan",
     "Feb",
@@ -87,11 +89,13 @@ def history_floor_year(
 ) -> int:
     """M50b: the latest start year whose boundary (`boundary`, shifted to that year, or
     `boundary_2008` for 2008) is at or before the fractional year `at`; the earliest start
-    year before every boundary."""
+    year before every boundary. M50c: `boundary_2008` (a year-end reader's convention) is
+    shifted to 2000 the same way, so a 2000 game's first read (2000's January, 1999.08) floors
+    at 2000 and sees nothing of 1995-1999."""
     for year in reversed(START_YEARS[1:]):
         shifted = boundary - (TURN_ZERO[0] - year)
-        if boundary_2008 is not None and year == START_YEARS[1]:
-            shifted = boundary_2008
+        if boundary_2008 is not None and year <= START_2008:
+            shifted = boundary_2008 - (START_2008 - year)
         if at >= shifted:
             return year
     return START_YEARS[0]
@@ -104,7 +108,8 @@ def world_year_of(year: int) -> int:
 
 
 def history_floor_turn(turn: int) -> int:
-    """M50b: the first month of the latest start year at or before `turn` (0, -24 or -120)."""
+    """M50b: the first month of the latest start year at or before `turn` (0, -24, -120 or,
+    M50c, -180)."""
     for year in reversed(START_YEARS):
         first = (year - TURN_ZERO[0]) * MONTHS_PER_YEAR
         if turn >= first:

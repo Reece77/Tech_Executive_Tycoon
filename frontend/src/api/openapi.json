@@ -23944,7 +23944,7 @@
               "anyOf": [
                 {
                   "type": "integer",
-                  "minimum": -120
+                  "minimum": -180
                 },
                 {
                   "type": "null"
@@ -54281,6 +54281,7 @@
           "fab_catch_up",
           "node_volume",
           "family_succession",
+          "listed_solvent",
           "tutorial"
         ]
       },
@@ -54435,6 +54436,27 @@
               }
             ],
             "title": "Node Gap"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
           }
         },
         "additionalProperties": false,

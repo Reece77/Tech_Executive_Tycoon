@@ -340,15 +340,18 @@ HISTORY_FILE: Final = (
 type Fingerprint = dict[str, dict[str, str]]  # series -> year -> sha256
 
 
-def history_fingerprint(seed: int, last_turn: int = HISTORY_LAST) -> Fingerprint:
-    """M28's fingerprint (41.8 target 1) of a do-nothing game begun in January 2000, to
-    December 2009: every commodity, power and component month, the foundry market, the rival
-    miners' capacities, every log item and every ledger entry, hashed by series and year."""
+def history_fingerprint(
+    seed: int, last_turn: int = HISTORY_LAST, start_year: int = 2000
+) -> Fingerprint:
+    """M28's fingerprint (41.8 target 1) of a do-nothing game begun in January 2000 (M50c: or
+    `start_year`), to December 2009: every commodity, power and component month, the foundry
+    market, the rival miners' capacities, every log item and every ledger entry, hashed by series
+    and year."""
     import hashlib
 
     from tst.balance.m28 import SERIES, _month_lines
 
-    game = m50.start(seed, 2000)
+    game = m50.start(seed, start_year)
     hashes: dict[str, dict[int, hashlib._Hash]] = {s: {} for s in SERIES}
     while game.state.turn <= last_turn and not game.state.ended:
         turn = game.state.turn

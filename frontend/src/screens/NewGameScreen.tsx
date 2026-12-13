@@ -41,6 +41,11 @@ const MAX_CHILDREN = 4; // the setup form's limit (M36, 45.1)
 const NEW_CHILD_AGE = 5;
 const SURPRISE = 'surprise';
 const PREVIEW_DEBOUNCE_MS = 250;
+// M50b, M50c: the historical starts' names on the start-year list
+const START_YEAR_LABELS: Record<number, string> = {
+  1995: 'January 1995: The web arrives, 1995',
+  2000: 'January 2000: Dot-com 2000',
+};
 const GROUPS = ['technical', 'business', 'leadership'] as const;
 
 function Step({
@@ -390,10 +395,10 @@ function SetupForm({
         {mode.kind === 'campaign' && (meta.start_years ?? []).length > 1 && (
           <NativeSelect
             label="Start year"
-            description="January 2010; January 2008, when the financial crisis hits in your first year; or January 2000, the dot-com peak, with the bust ahead and no cloud, social networks or smartphones yet."
+            description="January 2010; January 2008, when the financial crisis hits in your first year; January 2000, the dot-com peak, with the bust ahead and no cloud, social networks or smartphones yet; or January 1995, when the web arrives, with the boom and the bust ahead."
             data={(meta.start_years ?? []).map((y) => ({
               value: String(y),
-              label: y === 2000 ? 'January 2000: Dot-com 2000' : `January ${y}`,
+              label: START_YEAR_LABELS[y] ?? `January ${y}`,
             }))}
             value={String(startYear)}
             onChange={(e) => setStartYear(Number(e.currentTarget.value))}
@@ -403,7 +408,7 @@ function SetupForm({
         {mode.kind === 'campaign' && (
           <NativeSelect
             label="Campaign length"
-            description="Standard runs 30 years and ends with a summary (December 2039, or December 2037 from a 2008 start and December 2029 from 2000). Dynasty plays on to December 2069, with new eras and a second generation."
+            description="Standard runs 30 years and ends with a summary (December 2039, or December 2037 from a 2008 start, December 2029 from 2000 and December 2024 from 1995). Dynasty plays on to December 2069, with new eras and a second generation."
             data={[
               { value: 'standard', label: 'Standard: 30 years' },
               { value: 'dynasty', label: 'Dynasty: to December 2069 (60 years)' },
