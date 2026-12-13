@@ -255,6 +255,9 @@ def removal(seed: int) -> tuple[float, float]:
         platform_listings=(PlatformListing(APP, ios.id, home, "removed", state.turn),),
     )
     start = 2_000_000.0
+    from tst.balance.sensible import NO_COMPLYING
+
+    game.notes[NO_COMPLYING] = 1  # M68: target 4 measures a removal left standing 3 months
     _play(game, 3)
     after = game.state.product_segment(APP, "consumer").customers  # type: ignore[union-attr]
     from tst.sim.platforms.gatekeep import relist, removed_of

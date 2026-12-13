@@ -49,6 +49,7 @@ KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
 MENTOR_MARGIN: Final = 2.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
 NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
+NO_COMPLYING: Final = "no_complying"  # a `Game.notes` key: the step leaves store removals be
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
 LABEL_RANK: Final = ("close", "good", "neutral", "strained")
@@ -69,7 +70,10 @@ def step(game: Game) -> None:
 
 
 def store_removals(game: Game) -> None:
-    """Comply at once with every removal of one of the group's apps (the module's docstring)."""
+    """Comply at once with every removal of one of the group's apps (the module's docstring);
+    none while `NO_COMPLYING` is noted (a tool measuring a removal left standing: m31)."""
+    if game.notes.get(NO_COMPLYING):
+        return
     from tst.balance.game import group_ids
     from tst.sim.platforms.actions import ComplyListing
 
