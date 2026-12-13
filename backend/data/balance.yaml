@@ -2341,7 +2341,7 @@ fab: # 38: fabs and process nodes (M21, v3 lane A). Nodes and rival foundries ar
     noise_sd: 0.005 # monthly yield noise (fraction), stream fab, key (1, facility_id)
     bounds: [0.05, 0.95]
   duv: { yield_mult: 0.85, cost_mult: 1.15 } # 7 nm's DUV route (38.1): yield and capex and running costs (dossier 4: N7 and SMIC N+2 by multipatterning)
-  fixed_share: 0.06 # fixed running cost a year as a share of capex: the staff beyond the lead engineers, maintenance, utilities, insurance (A; M21 tuning from 0.09 for 38.5 target 3: use decides)
+  fixed_share: 0.05 # fixed running cost a year as a share of capex: the staff beyond the lead engineers, maintenance, utilities, insurance (A; M21 tuning from 0.09 for 38.5 target 3: use decides); M68 from 0.06 for 38.5 target 3: 11.4% at 80% use on seed 3 before, 12.5% at 0.05, 50% use still under 1%
   materials: # a wafer start's materials (38.2): the substrate wafer and the gases and chemicals
     substrate_good: silicon_wafer # refining.goods key (M20's 300 mm wafer, at market price; M23a: a group wafer plant's own at its transfer price)
     chemicals_share: 0.08 # gases and chemicals a start, as a share of the node's wafer price at index 1 of the mix below (A)
@@ -2392,7 +2392,7 @@ mining: # 35: building and running mines (M19, v3 lane A). Dossier 6 where marke
   grade_noise: 0.08 # log-sd of a month's reconciled grade around the grade profile (revealed as mined)
   profile_share: 0.3 # the grade profile: the deposit's true grade x exp(this x the drill position's log deviation) as the pit moves through the ore body (M18's 66 positions)
   energy_share: 0.3 # share of the variable cost that is energy, x the region's power index (M17)
-  sustaining_share: 0.07 # sustaining capex a year, x the initial capex (counted in the all-in sustaining cost; posted with operating costs)
+  sustaining_share: 0.06 # sustaining capex a year, x the initial capex (counted in the all-in sustaining cost; posted with operating costs). M68: 0.07 before, the median mine IRR 9.8% (35.6 target 1: 10-20%); at 0.06 10.9%, copper's AISC $2.37/lb
   reclamation_per_t_cents: { open_pit: 8000, underground: 5000, brine: 3000 } # 35.3: provisioned a t of product to 2610 from the first output ($80, $50, $30)
   reclamation_months: 24 # 35.3: paid over 2 years after closure
   strategic: { copper: 0.5, lithium_carbonate: 1.0, cobalt: 1.0, ndpr_oxide: 1.0, quartz_hp: 0.3, tin: 0.4, tantalum: 0.7 } # 35.4: a commodity's strategic weight for nationalization (battery and magnet metals highest)
