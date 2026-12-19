@@ -67,6 +67,7 @@ FACILITY_SCREENS: dict[str, str] = {  # tunable-exempt: screen paths
     "fibre": "telecom",
     "subsea_cable": "telecom",
     "plant": "power",
+    "training_centre": "recruitment/training",  # M70: Recruitment's Training tab lists centres
 }
 
 router = APIRouter(prefix="/api/saves/{save_id}", tags=["onboarding"])

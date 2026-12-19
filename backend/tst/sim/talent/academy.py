@@ -133,7 +133,7 @@ def goodwill_month(state: GameState, balance: Balance) -> GameState:
 
 
 def _family_weights(university: University) -> list[tuple[str, float]]:
-    return [(fam, float(s) ** 2) for fam, s in university.strengths.items()]
+    return [(fam, float(s) * float(s)) for fam, s in university.strengths.items()]
 
 
 def _draw_family(gen: object, university: University) -> str:

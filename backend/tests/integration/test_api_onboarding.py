@@ -65,14 +65,22 @@ def test_a_stage_rise_writes_one_unlock_item(
     with repository.write_session(path) as session:
         before = repository.load_state(session)
         after = with_company(before, replace(before.player, stage=2))
-        assert unlocks_db.announce(session, before, after, loaded) == 3
+        # M70 (unlocks 44-47): Scouting, Universities and Training open at stage 2 too
+        assert unlocks_db.announce(session, before, after, loaded) == 6
         assert unlocks_db.announce(session, before, after, loaded) == 0  # once only
     out = api.get(f"{BASE}/unlocks")
     offices = next(s for s in out["systems"] if s["key"] == "offices")
     assert offices["unlocked"] and offices["item_id"] is not None  # announced, so it stays
-    assert sorted(out["fresh"]) == ["offices", "rankings", "research"]
+    assert sorted(out["fresh"]) == [
+        "offices",
+        "rankings",
+        "research",
+        "scouting",
+        "training",
+        "universities",
+    ]
     items = api.get(f"{BASE}/inbox?kind=unlock")["items"]
-    assert len(items) == 3 and items[0]["link_kind"] == "guide"
+    assert len(items) == 6 and items[0]["link_kind"] == "guide"
     nxt = api.get(f"{BASE}/what-next")["items"]
     assert any(i["key"] == "unlock" for i in nxt) and len(nxt) <= 5
 
