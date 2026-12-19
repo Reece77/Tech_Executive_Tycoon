@@ -1150,7 +1150,7 @@ terms:
   talent.research_grant: "A research grant: a yearly fee that builds the university's goodwill, and with it graduates' acceptance."
   talent.reputation: "Your employer reputation by region, in words: it rises with promotions and graduates who grow and falls with layoffs, resignations and broken promises. It raises acceptance and scouts' finds."
   talent.course: "A course raises one skill family toward the person's potential faster than work does, and takes a share of their time until it ends."
-  talent.course_level: "Foundation or advanced: the advanced course is longer and dearer and teaches more."
+  talent.course_level: "Foundation, advanced or expert: a longer, dearer course teaches more."
   talent.course_fee: "The course's fee, paid when it is booked; a training centre lowers it."
   talent.budget: "A department's training budget for the calendar year: the hiring area's owner books courses from it."
   talent.budget_owner: "Who spends a training budget: the owner of the hiring area if you have delegated it, otherwise you."

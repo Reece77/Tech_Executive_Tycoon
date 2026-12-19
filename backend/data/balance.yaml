@@ -4364,11 +4364,11 @@ talent: # 69: the talent pipeline (M70, v8 lane A): scouts, the pool, reports, u
     broken_promise: 1.5 # points a broken promise (68.5) (A)
     words: [{ at: 0, word: poor }, { at: 35, word: mixed }, { at: 45, word: decent }, { at: 55, word: good }, { at: 70, word: excellent }] # the shown word from each value (UI band)
   rivals: # 69.6: rivals scout the player's pool (appetite = M62's poach_appetite)
-    shortlist: 0.04 # x appetite: chance a month a rival shortlists one of the player's pool (A)
+    shortlist: 0.002 # x appetite: chance a month a rival shortlists one of the player's pool (A; per rival, about 190 eligible: about 0.4 a month in all. 0.04 before M70's targets)
     picks: 3 # pool people a rival compares, keeping the highest true potential (A)
     sign: 0.08 # chance a month a shortlisted prospect signs with the rival (A)
     sign_contested: 0.2 # ...once the player has approached them (the race) (A)
-    graduate_poach: 0.02 # x appetite: chance a month a rival approaches the player's best own graduate (A)
+    graduate_poach: 0.001 # x appetite: chance a month a rival approaches the player's best own graduate (A; per rival: about 0.2 a month in all. 0.02 before M70's targets)
     graduate_offer: 1.3 # x their salary, the approach's offer (A: §15.6's poach premium)
   training: # 69.7
     courses: # cost (2010 cents), months, skill points over the course at full room (A: vendor and university short courses)
