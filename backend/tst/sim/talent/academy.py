@@ -170,7 +170,7 @@ def class_month(
                     state.turn,
                     p.company_id,
                     "university_class",
-                    link_kind="talent",
+                    link_kind="universities",
                     university=university.name,
                     count=n,
                 )
@@ -379,7 +379,7 @@ def places_month(
                 state.turn,
                 place.company_id,
                 "place_accepted" if accepted else "place_declined",
-                link_kind="talent",
+                link_kind="universities",
                 name=f"{person.first_name} {person.last_name}",
             )
         )

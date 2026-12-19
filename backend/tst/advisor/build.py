@@ -941,6 +941,13 @@ class Builder:
 
         return v6_media.lead_walk(self, m, entity)
 
+    # --- v8 (M70): talent --------------------------------------------------------------------
+
+    def training_spend(self, m: MetricDef, entity: str | None) -> Explanation:
+        from tst.advisor import v8_talent
+
+        return v8_talent.training_spend(self, m, entity)
+
     # --- v5 (M44): government ------------------------------------------------------------------
 
     def bid_score(self, m: MetricDef, entity: str | None) -> Explanation:

@@ -47,7 +47,7 @@ def _sign(
         state.turn,
         state.player.id,
         "prospect_signed_elsewhere",
-        link_kind="talent",
+        link_kind="shortlist",
         name=name,
         rival=state.company(rival_id).name,
     )

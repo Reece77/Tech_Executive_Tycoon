@@ -145,6 +145,6 @@ def scouting_month(
         found_by[a.company_id] = found_by.get(a.company_id, 0) + n
     for cid, n in sorted(found_by.items()):
         if n:
-            logs.append(inbox_item(state.turn, cid, "scouts_found", link_kind="talent", count=n))
+            logs.append(inbox_item(state.turn, cid, "scouts_found", link_kind="shortlist", count=n))
     state = watching(state, rng, balance, data)
     return state, entries, tuple(logs)

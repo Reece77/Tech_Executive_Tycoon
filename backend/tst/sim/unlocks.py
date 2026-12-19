@@ -87,6 +87,11 @@ SYSTEMS: tuple[System, ...] = (
     System(41, "streaming", "Streaming", "products"),  # tunable-exempt: stable id (M55)
     System(42, "games", "Games", "products"),  # tunable-exempt: stable id (M55)
     System(43, "social", "Social", "products"),  # tunable-exempt: stable id (M55)
+    # M70 (69): the Talent screens, under People
+    System(44, "scouting", "Scouting", "people"),  # tunable-exempt: stable id (M70)
+    System(45, "shortlist", "Shortlist", "people"),  # tunable-exempt: stable id (M70)
+    System(46, "universities", "Universities", "people"),  # tunable-exempt: stable id (M70)
+    System(47, "training", "Training", "people"),  # tunable-exempt: stable id (M70)
 )
 BY_KEY: dict[str, System] = {s.key: s for s in SYSTEMS}
 BY_ID: dict[int, System] = {s.id: s for s in SYSTEMS}
@@ -487,6 +492,41 @@ def _pharma(state: GameState, ids: set[int], _b: Balance, data: GameData) -> str
     return None
 
 
+def _scouting(state: GameState, ids: set[int], _b: Balance, _d: GameData) -> str | None:
+    """M70 (69.1): a talent scout on the group's staff."""
+    from tst.sim.talent.scouts import SCOUT_ROLE
+
+    for e in state.employments:
+        if e.status == "active" and e.company_id in ids and e.role == SCOUT_ROLE:
+            return "you have a talent scout"
+    return None
+
+
+def _shortlist(state: GameState, ids: set[int], _b: Balance, _d: GameData) -> str | None:
+    """M70 (69.2): someone in the group's talent pool."""
+    if any(e.company_id in ids for e in state.talent.pool):
+        return "your scouts have found people"
+    return None
+
+
+def _universities(state: GameState, ids: set[int], _b: Balance, _d: GameData) -> str | None:
+    """M70 (69.3): a partnership or an intern of the group's."""
+    t = state.talent
+    if any(p.company_id in ids for p in t.partnerships):
+        return "you have a university partnership"
+    if any(i.company_id in ids for i in t.interns):
+        return "you have an intern"
+    return None
+
+
+def _training(state: GameState, ids: set[int], _b: Balance, _d: GameData) -> str | None:
+    """M70 (69.5): a course or a training budget of the group's."""
+    t = state.talent
+    if any(c.company_id in ids for c in t.courses) or any(b.company_id in ids for b in t.budgets):
+        return "your people are training"
+    return None
+
+
 CHECKS: dict[str, Check] = {
     "offices": _any(_by_stage(STAGE_SCALEUP, "stage 2"), _offices),
     "research": _any(_by_stage(STAGE_SCALEUP, "stage 2"), _research),
@@ -519,6 +559,10 @@ CHECKS: dict[str, Check] = {
     "streaming": _media,
     "games": _media,
     "social": _media,
+    "scouting": _any(_by_stage(STAGE_SCALEUP, "stage 2"), _scouting),  # M70 (69)
+    "shortlist": _any(_scouting, _shortlist),
+    "universities": _any(_by_stage(STAGE_SCALEUP, "stage 2"), _universities),
+    "training": _any(_by_stage(STAGE_SCALEUP, "stage 2"), _training),
 }
 
 

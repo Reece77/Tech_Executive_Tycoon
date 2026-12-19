@@ -347,6 +347,32 @@ SCREEN_FIELDS: Final[dict[str, dict[str, Covered]]] = {
         "titles": _COUNT,
         "morale": "lead_walk",
     },
+    # v8 (M70): the Talent screens (Scouting, Shortlist, Universities, Training)
+    "talent.TalentScoutOut": {
+        "watching": _COUNT,
+        "watch_limit": _THRESHOLD,
+        "travel_cents": exempt("a scout's travel a month: talent.scout.travel_cents x the region"),
+    },
+    "talent.ScoutReportOut": {
+        "months": _COUNT,
+        "confidence": exempt("a report's confidence from months watched and its narrowing (69.1)"),
+    },
+    "talent.ProspectOut": {"age": exempt("a person's age from their birth year")},
+    "talent.UniversityOut": {
+        "prestige": _RULE,
+        "class_size": _RULE,
+        "research_fee_cents": _QUOTE,
+        "careers_fee_cents": _QUOTE,
+    },
+    "talent.CourseOut": {"cost_cents": "training_spend"},
+    "talent.CourseLevelOut": {"months": _RULE, "cost_cents": _QUOTE},
+    "talent.BudgetOut": {"cents_year": _INPUT, "spent_cents": "training_spend"},
+    "talent.CentreOut": {"places": _CAPACITY},
+    "talent.TalentScreenOut": {
+        "pool_cap": _THRESHOLD,
+        "intern_cap": _THRESHOLD,
+        "interns_this_summer": _COUNT,
+    },
     "robotics.PlantAutomationOut": {
         "units_month": _CAPACITY,
         "robots": _INPUT,
