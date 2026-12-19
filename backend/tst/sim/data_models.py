@@ -109,6 +109,7 @@ from tst.sim.research.data import ErasFile, RndBalance, TechFrontierFile, latest
 from tst.sim.rivals.strategy.config import RelationsBalance, RivalsFile, StrategyBalance
 from tst.sim.robotics.config import RoboticsBalance, RoboticsFile
 from tst.sim.space.config import SpaceBalance, SpaceFile
+from tst.sim.talent.config import TalentBalance, UniversitiesFile
 from tst.sim.talks.config import TalksBalance
 from tst.sim.telecom.config import TelecomBalance, TelecomFile
 from tst.sim.vehicles.config import VehiclesBalance, VehiclesFile
@@ -1474,6 +1475,7 @@ class Balance(_Frozen):
     promises: PromisesBalance  # M63 (68.5): promises to a person
     mentoring: MentoringBalance  # M63 (68.4): mentor pairs
     chemistry: ChemistryBalance  # M63 (68.4): a unit's chemistry
+    talent: TalentBalance  # M70 (formulas.md 69): the talent pipeline
 
     @model_validator(mode="after")
     def _check_difficulties(self) -> Balance:
@@ -2352,6 +2354,7 @@ class GameData(_Frozen):
     media: MediaFile | None = None  # M55 (65); None = no media markets' history
     rivals: RivalsFile | None = None  # M62 (67); None = every rival by its personality's default
     government: GovernmentFile | None = None  # M44 (57); None = governments buy nothing
+    universities: UniversitiesFile | None = None  # M70 (69.5); None = no universities
 
     def bank(self, key: str) -> Bank:
         for bank in self.banks:

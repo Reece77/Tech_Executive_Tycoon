@@ -405,3 +405,16 @@ roles:
     work_style_weights: { builder: 3, operator: 0, researcher: 5, seller: 2 }
     interest_weights: { ai: 1, hardware: 0, crypto: 0, climate: 1, security: 0, gaming: 4, mining: 0, policy: 0, design: 4, fintech: 0, consumer: 4, enterprise: 0, open_source: 0 }
     salary_band_mid_cents: { junior: 6000000, mid: 9000000, senior: 15000000, staff: 25000000, principal: 40000000, exec: 60000000 }
+  # --- M70 (formulas.md 69.1): the talent scout, appended ---
+  - key: talent_scout
+    label: Talent scout
+    product_function: none
+    founder_fit: false # M70: a support role, never the founder's best fit (family draws unchanged)
+    summary: "Watches a region for people worth hiring and reports on what they could become. Support staff, not on a product; judgement of talent matters most."
+    why_hire: "Hire one to find the stars a job post never shows you: assign them a region on Scouting, then watch your shortlist for a few months before you approach."
+    primary: [judgment_of_talent, recruiting]
+    secondary: [communication, negotiation, strategy]
+    work_style: seller
+    work_style_weights: { builder: 0, operator: 3, researcher: 3, seller: 4 }
+    interest_weights: { ai: 1, hardware: 1, crypto: 0, climate: 1, security: 1, gaming: 1, mining: 0, policy: 1, design: 1, fintech: 1, consumer: 2, enterprise: 2, open_source: 1 }
+    salary_band_mid_cents: { junior: 5000000, mid: 6800000, senior: 8800000, staff: 10500000, principal: 12500000, exec: 14500000 }
