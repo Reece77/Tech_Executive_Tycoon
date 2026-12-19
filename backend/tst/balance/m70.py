@@ -148,8 +148,7 @@ def _region(game: Game) -> str:
 
 
 def _plant(game: Game, role: str, level: str, key: int, skills: dict[str, float]) -> int:
-    """A person of `role` and `level` on the player's staff (their knowledge record too), paid
-    the role and level's market rate or their own expectation, whichever is more."""
+    """A person of `role` and `level` on the player's staff (their knowledge record too)."""
     state, data = game.state, game.loaded
     rng = RngFactory(state.save_meta.master_seed)
     pid, ids = state.next_ids.take("person")
@@ -168,9 +167,7 @@ def _plant(game: Game, role: str, level: str, key: int, skills: dict[str, float]
     if skills:
         person = replace(person, skills=person.skills.updated(skills))
     state = with_person(state, person)
-    # paid what they expect, as a sensible employer pays: an underpaid planted scout is a
-    # rival's easy poach, and the arm would measure the poach rather than the scouting
-    salary = max(_salary(game, role, level), person.salary_expectation_cents)
+    salary = _salary(game, role, level)
     state = with_employment(
         state,
         Employment(
