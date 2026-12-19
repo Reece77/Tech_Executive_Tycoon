@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here. Golden snapshot regenerations must be listed with their reason.
 
+## v7.1.0
+
+- **The 1995 start:** found your company in January 1995 as the web arrives, with every market and rival back to 1995, a boom that runs straight into the 2000 bust, Europe's currencies before the euro, and the web's companies (Yahoo!, eBay, Google, PayPal, Salesforce and more) appearing in the months they really did, with Netscape until AOL buys it in 1999.
+- **New scenario "Cash out before the crash":** start in January 1998, take your company public before March 2000 and still be solvent in December 2002.
+- **Mentoring that teaches:** pairing a senior with a junior now pays off clearly, so a good mentor visibly lifts the people they teach.
+- **Fairer contract talks:** a salary, equity, title and term negotiation you settle with Skip now lands closer to the person's market value.
+- **Balance fixes:** data centres from 10 MW now wait in the grid-connection queue, mines cost less to keep running, fabs earn more on the slots they sell, and commodity prices and supply shocks bite device makers harder, so hedging pays.
+
 ## v7.0.0
 
 - **Rivals with strategies and memory:** every rival follows a multi-year strategy (cost leader, premium innovator, fast follower, consolidator and more) that it reviews each year; it starts price wars, copies breakout categories, buys threats and remembers what was done to it. You learn it only from what an executive could see.
@@ -30,14 +38,6 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 - Conversations survive a crash: a negotiation, meeting or talk applies its outcome exactly once, and a failed language-model call plays nothing.
 - Fairer negotiations: a counterpart's limit can no longer be worked out from its offers and the ranges shown, and a second deal in a month starts fresh.
 - A one-to-one tells you how someone took it rather than hidden numbers; a rival's offer shows as a range; a creative lead's fee follows what you can see of them.
-
-## v7.1.0
-
-- **The 1995 start:** found your company in January 1995 as the web arrives, with every market and rival back to 1995, a boom that runs straight into the 2000 bust, Europe's currencies before the euro, and the web's companies (Yahoo!, eBay, Google, PayPal, Salesforce and more) appearing in the months they really did, with Netscape until AOL buys it in 1999.
-- **New scenario "Cash out before the crash":** start in January 1998, take your company public before March 2000 and still be solvent in December 2002.
-- **Mentoring that teaches:** pairing a senior with a junior now pays off clearly, so a good mentor visibly lifts the people they teach.
-- **Fairer contract talks:** salary, equity, title and term negotiations settle closer to a person's market value, whichever approach you take.
-- **Balance fixes:** data centres from 10 MW now wait in the grid-connection queue, mines cost less to keep running, fabs earn more on the slots they sell, and commodity prices and supply shocks bite device makers harder, so hedging pays.
 
 ## Unreleased
 

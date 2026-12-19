@@ -58,3 +58,14 @@ def test_the_real_changelog_gives_notes(tmp_path: Path) -> None:
     out = tmp_path / "notes.md"
     assert _module().main(["6.0.0", "--out", str(out)]) == 0
     assert out.read_text(encoding="utf-8").startswith("- ")
+
+
+def test_the_release_sections_are_newest_first() -> None:
+    """M71r-B (review 12 R12-50): `## v7.1.0` sat below `## v6.0.1`. The version sections read
+    newest first, above `## Unreleased`."""
+    text = (SCRIPT.parents[1] / "CHANGELOG.md").read_text(encoding="utf-8")
+    heads = [line[3:].strip() for line in text.splitlines() if line.startswith("## ")]
+    versions = [h for h in heads if h.startswith("v")]
+    key = [tuple(int(x) for x in v[1:].split(".")) for v in versions]
+    assert key == sorted(key, reverse=True), versions
+    assert heads.index("Unreleased") > heads.index(versions[0])

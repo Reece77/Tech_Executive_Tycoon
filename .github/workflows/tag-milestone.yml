@@ -1,20 +1,37 @@
-# Tags a milestone merge (CLAUDE.md §6, Reece's D5): when `check` succeeds on main and the head
-# commit carries a "Milestone-Tag: mX-done" trailer whose tag does not exist yet, create that
-# annotated tag on the commit and push it. Cloud agent sessions cannot push tags themselves.
+# Tags a milestone merge (CLAUDE.md §6, Reece's D5): when `check`, `e2e` and determinism's
+# `compare` have all succeeded on main's commit, each on its first attempt and from a push to this
+# repository, and the commit carries a "Milestone-Tag: mX-done" trailer whose tag does not exist
+# yet, create that annotated tag on the commit and push it. Cloud agent sessions cannot push tags.
+#
+# M71r-B (review 12 item 26, ruling 9; review 11 ruling 5): `m63-done` and `m67r-b-done` were
+# tagged off a re-run (attempt 2) of a failed `check`. Each of the three workflows finishing
+# starts this; the `if:` takes only a first-attempt success of a push to this repository's main,
+# and tools/ci_gate.py then requires the same of all three (the last to finish tags).
 name: tag-milestone
 
 on:
   workflow_run:
-    workflows: [check]
+    workflows: [check, e2e, determinism]
     types: [completed]
     branches: [main]
 
+# One gate a commit at a time: two workflows finishing together can't both push the tag.
+concurrency:
+  group: tag-milestone-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
+  actions: read
 
 jobs:
   tag:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -26,6 +43,7 @@ jobs:
       - name: Tag the commit named by its Milestone-Tag trailer
         env:
           SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           tag="$(git log -1 --format='%(trailers:key=Milestone-Tag,valueonly,separator=%x20)' "$SHA" | tr -d '[:space:]')"
           if [ -z "$tag" ]; then
@@ -44,6 +62,19 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
             echo "Tag $tag already exists; leaving it alone."
             exit 0
+          fi
+          # check, e2e and compare: first attempts, from a push to main, all succeeded
+          set +e
+          python3 tools/ci_gate.py commit "$SHA" --pending-ok
+          gate=$?
+          set -e
+          if [ "$gate" -eq 2 ]; then
+            echo "Not every required workflow has finished on $SHA; the last to finish tags."
+            exit 0
+          fi
+          if [ "$gate" -ne 0 ]; then
+            echo "::error::$SHA did not pass check, e2e and compare on their first attempts: not tagging $tag"
+            exit 1
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
