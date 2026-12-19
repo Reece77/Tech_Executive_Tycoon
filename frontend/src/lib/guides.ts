@@ -377,6 +377,8 @@ export function whatNextHref(saveId: string, item: WhatNextItem): string {
       return `${base}/board`;
     case 'guide':
       return `${base}/guide/${item.link_key ?? ''}`;
+    case 'deals': // M71: a blocked deal waits on Deals
+      return `${base}/group/deals`;
     case 'screen': // M65: a system's own screen
       return `${base}/${(item.link_key && GUIDES[item.link_key]?.path) || 'overview'}`;
     case 'recruitment':

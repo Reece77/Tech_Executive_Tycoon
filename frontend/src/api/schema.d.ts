@@ -13745,6 +13745,11 @@ export interface components {
              */
             recent: components["schemas"]["EventOut"][];
             /**
+             * Offers
+             * @description M71: open offers, soonest deadline first; Continue warns of those lapsing
+             */
+            offers?: components["schemas"]["OpenOfferOut"][];
+            /**
              * Ai Spend Cents
              * @description Real cents spent this calendar month
              */
@@ -20799,6 +20804,36 @@ export interface components {
              * @default true
              */
             stop_for_approvals?: boolean;
+        };
+        /**
+         * OpenOfferOut
+         * @description M71 (P1): an open offer that lapses unanswered (tst.sim.offers).
+         */
+        OpenOfferOut: {
+            /**
+             * Kind
+             * @description term_sheets | bridge | approach | raise_request | deal
+             */
+            kind: string;
+            /** Text */
+            text: string;
+            /**
+             * Deadline Label
+             * @description When it must be answered, in words
+             */
+            deadline_label: string;
+            /**
+             * Lapses Now
+             * @description It lapses at the next Continue unless answered
+             */
+            lapses_now: boolean;
+            /**
+             * Link Kind
+             * @description finance | person | deals
+             */
+            link_kind: string;
+            /** Link Id */
+            link_id: number | null;
         };
         /** OpenRoundOut */
         OpenRoundOut: {

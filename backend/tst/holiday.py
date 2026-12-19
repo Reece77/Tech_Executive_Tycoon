@@ -28,6 +28,7 @@ from tst.sim.decisions import Decisions
 from tst.sim.errors import CriticalEventOpenError, GameOverError, SimError
 from tst.sim.events.effects import blocking_events
 from tst.sim.finance.statements import projected_runway
+from tst.sim.offers import lapsing
 from tst.sim.state import GameState, company_cash
 from tst.sim.turn import TurnResult
 
@@ -52,6 +53,7 @@ DEPARTURE_TEMPLATES = frozenset(
 )
 LAUNCH_TEMPLATES = frozenset({"product_launched"})
 ROUND_TEMPLATES = frozenset({"round_closed", "safe_filled", "bridge_funded"})
+MONEY_OFFERS = frozenset({"term_sheets", "bridge"})  # offers (tst.sim.offers) a holiday stops for
 
 REASON_TEXT: dict[StopReason, str] = {
     "game_over": "the game is over",
@@ -270,6 +272,10 @@ def _reason(
     if runway is not None and (runway < RUNWAY_FLOOR_MONTHS or (runway < limit and not warned)):
         return "runway"
     if any(i.company_id == player and i.template in OFFER_TEMPLATES for i in result.log_items):
+        return "offer"
+    if balance is not None and any(  # M71 (P1): money on offer never lapses on a holiday
+        o.kind in MONEY_OFFERS for o in lapsing(state, balance)
+    ):
         return "offer"
     if done >= months:
         return "months"

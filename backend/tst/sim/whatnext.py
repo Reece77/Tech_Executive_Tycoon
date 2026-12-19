@@ -3,7 +3,8 @@
 Pure and read-only, beside the COO's briefing (`coo.py`, 17.3), which it extends: the most
 urgent risk first (a critical event set aside, a covenant in breach, short runway), then
 proposals and pitches waiting for the founder, then the briefing's other issues, then
-systems that unlocked this month. Uses only what the player can see; no energy.
+systems that unlocked this month. Uses only what the player can see; no energy. M71: open
+offers with their deadlines come right after the risk (`tst.sim.offers`).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from tst.sim.calendar import MONTHS_PER_YEAR as MONTHS
 from tst.sim.coo import Issue, briefing
 from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.debt import covenants
+from tst.sim.offers import open_offers
 from tst.sim.state import GameState
 from tst.sim.unlocks import System
 
@@ -25,9 +27,9 @@ MAX_ITEMS = 5  # tunable-exempt: the panel's length, fixed by the spec (42.3)
 
 @dataclass(frozen=True, slots=True)
 class Item:
-    key: str  # risk_event | risk_covenant | runway | proposal | pitch | <briefing key> | unlock
+    key: str  # risk_event | risk_covenant | runway | offer | proposal | pitch | <briefing> | unlock
     text: str
-    link_kind: str  # a coo LinkKind, or "proposal", "pitch", "guide", "screen" (M65)
+    link_kind: str  # a coo LinkKind, or "proposal", "pitch", "guide", "screen" (M65), "deals"
     link_id: int | None = None
     link_key: str | None = None  # a systems key for "guide" and "screen"
 
@@ -292,6 +294,16 @@ def what_next(
     risk = _risk(state, cash, balance)
     if risk is not None:
         items.append(risk)
+    # M71 (P1): every open offer with its deadline, soonest first, from the month it arrives
+    for offer in open_offers(state, balance):
+        items.append(
+            Item(
+                "offer",
+                f"{offer.text}: {offer.deadline_text(state.turn)}.",
+                offer.link_kind,
+                offer.link_id if offer.link_kind == "person" else None,
+            )
+        )
     for p in state.pending_proposals(cid):
         items.append(Item("proposal", f"A proposal waits for your answer: {p.text}", "org"))
     for pitch in state.pending_pitches(cid):

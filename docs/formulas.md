@@ -3382,6 +3382,12 @@ The roadmap's third product risk: complexity has outgrown the experience. About 
 - The launcher writes its log to `saves/launcher.log` and shows a plain error page if something fails (port in use, missing uv).
 
 
+### 42.6 Offers that lapse (M71)
+
+- An **offer** is anything the player can answer that lapses unanswered (`tst.sim.offers`): a priced round's term sheets (last month: the round's `expires_turn`, 14.5), a bridge from existing investors (its `expires_turn`, 14.7), a rival's approach the person told of (answered at the first Continue after it is made, 15.6, 68.7), a raise request (`raise_request.wait_months` after it was asked, 68.3), and an agreed deal blocked by antitrust (no deadline: it waits, 28.4).
+- From the month it arrives, each offer's inbox item stays in **Needs you** until it is answered or lapses, and **What next** lists it right after the most urgent risk, with its deadline ("answer by Mar 1998", or "it lapses when you press Continue" in its last month).
+- **Continue** asks before playing a month in which an offer lapses, listing each with a link to where it is answered. **Until needed** (30.5) stops for an offer that lapses at the next Continue and for one that arrived while it played. A **holiday** (17.1) stops when term sheets or a bridge arrive (as before) and before either would lapse.
+
 ## 43. v3 balance targets (M23b)
 
 Measured by `tst/balance/v3.py` (printed by `tools/v3_targets.py`, checked weekly by `tests/balance/test_v3_balance.py`) on seeds 1–10, with the v3 scripts in `tst/balance/strategies_v3.py`. A group's margin and ARR are its consolidated figures: the members' P&L summed with intercompany sales and purchases dropped (31.6); ARR is 12 × the last month's group revenue. (Numbered 43 because M29's brief took §40–§42 for v3.5.)

@@ -59,6 +59,17 @@ class EventOut(BaseModel):
     )
 
 
+class OpenOfferOut(BaseModel):
+    """M71 (P1): an open offer that lapses unanswered (tst.sim.offers)."""
+
+    kind: str = Field(description="term_sheets | bridge | approach | raise_request | deal")
+    text: str
+    deadline_label: str = Field(description="When it must be answered, in words")
+    lapses_now: bool = Field(description="It lapses at the next Continue unless answered")
+    link_kind: str = Field(description="finance | person | deals")
+    link_id: int | None
+
+
 class EventsOut(BaseModel):
     to_answer: int
     blocking_event_id: int | None = Field(
@@ -76,6 +87,10 @@ class EventsOut(BaseModel):
     )
     open: list[EventOut]
     recent: list[EventOut] = Field(description="Answered events of the last few months")
+    offers: list[OpenOfferOut] = Field(
+        default_factory=list,
+        description="M71: open offers, soonest deadline first; Continue warns of those lapsing",
+    )
     ai_spend_cents: float = Field(description="Real cents spent this calendar month")
     ai_budget_cents: int
 

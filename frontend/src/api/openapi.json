@@ -49306,6 +49306,14 @@
             "title": "Recent",
             "description": "Answered events of the last few months"
           },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/OpenOfferOut"
+            },
+            "type": "array",
+            "title": "Offers",
+            "description": "M71: open offers, soonest deadline first; Continue warns of those lapsing"
+          },
           "ai_spend_cents": {
             "type": "number",
             "title": "Ai Spend Cents",
@@ -66924,6 +66932,56 @@
           "stop_on"
         ],
         "title": "OnboardingSettings"
+      },
+      "OpenOfferOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "term_sheets | bridge | approach | raise_request | deal"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "deadline_label": {
+            "type": "string",
+            "title": "Deadline Label",
+            "description": "When it must be answered, in words"
+          },
+          "lapses_now": {
+            "type": "boolean",
+            "title": "Lapses Now",
+            "description": "It lapses at the next Continue unless answered"
+          },
+          "link_kind": {
+            "type": "string",
+            "title": "Link Kind",
+            "description": "finance | person | deals"
+          },
+          "link_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "text",
+          "deadline_label",
+          "lapses_now",
+          "link_kind",
+          "link_id"
+        ],
+        "title": "OpenOfferOut",
+        "description": "M71 (P1): an open offer that lapses unanswered (tst.sim.offers)."
       },
       "OpenRoundOut": {
         "properties": {

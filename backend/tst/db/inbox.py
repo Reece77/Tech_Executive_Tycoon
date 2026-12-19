@@ -14,7 +14,7 @@ from sqlalchemy import ColumnElement, and_, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from tst.db.models import InboxItemRow
-from tst.sim.data_models import InboxTemplate
+from tst.sim.data_models import Balance, InboxTemplate
 from tst.sim.errors import NotFoundError
 from tst.sim.log import LogItem
 from tst.sim.state import GameState
@@ -348,9 +348,11 @@ DECISION_TEMPLATES = frozenset(
 )
 
 
-def needs_you(state: GameState) -> ColumnElement[bool]:
+def needs_you(state: GameState, balance: Balance | None = None) -> ColumnElement[bool]:
     """The Needs you tab (M29, 42.4): items of open major and critical events, and decision
-    items from the month the oldest waiting proposal or pitch arrived on."""
+    items from the month the oldest waiting proposal or pitch arrived on. M71 (P1): with
+    `balance`, the item announcing each open offer (term sheets, a bridge, an approach, a
+    raise request, a blocked deal) stays until it is answered or lapses."""
     cid = state.player.id
     open_ids = [
         e.id
@@ -368,4 +370,15 @@ def needs_you(state: GameState) -> ColumnElement[bool]:
                 InboxItemRow.turn >= min(waiting),
             )
         )
+    if balance is not None:
+        from tst.sim.offers import open_offers
+
+        for offer in open_offers(state, balance):
+            match = [
+                InboxItemRow.template == offer.template,
+                InboxItemRow.turn >= offer.arrived_turn,
+            ]
+            if offer.link_id is not None:
+                match.append(InboxItemRow.link_id == offer.link_id)
+            clauses.append(and_(*match))
     return or_(*clauses)

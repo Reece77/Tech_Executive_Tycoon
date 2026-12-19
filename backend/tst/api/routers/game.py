@@ -370,6 +370,7 @@ def withdraw_offer(save_id: str, offer_id: int, settings: SettingsDep, data: Dat
 def get_inbox(
     save_id: str,
     settings: SettingsDep,
+    data: DataDep,
     unread_only: bool = False,
     kind: Annotated[list[str] | None, Query()] = None,
     limit: int | None = Query(default=None, ge=1),
@@ -388,7 +389,7 @@ def get_inbox(
     with repository.read_session(path) as session:
         state = repository.read_state(session)
         player = state.player
-        only = inbox.needs_you(state) if needs_you else None
+        only = inbox.needs_you(state, data.balance) if needs_you else None
         items = inbox.list_inbox(
             session,
             player.id,

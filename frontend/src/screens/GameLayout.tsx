@@ -8,6 +8,7 @@ import { CommandPalette } from '../components/CommandPalette';
 import { CooPanel } from '../components/CooPanel';
 import { CriticalEventModal, SetAsideBanner } from '../components/EventCard';
 import { HolidayDialog, HolidayStrip } from '../components/Holiday';
+import { LapseWarning } from '../components/LapseWarning';
 import { LeftNav } from '../components/LeftNav';
 import { ScreenErrorBoundary } from '../components/ScreenErrorBoundary';
 import { ShortcutHelp } from '../components/ShortcutHelp';
@@ -69,7 +70,15 @@ export function GameLayout() {
   }, [here, names, saveId]);
   const canHoliday = overview.data !== undefined && !ended && !blocked && !away;
 
+  // M71 (P1): offers that lapse at this Continue are asked about first
+  const lapsing = (events.data?.offers ?? []).filter((o) => o.lapses_now);
+  const [lapseOpen, setLapseOpen] = useState(false);
   const onContinue = () => {
+    if (lapsing.length > 0 && !lapseOpen) {
+      if (overview.data && !advance.isPending && !ended && !blocked && !away) setLapseOpen(true);
+      return;
+    }
+    setLapseOpen(false);
     if (overview.data && !advance.isPending && !ended && !blocked && !away) {
       advance.mutate(undefined, {
         // The month that ends the game opens the game over screen (ADR-0018).
@@ -130,6 +139,14 @@ export function GameLayout() {
         onSearch={() => setPaletteOpen(true)}
         onHelp={() => setHelpOpen(true)}
       />
+      {lapseOpen && (
+        <LapseWarning
+          saveId={saveId}
+          offers={lapsing}
+          onContinue={onContinue}
+          onClose={() => setLapseOpen(false)}
+        />
+      )}
       {cooOpen && <CooPanel saveId={saveId} onClose={() => setCooOpen(false)} />}
       <AchievementToasts saveId={saveId} />
       <UnlockToasts saveId={saveId} />

@@ -1033,10 +1033,13 @@ def continue_until(
     """Play months as the player's Continue does until something needs the player, or
     `max_months` (30.5). Returns the months played and why it stopped; it decides nothing."""
     played = 0
+    started: int | None = None
     while True:
         with read_session(save_path) as session:
             state = read_state(session)
-        reason = needs_player(state, data.balance)
+        if started is None:
+            started = state.turn  # offers arriving from here on stop it (M71)
+        reason = needs_player(state, data.balance, arrived_since=started)
         if reason is not None:
             return played, reason
         if played >= max_months:
