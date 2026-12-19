@@ -4293,25 +4293,26 @@ chemistry: # 68.4: a unit's chemistry from its pairs. A = an assumption, tuned o
 talent: # 69: the talent pipeline (M70, v8 lane A): scouts, the pool, reports, universities, interns, graduates, employer reputation and training. The player's companies only; A = an assumption for gameplay, tuned only for 69.10
   energy: { assign: 2, partnership: 3, approach: 2 } # founder energy to assign a scout, sign a partnership, approach a prospect (A)
   scout:
-    capacity: 4 # people a scout watches at once (69.3; A)
+    capacity: 6 # people a scout watches at once (69.3; A; 4 before 69.10's tuning)
     travel_cents: { north_america: 300000, europe: 250000, east_asia: 250000, south_southeast_asia: 150000, latin_america: 150000, africa: 150000, oceania: 200000 } # cents a month an assigned scout's travel costs, by region (A: flights, hotels and events, about $2,000-3,000 a month)
   find: # 69.2: people a scout finds a month ~ Poisson(lambda)
-    base: 1.0 # lambda at network (recruiting) 10 (A)
+    base: 2.0 # lambda at network (recruiting) 10 (A; 1.0 before 69.10's tuning)
     per_network: 1.0 # + this x (network - 10) / 10 (A)
     reputation: 0.5 # x (1 + this x (R - 50) / 50), R the region's employer reputation (A)
-    rival_share: 0.3 # chance a find is a rival's employee in the region (A)
+    rival_share: 0.15 # chance a find is a rival's employee in the region (A; 0.3 before 69.10's tuning)
     levels: { junior: 0.45, mid: 0.4, senior: 0.15 } # level weights of a generated find (A: scouts look for prospects)
+    looks: 10 # people a scout weighs for each generated find, bringing in the best by their own read (true potential + bias; A, tuned for 69.10 target 1: a scout reaches people a job post never shows)
   pool: # 69.2
     cap: 40 # entries a company's pool holds; scouts find nothing more while full (A)
     listed_months: 6 # months an entry not on the shortlist stays (A)
   watch: # 69.3: hw <- hw x (1 - strength x m x scout factor) a watched month
-    strength: 0.25 # share of a half-width one month removes (A: §4's scouting_month)
+    strength: 0.4 # share of a half-width one month removes (A; 0.25, §4's scouting_month, before 69.10's tuning)
     specialism: 1.5 # m for skills of the scout's specialism (fastest) (A)
     other: 1.0 # m for other skills (A)
-    potential: 0.6 # m for potential (slowest) (A)
+    potential: 0.8 # m for potential (slowest for a good scout) (A; 0.6 before 69.10's tuning)
   bias: # 69.3: a report's hidden bias, x w(j) = clamp((free_from - j) / (free_from - 1), 0, 1)
     free_from: 18 # judgement from which a scout has no bias (A)
-    pa_sd: 30 # potential points (10-200 scale) at w = 1 (A; tuned for 69.10 targets 1-2)
+    pa_sd: 40 # potential points (10-200 scale) at w = 1 (A; tuned for 69.10 targets 1-2; 30 before)
     skill_sd: 2.0 # skill points at w = 1 (A)
   report: # 69.3: the recommendation from the report's potential midpoint
     star: 150 # "a future star" from this potential midpoint (§4's "excellent")

@@ -11,10 +11,10 @@ its own), so the arms differ only by the pipeline.
   every find shortlisted, the scout watching up to its capacity, the newest unreported finds
   first, a watched person dropped after ROTATE months unless among the PICKS best reports. Its
   PICKS hires are the best report midpoints. The job-post arm, from the same fork, posts a job for
-  each of those hires' roles for WATCH months, interviews every candidate, and hires, for each
-  scout hire, the best displayed potential among its candidates of the same role and level (the
-  same salary band). The scout's hires' median true potential is at least 1 + T1_LIFT the
-  job posts' (summed over seeds).
+  each of those hires' roles, interviews every candidate as they arrive, and fills each seat from
+  the first batch holding a candidate of the scout hire's role and level (the same salary band),
+  with the best displayed potential (Reece, 2026-12-19). The scout's hires' median true
+  potential is at least 1 + T1_LIFT the job posts' (summed over seeds).
 - T2 bias bites: the same, with judgement WEAK: each month from the second, the scout's top
   recommendation (best report midpoint) has a true potential below the median of the pool's;
   at least T2_WRONG of those months over seeds.
@@ -285,42 +285,43 @@ def _level(state: GameState, pid: int) -> str:
 
 
 def _job_posts(game: Game, wanted: list[tuple[str, str]]) -> list[int]:
-    """WATCH months of job posts for the wanted (role, level) hires, every batch interviewed as
-    it arrives (while the founder has the energy); then, for each wanted hire, the best displayed
-    potential of that role and level among the candidates still on the shelf (a candidate who has
-    left can't be hired)."""
+    """A job-post player's hires for the wanted (role, level) seats: a job post for each role,
+    every batch interviewed as it arrives (while the founder has the energy), and each seat
+    filled from the first month whose shelf holds a candidate of its role and level, with the
+    best displayed potential among them (Reece, 2026-12-19: the first batch, not the best of
+    six months' shelf). Seats still open after WATCH months stay unfilled."""
     founder = game.founder_id
     roles = sorted({r for r, _ in wanted})
     for role in roles:
         game.act(OpenSearch(founder, role, "job_post"))
     searches = {s.id for s in game.state.searches if s.company_id == PLAYER and s.role in roles}
-
-    def shelf() -> list[int]:
-        return [
+    picks: list[int] = []
+    left = list(wanted)
+    for _ in range(WATCH):
+        game.turn()
+        shelf = [
             c.person_id
             for c in game.state.candidates
             if c.company_id == PLAYER and c.search_id in searches and c.status == "open"
         ]
-
-    for _ in range(WATCH):
-        game.turn()
-        for pid in shelf():
+        for pid in shelf:
             c = game.state.candidate(pid)
             if c is not None and c.interviewed_turn is None:
                 game.act(Interview(founder, pid))
-    seen: dict[int, tuple[str, str, float]] = {}
-    for pid in shelf():
-        shown = _shown_pa(game.state, pid)
-        person = game.state.person(pid)
-        if shown is not None and person.role is not None:
-            seen[pid] = (person.role, person.level or "mid", shown)
-    picks: list[int] = []
-    for role, level in wanted:
-        options = [
-            p for p, (r, lv, _) in seen.items() if r == role and lv == level and p not in picks
-        ]
-        if options:
-            picks.append(max(options, key=lambda p: (seen[p][2], -p)))
+        for role, level in list(left):
+            options = [
+                p
+                for p in shelf
+                if p not in picks
+                and game.state.person(p).role == role
+                and (game.state.person(p).level or "mid") == level
+                and _shown_pa(game.state, p) is not None
+            ]
+            if options:
+                picks.append(max(options, key=lambda p: (_shown_pa(game.state, p) or 0.0, -p)))
+                left.remove((role, level))
+        if not left:
+            break
     return picks
 
 

@@ -245,6 +245,36 @@ def reputation_value(state: GameState, company_id: int, region: str, balance: Ba
     return balance.talent.reputation.start if rec is None else rec.value
 
 
+def best_look(
+    gen: np.random.Generator,
+    scout: Person,
+    role: Role,
+    level: str,
+    region: str,
+    person_id: int,
+    turn: int,
+    balance: Balance,
+    data: GameData,
+) -> Person:
+    """69.2: a generated find is the best of `talent.find.looks` people of the role and level,
+    by the scout's read: true potential plus `N(0, talent.bias.pa_sd x w(j))`, drawn after each
+    person (ties keep the first). A good scout brings in a gem; a weak one, whoever looked best
+    to them. One look draws nothing more than the person."""
+    looks = balance.talent.find.looks
+    sd = balance.talent.bias.pa_sd * bias_weight(scout.skills[JUDGEMENT], balance)
+    best: Person | None = None
+    best_read = 0.0
+    for _ in range(looks):
+        person = generate_person(gen, data, balance, turn, role, level, region, person_id=person_id)
+        if looks == 1:
+            return person
+        read = person.potential_ability + float(gen.normal(0.0, sd))
+        if best is None or read > best_read:
+            best, best_read = person, read
+    assert best is not None
+    return best
+
+
 def find_rate(network: float, reputation: float, balance: Balance) -> float:
     """lambda (69.2)."""
     f = balance.talent.find
@@ -322,8 +352,8 @@ def scout_finds(
             level = _pick_level(gen, balance)
             pid, ids = state.next_ids.take("person")
             state = state.evolve(next_ids=ids)
-            person = generate_person(
-                gen, data, balance, state.turn, role, level, assignment.region, person_id=pid
+            person = best_look(
+                gen, scout, role, level, assignment.region, pid, state.turn, balance, data
             )
             state = with_person(state, person)
             source = "freelancer"

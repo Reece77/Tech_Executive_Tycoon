@@ -14,7 +14,9 @@ from hypothesis import strategies as st
 from tests.helpers import fresh_game, make_person, with_employee
 from tst.loader import load_all
 from tst.sim.actions import apply_action
+from tst.sim.data_models import Balance
 from tst.sim.errors import InvalidActionError
+from tst.sim.people.generator import generate_person
 from tst.sim.people.models import PA_KEY, Person
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_person
@@ -296,3 +298,51 @@ def test_unshortlisted_entries_leave_after_their_months_and_take_generated_peopl
         assert pid not in pool_ids
         assert pid not in ids
         assert state.reveal(1, pid) is None
+
+
+# --- 69.2: a scout looks before bringing anyone in (Reece, 2026-12-19) ---------------------------
+
+
+def _balance(looks: int) -> Balance:
+    find = B.talent.find.model_copy(update={"looks": looks})
+    return B.model_copy(update={"talent": B.talent.model_copy(update={"find": find})})
+
+
+def _looks(judgement: float, looks: int, seed: int = 3) -> tuple[Person, list[Person]]:
+    """The find of `looks` people, and the same people drawn again without the reads."""
+    balance = _balance(looks)
+    scout = _with_judgement(make_person(LOADED, 9, role=sc.SCOUT_ROLE), judgement)
+    role = D.role("software_engineer")
+    rng = RngFactory(seed)
+    find = sc.best_look(
+        rng.stream(0, "misc", 1), scout, role, "junior", "north_america", 50, 0, balance, D
+    )
+    gen = rng.stream(0, "misc", 1)
+    seen = []
+    for _ in range(looks):
+        seen.append(
+            generate_person(gen, D, balance, 0, role, "junior", "north_america", person_id=50)
+        )
+        if looks > 1:
+            gen.normal(0.0, 1.0)  # the read's draw, in the same place
+    return find, seen
+
+
+def test_one_look_is_the_person_generated() -> None:
+    find, (only,) = _looks(16.0, 1)
+    assert find == only
+
+
+def test_a_scout_without_bias_brings_in_the_best_potential_of_their_looks() -> None:
+    find, seen = _looks(20.0, 6)  # judgement 20: w = 0, the read is the truth
+    assert find.potential_ability == max(p.potential_ability for p in seen)
+
+
+@given(seed=st.integers(0, 10_000), judgement=st.floats(1.0, 20.0))
+@settings(max_examples=25, deadline=None)
+def test_a_find_is_one_of_the_people_looked_at_and_is_repeatable(
+    seed: int, judgement: float
+) -> None:
+    find, seen = _looks(judgement, 4, seed)
+    assert find in seen
+    assert _looks(judgement, 4, seed)[0] == find

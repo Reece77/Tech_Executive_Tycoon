@@ -44,6 +44,7 @@ class FindBalance(_Frozen):
     reputation: float = Field(ge=0)  # x (1 + this x (R - 50) / 50)
     rival_share: float = Field(ge=0, le=1)  # chance a find is a rival's employee
     levels: dict[str, float] = Field(min_length=1)  # level -> weight of a generated find
+    looks: int = Field(ge=1)  # people a scout weighs for each generated find (the best read)
 
 
 class PoolBalance(_Frozen):
