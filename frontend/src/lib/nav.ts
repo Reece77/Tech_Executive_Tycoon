@@ -63,6 +63,10 @@ export const SCREENS: readonly Screen[] = [
   s('people', 'People'),
   s('people/family', 'Family', 'family'), // M36
   s('recruitment', 'Recruitment'),
+  s('recruitment/scouting', 'Scouting', 'scouting'), // M70
+  s('recruitment/shortlist', 'Shortlist', 'shortlist'),
+  s('recruitment/universities', 'Universities', 'universities'),
+  s('recruitment/training', 'Training', 'training'),
   s('org', 'Org'),
   s('org/offices', 'Offices', 'offices'),
   s('products', 'Products'),
@@ -140,7 +144,18 @@ export const DESTINATIONS: readonly Destination[] = [
     group: 'people',
     tabs: [['people', 'Roster'], 'people/family'],
   },
-  { key: 'recruitment', label: 'Recruitment', group: 'people', tabs: ['recruitment'] },
+  {
+    key: 'recruitment',
+    label: 'Recruitment',
+    group: 'people',
+    tabs: [
+      ['recruitment', 'Hiring'],
+      'recruitment/scouting', // M70: the Talent screens
+      'recruitment/shortlist',
+      'recruitment/universities',
+      'recruitment/training',
+    ],
+  },
   {
     key: 'org',
     label: 'Organisation',

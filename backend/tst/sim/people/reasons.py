@@ -56,6 +56,7 @@ REASON_WORDS: Final[dict[str, tuple[str, str]]] = {
     "contract_walk": ("contract talks", "contract talks that broke down"),
     "contract": ("a new contract", "a new contract"),
     "mentor": ("a mentor", "a mentor"),
+    "training": ("a training course", "a training course"),  # M70 (69.7)
 }
 
 # The morale target's drift terms (68.8), in the order a tie goes to.

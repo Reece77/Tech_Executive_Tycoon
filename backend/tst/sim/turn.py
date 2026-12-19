@@ -131,6 +131,7 @@ from tst.sim.state import (
     with_person_state,
     with_proposal,
 )
+from tst.sim.talent.phase import talent_month
 from tst.sim.telecom import phase as telecom_phase
 from tst.sim.vehicles import phase as vehicles_phase
 from tst.sim.vehicles import sales as vehicles_sales
@@ -939,7 +940,11 @@ def p8_people(ctx: TurnContext) -> TurnContext:
     )
     state, reveals = phases.monthly_tag_reveals(state, ctx.rng, ctx.balance, ctx.data)
     state = phases.employed_month(state, ctx.balance, ctx.data)
-    return replace(ctx, state=state).log(*careers, *departures, *reveals)
+    # M70 (69): scouts, the pool, universities, interns, reputation and training; nothing runs
+    # (and nothing is drawn) before the pipeline's first record (69.8)
+    state, talent_entries, talent_logs = talent_month(state, ctx.rng, ctx.balance, ctx.data)
+    ctx = replace(ctx, state=state).post(*talent_entries)
+    return ctx.log(*careers, *departures, *reveals, *talent_logs)
 
 
 def market_and_macro_update(ctx: TurnContext) -> TurnContext:

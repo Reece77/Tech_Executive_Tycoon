@@ -25755,6 +25755,162 @@
         }
       }
     },
+    "/api/saves/{save_id}/talent": {
+      "get": {
+        "tags": [
+          "talent"
+        ],
+        "summary": "Get Talent",
+        "description": "Scouts, the pool and reports, universities, interns, places, graduates, reputation and\ntraining (69.9).",
+        "operationId": "getTalent",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TalentScreenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/talent/actions": {
+      "post": {
+        "tags": [
+          "talent"
+        ],
+        "summary": "Talent Action",
+        "description": "One talent action (69.1-69.7): the Talent screens' buttons.",
+        "operationId": "talentAction",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TalentActionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TalentScreenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/world-news": {
       "get": {
         "tags": [
@@ -39573,6 +39729,47 @@
         ],
         "title": "BroadbandLineOut"
       },
+      "BudgetOut": {
+        "properties": {
+          "unit_id": {
+            "type": "integer",
+            "title": "Unit Id"
+          },
+          "unit_name": {
+            "type": "string",
+            "title": "Unit Name"
+          },
+          "cents_year": {
+            "type": "integer",
+            "title": "Cents Year"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner",
+            "description": "The hiring area's owner, who spends it; None: you"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "unit_name",
+          "cents_year",
+          "spent_cents",
+          "owner"
+        ],
+        "title": "BudgetOut"
+      },
       "BuildCellPlantIn": {
         "properties": {
           "region": {
@@ -41610,6 +41807,50 @@
           "staff_needed"
         ],
         "title": "CellPlantOut"
+      },
+      "CentreOut": {
+        "properties": {
+          "facility_id": {
+            "type": "integer",
+            "title": "Facility Id"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
+          "places": {
+            "type": "integer",
+            "title": "Places",
+            "description": "Course places it serves"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "building",
+              "live",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "ready_turn": {
+            "type": "integer",
+            "title": "Ready Turn"
+          },
+          "ready": {
+            "type": "string",
+            "title": "Ready"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "region_label",
+          "places",
+          "status",
+          "ready_turn",
+          "ready"
+        ],
+        "title": "CentreOut"
       },
       "CeoAuthorityIn": {
         "properties": {
@@ -44871,6 +45112,79 @@
           "demand_share"
         ],
         "title": "CountryOut"
+      },
+      "CourseLevelOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents",
+            "description": "This month's price, the centre's saving included"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "months",
+          "cost_cents"
+        ],
+        "title": "CourseLevelOut"
+      },
+      "CourseOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "start_turn": {
+            "type": "integer",
+            "title": "Start Turn"
+          },
+          "end_turn": {
+            "type": "integer",
+            "title": "End Turn"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          },
+          "until": {
+            "type": "string",
+            "title": "Until",
+            "description": "The course's last month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "family",
+          "level",
+          "start_turn",
+          "end_turn",
+          "cost_cents",
+          "until"
+        ],
+        "title": "CourseOut"
       },
       "CovenantOut": {
         "properties": {
@@ -54826,6 +55140,46 @@
         ],
         "title": "GovernmentScreenOut"
       },
+      "GraduateOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "university_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Name"
+          },
+          "joined_turn": {
+            "type": "integer",
+            "title": "Joined Turn"
+          },
+          "joined": {
+            "type": "string",
+            "title": "Joined"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "university_name",
+          "joined_turn",
+          "joined"
+        ],
+        "title": "GraduateOut"
+      },
       "GrantOut": {
         "properties": {
           "person_id": {
@@ -58119,6 +58473,57 @@
           "rivals"
         ],
         "title": "IntelligenceOut"
+      },
+      "InternOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "university_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Name"
+          },
+          "start_turn": {
+            "type": "integer",
+            "title": "Start Turn"
+          },
+          "end_turn": {
+            "type": "integer",
+            "title": "End Turn"
+          },
+          "working": {
+            "type": "boolean",
+            "title": "Working"
+          },
+          "until": {
+            "type": "string",
+            "title": "Until",
+            "description": "Their last month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "university_name",
+          "start_turn",
+          "end_turn",
+          "working",
+          "until"
+        ],
+        "title": "InternOut"
       },
       "InvestingRulesOut": {
         "properties": {
@@ -69864,6 +70269,67 @@
         "title": "PitchRecordOut",
         "description": "An executive's pitch record (27.1, M13b): scored pitches by outcome."
       },
+      "PlaceOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "university_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Name"
+          },
+          "offered_turn": {
+            "type": "integer",
+            "title": "Offered Turn"
+          },
+          "join_turn": {
+            "type": "integer",
+            "title": "Join Turn"
+          },
+          "joins": {
+            "type": "string",
+            "title": "Joins",
+            "description": "The September they join"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "declined"
+            ],
+            "title": "Status"
+          },
+          "intern": {
+            "type": "boolean",
+            "title": "Intern"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "university_name",
+          "offered_turn",
+          "join_turn",
+          "joins",
+          "status",
+          "intern"
+        ],
+        "title": "PlaceOut"
+      },
       "PlanActivityOut": {
         "properties": {
           "turn": {
@@ -74132,6 +74598,179 @@
         "title": "ProposalOut",
         "description": "An executive's proposal (24.1, M10c): pending ones block Continue."
       },
+      "ProspectOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "role_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Label"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "rival",
+              "freelancer",
+              "graduate",
+              "student"
+            ],
+            "title": "Source"
+          },
+          "university": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University"
+          },
+          "university_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Name"
+          },
+          "employer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employer",
+            "description": "A rival's employee: the rival"
+          },
+          "found_turn": {
+            "type": "integer",
+            "title": "Found Turn"
+          },
+          "found": {
+            "type": "string",
+            "title": "Found",
+            "description": "The month they were found"
+          },
+          "shortlisted": {
+            "type": "boolean",
+            "title": "Shortlisted"
+          },
+          "approached": {
+            "type": "boolean",
+            "title": "Approached"
+          },
+          "candidate": {
+            "type": "boolean",
+            "title": "Candidate",
+            "description": "An open candidate of the company now"
+          },
+          "watcher_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watcher Id"
+          },
+          "potential": {
+            "$ref": "#/components/schemas/tst__api__schemas__people__RangeOut",
+            "description": "The company's own range (\u00a74)"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/AttributeOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ScoutReportOut"
+            },
+            "type": "array",
+            "title": "Reports"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "age",
+          "role",
+          "role_label",
+          "level",
+          "region",
+          "region_label",
+          "source",
+          "found_turn",
+          "found",
+          "shortlisted",
+          "approached",
+          "candidate",
+          "potential",
+          "skills",
+          "reports"
+        ],
+        "title": "ProspectOut"
+      },
       "ProviderOut": {
         "properties": {
           "company_id": {
@@ -76863,6 +77502,29 @@
         ],
         "title": "ReportOut",
         "description": "A seat holder's latest quarterly report (24.3), as the inbox shows it."
+      },
+      "ReputationOut": {
+        "properties": {
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
+          "word": {
+            "type": "string",
+            "title": "Word"
+          }
+        },
+        "type": "object",
+        "required": [
+          "region",
+          "region_label",
+          "word"
+        ],
+        "title": "ReputationOut"
       },
       "ResearchActionOut": {
         "properties": {
@@ -81664,6 +82326,53 @@
         ],
         "title": "ScoutOut"
       },
+      "ScoutReportOut": {
+        "properties": {
+          "scout_id": {
+            "type": "integer",
+            "title": "Scout Id"
+          },
+          "scout_name": {
+            "type": "string",
+            "title": "Scout Name"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months",
+            "description": "Months watched"
+          },
+          "confidence": {
+            "type": "integer",
+            "title": "Confidence",
+            "description": "The scout's confidence, whole percent"
+          },
+          "recommendation": {
+            "type": "string",
+            "title": "Recommendation"
+          },
+          "potential": {
+            "$ref": "#/components/schemas/tst__api__schemas__people__RangeOut"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/AttributeOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scout_id",
+          "scout_name",
+          "months",
+          "confidence",
+          "recommendation",
+          "potential",
+          "skills"
+        ],
+        "title": "ScoutReportOut"
+      },
       "SearchIn": {
         "properties": {
           "role": {
@@ -83542,6 +84251,48 @@
           "clearance"
         ],
         "title": "StaffOptionOut"
+      },
+      "StaffOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Label"
+          },
+          "scout": {
+            "type": "boolean",
+            "title": "Scout",
+            "description": "In the talent scout role"
+          },
+          "on_course": {
+            "type": "boolean",
+            "title": "On Course"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "role_label",
+          "scout",
+          "on_course"
+        ],
+        "title": "StaffOut",
+        "description": "One of the company's people, for the scout and course pickers."
       },
       "StaffRefineryIn": {
         "properties": {
@@ -85488,6 +86239,154 @@
         ],
         "title": "TagOut"
       },
+      "TalentActionIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "assign_scout",
+              "end_scout",
+              "shortlist",
+              "dismiss_prospect",
+              "watch",
+              "stop_watching",
+              "approach_prospect",
+              "sign_partnership",
+              "end_partnership",
+              "take_intern",
+              "offer_place",
+              "book_course",
+              "set_training_budget",
+              "build_training_centre"
+            ],
+            "title": "Kind"
+          },
+          "scout_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scout Id"
+          },
+          "person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Id"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
+          },
+          "on": {
+            "type": "boolean",
+            "title": "On",
+            "default": true
+          },
+          "university": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University"
+          },
+          "partnership": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "research",
+                  "careers"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partnership"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "cents_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cents Year"
+          },
+          "places": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "TalentActionIn"
+      },
       "TalentOut": {
         "properties": {
           "label": {
@@ -85513,6 +86412,242 @@
           "marks"
         ],
         "title": "TalentOut"
+      },
+      "TalentScoutOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region",
+            "description": "regions.yaml key; None: unassigned"
+          },
+          "region_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Label"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family",
+            "description": "The family they look for; None: any"
+          },
+          "specialism": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialism",
+            "description": "The family they read best"
+          },
+          "watching": {
+            "type": "integer",
+            "title": "Watching",
+            "default": 0
+          },
+          "watch_limit": {
+            "type": "integer",
+            "title": "Watch Limit",
+            "description": "How many people they can watch at once"
+          },
+          "travel_cents": {
+            "type": "integer",
+            "title": "Travel Cents",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "watch_limit"
+        ],
+        "title": "TalentScoutOut"
+      },
+      "TalentScreenOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "families": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Families"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/ReputationOut"
+            },
+            "type": "array",
+            "title": "Regions",
+            "description": "Every region with its reputation word"
+          },
+          "scouts": {
+            "items": {
+              "$ref": "#/components/schemas/TalentScoutOut"
+            },
+            "type": "array",
+            "title": "Scouts"
+          },
+          "prospects": {
+            "items": {
+              "$ref": "#/components/schemas/ProspectOut"
+            },
+            "type": "array",
+            "title": "Prospects"
+          },
+          "pool_cap": {
+            "type": "integer",
+            "title": "Pool Cap"
+          },
+          "universities": {
+            "items": {
+              "$ref": "#/components/schemas/UniversityOut"
+            },
+            "type": "array",
+            "title": "Universities"
+          },
+          "interns": {
+            "items": {
+              "$ref": "#/components/schemas/InternOut"
+            },
+            "type": "array",
+            "title": "Interns"
+          },
+          "intern_cap": {
+            "type": "integer",
+            "title": "Intern Cap"
+          },
+          "interns_this_summer": {
+            "type": "integer",
+            "title": "Interns This Summer"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceOut"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "graduates": {
+            "items": {
+              "$ref": "#/components/schemas/GraduateOut"
+            },
+            "type": "array",
+            "title": "Graduates"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseOut"
+            },
+            "type": "array",
+            "title": "Courses"
+          },
+          "course_levels": {
+            "items": {
+              "$ref": "#/components/schemas/CourseLevelOut"
+            },
+            "type": "array",
+            "title": "Course Levels"
+          },
+          "budgets": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetOut"
+            },
+            "type": "array",
+            "title": "Budgets"
+          },
+          "centres": {
+            "items": {
+              "$ref": "#/components/schemas/CentreOut"
+            },
+            "type": "array",
+            "title": "Centres"
+          },
+          "centre_sizes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Centre Sizes"
+          },
+          "staff": {
+            "items": {
+              "$ref": "#/components/schemas/StaffOut"
+            },
+            "type": "array",
+            "title": "Staff"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingUnitOut"
+            },
+            "type": "array",
+            "title": "Units",
+            "description": "Active units a training budget can go to"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "month",
+          "families",
+          "regions",
+          "scouts",
+          "prospects",
+          "pool_cap",
+          "universities",
+          "interns",
+          "intern_cap",
+          "interns_this_summer",
+          "places",
+          "graduates",
+          "courses",
+          "course_levels",
+          "budgets",
+          "centres",
+          "centre_sizes",
+          "staff",
+          "units"
+        ],
+        "title": "TalentScreenOut"
       },
       "TalkAnswerIn": {
         "properties": {
@@ -88255,6 +89390,24 @@
         ],
         "title": "TradeOut"
       },
+      "TrainingUnitOut": {
+        "properties": {
+          "unit_id": {
+            "type": "integer",
+            "title": "Unit Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "name"
+        ],
+        "title": "TrainingUnitOut"
+      },
       "TraitCauseOut": {
         "properties": {
           "turn": {
@@ -88972,6 +90125,85 @@
           "name"
         ],
         "title": "UnitRefOut"
+      },
+      "UniversityOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
+          "prestige": {
+            "type": "integer",
+            "title": "Prestige"
+          },
+          "strengths": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Strengths"
+          },
+          "class_size": {
+            "type": "integer",
+            "title": "Class Size"
+          },
+          "research": {
+            "type": "boolean",
+            "title": "Research",
+            "description": "The company holds a research grant here"
+          },
+          "careers": {
+            "type": "boolean",
+            "title": "Careers",
+            "description": "The company holds a careers partnership here"
+          },
+          "research_fee_cents": {
+            "type": "integer",
+            "title": "Research Fee Cents"
+          },
+          "careers_fee_cents": {
+            "type": "integer",
+            "title": "Careers Fee Cents"
+          },
+          "goodwill": {
+            "type": "string",
+            "title": "Goodwill",
+            "description": "Goodwill as a word"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "country",
+          "region",
+          "region_label",
+          "prestige",
+          "strengths",
+          "class_size",
+          "research",
+          "careers",
+          "research_fee_cents",
+          "careers_fee_cents",
+          "goodwill"
+        ],
+        "title": "UniversityOut"
       },
       "UnlocksOut": {
         "properties": {

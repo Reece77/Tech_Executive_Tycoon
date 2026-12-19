@@ -30,9 +30,11 @@ def test_a_new_game_shows_only_the_stage_one_screens(loaded: LoadedData) -> None
 def test_stages_open_screens(loaded: LoadedData) -> None:
     state = fresh_game(loaded)
     b, d = loaded.balance, loaded.game_data
+    talent = {"scouting", "universities", "training"}  # M70: the Talent screens (69)
     expect = {
-        2: {"offices", "research", "rankings"},
+        2: {"offices", "research", "rankings", *talent},
         3: {
+            *talent,
             "offices",
             "research",
             "rankings",
@@ -42,6 +44,7 @@ def test_stages_open_screens(loaded: LoadedData) -> None:
             "platforms",  # M31: the Platforms screen opens at stage 3 (44)
         },
         4: {
+            *talent,
             "offices",
             "research",
             "rankings",
@@ -89,18 +92,45 @@ def test_facts_open_screens_before_their_stage(loaded: LoadedData) -> None:
     assert "mines" in unlocks.conditions(feasible, b, d)
 
 
+def test_the_talent_screens_open_with_the_pipeline(loaded: LoadedData) -> None:
+    """M70 (69): a scout opens Scouting and Shortlist, a pool entry Shortlist, a partnership or an
+    intern Universities, a course or a budget Training, all before stage 2."""
+    from tst.sim.talent.models import Partnership, PoolEntry, TalentState, TrainingBudget
+    from tst.sim.talent.scouts import with_talent
+
+    state = fresh_game(loaded)
+    b, d = loaded.balance, loaded.game_data
+    cid = state.player.id
+    for key in ("scouting", "shortlist", "universities", "training"):
+        assert key not in unlocks.conditions(state, b, d)
+    founder = next(e for e in state.employments if e.company_id == cid)
+    scout = replace(founder, role="talent_scout")
+    staffed = replace(
+        state, employments=tuple(scout if e is founder else e for e in state.employments)
+    )
+    got = unlocks.conditions(staffed, b, d)
+    assert got["scouting"] == got["shortlist"] == "you have a talent scout"
+    talent = TalentState(
+        pool=(PoolEntry(cid, founder.person_id, 0, "freelancer"),),
+        partnerships=(Partnership(cid, "stanford", "careers", 0, 12),),
+        budgets=(TrainingBudget(cid, 1, 100_000, 2010),),
+    )
+    found = unlocks.conditions(with_talent(state, talent), b, d)
+    assert found["shortlist"] == "your scouts have found people"
+    assert found["universities"] == "you have a university partnership"
+    assert found["training"] == "your people are training"
+
+
 def test_unlocks_are_announced_once_and_not_for_old_saves(loaded: LoadedData) -> None:
     b, d = loaded.balance, loaded.game_data
     before = at_stage(fresh_game(loaded), 1)
     after = at_stage(before, 2)
     fresh = unlocks.newly_unlocked(before, after, frozenset(), b, d)
-    assert {s.key for s, _ in fresh} == {"offices", "research", "rankings"}
+    stage_two = {"offices", "research", "rankings", "scouting", "universities", "training"}
+    assert {s.key for s, _ in fresh} == stage_two
     assert all(reason == "the company reached stage 2" for _, reason in fresh)
     # announced already: nothing new
-    assert (
-        unlocks.newly_unlocked(before, after, frozenset({"offices", "research", "rankings"}), b, d)
-        == ()
-    )
+    assert unlocks.newly_unlocked(before, after, frozenset(stage_two), b, d) == ()
     # a save from before M29 already at stage 2: its screens show without an item
     assert unlocks.newly_unlocked(after, after, frozenset(), b, d) == ()
 

@@ -200,6 +200,7 @@ from tst.db.regulation_io import load_regulation, sync_regulation
 from tst.db.robotics_io import load_robotics, sync_robotics
 from tst.db.space_io import load_space, sync_space
 from tst.db.strategy_io import load_strategy, sync_strategy
+from tst.db.talent_io import load_talent, sync_talent, talent_people
 from tst.db.telecom_io import load_telecom, sync_telecom
 from tst.db.vehicle_io import load_vehicles, sync_vehicles
 from tst.db.world_io import load_world, sync_world
@@ -455,6 +456,7 @@ def load_state(session: Session) -> GameState:
         | {a.person_id for a in free_agents}
         | set(investing_people(session, has_table))  # M26 (37.2, 37.4)
         | family_people(session, has_table)  # M36 (45)
+        | talent_people(session, has_table)  # M70 (69)
     )
 
     people, reveals = load_people(session, live_ids)
@@ -625,6 +627,7 @@ def load_state(session: Session) -> GameState:
     state = load_media(session, state, has_table)  # M55 (0070_m55)
     state = load_careers(session, state, has_table)  # M63 (0072_m63)
     state = load_strategy(session, state, has_table)  # M62 (0073_m62)
+    state = load_talent(session, state, has_table)  # M70 (0075_m70)
     state = load_government(session, state, has_table)  # M44 (0064_m44)
     state = load_regulation(session, state, has_table)  # M34 (0055)
     state = load_medical(session, state, has_table)  # M41 (0058)
@@ -2352,6 +2355,7 @@ def sync_state(session: Session, old: GameState | None, new: GameState) -> None:
     sync_media(session, old, new, has_table)  # M55 (0070_m55)
     sync_careers(session, old, new, has_table)  # M63 (0072_m63)
     sync_strategy(session, old, new, has_table)  # M62 (0073_m62)
+    sync_talent(session, old, new, has_table)  # M70 (0075_m70)
     sync_government(session, old, new, has_table)  # M44 (0064_m44)
     sync_regulation(session, old, new, has_table)  # M34 (0055)
     sync_medical(session, old, new, has_table)  # M41 (0058)
@@ -2770,6 +2774,7 @@ def live_view(state: GameState) -> GameState:
         | {a.person_id for a in free_agents}
         | live_investing(state)  # M26 (37.2, 37.4)
         | live_family(state)  # M36 (45)
+        | state.talent.people()  # M70 (69)
     )
     products = tuple(p for p in state.products if p.status != "retired")
     product_ids = {p.id for p in products}

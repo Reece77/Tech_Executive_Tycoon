@@ -111,3 +111,34 @@ def test_a_planted_leak_fails_the_harness(
         assert h.varied(folder, arm, loaded=loaded, planted=base.planted)
         after = h.crawl_only(folder, base.planted)
     assert h.differences(before, after) == ["GET /api/saves/h/planted-leak"]
+
+
+@pytest.mark.parametrize("leak", ["Report.bias_pa", "rival shortlists"])
+def test_a_planted_talent_leak_fails_the_harness(
+    leak: str, base: Base, loaded: LoadedData, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M70 (69.9): a route that shows a scout's bias, or which rivals shortlisted the player's
+    prospects, is caught by the new field's arm or the shortlists' entity arm."""
+    real = h.create_app
+
+    def leaky() -> Any:
+        app = real()
+
+        @app.get("/api/saves/{save_id}/planted-leak")
+        def planted_leak(save_id: str) -> dict[str, object]:
+            state, _ = h.read_state(tmp_path / "arm")
+            t = state.talent
+            return {"bias": [r.bias_pa for r in t.reports], "rivals": len(t.shortlists)}
+
+        return app
+
+    monkeypatch.setattr(h, "create_app", leaky)
+    with h.copy_of(base.folder, tmp_path / "arm") as folder:
+        before = h.crawl_only(folder, base.planted)
+        if leak in h.ENTITY_ARMS:
+            h.write_variant(folder, lambda s: h.ENTITY_ARMS[leak](s, base.planted))
+        else:
+            arm = next(a for a in h.arms() if a.id == leak)
+            assert h.varied(folder, arm, loaded=loaded, planted=base.planted)
+        after = h.crawl_only(folder, base.planted)
+    assert h.differences(before, after) == ["GET /api/saves/h/planted-leak"]

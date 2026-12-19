@@ -88,6 +88,7 @@ from tst.sim.research.data import ErasFile, TechFrontierFile
 from tst.sim.rivals.strategy.config import RivalsFile
 from tst.sim.robotics.config import HUMANOID_SEGMENTS, INDUSTRIAL_SEGMENTS, RoboticsFile
 from tst.sim.space.config import BROADBAND_SEGMENTS, EO_SEGMENTS, LAUNCH_SEGMENTS, SpaceFile
+from tst.sim.talent.config import UniversitiesFile
 from tst.sim.telecom.config import (
     BANDS,
     CARRIER_SEGMENTS,
@@ -158,6 +159,7 @@ FX_FILE = "fx_history.yaml"  # M54 (formulas.md 64.4, ADR-0025)
 MEDIA_FILE = "media.yaml"  # M55 (formulas.md 65)
 RIVALS_FILE = "rivals.yaml"  # M62 (formulas.md 67)
 TUTORIAL_FILE = "tutorial.yaml"  # M65: the tutorial campaign's chapters
+UNIVERSITIES_FILE = "universities.yaml"  # M70 (formulas.md 69.5)
 EVENTS_DIR = "events"  # M6: event templates, one file per category (formulas.md 16.4)
 DATA_FILES = (
     ACCOUNTS_FILE,
@@ -211,6 +213,7 @@ DATA_FILES = (
     TAGS_FILE,
     TECH_FILE,
     TUTORIAL_FILE,
+    UNIVERSITIES_FILE,
 )
 
 
@@ -473,6 +476,7 @@ def _check_facilities(balance: Balance, data: GameData) -> None:
             and key != balance.robotics.depot_kind  # M39: a depot serves robotaxis (53.3)
             and key != balance.space.plant_kind  # M40: satellites are tst.sim.space's (56.2)
             and key not in balance.telecom.kinds  # M53: networks are tst.sim.telecom's (62.1)
+            and key != balance.talent.training.centre_kind  # M70: a centre teaches (69.7)
         ):
             raise DataLoadError(
                 f"{where}: output_good {kind.output_good!r} is not in compute.goods"
@@ -1224,6 +1228,7 @@ def load_all(
     fx = _validate(FxFile, parsed[FX_FILE], FX_FILE)
     media = _validate(MediaFile, parsed[MEDIA_FILE], MEDIA_FILE)
     rivals = _validate(RivalsFile, parsed[RIVALS_FILE], RIVALS_FILE)
+    universities = _validate(UniversitiesFile, parsed[UNIVERSITIES_FILE], UNIVERSITIES_FILE)
     tariffs = with_vehicle_tariffs(tariffs, vehicles)  # M38 (49.5): cars join 39.3's schedules
     medical = _validate(MedicalFile, parsed[MEDICAL_FILE], MEDICAL_FILE)
     tutorial = _tutorial(_validate(TutorialFile, parsed[TUTORIAL_FILE], TUTORIAL_FILE))
@@ -1295,6 +1300,7 @@ def load_all(
             "fx": fx,
             "media": media,
             "rivals": rivals,
+            "universities": universities,
         },
         "seed data cross-check",
     )
@@ -1334,6 +1340,8 @@ def load_all(
         )
     if problems := space_problems(balance, game_data):
         raise DataLoadError(f"{SPACE_FILE}, {BALANCE_FILE} space: " + "; ".join(problems))
+    if problems := talent_problems(balance, game_data):
+        raise DataLoadError(f"{UNIVERSITIES_FILE}, {BALANCE_FILE} talent: " + "; ".join(problems))
     if problems := telecom_problems(balance, game_data):
         raise DataLoadError(f"{TELECOM_FILE}, {BALANCE_FILE} telecom: " + "; ".join(problems))
     if problems := finserv_problems(balance, game_data):
@@ -1872,6 +1880,31 @@ def media_problems(balance: Balance, data: GameData) -> list[str]:
     for p in f.ads.privacy:
         if set(p.regions) - regions:
             out.append(f"privacy {p.key}: unknown regions")
+    return out
+
+
+def talent_problems(balance: Balance, data: GameData) -> list[str]:
+    """M70 (69): universities and talent keys name known regions, levels, skill groups and the
+    training centre's facility kind."""
+    t = balance.talent
+    out: list[str] = []
+    regions = set(data.region_keys)
+    if data.universities is not None:
+        for u in data.universities.universities:
+            if u.region not in regions:
+                out.append(f"university {u.key!r}: unknown region {u.region!r}")
+    if sorted(t.scout.travel_cents) != sorted(regions):
+        out.append("talent.scout.travel_cents needs every region")
+    levels = set(balance.people.level_ca)
+    if bad := sorted(set(t.find.levels) - levels):
+        out.append(f"talent.find.levels names unknown levels {bad}")
+    groups = {s.group for s in data.skills}
+    from tst.sim.talent.config import FAMILIES
+
+    if sorted(groups) != sorted(FAMILIES):
+        out.append(f"skills.yaml's groups {sorted(groups)} are not the families {list(FAMILIES)}")
+    if t.training.centre_kind not in balance.facility.kinds:
+        out.append(f"talent.training.centre_kind {t.training.centre_kind!r} is not a facility kind")
     return out
 
 

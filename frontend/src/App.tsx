@@ -51,6 +51,12 @@ import { RoboticsScreen } from './screens/RoboticsScreen';
 import { MobilityScreen } from './screens/MobilityScreen';
 import { SpaceScreen } from './screens/SpaceScreen';
 import { GamesScreen, SocialScreen, StreamingScreen, StudioScreen } from './screens/MediaScreens';
+import {
+  ScoutingScreen,
+  ShortlistScreen,
+  TrainingScreen,
+  UniversitiesScreen,
+} from './screens/TalentScreens';
 import { TelecomScreen } from './screens/TelecomScreen';
 import {
   BankScreen,
@@ -107,6 +113,10 @@ export default function App() {
             }
           />
           <Route path="recruitment" element={<RecruitmentScreen />} />
+          <Route path="recruitment/scouting" element={<ScoutingScreen />} />
+          <Route path="recruitment/shortlist" element={<ShortlistScreen />} />
+          <Route path="recruitment/universities" element={<UniversitiesScreen />} />
+          <Route path="recruitment/training" element={<TrainingScreen />} />
           <Route path="org" element={<OrgScreen />} />
           <Route path="org/offices" element={<OfficesScreen />} />
           <Route path="products" element={<ProductsScreen />} />
