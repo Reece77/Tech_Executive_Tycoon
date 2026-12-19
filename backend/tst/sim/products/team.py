@@ -153,6 +153,10 @@ def product_team(
 
     chemistry = chemistry_factors(state, cid, balance)
     load = mentor_load(state, balance) if chemistry else {}
+    if state.talent.courses:  # M70 (69.7): a person on a course gives up time_share
+        from tst.sim.talent.training import course_load
+
+        load = course_load(state, dict(load), balance)
     for unit_id in units:
         chem = chemistry.get(unit_id, 1.0)
         unit_output = mf.unit_factor(state, cid, unit_id, "builder_output") * chem  # M10b (23.2)
