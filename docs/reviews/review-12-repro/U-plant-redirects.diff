@@ -1,0 +1,33 @@
+diff --git a/frontend/src/lib/nav.ts b/frontend/src/lib/nav.ts
+index 40c32757..228794f5 100644
+--- a/frontend/src/lib/nav.ts
++++ b/frontend/src/lib/nav.ts
+@@ -422,8 +422,8 @@ export const REDIRECTS: Readonly<Record<string, string>> = {
+   'products/vehicles/cars/:productId': 'vehicles/cars/:productId',
+   'products/mobility': 'vehicles/mobility',
+   'products/robotics': 'vehicles/robotics',
+-  'products/space': 'space',
+-  'products/telecom': 'telecom',
++  'products/space': 'markets/space',
++  'products/telecom': 'history/telecom',
+   'products/bank': 'finserv/bank',
+   'products/payments': 'finserv/payments',
+   'products/insurance': 'finserv/insurance',
+@@ -441,7 +441,7 @@ export const REDIRECTS: Readonly<Record<string, string>> = {
+   'products/refineries': 'resources/refineries',
+   'products/fabs': 'chips/fabs',
+   'products/equipment': 'chips/equipment',
+-  'products/power': 'power',
++  'products/power': 'people/power',
+   'products/power/plants/:facilityId': 'power/plants/:facilityId',
+   'finance/captable': 'capital/captable',
+   'finance/fundraising': 'capital/fundraising',
+@@ -454,7 +454,7 @@ export const REDIRECTS: Readonly<Record<string, string>> = {
+   'finance/conglomerate': 'group/conglomerate',
+   'competitors/world-news': 'competitors/news',
+   'competitors/platforms': 'platforms',
+-  'competitors/regulation': 'regulation',
++  'competitors/regulation': 'competitors/regulatio',
+   'competitors/world': 'world',
+ };
+ 

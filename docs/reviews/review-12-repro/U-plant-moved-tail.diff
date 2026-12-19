@@ -1,0 +1,13 @@
+diff --git a/frontend/src/components/Redirects.tsx b/frontend/src/components/Redirects.tsx
+index 484d02c3..2e8402bb 100644
+--- a/frontend/src/components/Redirects.tsx
++++ b/frontend/src/components/Redirects.tsx
+@@ -17,7 +17,7 @@ export function Moved({ to }: { to: string }) {
+   const tail = useTail();
+   const clean: Record<string, string> = {};
+   for (const [k, v] of Object.entries(params)) if (v !== undefined) clean[k] = v;
+-  return <Navigate to={`/game/${saveId}/${fillPattern(to, clean)}${tail}`} replace />;
++  return <Navigate to={`/game/${saveId}/${fillPattern(to, clean)}`} replace />;
+ }
+ 
+ /** `finance/<tab>` for a tab key no route names: the statements, as Finance did before. */
