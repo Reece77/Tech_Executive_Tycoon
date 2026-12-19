@@ -130,8 +130,8 @@ Keyed by stable ids and keys (review 10 ruling 3), with the ADR-0013 row.
     | Guard | `main` (2df3c38) | `m70-talent` (a3d8f83) |
     | --- | --- | --- |
     | M10 target 2, debt saves dilution | 4.92 (at least 5) | 4.92 |
-    | M13b.T5 | 6/10 seeds | 6/10 seeds |
-    | M27 target 10 | 1.3562086180098394 (at most 1.2) | 1.3562086180098394 |
+    | M13b.T5 (§27.5) | 6/10 seeds | 6/10 seeds |
+    | M27 §40.10 targets (`test_40_10_targets`) | 1.3562086180098394 (at most 1.2) | 1.3562086180098394 |
 
     Not M70's (rule 3); owned by the next v8 balance pass, not added to `known_misses.py`. The nightly's two `durations (check)` failures were the three tests fixed in 4937e10 (the run predates it).
 16. **Local e2e:** `make e2e` here passed 214, with m34 (b) (a page crash while `make check` ran beside it and the container ran out of memory) and m65 (b) (passes alone) failing under load, and m7c (e) reading 1186 px against 1153 on this container's fonts on clean `main` too; CI's `e2e` (four shards) is green on c0b0f97.
@@ -139,7 +139,7 @@ Keyed by stable ids and keys (review 10 ruling 3), with the ADR-0013 row.
 ## Follow-ups
 
 - **Target 2's seed sensitivity** (the next balance milestone): on the chosen keys the weak scout's wrong rate is 34% on seeds 1-10 but 11.4% on seeds 11-20, and target 1's lift 17.3% against 12.4%. The rate is taken over a handful of months and finds per seed, so one seed's pool moves it by several points; 69.10 judges seeds 1-10, but a 40-seed reading would steady it.
-- **Three inherited nightly misses** (decision 15): M10 target 2, M13b.T5 and M27 target 10, red on `main`'s nightly too, for the next v8 balance pass.
+- **Three inherited nightly misses** (decision 15): M10 target 2, M13b.T5 and M27 §40.10, red on `main`'s nightly too, for the next v8 balance pass.
 - **A find has no city:** a scout's generated find carries the assignment's region but no city, so M9's hub talent bonus that job posts get does not reach scouting. Worth a look when cities gain more weight.
 - **`tests/unit/test_m29_unlocks.py` run alone** hits a circular import (`tst.sim.fx.cfo` -> `fx.actions` -> `tst.sim.actions`), on `main` too (rule 3); it passes inside the suite. A small import-order fix for whichever milestone next touches FX.
 - **`m70.spec.ts`'s duration** in `frontend/e2e/durations.json` is a local reading; the next nightly's measurement should replace it.
