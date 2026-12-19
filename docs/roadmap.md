@@ -159,3 +159,6 @@ Not yet planned. Until Reece schedules v8's milestones, the v8 balance pass owns
 | M68, v8 balance pass one | A | 1 |
 | M50c, the 1995 start | B | 1 |
 | v8, the balance pass that owns M67's carried known misses | — | 1 |
+
+**v8 round 2 (2026-12-19):** after M69's playtest (polish first, a believable world second, then Football Manager depth) and review 12: M71 (the game tells you what matters), M72 (a believable world), M71r-A and M71r-B (review 12's fixes), all in parallel after M70 merges.
+
