@@ -53,6 +53,7 @@ V3 = [
     ("e2e_m53_save", "telecom", "/telecom", True),  # M53: the practice save pt-telecom
     ("e2e_m54_save", "bank", "/finserv", True),  # M54: the practice save pt-bank
     ("e2e_m55_save", "media", "/media", True),  # M55: the practice save pt-media
+    ("e2e_m70_save", "talent", "/talent", True),  # M70: the practice save pt-talent
 ]
 OLDER = [
     ("e2e_approach_save", None, "/overview", False),
