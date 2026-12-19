@@ -269,6 +269,42 @@ export const GUIDES: Record<string, Guide> = {
       "Prices abroad are set in local money: a stronger dollar makes them worth less. Sell a region's money forward to fix its rate, or set a rolling programme.",
     ],
   },
+  scouting: {
+    title: 'Scouting',
+    path: 'recruitment/scouting',
+    what: 'Your talent scouts: the region and skill family each watches, the people they are watching, and their travel costs.',
+    start: [
+      'Hire someone in the talent scout role on Recruitment, then assign them to a region; they find people there each month.',
+      'A scout reads one skill family best, and judgement and experience make their reports sharper.',
+    ],
+  },
+  shortlist: {
+    title: 'Shortlist',
+    path: 'recruitment/shortlist',
+    what: "Everyone your scouts and universities have found: your own ranges, each scout's report, its confidence and recommendation.",
+    start: [
+      'Shortlist people to keep them; the rest leave the pool after six months.',
+      'Set a scout to watch someone for a few months before approaching them: reports can be confidently wrong, and two scouts can disagree.',
+    ],
+  },
+  universities: {
+    title: 'Universities',
+    path: 'recruitment/universities',
+    what: "Universities by region with their prestige and strengths; your partnerships and goodwill; this summer's interns, graduate places and the September intake; your employer reputation by region.",
+    start: [
+      "A careers partnership shows you each April's graduating class; a research grant builds goodwill.",
+      'Take interns in April or May, offer the best a graduate place at the end of the summer, and they join as juniors the next September.',
+    ],
+  },
+  training: {
+    title: 'Training',
+    path: 'recruitment/training',
+    what: "Courses by skill family and level, your people on them, each department's training budget and training centres.",
+    start: [
+      'Book a course for someone whose skills lag their role: it raises skills toward potential faster than work does, for a share of their time.',
+      "Set a department's yearly budget and the hiring area's owner books courses from it; a training centre lowers fees and raises their effect.",
+    ],
+  },
   studio: {
     title: 'Studio',
     path: 'media/studio',

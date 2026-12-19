@@ -5753,6 +5753,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/talent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Talent
+         * @description Scouts, the pool and reports, universities, interns, places, graduates, reputation and
+         *     training (69.9).
+         */
+        get: operations["getTalent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/talent/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Talent Action
+         * @description One talent action (69.1-69.7): the Talent screens' buttons.
+         */
+        post: operations["talentAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/world-news": {
         parameters: {
             query?: never;
@@ -9585,6 +9626,22 @@ export interface components {
             /** Regions */
             regions: components["schemas"]["RegionServiceOut"][];
         };
+        /** BudgetOut */
+        BudgetOut: {
+            /** Unit Id */
+            unit_id: number;
+            /** Unit Name */
+            unit_name: string;
+            /** Cents Year */
+            cents_year: number;
+            /** Spent Cents */
+            spent_cents: number;
+            /**
+             * Owner
+             * @description The hiring area's owner, who spends it; None: you
+             */
+            owner: string | null;
+        };
         /** BuildCellPlantIn */
         BuildCellPlantIn: {
             /** Region */
@@ -10477,6 +10534,27 @@ export interface components {
             staff: number;
             /** Staff Needed */
             staff_needed: number;
+        };
+        /** CentreOut */
+        CentreOut: {
+            /** Facility Id */
+            facility_id: number;
+            /** Region Label */
+            region_label: string;
+            /**
+             * Places
+             * @description Course places it serves
+             */
+            places: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "building" | "live" | "closed";
+            /** Ready Turn */
+            ready_turn: number;
+            /** Ready */
+            ready: string;
         };
         /** CeoAuthorityIn */
         CeoAuthorityIn: {
@@ -11924,6 +12002,40 @@ export interface components {
             bloc: string;
             /** Demand Share */
             demand_share: number;
+        };
+        /** CourseLevelOut */
+        CourseLevelOut: {
+            /** Key */
+            key: string;
+            /** Months */
+            months: number;
+            /**
+             * Cost Cents
+             * @description This month's price, the centre's saving included
+             */
+            cost_cents: number;
+        };
+        /** CourseOut */
+        CourseOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Family */
+            family: string;
+            /** Level */
+            level: string;
+            /** Start Turn */
+            start_turn: number;
+            /** End Turn */
+            end_turn: number;
+            /** Cost Cents */
+            cost_cents: number;
+            /**
+             * Until
+             * @description The course's last month
+             */
+            until: string;
         };
         /** CovenantOut */
         CovenantOut: {
@@ -15886,6 +15998,19 @@ export interface components {
             /** Protest Cost Cents */
             protest_cost_cents: number;
         };
+        /** GraduateOut */
+        GraduateOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** University Name */
+            university_name: string | null;
+            /** Joined Turn */
+            joined_turn: number;
+            /** Joined */
+            joined: string;
+        };
         /** GrantOut */
         GrantOut: {
             /** Person Id */
@@ -17243,6 +17368,26 @@ export interface components {
             strategies: components["schemas"]["StrategyOut"][];
             /** Rivals */
             rivals: components["schemas"]["IntelRivalOut"][];
+        };
+        /** InternOut */
+        InternOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** University Name */
+            university_name: string | null;
+            /** Start Turn */
+            start_turn: number;
+            /** End Turn */
+            end_turn: number;
+            /** Working */
+            working: boolean;
+            /**
+             * Until
+             * @description Their last month
+             */
+            until: string;
         };
         /** InvestingRulesOut */
         InvestingRulesOut: {
@@ -22139,6 +22284,31 @@ export interface components {
              */
             tracking: number;
         };
+        /** PlaceOut */
+        PlaceOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** University Name */
+            university_name: string | null;
+            /** Offered Turn */
+            offered_turn: number;
+            /** Join Turn */
+            join_turn: number;
+            /**
+             * Joins
+             * @description The September they join
+             */
+            joins: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "declined";
+            /** Intern */
+            intern: boolean;
+        };
         /** PlanActivityOut */
         PlanActivityOut: {
             /** Turn */
@@ -23938,6 +24108,63 @@ export interface components {
              */
             status: string;
         };
+        /** ProspectOut */
+        ProspectOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Age */
+            age: number;
+            /** Role */
+            role: string | null;
+            /** Role Label */
+            role_label: string | null;
+            /** Level */
+            level: string | null;
+            /** Region */
+            region: string;
+            /** Region Label */
+            region_label: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "rival" | "freelancer" | "graduate" | "student";
+            /** University */
+            university?: string | null;
+            /** University Name */
+            university_name?: string | null;
+            /**
+             * Employer
+             * @description A rival's employee: the rival
+             */
+            employer?: string | null;
+            /** Found Turn */
+            found_turn: number;
+            /**
+             * Found
+             * @description The month they were found
+             */
+            found: string;
+            /** Shortlisted */
+            shortlisted: boolean;
+            /** Approached */
+            approached: boolean;
+            /**
+             * Candidate
+             * @description An open candidate of the company now
+             */
+            candidate: boolean;
+            /** Watcher Id */
+            watcher_id?: number | null;
+            /** @description The company's own range (§4) */
+            potential: components["schemas"]["tst__api__schemas__people__RangeOut"];
+            /** Skills */
+            skills: components["schemas"]["AttributeOut"][];
+            /** Reports */
+            reports: components["schemas"]["ScoutReportOut"][];
+        };
         /** ProviderOut */
         ProviderOut: {
             /** Company Id */
@@ -25074,6 +25301,15 @@ export interface components {
             date_label: string;
             /** Text */
             text: string;
+        };
+        /** ReputationOut */
+        ReputationOut: {
+            /** Region */
+            region: string;
+            /** Region Label */
+            region_label: string;
+            /** Word */
+            word: string;
         };
         /** ResearchActionOut */
         ResearchActionOut: {
@@ -27102,6 +27338,28 @@ export interface components {
              */
             learned: components["schemas"]["LearnedOut"][];
         };
+        /** ScoutReportOut */
+        ScoutReportOut: {
+            /** Scout Id */
+            scout_id: number;
+            /** Scout Name */
+            scout_name: string;
+            /**
+             * Months
+             * @description Months watched
+             */
+            months: number;
+            /**
+             * Confidence
+             * @description The scout's confidence, whole percent
+             */
+            confidence: number;
+            /** Recommendation */
+            recommendation: string;
+            potential: components["schemas"]["tst__api__schemas__people__RangeOut"];
+            /** Skills */
+            skills: components["schemas"]["AttributeOut"][];
+        };
         /** SearchIn */
         SearchIn: {
             /** Role */
@@ -27808,6 +28066,25 @@ export interface components {
              * @description The level held or pending, if any
              */
             clearance: string | null;
+        };
+        /**
+         * StaffOut
+         * @description One of the company's people, for the scout and course pickers.
+         */
+        StaffOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Role Label */
+            role_label: string | null;
+            /**
+             * Scout
+             * @description In the talent scout role
+             */
+            scout: boolean;
+            /** On Course */
+            on_course: boolean;
         };
         /** StaffRefineryIn */
         StaffRefineryIn: {
@@ -28642,6 +28919,39 @@ export interface components {
             /** Noticed Date Label */
             noticed_date_label: string;
         };
+        /** TalentActionIn */
+        TalentActionIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "assign_scout" | "end_scout" | "shortlist" | "dismiss_prospect" | "watch" | "stop_watching" | "approach_prospect" | "sign_partnership" | "end_partnership" | "take_intern" | "offer_place" | "book_course" | "set_training_budget" | "build_training_centre";
+            /** Scout Id */
+            scout_id?: number | null;
+            /** Person Id */
+            person_id?: number | null;
+            /** Region */
+            region?: string | null;
+            /** Family */
+            family?: string | null;
+            /**
+             * On
+             * @default true
+             */
+            on?: boolean;
+            /** University */
+            university?: string | null;
+            /** Partnership */
+            partnership?: ("research" | "careers") | null;
+            /** Level */
+            level?: string | null;
+            /** Unit Id */
+            unit_id?: number | null;
+            /** Cents Year */
+            cents_year?: number | null;
+            /** Places */
+            places?: number | null;
+        };
         /** TalentOut */
         TalentOut: {
             /**
@@ -28659,6 +28969,94 @@ export interface components {
              * @description The bonus as + marks, one per half point
              */
             marks: string;
+        };
+        /** TalentScoutOut */
+        TalentScoutOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Region
+             * @description regions.yaml key; None: unassigned
+             */
+            region?: string | null;
+            /** Region Label */
+            region_label?: string | null;
+            /**
+             * Family
+             * @description The family they look for; None: any
+             */
+            family?: string | null;
+            /**
+             * Specialism
+             * @description The family they read best
+             */
+            specialism?: string | null;
+            /**
+             * Watching
+             * @default 0
+             */
+            watching?: number;
+            /**
+             * Watch Limit
+             * @description How many people they can watch at once
+             */
+            watch_limit: number;
+            /**
+             * Travel Cents
+             * @default 0
+             */
+            travel_cents?: number;
+        };
+        /** TalentScreenOut */
+        TalentScreenOut: {
+            /** Turn */
+            turn: number;
+            /** Month */
+            month: string;
+            /** Families */
+            families: string[];
+            /**
+             * Regions
+             * @description Every region with its reputation word
+             */
+            regions: components["schemas"]["ReputationOut"][];
+            /** Scouts */
+            scouts: components["schemas"]["TalentScoutOut"][];
+            /** Prospects */
+            prospects: components["schemas"]["ProspectOut"][];
+            /** Pool Cap */
+            pool_cap: number;
+            /** Universities */
+            universities: components["schemas"]["UniversityOut"][];
+            /** Interns */
+            interns: components["schemas"]["InternOut"][];
+            /** Intern Cap */
+            intern_cap: number;
+            /** Interns This Summer */
+            interns_this_summer: number;
+            /** Places */
+            places: components["schemas"]["PlaceOut"][];
+            /** Graduates */
+            graduates: components["schemas"]["GraduateOut"][];
+            /** Courses */
+            courses: components["schemas"]["CourseOut"][];
+            /** Course Levels */
+            course_levels: components["schemas"]["CourseLevelOut"][];
+            /** Budgets */
+            budgets: components["schemas"]["BudgetOut"][];
+            /** Centres */
+            centres: components["schemas"]["CentreOut"][];
+            /** Centre Sizes */
+            centre_sizes: number[];
+            /** Staff */
+            staff: components["schemas"]["StaffOut"][];
+            /**
+             * Units
+             * @description Active units a training budget can go to
+             */
+            units: components["schemas"]["TrainingUnitOut"][];
         };
         /** TalkAnswerIn */
         TalkAnswerIn: {
@@ -29827,6 +30225,13 @@ export interface components {
              */
             investigation: ("open" | "finding") | null;
         };
+        /** TrainingUnitOut */
+        TrainingUnitOut: {
+            /** Unit Id */
+            unit_id: number;
+            /** Name */
+            name: string;
+        };
         /** TraitCauseOut */
         TraitCauseOut: {
             /** Turn */
@@ -30106,6 +30511,46 @@ export interface components {
             unit_id: number;
             /** Name */
             name: string;
+        };
+        /** UniversityOut */
+        UniversityOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Country */
+            country: string;
+            /** Region */
+            region: string;
+            /** Region Label */
+            region_label: string;
+            /** Prestige */
+            prestige: number;
+            /** Strengths */
+            strengths: {
+                [key: string]: number;
+            };
+            /** Class Size */
+            class_size: number;
+            /**
+             * Research
+             * @description The company holds a research grant here
+             */
+            research: boolean;
+            /**
+             * Careers
+             * @description The company holds a careers partnership here
+             */
+            careers: boolean;
+            /** Research Fee Cents */
+            research_fee_cents: number;
+            /** Careers Fee Cents */
+            careers_fee_cents: number;
+            /**
+             * Goodwill
+             * @description Goodwill as a word
+             */
+            goodwill: string;
         };
         /** UnlocksOut */
         UnlocksOut: {
@@ -49927,6 +50372,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrgActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getTalent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TalentScreenOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    talentAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TalentActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TalentScreenOut"];
                 };
             };
             /** @description Bad Request */

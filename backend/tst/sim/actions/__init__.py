@@ -449,6 +449,25 @@ from tst.sim.space.actions import (
     apply_space,
 )
 from tst.sim.state import GameState
+from tst.sim.talent.actions import TALENT_TYPES as TALENT_SCOUT_TYPES
+from tst.sim.talent.actions import (
+    ApproachProspect,
+    AssignScout,
+    BookCourse,
+    BuildTrainingCentre,
+    DismissProspect,
+    EndPartnership,
+    EndScout,
+    OfferPlace,
+    SetTrainingBudget,
+    Shortlist,
+    SignPartnership,
+    StopWatching,
+    TakeIntern,
+    TalentAction,
+    Watch,
+    apply_scouting,
+)
 from tst.sim.talks.actions import ACTION_TYPES as TALK_ACTION_TYPES
 from tst.sim.talks.actions import TalkOutcome, apply_talk
 from tst.sim.telecom.actions import ACTION_TYPES as TELECOM_ACTION_TYPES
@@ -534,6 +553,7 @@ type Action = (
     | AssignMentor  # M63
     | EndMentoring  # M63
     | AgreeContract  # M63 (68.6)
+    | TalentAction  # M70 (69)
 )
 
 ACTION_TYPES: dict[str, type[Any]] = {
@@ -567,6 +587,7 @@ ACTION_TYPES: dict[str, type[Any]] = {
     **TALK_ACTION_TYPES,  # M49 (61)
     **MENTORING_ACTION_TYPES,  # M63 (68.4)
     **CAREER_CONTRACT_TYPES,  # M63 (68.6)
+    **TALENT_SCOUT_TYPES,  # M70 (69.1-69.3)
     "form_holding": FormHolding,  # M16 (31.2-31.7)
     "set_mandate": SetMandate,
     "replace_subsidiary_ceo": ReplaceSubsidiaryCeo,
@@ -1183,6 +1204,23 @@ def apply_action(
             out = apply_mentoring(state, action, balance, data)
         case AgreeContract():  # M63 (68.6)
             out = apply_contract(state, action, balance, data)
+        case (
+            AssignScout()
+            | EndScout()
+            | Shortlist()
+            | DismissProspect()
+            | Watch()
+            | StopWatching()
+            | ApproachProspect()
+            | SignPartnership()
+            | EndPartnership()
+            | TakeIntern()
+            | OfferPlace()
+            | BookCourse()
+            | SetTrainingBudget()
+            | BuildTrainingCentre()
+        ):  # M70 (69.1-69.3)
+            out = apply_scouting(state, action, balance, data, ledger_balances)
         case ComplyDuties() | AnswerOrder():  # M34 (48)
             out = apply_regulation(state, action, ledger_balances, balance, data)
         case OrderTools() | PrepayOrder() | StartLitho() | SetLithoFunding() | StopLitho():

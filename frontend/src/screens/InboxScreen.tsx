@@ -567,6 +567,36 @@ function MessageDetail({
             Open Studio
           </Button>
         )}
+        {item.link_kind === 'shortlist' && (
+          <Button
+            component={Link}
+            to={`/game/${saveId}/recruitment/shortlist`}
+            h={44}
+            data-testid="view-shortlist"
+          >
+            Open Shortlist
+          </Button>
+        )}
+        {item.link_kind === 'universities' && (
+          <Button
+            component={Link}
+            to={`/game/${saveId}/recruitment/universities`}
+            h={44}
+            data-testid="view-universities"
+          >
+            Open Universities
+          </Button>
+        )}
+        {item.link_kind === 'training' && (
+          <Button
+            component={Link}
+            to={`/game/${saveId}/recruitment/training`}
+            h={44}
+            data-testid="view-training"
+          >
+            Open Training
+          </Button>
+        )}
         {item.link_kind === 'platforms' && (
           <Button
             component={Link}

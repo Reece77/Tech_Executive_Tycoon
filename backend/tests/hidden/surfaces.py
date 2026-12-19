@@ -158,6 +158,7 @@ def _value(name: str, hint: Any, state: GameState, planted: Planted) -> Any:
         "target_id": planted.dell,
         "rival_id": planted.dell,
         "lead_person_id": planted.lead,
+        "scout_id": planted.scout,  # M70
     }
     if name in ids:
         return ids[name]

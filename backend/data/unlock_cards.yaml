@@ -169,6 +169,27 @@ cards:
     why: Media is open to a company with a consumer app.
     first_step: Grow users in one region before monetising.
     explain_where: On the product, Explain its customers.
+  scouting:
+    what: Talent scouts watch a region for people worth hiring, and narrow what you know of them month by month.
+    why: The best people are rarely looking for a job; a scout finds them where they are.
+    first_step: Hire a talent scout on Recruitment, then assign them to the region you hire most in.
+    explain_where: On Scouting, each report's confidence says how sure the scout is.
+  shortlist:
+    what: Everyone your scouts and universities have found, with your ranges and each scout's report beside them.
+    why: A scout can be confidently wrong; two reports that disagree are worth a closer look.
+    first_step: Shortlist the most promising and set a scout to watch one for a few months before you approach.
+    explain_where: On Shortlist, compare a report's ranges with your own.
+  universities:
+    what: Partnerships, summer interns and each September's graduate intake, from real universities.
+    why: Graduates are cheap now and can become the stars of later decades, if you grow them.
+    first_step: Sign a careers partnership with a university near your largest office, then take an intern in April or May.
+    explain_where: On Universities, your employer reputation by region says how readily graduates accept.
+  training:
+    what: Courses that raise your own people's skills, and a yearly budget each department's owner can spend.
+    why: Training closes a skill gap for less than hiring a senior does, and people who like learning enjoy it.
+    first_step: Book a foundation course for someone whose skills lag their role.
+    explain: training_spend
+    explain_where: On Training, Explain the fees you have spent.
   conversations:
     what: Negotiations, board meetings, earnings calls, press interviews and one-to-ones played as conversations.
     why: "Someone wants to talk: what you say moves prices, confidence and morale."

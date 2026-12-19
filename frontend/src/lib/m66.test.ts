@@ -66,6 +66,7 @@ const GROUPS: Record<string, readonly string[]> = {
     'screens/PersonScreen.tsx',
     'screens/FormerProfile.tsx',
     'screens/RecruitmentScreen.tsx',
+    'screens/TalentScreens.tsx', // M70
     'screens/OrgScreen.tsx',
     'screens/OfficesScreen.tsx',
     'components/CareerPanel.tsx',

@@ -71,6 +71,7 @@ from tst.api.routers import (
     scenarios,
     search,
     space,
+    talent,
     talks,
     telecom,
     tutorial,
@@ -177,6 +178,7 @@ def create_app() -> FastAPI:
     app.include_router(meetings.router)  # M48
     app.include_router(talks.router)  # M49
     app.include_router(careers.router)  # M63
+    app.include_router(talent.router)  # M70
     app.include_router(living.router)  # M28
     app.include_router(family.router)  # M36
     app.include_router(platforms.router)  # M31

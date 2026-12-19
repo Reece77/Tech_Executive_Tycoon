@@ -22,7 +22,7 @@ Built from the audit (`docs/ui/audit.md`): 69 routes, 53 navigation entries in 8
 | 4 | Desk | Automation | `automation` | Automation | automation |
 | 5 | Desk | History | `history` | Timeline · Charts · Storylines · Hall of fame (`history/:tab`) | always |
 | 6 | **People** | People | `people` | Roster (`people`) · Family (`people/family`) | always · family |
-| 7 | People | Recruitment | `recruitment` | Recruitment | always |
+| 7 | People | Recruitment | `recruitment` | Hiring (`recruitment`) · Scouting · Shortlist · Universities · Training (`recruitment/scouting`, `/shortlist`, `/universities`, `/training`; M70) | always · scouting · shortlist · universities · training |
 | 8 | People | Organisation | `org` | Chart (`org`) · Offices (`org/offices`) | always · offices |
 | 9 | **Products** | Products | `products` | Portfolio (`products`) · Research (`products/research`) | always · research |
 | 10 | Products | Markets | `markets` | Categories (`products/markets`, `products/markets/:category`) · Commodities (`products/markets/commodities`) | always |

@@ -72,9 +72,11 @@ from tst.sim.hidden import hidden_names
 from tst.sim.media.models import CreativeLead
 from tst.sim.people.ambitions import put_record
 from tst.sim.people.careers import ApproachNote, CareerRecord, MentorPair
+from tst.sim.people.models import PA_KEY, RevealRecord
 from tst.sim.people.relationships import Relationship
 from tst.sim.rivals.models import PoachApproach, RivalMove
 from tst.sim.rivals.strategy.models import Relation, RelationEvent
+from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
     StateChanges,
@@ -82,12 +84,23 @@ from tst.sim.state import (
     with_relationship,
     with_reveal,
 )
+from tst.sim.talent.config import FAMILIES
+from tst.sim.talent.models import (
+    Assignment,
+    Graduate,
+    PoolEntry,
+    Report,
+    RivalShortlist,
+    TalentState,
+)
+from tst.sim.talent.scouts import SCOUT_ROLE, know, with_talent
 
 SEED = 3
 SCENARIO = "ex_big_tech_founders"
 LATE = 204  # January 2027: M62's strategies act from 192
 SLUG = "h"
 SALARY = 10_000_000
+PROSPECTS = 3  # M70: freelancers planted in the player's pool
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,6 +115,8 @@ class Planted:
     told_rival: int
     hire: int  # interviewed candidates: job post and poach channel
     poach: int
+    scout: int = 0  # M70: a talent scout watching `prospect`, a freelancer in the pool
+    prospect: int = 0  # the first of PROSPECTS
 
 
 # --- The save --------------------------------------------------------------------------------
@@ -222,10 +237,64 @@ def plant(state: GameState, loaded: LoadedData) -> tuple[GameState, Planted]:
             replace(x, channel="poach") if x.person_id == poach else x for x in state.candidates
         )
     )
+    state, scout, prospect = _plant_talent(state, loaded, b, dell)
     planted = Planted(
-        a, b, c, lead, dell, approaches[1].id, approaches[0].id, told_rival, hire, poach
+        a,
+        b,
+        c,
+        lead,
+        dell,
+        approaches[1].id,
+        approaches[0].id,
+        told_rival,
+        hire,
+        poach,
+        scout,
+        prospect,
     )
     return state, planted
+
+
+def _plant_talent(
+    state: GameState, loaded: LoadedData, graduate: int, rival: int
+) -> tuple[GameState, int, int]:
+    """M70 (69): a talent scout assigned and watching a freelancer in the player's pool, with
+    a report whose bias is hidden; `graduate` as an own graduate (its yearly mark and growth are
+    hidden); and a rival's shortlist of the freelancer (hidden whole)."""
+    player = state.player.id
+    state, scout = _take(state, "person")
+    state = with_employee(
+        loaded, state, make_person(loaded, scout, role=SCOUT_ROLE, level="senior"), SALARY
+    )
+    hw = loaded.balance.reveal.initial_hw
+    keys = [*loaded.game_data.skill_keys, PA_KEY]
+    attrs = tuple(
+        (k, RevealRecord(hw.pa if k == PA_KEY else hw.skill, 0.25, LATE - 3)) for k in keys
+    )
+    pool: list[PoolEntry] = []
+    reports: list[Report] = []
+    region = state.person(scout).region
+    # Three, so that some outlast the base month: a rival may sign a prospect (69.6).
+    for n in range(PROSPECTS):
+        state, pid = _take(state, "person")
+        person = make_person(loaded, pid, level="senior")
+        state = with_person(state, person)
+        state = know(state, player, person, RngFactory(SEED), loaded.balance, loaded.game_data)
+        pool.append(
+            PoolEntry(
+                player, pid, LATE - 4, "freelancer", scout, shortlisted=True, watcher_id=scout
+            )
+        )
+        reports.append(Report(scout, pid, player, LATE - 3, 3, attrs, 1.37 - n, n - 0.83))
+    talent = TalentState(
+        assignments=(Assignment(scout, player, region, None, FAMILIES[0], LATE - 4),),
+        pool=tuple(pool),
+        reports=tuple(reports),
+        graduates=(Graduate(player, graduate, None, LATE - 14, 9.37, LATE - 10, True),),
+        shortlists=tuple(RivalShortlist(rival, e.person_id, LATE - 1) for e in pool),
+    )
+    prospect = pool[0].person_id
+    return with_talent(state, talent), scout, prospect
 
 
 def build_base(save_dir: Path, loaded: LoadedData) -> Planted:
@@ -387,8 +456,14 @@ def _without_untold(state: GameState, planted: Planted) -> GameState:
 
 
 # Hidden facts that are a whole record rather than a field: the save with and without it.
+def _without_shortlists(state: GameState, _planted: Planted) -> GameState:
+    """M70 (69.6): the save without any rival's shortlist of the player's pool."""
+    return with_talent(state, replace(state.talent, shortlists=()))
+
+
 ENTITY_ARMS: dict[str, Callable[[GameState, Planted], GameState]] = {
     "untold approach": _without_untold,
+    "rival shortlists": _without_shortlists,  # M70
 }
 
 

@@ -166,5 +166,7 @@ METRICS: dict[str, MetricDef] = {
         # v5 (M42): a programme's chance to approval and rNPV, and its trial's cost
         _m("pharma_value", "Expected value", "cents", "project", "Chance to approval and rNPV"),
         _m("trial_cost", "Trial cost", "cents", "project", "A trial's cost from its design"),
+        # v8 (M70): training
+        _m("training_spend", "Training spend", "cents", "company", "Course fees, last 12 months"),
     )
 }

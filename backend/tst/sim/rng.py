@@ -184,6 +184,11 @@ OWN_ROWS: Final = MappingProxyType(
         # M62: (2, year, *rival key) the analysts' guess noise for that rival that year, drawn
         # with January's turn (67.6)
         "strategy_guess": 80,
+        # M70 (formulas.md 69): (0, scout id, person id) a report's bias and offsets, drawn once;
+        # (1, scout id, month) a scout's finds; (2, text_key(university key), year) a university's
+        # class; (3, company id, person id, month) a graduate place's answer; (4, *rival key,
+        # month) a rival's scouting. The brief named 80, which M62's `strategy_guess` holds
+        "talent": 81,
     }
 )
 

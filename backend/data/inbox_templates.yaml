@@ -1204,3 +1204,45 @@ templates:
   media_banned:
     title: "{product} is banned in {region}"
     body: "Its users there have gone. It cannot sell there again."
+  scout_assigned: # M70 (69.1)
+    title: "{name} is scouting in {region}"
+    body: "They will look for people in their family there each month and report on the ones the company shortlists. The Scouting screen shows their finds."
+  scouts_found: # M70 (69.1)
+    title: "The scouts found {count} new names"
+    body: "They are on the Scouting screen with a stranger's ranges. Shortlist the ones worth a closer look and set a scout to watch them."
+  prospect_approached: # M70 (69.4)
+    title: "{name} will hear the company out"
+    body: "They are a candidate now, on the Hiring screen. Make an offer before their interest fades."
+  partnership_signed: # M70 (69.5)
+    title: "A {partnership} with {university}"
+    body: "The first year's fee of {fee_cents} is paid; the next falls due a year from now. The Universities screen lists the company's partnerships."
+  university_class: # M70 (69.5)
+    title: "{university}'s class: {count} students to look at"
+    body: "They are in the talent pool. Students can intern this summer (take them in April or May); graduating students can be offered a place for September."
+  intern_joined: # M70 (69.5)
+    title: "{name} starts an internship"
+    body: "They work with the company until the end of August. Offer them a place in their last weeks if they shine."
+  place_accepted: # M70 (69.5)
+    title: "{name} accepts a graduate place"
+    body: "They join as a junior in September."
+  place_declined: # M70 (69.5)
+    title: "{name} turns down a graduate place"
+    body: "They have chosen another employer. A better employer reputation and goodwill at their university make a yes more likely."
+  graduate_joined: # M70 (69.5)
+    title: "{name} joins from the graduate intake"
+    body: "They start as a junior. The company's own graduates who grow lift its employer reputation."
+  course_booked: # M70 (69.7)
+    title: "{name} starts a {level} course"
+    body: "A {family} course, {cost_cents} paid. They give up some of their time to it until it ends."
+  course_booked_by_delegate: # M70 (69.7)
+    title: "{name} is booked on a {level} course"
+    body: "The training budget's owner booked it for {cost_cents}; the Training screen shows what is left this year."
+  course_finished: # M70 (69.7)
+    title: "{name} finishes a {family} course"
+    body: "They are back full time. What they learned shows in their skills as the company sees more of their work."
+  training_centre_ordered: # M70 (69.7)
+    title: "A {seats}-seat training centre is ordered in {region}"
+    body: "It costs {capex_cents} over {months} months and opens in {ready}. While it is live, courses cost less and teach more."
+  prospect_signed_elsewhere: # M70 (69.6)
+    title: "{name} has signed with {rival}"
+    body: "A prospect from the talent pool has gone to a rival. Approaching the people you want sooner wins more of these races."

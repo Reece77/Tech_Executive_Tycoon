@@ -121,6 +121,7 @@ def test_every_role_has_a_product_function(loaded: LoadedData) -> None:
         "research_scientist",
         "sales_manager",
         "site_reliability_engineer",
+        "talent_scout",  # M70 (69.1)
     ]  # M18: geologist; M19: mining engineer; M20: process engineer; M21: fab engineer;
     # M27a: the six area leads (40.1); M27b: the chain's six (40.7), none of them on a product
 

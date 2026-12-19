@@ -33,6 +33,7 @@ SCREENS = {
     "space",
     "telecom",
     "power",
+    "recruitment/training",  # M70: the Training tab lists training centres
 }
 
 

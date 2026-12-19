@@ -1235,6 +1235,20 @@ facility:
       staff_skill: operations
       sizes: [50, 100, 250, 500, 1000] # cars
       outages: false
+    training_centre: # M70 (69.7): a group training centre (classrooms, labs, a residential wing) on the generic lifecycle; capacity in seats; while live, the group's courses cost less and teach more (talent.training)
+      label: Training centre
+      unit: seats
+      input_good: equipment
+      output_good: training # not a good: tst.sim.talent reads it
+      capex_per_unit_cents: 2000000 # $20,000 a seat (A: a 100-seat centre about $2M, fitted out, in 2010 dollars)
+      build_months: 9 # A
+      opex_per_unit_cents: 30000 # $300 a seat a month: lease, upkeep, instructors' overheads (A)
+      life_months: 300 # 25 years (A)
+      staff_per: 50 # seats per operations manager (A)
+      staff_roles: [operations_manager]
+      staff_skill: operations
+      sizes: [25, 50, 100, 200] # seats
+      outages: false
     launch_site: # M40 (56.1): an own launch site (pads, range access, integration halls) on the generic lifecycle; capacity in pad units, each flying space.reuse.<level>.pad_rate launches a month; only in a region with a range (space.site_regions)
       label: Launch site
       unit: pads
@@ -3949,7 +3963,7 @@ government: # 57: defence and government contracts (M44, v5 lane K). Data (budge
 # The loader checks every product category and facility kind is in exactly one industry.
 conglomerate:
   industries:
-    - { key: software, label: Software, categories: [b2b_saas, dev_tools, consumer_apps, cybersecurity, fintech, os], accounts: [4150_platform_fees] }
+    - { key: software, label: Software, categories: [b2b_saas, dev_tools, consumer_apps, cybersecurity, fintech, os], accounts: [4150_platform_fees], facility_kinds: [training_centre] } # M70: the group's training centre sits with the core
     - { key: ai, label: AI models, categories: [ai_models] }
     - { key: cloud, label: Cloud and data centres, categories: [cloud_hosting], facility_kinds: [data_centre_general, data_centre_gpu] }
     - { key: devices, label: Devices and hardware, categories: [devices, servers, contract_manufacturing], facility_kinds: [assembly_plant] }
@@ -4276,3 +4290,96 @@ chemistry: # 68.4: a unit's chemistry from its pairs. A = an assumption, tuned o
   label_points: { hostile: -60, strained: -35, neutral: 0, good: 40, close: 75 } # 68.10: the value a shown label stands for in the player's estimate (relationship points; 16.7's bands' middles)
   bands: [-0.4, -0.1, 0.1, 0.4] # 68.10: the estimate's c shown as poor, weak (below the first two), neutral, good, strong (from the last)
   mentor_bands: { hostile: hurts, strained: little, neutral: some, good: good, close: strong } # 68.10: a mentor pair's shown effect by their relationship's label
+talent: # 69: the talent pipeline (M70, v8 lane A): scouts, the pool, reports, universities, interns, graduates, employer reputation and training. The player's companies only; A = an assumption for gameplay, tuned only for 69.10
+  energy: { assign: 2, partnership: 3, approach: 2 } # founder energy to assign a scout, sign a partnership, approach a prospect (A)
+  scout:
+    capacity: 6 # people a scout watches at once (69.3; A; 4 before 69.10's tuning)
+    travel_cents: { north_america: 300000, europe: 250000, east_asia: 250000, south_southeast_asia: 150000, latin_america: 150000, africa: 150000, oceania: 200000 } # cents a month an assigned scout's travel costs, by region (A: flights, hotels and events, about $2,000-3,000 a month)
+  find: # 69.2: people a scout finds a month ~ Poisson(lambda)
+    base: 2.0 # lambda at network (recruiting) 10 (A; 1.0 before 69.10's tuning)
+    per_network: 1.0 # + this x (network - 10) / 10 (A)
+    reputation: 0.5 # x (1 + this x (R - 50) / 50), R the region's employer reputation (A)
+    rival_share: 0.15 # chance a find is a rival's employee in the region (A; 0.3 before 69.10's tuning)
+    levels: { junior: 0.45, mid: 0.4, senior: 0.15 } # level weights of a generated find (A: scouts look for prospects)
+    looks: 10 # people a scout weighs for each generated find, bringing in the best by their own read (true potential + bias; A, tuned for 69.10 target 1: a scout reaches people a job post never shows)
+  pool: # 69.2
+    cap: 40 # entries a company's pool holds; scouts find nothing more while full (A)
+    listed_months: 6 # months an entry not on the shortlist stays (A)
+  watch: # 69.3: hw <- hw x (1 - strength x m x scout factor) a watched month
+    strength: 0.4 # share of a half-width one month removes (A; 0.25, §4's scouting_month, before 69.10's tuning)
+    specialism: 1.5 # m for skills of the scout's specialism (fastest) (A)
+    other: 1.0 # m for other skills (A)
+    potential: 0.8 # m for potential (slowest for a good scout) (A; 0.6 before 69.10's tuning)
+  bias: # 69.3: a report's hidden bias, x w(j) = clamp((free_from - j) / (free_from - 1), 0, 1)
+    free_from: 18 # judgement from which a scout has no bias (A)
+    pa_sd: 40 # potential points (10-200 scale) at w = 1 (A; tuned for 69.10 targets 1-2; 30 before)
+    skill_sd: 2.0 # skill points at w = 1 (A)
+  report: # 69.3: the recommendation from the report's potential midpoint
+    star: 150 # "a future star" from this potential midpoint (§4's "excellent")
+    approach: 125 # "worth an approach"
+    solid: 100 # "a solid hire"; below, "not one for us"
+    early: 0.3 # below this confidence, "an early look" is added
+    content_loyalty: 13 # a rival's employee shown as "happy where they are" from this displayed loyalty midpoint
+  partnership: # 69.5: fees a year x prestige_fee
+    research_cents: 25000000 # $250,000 a year for a research grant at prestige 3 (A: a sponsored lab or fellowships)
+    careers_cents: 6000000 # $60,000 a year for a careers partnership at prestige 3 (A: career fairs, events, a recruiting liaison)
+    prestige_fee: { 1: 0.4, 2: 0.6, 3: 1.0, 4: 1.6, 5: 2.5 } # x on either fee by prestige (A)
+    goodwill_per_year: 25 # goodwill a research grant adds a year, in twelfths a month (A)
+    goodwill_decay: 0.15 # share of goodwill lost a year, in twelfths a month (A)
+    goodwill_words: [{ at: 0, word: none }, { at: 5, word: some }, { at: 20, word: good }, { at: 45, word: strong }] # the shown word from each goodwill value (UI band)
+  university: # 69.5: a careers partnership's class each April
+    pa_base: 115 # graduates' mean potential at prestige 3 (10-200 scale; A: "decent to good")
+    pa_per_prestige: 14 # + this a prestige step (A: prestige 5 means 143, "good to excellent")
+    pa_sd: 22 # potential points (A)
+    min_gap: 10 # potential at least CA + this (a graduate has room to grow)
+    strength_skill: 0.5 # family skills + this x (strength - 3) (A)
+    final_share: 0.5 # share of a class graduating this year; the rest can intern (A)
+    class_month: 4 # April: the class is seen
+    size_mult: 1.0 # x every university's class_size (A)
+    intro_judgement: 10 # the judgement a careers office's first look narrows ranges with, as a network introduction (§4; A: an average eye)
+  intern: # 69.5
+    cap_base: 1 # interns a summer with no partnership (A)
+    per_partnership: 2 # + this a careers partnership (A)
+    per_headcount: 25 # + one per this many staff (A: office size)
+    pay_cents: 300000 # $3,000 a month (A: a paid tech internship, 2010)
+    months: 3 # June to August
+    start_month: 6 # June
+  accept: # 69.5: p = base + terms, clamped to [floor, ceiling]
+    base: 0.5 # A
+    reputation: 0.2 # x (R - 50) / 50 (A)
+    goodwill: 0.15 # x goodwill / 100 (A)
+    prestige: 0.06 # - x (prestige - 3): top graduates are choosier (A)
+    morale: 0.25 # an intern's x (morale - 65) / 35 (A)
+    mentor: 0.1 # an intern with a mentor (A)
+    project: 0.05 # an intern whose unit's product launched over the summer (A)
+    floor: 0.05
+    ceiling: 0.95
+  intake_month: 9 # September: graduate places join
+  reputation: # 69.4: employer reputation by company and region, 0-100
+    start: 50 # A
+    revert: 0.02 # share of the gap to 50 closed a month (A)
+    promotion: 0.6 # points a promotion (A)
+    graduate_growth: 0.08 # points a month for each own graduate whose CA rose over the year (A)
+    layoff: 2.0 # points a layoff (A)
+    resignation: 0.4 # points a resignation (A)
+    broken_promise: 1.5 # points a broken promise (68.5) (A)
+    words: [{ at: 0, word: poor }, { at: 35, word: mixed }, { at: 45, word: decent }, { at: 55, word: good }, { at: 70, word: excellent }] # the shown word from each value (UI band)
+  rivals: # 69.6: rivals scout the player's pool (appetite = M62's poach_appetite)
+    shortlist: 0.002 # x appetite: chance a month a rival shortlists one of the player's pool (A; per rival, about 190 eligible: about 0.4 a month in all. 0.04 before M70's targets)
+    picks: 3 # pool people a rival compares, keeping the highest true potential (A)
+    sign: 0.08 # chance a month a shortlisted prospect signs with the rival (A)
+    sign_contested: 0.2 # ...once the player has approached them (the race) (A)
+    graduate_poach: 0.001 # x appetite: chance a month a rival approaches the player's best own graduate (A; per rival: about 0.2 a month in all. 0.02 before M70's targets)
+    graduate_offer: 1.3 # x their salary, the approach's offer (A: §15.6's poach premium)
+  training: # 69.7
+    courses: # cost (2010 cents), months, skill points over the course at full room (A: vendor and university short courses)
+      foundation: { cost_cents: 200000, months: 1, gain: 0.8 }
+      advanced: { cost_cents: 600000, months: 2, gain: 1.6 }
+      expert: { cost_cents: 1500000, months: 3, gain: 2.4 }
+    room_span: 30 # PA - CA (10-200 scale) that gives full room; less room, less gain (A)
+    time_share: 0.2 # share of output a person on a course gives up (A)
+    learning_morale: 3 # morale at a course's end with the learning ambition (A)
+    other_morale: 1 # ...without learning, money or title (A)
+    centre_kind: training_centre # facility.kinds key
+    centre_cost_cut: 0.3 # a live training centre: courses cost this much less (A)
+    centre_gain: 0.25 # ...and gain this much more (A)
