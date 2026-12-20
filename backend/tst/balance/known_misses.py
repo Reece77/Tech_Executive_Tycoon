@@ -204,6 +204,14 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "main 34%. Seeds 11-40 miss on both: main 21%, branch 16%. M72's dated wages and rivals "
         "change the pool the scout reads; the cause within it is not isolated",
     ),
+    KnownMiss(
+        target="M24.T3",  # formulas 32.7 T3: blitzscale's top trait reckless/ruthless on >= 6/10
+        owner=BALANCE,  # M72: new (M68 closed it at 6/10)
+        worse_than=2.0,  # score: seeds short of 6; the reading, 4 of 10
+        reason="M72: 4 of 10 seeds (branch nightly 50680812546 on c115048f); main 6 of 10. "
+        "Seeds 11-40 miss on both: main 15 of 30, branch 12 of 30. M72's dated wages and "
+        "rivals change the persona's games; the cause within them is not isolated",
+    ),
 )
 
 Verdict = Literal["ok", "printed", "known", "fail"]

@@ -63,7 +63,7 @@ def test_the_list_after_m46() -> None:
         "M17.T5",  # germanium 6 of 10
         "M19.T1",  # a 10.9% median IRR
         "M21.T3",  # 12.4% at 80% use on seed 3
-        "M24.T3",  # blitzscale 6 of 10
+        # M24.T3: closed by M68 (blitzscale 6 of 10), reopened by M72 at 4 (test_m72_rows)
         "M46.listed_capital",  # a 7.0% lift
     ):
         assert known_miss(closed) is None
@@ -379,16 +379,39 @@ def test_m67_rows() -> None:
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
         assert verdict(Reading(target, False, reading)) == "known", target
         assert verdict(Reading(target, False, bound + 0.01)) == "fail", target
-    # M68 closed V1.30, V5.T1.cloud_first, M13b.T3, M17.T3 and M24.T3: any miss fails
+    # M68 closed V1.30, V5.T1.cloud_first, M13b.T3 and M17.T3: any miss fails (M68 closed
+    # M24.T3 too; M72 reopened it, test_m72_rows)
     for target, score in (
         ("V1.30", 1.0),
         ("V5.T1.cloud_first", 0.46),
         ("M13b.T3", 0.13),
         ("M17.T3", 0.0007),
-        ("M24.T3", 2.0),
     ):
         assert verdict(Reading(target, False, score)) == "fail", target
     assert all(m.owner == "v8" for m in KNOWN_MISSES)
+
+
+def test_m72_rows() -> None:
+    """M72: M50b's and M50c's printed targets, red on main too, and the misses after M72's
+    wage index and dated world (Reece: index all, re-tune, record what misses), each owned by
+    v8 and bounded at M72's reading: a reading beyond it, or an unmeasurable one, fails."""
+    from math import inf
+
+    from tst.balance.known_misses import Reading
+
+    for target, bound in (
+        ("M50b.T2.goal", 2.0),  # Survive the bust won 10 of 10 (3-8)
+        ("M50c.T1.rivals_2000", 1.471),  # 2.771x (0.7-1.3x)
+        ("M50c.T1.rivals_2008", 0.113),  # 1.413x (0.7-1.3x)
+        ("M50c.T3", 5.0),  # 1 of 10 listers fail (>= 6)
+        ("M70.T2", 0.066),  # 23% of 47 months (>= 30%)
+        ("M24.T3", 2.0),  # blitzscale 4 of 10 (>= 6)
+    ):
+        row = known_miss(target)
+        assert row is not None and row.owner == "v8" and row.worse_than == bound, target
+        assert verdict(Reading(target, False, bound)) == "known", target
+        assert verdict(Reading(target, False, bound + 0.001)) == "fail", target
+        assert verdict(Reading(target, False, inf)) == "fail", target
 
 
 def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:
