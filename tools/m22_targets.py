@@ -22,9 +22,13 @@ def main() -> int:
     os.chdir(BACKEND)
     sys.path.insert(0, str(BACKEND))
     from tst.balance import m22
+    from tst.balance.report import exit_code
 
-    print(m22.report(m22.run(tuple(args.seeds), args.jobs)))
-    return 0
+    text = m22.report(m22.run(tuple(args.seeds), args.jobs))
+    print(text)
+    # M71r-B (review 12 R12-48): targets 1 and 7 are judged (MISSES, NO); 2-6 print
+    # readings for tests/balance/test_m22_balance.py to judge
+    return 1 if exit_code(text) or "MISSES" in text or text.endswith(": NO") else 0
 
 
 if __name__ == "__main__":

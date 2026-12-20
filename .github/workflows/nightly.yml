@@ -12,25 +12,62 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  # Skip the scheduled run when `main` has not changed in the last 25 hours (Reece, 2026-11-04):
-  # the results would only repeat the last night's. A manual run (workflow_dispatch) always runs.
+  # A scheduled run skips when `main`'s head is the head commit of the last nightly on main that
+  # ran and judged (M71r-B, review 12 item 26; review 11 #21): tools/ci_gate.py's `nightly`. A
+  # manual run (workflow_dispatch) always runs. It replaced a 25-hour window (Reece, 2026-11-04),
+  # which GitHub's late crons (6-20 hours, gaps up to 31.7) slipped commits through, and whose
+  # all-skipped runs concluded success: four green nights on a red main (12-15 to 12-18).
   changed:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       run: ${{ steps.check.outputs.run }}
+      last_id: ${{ steps.check.outputs.last_id }}
+      last_url: ${{ steps.check.outputs.last_url }}
+      last_conclusion: ${{ steps.check.outputs.last_conclusion }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 50
+          fetch-depth: 1
       - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          n=$(git log --since="25 hours ago" --oneline | wc -l)
-          echo "commits on main in the last 25 hours: $n"
-          if [ "$n" -gt 0 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+          python3 tools/ci_gate.py nightly "${{ github.sha }}" --run-id "${{ github.run_id }}" \
+            --event "${{ github.event_name }}" | tee -a "$GITHUB_OUTPUT"
+
+  # The skip is neutral, never success: GitHub can't conclude a workflow run `neutral`, so the run
+  # cancels itself (grey, not green), naming the last real nightly and its verdict.
+  neutral:
+    needs: changed
+    if: needs.changed.outputs.run == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Nothing new on main since the last nightly; end neutral, not green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAST_ID: ${{ needs.changed.outputs.last_id }}
+          LAST_URL: ${{ needs.changed.outputs.last_url }}
+          LAST: ${{ needs.changed.outputs.last_conclusion }}
+        run: |
+          line="main is unchanged since nightly run $LAST_ID ($LAST_URL), which concluded $LAST: this run judged nothing and ends neutral (cancelled)."
+          echo "::notice::$line"
+          echo "**Nightly skipped (neutral):** $line" >> "$GITHUB_STEP_SUMMARY"
+          gh run cancel "${{ github.run_id }}" --repo "$GITHUB_REPOSITORY"
+          # the cancel lands within seconds; wait on the run's state, never succeed
+          for _ in $(seq 1 60); do
+            state=$(gh run view "${{ github.run_id }}" --repo "$GITHUB_REPOSITORY" --json status --jq .status)
+            [ "$state" = completed ] && break
+            sleep 5
+          done
+          echo "::error::the run was not cancelled: failing rather than reading success"
+          exit 1
 
   nightly:
     needs: changed
@@ -94,6 +131,9 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
+
+      - name: Fetch the milestone and release tags  # the known-miss owner check (M71r-B)
+        run: git fetch --no-tags --depth=1 origin '+refs/tags/m*-done:refs/tags/m*-done' '+refs/tags/v*:refs/tags/v*'
 
       - uses: actions/setup-python@v5
         with:

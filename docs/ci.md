@@ -7,23 +7,28 @@ How the pull-request checks run (M59). Locally nothing changes: `make check`, `m
 
 | Workflow | Job | Runs | Limit |
 | --- | --- | --- | --- |
-| `check.yml` (every push and pull request) | `check (shard N/11)`, N = 1-11 (eight until M67r-B, six until M62, four until M63) | `make check-ci-N`: an eleventh of the backend tests (`-n auto`, `--shard N/11`), plus ruff and mypy (1), the API sync (2) or the front end's lint, types and tests (3) | 30 min |
-| | `check (timing)` | `make check-timing`: the 9 turn-time budgets, `-n 0`, alone on their runner, with the late v6 saves restored from the cache (M60) | 30 min |
-| | **`check`** | needs the five above; fails unless all succeeded | 5 min |
+| `check.yml` (every push and pull request) | `check (shard N/12)`, N = 1-12 (eleven until M71r-B, eight until M67r-B, six until M62, four until M63) | `make check-ci-N`: a twelfth of the backend tests (`-n auto`, `--shard N/12`), plus ruff and mypy (1), the API sync (2) or the front end's lint, types and tests (3); each fetches the `m*-done` and `v*` tags first, for the known-miss owner check (M71r-B) | 30 min |
+| | `timing save (2069)`, `timing save (2100)` | M71r-B: looks up the late v6 save for this commit's engine, data and save tools (`timing-save-N-<hash>`), and on a miss builds it (`make timing-save-N`) and caches it | 180 min |
+| | `check (timing)` | `make check-timing`: the 9 turn-time budgets, `-n 0`, alone on their runner, with this engine's two late v6 saves restored (`fail-on-cache-miss`; M60, M71r-B) | 30 min |
+| | **`check`** | needs every job above; fails unless all succeeded | 5 min |
 | `e2e.yml` (pull requests into main, pushes to main, on demand) | `e2e (shard N/4)` | `make e2e-shard SHARD=N`: `playwright test --shard=N/4`, with its own API, launcher, Vite server and save folder | 45 min |
 | | **`e2e`** | needs the four shards; fails unless all succeeded | 5 min |
 | `determinism.yml` | `digests (...)`, `compare` | unchanged | |
-| `nightly.yml` (nightly, on demand; M59b) | `nightly (balance)` | `make balance`, alone | 180 min |
+| `nightly.yml` (nightly, on demand; M59b) | `changed` | M71r-B: a scheduled nightly runs only if `main`'s head differs from the head of the last nightly that ran (`tools/ci_gate.py nightly`); otherwise `nightly (neutral)` cancels the run, never green | 5 min |
+| | `nightly (balance)` | `make balance`, alone | 180 min |
 | | `nightly (nightly-ci SHARD=N)`, N = 1-10 | `make nightly-ci SHARD=N`: the shard's pooled tests one at a time (`-n 0`), then its single-core tests (`-n auto --dist loadfile`) | 180 min |
 | | `durations (check N/4)`, `durations (e2e N/4)`, `durations` | the `check` tests and Playwright files measured on CI, merged into the `durations` artifact | 45, 60, 10 min |
 | `weekly.yml` (Sundays, on demand; M59b) | `weekly (X)` | `make X`, one long target a job | 360 min |
 | | `weekly play (S K/2)` | `make weekly-play`: half of a long v4 or M43 shard's runs, saved as an artifact | 360 min |
 | | `weekly (S)` (the judge) | `make S` on the two halves' runs (`TST_V4_LOAD` / `TST_V5_LOAD`) | 360 min |
-| `timing-saves.yml` (pushes to main, on demand) | `timing save (2069)`, `timing save (2100)` | `make timing-save-N`: builds one late v6 save and keeps it in the Actions cache (M60) | 180 min |
+| `timing-saves.yml` (on demand) | `timing save (2069)`, `timing save (2100)` | `make timing-save-N`: rebuilds one late v6 save under `check.yml`'s key (M60; M71r-B: no longer on every push) | 180 min |
+| `tag-milestone.yml`, `release.yml` | `tag` | M71r-B: tag a merge commit only when `check`, `e2e` and `compare` each succeeded on the first attempt of a push run to `main` of this repository, on that exact commit (`tools/ci_gate.py commit`) | |
 
 The rulesets require the summary jobs: `check` ("Main protection") and `e2e` ("Main"), so adding
-or removing a shard never changes a required name. `tag-milestone` still waits for the `check`
-workflow to succeed on `main`.
+or removing a shard never changes a required name. `tag-milestone` runs when any of `check`, `e2e`
+and `determinism` completes on `main`; the last to finish tags (review 12 ruling 9). A re-run, a
+pull-request run, a fork's run or a run on another commit never counts, so a check made green by
+re-running can't produce a milestone or a release tag.
 
 ## The shards
 
@@ -54,11 +59,20 @@ industries, and a December 2100 month of M52's sandbox continuation
 (`backend/tests/integration/test_m60_perf.py`: the median and the worst month under 1,000 ms runner-adjusted, Reece's rule since M60). Each save takes
 about an hour to build, longer than the job's limit, so the job never builds them:
 
-- `timing-saves.yml` builds them (`make timing-save-2069`, `make timing-save-2100`) after every
-  push to `main` and keeps each in the Actions cache as `timing-save-N-<commit>`;
-- `check (timing)` restores the newest `timing-save-N-` its branch can read (its own branch's, else
-  `main`'s) into `/tmp/tst-timing`, and `make check-timing` passes each save it finds to the test;
-  a guard whose save is missing skips (the first hour after a cache is evicted, or a fork).
+- the saves are cached under `timing-save-N-<hash>`, the hash of `backend/tst`, `backend/data`,
+  `backend/migrations`, `backend/uv.lock` and the three save tools (M71r-B), so a save is built by
+  the engine it times. Each job hashes them once, in a step right after the checkout and
+  excluding `__pycache__`, and every cache step uses that output: a key hashed again after the
+  build saw the `.pyc` files Python wrote and named a cache nothing looked up (CI run 50559224686);
+- `check.yml`'s `timing save (N)` jobs look the key up; on a miss (a pull request that changes the
+  engine or data, or an evicted cache) they build the save, about an hour, and cache it;
+- `check (timing)` restores exactly those keys into `/tmp/tst-timing` and fails if one is missing
+  (`fail-on-cache-miss`); with `TST_REQUIRE_TIMING_SAVES=1` a guard without its save fails instead
+  of skipping (`test_m60_perf.save_path`). Locally a missing save still skips.
+
+Before M71r-B the job restored the newest save its branch could read and skipped a guard without
+one, so `check (timing)` could go green timing nothing, or time a save an older engine built (review
+12 R12-46).
 
 `timing-save-2100` builds with `tools/m52_save.py --save-only` (M60c): the save is judged only
 on reaching December 2100 without an error or overflow, and M52's economy target (M67's) is
@@ -116,10 +130,16 @@ input (the play and judge jobs run only on a full weekly).
 `backend/tests/unit/test_ci_shards.py` predicts each shard's job minutes from the durations files
 and the workflows' matrix sizes and limits:
 
-- check: 1.7 minutes plus the shard's other work, plus 0.416 x its weighted minutes (refitted by
-  M63 on the slowest of four shards of 63.7 weighted minutes, CI run 47289044021: at least 26.5
-  minutes of pytest; 0.248 from main's d6d61fb before, which predicted 18 minutes for shards that
-  ran 24 to over 30 on M65's main and M63's branch);
+- check: 1.7 minutes plus the shard's other work, plus `CHECK_FACTOR` (28.3 / 66.2) x its weighted
+  minutes. A test's weight is its duration plus `SHARD_OVERHEAD_S`, times its `POOLED_CHECK` factor
+  (`tests/conftest.py`, M71r-B): a test that starts a process pool (M48's `m48.run(jobs=4)`) runs
+  about 3.5 times as long on a 2-core runner as its 4-core duration says, so the split and the guard
+  both weigh it so (fitted on 29 CI runs: shard 1, which held it, ran 21-28 minutes when the others
+  ran 12-19);
+- check, as measured (M71r-B): `backend/tests/check_shard_minutes.json` holds each shard's real
+  minutes from the last ten complete `check.yml` runs (`tools/ci_measure.py --check-out
+  backend/tests/check_shard_minutes.json --check-runs 10`); once at least five runs of the current
+  split are recorded, the slowest of them is judged against the limit as the prediction is;
 - e2e: 3.2 minutes plus the shard's summed file times;
 - nightly (M59b): 3 minutes plus the shard's predicted seconds (`nightly_shards.plan`), from the
   Makefile's `NIGHTLY_SHARDS` and `nightly.yml`'s limit; a nightly test without a measured time is
@@ -148,7 +168,9 @@ When the guard warns:
    last changed) and commit it.
 4. If a balanced shard is still over 70%, add a shard: the matrix in the workflow, `check-ci-N`
    (or `E2E_SHARDS`, or `NIGHTLY_SHARDS` with nightly.yml's `nightly-ci SHARD=N` entries) in the
-   Makefile, the `--shard N/M` in each `check-ci-N`. The summary job keeps the required check's
+   Makefile, the `--shard N/M` in each `check-ci-N`, and its `.PHONY` entry;
+   `tests/unit/test_m71r_b_timing_and_shards.py` fails until the workflow's matrix, its job name and
+   the Makefile agree. The summary job keeps the required check's
    name, so no ruleset change is needed. A weekly job over 70% splits as the v4 shards do (more
    `play` parts, or a new played shard).
 

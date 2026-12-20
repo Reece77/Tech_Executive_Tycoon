@@ -7,9 +7,11 @@ MONTH_S): the median and the worst month under 1,000 ms runner-adjusted:
   a line selling in Europe, a streaming line);
 - December 2100: M52's sandbox continuation of that game (tools/m52_save.py).
 
-The saves take an hour each to build, so `make timing-saves` builds them, CI's `timing-saves`
-workflow keeps them in the Actions cache and `check (timing)` restores them (docs/ci.md). A test
-runs only where its variable names a save; it copies the save and never changes it."""
+The saves take an hour each to build, so `make timing-saves` builds them locally, and CI's
+`timing save (N)` jobs build them on a cache miss, keyed on what builds them, for `check (timing)`
+to restore (docs/ci.md). It copies a save and never changes it. Locally a test whose variable
+names no save skips; with TST_REQUIRE_TIMING_SAVES (CI's `check (timing)`) it fails (M71r-B,
+review 12 item 27: a missing save left the job green with two skips)."""
 
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ import shutil
 import statistics
 import time
 import warnings
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -53,12 +56,25 @@ def _months(path: Path, loaded: LoadedData) -> list[float]:
     return out
 
 
+REQUIRE = "TST_REQUIRE_TIMING_SAVES"
+
+
+def save_path(var: str, env: Mapping[str, str]) -> Path:
+    """The save `var` names; without one, a skip locally and a failure where REQUIRE is set."""
+    if not env.get(var):
+        if env.get(REQUIRE):
+            pytest.fail(f"{var} names no save: check (timing) never times without its saves")
+        pytest.skip(f"needs {var} (make timing-saves)")
+    path = Path(env[var])
+    if not path.is_file():
+        pytest.fail(f"{var} names {path}, which is not a file")
+    return path
+
+
 @pytest.mark.parametrize("year", sorted(SAVES))
 def test_a_late_v6_month(year: str, tmp_path: Path, loaded: LoadedData) -> None:
     var, first = SAVES[year]
-    if not os.environ.get(var):
-        pytest.skip(f"needs {var} (make timing-saves)")
-    source = Path(os.environ[var])
+    source = save_path(var, os.environ)
     copies = iter(range(1, 100))
 
     def copy() -> Path:  # M59b: each run from a fresh copy of the save, so the same months

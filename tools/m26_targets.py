@@ -23,9 +23,11 @@ def main() -> int:
     os.chdir(BACKEND)
     sys.path.insert(0, str(BACKEND))
     from tst.balance import m26
+    from tst.balance.report import exit_code
 
-    print(m26.report(m26.run(tuple(args.seeds), args.jobs, tuple(args.only))))
-    return 0
+    text = m26.report(m26.run(tuple(args.seeds), args.jobs, tuple(args.only)))
+    print(text)
+    return exit_code(text)  # M71r-B (review 12 R12-48): a MISS line exits 1
 
 
 if __name__ == "__main__":

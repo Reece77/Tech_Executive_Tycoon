@@ -7,6 +7,7 @@ and closed V3.margin and M10b.T1.spacing."""
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 from tst.balance.known_misses import KNOWN_MISSES, known_miss, verdict
@@ -227,39 +228,93 @@ def test_m61_carried_rows() -> None:
     assert verdict(Reading("M50.T2.rounds", True, -0.1)) == "ok"
 
 
-ROADMAP = Path(__file__).resolve().parents[3] / "docs" / "roadmap.md"
-# a milestone (M67, M59b, M67r-A) or, from M67, a version whose milestones are not yet named (v8)
-ROW = re.compile(r"^\| (M\d+[a-z]?(?:-[A-Z])?|v\d+),[^|]*\|[^|]*\| ([^|]+?) \|$")
+ROOT = Path(__file__).resolve().parents[3]
+ROADMAP = ROOT / "docs" / "roadmap.md"
+TASKS = ROOT / "docs" / "tasks"
+MILESTONE = re.compile(r"^M\d+[a-z]*(?:-[A-Z])?$")  # M67, M59b, M71r-A
+VERSION = re.compile(r"^v\d+$")  # v8: a version whose milestones are not yet named
 
 
-def unmerged_milestones(text: str) -> set[str]:
-    """The milestones the roadmap's current phase (its last table with a Round column) lists
-    as not done: a row reading `| M67, ... | direction | 3 |` is unmerged; `| done |` merged."""
-    phases = text.split("\n## Phase ")
-    current = phases[-1]
-    rows = [ROW.match(line) for line in current.splitlines()]
-    return {m[1] for m in rows if m and m[2].strip() != "done"}
+def repo_tags() -> set[str]:
+    """The repository's tags. CI's `check` shards fetch the milestone and release tags
+    (check.yml); a clone without them can't tell a merged milestone from an open one."""
+    out = subprocess.run(
+        ["git", "tag", "--list"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
+    return set(out)
+
+
+def owner_problem(owner: str, tags: set[str], roadmap: str, briefs: set[str]) -> str | None:
+    """Why `owner` can't own a row, or None. M71r-B (review 12 R12-26): merged state comes from
+    the tags the merge workflow creates, not the roadmap's Round column, which still read M68 and
+    M50c as round 1 after `m68-done` and `m50c-done` existed:
+
+    - a milestone owns a row until its `mX-done` tag exists, and must have a brief or a roadmap
+      row (M73, named before its brief is written);
+    - a version (v8) owns a row until its release tag `v8.0.0` exists.
+    """
+    if MILESTONE.match(owner):
+        if f"{owner.lower()}-done" in tags:
+            return f"{owner} has merged ({owner.lower()}-done)"
+        if owner not in briefs and not re.search(rf"\b{re.escape(owner)}\b", roadmap):
+            return f"{owner} has no brief in docs/tasks and no roadmap row"
+        return None
+    if VERSION.match(owner):
+        if f"{owner}.0.0" in tags:
+            return f"{owner} is released ({owner}.0.0)"
+        return None
+    return f"{owner!r} is neither a milestone (M71r-A) nor a version (v8)"
+
+
+def _briefs() -> set[str]:
+    out = set()
+    for path in TASKS.glob("M*.md"):
+        m = re.match(r"(M\d+[a-z]*(?:-[A-Z])?)(?:-|\.md)", path.name)
+        if m:
+            out.add(m[1])
+    return out
 
 
 def test_owners_are_unmerged_milestones() -> None:
-    """Review 11 ruling 8 (item 23): only an unmerged milestone can own a row; M51.T2.hard_rivals
-    was still owned by M62 after it merged. The roadmap says which have merged. M67 carried
-    every row to v8, the roadmap's next phase."""
-    open_ = unmerged_milestones(ROADMAP.read_text(encoding="utf-8"))
-    assert "v8" in open_ and "M67" not in open_ and "M62" not in open_
-    stale = {m.target: m.owner for m in KNOWN_MISSES if m.owner not in open_}
+    """Review 11 ruling 8 (item 23): only an unmerged milestone (or an unreleased version) can
+    own a row; M51.T2.hard_rivals was still owned by M62 after it merged."""
+    tags = repo_tags()
+    assert sum(t.endswith("-done") for t in tags) >= 50, (
+        "no milestone tags here: fetch them (git fetch --tags) so the owner check can read "
+        "which milestones have merged"
+    )
+    roadmap = ROADMAP.read_text(encoding="utf-8")
+    briefs = _briefs()
+    stale = {
+        m.target: problem
+        for m in KNOWN_MISSES
+        if (problem := owner_problem(m.owner, tags, roadmap, briefs)) is not None
+    }
     assert not stale, f"rows owned by merged or unknown milestones: {stale}"
 
 
-def test_the_roadmap_reader() -> None:
-    text = (
-        "## Phase 5: old\n| M50, x | B | 1 |\n## Phase 6: now\n| Milestone | Direction | Round |\n"
-        "| --- | --- | --- |\n| M61, v7: done | A | done |\n| M67, polish | — | 3 |\n"
-        "| M59b, nightly | engineering | 2 |\n"
-    )
-    assert unmerged_milestones(text) == {"M67", "M59b"}
-    v8 = text + "\n## Phase 7: v8\n| Milestone | Direction | Round |\n| --- | --- | --- |\n"
-    assert unmerged_milestones(v8 + "| v8, balance | — | next |\n") == {"v8"}
+def test_the_owner_check_reads_tags() -> None:
+    """Review 12 R12-26's plants: M68 and M50c (merged, still round 1 in the roadmap), a
+    released version, and an unknown owner each fail; open ones pass."""
+    tags = {"m68-done", "m50c-done", "m67r-b-done", "v7.0.0", "v7.1.0"}
+    roadmap = "| M68, v8 balance pass one | A | 1 |\n| M50c, the 1995 start | B | 1 |\nM73 next"
+    briefs = {"M68", "M50c", "M71r-A", "M67r-B"}
+    assert owner_problem("M68", tags, roadmap, briefs) == "M68 has merged (m68-done)"
+    assert owner_problem("M50c", tags, roadmap, briefs) is not None
+    assert owner_problem("M67r-B", tags, roadmap, briefs) is not None
+    assert owner_problem("v7", tags, roadmap, briefs) == "v7 is released (v7.0.0)"
+    assert owner_problem("v8", tags, roadmap, briefs) is None
+    assert owner_problem("M71r-A", tags, roadmap, briefs) is None
+    assert owner_problem("M73", tags, roadmap, briefs) is None  # named on the roadmap
+    assert owner_problem("M99", tags, roadmap, briefs) is not None
+    assert owner_problem("balance", tags, roadmap, briefs) is not None
+
+
+def test_the_live_tags_mark_m68_and_m50c_merged() -> None:
+    tags = repo_tags()
+    briefs = _briefs()
+    for merged in ("M68", "M50c", "M67r-B"):
+        assert owner_problem(merged, tags, "", briefs) is not None, merged
 
 
 def test_every_row_carries_a_number() -> None:
@@ -353,3 +408,16 @@ def test_m71r_a_rows() -> None:
     for met in ("M10.T2", "M27.T1"):
         assert known_miss(met) is None
         assert verdict(Reading(met, False, 0.001)) == "fail"
+
+
+def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:
+    import yaml
+
+    workflows = ROOT / ".github" / "workflows"
+    for name, job in (("check.yml", "shard"), ("nightly.yml", "check-durations")):
+        steps = yaml.safe_load((workflows / name).read_text(encoding="utf-8"))["jobs"][job]["steps"]
+        runs = " ".join(str(s.get("run", "")) for s in steps)
+        assert "refs/tags/m*-done" in runs and "refs/tags/v*" in runs, (name, job)
+        make = next(i for i, s in enumerate(steps) if "make check" in str(s.get("run", "")))
+        fetch = next(i for i, s in enumerate(steps) if "refs/tags/" in str(s.get("run", "")))
+        assert fetch < make, (name, job)
