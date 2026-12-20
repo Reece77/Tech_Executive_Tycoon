@@ -59,4 +59,57 @@
 
 ## Decisions made
 
+Reece's answers (2026-12-20) to three questions the brief left open: rivals' size **follows revenue**; the bust adds **a traction test while the IPO window is shut**; wages are **one index by role family and year applied to every market rate**, with the guards re-measured afterwards and any miss recorded.
+
+1. **Who exists when (sub-task 1, ruling 7).** Every incumbent has a founding month (`incumbents.yaml founded`, each sourced in `docs/v8-research/m72-world-dossier.md` §1). A game lists only incumbents founded by its first month. Each later one arrives in its founding month (`tst/sim/rivals/arrivals.py`) as a rival with its products on sale, key people, pools and each system's opening capital, in every start year. That covers twelve in a 2010 game (NIO, Xiaomi, Tesla Optimus, Figure AI, Agility, Unitree, UBTech, Eutelsat OneWeb, Amazon Kuiper, Planet Labs, Snap, ByteDance), so a 2010 world opens with 168 established rivals.
+2. **Size in each start year.** 24 dossier incumbents carry `early_size`: their start year's share of January 2010's staff and cash (dossier §2), with a floor on the staff ratio. Setup still sizes from the home region's sales, as `main` does: sizing from every region at setup moved 2010 openings and broke M14's M&A tests. From 2010, the pools of incumbents whose costs are 15.1's sizing follow their revenue: `rivals.follow_revenue_share` 0.05 (the gap closes about 5% a month, a 13-month half-life), and `follow_revenue_categories` lists the software, streaming, social and games categories. Without the categories list, system companies (telecoms, carmakers, banks) shed staff and 40 went bankrupt by 2031. The test (`tests/unit/test_m72_world.py`) lists the companies of 1995, 2000, 2008 and 2010, each against its founding date and a 0.5-2x size band.
+3. **Investors.** Each investor has a founding month (dossier §3), and `answers_in(turn)` keeps firms out before it. Six 1995-2003 seed and early firms (Band of Angels, Garage, DFJ, Charles River, Mayfield, Battery) stand for that era's market until 2007 (`until_year`). The 2010 sample is unchanged. `group/capital.py` (stake buyers) and `balance/m50.py` (60.3's sheet count) pick only firms founded by the month: two one-line touches in other lanes' files, needed so no founding date leaks in.
+4. **The bust (sub-task 2).** The venture climate for December 2000 to June 2004 is re-derived from first-time financings (MoneyTree; `macro_history.yaml`, sourced header). While the IPO window is shut, a seed round on less than `finance.round.bust_seed_gate_arr_cents` ($100,000 of ARR) answers at `heat_seed_bust` 0.5. August 2001 offer rate on a $2k-ARR company over seeds 1-10: 0.2375 (`main` 0.78); with $200k of ARR it is 0.55. March 2000 is still 0.94. A 1995 start gives at most 0.25. Through the interface (seed round opened August 2001, seeds 1-4, 2000 start): `main` gives 10 term sheets, all from firms founded after 2001 (First Round, Union Square, Founders Fund, SV Angel); M72 gives 3 (DFJ, Garage, Band of Angels) at $1.76-1.87M pre-money.
+5. **Wages (sub-task 3).** `macro_history.yaml wages` holds five role families (software, sales, marketing, general, industrial; every role in exactly one, checked at load) and their indices at 1995, 2000, 2005, 2010 (=1.0), 2015, 2019, 2022 and 2025. Sources are tagged S (BLS OOH and OEWS for software: $90,530 in 2010, $127,260 in 2022, $135,980 in 2025) or R/D/A. Between anchors the index is linear. After 2025 it grows by GDP growth less `wages.population_growth` (0.005), which is 3.5% a year. `tst/sim/wages.py dated()` returns the game data with the year's bands, rounded to whole $100s. The turn, a player's action and the API's data for a save all read it, so every market rate moves together: offers, raises, rivals' pay and poaching. A 2010 game's bands are unchanged (identity). Dated copies sit in a bounded module memo (256), never on `GameData`.
+6. **Readings for 2010, 2019 and 2031** (a 2010 game, seed 1, full integrator, to January 2031). A senior software engineer's mid market rate: $115,000, $136,800 and $212,000 (1995 $73,600; 2025 $172,500). Staff at January 2010 / 2019 / 2031, M72 against `main`:
+
+   | Rival | 2010 | 2019 M72 | 2019 main | 2031 M72 | 2031 main |
+   | --- | --- | --- | --- | --- | --- |
+   | SAP | 8 | 1,897 | 5 | 30,155 | 4 |
+   | Oracle | 751 | 4,781 | 2,524 | 44,395 | 34,459 |
+   | Salesforce | 1,637 | 7,386 | 1,701 | 75,622 | 2,349 |
+   | IBM | 32 | 277 | 36 | 75,989 | 78 |
+   | Microsoft | 378 | 1,492 | 1,950 | 15,421 | 19,960 |
+   | Netflix | 2 | 4,970 | 1 | 10,814 | 0 |
+
+   System companies (Verizon, Toyota, JPMorgan) are unchanged. 172 of 180 incumbents are alive in 2031 (`main` 169). 11 incumbents sell AI models in 2031 (`main` 10). No incumbent sells fintech outside its reach (Zynga, Evernote and GitHub no longer do).
+7. **Rivals' leadership in late years.** M62's copy reaction (67.4) copies a breakout only in a category related to one the rival already sells (`strategy.copy.related`; b2b_saas, dev_tools, cybersecurity, fintech, consumer_apps and ai_models). That stops "Zynga Fintech". Zynga still reaches AI models through consumer apps (a follow-up).
+8. **Negative turns (sub-task 4).** "Never" is `None`: medical designs' `redesign_until` and pharma's `blocked_until`. Migration `0076_m72` turns stored -1 into null. Expected features before 2010 hold at January 2008's. Shown feature scores never fall before the world's first month. Power and car histories carry month labels from the API. Entrants are keyed by name (B14). Streams: a key with a negative turn or part is packed apart from every key from 0, and a 2010 game's draws are unchanged (ADR-0024 amendment, with a collision test). A length-prefixed derivation is raised for sim-core 0.7.
+9. **The determinism job (sub-task 5).** `tools/platform_digests.py` adds a 1995 and a 2000 start (M30's full integrator, seed 1) to December 2003, and a 2010 game to January 2031 (one month past 2030), beside M30's runs. Linux and Windows agreed on d4b2820e (run 50579498151; Windows 11 min).
+10. **Early starts tested nightly (sub-task 5).** `tests/balance/test_m72_early_starts.py` judges M50b's 60.7 and M50c's 60.11 readings with the known-miss list. An unmeasurable row fails. The campaign rows (reaching the last month) are reported, as M50b decision 14 and M50c decision 17 settled: a scripted founder's bankruptcy is the founder's result, while an exception fails the test. 60.11 T4's slowest month is printed, because turn time is judged alone by `make check-timing`. Readings on seeds 1-10, M72 against `main`:
+
+    | Row | M72 | main | Verdict |
+    | --- | --- | --- | --- |
+    | 60.7 T1 rivals Jan 2008 | 1.249 | 1.377 (miss) | ok |
+    | 60.7 T1 rivals Jan 2010 | 1.159 | 1.150 | ok |
+    | 60.7 T2 passive fails | 10/10 | 8/10 | ok |
+    | 60.7 T2 sensible survives | 10/10 | 10/10 | ok |
+    | 60.7 T2 M51 band | 10/10 | 10/10 | known, M50b.T2.goal |
+    | 60.11 T1 rivals Jan 2000 | 2.771 | 2.824 | known, M50c.T1.rivals_2000 |
+    | 60.11 T1 rivals Jan 2008 | 1.413 | 1.453 | known, M50c.T1.rivals_2008 |
+    | 60.11 T1 rivals Jan 2010 | 1.090 | 1.138 | ok |
+    | 60.11 T2 boom raiser | 7/10 | 9/10 | ok (at the edge) |
+    | 60.11 T3 lister fails | 1/10 | 0/10 | known, M50c.T3 |
+    | 60.11 T4 campaigns | 0/3 (bankrupt 2013-2014) | 0/3 | reported |
+
+    The four rows are new in `known_misses.py`, owned by v8 and bounded at M72's readings. All four are red on `main` too (rule 3); M50b and M50c had carried them with no row. M72 edited `known_misses.py` because the brief asks for these rows.
+11. **Replay of Playtest 7 cards 6 and 7 through the API** (`POST /api/saves`, `/rivals`, `/finance/macro`, `/finance/rounds`, `/power`). The 2000 world lists 149 established rivals and none founded later: no Facebook, Zynga, GitHub, Evernote, Atlassian, AWS, Azure or Tesla. Microsoft has 170 staff, Oracle 300 and Apple 630 (2010: 378, 751 and 3,408). IBM has 26 and SAP 8 (2010: 32 and 8). In August 2001 the climate is x0.90, and seed offers are as in decision 4. The 1995 world lists 130 rivals, Netscape among them, and no Salesforce, Amazon or Google. *Cash out before the crash* (January 1998) lists 140 rivals, none anachronistic. The Power screen answers at negative turns with month labels.
+12. **Fixtures re-recorded** (intentional result changes: wages, arrivals, investors, follow-revenue and the bust change games from their first months): golden snapshots, M30's state cache, M32's history, M37's pre-2040 reference, M45's dynasty digests, M50b's and M50c's identity digests, and M28's history. See CHANGELOG.
+
 ## Follow-ups
+
+- `holiday.py`'s `max(end.turn - 1, 0)` assumes turns from 0 (M71's file; a 1995 or 2000 holiday that ends before 2010 clamps).
+- sim-core 0.7: a length-prefixed stream derivation that new starts opt into (ADR-0024 amendment).
+- Staff for system and mixed companies (Cisco, YouTube, Tencent Media) do not follow revenue. SAP and IBM open a 2010 game with 8 and 32 staff (home-region sizing) and grow only from 2010.
+- Regional wage indices (the index is North America's, applied to every region's multiplier).
+- Verify the R-tagged wage anchors against BLS series for sales, marketing and industrial roles.
+- Renamed and merged companies keep their later names in early starts (their former names are not modelled).
+- Product prices are nominal 2010 dollars across the decades; wages now move, prices do not.
+- Zynga reaches AI models through consumer apps; narrow `strategy.copy.related` if that reads wrong.
+- *Cash out before the crash*: Fundraising shows "ARR $0" in a scenario's first month because there is no month-end record yet (`fundraising.arr_cents`; a scenario start in any year).
+- No news story marks the March 2000 crash or the 2001 bust; the climate moves silently.
