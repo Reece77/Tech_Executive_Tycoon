@@ -89,6 +89,18 @@ class TitleKindOut(BaseModel):
     dev_months: int
 
 
+class LeadActionOut(BaseModel):
+    """M71 (playtest 7 bug 23): what overruling, cutting or moving costs the lead, before you
+    confirm. Ranges over every ego, never the lead's own (hidden)."""
+
+    key: str = Field(description="overrule, cut or move")
+    morale_min: float = Field(description="Morale points lost at the lowest ego")
+    morale_typical: float = Field(description="At an average ego")
+    morale_max: float = Field(description="At the highest ego")
+    reach_pct: float = Field(description="The title's audience gain, percent (overrules only)")
+    walk_below: float = Field(description="Below this morale the lead may walk to a rival")
+
+
 class StudioOut(BaseModel):
     slate: list[TitleOut]
     released: list[TitleOut]
@@ -99,6 +111,7 @@ class StudioOut(BaseModel):
     kinds: list[TitleKindOut]
     strikes: list[str] = Field(description="Regions on strike this month")
     deal_years: list[int]
+    lead_actions: list[LeadActionOut]
 
 
 class ServiceMonthOut(BaseModel):
@@ -143,6 +156,10 @@ class MediaServiceOut(BaseModel):
     paid_back: str | None
     months: list[ServiceMonthOut]
     licences: list[MediaLicenceOut]
+    own_titles: int = Field(description="M71: your released titles on this service (they feed it)")
+    licensed_titles: int = Field(
+        description="M71: your released series and films licensed out (they don't feed it)"
+    )
 
 
 class StreamingOut(BaseModel):

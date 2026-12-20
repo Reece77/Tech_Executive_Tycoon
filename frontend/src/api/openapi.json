@@ -59065,7 +59065,13 @@
           },
           "shares_after": {
             "type": "integer",
-            "title": "Shares After"
+            "title": "Shares After",
+            "description": "Fully diluted after listing (the pool and options too)"
+          },
+          "issued_after": {
+            "type": "integer",
+            "title": "Issued After",
+            "description": "M71: issued shares after listing, the count dividends are paid on"
           },
           "implied_cap_cents": {
             "type": "integer",
@@ -59145,6 +59151,7 @@
           "price_cents",
           "new_shares",
           "shares_after",
+          "issued_after",
           "implied_cap_cents",
           "price_to_sales",
           "stake_pct_after",
@@ -59952,6 +59959,51 @@
           "status"
         ],
         "title": "LawOut"
+      },
+      "LeadActionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "overrule, cut or move"
+          },
+          "morale_min": {
+            "type": "number",
+            "title": "Morale Min",
+            "description": "Morale points lost at the lowest ego"
+          },
+          "morale_typical": {
+            "type": "number",
+            "title": "Morale Typical",
+            "description": "At an average ego"
+          },
+          "morale_max": {
+            "type": "number",
+            "title": "Morale Max",
+            "description": "At the highest ego"
+          },
+          "reach_pct": {
+            "type": "number",
+            "title": "Reach Pct",
+            "description": "The title's audience gain, percent (overrules only)"
+          },
+          "walk_below": {
+            "type": "number",
+            "title": "Walk Below",
+            "description": "Below this morale the lead may walk to a rival"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "morale_min",
+          "morale_typical",
+          "morale_max",
+          "reach_pct",
+          "walk_below"
+        ],
+        "title": "LeadActionOut",
+        "description": "M71 (playtest 7 bug 23): what overruling, cutting or moving costs the lead, before you\nconfirm. Ranges over every ego, never the lead's own (hidden)."
       },
       "LeadOfferOut": {
         "properties": {
@@ -62457,6 +62509,16 @@
             },
             "type": "array",
             "title": "Licences"
+          },
+          "own_titles": {
+            "type": "integer",
+            "title": "Own Titles",
+            "description": "M71: your released titles on this service (they feed it)"
+          },
+          "licensed_titles": {
+            "type": "integer",
+            "title": "Licensed Titles",
+            "description": "M71: your released series and films licensed out (they don't feed it)"
           }
         },
         "type": "object",
@@ -62475,7 +62537,9 @@
           "cash_cents",
           "paid_back",
           "months",
-          "licences"
+          "licences",
+          "own_titles",
+          "licensed_titles"
         ],
         "title": "MediaServiceOut"
       },
@@ -85692,6 +85756,13 @@
             },
             "type": "array",
             "title": "Deal Years"
+          },
+          "lead_actions": {
+            "items": {
+              "$ref": "#/components/schemas/LeadActionOut"
+            },
+            "type": "array",
+            "title": "Lead Actions"
           }
         },
         "type": "object",
@@ -85704,7 +85775,8 @@
           "offers",
           "kinds",
           "strikes",
-          "deal_years"
+          "deal_years",
+          "lead_actions"
         ],
         "title": "StudioOut"
       },

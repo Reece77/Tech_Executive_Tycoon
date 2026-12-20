@@ -5,6 +5,15 @@ import { eventsHeaderText } from './inbox';
 import { pathIsOpen, tabsOf, DESTINATIONS } from './nav';
 import { offerHref, type Offer } from './offers';
 import { startButtonLabel, startYearOf } from './newgame';
+import { guidanceResultText } from './public';
+import type { LeadAction, Service } from '../hooks/media';
+import {
+  engagementNote,
+  noServiceText,
+  overruleText,
+  reputationText,
+  titleQualityText,
+} from './media';
 
 // M71 (playtest 7): the game tells you what matters.
 
@@ -113,5 +122,42 @@ describe('the editor (sub-task 5, P17 and P18)', () => {
       month_label: 'Jan 2012',
     };
     expect(saveStartText(job)).toBe('Building the world to the start: Jan 2012 (24 of 72 months)');
+  });
+});
+
+describe('guidance results (sub-task 5, P21)', () => {
+  it('says no guidance was given rather than Miss', () => {
+    expect(guidanceResultText('miss', false)).toMatch(/^No guidance given/);
+    expect(guidanceResultText('miss', false)).not.toMatch(/^Miss/);
+    expect(guidanceResultText('miss', true)).toMatch(/miss/i);
+  });
+});
+
+describe('media (sub-task 5, P23 and P24)', () => {
+  const overrule: LeadAction = {
+    key: 'overrule',
+    morale_min: 1.5,
+    morale_typical: 15,
+    morale_max: 30,
+    reach_pct: 3,
+    walk_below: 60,
+  };
+  it('says what an overrule costs before it is confirmed', () => {
+    const text = overruleText(overrule, { name: 'Ana Ruiz', morale: 76 });
+    expect(text).toContain("Ana Ruiz's morale (now 76) falls by 1.5 to 30 points");
+    expect(text).toContain('about 15 for an average ego');
+    expect(text).toContain('below 60 they may walk');
+    expect(text).toContain('3% more of its audience');
+  });
+  it('formats quality and reputation, never a raw float', () => {
+    expect(titleQualityText(1.2345)).toBe('1.23× a typical title');
+    expect(reputationText(0)).toBe('none yet');
+    expect(reputationText(0.42)).toBe('0.4');
+  });
+  it('explains an engagement of 0 when no title is on the service', () => {
+    const s = { category: 'streaming', own_titles: 0, licensed_titles: 1 } as Service;
+    expect(engagementNote(s)).toContain('1 of your released titles is licensed out');
+    expect(engagementNote({ ...s, own_titles: 1 })).toBeNull();
+    expect(noServiceText('series')).toContain('licensed out');
   });
 });

@@ -17556,8 +17556,16 @@ export interface components {
             price_cents: number | null;
             /** New Shares */
             new_shares: number;
-            /** Shares After */
+            /**
+             * Shares After
+             * @description Fully diluted after listing (the pool and options too)
+             */
             shares_after: number;
+            /**
+             * Issued After
+             * @description M71: issued shares after listing, the count dividends are paid on
+             */
+            issued_after: number;
             /** Implied Cap Cents */
             implied_cap_cents: number;
             /** Price To Sales */
@@ -17880,6 +17888,43 @@ export interface components {
             deadline: string;
             /** Status */
             status: string;
+        };
+        /**
+         * LeadActionOut
+         * @description M71 (playtest 7 bug 23): what overruling, cutting or moving costs the lead, before you
+         *     confirm. Ranges over every ego, never the lead's own (hidden).
+         */
+        LeadActionOut: {
+            /**
+             * Key
+             * @description overrule, cut or move
+             */
+            key: string;
+            /**
+             * Morale Min
+             * @description Morale points lost at the lowest ego
+             */
+            morale_min: number;
+            /**
+             * Morale Typical
+             * @description At an average ego
+             */
+            morale_typical: number;
+            /**
+             * Morale Max
+             * @description At the highest ego
+             */
+            morale_max: number;
+            /**
+             * Reach Pct
+             * @description The title's audience gain, percent (overrules only)
+             */
+            reach_pct: number;
+            /**
+             * Walk Below
+             * @description Below this morale the lead may walk to a rival
+             */
+            walk_below: number;
         };
         /** LeadOfferOut */
         LeadOfferOut: {
@@ -19048,6 +19093,16 @@ export interface components {
             months: components["schemas"]["ServiceMonthOut"][];
             /** Licences */
             licences: components["schemas"]["MediaLicenceOut"][];
+            /**
+             * Own Titles
+             * @description M71: your released titles on this service (they feed it)
+             */
+            own_titles: number;
+            /**
+             * Licensed Titles
+             * @description M71: your released series and films licensed out (they don't feed it)
+             */
+            licensed_titles: number;
         };
         /** MedicalActionOut */
         MedicalActionOut: {
@@ -28644,6 +28699,8 @@ export interface components {
             strikes: string[];
             /** Deal Years */
             deal_years: number[];
+            /** Lead Actions */
+            lead_actions: components["schemas"]["LeadActionOut"][];
         };
         /** StudyIn */
         StudyIn: {
