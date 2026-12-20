@@ -15,17 +15,37 @@ LINES = {
     "walked_patience": "We've gone round long enough. We're walking away from this one.",
 }
 OPENING = "Thanks for sitting down with us. Our position is {counter}."
+# M71r-A (playtest 7 card 5): one person speaks for themselves, not as "us"; a rival's offer
+# they told of is said first
+PERSON_KINDS = frozenset({"contract", "retention", "hire"})
+PERSON_LINES = {
+    "far_apart": "We're still a long way apart. The least I'd take is {counter}.",
+    "moving": "I hear you, and I can move: {counter}.",
+    "close": "We're close now. {counter} and I'll sign.",
+    "final_offer": "This is as far as I go: {counter}. Take it or leave it.",
+    "accepted": "Agreed: {offer}. Let's put it on paper.",
+    "walked_threat": "Then we're done here. That offer was never going to work for me.",
+    "walked_patience": "We've gone round long enough. I'm walking away from this one.",
+}
+PERSON_OPENING = "Thanks for sitting down with me. My position is {counter}."
+OFFERED = " offered "
 # M57r-B (item 21): the reply call's fallback, a few words of tone before the engine's line
 TONE_FALLBACK = "Let me be straight with you."
 
 
 def opening_line(p: PublicNegotiation) -> str:
-    return OPENING.format(counter=" and ".join(p.counter_shown))
+    counter = " and ".join(p.counter_shown)
+    if p.kind not in PERSON_KINDS:
+        return OPENING.format(counter=counter)
+    offered = next((f for f in p.facts if OFFERED in f), None)
+    said = f"You know where things stand: {offered}. " if offered is not None else ""
+    return said + PERSON_OPENING.format(counter=counter)
 
 
 def reply_line(p: PublicNegotiation) -> str:
     last = p.rounds[-1]
-    return LINES[last.reason].format(
+    lines = PERSON_LINES if p.kind in PERSON_KINDS else LINES
+    return lines[last.reason].format(
         counter=" and ".join(last.counter_shown), offer=" and ".join(last.offer_shown)
     )
 

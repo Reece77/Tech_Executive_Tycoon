@@ -103,7 +103,6 @@ def test_the_shown_ability_is_the_ranges_middles() -> None:
     assert person.skills  # a real person
 
 
-
 def test_the_founders_skills_are_shown_exactly() -> None:
     """A talk's stored negotiator factor (`Hidden.skill`, 58.3) reads the founder's skills,
     and the player is shown those exactly (hw 0 from the start, people/reveal.py), so the

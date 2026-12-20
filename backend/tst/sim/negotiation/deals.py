@@ -636,7 +636,7 @@ def relation_shift(state: GameState, ref: DealRef, balance: Balance) -> DealRef:
     Intelligence reads them) moves the public medians and zones the opening, ranges and Skip
     come from."""
     from tst.sim.rivals.strategy.archetypes import active
-    from tst.sim.rivals.strategy.ledger import SCALE, observed_score, score
+    from tst.sim.rivals.strategy.ledger import observed_score, score
 
     other = ref.counterpart.company_id
     if other is None or not active(state, balance):
@@ -648,12 +648,8 @@ def relation_shift(state: GameState, ref: DealRef, balance: Balance) -> DealRef:
         return ref
 
     def mover(value: float) -> Callable[[int, TermSpec], int]:
-        weight = Fraction(str(balance.relations.negotiation))
-        shift = weight * Fraction(str(value)) / Fraction(SCALE)
-
         def moved(v: int, term: TermSpec) -> int:
-            factor = 1 - shift if term.wants == "lower" else 1 + shift
-            return max(1, round(Fraction(v) * factor))
+            return _shifted(v, term.wants, value, balance)
 
         return moved
 
@@ -677,6 +673,28 @@ def relation_shift(state: GameState, ref: DealRef, balance: Balance) -> DealRef:
         ),
         public_zones=zones(ref.public_zones if ref.public_zones is not None else ref.zones, public),
     )
+
+
+def _shifted(v: int, wants: str, value: float, balance: Balance) -> int:
+    """67.5: a term moved by a relation score `value`, in the player's favour for an ally."""
+    from tst.sim.rivals.strategy.ledger import SCALE
+
+    shift = Fraction(str(balance.relations.negotiation)) * Fraction(str(value)) / Fraction(SCALE)
+    factor = 1 - shift if wants == "lower" else 1 + shift
+    return max(1, round(Fraction(v) * factor))
+
+
+def related_price(state: GameState, company_id: int, cents: int, balance: Balance) -> int:
+    """M71r-A (review 12 item 6, R12-13): a price the player pays `company_id` as the talk's
+    true zone moves it (`relation_shift`): the engine judges an agreed bid against the same
+    reservation the talk accepted at."""
+    from tst.sim.rivals.strategy.archetypes import active
+    from tst.sim.rivals.strategy.ledger import score
+
+    if not active(state, balance):
+        return cents
+    s = score(state, state.player.id, company_id)
+    return cents if s == 0 else _shifted(cents, "lower", s, balance)
 
 
 def _deal_for(

@@ -7,6 +7,7 @@ appear in an error or a message (28.8): a refused offer says only that it was re
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from fractions import Fraction
@@ -71,6 +72,9 @@ class BidForCompany:
     cash_share: float = 1.0
     hostile: bool = False
     mode: Mode = "integrate"
+    # M71r-A (R12-13): set only by AgreeAcquisition: the price agreed in talks, judged against
+    # the reservation the talk's relation moved (67.5)
+    agreed: bool = False
     kind: Literal["bid_for_company"] = "bid_for_company"
 
 
@@ -415,7 +419,9 @@ def make_offer(
             z = float(mna_draws(rng, state.turn, *key, BOARD_TAG).standard_normal())
             found = replace(found, board_bar=mf.board_bar(z, mb))
         assert found.board_bar is not None
-        if premium >= found.board_bar:
+        if premium >= found.board_bar or _agreed_at(
+            state, action, cap * (1 + found.board_bar), balance
+        ):
             return _accept(state, found, action, acquirer_id, rng, balance, data)
         log = _update(
             state,
@@ -426,6 +432,18 @@ def make_offer(
         )
         return DealOutcome(with_target_file(state, found), (), (log,), "rejected")
     return _negotiate(state, found, action, acquirer_id, balances, rng, balance, data)
+
+
+def _agreed_at(
+    state: GameState, action: BidForCompany, reservation: float, balance: Balance
+) -> bool:
+    """An agreed bid at or above the reservation as the talk's relation moved it (R12-13)."""
+    if not action.agreed:
+        return False
+    from tst.sim.negotiation.deals import related_price
+
+    floor = related_price(state, action.target_id, math.ceil(reservation), balance)
+    return action.price_cents >= floor
 
 
 def _negotiate(
@@ -453,7 +471,7 @@ def _negotiate(
     name = state.company(target).name
     price = action.price_cents
     reservation = reservation_cents(state, target, balances, balance, data)
-    if price >= reservation:
+    if price >= reservation or _agreed_at(state, action, reservation, balance):
         return _accept(state, found, action, acquirer_id, rng, balance, data)
     if found.counter_exact is not None and max(found.counter_exact, found.counter_cents or 0) < (
         reservation

@@ -236,7 +236,9 @@ def test_integration_passes_the_targets_holdings_on(loaded: LoadedData) -> None:
     )
     turn = state.turn
     state = with_company(state, replace(state.company(brand), parent_id=target))
-    state = with_ownership(state, Ownership(0, brand, target, turn - 6, book_cents=5_000_00, equity_cents=-5_000_00))
+    state = with_ownership(
+        state, Ownership(0, brand, target, turn - 6, book_cents=5_000_00, equity_cents=-5_000_00)
+    )
     state = with_stake(state, Stake(0, target, held, 1_000, 9_00, 9_00, turn - 6, "market"))
     acquisition = Acquisition(1, acquirer, target, "integrate", turn, PRICE)
     out, _, _, _ = integration.integrate(

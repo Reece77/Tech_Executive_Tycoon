@@ -747,8 +747,11 @@ def enter_region(
 def approach(
     state: GameState, company: CompanyState, person_id: int, balance: Balance, data: GameData
 ) -> GameState:
-    """A poach approach at offer_mult x the role and level's market rate (15.6)."""
+    """A poach approach (15.6): above the person's current pay by `pay_premium` x the rival's
+    poach appetite (67.4), and at least offer_mult x the role and level's market rate (M71r-A,
+    playtest 7 bug 5: an offer at the market rate sat below a well-paid person's salary)."""
     from tst.sim.hiring.formulas import market_mid_cents
+    from tst.sim.rivals.strategy.archetypes import poach_appetite
 
     employment = state.employment_of(person_id)
     assert employment is not None
@@ -758,7 +761,10 @@ def approach(
         data.role(employment.role).salary_band_mid_cents[employment.level],
         work_multiplier_bp(state, employment, balance, data),
     )
-    offer = times(market, balance.rivals.poach.offer_mult)
+    pb = balance.rivals.poach
+    appetite = poach_appetite(state, company, balance, data)
+    above = times(employment.salary_cents, 1 + pb.pay_premium * appetite)
+    offer = max(times(market, pb.offer_mult), above)
     approach_id, ids = state.next_ids.take("approach")
     return with_approach(
         state.evolve(next_ids=ids),

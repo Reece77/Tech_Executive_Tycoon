@@ -266,7 +266,7 @@ function PromoteDialog({
   saveId: string;
   p: Profile;
   onClose: () => void;
-  onPromoteAndRaise: (newMarketCents: number) => void;
+  onPromoteAndRaise: (proposedCents: number) => void;
 }) {
   const preview = usePayPreview(saveId, p.person_id, 'promote', 0, true);
   const promote = usePromote(saveId);
@@ -333,7 +333,7 @@ function PromoteDialog({
             onClick={() =>
               pv &&
               promote.mutate(p.person_id, {
-                onSuccess: () => onPromoteAndRaise(pv.new_market_rate_cents),
+                onSuccess: () => onPromoteAndRaise(pv.proposed_salary_cents),
               })
             }
           >

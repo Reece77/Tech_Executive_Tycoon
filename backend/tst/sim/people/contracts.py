@@ -555,11 +555,19 @@ def contract_facts(
         "counter": "A rival has approached them",
     }[occasion]
     if occasion == "counter":
-        approach = next(
-            (a for a in state.approaches if a.person_id == pid and a.status == "pending"), None
-        )
-        if approach is not None:
+        # M71r-A (playtest 7 card 5): the approach the person told of, its rival named, and the
+        # told offer's band (never an untold approach's)
+        told = [
+            a
+            for a in state.approaches
+            if a.person_id == pid
+            and a.status == "pending"
+            and ((note := state.careers.note(a.id)) is None or note.told)
+        ]
+        if told:
+            approach = min(told, key=lambda a: a.id)
             lo, hi = offer_band(approach.offer_cents)
-            why = f"A rival offered {format_money(lo)} to {format_money(hi)} a year"
+            rival = state.company(approach.rival_id).name
+            why = f"{rival} offered {name} {format_money(lo)} to {format_money(hi)} a year"
     del balance
     return (pay, why, offer)

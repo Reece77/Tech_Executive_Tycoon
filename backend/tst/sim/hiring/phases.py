@@ -534,6 +534,7 @@ def morale_and_departures(
 
     broken = promise_leave_mult(state, balance)
     # M63 (68.5): a broken promise remembered x promises.leave_mult (the larger of the two)
+    from tst.sim.people.contracts import overdue_leave_factor
     from tst.sim.people.promises import broken_lately
     from tst.sim.people.reasons import add_reasons, drift_key, public_terms
 
@@ -593,6 +594,10 @@ def morale_and_departures(
         )
         if person.id in broken:
             chance = min(chance * broken[person.id], balance.resign.cap_bp)
+        if company.is_player:  # M71r-A (review 12 item 9; review 11 #38 ruling 6)
+            overdue = overdue_leave_factor(state, person.id, balance)
+            if overdue > 1.0:
+                chance = min(chance * overdue, balance.resign.cap_bp)
         reason: str | None = None
         if roll_succeeds(int(resign_gen.integers(0, ROLL_RANGE)), chance):
             reason = "resigned"
