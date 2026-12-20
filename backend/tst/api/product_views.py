@@ -40,7 +40,7 @@ from tst.api.schemas.products import (
 from tst.api.views import person_name, product_effects
 from tst.loader import LoadedData
 from tst.sim.actions.geo import default_regional_price
-from tst.sim.actions.products import launch_problems
+from tst.sim.actions.products import launch_needs, launch_problems
 from tst.sim.calendar import MONTHS_PER_YEAR, format_turn
 from tst.sim.data_models import Balance, CategoryDef, SegmentDef
 from tst.sim.errors import ProductRuleError
@@ -65,6 +65,7 @@ from tst.sim.products.phases import (
 )
 from tst.sim.products.team import Team
 from tst.sim.research.eras import annual_growth
+from tst.sim.research.history_eras import category_open, opens_label
 from tst.sim.research.levels import first_mover_appeal
 from tst.sim.snapshot import CompanySnapshot
 from tst.sim.state import GameState
@@ -260,7 +261,10 @@ def categories_out(state: GameState, data: LoadedData) -> list[CategoryOut]:
             sells_units=cat.sells_units,
             size_cents_year=_category_size(state, cat, data),
             region_sizes=_region_sizes(state, cat, data),
-            launch_quality=max(data.balance.products.launch_min_quality, cat.launch_quality or 0),
+            launch_quality=launch_needs(cat.key, data.balance, data.game_data)[0],
+            opens=None
+            if category_open(state, data.game_data, cat.key)
+            else opens_label(data.game_data, cat.key),
             segments=[
                 CategorySegmentOut(
                     segment=m.segment,
@@ -462,6 +466,7 @@ def product_out(
         return [NamedOut(person_id=p, name=person_name(state.person(p))) for p in ids]
 
     missing = launch_problems(state, product, data.balance, game)
+    needs = launch_needs(product.category, data.balance, game)
     abroad = state.regional_segments_of(product.id) if product.status in SELLING else ()
     recent = sorted(history, key=lambda m: (m.turn, m.segment))
     pace = f.pace(team.base_output(data.balance), category.scope, data.balance.products)
@@ -525,6 +530,8 @@ def product_out(
         launch=LaunchReadinessOut(
             ready=product.status == "in_development" and not missing,
             missing=missing if product.status == "in_development" else [],
+            quality_needed=needs[0],
+            feature_needed=needs[1],
         ),
         history=[
             ProductMonthOut(

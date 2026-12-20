@@ -135,15 +135,27 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
           header: '',
           cell: ({ row }) =>
             row.original.status === 'not_launched' ? (
-              <Button
-                size="xs"
-                data-testid={`launch-${row.original.region}`}
-                disabled={row.original.launch_problem !== null}
-                title={row.original.launch_problem ?? undefined}
-                onClick={() => setLaunching(row.original)}
-              >
-                Launch
-              </Button>
+              <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 2 }}>
+                <Button
+                  size="xs"
+                  data-testid={`launch-${row.original.region}`}
+                  disabled={row.original.launch_problem !== null}
+                  title={row.original.launch_problem ?? undefined}
+                  onClick={() => setLaunching(row.original)}
+                >
+                  Launch
+                </Button>
+                {row.original.launch_problem && (
+                  // M71 (playtest 7, card 8): the reason on screen, not only in a tooltip
+                  <span
+                    className="tst-muted"
+                    style={{ fontSize: 11, maxWidth: 220 }}
+                    data-testid={`launch-problem-${row.original.region}`}
+                  >
+                    Not yet: {row.original.launch_problem}
+                  </span>
+                )}
+              </span>
             ) : row.original.status !== 'home' ? (
               <Button
                 size="xs"

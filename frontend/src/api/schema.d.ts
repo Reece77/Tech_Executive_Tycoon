@@ -10380,6 +10380,11 @@ export interface components {
              */
             launch_quality?: number | null;
             /**
+             * Opens
+             * @description Not yet open: when its history era arrives (M71); it can't be started
+             */
+            opens?: string | null;
+            /**
              * Capacity Market
              * @description Sells spare data-centre capacity; not a product to create (M12a)
              * @default false
@@ -17781,6 +17786,16 @@ export interface components {
              * @description What still stands between it and launch
              */
             missing: string[];
+            /**
+             * Quality Needed
+             * @description Quality a launch needs: the one threshold (M71)
+             */
+            quality_needed: number;
+            /**
+             * Feature Needed
+             * @description Feature score a launch needs (M71)
+             */
+            feature_needed: number;
         };
         /** LaunchRegionIn */
         LaunchRegionIn: {
@@ -20829,7 +20844,7 @@ export interface components {
             lapses_now: boolean;
             /**
              * Link Kind
-             * @description finance | person | deals
+             * @description fundraising | person | deals
              */
             link_kind: string;
             /** Link Id */
@@ -30419,6 +30434,11 @@ export interface components {
              * @description A systems key the step links to
              */
             screen: string;
+            /**
+             * Path
+             * @description M71: the route where the step is done, if not the screen's
+             */
+            path?: string | null;
             /**
              * Done
              * @description Ticked from the save's state; null outside a save

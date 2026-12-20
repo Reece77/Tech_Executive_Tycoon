@@ -41528,6 +41528,18 @@
             "title": "Launch Quality",
             "description": "Quality a launch needs (M8)"
           },
+          "opens": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens",
+            "description": "Not yet open: when its history era arrives (M71); it can't be started"
+          },
           "capacity_market": {
             "type": "boolean",
             "title": "Capacity Market",
@@ -59606,12 +59618,24 @@
             "type": "array",
             "title": "Missing",
             "description": "What still stands between it and launch"
+          },
+          "quality_needed": {
+            "type": "number",
+            "title": "Quality Needed",
+            "description": "Quality a launch needs: the one threshold (M71)"
+          },
+          "feature_needed": {
+            "type": "number",
+            "title": "Feature Needed",
+            "description": "Feature score a launch needs (M71)"
           }
         },
         "type": "object",
         "required": [
           "ready",
-          "missing"
+          "missing",
+          "quality_needed",
+          "feature_needed"
         ],
         "title": "LaunchReadinessOut"
       },
@@ -66957,7 +66981,7 @@
           "link_kind": {
             "type": "string",
             "title": "Link Kind",
-            "description": "finance | person | deals"
+            "description": "fundraising | person | deals"
           },
           "link_id": {
             "anyOf": [
@@ -89847,6 +89871,18 @@
             "type": "string",
             "title": "Screen",
             "description": "A systems key the step links to"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path",
+            "description": "M71: the route where the step is done, if not the screen's"
           },
           "done": {
             "anyOf": [
