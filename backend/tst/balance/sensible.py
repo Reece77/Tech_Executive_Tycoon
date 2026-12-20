@@ -99,8 +99,10 @@ def _talk(game: Game, params: dict[str, object]) -> bool:
     """One contract talk opened and closed by Skip; False if it cannot be held."""
     from tst.sim.negotiation import deals, engine
     from tst.sim.rng import RngFactory
+    from tst.sim.wages import dated
 
-    b, d = game.loaded.balance, game.loaded.game_data
+    b = game.loaded.balance
+    d = dated(game.loaded.game_data, b, game.state.turn)  # M72: the year's bands, as the game
     rng = RngFactory(game.state.save_meta.master_seed)
     skills, persona = deals.negotiator(game.state, b)
     skill = engine.skill_factor(skills, b.negotiation)
@@ -128,7 +130,10 @@ def _market_value(game: Game, params: dict[str, object]) -> int:
         pid = next(a.person_id for a in s.approaches if a.id == aid)
     assert isinstance(pid, int)
     occasion = params["occasion"]
-    b, d = game.loaded.balance, game.loaded.game_data
+    from tst.sim.wages import dated
+
+    b = game.loaded.balance
+    d = dated(game.loaded.game_data, b, s.turn)  # M72: V at the year's market rate
     return market_value(s, pid, occasion, False, b, d)  # type: ignore[arg-type]
 
 
