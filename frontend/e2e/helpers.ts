@@ -99,22 +99,32 @@ export async function continueMonth(page: Page) {
 export async function pressContinue(page: Page) {
   const button = page.getByTestId('continue');
   await expect(button).toBeEnabled();
-  const [response] = await Promise.all([
-    page.waitForResponse(async (r) => {
-      if (
-        r.request().method() !== 'POST' ||
-        !/^\/api\/saves\/[^/]+\/advance$/.test(new URL(r.url()).pathname)
-      )
-        return false;
-      if (r.status() !== 409) return true;
-      const body = (await r.json().catch(() => ({}))) as { code?: string; retryable?: boolean };
-      return !(body.code === 'save_busy' && body.retryable === true);
-    }),
-    button.click(),
+  const played = page.waitForResponse(async (r) => {
+    if (
+      r.request().method() !== 'POST' ||
+      !/^\/api\/saves\/[^/]+\/advance$/.test(new URL(r.url()).pathname)
+    )
+      return false;
+    if (r.status() !== 409) return true;
+    const body = (await r.json().catch(() => ({}))) as { code?: string; retryable?: boolean };
+    return !(body.code === 'save_busy' && body.retryable === true);
+  });
+  await button.click();
+  // M71 (P1): Continue asks before letting an offer lapse; flows not about offers let it
+  // lapse, as Continue did before the question existed
+  const lapse = page.getByTestId('lapse-continue');
+  const first = await Promise.race([
+    played.then(() => 'played' as const),
+    lapse.waitFor({ state: 'visible' }).then(
+      () => 'asked' as const,
+      () => 'played' as const,
+    ),
   ]);
+  if (first === 'asked') await lapse.click();
+  const response = await played;
   expect(response.ok(), `Continue was refused: ${response.status()}`).toBe(true);
-  const played = (await response.json()) as { date_label: string };
-  await expect(page.getByTestId('game-date')).toHaveText(played.date_label);
+  const month = (await response.json()) as { date_label: string };
+  await expect(page.getByTestId('game-date')).toHaveText(month.date_label);
 }
 
 /** Founder energy left this month, from the top bar ("52 / 60"). */
