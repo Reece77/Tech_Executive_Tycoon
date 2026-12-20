@@ -82,6 +82,24 @@
 11. **Docs and help.**
     - `--start-year`'s help and the API's description are built from `START_YEARS`, so 1995 shows and the two can't drift again (regenerated `frontend/src/api`).
     - M68's `MONTHS` is 120 as built. The brief's "61 months" is corrected in the brief, not the code, because changing it would change how M68's target is measured.
+12. **The branch's CI readings.**
+    - `check` run 50575131070 on c163ef37 was green on its first attempt. The twelve shards took 9-17 minutes: shard 1, with M48 alone, 11 (it was 21-28); the slowest, shard 6, 17 of 30 (57%).
+    - `check (timing)` restored `timing-save-{2069,2100}-2f7377…` and timed both saves: 9 passed, none skipped. The 2069 month's median was 1,427 ms and the 2100 month's 1,441 ms, wall time before runner adjustment; the guards passed.
+    - The first run (50559224686, on 363381d5) failed on the stale release test (fixed in 6a3443d1) and the timing key bug (decision 3). Both were fixed by new commits, not re-runs.
+13. **The nightly and the weekly, dispatched on the branch.**
+    - Nightly 50559573711 (363381d5): `nightly (balance)` and seven of ten shards passed. The failures were the stale release test in `durations (check 3/4)` (fixed since) and three inherited misses (rule 3), each with the same reading on `main`'s nightly 50470449949 (2df3c38b), as M70 recorded (its decision 15).
+    - Weekly 50559575528 (363381d5): one failure, `weekly-v1to4`. Rule 3: clean `main` (9093f002) gives the same reading when run locally.
+    - Every inherited miss below goes to the next v8 balance pass. None is added to `known_misses.py`.
+
+    | Guard | This branch | `main` |
+    | --- | --- | --- |
+    | M10 target 2, debt saves dilution | 4.92 (at least 5) | 4.92 |
+    | M13b.T5 (§27.5) | 6/10 seeds | 6/10 seeds |
+    | M27 §40.10 (`test_40_10_targets`) | 1.3562 (at most 1.2) | 1.3562 |
+    | V4 ceo / steady_regions median ARR (`test_v1_to_v4_ten_years`) | 1.44x (0.85-1.4x) | 1.44x (local run of `weekly-v1to4`, 40 minutes) |
+14. **Local runs.**
+    - `tests/unit` passed apart from the stale release test (since fixed), 3,028 passing. The frontend's 248 tests passed.
+    - `make e2e` passed its first 140 of 218 tests, with no failure, before the 90-minute limit set for this session stopped it. The pull request's `e2e` runs all 218.
 
 ## Follow-ups
 
