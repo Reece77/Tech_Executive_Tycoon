@@ -14,6 +14,7 @@ without knowing the year. It draws nothing.
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from fractions import Fraction
 from itertools import pairwise
 
@@ -40,7 +41,10 @@ def family_index(wages: WageHistory, family: str, year: int, growth: Fraction) -
     if year <= first[0]:
         return exact(first[1])
     if year >= last[0]:
-        return exact(last[1]) * (1 + growth) ** (year - last[0])
+        index = exact(last[1])
+        for _ in range(year - last[0]):  # exact: a Fraction times itself, no float power
+            index *= 1 + growth
+        return index
     for (y0, v0), (y1, v1) in pairwise(table):
         if y0 <= year <= y1:
             return exact(v0) + (exact(v1) - exact(v0)) * Fraction(year - y0, y1 - y0)
@@ -65,16 +69,18 @@ def dated_band_cents(mid_cents: int, index: Fraction) -> int:
 
 def dated(data: GameData, balance: Balance, turn: int) -> GameData:
     """The game data with the salary bands of `turn`'s calendar year (module docstring)."""
-    base = data._base if data._base is not None else data
+    entry = _BASES.get(id(data))
+    base = entry[1] if entry is not None and entry[0] is data else data
     history = base.macro_history
     year = turn_to_ym(turn)[0]
     if history is None or history.wages is None or year == TURN_ZERO[0]:
         return base
     growth = growth_after_history(balance)
-    key = (year, growth)
-    cached = base._dated.get(key)
-    if cached is not None:
-        return cached
+    key = (id(base), year, growth)
+    held = _COPIES.get(key)
+    if held is not None and held[0] is base:
+        _COPIES.move_to_end(key)
+        return held[1]
     roles = tuple(
         role.model_copy(
             update={
@@ -87,7 +93,22 @@ def dated(data: GameData, balance: Balance, turn: int) -> GameData:
         for role in base.roles
     )
     copy = base.model_copy(update={"roles": roles})
-    copy._dated = base._dated
-    copy._base = base
-    base._dated[key] = copy
+    _remember(_COPIES, key, (base, copy))
+    _remember(_BASES, id(copy), (copy, base))
     return copy
+
+
+# A memo, not state: each entry holds the objects its key's ids name, so an id is never reused
+# while its entry lives; the oldest entries go first (a game uses one year at a time)
+MEMO_SIZE = 256  # tunable-exempt: cache size, not game balance
+_COPIES: OrderedDict[tuple[int, int, Fraction], tuple[GameData, GameData]] = OrderedDict()
+_BASES: OrderedDict[int, tuple[GameData, GameData]] = OrderedDict()  # id(copy) -> (copy, base)
+
+
+def _remember[K](
+    memo: OrderedDict[K, tuple[GameData, GameData]], key: K, value: tuple[GameData, GameData]
+) -> None:
+    memo[key] = value
+    memo.move_to_end(key)
+    while len(memo) > MEMO_SIZE:
+        memo.popitem(last=False)

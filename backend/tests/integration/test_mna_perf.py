@@ -51,13 +51,6 @@ def _timed(tmp_path: Path, loaded: LoadedData, pick: str, mode: str) -> None:
     from tst.sim.mna.integration import staff_of
 
     limit = loaded.balance.integration.max_staff
-    if pick == "largest":
-        apple = next(c.id for c in state.companies if c.name == "Apple")
-    else:  # the largest incumbent integration allows
-        apple = max(
-            (c for c in state.rivals() if staff_of(state, c.id) <= limit),
-            key=lambda c: (staff_of(state, c.id), c.id),
-        ).id
     founder = state.founder_of(1)
     assert founder is not None
     play_turn(path, loaded)  # a month of history for its value
@@ -67,6 +60,14 @@ def _timed(tmp_path: Path, loaded: LoadedData, pick: str, mode: str) -> None:
     with read_session(path) as session:
         state = read_state(session)
         out = mna_out(state, current_balances(session, state.turn), loaded)
+    # M72: picked in the month of the bid, as incumbents' pools now follow their revenue
+    if pick == "largest":
+        apple = next(c.id for c in state.companies if c.name == "Apple")
+    else:  # the largest incumbent integration allows
+        apple = max(
+            (c for c in state.rivals() if staff_of(state, c.id) <= limit),
+            key=lambda c: (staff_of(state, c.id), c.id),
+        ).id
     t = next(t for t in out.targets if t.company_id == apple)
     cap = t.market_cap_cents or t.value_high_cents
     assert cap is not None

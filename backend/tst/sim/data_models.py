@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from simcore.kernel.money import BP_DENOMINATOR
 
 from tst.sim.calendar import (
@@ -2367,11 +2367,6 @@ def _dupes(keys: list[str]) -> list[str]:
 
 
 class GameData(_Frozen):
-    # M72 (tst/sim/wages.py): this data's copies with a year's salary bands, by (year, growth),
-    # and on such a copy the data it was made from; a memo, never compared or saved
-    _dated: dict[tuple[int, Any], GameData] = PrivateAttr(default_factory=dict)
-    _base: GameData | None = PrivateAttr(default=None)
-
     accounts: tuple[Account, ...]
     personal_accounts: tuple[Account, ...] = ()  # M24 (32.2): the founder's own book
     scenarios: tuple[Scenario, ...]
