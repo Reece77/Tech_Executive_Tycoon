@@ -34,6 +34,19 @@
 # January 2008 (A: the join). Uncapped, 2000 runs 4.62 to 3.21 and January-May 2001 2.76 to 1.82;
 # capped at 1.8, the top of balance.yaml macro.climate.bounds (the AR(1)'s range after 2025),
 # so the bubble is the hottest climate the game knows and no ARR multiple is 4x.
+# M72 (review 12 item 22, the bust bites): December 2000 to June 2004 re-derived from first-time
+# financings (companies receiving venture capital for the first time, MoneyTree), the round a
+# seed-stage company raises, instead of all venture dollars (which late-stage rounds held up):
+# 0.90 x each quarter's first-time count / 2010's average quarter (999 companies in 2010, S:
+# MoneyTree full year 2010 release, globenewswire.com 2011-01-21), capped at 1.8, at mid-quarter
+# points with the months between linear (A). Counts: 2001 1,178 (S: Thomson Venture Economics /
+# NVCA release for 2002, via ssti.org), split 400, 300, 250, 228 by quarter after early-stage
+# rounds halved from Q4 2000 (453) to Q1 2001 (235) (A on the split; S on those two); 2002 756
+# (S), Q4 180 (S), the other quarters 192 each (A); 2003 Q1 131 and Q3 148 (S, MoneyTree Q1 and
+# Q3 2003 releases), Q2 140 and Q4 160 (A). November 2000 stays at the 1.8 cap; January-June
+# 2004 run linearly to July 2004's 0.93 (A: the join). Median pre-money valuations also fell
+# (VentureOne: $24.5M in 2000, $15.2M in 2001, $10.5M in 2002, $9.9M in 2003, R) but have no
+# comparable 2010 figure here, so the ARR multiple, which reads this climate, carries them.
 first_year: 1995
 confidence_base_years: [2010, 2019] # inclusive: the years whose average confidence is 100
 climate:
@@ -42,11 +55,11 @@ climate:
   1997: [1.22, 1.22, 1.2, 1.18, 1.22, 1.25, 1.28, 1.3, 1.32, 1.32, 1.3, 1.29] # M50c D (FRED NASDAQCOM; dossier)
   1998: [1.29, 1.33, 1.35, 1.37, 1.36, 1.35, 1.39, 1.35, 1.32, 1.3, 1.38, 1.42] # M50c D (FRED NASDAQCOM; dossier)
   1999: [1.49, 1.49, 1.49, 1.53, 1.52, 1.52, 1.57, 1.55, 1.58, 1.58, 1.66, 1.75] # M50c D (FRED NASDAQCOM; dossier)
-  2000: [1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80] # D (MT), capped
-  2001: [1.80, 1.80, 1.80, 1.80, 1.80, 1.64, 1.46, 1.29, 1.29, 1.29, 1.29, 1.19] # D (MT), capped
-  2002: [1.09, 0.99, 0.97, 0.95, 0.92, 0.90, 0.87, 0.84, 0.85, 0.85, 0.86, 0.83] # D (MT)
-  2003: [0.79, 0.76, 0.78, 0.79, 0.81, 0.81, 0.81, 0.81, 0.83, 0.85, 0.88, 0.88] # D (MT)
-  2004: [0.89, 0.90, 0.90, 0.91, 0.92, 0.92, 0.93, 0.93, 0.93, 0.93, 0.94, 0.94] # D (MT)
+  2000: [1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.80, 1.68] # D (MT), capped; M72: December D (first-time deals)
+  2001: [1.56, 1.44, 1.32, 1.20, 1.08, 1.02, 0.96, 0.90, 0.87, 0.85, 0.82, 0.78] # M72 D (first-time deals, MT)
+  2002: [0.74, 0.69, 0.69, 0.69, 0.69, 0.69, 0.69, 0.69, 0.68, 0.66, 0.65, 0.59] # M72 D (first-time deals, MT)
+  2003: [0.53, 0.47, 0.48, 0.49, 0.50, 0.51, 0.52, 0.53, 0.55, 0.56, 0.58, 0.62] # M72 D (first-time deals, MT)
+  2004: [0.66, 0.71, 0.75, 0.80, 0.84, 0.89, 0.93, 0.93, 0.93, 0.93, 0.94, 0.94] # D (MT); M72: January-June the join from 2003's deals (A)
   2005: [0.94, 0.94, 0.94, 0.94, 0.95, 0.95, 0.95, 0.96, 0.98, 0.99, 1.00, 1.01] # D (MT)
   2006: [1.03, 1.04, 1.05, 1.07, 1.08, 1.09, 1.11, 1.12, 1.13, 1.15, 1.16, 1.18] # D (MT)
   2007: [1.19, 1.21, 1.22, 1.23, 1.25, 1.26, 1.28, 1.24, 1.20, 1.16, 1.13, 1.09] # D (MT)

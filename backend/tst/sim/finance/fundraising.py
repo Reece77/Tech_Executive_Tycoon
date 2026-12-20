@@ -12,7 +12,7 @@ from fractions import Fraction
 import numpy as np
 from simcore.kernel.money import BP_DENOMINATOR, Cents, times
 
-from tst.sim.calendar import MONTHS_PER_YEAR, format_turn
+from tst.sim.calendar import MONTHS_PER_YEAR, format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData, Series
 from tst.sim.finance import formulas as f
 from tst.sim.finance.board import seat_board
@@ -200,13 +200,30 @@ def series_problem(state: GameState, company_id: int, series: str, balance: Bala
     return None
 
 
-def round_heat(state: GameState, company_id: int, series: str, balance: Balance) -> float:
-    """How hot investors find the company for this series (14.5, M4c)."""
+def round_heat(
+    state: GameState,
+    company_id: int,
+    series: str,
+    balance: Balance,
+    data: GameData | None = None,
+) -> float:
+    """How hot investors find the company for this series (14.5, M4c). M72 (review 12 item
+    22): with `data`, while the IPO window is shut (the bust) a seed with less than
+    `bust_seed_gate_arr_cents` of ARR answers at `heat_seed_bust`, live product or not."""
     rb = balance.finance.round
     live = any(p.status == "live" for p in state.company_products(company_id))
+    arr = arr_cents(state, company_id, balance)
+    if (
+        series == "seed"
+        and data is not None
+        and data.macro_history is not None
+        and data.macro_history.ipo_closed_at(*turn_to_ym(state.turn)) is not None
+        and arr < rb.bust_seed_gate_arr_cents
+    ):
+        return rb.heat_seed_bust
     return f.round_heat(
         series,
-        arr_cents(state, company_id, balance),
+        arr,
         rb.gate_arr_cents.get(series),  # type: ignore[call-overload]
         live,
         rb.heat_max,
@@ -226,7 +243,7 @@ def deliver_term_sheets(
             continue
         base = base_value(state, rnd.company_id, balance, data)
         mood = climate(state, data)
-        heat = round_heat(state, rnd.company_id, rnd.series, balance)
+        heat = round_heat(state, rnd.company_id, rnd.series, balance, data)
         count = 0
         for firm in data.investors:
             if rnd.series not in firm.series:

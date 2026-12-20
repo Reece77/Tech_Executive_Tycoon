@@ -456,6 +456,8 @@ finance:
       d: [6000000000, 20000000000] # $60M-$200M (M10, 20.2)
     heat_max: 3 # multiplier; a Series A or B's response x climate is also x clamp(ARR / gate, 1, this) (14.5, M4c)
     heat_seed_live: 1.5 # multiplier; a seed's heat with a live product, else 1 (14.5, M4c)
+    bust_seed_gate_arr_cents: 10000000 # $100k; M72 (review 12 item 22): while the IPO window is shut (macro_history.ipo_closed, July 2000-December 2003), a seed needs this ARR for heat_seed_live (A: after the crash, seed investors funded paying customers, not prototypes)
+    heat_seed_bust: 0.5 # multiplier; M72: ... and a seed below it answers at this heat, live product or not (A: half the answer chance; with the bust's climate, at most 1 of 4 firms offers a $2k-ARR company in August 2001, Playtest 7's P12)
 
 board:
   start: 70 # confidence of a new director (14.6)

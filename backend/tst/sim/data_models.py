@@ -747,6 +747,10 @@ class RoundBalance(_Frozen):
     typical_cents: dict[Series, Span]  # guidance only (14.5 table)
     heat_max: float = Field(ge=1)  # M4c: most a Series A or B's ARR / gate multiplies response
     heat_seed_live: float = Field(ge=1)  # M4c: a seed's heat with a live product
+    # M72 (review 12 item 22): while the IPO window is shut, a seed's live heat needs this ARR,
+    # and a seed below it answers at heat_seed_bust
+    bust_seed_gate_arr_cents: int = Field(default=0, ge=0)
+    heat_seed_bust: float = Field(default=1.0, gt=0, le=1)
 
 
 class FinanceBalance(_Frozen):
