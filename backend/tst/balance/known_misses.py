@@ -163,6 +163,37 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         reason="M68: the sensible script wins ev_maker on 9 of 10 seeds (nightly 49140906719); "
         "main 9 of 10 too (nightly 48479220388): red on main too (rule 3)",
     ),
+    # M72 (sub-task 5): M50b's and M50c's targets were printed with no test until M72's
+    # tests/balance/test_m72_early_starts.py; their carried misses (M50b decision 9, M50c
+    # decisions 12-13) are red on main too (rule 3) and bounded at M72's reading
+    # (docs/tasks/M72-a-believable-world.md, Decisions made)
+    KnownMiss(
+        target="M50b.T2.goal",  # formulas 60.7 T2 (M51's band): Survive the bust won 3-8 of 10
+        owner=BALANCE,  # M72: new (M50b decision 9 carried it with no row)
+        worse_than=2.0,  # score: wins beyond the band; the reading, 10 of 10
+        reason="M72: the sensible plan meets Survive the bust's goal on 10 of 10 seeds (local "
+        "m50b.report on m72-world); main 10 of 10 too: red on main too (rule 3)",
+    ),
+    KnownMiss(
+        target="M50c.T1.rivals_2000",  # formulas 60.11 T1: named rivals, 1995 over 2000, 0.7-1.3x
+        owner=BALANCE,  # M72: new (M50c decision 12 carried it with no row)
+        worse_than=1.471,  # score: distance outside the band; the reading, 2.771x
+        reason="M72: 2.771x (local m50c.report on m72-world); main 2.824x (M50c decision 12: "
+        "five years of rival entry abroad from 1995 positions)",
+    ),
+    KnownMiss(
+        target="M50c.T1.rivals_2008",  # formulas 60.11 T1: named rivals, 1995 over 2008, 0.7-1.3x
+        owner=BALANCE,  # M72: new (M50c decision 12 carried it with no row)
+        worse_than=0.113,  # score: distance outside the band; the reading, 1.413x
+        reason="M72: 1.413x (local m50c.report on m72-world); main 1.453x",
+    ),
+    KnownMiss(
+        target="M50c.T3",  # formulas 60.11 T3: the loss-making 1999 lister fails on >= 6/10
+        owner=BALANCE,  # M72: new (M50c decision 13 carried it with no row)
+        worse_than=5.0,  # score: failures short of 6; the reading, 1 of 10
+        reason="M72: 1 of 10 listers fail by 2002 (local m50c.report on m72-world); main 0 of "
+        "10: the bust closes capital, not customers (M50c decision 13)",
+    ),
 )
 
 Verdict = Literal["ok", "printed", "known", "fail"]
