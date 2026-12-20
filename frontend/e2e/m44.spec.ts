@@ -67,7 +67,7 @@ test('(a) bid on a cloud tender and win or lose it with a score band', async ({ 
   tool('award', save);
   await openTender(page, save, title);
   const status = page.getByTestId('bid-status');
-  await expect(status).toContainText(/won|lost/);
+  await expect(status).toContainText(/Won|Lost/);
   await expect(status.getByTestId('bid-band')).toContainText(/score band \d+-\d+/);
   await expect(page.getByTestId('tender-winners')).toContainText('Awarded to');
 });
