@@ -869,10 +869,16 @@ def rival_month(
         gen = rng.stream(state.turn, "rivals", *stream_key(company.id, company.rival_key))
         chosen = choose(state, company, gen, balances, balance, data)
         if company.is_startup:
+            from tst.sim.mna.deals import open_deal
+
             months = cash_months(state, company.id, balances, balance, data)
             cost = monthly_cost_cents(state, company.id, balance, data)
+            u = float(gen.random())  # drawn either way, so the month's later draws stay put
+            # M71r-A (review 12 A02a): a startup under an agreed sale raises no round
+            if open_deal(state, company.id) is not None:
+                months = float("inf")
             state, raised, funded, failed = startup_funding(
-                state, company, float(gen.random()), months, cost, balance, data
+                state, company, u, months, cost, balance, data
             )
             entries += raised
             if funded is not None:

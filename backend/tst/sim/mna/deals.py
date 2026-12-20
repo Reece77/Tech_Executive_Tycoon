@@ -455,6 +455,12 @@ def _negotiate(
     reservation = reservation_cents(state, target, balances, balance, data)
     if price >= reservation:
         return _accept(state, found, action, acquirer_id, rng, balance, data)
+    if found.counter_exact is not None and max(found.counter_exact, found.counter_cents or 0) < (
+        reservation
+    ):
+        # M71r-A (review 12 A02b): a counter below today's reservation (the target grew or
+        # gained cash since) is stale: the target counters afresh, never at the old number
+        found = replace(found, counter_exact=None, counter_cents=None, rounds=0)
     if found.counter_exact is None:
         personality = state.company(target).personality or ""
         anchor = mb.counter_anchor.get(personality, max(mb.counter_anchor.values()))

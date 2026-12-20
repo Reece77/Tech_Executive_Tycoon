@@ -39,6 +39,9 @@ BUILDER = "builder"
 # customer deposits and an insurer's claims reserves (finserv.banks.DEPOSITS,
 # finserv.insurance.RESERVES; literal here to keep valuation free of finserv imports).
 NET_CASH_LIABILITIES = (DEBT, "2310_deposits", "2320_claims_reserves")
+# M71r-A (review 12 #2, ruling 3): and the assets that back them, counted with cash: a bank's
+# reserves and securities and an insurer's investments (finserv's 1060, 1320 and 1330).
+NET_CASH_ASSETS = (CASH, "1060_bank_reserves", "1320_bank_securities", "1330_insurer_investments")
 
 
 def listed_from(company: CompanyState, data: GameData) -> tuple[int, int] | None:
@@ -83,12 +86,21 @@ def builders(state: GameState, company_id: int, data: GameData) -> float:
 
 
 def net_cash_cents(balances: LedgerBalances, company_id: int) -> int:
-    """The company's net cash (M67r-A, review 11 #10, ruling 4): cash less debt, deposits and
-    claims reserves (liabilities carry credit, so negative, balances), never below 0. No
+    """The company's net cash (M67r-A, review 11 #10, ruling 4): cash, a bank's reserves and
+    securities and an insurer's investments (M71r-A, review 12 ruling 3), less debt, deposits
+    and claims reserves (liabilities carry credit, so negative, balances), never below 0. No
     company is worth less than this, and no target sells for less."""
-    cash = account_balance(balances, company_id, CASH)
+    held = sum(account_balance(balances, company_id, code) for code in NET_CASH_ASSETS)
     owed = sum(account_balance(balances, company_id, code) for code in NET_CASH_LIABILITIES)
-    return max(0, cash + owed)
+    return max(0, held + owed)
+
+
+def price_cents(price: int, balances: LedgerBalances, company_id: int) -> int:
+    """The one price every acquisition and exit pays for a company (M71r-A, review 12 ruling
+    3): the agreed price, never below the company's net cash as its books stand when the price
+    is paid. The player's and rivals' bids, rivals' startup purchases, world groups' purchases,
+    buy-outs and the player's own sale all settle at this, so none creates cash."""
+    return max(price, net_cash_cents(balances, company_id))
 
 
 def fundamental_value_cents(
