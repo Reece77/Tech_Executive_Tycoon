@@ -55,4 +55,38 @@
 
 ## Decisions made
 
+1. **A skipped nightly ends cancelled, not neutral.** GitHub can't conclude a workflow run "neutral". When a scheduled nightly finds `main`'s head equal to the head of the last nightly that ran (`nightly (balance)` not skipped, success or failure), its `nightly (neutral)` job writes the reason to the summary and cancels the run (`tools/ci_gate.py nightly`). A dispatched nightly always runs.
+2. **Ruling 9's gate in one place.** `tools/ci_gate.py commit SHA` passes only if `check.yml`'s `check`, `e2e.yml`'s `e2e` and `determinism.yml`'s `compare` each succeeded on `run_attempt == 1`, `event == push`, `head_branch == main`, from this repository, on exactly `SHA`. `tag-milestone` runs when any of the three completes (concurrency per commit) and the last to finish tags. `release` uses the same gate. Checked live: `main`'s 203ed61 passes. M67r-B's merge 45b1d117 fails, because check run 48088046635 is attempt 2 and `compare` failed. So **`m67r-b-done` was tagged off a re-run.** It is recorded here; the tag is not moved (never move a tag).
+3. **Timing saves are built on a miss, by the engine they time.** The cache key is `timing-save-N-<hash>` of `backend/tst`, `backend/data`, `backend/migrations`, `backend/uv.lock` and the three save tools. `check.yml`'s `timing save (N)` jobs build on a miss (about an hour, within their 180-minute limit). `check (timing)` restores the exact keys with `fail-on-cache-miss`, and `TST_REQUIRE_TIMING_SAVES=1` turns a missing save into a failure. Cost: a pull request that changes the engine or data waits up to an hour longer for `check`. `timing-saves.yml` is now dispatch-only.
+4. **Twelve shards and a pooled weight (sub-task 2).**
+   - Readings: 29 complete 11-shard CI runs. Shard 1 ran 20.9 minutes at the median and 28.5 at most, because it held `test_m48_balance.py::test_59_4_targets_2_and_3` (652 s locally, `m48.run(jobs=4)` on 2 cores). The other shards' median was 12.5, their p95 17.3 and their maximum 18.6.
+   - Weight: `POOLED_CHECK` gives that test 3.5x, fitted at about 3.3x from shard 1's excess, and `shard_weight` is shared by the split and the guard.
+   - Predicted 12-shard split: shard 1 holds M48 alone, and the slowest shard is 19.1 of 30 minutes (64%).
+   - `CHECK_FACTOR` stays 28.3 / 66.2 = 0.428, which matched the plain shards' p95.
+   - The new measured guard reads `backend/tests/check_shard_minutes.json`. It warns until five runs of the current split are recorded, then judges the slowest real minutes, warning at 70% and failing at 90%.
+5. **M68 T5 needs talks.** `T5_MIN_TALKS` = 5 closed talks per hiring strategy per occasion, before the gap (at most 0.10) is judged. `do-nothing` closes none by design and is the only strategy exempt (`NO_TALKS`). The nightly's fewest was 8 (bootstrap-frugal, raises). This adds no balance key: it is a script constant in `tst/balance/m68.py`, as `T5_WITHIN` is.
+6. **Owners by tag.** A known miss's owner milestone is open until its `mX-done` tag exists, and must be named by a brief or the roadmap. A version owner (`v8`) is open until `vN.0.0`. Every CI job that runs the check tests fetches the `m*-done` and `v*` tags. All current rows say `v8`, which this accepts. Ruling 1's re-owning to a named milestone is M71r-A's (follow-up 1).
+7. **Guard hits in game code are listed, not fixed (this lane may not edit game code).**
+   - Money guard: 15 hits from the widened names and unwrapped draws are triaged in `test_money_guard.TRIAGED`, each a rate, ratio, score or weight and none posting float money. Each entry must still exist (a test fails once its line goes).
+   - Turn guard: 7 hits from `*_until` and `*_since` are listed in `test_m57r_a_turn_guard.KNOWN` with owner M72 (item 24, negative-turn and early-start bugs): `cli.py`'s `suspended_until` and `grounded_until`, `api/refining_views.py`'s `curb_until`, `mining/risk.py`, `space/flights.py`, `automation/chain.py` and `balance/strategies_v3.py`. One more entry (the editor's `spec.deadline`) is marked "not a turn".
+8. **Target tools.**
+   - Every `tools/*_targets.py` must exit with `main()`'s result, and `main` must return a judged code.
+   - 16 tools whose reports judge nothing (m10b-m17, m19, m24, m27, m27b, m28) are listed as readings only. The guard checks that their reports print no verdict word; the nightly's `tests/balance` judge their targets.
+   - The guard found m20 (prints MISSED) along with the five the review named, so m18, m20, m21, m22, m26, m36, m37, m47, m50 and m53-m55 now exit 1 on a miss. m22 judges only targets 1 and 7, the ones its report judges.
+   - m51 and m52 return their codes instead of raising inside `main`.
+9. **Redirects render.** `nav.test.ts` renders the real `Moved` element under App.tsx's live route patterns, with `Navigate` mocked so the static render shows the target. A redirect must send `?q=1#h` intact, and the target URL must render exactly the route it names. A live route matching by parameter does not count, so `people/power` landing on `people/:personId` fails.
+10. **Reorder tests.**
+    - The eight kinds review 12 named are covered in `test_m71r_b_stream_keys.py`, 19 tests in all.
+    - Each was proved to fail when its key is made a list position, then restored byte for byte. The robotaxi operators' case was re-checked by hand.
+    - Plant types are reversed only: an inserted type has no balance entry. `incumbents.yaml` (189 names) and `entrants.yaml` (37 names) are pinned append-only.
+11. **Docs and help.**
+    - `--start-year`'s help and the API's description are built from `START_YEARS`, so 1995 shows and the two can't drift again (regenerated `frontend/src/api`).
+    - M68's `MONTHS` is 120 as built. The brief's "61 months" is corrected in the brief, not the code, because changing it would change how M68's target is measured.
+
 ## Follow-ups
+
+1. Ruling 1: re-own the `v8` known-miss rows to a named milestone (M71r-A or the v8 balance pass); the owner check already enforces whatever is named.
+2. Fix the 7 turn-guard hits (M72, item 24), then drop them from `KNOWN`.
+3. After this merges, re-record `backend/tests/check_shard_minutes.json` once five 12-shard `check.yml` runs exist (`python3 tools/ci_measure.py --check-out backend/tests/check_shard_minutes.json --check-runs 10`); until then the measured guard warns.
+4. The readings-only target tools could judge their own targets, as the newer ones do, so a manual run says pass or fail.
+5. `power/rivals.py`'s chain-company plant key `(4, text_key(chain))` has no reorder test (needs the world-chain fixture).

@@ -41,6 +41,14 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M71r-B review 12's guards and CI (lane D; `docs/tasks/M71r-B-review-12-guards-and-ci.md`; no game code, data or balance changed):
+  - **Tags only off a first attempt:** `tag-milestone` and `release` tag a commit only when `check`, `e2e` and `determinism`'s `compare` each succeeded on attempt 1 of a push run to `main` of this repository, on that exact commit (`tools/ci_gate.py`); a re-run never tags. `m67r-b-done` was tagged off a re-run (check run 48088046635, attempt 2): recorded, not moved.
+  - **A skipped nightly is not green:** a scheduled nightly with nothing new on `main` since the last nightly that ran cancels itself (GitHub has no neutral conclusion for a run).
+  - **Timing:** `check.yml` builds each late v6 save when this engine's hash has none cached, and `check (timing)` restores exactly those keys and fails, never skips, without them.
+  - **Shards:** twelve `check` shards; M48's pooled balance test weighs 3.5x (CI's 2-core runners), so shard 1 holds it alone; the guard also judges each shard's real CI minutes (`backend/tests/check_shard_minutes.json`); a test ties every matrix to its Makefile targets and job names.
+  - **Guards that can fail,** each with a planted failure: list-form `pytestmark`; M68 T5 needs five talks an occasion; known-miss owners read the milestone tags; the redirects render; platform maths; money names and unwrapped draws; the budget lock by AST; every target tool's exit code (m18, m20-m22, m26, m36, m37, m47, m50-m55 now exit 1 on a miss); reorder tests for the eight untested kinds and append-only rival lists; the turn guard for `*_until`, `*_since` and `deadline*`; the draw guard across conversations and API views.
+  - **Docs:** CLAUDE.md's shard counts and tag rule, `docs/ci.md`, the roadmap's v8 rounds, `OWN_ROWS`' key comments (comments only), `--start-year` help and the API description from `START_YEARS`, and three comments that disagreed with their code.
+  - CHANGELOG: `## v7.1.0` moved to the top; a test keeps the release sections newest first.
 - M70 the talent pipeline (v8, lane A; `docs/tasks/M70-talent-pipeline.md`; migration `0075_m70`; formulas §69):
   - **Scouts and a talent pool:** hire scouts (new role `talent_scout`), assign them to a region and a role family, and they bring in finds each month, freelancers, rivals' staff and students, each the best of several people by the scout's own read; shortlist and watch people, and a scout's reports narrow the shown ranges month by month, faster for a good judge, with each scout's bias hidden.
   - **Universities as the academy:** careers partnerships (fee and prestige by university, `backend/data/universities.yaml`), interns each summer, graduate places offered from their last month, a reputation with each university, and your own graduates marked in Staff.
