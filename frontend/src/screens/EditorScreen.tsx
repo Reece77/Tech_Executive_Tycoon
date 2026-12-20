@@ -35,8 +35,8 @@ import {
   type CustomSpec,
   type EditorOptions,
 } from '../hooks/editor';
-import { estimateText, saveStartText, startBlockers } from '../lib/editor';
-import { formatMoneyWhole, formatNumber, humanize } from '../lib/format';
+import { estimateText, optionLabel, rangeText, saveStartText, startBlockers } from '../lib/editor';
+import { formatMoneyWhole, humanize } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 // The scenario editor (M52, formulas.md 66.1-66.2, ADR-0026): open a blank start or any
@@ -49,11 +49,6 @@ type Ranges = EditorOptions['ranges'];
 type Overrides = NonNullable<CustomSpec['overrides']>;
 type Rival = NonNullable<Overrides['rivals']>[string];
 type Market = NonNullable<Overrides['markets']>[string];
-
-const rangeText = (ranges: Ranges, key: string, unit = '') => {
-  const r = ranges[key];
-  return r ? `Range ${formatNumber(r.lo)} to ${formatNumber(r.hi)}${unit}` : undefined;
-};
 
 function Num({
   label,
@@ -149,7 +144,12 @@ function CompanySection({
   const staffColumns = useMemo(
     () =>
       staffHelper.columns([
-        staffHelper.accessor('role', { header: 'Role', meta: { term: 'editor.role' } }),
+        // M71 (playtest 7 card 12): the role's name, never "hardware_engineer"
+        staffHelper.accessor('role', {
+          header: 'Role',
+          meta: { term: 'editor.role' },
+          cell: ({ row }) => optionLabel(opts.roles, row.original.role),
+        }),
         staffHelper.accessor('level', { header: 'Level', meta: { term: 'editor.level' } }),
         staffHelper.accessor('unit', {
           header: 'Team',
@@ -178,6 +178,7 @@ function CompanySection({
         productHelper.accessor('category', {
           header: 'Category',
           meta: { term: 'editor.category' },
+          cell: ({ row }) => optionLabel(opts.categories, row.original.category),
         }),
         productHelper.accessor('quality', {
           header: 'Quality',
@@ -312,7 +313,9 @@ function CompanySection({
       {(spec.fabs ?? []).length > 0 && (
         <p className="tst-muted" style={{ fontSize: 12 }}>
           Fabs running at the start:{' '}
-          {(spec.fabs ?? []).map((f) => `${f.node} in ${humanize(f.region)}`).join(', ')}
+          {(spec.fabs ?? [])
+            .map((f) => `${f.node} in ${optionLabel(opts.regions, f.region)}`)
+            .join(', ')}
         </p>
       )}
     </Panel>

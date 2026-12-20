@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { formatMillions, formatQuantity, formatRatio } from './format';
 import { whatNextHref } from './guides';
-import { estimateText, saveStartText, startBlockers } from './editor';
+import { estimateText, optionLabel, rangeText, saveStartText, startBlockers } from './editor';
 import { eventsHeaderText } from './inbox';
 import { ALIASES, pathIsOpen, tabsOf, DESTINATIONS } from './nav';
 import { conceptOptions, matchOptions } from './palette';
@@ -228,5 +228,20 @@ describe('labels and text (sub-task 6, review 12 A56, playtest 7 bug 27)', () =>
     const text = src('components/NegotiationPanel.tsx');
     expect(text).toContain('is somewhere from');
     expect(text).not.toContain('lies between');
+  });
+});
+
+describe('the editor (playtest 7 card 12)', () => {
+  it('prints years without a thousands separator', () => {
+    const ranges = { start_years: { lo: 1995, hi: 2030 }, cash_dollars: { lo: 0, hi: 5e9 } };
+    expect(rangeText(ranges, 'start_years')).toBe('Range 1995 to 2030');
+    expect(rangeText(ranges, 'cash_dollars', ' dollars')).toBe('Range 0 to 5,000,000,000 dollars');
+    expect(rangeText(ranges, 'missing')).toBeUndefined();
+  });
+
+  it('names roles and categories, never their keys', () => {
+    const roles = [{ key: 'hardware_engineer', label: 'Hardware engineer' }];
+    expect(optionLabel(roles, 'hardware_engineer')).toBe('Hardware engineer');
+    expect(optionLabel(roles, 'unknown_key')).toBe('unknown_key');
   });
 });

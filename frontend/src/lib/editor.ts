@@ -1,4 +1,5 @@
 import type { Difficulty, SaveStart } from '../hooks/editor';
+import { formatNumber } from './format';
 
 // M71 (playtest 7 bugs 17 and 18): the editor says where a long job is and why Start waits.
 
@@ -45,4 +46,21 @@ export function saveStartText(j: SaveStart): string {
   if (j.months_total > 0)
     return `Building the world to the start: ${j.month_label ?? ''} (${j.months_done} of ${j.months_total} months)`;
   return 'Creating the save…';
+}
+
+/** A field's range from `editor.*` ("Range 1995 to 2030" for years, never "1,995"). */
+export function rangeText(
+  ranges: Record<string, { lo: number; hi: number }>,
+  key: string,
+  unit = '',
+): string | undefined {
+  const r = ranges[key];
+  if (!r) return undefined;
+  const fmt = key === 'start_years' ? (n: number) => String(n) : formatNumber;
+  return `Range ${fmt(r.lo)} to ${fmt(r.hi)}${unit}`;
+}
+
+/** An option's label from the editor's lists (roles, categories), its key if none. */
+export function optionLabel(options: { key: string; label: string }[], key: string): string {
+  return options.find((o) => o.key === key)?.label ?? key;
 }
