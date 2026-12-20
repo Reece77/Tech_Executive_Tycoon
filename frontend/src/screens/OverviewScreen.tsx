@@ -224,7 +224,7 @@ export function OverviewScreen() {
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' }}>
         <Panel title="Cash and revenue at month end" style={{ flex: '2 1 480px' }}>
-          <CashChart history={data.history} />
+          <CashChart history={data.history} month={data.date_label} />
         </Panel>
         <CostsPanel overview={data} month={month} />
       </div>

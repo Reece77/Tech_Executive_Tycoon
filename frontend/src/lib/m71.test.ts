@@ -11,7 +11,7 @@ describe('offers (sub-task 1, P1)', () => {
     text: 'A bridge offer from your investors',
     deadline_label: 'it lapses when you press Continue',
     lapses_now: true,
-    link_kind: 'finance',
+    link_kind: 'fundraising',
     link_id: 1,
   };
   it('links each offer to where it is answered', () => {
@@ -26,6 +26,9 @@ describe('offers (sub-task 1, P1)', () => {
   it("sends What next's blocked deal to Deals", () => {
     const item = { key: 'offer', text: 't', link_kind: 'deals', link_id: null, link_key: null };
     expect(whatNextHref('s', item)).toBe('/game/s/group/deals');
+    expect(whatNextHref('s', { ...item, link_kind: 'fundraising' })).toBe(
+      '/game/s/capital/fundraising',
+    );
   });
 });
 

@@ -44,7 +44,7 @@ class Offer:
     text: str  # what it is, without the deadline
     arrived_turn: int  # the month its inbox item was written
     last_turn: int | None  # the last month it can be answered; None: it waits
-    link_kind: str  # "finance" | "person" | "deals"
+    link_kind: str  # "fundraising" | "person" | "deals"
     link_id: int | None  # the inbox item's link id (round, safe, person); None: any
 
     @property
@@ -77,7 +77,7 @@ def _term_sheets(state: GameState, cid: int) -> list[Offer]:
                 f"{n} term sheet{'s' if n != 1 else ''} for your {SERIES_LABELS[rnd.series]}",
                 min(s.offered_turn for s in sheets),
                 rnd.expires_turn,
-                "finance",
+                "fundraising",
                 rnd.id,
             )
         )
@@ -91,7 +91,7 @@ def _bridges(state: GameState, cid: int) -> list[Offer]:
             "A bridge offer from your investors",
             s.raised_turn,
             s.expires_turn if s.expires_turn is not None else s.raised_turn,
-            "finance",
+            "fundraising",
             s.id,
         )
         for s in state.company_safes(cid)

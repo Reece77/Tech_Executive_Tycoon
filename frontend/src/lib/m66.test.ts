@@ -43,6 +43,7 @@ const GROUPS: Record<string, readonly string[]> = {
     'screens/DataEditorScreen.tsx',
     'screens/GameOverScreen.tsx',
     'screens/onboarding/CoachPanel.tsx',
+    'screens/onboarding/CoachStrip.tsx',
     'screens/onboarding/FirstUnlockCard.tsx',
     'screens/onboarding/WayIn.tsx',
     'components/ChallengePicker.tsx',

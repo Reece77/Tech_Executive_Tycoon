@@ -82,7 +82,6 @@ def chapter_out(
     before: dict[str, str],
     ticks: dict[str, bool] | None = None,
 ) -> ChapterOut:
-    prev = before.get(ch.key)
     return ChapterOut(
         key=ch.key.removeprefix(TUTORIAL_PREFIX),
         number=number,
@@ -97,20 +96,22 @@ def chapter_out(
                 text=s.text,
                 hint=s.hint,
                 screen=s.screen,
+                path=s.path,
                 done=None if ticks is None else ticks.get(s.key, False),
             )
             for s in ch.steps
         ],
-        unlocked=prev is None or prev in done,
+        unlocked=True,  # M71: every chapter plays alone
         completed=ch.key in done,
         achievement=_achievement(ch.achievement, ch.key in done),
     )
 
 
 def chapter_unlocked(data: LoadedData, save_dir: Path, key: str) -> bool:
-    """Chapter 1 always; any other once the chapter before it is completed."""
-    prev = _before(data).get(tutorial.chapter_key(key))
-    return prev is None or prev in completed_chapters(save_dir)
+    """M71 (playtest 7, card 1): every chapter can be played alone, as the tutorial's card
+    says; completing one still suggests the next (`next_chapter`)."""
+    del data, save_dir, key
+    return True
 
 
 @router.get("/api/tutorial", response_model=TutorialOut, operation_id="getTutorial")

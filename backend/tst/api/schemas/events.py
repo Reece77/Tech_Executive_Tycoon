@@ -66,7 +66,7 @@ class OpenOfferOut(BaseModel):
     text: str
     deadline_label: str = Field(description="When it must be answered, in words")
     lapses_now: bool = Field(description="It lapses at the next Continue unless answered")
-    link_kind: str = Field(description="finance | person | deals")
+    link_kind: str = Field(description="fundraising | person | deals")
     link_id: int | None
 
 

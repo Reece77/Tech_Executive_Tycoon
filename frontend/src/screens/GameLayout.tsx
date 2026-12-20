@@ -14,6 +14,7 @@ import { ScreenErrorBoundary } from '../components/ScreenErrorBoundary';
 import { ShortcutHelp } from '../components/ShortcutHelp';
 import { TopBar } from '../components/TopBar';
 import { UnlockToasts } from '../components/UnlockToast';
+import { CoachStrip } from './onboarding/CoachStrip';
 import { FirstUnlockCards } from './onboarding/FirstUnlockCard';
 import { useAdvance, useEvents, useFinanceSummary, useHoliday, useOverview } from '../hooks/api';
 import { useContinueUntil } from '../hooks/modes';
@@ -201,6 +202,7 @@ export function GameLayout() {
           )}
           {/* A new screen resets the boundary; opening another message (/inbox/:id, M7c) does
               not, so the inbox keeps its folder filter. */}
+          <CoachStrip saveId={saveId} here={here} />
           <ScreenErrorBoundary key={location.pathname.replace(/\/inbox\/\d+$/, '/inbox')}>
             <Outlet />
           </ScreenErrorBoundary>

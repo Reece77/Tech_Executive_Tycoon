@@ -81,7 +81,7 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
   await page.goto('/new');
   await page.getByTestId('way-tutorial').click();
   await expect(page.getByTestId('chapter-found_and_ship')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('chapter-series_a')).toBeDisabled(); // opens after chapter 1
+  await expect(page.getByTestId('chapter-rival_war')).toBeEnabled(); // M71: each plays alone
   await page.getByTestId('tutorial-company-name').fill(`Tutor ${stamp}`);
   await page.getByTestId('tutorial-start-button').click();
   await expect(page).toHaveURL(/\/game\/[^/]+/, { timeout: 60_000 });
@@ -89,7 +89,7 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
 
   await page.goto(`/game/${save}/overview`);
   const coach = page.getByTestId('coach');
-  await expect(coach).toContainText('Chapter 1: 1. Found and ship');
+  await expect(coach).toContainText('Chapter 1: Found and ship');
   await expect(page.getByTestId('coach-line')).toContainText('Recruitment');
   await expect(page.getByTestId('getting-started')).toHaveCount(0); // the coach replaces it
   expect(await stepDone(page, 'hire_two')).toBe(false);

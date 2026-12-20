@@ -11,11 +11,17 @@ import {
 import type { Overview } from '../hooks/api';
 import { formatMoneyShort, formatMoneyWhole } from '../lib/format';
 
-export function CashChart({ history }: { history: Overview['history'] }) {
+export function CashChart({
+  history,
+  month,
+}: {
+  history: Overview['history'];
+  month: string; // the save's month (M71, P13: not always January 2010)
+}) {
   if (history.length === 0) {
     return (
       <p className="tst-muted" style={{ margin: 0, fontSize: 14, minHeight: 120 }}>
-        No month has closed yet. Press Continue to play January 2010.
+        No month has closed yet. Press Continue to play {month}.
       </p>
     );
   }
