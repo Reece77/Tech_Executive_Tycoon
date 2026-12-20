@@ -332,6 +332,8 @@ SCREEN_FIELDS: Final[dict[str, dict[str, Covered]]] = {
         "overrules": _COUNT,
         "cuts": _COUNT,
         "moves": _COUNT,
+        # M71 (review 12 A55): the Cut button's new budget, a control's step from the budget
+        "cut_to_cents": exempt("the budget a cut sets: four fifths of it, not below what is spent"),
         "audience": "title_result",
         "expected": "title_result",
         "quality": "title_result",
@@ -643,6 +645,7 @@ SCREEN_FIELDS: Final[dict[str, dict[str, Covered]]] = {
         "researchers": _COUNT,
         "budget_cents": _INPUT,
         "needed_cents": _RESEARCH,
+        "half_needed_cents": exempt("half the month's full funding, what Half budget sets"),
         "funded_pct": _RESEARCH,
         "gain_per_month": _RESEARCH,
         "last_month_gain": _RESEARCH,

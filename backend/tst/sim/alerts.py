@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from simcore.kernel.money import Cents
+from simcore.kernel.money import Cents, times
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.state import GameState
@@ -181,9 +181,9 @@ def _cash(state: GameState, cid: int, cash: Cents, balance: Balance, data: GameD
     from tst.sim.hiring.phases import monthly_costs
 
     costs = sum(amount for _, _, amount in monthly_costs(state, cid, balance, data))
-    months = balance.holiday.cash_months
-    if costs <= 0 or cash >= costs * months:
+    if costs <= 0 or cash >= times(costs, balance.holiday.cash_months):
         return []
+    months = balance.holiday.cash_months
     return [
         Alert(
             "cash_low",

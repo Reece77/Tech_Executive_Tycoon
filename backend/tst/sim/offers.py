@@ -176,11 +176,11 @@ def open_offers(state: GameState, balance: Balance) -> tuple[Offer, ...]:
         *_raise_requests(state, cid, balance),
         *_deals(state, cid),
     ]
-    far = 1 << 30
+    # waiting offers (no deadline) sort after every dated one
     return tuple(
         sorted(
             found,
-            key=lambda o: (o.last_turn if o.last_turn is not None else far, o.kind, o.link_id or 0),
+            key=lambda o: (o.last_turn is None, o.last_turn or 0, o.kind, o.link_id or 0),
         )
     )
 
