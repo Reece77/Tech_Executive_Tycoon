@@ -406,6 +406,7 @@ def test_m72_rows() -> None:
         ("M50c.T3", 5.0),  # 1 of 10 listers fail (>= 6)
         ("M70.T2", 0.066),  # 23% of 47 months (>= 30%)
         ("M24.T3", 2.0),  # blitzscale 4 of 10 (>= 6)
+        ("M26.T2", 0.371),  # known founders' survival 0.93x blind (>= 1.3x)
     ):
         row = known_miss(target)
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target

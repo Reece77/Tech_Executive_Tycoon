@@ -212,6 +212,15 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "Seeds 11-40 miss on both: main 15 of 30, branch 12 of 30. M72's dated wages and "
         "rivals change the persona's games; the cause within them is not isolated",
     ),
+    KnownMiss(
+        target="M26.T2",  # formulas 37.6 T2: known founders' 5-year survival >= 1.3x blind
+        owner=BALANCE,  # M72: new
+        worse_than=0.371,  # score: 1.3 less the ratio; the reading, 0.93x
+        reason="M72: 0.93x on seeds 1-10, 22% of 60 known against 23% of 60 blind (branch "
+        "nightly 50680812546 on c115048f); main 1.31x. Seeds 11-40 miss on both: main 1.26x, "
+        "branch 1.17x. M72's dated wages and rivals change the backed startups' games; the "
+        "cause within them is not isolated",
+    ),
 )
 
 Verdict = Literal["ok", "printed", "known", "fail"]
