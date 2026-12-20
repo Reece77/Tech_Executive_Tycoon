@@ -396,8 +396,9 @@ def test_m67_rows() -> None:
 def test_m71r_a_rows() -> None:
     """Review 12 ruling 1: M13b.T5, red on main since M68 with no row, bounded at its reading
     (6 of 10 on the branch and on main); E2's event morale at the branch's worst seed (seed
-    variance: 1 of 30 seeds out on main and on the branch); M10 T2 and M27 40.10 T1 are read
-    as rows and met on the branch, with no known miss, so a miss of either fails."""
+    variance: 1 of 30 seeds out on main and on the branch); M27 40.10 T1 at its reading (1.228x,
+    inside main's 1.356x); M10 T2 is read as a row and met on the branch, with no known miss, so
+    a miss fails."""
     from tst.balance.known_misses import Reading
 
     assert known_miss("M13b.T5").owner == "v8"  # type: ignore[union-attr]
@@ -405,9 +406,11 @@ def test_m71r_a_rows() -> None:
     assert verdict(Reading("M13b.T5", False, -5.0)) == "fail"
     assert verdict(Reading("E2.morale", False, 4.05)) == "known"  # seed variance, rule 4
     assert verdict(Reading("E2.morale", False, 4.06)) == "fail"
-    for met in ("M10.T2", "M27.T1"):
-        assert known_miss(met) is None
-        assert verdict(Reading(met, False, 0.001)) == "fail"
+    assert known_miss("M27.T1").owner == "v8"  # type: ignore[union-attr]
+    assert verdict(Reading("M27.T1", False, 0.0277)) == "known"
+    assert verdict(Reading("M27.T1", False, 0.0278)) == "fail"
+    assert known_miss("M10.T2") is None
+    assert verdict(Reading("M10.T2", False, 0.001)) == "fail"
 
 
 def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:

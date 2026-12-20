@@ -50,7 +50,8 @@ class KnownMiss:
 # in v8 with its reading, bounds unchanged. Closed: V1, V1.30, V2.wins, V4.T1.1, V4.T4,
 # V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3 and M46.listed_capital
 # (docs/tasks/M68-v8-balance-pass-one.md, Decisions made).
-# M71r-A (review 12 ruling 1): M13b.T5 reopened at its reading, red on main too.
+# M71r-A (review 12 ruling 1): M13b.T5 reopened at its reading, red on main too; M27.T1 bounded
+# at its reading, inside main's.
 BALANCE: Final = "v8"
 KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
@@ -186,6 +187,15 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "points: over seeds 11-40 the branch misses 1 of 30 (seed 38, +6.96) and main 1 of 30 "
         "(seed 32, +3.05). The earn-and-burn script renews no contract, and since M71r-A an "
         "overdue contract raises the leaving chance (review 12 item 9)",
+    ),
+    KnownMiss(
+        target="M27.T1",  # formulas 40.10 T1: automated spread / steady_regions ARR, 0.85-1.2x
+        owner=BALANCE,
+        worse_than=0.0277,  # score: the distance outside the band; known at the reading
+        reason="M71r-A (ruling 1): 1.228x (branch nightly 50643496903 on a10df5ea; main 1.356x, "
+        "nightly 50608015677). It read 1.02x while rivals' poach premium was 0.15 and the arms "
+        "lost seat holders they never countered; with offers 3% above pay and leave_penalty -0.5 "
+        "(M10d's losses back in band) the renewals-only spread arm keeps more of its seats",
     ),
 )
 
