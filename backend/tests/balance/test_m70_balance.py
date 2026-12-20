@@ -10,7 +10,9 @@ import os
 
 import pytest
 
+from tests.balance.judging import judge
 from tst.balance import m70
+from tst.balance.known_misses import Reading
 
 
 @pytest.mark.nightly
@@ -19,4 +21,11 @@ def test_69_10_the_talent_pipeline_targets() -> None:
     runs = m70.run(jobs=jobs)
     text = m70.report(runs)
     print(text)
-    assert all(m70.met(runs).values()), text
+    met = m70.met(runs)
+    assert met["t1"] and met["t3"] and met["t4"], text
+    # target 2 is judged against known_misses.py (M72: its dated world moves the reading); the score
+    # is the share short of T2_WRONG, at the report's precision
+    s2, n2 = m70.t2(runs)
+    detail = "n/a" if s2 is None else f"{s2:.0%} of {n2} months"
+    score = 1.0 if s2 is None else round(m70.T2_WRONG - s2, 3)
+    judge([Reading("M70.T2", met["t2"], score, detail)])

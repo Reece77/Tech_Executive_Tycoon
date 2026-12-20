@@ -194,6 +194,16 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         reason="M72: 1 of 10 listers fail by 2002 (local m50c.report on m72-world); main 0 of "
         "10: the bust closes capital, not customers (M50c decision 13)",
     ),
+    # M72 (sub-task 6): misses after M72's wage index and dated world, re-measured as Reece ruled
+    # (index all wages, re-tune, and record what misses), bounded at M72's reading
+    KnownMiss(
+        target="M70.T2",  # formulas 69.10 T2: a weak scout's top pick below the pool median >= 30%
+        owner=BALANCE,  # M72: new
+        worse_than=0.066,  # score: the share short of 30%; the reading, 11 of 47 months (23%)
+        reason="M72: 23% of 47 months on seeds 1-10 (branch nightly 50680812546 on c115048f); "
+        "main 34%. Seeds 11-40 miss on both: main 21%, branch 16%. M72's dated wages and rivals "
+        "change the pool the scout reads; the cause within it is not isolated",
+    ),
 )
 
 Verdict = Literal["ok", "printed", "known", "fail"]
