@@ -88,7 +88,7 @@
     - The first run (50559224686, on 363381d5) failed on the stale release test (fixed in 6a3443d1) and the timing key bug (decision 3). Both were fixed by new commits, not re-runs.
 13. **The nightly and the weekly, dispatched on the branch.**
     - Nightly 50559573711 (363381d5): `nightly (balance)` and seven of ten shards passed. The failures were the stale release test in `durations (check 3/4)` (fixed since) and three inherited misses (rule 3), each with the same reading on `main`'s nightly 50470449949 (2df3c38b), as M70 recorded (its decision 15).
-    - Weekly 50559575528 (363381d5): one failure, `weekly-v1to4`. Rule 3: clean `main` (9093f002) gives the same reading when run locally.
+    - Weekly 50559575528 (363381d5): two failures, `weekly-v1to4` and `weekly-m43-c2`. Rule 3: clean `main` (9093f002) gives the same readings, `weekly-v1to4` run locally and `weekly-m43-c2` dispatched alone on `main` (weekly 50585930474, 3 h 20).
     - Every inherited miss below goes to the next v8 balance pass. None is added to `known_misses.py`.
 
     | Guard | This branch | `main` |
@@ -97,6 +97,7 @@
     | M13b.T5 (§27.5) | 6/10 seeds | 6/10 seeds |
     | M27 §40.10 (`test_40_10_targets`) | 1.3562 (at most 1.2) | 1.3562 |
     | V4 ceo / steady_regions median ARR (`test_v1_to_v4_ten_years`) | 1.44x (0.85-1.4x) | 1.44x (local run of `weekly-v1to4`, 40 minutes) |
+    | V5.T1.robotics_first ARR / devices_regions, December 2039, seeds 26-30 (`weekly-m43-c2`) | 0.90x, trailing year 1.05x (0.90-1.40x) | 0.90x, trailing year 1.05x |
 14. **Local runs.**
     - `tests/unit` passed apart from the stale release test (since fixed), 3,028 passing. The frontend's 248 tests passed.
     - `make e2e` passed its first 140 of 218 tests, with no failure, before the 90-minute limit set for this session stopped it. The pull request's `e2e` runs all 218.
