@@ -44,12 +44,14 @@ TALK_EVERY: Final = 12  # months between one-to-ones with one person
 TALKS_A_MONTH: Final = 1  # one-to-ones a month
 TALK_MORALE: Final = 60.0  # shown morale (0-100) under which a senior gets a one-to-one
 TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-to-one
-COUNTER_LEVELS: Final = TALK_LEVELS  # whose told approaches the player counters
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
 MENTOR_MARGIN: Final = 2.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
 NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
 NO_COMPLYING: Final = "no_complying"  # a `Game.notes` key: the step leaves store removals be
+# a `Game.notes` key: the step only renews contracts that fall due (M71r-A, review 12 R12-31:
+# 40.10's automated founder does nothing but approve proposals, so nobody's contract lapses)
+RENEWALS_ONLY: Final = "renewals_only"
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
 LABEL_RANK: Final = ("close", "good", "neutral", "strained")
@@ -58,6 +60,9 @@ WAR_CUT: Final = 0.10  # the largest cut below the pre-war price a script makes 
 
 def step(game: Game) -> None:
     """The month's sensible-player moves, after the script's own."""
+    if game.notes.get(RENEWALS_ONLY):
+        contract_talks(game, renewals_only=True)
+        return
     store_removals(game)
     contract_talks(game)
     keep_promises(game)
@@ -132,8 +137,9 @@ def _market_value(game: Game, params: dict[str, object]) -> int:
     return market_value(s, pid, occasion, False, b, d)  # type: ignore[arg-type]
 
 
-def contract_talks(game: Game) -> None:
-    """Renewals due, open raise requests, then told approaches (each person once a month)."""
+def contract_talks(game: Game, *, renewals_only: bool = False) -> None:
+    """Renewals due, open raise requests, then told approaches (each person once a month);
+    renewals alone with `renewals_only`."""
     from tst.sim.people.approaches import known
     from tst.sim.people.contracts import renewal_due
 
@@ -145,6 +151,8 @@ def contract_talks(game: Game) -> None:
             game, {"occasion": "renewal", "person_id": e.person_id}
         ):
             done.add(e.person_id)
+    if renewals_only:
+        return
     for e in game.state.staff(PLAYER):
         record = game.state.careers.record(e.person_id)
         if e.person_id in done or record is None or record.raise_asked_turn is None:
@@ -152,11 +160,10 @@ def contract_talks(game: Game) -> None:
         if _talk(game, {"occasion": "raise", "person_id": e.person_id}):
             done.add(e.person_id)
             game.notes["raises_answered"] = game.notes.get("raises_answered", 0) + 1
-    mine = {  # counters only for key people: a sensible player lets juniors and mids go
-        e.person_id
-        for e in game.state.staff(PLAYER)
-        if e.status == "active" and e.level in COUNTER_LEVELS
-    }
+    # M71r-A (review 12 R12-28, ruling 6): every told approach is countered. "Seniors only"
+    # was a trial fitted to a band; a counter costs one talk and always agrees, so a sensible
+    # player keeps everyone it is told is leaving
+    mine = {e.person_id for e in game.state.staff(PLAYER) if e.status == "active"}
     for a in game.state.approaches:
         if a.status != "pending" or a.person_id not in mine or a.person_id in done:
             continue

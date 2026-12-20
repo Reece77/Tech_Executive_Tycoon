@@ -186,7 +186,9 @@ def test_m57r_b_rows() -> None:
     assert (
         verdict(Row("V3.ai", "margin gap", "unmeasurable", "+3 to +10", False, score=inf)) == "fail"
     )
-    assert verdict(Reading("M51.T2.no_acquisitions", False, 0.10 - (1 - 569.5 / 553.0))) == "known"
+    # M71r-A (review 12 R12-45): bounded at M68's reading (no drop), so M51's 3% rise now fails
+    assert verdict(Reading("M51.T2.no_acquisitions", False, 0.10)) == "known"
+    assert verdict(Reading("M51.T2.no_acquisitions", False, 0.10 - (1 - 569.5 / 553.0))) == "fail"
     assert verdict(Reading("M51.T2.hard_rivals", False, 0.10)) == "fail"  # past a 1% drop's
 
 
@@ -212,7 +214,7 @@ def test_m61_carried_rows() -> None:
         return verdict(Row(target, "", "", "", False, score=score))
 
     bounds = {
-        "V5.T1.ev_integrator": (0.446, "v8"),  # 0.705x
+        "V5.T1.ev_integrator": (0.355, "v8"),  # M71r-A (R12-45): M68's 0.80x (M61: 0.705x)
         # M67 (Reece, 2026-12-11): main's worst printed shard, 0.88x (M61: 0.896x)
         "V5.T1.space_and_defence": (0.275, "v8"),
         "M50.T2.rounds": (0.7334, "v8"),  # M67r-A: a 33.3% rise (M61: 7.4%, 0.474)
@@ -317,7 +319,7 @@ def test_m67_rows() -> None:
     from tst.balance.known_misses import Reading
 
     for target, reading, bound in (
-        ("V4.T2", 6.0, 6.0),  # litho_bet 6 of 10 (main 6 on seeds 21-30; M68 5)
+        ("V4.T2", 5.0, 5.0),  # M71r-A (R12-45): litho_bet 5 of 10, M68's reading (M67: 6)
         ("M51.T1.ev_maker", 1.0, 1.0),  # the sensible script 9 of 10 (main 9)
     ):
         row = known_miss(target)

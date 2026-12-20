@@ -20,6 +20,7 @@ T3 (each system's targets on the combined code), T4 (the known misses), T5 (comp
 from __future__ import annotations
 
 import json
+import math
 import statistics as st
 import time
 from collections.abc import Callable, Sequence
@@ -50,6 +51,7 @@ PAIRS: Final = (
 FIELD: Final = (*V4_FIELD, *V5)  # T2's field
 PLAYED: Final = tuple(dict.fromkeys((*FIELD, *(b for _, b in PAIRS))))
 ARR_RATIO: Final = (0.9, 1.4)  # T1
+T1_CENTRE: Final = 1.15  # T1's band's centre: a ratio's score is its distance below it
 MAX_WINS: Final = 4  # T2
 DYNASTY_END: Final = 720  # the turn after December 2069
 DYNASTY_ENDED: Final = "dynasty_end"  # the game state a dynasty run ends in (49)
@@ -177,6 +179,12 @@ def ratio(runs: Sequence[V5Run], top: str, base: str, year: bool = False) -> flo
     return a / b if a is not None and b else None
 
 
+def t1_score(r: float) -> float:
+    """M71r-A (review 12 R12-45): a T1 ratio's distance below the band's centre, signed: a
+    known miss read below the band never covers a ratio above it (worse than any bound)."""
+    return T1_CENTRE - r if r <= T1_CENTRE else math.inf
+
+
 def t1_rows(runs: Sequence[V5Run]) -> list[Row]:
     rows = []
     for top, base in PAIRS:
@@ -190,7 +198,7 @@ def t1_rows(runs: Sequence[V5Run]) -> list[Row]:
                 "-" if r is None else f"{r:.2f}x ({'-' if y is None else f'{y:.2f}x'})",
                 "0.90-1.40x",
                 None if not present else (r is not None and ARR_RATIO[0] <= r <= ARR_RATIO[1]),
-                score=None if r is None else abs(r - 1.15),
+                score=None if r is None else t1_score(r),
             )
         )
     return rows

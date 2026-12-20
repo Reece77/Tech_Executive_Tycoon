@@ -84,8 +84,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="V4.T2",  # formulas 51 T2: no v4 strategy wins more than 4 of 10
         owner=BALANCE,  # M68: carried in v8 (M67 reopened it; M61 closed it at 2, 2 and 4)
-        # score: the most wins of one v4 strategy out of 10; known at the reading (6)
-        worse_than=6.0,
+        # score: the most wins of one v4 strategy out of 10; known at the reading (M71r-A,
+        # review 12 R12-45: 6 -> 5, M68's reading)
+        worse_than=5.0,
         reason="M68: litho_bet 5 of 10 on seeds 1-10 and 21-30, 4 on 11-20 (weekly 49140909165); "
         "M67 6, 3 and 6; main litho_bet 6 on seeds 21-30, 3 on the others (weekly 48479223395): "
         "red on main too (rule 3)",
@@ -93,8 +94,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="V5.T1.ev_integrator",  # formulas 49 T1: ev_integrator / full_integrator 0.9-1.4x
         owner=BALANCE,  # M68: carried in v8 (M61: red on main too, carried by Reece's decision)
-        # score: |ratio - 1.15|; known at M61's reading (0.705x)
-        worse_than=0.446,
+        # score: 1.15 - ratio below 1.15, an overshoot never known (M71r-A, R12-45: signed);
+        # known at M68's reading, 0.80x as printed (0.795x: 0.355; M61's 0.705x before)
+        worse_than=0.355,
         reason="M68: 0.80-0.93x over the six shards (weekly 49140909165; M67 0.77-0.93x; main "
         "0.78-0.87x, weekly 48479223395): the car line adds about $1B of 2039 revenue while its "
         "spend slows the group's other lines",
@@ -102,8 +104,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="V5.T1.space_and_defence",  # formulas 56-57 T1: / devices_regions, 0.9-1.4x
         owner=BALANCE,  # M68: carried in v8 (M61: red on main too, carried by Reece's decision)
-        # score: |ratio - 1.15|; known down to 0.875x, main's worst shard as printed (0.88x;
-        # M61's bound 0.255 was tighter than main's reading)
+        # score: 1.15 - ratio below 1.15, an overshoot never known (M71r-A, R12-45: signed);
+        # known down to 0.875x, main's worst shard as printed (0.88x; M61's bound 0.255 was
+        # tighter than main's reading)
         worse_than=0.275,
         reason="M68: 0.88x on one shard (c2, seeds 26-30), 0.97-1.15x on the others (weekly "
         "49140909165); main 0.88x on one shard, 0.95-1.07x on the others (weekly 48479223395): "
@@ -143,7 +146,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="M51.T2.no_acquisitions",
         owner=BALANCE,  # M68: carried in v8
-        worse_than=0.13,  # a 3% rise on M51 (553.0 -> 569.5, acquirer)
+        worse_than=0.10,  # M71r-A (R12-45): at M68's reading, no drop (M51: 0.13, a 3% rise)
         reason="M68: a 0.0% drop (569.0 both, acquirer; nightly 49140906719): the acquirer, which "
         "buys only startups with revenue for at most 10% of its cash, scores no lower without "
         "acquisitions (M51 decision 9)",
