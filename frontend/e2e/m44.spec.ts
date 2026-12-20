@@ -83,7 +83,7 @@ test('(b) a component ban disqualifies a device bid', async ({ page }) => {
   tool('award', save);
   await openTender(page, save, title);
   const status = page.getByTestId('bid-status');
-  await expect(status).toContainText('disqualified');
+  await expect(status).toContainText('Disqualified');
   await expect(status.getByTestId('bid-reasons')).toContainText('Section 889');
 });
 

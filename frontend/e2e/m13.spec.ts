@@ -105,9 +105,13 @@ test("(c) appoint a CEO, Holiday a year, and see the CEO's decisions", async ({ 
   // A year away. M71 (formulas 42.7): a holiday stops when a warning starts while away (here the
   // CEO leaves a product without a team) and says why; the player goes again for the rest.
   let away = 0;
-  // A leg that stops for a critical event leaves it to answer first, as continueMonth does.
+  // A leg that stops for a critical event leaves it to answer first, as continueMonth does;
+  // answering reloads the page, so wait for the game to load (Continue enabled) before H, and
+  // tell each leg's strip by its own summary link (a reload shows the last one again).
+  let last: string | null = null;
   for (let leg = 0; leg < 4 && away < 12; leg++) {
     await answerBlocking(page);
+    await expect(page.getByTestId('continue')).toBeEnabled();
     await page.keyboard.press('h');
     const dialog = page.getByRole('dialog', { name: 'Go on holiday' });
     await expect(dialog).toBeVisible();
@@ -115,7 +119,10 @@ test("(c) appoint a CEO, Holiday a year, and see the CEO's decisions", async ({ 
     await dialog.getByText('Critical only').click();
     await dialog.getByTestId('holiday-start').click();
     const done = page.getByTestId('holiday-done');
+    const link = done.getByTestId('holiday-summary-link');
     await expect(done).toContainText('Back from holiday after', { timeout: 150_000 });
+    if (last !== null) await expect(link).not.toHaveAttribute('href', last, { timeout: 150_000 });
+    last = await link.getAttribute('href');
     const text = (await done.textContent()) ?? '';
     away += Number(/after (\d+) months?/.exec(text)?.[1] ?? '12');
     if (away < 12) await expect(done).toContainText('stopped because');
