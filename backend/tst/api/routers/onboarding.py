@@ -28,8 +28,10 @@ from tst.sim.calendar import format_turn
 from tst.sim.coo import coo_of
 from tst.sim.errors import NotFoundError
 from tst.sim.facilities.lifecycle import facility_name
+from tst.sim.mining.actions import mine_name
 from tst.sim.modes import tutorial
 from tst.sim.power import plants
+from tst.sim.products.models import Product
 from tst.sim.state import GameState, company_cash
 from tst.sim.whatnext import what_next
 from tst.ui_settings import (
@@ -42,6 +44,7 @@ from tst.ui_settings import (
 
 # M66 (review 11 #13): the map screen that lists each facility kind (`balance.facility.kinds`);
 # fabs, refineries and power plants are matched first. A test checks every kind is here.
+RIVAL_CATEGORIES = 3  # tunable-exempt: categories named in a rival's search detail
 FACILITY_SCREENS: dict[str, str] = {  # tunable-exempt: screen paths
     "data_centre_general": "cloud",
     "data_centre_gpu": "cloud",
@@ -278,18 +281,41 @@ def palette(state: GameState, data: LoadedData) -> list[PaletteEntryOut]:
                 PaletteEntryOut(
                     kind="facility",
                     id=m.id,
-                    label=f"{m.commodity.replace('_', ' ').capitalize()} mine",
+                    label=mine_name(m, d),  # M71 (review 12 A52, B15): the data's label
                     detail=d.region(m.region).label,
                     path=f"resources/mines?mine={m.id}",
                 )
             )
+    # M71 (playtest 7 card 2; review 12 #20): a rival's detail names what it sells, not "Rival"
+    # again, and its products are found by name ("Zoho CRM"), each linking to the rival
+    lines: dict[int, list[Product]] = {}
+    for prod in state.products:
+        if prod.status != "retired":
+            lines.setdefault(prod.company_id, []).append(prod)
     for c in state.companies:
         if c.is_rival and c.alive and c.id not in ids:
+            sold = sorted({d.category(x.category).label for x in lines.get(c.id, [])})
             out.append(
                 PaletteEntryOut(
-                    kind="rival", id=c.id, label=c.name, detail="Rival", path=f"competitors/{c.id}"
+                    kind="rival",
+                    id=c.id,
+                    label=c.name,
+                    detail=", ".join(sold[:RIVAL_CATEGORIES])
+                    + (" and more" if len(sold) > RIVAL_CATEGORIES else "")
+                    or "No product on sale",
+                    path=f"competitors/{c.id}",
                 )
             )
+            for line in sorted(lines.get(c.id, []), key=lambda x: x.id):
+                out.append(
+                    PaletteEntryOut(
+                        kind="rival_product",
+                        id=line.id,
+                        label=line.name,
+                        detail=f"{c.name} · {d.category(line.category).label}",
+                        path=f"competitors/{c.id}",
+                    )
+                )
     return out
 
 

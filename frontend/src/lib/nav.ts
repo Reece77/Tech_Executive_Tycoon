@@ -473,6 +473,12 @@ export const REDIRECTS: Readonly<Record<string, string>> = {
   'competitors/world': 'world',
 };
 
+/** M71 (playtest 7 card 2): words players type for a screen that never had that path. */
+export const ALIASES: Readonly<Record<string, string>> = {
+  rivals: 'competitors',
+  'rivals/:rivalId': 'competitors/:rivalId',
+};
+
 /** Finance's old tab keys (`finance/:tab`) and their homes: kept for links that name a tab. */
 export const FINANCE_TAB_HOMES: Readonly<Record<string, string>> = {
   statements: 'finance/statements',

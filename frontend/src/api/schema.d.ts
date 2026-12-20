@@ -15851,7 +15851,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "person" | "product" | "facility" | "rival" | "news";
+            kind: "person" | "product" | "facility" | "rival" | "rival_product" | "news";
             /** Id */
             id: number;
             /** Label */
@@ -21686,7 +21686,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "person" | "product" | "facility" | "rival";
+            kind: "person" | "product" | "facility" | "rival" | "rival_product";
             /** Id */
             id: number;
             /** Label */

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 
 class GlobalSearchResultOut(BaseModel):
-    kind: Literal["person", "product", "facility", "rival", "news"]
+    kind: Literal["person", "product", "facility", "rival", "rival_product", "news"]
     id: int
     label: str
     detail: str = Field(description="A role, a category, a place, 'Rival' or a news item's date")

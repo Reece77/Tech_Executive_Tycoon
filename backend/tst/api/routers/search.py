@@ -25,7 +25,7 @@ router = APIRouter(prefix="/api/saves/{save_id}", tags=["search"])
 
 SEARCH_LIMIT = 20  # results a page by default (a display count, not a game value)
 SEARCH_LIMIT_MAX = 50
-KIND_ORDER = {"person": 0, "product": 1, "facility": 2, "rival": 3, "news": 4}
+KIND_ORDER = {"person": 0, "product": 1, "facility": 2, "rival": 3, "rival_product": 4, "news": 5}
 
 
 def index(state: GameState, data: LoadedData) -> list[GlobalSearchResultOut]:

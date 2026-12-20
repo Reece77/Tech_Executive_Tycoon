@@ -33,6 +33,7 @@ import {
   useMarket,
   useOrg,
   usePricePreview,
+  ApiError,
   useProduct,
   useProductAction,
   useProductsMeta,
@@ -74,6 +75,22 @@ export function ProductScreen() {
   const product = useProduct(saveId, id);
   const meta = useProductsMeta();
   if (product.isPending || meta.isPending) return <Loading />;
+  if (product.error instanceof ApiError && product.error.code === 'unknown_product') {
+    // M71 (review 12 A57): a retired product (or one no longer yours) has no detail page;
+    // links to it still land somewhere that shows it
+    return (
+      <ScreenPage title="Product not on sale">
+        <Panel testId="product-retired">
+          <p style={{ marginTop: 0 }}>
+            This product is retired, or no longer yours, so it has no page of its own.
+          </p>
+          <Link to={`/game/${saveId}/history/timeline?product=${id}`}>See its history</Link>
+          {' · '}
+          <Link to={`/game/${saveId}/products`}>Products on sale</Link>
+        </Panel>
+      </ScreenPage>
+    );
+  }
   if (product.error || meta.error) {
     return (
       <LoadError

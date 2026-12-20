@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Schemas } from '../api/client';
 import { keys, unwrap, useInvalidateSave } from './api';
+import { clearRecent } from '../lib/recent';
 
 export type CustomSpec = Schemas['CustomScenario'];
 export type EditorOptions = Schemas['EditorOut'];
@@ -152,7 +153,10 @@ export function useSaveStart(jobId: string | null) {
       const out = unwrap(
         await api.GET('/api/save-starts/{job_id}', { params: { path: { job_id: jobId ?? '' } } }),
       );
-      if (out.status === 'done') void client.invalidateQueries({ queryKey: keys.saves });
+      if (out.status === 'done') {
+        if (out.save) clearRecent(out.save.save_id); // M71 (review 12 A54)
+        void client.invalidateQueries({ queryKey: keys.saves });
+      }
       return out;
     },
     enabled: jobId !== null,

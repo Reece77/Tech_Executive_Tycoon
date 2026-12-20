@@ -54796,6 +54796,7 @@
               "product",
               "facility",
               "rival",
+              "rival_product",
               "news"
             ],
             "title": "Kind"
@@ -68902,7 +68903,8 @@
               "person",
               "product",
               "facility",
-              "rival"
+              "rival",
+              "rival_product"
             ],
             "title": "Kind"
           },

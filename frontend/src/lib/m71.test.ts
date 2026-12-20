@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { whatNextHref } from './guides';
 import { estimateText, saveStartText, startBlockers } from './editor';
 import { eventsHeaderText } from './inbox';
-import { pathIsOpen, tabsOf, DESTINATIONS } from './nav';
+import { ALIASES, pathIsOpen, tabsOf, DESTINATIONS } from './nav';
+import { conceptOptions, matchOptions } from './palette';
+import { GUIDES } from './guides';
+import { clearRecent, pushRecent, readRecent } from './recent';
 import { offerHref, type Offer } from './offers';
 import { startButtonLabel, startYearOf } from './newgame';
 import { guidanceResultText } from './public';
@@ -159,5 +162,42 @@ describe('media (sub-task 5, P23 and P24)', () => {
     expect(engagementNote(s)).toContain('1 of your released titles is licensed out');
     expect(engagementNote({ ...s, own_titles: 1 })).toBeNull();
     expect(noServiceText('series')).toContain('licensed out');
+  });
+});
+
+describe('search (sub-task 6, playtest 7 card 2)', () => {
+  const options = conceptOptions();
+  it.each(['currency', 'hedge', 'supplier', 'negotiation'])('finds the concept "%s"', (q) => {
+    expect(matchOptions(options, q).length).toBeGreaterThan(0);
+  });
+  it('finds every Guide entry by its title', () => {
+    for (const [key, g] of Object.entries(GUIDES)) {
+      const hit = matchOptions(options, g.title).map((o) => o.path);
+      expect(hit).toContain(`guide/${key}`);
+    }
+  });
+  it('resolves /rivals', () => {
+    expect(ALIASES.rivals).toBe('competitors');
+    expect(ALIASES['rivals/:rivalId']).toBe('competitors/:rivalId');
+  });
+});
+
+describe('palette recents (sub-task 6, review 12 A54)', () => {
+  it("clears a save's recents", () => {
+    const store = new Map<string, string>();
+    Object.defineProperty(globalThis, 'window', {
+      value: {
+        localStorage: {
+          getItem: (k: string) => store.get(k) ?? null,
+          setItem: (k: string, v: string) => store.set(k, v),
+          removeItem: (k: string) => store.delete(k),
+        },
+      },
+      configurable: true,
+    });
+    pushRecent('dev', { label: 'Ana', path: 'people/1', kind: 'person' });
+    expect(readRecent('dev')).toHaveLength(1);
+    clearRecent('dev');
+    expect(readRecent('dev')).toHaveLength(0);
   });
 });
