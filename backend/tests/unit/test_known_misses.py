@@ -63,7 +63,7 @@ def test_the_list_after_m46() -> None:
         "M17.T5",  # germanium 6 of 10
         "M19.T1",  # a 10.9% median IRR
         "M21.T3",  # 12.4% at 80% use on seed 3
-        "M24.T3",  # blitzscale 6 of 10
+        # M24.T3: closed by M68 (blitzscale 6 of 10), reopened by M71 (test_m71_rows)
         "M46.listed_capital",  # a 7.0% lift
     ):
         assert known_miss(closed) is None
@@ -379,13 +379,13 @@ def test_m67_rows() -> None:
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
         assert verdict(Reading(target, False, reading)) == "known", target
         assert verdict(Reading(target, False, bound + 0.01)) == "fail", target
-    # M68 closed V1.30, V5.T1.cloud_first, M13b.T3, M17.T3 and M24.T3: any miss fails
+    # M68 closed V1.30, V5.T1.cloud_first, M13b.T3, M17.T3 and M24.T3: any miss fails (M71
+    # reopened M24.T3: test_m71_rows)
     for target, score in (
         ("V1.30", 1.0),
         ("V5.T1.cloud_first", 0.46),
         ("M13b.T3", 0.13),
         ("M17.T3", 0.0007),
-        ("M24.T3", 2.0),
     ):
         assert verdict(Reading(target, False, score)) == "fail", target
     assert all(m.owner == "v8" for m in KNOWN_MISSES)
@@ -402,3 +402,19 @@ def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:
         make = next(i for i, s in enumerate(steps) if "make check" in str(s.get("run", "")))
         fetch = next(i for i, s in enumerate(steps) if "refs/tags/" in str(s.get("run", "")))
         assert fetch < make, (name, job)
+
+
+def test_m71_rows() -> None:
+    """M71 (Reece, 2026-12-20): P20's fix (no private round or SAFE once listed) took away the
+    scripts' post-IPO down rounds; M24.T3 reopened and M10.T2 new, owned by v8 and bounded at
+    M71's readings."""
+    from tst.balance.known_misses import Reading
+
+    for target, reading, bound in (
+        ("M24.T3", 5.0, 5.0),  # blitzscale 1 of 10 (main 6)
+        ("M10.T2", 3.065, 3.065),  # debt saves +1.935 points (main +4.92)
+    ):
+        row = known_miss(target)
+        assert row is not None and row.owner == "v8" and row.worse_than == bound, target
+        assert verdict(Reading(target, False, reading)) == "known", target
+        assert verdict(Reading(target, False, bound + 0.01)) == "fail", target

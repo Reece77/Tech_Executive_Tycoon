@@ -50,6 +50,9 @@ class KnownMiss:
 # in v8 with its reading, bounds unchanged. Closed: V1, V1.30, V2.wins, V4.T1.1, V4.T4,
 # V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3 and M46.listed_capital
 # (docs/tasks/M68-v8-balance-pass-one.md, Decisions made).
+# M71 (Reece, 2026-12-20): P20's fix (a listed company raises no private round or SAFE) took the
+# scripts' post-IPO down rounds away; M24.T3 reopened and M10.T2 added at M71's readings, owned
+# by v8 (docs/tasks/M71-the-game-tells-you-what-matters.md, Decisions made).
 BALANCE: Final = "v8"
 KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
@@ -162,6 +165,24 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         worse_than=1.0,
         reason="M68: the sensible script wins ev_maker on 9 of 10 seeds (nightly 49140906719); "
         "main 9 of 10 too (nightly 48479220388): red on main too (rule 3)",
+    ),
+    KnownMiss(
+        target="M24.T3",  # formulas 32.7 T3: blitzscale's top trait reckless or ruthless, >= 6/10
+        owner=BALANCE,  # M71: reopened in v8 (M68 closed it at 6 of 10)
+        # score: 6 less the count; known at M71's reading (1 of 10: 5.0)
+        worse_than=5.0,
+        reason="M71: blitzscale 1 of 10 (nightly 50582728617; main 6 of 10, nightly 50470449949): "
+        "the script's Reckless came from private down rounds raised after its IPO, which P20's fix "
+        "refuses; with only fundraising.listed_problem switched off the branch reads 6 of 10",
+    ),
+    KnownMiss(
+        target="M10.T2",  # formulas 20.5 T2: debt saves the founder >= 5 points of dilution
+        owner=BALANCE,  # M71: new in v8 (M68: seed luck at 4.92 points, no row)
+        # score: 5 less the points saved; known at M71's reading (+1.935: 3.065)
+        worse_than=3.065,
+        reason="M71: +1.9 points (nightly 50582728617; main +4.92, nightly 50470449949, red too): "
+        "the equity script no longer dilutes through private rounds after listing (P20's fix); "
+        "with only fundraising.listed_problem switched off the branch reads +4.92",
     ),
 )
 
