@@ -29,6 +29,7 @@ from tst.sim.calendar import format_turn
 from tst.sim.ledger import CASH, USD
 from tst.sim.modes.custom import custom_key
 from tst.sim.modes.custom_config import CustomScenario
+from tst.sim.modes.world import MonthHook
 from tst.sim.products.models import SELLING
 
 log = logging.getLogger(__name__)
@@ -36,7 +37,7 @@ log = logging.getLogger(__name__)
 DEBT: Final = "2500_debt"  # accounts.yaml: loans' principal
 TOP_RIVALS: Final = 6  # rivals shown a category in the preview, by customers
 
-type JobStatus = Literal["running", "done", "failed"]
+type JobStatus = Literal["running", "done", "failed", "cancelled"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,10 +75,12 @@ class Preview:
     length: str
 
 
-def start(loaded: LoadedData, spec: CustomScenario, seed: int) -> Game:
+def start(
+    loaded: LoadedData, spec: CustomScenario, seed: int, on_month: MonthHook | None = None
+) -> Game:
     from tst.balance.m52 import start_custom
 
-    return start_custom(loaded, spec, seed)
+    return start_custom(loaded, spec, seed, on_month)
 
 
 def _customers(game: Game, product_id: int) -> float:
@@ -170,6 +173,11 @@ class Job:
     status: JobStatus = "running"
     results: list[SeedResult] = field(default_factory=list)
     error: str | None = None
+    # M71 (playtest 7 bug 17): where it is, and a way to stop it
+    seed_now: int | None = None
+    month_label: str | None = None
+    building: bool = False  # building the world to the start (else playing the seed)
+    cancel: threading.Event = field(default_factory=threading.Event)
 
     @property
     def wins(self) -> int:
@@ -199,16 +207,32 @@ def script_for(spec: CustomScenario) -> object:
     return scripts["sensible"] if scripts is not None else steady
 
 
-def play_seed(loaded: LoadedData, spec: CustomScenario, seed: int) -> SeedResult:
+class Cancelled(Exception):
+    """The player cancelled the estimate (M71)."""
+
+
+def _at(job: Job | None, turn: int, building: bool) -> None:
+    if job is None:
+        return
+    if job.cancel.is_set():
+        raise Cancelled
+    with _LOCK:
+        job.month_label, job.building = format_turn(turn), building
+
+
+def play_seed(
+    loaded: LoadedData, spec: CustomScenario, seed: int, job: Job | None = None
+) -> SeedResult:
     script = script_for(spec)
     assert callable(script)
-    game = start(loaded, spec, seed)
+    game = start(loaded, spec, seed, lambda turn, _done, _total: _at(job, turn, True))
     first = game.state.turn
     months = loaded.balance.editor.preview_months
     while game.state.turn < first + months and not game.state.ended:
         mode = game.state.mode
         if mode is not None and mode.result is not None:
             break
+        _at(job, game.state.turn, False)
         script(game)
         game.turn()
     mode = game.state.mode
@@ -223,10 +247,14 @@ def play_seed(loaded: LoadedData, spec: CustomScenario, seed: int) -> SeedResult
 def _run(job: Job, loaded: LoadedData, spec: CustomScenario) -> None:
     try:
         for seed in job.seeds:
-            result = play_seed(loaded, spec, seed)
+            with _LOCK:
+                job.seed_now = seed
+            result = play_seed(loaded, spec, seed, job)
             with _LOCK:
                 job.results.append(result)
         job.status = "done"
+    except Cancelled:
+        job.status = "cancelled"
     except Exception as exc:  # a job never takes the app down; the editor shows the reason
         log.exception("Difficulty estimate for %s failed", custom_key(spec.key))
         job.error = str(exc)
@@ -239,7 +267,7 @@ def start_job(loaded: LoadedData, spec: CustomScenario) -> Job:
     digest = sf.sha256(spec)
     with _LOCK:
         for j in _JOBS.values():
-            if j.sha256 == digest and j.status != "failed":
+            if j.sha256 == digest and j.status in ("running", "done"):
                 return j
         job = Job(uuid.uuid4().hex, digest, tuple(loaded.balance.editor.preview_seeds))
         _JOBS[job.id] = job
@@ -250,3 +278,11 @@ def start_job(loaded: LoadedData, spec: CustomScenario) -> Job:
 def job(job_id: str) -> Job | None:
     with _LOCK:
         return _JOBS.get(job_id)
+
+
+def cancel(job_id: str) -> Job | None:
+    """Stop a running estimate at its next month (M71); a finished one is left as it is."""
+    found = job(job_id)
+    if found is not None and found.status == "running":
+        found.cancel.set()
+    return found

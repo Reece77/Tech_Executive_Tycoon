@@ -102,7 +102,7 @@ from tst.sim.ledger import USD, AccountCode, CurrencyCode, apply_entries
 from tst.sim.modes.continue_until import MAX_MONTHS, StopReason, needs_player
 from tst.sim.modes.custom_config import CustomScenario
 from tst.sim.modes.models import CampaignLength, GameMode
-from tst.sim.modes.world import ModeSpec, start_mode
+from tst.sim.modes.world import ModeSpec, MonthHook, start_mode
 from tst.sim.people.founder import FounderSpec
 from tst.sim.people.reveal import shown_rating
 from tst.sim.products.models import ProductMonth
@@ -436,8 +436,10 @@ def create_save(
     start_year: int = TURN_ZERO[0],
     challenges: tuple[str, ...] = (),
     custom: CustomScenario | None = None,
+    on_month: MonthHook | None = None,
 ) -> Path:
     """Create `<save_dir>/<name>.tst.sqlite` at schema head with the turn-0 state.
+    `on_month` (M71): the world-building months' progress, for a start that plays them.
     `custom` (M52, ADR-0026): a validated custom scenario; `mode` is then its scenario spec
     (`tst.sim.modes.custom` key and hash) and the save keeps the scenario's canonical YAML.
     `challenges` (M51, 63.2): a campaign's challenge rules (a Sandbox's or scenario's are in
@@ -494,6 +496,7 @@ def create_save(
             data.balance,
             data.game_data,
             custom=custom,
+            on_month=on_month,
         )
     if length == "dynasty":  # M37 (52.1): only a campaign has one
         if mode is not None:

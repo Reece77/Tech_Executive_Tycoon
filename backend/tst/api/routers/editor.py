@@ -279,6 +279,9 @@ def _job_out(job: pv.Job, data: LoadedData) -> DifficultyOut:
         wins=job.wins,
         difficulty=job.difficulty(data),
         error=job.error,
+        seed_now=job.seed_now,
+        month_label=job.month_label,
+        building=job.building,
     )
 
 
@@ -303,6 +306,20 @@ def start_difficulty(body: CustomScenario, data: DataDep) -> DifficultyOut:
 )
 def get_difficulty(job_id: str, data: DataDep) -> DifficultyOut:
     job = pv.job(job_id)
+    if job is None:
+        raise NotFoundError(f"no difficulty estimate {job_id!r}")
+    return _job_out(job, data)
+
+
+@router.delete(
+    "/api/editor/difficulty/{job_id}",
+    response_model=DifficultyOut,
+    responses=ERRORS,
+    operation_id="cancelDifficulty",
+)
+def cancel_difficulty(job_id: str, data: DataDep) -> DifficultyOut:
+    """M71 (playtest 7 bug 17): stop the estimate at its next month."""
+    job = pv.cancel(job_id)
     if job is None:
         raise NotFoundError(f"no difficulty estimate {job_id!r}")
     return _job_out(job, data)

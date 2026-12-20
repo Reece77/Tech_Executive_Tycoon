@@ -183,6 +183,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/save-starts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Save
+         * @description Begin a new game in the background; poll GET /api/save-starts/{job_id}.
+         */
+        post: operations["startSave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/save-starts/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Save Start */
+        get: operations["getSaveStart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/people": {
         parameters: {
             query?: never;
@@ -5023,7 +5060,11 @@ export interface paths {
         get: operations["getDifficulty"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Cancel Difficulty
+         * @description M71 (playtest 7 bug 17): stop the estimate at its next month.
+         */
+        delete: operations["cancelDifficulty"];
         options?: never;
         head?: never;
         patch?: never;
@@ -12797,7 +12838,7 @@ export interface components {
             job_id: string;
             /**
              * Status
-             * @description running | done | failed
+             * @description running | done | failed | cancelled
              */
             status: string;
             /** Seeds */
@@ -12813,6 +12854,22 @@ export interface components {
             difficulty: string | null;
             /** Error */
             error?: string | null;
+            /**
+             * Seed Now
+             * @description M71: the seed being played
+             */
+            seed_now?: number | null;
+            /**
+             * Month Label
+             * @description M71: the month it has reached
+             */
+            month_label?: string | null;
+            /**
+             * Building
+             * @description M71: building the world to the start (else playing it)
+             * @default false
+             */
+            building?: boolean;
         };
         /** DigestAreaOut */
         DigestAreaOut: {
@@ -27150,6 +27207,39 @@ export interface components {
              */
             mod_name?: string | null;
         };
+        /**
+         * SaveStartOut
+         * @description M71 (playtest 7 bug 18): a new game begun as a job, for a start that plays the world's
+         *     months first (a scenario, a Sandbox or a custom scenario), so the screen shows progress.
+         */
+        SaveStartOut: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done" | "failed";
+            /**
+             * Months Done
+             * @description World months played so far
+             */
+            months_done: number;
+            /**
+             * Months Total
+             * @description World months to play (0 until known, or none)
+             */
+            months_total: number;
+            /**
+             * Month Label
+             * @description The month the world has reached
+             */
+            month_label?: string | null;
+            /** @description The new save, once done */
+            save?: components["schemas"]["SaveOut"] | null;
+            /** Error */
+            error?: string | null;
+        };
         /** ScaleupActionOut */
         ScaleupActionOut: {
             scaleup: components["schemas"]["ScaleupOut"];
@@ -32357,6 +32447,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OverviewBreakdownsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    startSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveStartOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getSaveStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveStartOut"];
                 };
             };
             /** @description Bad Request */
@@ -48017,6 +48225,64 @@ export interface operations {
         };
     };
     getDifficulty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DifficultyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    cancelDifficulty: {
         parameters: {
             query?: never;
             header?: never;

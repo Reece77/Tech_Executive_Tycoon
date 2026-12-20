@@ -149,9 +149,14 @@ class DifficultyOut(BaseModel):
     """The sensible script's estimate on `editor.preview_seeds`, run in the background."""
 
     job_id: str
-    status: str = Field(description="running | done | failed")
+    status: str = Field(description="running | done | failed | cancelled")
     seeds: list[int]
     results: list[SeedResultOut]
     wins: int
     difficulty: str | None = Field(description="easy | medium | hard; None without a goal")
     error: str | None = None
+    seed_now: int | None = Field(default=None, description="M71: the seed being played")
+    month_label: str | None = Field(default=None, description="M71: the month it has reached")
+    building: bool = Field(
+        default=False, description="M71: building the world to the start (else playing it)"
+    )

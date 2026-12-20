@@ -118,17 +118,17 @@ export function useDifficulty(jobId: string | null) {
         }),
       ),
     enabled: jobId !== null,
-    refetchInterval: (q) => (q.state.data?.status === 'running' ? 3000 : false),
+    refetchInterval: (q) => (q.state.data?.status === 'running' ? 2000 : false),
   });
 }
 
-/** Start a game from a saved custom scenario (66.2). */
+/** Start a game from a saved custom scenario (66.2). M71 (playtest 7 bug 18): begun as a job
+ * (POST /api/save-starts) whose world months `useSaveStart` polls, so the screen shows progress. */
 export function useStartCustomGame() {
-  const client = useQueryClient();
   return useMutation({
     mutationFn: async (m: { slug: string; name: string; company: string; seed: number | null }) =>
       unwrap(
-        await api.POST('/api/saves', {
+        await api.POST('/api/save-starts', {
           body: {
             name: m.name,
             company_name: m.company,
@@ -138,7 +138,40 @@ export function useStartCustomGame() {
           },
         }),
       ),
-    onSuccess: () => void client.invalidateQueries({ queryKey: keys.saves }),
+  });
+}
+
+export type SaveStart = Schemas['SaveStartOut'];
+
+/** Polls a new game being built until it is done or failed (M71). */
+export function useSaveStart(jobId: string | null) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['save-start', jobId],
+    queryFn: async () => {
+      const out = unwrap(
+        await api.GET('/api/save-starts/{job_id}', { params: { path: { job_id: jobId ?? '' } } }),
+      );
+      if (out.status === 'done') void client.invalidateQueries({ queryKey: keys.saves });
+      return out;
+    },
+    enabled: jobId !== null,
+    refetchInterval: (q) => (q.state.data?.status === 'running' ? 1000 : false),
+  });
+}
+
+/** M71 (playtest 7 bug 17): stop the estimate at its next month. */
+export function useCancelDifficulty() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (jobId: string) =>
+      unwrap(
+        await api.DELETE('/api/editor/difficulty/{job_id}', {
+          params: { path: { job_id: jobId } },
+        }),
+      ),
+    onSuccess: (out) =>
+      void client.invalidateQueries({ queryKey: ['editor', 'difficulty', out.job_id] }),
   });
 }
 

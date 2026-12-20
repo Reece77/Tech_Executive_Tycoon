@@ -100,7 +100,7 @@ export const SCREENS: readonly Screen[] = [
   s('finance', 'Finance'),
   s('finance/statements', 'Statements'),
   s('finance/divisions', 'Divisions'),
-  s('finance/currency', 'Currency', 'currency'), // M54
+  s('finance/currency', 'Currency'), // M54; M71 (playtest 7 bug 16): always shown, and found
   s('capital/captable', 'Cap table'),
   s('capital/fundraising', 'Fundraising'),
   s('capital/debt', 'Debt'),

@@ -281,3 +281,16 @@ class OverviewOut(BaseModel):
     active_effects: list[ActiveEffectOut] = Field(
         description="Every running event modifier (23.2, M10b)"
     )
+
+
+class SaveStartOut(BaseModel):
+    """M71 (playtest 7 bug 18): a new game begun as a job, for a start that plays the world's
+    months first (a scenario, a Sandbox or a custom scenario), so the screen shows progress."""
+
+    job_id: str
+    status: Literal["running", "done", "failed"]
+    months_done: int = Field(description="World months played so far")
+    months_total: int = Field(description="World months to play (0 until known, or none)")
+    month_label: str | None = Field(default=None, description="The month the world has reached")
+    save: SaveOut | None = Field(default=None, description="The new save, once done")
+    error: str | None = None

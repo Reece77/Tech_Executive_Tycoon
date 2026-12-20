@@ -849,6 +849,150 @@
         }
       }
     },
+    "/api/save-starts": {
+      "post": {
+        "tags": [
+          "saves"
+        ],
+        "summary": "Start Save",
+        "description": "Begin a new game in the background; poll GET /api/save-starts/{job_id}.",
+        "operationId": "startSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSaveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveStartOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/save-starts/{job_id}": {
+      "get": {
+        "tags": [
+          "saves"
+        ],
+        "summary": "Get Save Start",
+        "operationId": "getSaveStart",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveStartOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/people": {
       "get": {
         "tags": [
@@ -22410,6 +22554,77 @@
         ],
         "summary": "Get Difficulty",
         "operationId": "getDifficulty",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DifficultyOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "editor"
+        ],
+        "summary": "Cancel Difficulty",
+        "description": "M71 (playtest 7 bug 17): stop the estimate at its next month.",
+        "operationId": "cancelDifficulty",
         "parameters": [
           {
             "name": "job_id",
@@ -47057,7 +47272,7 @@
           "status": {
             "type": "string",
             "title": "Status",
-            "description": "running | done | failed"
+            "description": "running | done | failed | cancelled"
           },
           "seeds": {
             "items": {
@@ -47099,6 +47314,36 @@
               }
             ],
             "title": "Error"
+          },
+          "seed_now": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed Now",
+            "description": "M71: the seed being played"
+          },
+          "month_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Label",
+            "description": "M71: the month it has reached"
+          },
+          "building": {
+            "type": "boolean",
+            "title": "Building",
+            "description": "M71: building the world to the start (else playing it)",
+            "default": false
           }
         },
         "type": "object",
@@ -81872,6 +82117,76 @@
           "busy"
         ],
         "title": "SaveOut"
+      },
+      "SaveStartOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "months_done": {
+            "type": "integer",
+            "title": "Months Done",
+            "description": "World months played so far"
+          },
+          "months_total": {
+            "type": "integer",
+            "title": "Months Total",
+            "description": "World months to play (0 until known, or none)"
+          },
+          "month_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Label",
+            "description": "The month the world has reached"
+          },
+          "save": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The new save, once done"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "months_done",
+          "months_total"
+        ],
+        "title": "SaveStartOut",
+        "description": "M71 (playtest 7 bug 18): a new game begun as a job, for a start that plays the world's\nmonths first (a scenario, a Sandbox or a custom scenario), so the screen shows progress."
       },
       "ScaleupActionOut": {
         "properties": {
