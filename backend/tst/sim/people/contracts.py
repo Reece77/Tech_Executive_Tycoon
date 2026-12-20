@@ -13,7 +13,8 @@ says who is across the table:
 
 The reservation and the person's ambitions, morale and loyalty behind it are HIDDEN: they go
 to the engine as the deal's zone (`DealRef.zones`) and nowhere else. The opening, ranges and
-Skip come from the same formula on what the player sees (`public_inputs`, M67r-B ruling 2)."""
+Skip come from the same formula on what the player sees (`public_inputs`, M67r-B ruling 2,
+and V at the shown CA, `shown_ability`: M71r-A, review 12 ruling 4)."""
 
 from __future__ import annotations
 
@@ -180,11 +181,47 @@ def check_package(state: GameState, occasion: Occasion, pid: int, package: Packa
 # --- 68.6: market value and reservation (HIDDEN) ------------------------------------------
 
 
+def shown_skills(state: GameState, pid: int) -> dict[str, float]:
+    """The person's skills as the player sees them: the middles of the ranges the player's
+    company is shown, or the scale's middle with no reveal record (M71r-A, ruling 4)."""
+    from tst.sim.people.ambitions import MID_TRAIT
+    from tst.sim.people.reveal import revealed_range
+
+    person = state.person(pid)
+    reveal = state.reveal(state.player.id, pid)
+    return {
+        k: (sum(revealed_range(person, reveal, k)) / 2) if reveal is not None else MID_TRAIT
+        for k, _ in person.skills.items
+    }
+
+
+def shown_ability(state: GameState, pid: int, data: GameData) -> float:
+    """The person's CA as the player sees it: section 1's CA of the middles of the skill
+    ranges the player's company is shown (formulas.md 4; M71r-A, review 12 ruling 4). With no
+    reveal record, the scale's middle for every skill."""
+    from tst.sim.people.models import growth_role, role_ability
+
+    person = state.person(pid)
+    mids = tuple(shown_skills(state, pid).items())
+    return role_ability(replace(person.skills, items=mids), growth_role(person, data))
+
+
 def market_value(
-    state: GameState, pid: int, occasion: Occasion, title: bool, balance: Balance, data: GameData
+    state: GameState,
+    pid: int,
+    occasion: Occasion,
+    title: bool,
+    balance: Balance,
+    data: GameData,
+    *,
+    shown: bool = False,
 ) -> Cents:
     """V: section 2's salary expectation at their current CA, role and level (the next level's
-    band with a title), in the city they work in; a candidate's own expectation."""
+    band with a title), in the city they work in; a candidate's own expectation.
+
+    `shown`: at the CA the player sees (`shown_ability`), the public V the opening, ranges and
+    Skip come from (M71r-A, review 12 item 1). Without it, at the true CA: HIDDEN, the
+    acceptance check's."""
     from tst.sim.actions.org import next_level
     from tst.sim.geo.cities import work_multiplier_bp
     from tst.sim.people.formulas import salary_expectation_cents
@@ -201,7 +238,7 @@ def market_value(
     role = data.role(e.role)
     return salary_expectation_cents(
         band_mid_cents=role.salary_band_mid_cents[level],
-        ca=current_ability(person, data),
+        ca=shown_ability(state, pid, data) if shown else current_ability(person, data),
         level_mean=balance.people.level_ca[level].mean,
         region_multiplier_bp=work_multiplier_bp(state, e, balance, data),
         round_to_cents=balance.payroll.salary_round_to_cents,
@@ -292,7 +329,8 @@ def reservation_share(
 @dataclass(frozen=True, slots=True)
 class Reservation:
     """A contract talk's subject and its reservation, true (HIDDEN) and as the player could
-    estimate it (`public`, from `public_inputs` and the shown offer band's middle)."""
+    estimate it (`public`, from `public_inputs`, the shown V and the shown offer band's
+    middle). `value` is the true V (HIDDEN)."""
 
     occasion: Occasion
     pid: int
@@ -319,11 +357,12 @@ def reservation_of(
     package = package_of(params, balance)
     check_package(state, occasion, pid, package)
     v = market_value(state, pid, occasion, package.title, balance, data)
+    v_seen = market_value(state, pid, occasion, package.title, balance, data, shown=True)
     true = share_fraction(
         true_inputs(state, pid, occasion, rng, balance), occasion, package, balance
     )
     seen = share_fraction(public_inputs(state, pid, occasion), occasion, package, balance)
-    r, public = math.ceil(v * true), math.ceil(v * seen)  # exact: rationals (item 8)
+    r, public = math.ceil(v * true), math.ceil(v_seen * seen)  # exact: rationals (item 8)
     if occasion == "counter":
         counter = _q(balance.careers.contract.counter_share)
         offer = pending_approach(state, int(params["approach_id"])).offer_cents
@@ -516,11 +555,19 @@ def contract_facts(
         "counter": "A rival has approached them",
     }[occasion]
     if occasion == "counter":
-        approach = next(
-            (a for a in state.approaches if a.person_id == pid and a.status == "pending"), None
-        )
-        if approach is not None:
+        # M71r-A (playtest 7 card 5): the approach the person told of, its rival named, and the
+        # told offer's band (never an untold approach's)
+        told = [
+            a
+            for a in state.approaches
+            if a.person_id == pid
+            and a.status == "pending"
+            and ((note := state.careers.note(a.id)) is None or note.told)
+        ]
+        if told:
+            approach = min(told, key=lambda a: a.id)
             lo, hi = offer_band(approach.offer_cents)
-            why = f"A rival offered {format_money(lo)} to {format_money(hi)} a year"
+            rival = state.company(approach.rival_id).name
+            why = f"{rival} offered {name} {format_money(lo)} to {format_money(hi)} a year"
     del balance
     return (pay, why, offer)

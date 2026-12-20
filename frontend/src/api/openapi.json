@@ -68690,6 +68690,11 @@
             "type": "number",
             "title": "Morale Change",
             "description": "One-off morale points (formulas.md 13.8)"
+          },
+          "proposed_salary_cents": {
+            "type": "integer",
+            "title": "Proposed Salary Cents",
+            "description": "M71r-A: the raise a promotion proposes: org.promote_raise over today's pay, never below the new level's market rate (0 for a raise or the founder)"
           }
         },
         "type": "object",
@@ -68710,7 +68715,8 @@
           "new_market_ratio",
           "monthly_cost_change_cents",
           "below_market",
-          "morale_change"
+          "morale_change",
+          "proposed_salary_cents"
         ],
         "title": "PayPreviewOut",
         "description": "A raise or promotion before it happens, from known values only."

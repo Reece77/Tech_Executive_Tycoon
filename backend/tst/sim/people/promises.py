@@ -105,9 +105,17 @@ def state_wish(state: GameState, person_id: int, rng: RngFactory, balance: Balan
 
 
 def make_person_promise(
-    state: GameState, company_id: int, person_id: int, kind: str, months: int, balance: Balance
+    state: GameState,
+    company_id: int,
+    person_id: int,
+    kind: str,
+    months: int,
+    balance: Balance,
+    *,
+    salary_cents: int | None = None,
 ) -> GameState:
-    """68.5: a promise for the stated wish (not a promotion, which keeps 61.2's rules)."""
+    """68.5: a promise for the stated wish (not a promotion, which keeps 61.2's rules). A
+    raise's amount is on `salary_cents`, the pay its words were made from (default: today's)."""
     from simcore.kernel.money import times
 
     from tst.sim.errors import TalkRuleError
@@ -125,7 +133,8 @@ def make_person_promise(
     assert e is not None
     baseline = 0
     if kind == "raise":
-        baseline = times(e.salary_cents, 1 + pb.raise_share)
+        pay = e.salary_cents if salary_cents is None else salary_cents
+        baseline = times(pay, 1 + pb.raise_share)
     elif kind == "team":
         baseline = pb.team_size
     prid, ids = state.next_ids.take("promise")

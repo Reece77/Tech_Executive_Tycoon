@@ -14,7 +14,7 @@ as before (35.6 target 6).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Final
 
@@ -27,6 +27,7 @@ from tst.sim.events.models import QueuedEvent
 from tst.sim.exploration.geology import cell_deviations
 from tst.sim.facilities import formulas as ff
 from tst.sim.group import formulas as gf
+from tst.sim.hidden import HIDDEN
 from tst.sim.ledger import (
     ARO,
     CASH,
@@ -171,7 +172,7 @@ class Crew:
     staff: int
     needed: int
     coverage: float
-    skill: float  # true mean skill: engine only (ADR-0007)
+    skill: float = field(metadata=HIDDEN)  # true mean skill: engine only (ADR-0007)
     reliability: float
 
 

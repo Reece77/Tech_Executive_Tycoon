@@ -81,6 +81,7 @@ class DealQuote:
     ceiling: float
     year_value_cents: Cents  # a year's volume at the signing price
     prepaid_cents: Cents
+    price_bp: int = BP  # M71r-A: the negotiated share of spot (at_bp)
 
 
 def _check_good(good: str, data: GameData) -> None:
@@ -179,6 +180,7 @@ def at_bp(q: DealQuote, price_bp: int, data: GameData) -> DealQuote:
         ceiling=q.ceiling * factor,
         year_value_cents=round(exact_value(q.volume_year, price, q.good, data)),
         prepaid_cents=round(Fraction(q.prepaid_cents * price_bp, BP)),
+        price_bp=price_bp,
     )
 
 
@@ -198,6 +200,7 @@ def deal_from_quote(state: GameState, deal_id: int, company_id: int, q: DealQuot
         prepaid_cents=q.prepaid_cents,
         prepaid_left_cents=q.prepaid_cents,
         last_price=q.price,
+        price_bp=q.price_bp,
     )
 
 

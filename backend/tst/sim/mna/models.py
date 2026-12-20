@@ -49,10 +49,10 @@ class TargetFile:
 
     acquirer_id: int
     target_id: int
-    problems: tuple[Problem, ...] = ()
+    problems: tuple[Problem, ...] = field(default=(), metadata=HIDDEN)
     diligence_turn: int | None = None  # diligence started
     diligence_done_turn: int | None = None  # findings revealed from this turn
-    board_bar: float | None = None
+    board_bar: float | None = field(default=None, metadata=HIDDEN)
     counter_cents: int | None = None  # the counter as shown: rounded up (M15b negotiation)
     blocked_until: int | None = None  # no new bid before this turn (talks ended, tender failed)
     # M15b (negotiation, playtest 3): the counter before rounding (hidden), the rounds of

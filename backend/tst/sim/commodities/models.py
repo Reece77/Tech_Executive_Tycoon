@@ -8,6 +8,7 @@ from typing import Literal
 DealKind = Literal["contract", "offtake"]
 DealStatus = Literal["active", "ended", "breached"]
 MONTHS_PER_YEAR = 12  # tunable-exempt: calendar
+FULL_BP = 10_000  # tunable-exempt: basis points in one (the quoted price)
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +40,9 @@ class CommodityDeal:
     hedge_cents: int = 0  # cost of goods saved (negative: paid above spot) so far
     charged_cents: int = 0  # take-or-pay charged so far
     closed_turn: int | None = None
+    # M71r-A (review 12 item 6, playtest 7 bug 3): an offtake's negotiated price, basis points
+    # of spot, paid inside the collar (58.4); the quote's own price is FULL_BP
+    price_bp: int = FULL_BP
 
     @property
     def monthly_volume(self) -> float:
@@ -48,5 +52,7 @@ class CommodityDeal:
         return self.status == "active" and self.signed_turn <= turn <= self.end_turn
 
     def price_for(self, spot: float) -> float:
-        """The price paid against `spot`: inside the collar (a contract's is fixed), 33.3."""
-        return min(self.ceiling, max(self.floor, spot))
+        """The price paid against `spot`: the agreed share of it, inside the collar (a
+        contract's is fixed), 33.3 and 58.4."""
+        agreed = spot * self.price_bp / FULL_BP  # money-exact: rate (a unit price)
+        return min(self.ceiling, max(self.floor, agreed))

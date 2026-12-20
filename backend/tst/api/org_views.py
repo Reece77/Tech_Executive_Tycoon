@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from simcore.kernel.money import BP_DENOMINATOR, Cents
+from simcore.kernel.money import BP_DENOMINATOR, Cents, times
 
 from tst.api.schemas.org import (
     ChangePreviewOut,
@@ -286,6 +286,9 @@ def _pay_out(
         new_market_ratio=0.0 if not new_market else salary / new_market,
         monthly_cost_change_cents=monthly(salary) - monthly(old_salary),
         below_market=not founder and salary < new_market,
+        proposed_salary_cents=0
+        if founder or not isinstance(action, Promote)
+        else max(new_market, times(old_salary, 1 + bal.org.promote_raise)),
         morale_change=0.0
         if morale_before is None or morale_after is None
         else morale_after - morale_before,

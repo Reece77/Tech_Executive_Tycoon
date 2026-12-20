@@ -23,7 +23,14 @@ from tst.sim.finance.captable import founder_bp
 from tst.sim.finance.models import CapEntry
 from tst.sim.group import formulas as gf
 from tst.sim.group.draws import group_draws
-from tst.sim.group.models import FULL_STAKE_BP, GroupListing, Ownership, PersonalStake, Stake
+from tst.sim.group.models import (
+    FULL_STAKE_BP,
+    PUBLIC_FLOAT,
+    GroupListing,
+    Ownership,
+    PersonalStake,
+    Stake,
+)
 from tst.sim.group.ownership import carrying_cents, equity_cents
 from tst.sim.group.stakes import account_of
 from tst.sim.group.subsidiaries import is_subsidiary
@@ -333,6 +340,15 @@ def buy_out(
         company=state.company(cid).name,
         price_cents=price,
     )
+    # M71r-A (review 12 A39): the founder's market shares are bought with the rest, at the
+    # buy-out's price per share; every holder together is paid at most the price
+    from tst.sim.group.stakes import pay_holding
+
+    left = price
+    for h in [h for h in state.public_holdings if h.company_id == cid and h.shares > 0]:
+        paid = min(left, round(Fraction(h.shares * price, max(1, others))))
+        left -= paid
+        state = pay_holding(state, h, paid, f"{state.company(cid).name} bought out: shares paid")
     return Outcome(state, (entry,), (log,))
 
 
@@ -356,7 +372,7 @@ def carve_out(
     sold = round(Fraction(action.stake_bp, FULL_STAKE_BP) * BASE_SHARES)
     owner_name = state.company(held.owner_id).name
     state = _owner_shares(state, cid, owner_name, -sold)
-    state = _add_holder(state, cid, sold, "group", None, "Public float")
+    state = _add_holder(state, cid, sold, "group", None, PUBLIC_FLOAT)
     company = state.company(cid)
     state, entry = _sell(
         state, held, action.stake_bp, price, f"Carve-out of {company.name}", balances, data

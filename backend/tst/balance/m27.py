@@ -5,8 +5,9 @@ From each seed's steady game at its first month of stage 3 (M8's fork, 24.5 targ
 six seats (CTO, CPO, CRO, CMO, COO, CFO) and five area leads (a recruiter, a research scientist,
 a site reliability engineer, a communications manager and a sales manager) are hired senior,
 every skill at the arm's score. Then 60 months in which the founder does nothing but approve
-proposals and pitches whose central case is positive (40.10 target 1) and refill seats and
-areas that fall empty. Arms:
+proposals and pitches whose central case is positive (40.10 target 1), refill seats and areas
+that fall empty and renew contracts that fall due (M71r-A: none of the rest of the sensible
+step, R12-31). Arms:
 
 - `spread`: score 15, Automate everything (40.8): areas spread over the team.
 - `spread_8`: the same at score 8.
@@ -30,6 +31,7 @@ from typing import Final
 from tst.balance.game import PLAYER, Game
 from tst.balance.m8 import add_staff, fork, steady_at_stage_3
 from tst.balance.m13b import REGION_GAP, _launch_region
+from tst.balance.sensible import RENEWALS_ONLY
 from tst.balance.strategies import SEAT_ROLES, appoint_executives, steady
 from tst.sim.actions import AppointExecutive
 from tst.sim.actions.authority import AnswerPitch, AnswerProposal
@@ -147,6 +149,9 @@ def _arm(base: Game, arm: str) -> Run:
     if arm == "steady_regions":
         return _steady(game, base)
     _hire(game, WEAK if arm == "spread_8" else GOOD)
+    # M71r-A (review 12 R12-31): 40.10's founder does nothing but approve proposals: of the
+    # sensible step (M67) only the renewals that fall due, so nobody's contract lapses
+    game.notes[RENEWALS_ONLY] = 1
     if arm == "one":
         _one_owner(game)
     else:

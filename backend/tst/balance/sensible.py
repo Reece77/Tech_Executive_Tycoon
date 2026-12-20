@@ -44,12 +44,17 @@ TALK_EVERY: Final = 12  # months between one-to-ones with one person
 TALKS_A_MONTH: Final = 1  # one-to-ones a month
 TALK_MORALE: Final = 60.0  # shown morale (0-100) under which a senior gets a one-to-one
 TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-to-one
-COUNTER_LEVELS: Final = TALK_LEVELS  # whose told approaches the player counters
+# whose told approaches the player counters (M71r-A, review 12 R12-28: kept as play once a
+# rival's offer sits above current pay, and executives added; see contract_talks)
+COUNTER_LEVELS: Final = (*TALK_LEVELS, "exec")
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
 MENTOR_MARGIN: Final = 2.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
 NO_MENTORING: Final = "no_mentoring"  # a `Game.notes` key: the step makes no mentoring pair
 NO_COMPLYING: Final = "no_complying"  # a `Game.notes` key: the step leaves store removals be
+# a `Game.notes` key: the step only renews contracts that fall due (M71r-A, review 12 R12-31:
+# 40.10's automated founder does nothing but approve proposals, so nobody's contract lapses)
+RENEWALS_ONLY: Final = "renewals_only"
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
 LABEL_RANK: Final = ("close", "good", "neutral", "strained")
@@ -58,6 +63,9 @@ WAR_CUT: Final = 0.10  # the largest cut below the pre-war price a script makes 
 
 def step(game: Game) -> None:
     """The month's sensible-player moves, after the script's own."""
+    if game.notes.get(RENEWALS_ONLY):
+        contract_talks(game, renewals_only=True)
+        return
     store_removals(game)
     contract_talks(game)
     keep_promises(game)
@@ -137,8 +145,9 @@ def _market_value(game: Game, params: dict[str, object]) -> int:
     return market_value(s, pid, occasion, False, b, d)  # type: ignore[arg-type]
 
 
-def contract_talks(game: Game) -> None:
-    """Renewals due, open raise requests, then told approaches (each person once a month)."""
+def contract_talks(game: Game, *, renewals_only: bool = False) -> None:
+    """Renewals due, open raise requests, then told approaches (each person once a month);
+    renewals alone with `renewals_only`."""
     from tst.sim.people.approaches import known
     from tst.sim.people.contracts import renewal_due
 
@@ -150,6 +159,8 @@ def contract_talks(game: Game) -> None:
             game, {"occasion": "renewal", "person_id": e.person_id}
         ):
             done.add(e.person_id)
+    if renewals_only:
+        return
     for e in game.state.staff(PLAYER):
         record = game.state.careers.record(e.person_id)
         if e.person_id in done or record is None or record.raise_asked_turn is None:
@@ -157,7 +168,15 @@ def contract_talks(game: Game) -> None:
         if _talk(game, {"occasion": "raise", "person_id": e.person_id}):
             done.add(e.person_id)
             game.notes["raises_answered"] = game.notes.get("raises_answered", 0) + 1
-    mine = {  # counters only for key people: a sensible player lets juniors and mids go
+    # M71r-A (review 12 R12-28, ruling 6): counters for key people only, as play. A rival now
+    # offers above current pay (`rivals.poach.pay_premium`, playtest 7 bug 5), so a counter
+    # costs that premium for good (about 1.4x market value on median); a sensible player pays
+    # it for the seniors who lead units and mentor, and for its executives, and replaces a
+    # junior or mid at market. Countering everyone was re-tested: M46's listed planner lost
+    # its lift (0.7%, against 5.4% seniors-only) and 68.9 T5's talks drifted to 1.16x market
+    # value. Executives were added once offers landed: uncountered, steady_regions lost 14 of
+    # them on seed 3 (main 4) and V2 read 1.45x (band 1.0-1.4; 1.27x with them countered)
+    mine = {
         e.person_id
         for e in game.state.staff(PLAYER)
         if e.status == "active" and e.level in COUNTER_LEVELS

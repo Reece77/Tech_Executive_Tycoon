@@ -154,7 +154,7 @@ class Project:
     study_turn: int | None = None
     # permitting
     permit_start: int | None = None
-    hidden_due_turn: int | None = None
+    hidden_due_turn: int | None = field(default=None, metadata=HIDDEN)
     benefit: bool = False  # a benefit agreement is signed
     pushes: int = 0  # times the company pushed on through a protest
     protest_turn: int | None = None  # the month an unanswered protest event is shown

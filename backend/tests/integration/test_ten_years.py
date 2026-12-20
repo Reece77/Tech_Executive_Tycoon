@@ -81,8 +81,14 @@ def _app(save_dir: Path) -> TestClient:
 
 
 def _answer_critical(api: Api) -> None:
-    """Every blocking event first: major ones block Continue and Holiday too (23.1, M10b)."""
-    for blocking in api.get(f"{BASE}/events")["blocking_event_ids"]:
+    """Every blocking event first: major ones block Continue and Holiday too (23.1, M10b). An
+    open critical one is answered before the rest, as its modal asks: until then the save is
+    read only and a major event's answer is refused (M71r-A: the first month this run met a
+    critical event while a major one was open)."""
+    events = api.get(f"{BASE}/events")
+    critical = events["blocking_event_id"]
+    rest = [e for e in events["blocking_event_ids"] if e != critical]
+    for blocking in ([critical] if critical is not None else []) + rest:
         status, _ = api.post(f"{BASE}/events/{blocking}/choose", {"choice": "A"})
         assert status == 200
 

@@ -364,6 +364,51 @@ def _trait_factors(
     return tuple(out)
 
 
+# M71r-A (playtest 7 bug 7): a one-to-one's lines are the person's own, in their voice and from
+# what the company sees of them (shown morale and its causes, wishes they have stated); the
+# founder's questions are the player's to ask. Display wording only.
+# (words) from each of `talks.one_to_one.morale_words`' shown-morale thresholds, then below them
+MORALE_WORDS: Final = (
+    "Good, honestly. I'm enjoying the work.",
+    "Fine, mostly. Some weeks are better than others.",
+    "Not great, if I'm honest.",
+    "Honestly? I've been close to the edge lately.",
+)
+WISH_LINES: Final = {
+    "title": "I'd like to move up: a bigger role, more scope.",
+    "money": "I'd like my pay to reflect what I bring.",
+    "impact": "I want to work on something that matters.",
+    "autonomy": "I'd like more say in how I do my work.",
+    "learning": "I want to keep learning here.",
+    "stability": "I'd like to know where I stand for the next few years.",
+    "family_time": "I'd like a bit more time for my family.",
+}
+CAUSE_TAIL: Final = " weighs on their morale"
+
+
+def _morale_words(morale: int | None, causes: tuple[str, ...], froms: tuple[float, ...]) -> str:
+    words = (
+        "Okay, I think. It's hard to say."
+        if morale is None
+        else next(
+            (w for lo, w in zip(froms, MORALE_WORDS, strict=False) if morale >= lo),
+            MORALE_WORDS[-1],
+        )
+    )
+    if causes:
+        what = causes[0].removesuffix(CAUSE_TAIL)
+        words += f" {what[:1].upper()}{what[1:]} is what's weighing on me."
+    return words
+
+
+def _ambition_words(state: GameState, person_id: int) -> str:
+    record = state.careers.record(person_id)
+    stated = record.stated if record is not None else ()
+    if not stated:
+        return "I'm still working out where I want to go here."
+    return " ".join(WISH_LINES.get(k, "") for k in stated).strip()
+
+
 def open_one_to_one(
     state: GameState,
     person_id: int,
@@ -393,7 +438,7 @@ def open_one_to_one(
             0,
             "morale",
             "How things are",
-            f"How are things going for you, {person.first_name}?",
+            _morale_words(morale_shown, causes, tb.one_to_one.morale_words),
             morale_facts,
         ),
     ]
@@ -408,7 +453,7 @@ def open_one_to_one(
             0,
             "ambition",
             "Where they want to go",
-            "Where do you see yourself going here?",
+            _ambition_words(state, person_id),
             (f"{name} is {e.level} {role_label}", *interests, *stated_facts(state, person_id)),
             offer.words if offer else "",
         )
