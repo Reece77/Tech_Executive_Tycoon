@@ -9,7 +9,7 @@ player company (ADR-0020 1).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from simcore.kernel.money import Cents, exact
@@ -22,6 +22,7 @@ from tst.sim.facilities import formulas as ff
 from tst.sim.facilities import goods
 from tst.sim.facilities.config import FacilityKindDef
 from tst.sim.facilities.models import Facility, SupplyContract
+from tst.sim.hidden import HIDDEN
 from tst.sim.ledger import (
     ACCUMULATED_DEPRECIATION,
     CASH,
@@ -182,7 +183,9 @@ class Staffing:
     staff: int
     needed: int
     coverage: float
-    mean_skill: float  # true value: engine only, never sent to the API (ADR-0007)
+    mean_skill: float = field(
+        metadata=HIDDEN
+    )  # true value: engine only, never sent to the API (ADR-0007)
     reliability: float
 
 

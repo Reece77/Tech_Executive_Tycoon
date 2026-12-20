@@ -8,9 +8,10 @@ field holds a future result."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.medical.config import Finding, QualityLevel, RecallClass, StudyKind
 
 type SubmissionStatus = Literal["review", "more_info", "cleared", "refused", "withdrawn"]
@@ -42,8 +43,8 @@ class Submission:
     regulator: str
     route: str
     filed_turn: int
-    due_turn: int  # drawn at filing; never shown
-    more_info: bool  # drawn at filing; shown only once its month comes
+    due_turn: int = field(metadata=HIDDEN)  # drawn at filing; never shown
+    more_info: bool = field(metadata=HIDDEN)  # drawn at filing; shown once its month comes
     status: SubmissionStatus = "review"
     info_turn: int | None = None  # the month a request for more information arrived
     decided_turn: int | None = None
@@ -83,7 +84,8 @@ class Coverage:
     region: str
     requested_turn: int
     status: CoverageStatus = "pending"
-    due_turn: int = 0  # drawn at the request from the shown range by evidence; never shown
+    # drawn at the request from the shown range by evidence; never shown
+    due_turn: int = field(default=0, metadata=HIDDEN)
     decided_turn: int | None = None
 
 

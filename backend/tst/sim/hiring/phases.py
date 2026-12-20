@@ -535,7 +535,7 @@ def morale_and_departures(
     broken = promise_leave_mult(state, balance)
     # M63 (68.5): a broken promise remembered x promises.leave_mult (the larger of the two)
     from tst.sim.people.promises import broken_lately
-    from tst.sim.people.reasons import add_reasons, drift_key, term_values
+    from tst.sim.people.reasons import add_reasons, drift_key, public_terms
 
     for pid in broken_lately(state, balance):
         broken[pid] = max(broken.get(pid, 1.0), balance.promises.leave_mult)
@@ -564,7 +564,16 @@ def morale_and_departures(
         if company.is_player:
             delta = morale - start
             drift.append(
-                (person.id, drift_key(term_values(terms), terms.ambition_key, delta), delta)
+                # M71r-A: chosen among the terms the company is shown, never the true ones
+                (
+                    person.id,
+                    drift_key(
+                        public_terms(state, views[company.id], employment, terms, balance),
+                        terms.ambition_key,
+                        delta,
+                    ),
+                    delta,
+                )
             )
         # applied once after the loop: morale reads only the person's own state, and a
         # replace per person rebuilt every state (M14 turn time: 440 x 440)

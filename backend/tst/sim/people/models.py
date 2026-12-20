@@ -92,14 +92,15 @@ class Person:
     birth_turn: int
     role: str | None  # role the person was generated for; None = founder (best-fit role)
     level: str | None
-    skills: Skills
+    skills: Skills = field(metadata=HIDDEN)  # true values; observers see revealed ranges
     # true values: an observer sees revealed ranges (M67r-B marks it hidden for the harness)
     personality: Personality = field(metadata=HIDDEN)
     hidden: HiddenTraits = field(metadata=HIDDEN)
     potential_ability: float = field(metadata=HIDDEN)  # hidden, 10-200, never changes
-    interests: tuple[str, ...]
-    work_style: str
-    tags: tuple[str, ...]  # true behavior tags (hidden until revealed per observer)
+    # hidden until revealed per observer (the profile and tag reveals); M71r-A marks them
+    interests: tuple[str, ...] = field(metadata=HIDDEN)
+    work_style: str = field(metadata=HIDDEN)
+    tags: tuple[str, ...] = field(metadata=HIDDEN)  # true behavior tags
     salary_expectation_cents: int | None
     is_founder: bool = False
     city: str | None = None  # home city (cities.yaml); None = the region's first city (M9, 19.1)
@@ -113,7 +114,7 @@ class RevealRecord:
     """What one observer knows about one attribute: half-width and centre offset."""
 
     hw: float
-    offset: float
+    offset: float = field(metadata=HIDDEN)  # with the shown range, it gives the true value
     last_updated_turn: int
 
 
