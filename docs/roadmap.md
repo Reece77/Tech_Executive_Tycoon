@@ -142,23 +142,19 @@ All of v6 is built and merged: the first balance pass (M46), negotiations, meeti
 
 All of v7 is built and merged: the first balance pass (M61), the interface audit (M64), the shared core on sim-core (M56), rivals with strategies (M62), people depth (M63), onboarding and the tutorial campaign (M65), the nightly at scale (M59b), review 11's fixes (M67r-A, M67r-B), turn time (M60c), screen consolidation (M66) and the balance and polish pass (M67, `m67-done`; v7.0.0). The balance scripts play v7's sensible player: they keep promises, mentor, hold one-to-ones, renew and counter at contract talks and answer price wars. Mentoring now teaches with real staff (M63's targets hold). Eight known misses closed; every other one, and seven new ones that also miss on `main` or are seed luck, is carried to v8 with its reading (`backend/tst/balance/known_misses.py`; `docs/tasks/M67-v7-balance-and-polish.md`, "Decisions made").
 
-## Phase 7: v8
-
-Not yet planned. Until Reece schedules v8's milestones, the v8 balance pass owns every known miss M67 carried (CLAUDE.md §9; review 11 ruling 8).
-
-| Milestone | Direction | Round |
-| --- | --- | --- |
-| v8, the balance pass that owns M67's carried known misses | — | next |
-
 ## Phase 7: v8 (direction after playtest 7)
 
-**Status (2026-12-12):** v7 is complete: v7.0.0 released (M56, M59b, M60c, M61–M67). v8's direction waits for Reece's playtest of v7.0.0. Round 1 runs now: M68 (v8 balance pass one), M50c (the 1995 start) and review 12 (Codex and Fable, of M60c, M66 and M67).
+**Status (2026-12-20, M71r-B):** v7 is complete: v7.0.0 and v7.1.0 released (M56, M59b, M60c, M61–M67). Round 1 is merged (`m68-done`, `m50c-done`, `m70-done`; review 12 and Claude's playtest 7 are in `docs/reviews/` and `docs/playtests/`). Round 2 (2026-12-19), after M69's playtest (polish first, a believable world second, then Football Manager depth) and review 12, runs four lanes in parallel with no fixed merge order. Until Reece names one, the v8 balance pass owns every known miss M67 carried (owner `v8`, open until `v8.0.0`; CLAUDE.md §9; review 11 ruling 8).
 
 | Milestone | Direction | Round |
 | --- | --- | --- |
-| M68, v8 balance pass one | A | 1 |
-| M50c, the 1995 start | B | 1 |
-| v8, the balance pass that owns M67's carried known misses | — | 1 |
-
-**v8 round 2 (2026-12-19):** after M69's playtest (polish first, a believable world second, then Football Manager depth) and review 12: M71 (the game tells you what matters), M72 (a believable world), M71r-A and M71r-B (review 12's fixes), all in parallel after M70 merges.
-
+| M68, v8 balance pass one (`m68-done`) | A | 1 |
+| M50c, the 1995 start (`m50c-done`) | B | 1 |
+| Review 12 (Codex and Fable, of M60c, M66 and M67) | review | 1 |
+| M69, Claude's playtest 7 | playtest | 1 |
+| M70, the talent pipeline (`m70-done`) | A | 1 |
+| M71, the game tells you what matters | A | 2 |
+| M72, a believable world | B | 2 |
+| M71r-A, review 12's engine, hidden-value and people fixes | C | 2 |
+| M71r-B, review 12's guards and CI | D | 2 |
+| v8, the balance pass that owns M67's carried known misses | — | later |

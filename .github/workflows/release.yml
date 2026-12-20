@@ -8,7 +8,9 @@
 #   game shows). A manual run creates the tag on the commit it built.
 # - A pull request touching the packaging builds and smoke-tests without publishing.
 # - M57r-B (review 10 item 24): a release (tag or manual run) is built only from a commit on
-#   `main` whose `check` and `e2e` summary jobs succeeded (the `gate` job), and the smoke test
+#   `main` whose `check` and `e2e` summary jobs succeeded (the `gate` job); M71r-B (review 12
+#   item 26, ruling 9): and determinism's `compare`, each on its first attempt and from a push to
+#   main (tools/ci_gate.py; v7.1.0's gate took the latest attempt and no `compare`), and the smoke test
 #   also runs the in-game update end to end against a fake release of the next patch version
 #   (built from the same bundle; never published).
 name: release
@@ -45,12 +47,12 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      checks: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: The commit is on main, with green check and e2e
+      - name: The commit is on main, with first-attempt green check, e2e and compare
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
@@ -59,14 +61,9 @@ jobs:
           if ! git merge-base --is-ancestor "$SHA" origin/main; then
             echo "::error::$SHA is not on main: releases are made from main only"; exit 1
           fi
-          for name in check e2e; do
-            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=$name&per_page=100" \
-              --jq '[.check_runs[] | select(.name == "'"$name"'")] | sort_by(.completed_at) | last | .conclusion // "missing"')
-            echo "$name: $result"
-            if [ "$result" != "success" ]; then
-              echo "::error::$name is $result on $SHA: release only a commit main's checks passed"; exit 1
-            fi
-          done
+          if ! python3 tools/ci_gate.py commit "$SHA"; then
+            echo "::error::release only a commit whose check, e2e and compare passed on their first attempt (ruling 9)"; exit 1
+          fi
 
   build:
     needs: gate

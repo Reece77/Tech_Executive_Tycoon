@@ -6,6 +6,7 @@ holds the folder lock; the conversation's output bound is sim-core's."""
 
 from __future__ import annotations
 
+import ast
 import multiprocessing
 from datetime import UTC, datetime
 from pathlib import Path
@@ -104,17 +105,66 @@ def test_spend_writes_from_two_processes_lose_nothing(tmp_path: Path) -> None:
     assert month_spend(tmp_path).calls == 120
 
 
+def unlocked_spend_writers(root: Path) -> list[str]:
+    """Every use of sim-core's `add_spend` outside the budget's lock, read from the AST (M71r-B,
+    review 12 R12-47: the regex missed `module.add_spend(`): a call or reference by its name or
+    any alias it is imported under, as an attribute of anything (`settings.add_spend`,
+    `_settings.add_spend`), or through getattr. Only tst/conversations/budget.py, which holds the
+    folder lock around it, may use it; tst/llm/settings.py only re-exports it."""
+    out: list[str] = []
+    for path in sorted(root.rglob("*.py")):
+        if path.name == "budget.py" and path.parent.name == "conversations":
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        names = {"add_spend"} | {
+            a.asname
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for a in node.names
+            if a.name == "add_spend" and a.asname
+        }
+        for node in ast.walk(tree):
+            hit = (
+                (isinstance(node, ast.Name) and node.id in names)
+                or (isinstance(node, ast.Attribute) and node.attr == "add_spend")
+                or (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id == "getattr"
+                    and any(
+                        isinstance(a, ast.Constant) and a.value == "add_spend" for a in node.args
+                    )
+                )
+            )
+            if hit:
+                out.append(f"{path.relative_to(root).as_posix()}:{node.lineno}")  # type: ignore[attr-defined]
+    return sorted(set(out))
+
+
 def test_every_spend_writer_holds_the_folder_lock() -> None:
     """No TST module calls sim-core's add_spend outside the budget's lock."""
-    import re
-
     root = Path(__file__).resolve().parents[2] / "tst"
-    for path in root.rglob("*.py"):
-        text = path.read_text(encoding="utf-8")
-        calls = re.findall(r"(?<![\w.])add_spend\(", text)
-        if path.name == "budget.py":
-            continue
-        assert not calls, f"{path} calls add_spend without the folder lock"
+    assert unlocked_spend_writers(root) == []
+
+
+def test_the_lock_guard_catches_planted_writers(tmp_path: Path) -> None:
+    """Review 12 R12-47: a planted unlocked `_settings.add_spend` in tst/db/coo.py passed."""
+    db = tmp_path / "db"
+    db.mkdir()
+    (db / "coo.py").write_text(
+        "from tst.llm import settings as _settings\n"
+        "from tst.llm.settings import add_spend as record\n"
+        "def f(d):\n"
+        "    _settings.add_spend(d, 1.0)\n"
+        "    record(d, 1.0)\n"
+        "    getattr(_settings, 'add_spend')(d, 1.0)\n"
+        "    w = _settings.add_spend\n",
+        encoding="utf-8",
+    )
+    conversations = tmp_path / "conversations"
+    conversations.mkdir()
+    (conversations / "budget.py").write_text("def g(d):\n    add_spend(d, 1.0)\n")
+    assert unlocked_spend_writers(tmp_path) == [f"db/coo.py:{n}" for n in (4, 5, 6, 7)]
 
 
 def test_the_output_bound_is_sim_cores() -> None:
