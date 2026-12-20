@@ -118,6 +118,15 @@
 
     P20's fix (a listed company raises no private round or SAFE, `fundraising.listed_problem`) is what the brief asks for. The blitzscale and equity scripts list and then kept raising private Series C and D rounds, and those down rounds gave the founder Reckless (70 points each) and the equity arm its dilution. With only `listed_problem` switched off, the branch reads exactly `main`'s readings: blitzscale 6 of 10 (seeds 4, 5, 6, 8, 9 and 10 reckless) and +4.92 points. No script change brings them back, since a listed company's share sale is not a down round, and the persona and M10 keys belong to other milestones. Reece ruled (2026-12-20) to record both as known misses owned by v8, bounded at M71's readings: M24.T3 reopened at 1 of 10 (score 5.0), M10.T2 new at +1.935 points (score 3.065). `test_m10_balance.py`'s target 2 is now judged through `judge()`, as M67r-B did for M46. `test_known_misses.py`: M24.T3 leaves M68's closed lists, and `test_m71_rows` pins both rows.
 
+    **Merged with M71r-A (5c7b8bfb).** M71r-A judges M10.T2 as a row too (its test is kept), and it moves both readings. Local runs on the merge commit (seeds 1-10; the local runs equal CI's to the digit):
+
+    | Guard | `main` with M71r-A | merged | merged, `listed_problem` off |
+    |---|---|---|---|
+    | M24.T3 blitzscale reckless | met (no row) | 1 of 10 | 8 of 10 |
+    | M10.T2 debt saves dilution | +5.4, met (M71r-A's nightly) | +0.965 | +5.835 |
+
+    By the same ruling, each bound sits at the merged reading: M24.T3 at 1 of 10 (5.0, unchanged), M10.T2 at +0.965 points (4.035). `test_m71r_a_rows` no longer asserts that M10.T2 has no row (lane C has merged: rule 8); `test_m71_rows` pins the bound. The fixtures were re-recorded again on the merge: M30, M32, M37 and M45 (weekly 50693583767), and M50b locally. With P20 and P21 switched off on the merge commit, all eight M50b runs equal `main`'s fixture (M71r-A's), and M50c is unchanged.
+
 ### Each playtest bug and its test (ruling 8)
 
 | Bug | Test that reproduces it |

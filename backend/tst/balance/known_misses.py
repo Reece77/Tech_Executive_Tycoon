@@ -182,12 +182,12 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="M10.T2",  # formulas 20.5 T2: debt saves the founder >= 5 points of dilution
-        owner=BALANCE,  # M71: new in v8 (M68: seed luck at 4.92 points, no row)
-        # score: 5 less the points saved; known at M71's reading (+1.935: 3.065)
-        worse_than=3.065,
-        reason="M71: +1.9 points (nightly 50582728617; main +4.92, nightly 50470449949, red too): "
-        "the equity script no longer dilutes through private rounds after listing (P20's fix); "
-        "with only fundraising.listed_problem switched off the branch reads +4.92",
+        owner=BALANCE,  # M71: new in v8 (M68: seed luck at 4.92 points, no row; M71r-A met it)
+        # score: 5 less the points saved; known at M71's reading with M71r-A (+0.965: 4.035)
+        worse_than=4.035,
+        reason="M71: +0.97 points on M71 merged with M71r-A (local run of m10.run, seeds 1-10; "
+        "+1.9 before M71r-A, nightly 50582728617); main +5.4 (M71r-A). The equity script no "
+        "longer dilutes through private rounds after listing (P20's fix)",
     ),
     # M71r-A (review 12 ruling 1: "red by decision" ends): 27.5 target 5, red on main since M68
     # with no row. M10 T2 (+5.4 points) and M27 40.10 T1 (1.02x) are met on M71r-A's branch.
