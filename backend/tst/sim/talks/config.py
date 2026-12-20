@@ -114,6 +114,9 @@ class Crisis(_Frozen):
 class OneToOne(_Frozen):
     unhappy_below: float = Field(ge=0, le=100)  # shown morale under this flags a person
     burnout_from: float = Field(ge=0, le=100)  # stress from this brings the burnout topic
+    # M71r-A: shown morale from which the opening line reads good, fine, not great (below: close
+    # to the edge), highest first
+    morale_words: tuple[float, float, float]
     morale_step: float = Field(gt=0)  # morale points a talk moves at most (61.2: 6)
     morale_points: float = Field(gt=0)  # morale points a full-strength answer moves
     loyalty_step: float = Field(ge=0)  # loyalty points a talk moves at most
@@ -127,6 +130,13 @@ class OneToOne(_Frozen):
     trait_band: Range  # the personality factor's bounds
     effects: dict[str, float]  # move -> strength (-1..1) on an ordinary question
     topic_effects: dict[str, dict[str, float]]  # topic -> move -> strength where it differs
+
+    @model_validator(mode="after")
+    def _words_descend(self) -> OneToOne:
+        w = self.morale_words
+        if not 100 >= w[0] > w[1] > w[2] >= 0:
+            raise ValueError("talks.one_to_one.morale_words must fall from 100 towards 0")
+        return self
 
 
 class TalkPromises(_Frozen):

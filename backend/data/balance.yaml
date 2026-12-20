@@ -4145,6 +4145,7 @@ talks: # 61: press interviews, crisis conferences and one-to-ones (M49, v6 lane 
   one_to_one: # 61.2
     unhappy_below: 50 # shown morale; under it the People screen flags the person
     burnout_from: 70 # stress; from here the burnout topic comes up (32.1)
+    morale_words: [70, 50, 30] # shown morale; from each, a one-to-one's opening reads good, fine, not great (below the last: close to the edge) (M71r-A, playtest 7 bug 7; display wording only)
     morale_step: 6 # morale points one talk moves at most (61.2)
     morale_points: 4 # morale points a full-strength answer moves (A)
     loyalty_step: 1.0 # loyalty points one talk moves at most (A)

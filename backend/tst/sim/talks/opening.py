@@ -367,11 +367,12 @@ def _trait_factors(
 # M71r-A (playtest 7 bug 7): a one-to-one's lines are the person's own, in their voice and from
 # what the company sees of them (shown morale and its causes, wishes they have stated); the
 # founder's questions are the player's to ask. Display wording only.
-MORALE_WORDS: Final = (  # tunable-exempt: display wording, (shown morale from, words)
-    (70, "Good, honestly. I'm enjoying the work."),
-    (50, "Fine, mostly. Some weeks are better than others."),
-    (30, "Not great, if I'm honest."),
-    (0, "Honestly? I've been close to the edge lately."),
+# (words) from each of `talks.one_to_one.morale_words`' shown-morale thresholds, then below them
+MORALE_WORDS: Final = (
+    "Good, honestly. I'm enjoying the work.",
+    "Fine, mostly. Some weeks are better than others.",
+    "Not great, if I'm honest.",
+    "Honestly? I've been close to the edge lately.",
 )
 WISH_LINES: Final = {
     "title": "I'd like to move up: a bigger role, more scope.",
@@ -385,11 +386,14 @@ WISH_LINES: Final = {
 CAUSE_TAIL: Final = " weighs on their morale"
 
 
-def _morale_words(morale: int | None, causes: tuple[str, ...]) -> str:
+def _morale_words(morale: int | None, causes: tuple[str, ...], froms: tuple[float, ...]) -> str:
     words = (
         "Okay, I think. It's hard to say."
         if morale is None
-        else next(w for lo, w in MORALE_WORDS if morale >= lo)
+        else next(
+            (w for lo, w in zip(froms, MORALE_WORDS, strict=False) if morale >= lo),
+            MORALE_WORDS[-1],
+        )
     )
     if causes:
         what = causes[0].removesuffix(CAUSE_TAIL)
@@ -430,7 +434,13 @@ def open_one_to_one(
     mood = f"{name}'s morale shows as {morale_shown} out of 100" if morale_shown is not None else ""
     morale_facts = tuple(x for x in (mood, *causes) if x)
     questions: list[Question] = [
-        Question(0, "morale", "How things are", _morale_words(morale_shown, causes), morale_facts),
+        Question(
+            0,
+            "morale",
+            "How things are",
+            _morale_words(morale_shown, causes, tb.one_to_one.morale_words),
+            morale_facts,
+        ),
     ]
     from tst.sim.people.person_offers import person_offer, stated_facts
 
