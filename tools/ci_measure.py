@@ -14,6 +14,11 @@ per-test medians as JSON; with --weekly-out, each weekly job's slowest minutes o
 (backend/tests/weekly_times.json, which the shard guard reads; read only runs since the weekly's
 jobs last changed, e.g. `--runs 1` after the change). A cancelled shard's unfinished tests are measured only by the runs
 that reached them. A developer tool: it needs `gh` and network access, and is not run by CI.
+
+M71r-B (review 12 R12-23): `--check-out FILE --check-runs N` writes each `check (shard K/M)`
+job's minutes in the last N `check` runs whose shards all finished (any branch, push or pull
+request), for the current matrix size M (backend/tests/check_shard_minutes.json, which the shard
+guard reads beside its prediction).
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import re
 import statistics
 import subprocess
 import sys
@@ -115,13 +121,62 @@ def test_table(seen: dict[str, list[float]], top: int) -> str:
     return "\n".join(lines)
 
 
+SHARD_JOB = re.compile(r"^check \(shard (\d+)/(\d+)\)$")
+
+
+def check_shard_runs(n: int, shards: int) -> list[dict]:  # type: ignore[type-arg]
+    """The last n `check` runs whose `shards` shard jobs all completed (success or failure: a
+    failed test still ran its shard), each shard's job minutes."""
+    out: list[dict] = []  # type: ignore[type-arg]
+    page = 1
+    while len(out) < n and page <= 10:
+        data = gh_json(
+            f"repos/{REPO}/actions/workflows/check.yml/runs?per_page=50&page={page}&status=completed"
+        )
+        if not data["workflow_runs"]:
+            break
+        for r in data["workflow_runs"]:
+            jobs = gh_json(f"repos/{REPO}/actions/runs/{r['id']}/jobs?per_page=100")["jobs"]
+            minutes: dict[int, float] = {}
+            for j in jobs:
+                m = SHARD_JOB.match(j["name"])
+                if m and int(m[2]) == shards and j["conclusion"] in ("success", "failure"):
+                    minutes[int(m[1])] = round(_minutes(j), 1)
+            if sorted(minutes) == list(range(1, shards + 1)):
+                out.append(
+                    {
+                        "run": r["id"],
+                        "sha": r["head_sha"][:12],
+                        "event": r["event"],
+                        "minutes": [minutes[k] for k in range(1, shards + 1)],
+                    }
+                )
+            if len(out) == n:
+                break
+        page += 1
+    return out
+
+
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--runs", type=int, default=5)
     p.add_argument("--top", type=int, default=20)
     p.add_argument("--out", type=Path)
     p.add_argument("--weekly-out", type=Path)
+    p.add_argument("--check-out", type=Path)
+    p.add_argument("--check-runs", type=int, default=10)
     a = p.parse_args(argv)
+    if a.check_out:
+        import yaml
+
+        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "check.yml"
+        shards = len(
+            yaml.safe_load(workflow.read_text())["jobs"]["shard"]["strategy"]["matrix"]["shard"]
+        )
+        found = check_shard_runs(a.check_runs, shards)
+        a.check_out.write_text(json.dumps({"shards": shards, "runs": found}, indent=1) + "\n")
+        print(f"{a.check_out}: {len(found)} runs of {shards} shards")
+        return 0
     nightly = runs("nightly.yml", a.runs)
     weekly = runs("weekly.yml", a.runs)
     seen = nightly_tests(nightly)

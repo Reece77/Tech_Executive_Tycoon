@@ -1,10 +1,12 @@
 # Runs `make check` (backend lint, types, tests; API client sync; frontend lint, types, tests;
-# the turn-time budgets) on every push and pull request. M59: matrix jobs on 2-core runners (eleven
-# from M67r-B, eight from M62, six from M63, four before), `check (shard N/11)` running `make check-ci-N` (backend tests split by
-# tests/durations.json; lint and types in shard 1, the API sync in 2, the front end in 3), and `check (timing)` running
+# the turn-time budgets) on every push and pull request. M59: matrix jobs on 2-core runners (twelve
+# from M71r-B, eleven from M67r-B, eight from M62, six from M63, four before), `check (shard N/12)`
+# running `make check-ci-N` (backend tests split by tests/durations.json, a test that starts a
+# process pool weighed more; lint and types in shard 1, the API sync in 2, the front end in 3),
+# the late v6 saves (`timing save (N)`, built on a cache miss), and `check (timing)` running
 # `make check-timing` alone on its own runner. The summary job `check` is the check the "Main
-# protection" ruleset requires: it fails unless all twelve succeeded. The Playwright flows are
-# e2e.yml. docs/ci.md.
+# protection" ruleset requires: it fails unless every one of them succeeded. The Playwright flows
+# are e2e.yml. docs/ci.md.
 name: check
 
 on:
@@ -23,7 +25,7 @@ permissions:
 
 jobs:
   shard:
-    name: check (shard ${{ matrix.shard }}/11)
+    name: check (shard ${{ matrix.shard }}/12)
     runs-on: ubuntu-latest
     # M59: 30 minutes a shard (the brief; 60 for each of two shards before). The guard in
     # backend/tests/unit/test_ci_shards.py warns at 70% of it and fails at 90%.
@@ -31,9 +33,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
+
+      # M71r-B (review 12 R12-26): the known-miss owner check reads which milestones have merged
+      # from their `mX-done` tags and which versions are released from `vX.Y.Z` (about 5 s)
+      - name: Fetch the milestone and release tags
+        run: git fetch --no-tags --depth=1 origin '+refs/tags/m*-done:refs/tags/m*-done' '+refs/tags/v*:refs/tags/v*'
 
       - uses: actions/setup-python@v5
         with:
@@ -64,11 +71,61 @@ jobs:
       - name: make check-ci-${{ matrix.shard }}
         run: make check-ci-${{ matrix.shard }}
 
+  # M71r-B (review 12 item 27; review 11 #20): the late v6 saves `check (timing)` times (January
+  # 2069 and December 2100, an hour each to build), keyed on everything that builds them, so a
+  # commit is timed on its own world and never on an older commit's save. A hit costs seconds; a
+  # miss (a push that changes the engine, the data or the migrations) builds the save here, inside
+  # the check, under this job's own limit, as timing-saves.yml did after each push to main.
+  timing-save:
+    name: timing save (${{ matrix.save }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        save: ["2069", "2100"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is the save for this commit's world cached?
+        id: cached
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/tst-timing/m60_${{ matrix.save }}.tst.sqlite
+          key: timing-save-${{ matrix.save }}-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+          lookup-only: true
+
+      - uses: actions/setup-python@v5
+        if: steps.cached.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+        if: steps.cached.outputs.cache-hit != 'true'
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install backend dependencies
+        if: steps.cached.outputs.cache-hit != 'true'
+        run: uv sync --project backend --locked
+
+      - name: make timing-save-${{ matrix.save }}
+        if: steps.cached.outputs.cache-hit != 'true'
+        run: make timing-save-${{ matrix.save }} TIMING_SAVE_DIR=/tmp/tst-timing
+
+      - name: Keep the save
+        if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/tst-timing/m60_${{ matrix.save }}.tst.sqlite
+          key: timing-save-${{ matrix.save }}-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+
   # The turn-time budgets (1.0 s a turn), without xdist and alone on their runner, so they
-  # measure on an otherwise idle machine (M14, product manager 2026-11-06). No `needs:`: a job
-  # has its runner to itself either way (M59).
+  # measure on an otherwise idle machine (M14, product manager 2026-11-06).
   timing:
     name: check (timing)
+    needs: timing-save
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -86,36 +143,41 @@ jobs:
       - name: Install backend dependencies
         run: uv sync --project backend --locked
 
-      # M60: the late v6 saves (January 2069 and December 2100) built by timing-saves.yml, the
-      # newest kept for this branch or main; without one its guard skips (docs/ci.md).
+      # M60: the late v6 saves; M71r-B: exactly this commit's (no prefix fallback to an older
+      # commit's save), and a miss fails the job rather than letting its guards skip (docs/ci.md).
       - name: Restore the 2069 save
         uses: actions/cache/restore@v4
         with:
           path: /tmp/tst-timing/m60_2069.tst.sqlite
-          key: timing-save-2069-${{ github.sha }}
-          restore-keys: timing-save-2069-
+          key: timing-save-2069-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+          fail-on-cache-miss: true
 
       - name: Restore the 2100 save
         uses: actions/cache/restore@v4
         with:
           path: /tmp/tst-timing/m60_2100.tst.sqlite
-          key: timing-save-2100-${{ github.sha }}
-          restore-keys: timing-save-2100-
+          key: timing-save-2100-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+          fail-on-cache-miss: true
 
       - name: make check-timing
-        run: make check-timing TIMING_SAVE_DIR=/tmp/tst-timing
+        env:
+          TST_REQUIRE_TIMING_SAVES: "1"
+        run: |
+          echo "Timed saves: timing-save-{2069,2100}-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }} (this commit's engine, data and migrations)" >> "$GITHUB_STEP_SUMMARY"
+          make check-timing TIMING_SAVE_DIR=/tmp/tst-timing
 
   check:
     name: check
-    needs: [shard, timing]
+    needs: [shard, timing-save, timing]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every shard and the timing job passed
+      - name: Every shard, both timing saves and the timing job passed
         env:
           SHARDS: ${{ needs.shard.result }}
+          SAVES: ${{ needs.timing-save.result }}
           TIMING: ${{ needs.timing.result }}
         run: |
-          echo "check shards: $SHARDS, timing: $TIMING"
-          test "$SHARDS" = success && test "$TIMING" = success
+          echo "check shards: $SHARDS, timing saves: $SAVES, timing: $TIMING"
+          test "$SHARDS" = success && test "$SAVES" = success && test "$TIMING" = success
