@@ -8,6 +8,7 @@ import os
 import pytest
 
 from tst.balance import m10
+from tst.balance.known_misses import Reading, known_text, verdict
 
 
 def _jobs() -> int:
@@ -31,7 +32,13 @@ def test_2_debt_bankruptcy_risk(dilution: tuple[float, float]) -> None:
 
 @pytest.mark.nightly
 def test_2_debt_saves_dilution(dilution: tuple[float, float]) -> None:
-    assert dilution[0] >= 5
+    """Review 12 ruling 1 (M71r-A): a row, judged against its known miss's bound."""
+    gain = dilution[0]
+    reading = Reading("M10.T2", gain >= 5, 5 - gain, f"{gain:+.2f} founder points")
+    v = verdict(reading)
+    assert v != "fail", f"M10.T2: {reading.detail}"
+    if v == "known":
+        pytest.xfail(known_text([reading]))
 
 
 @pytest.mark.nightly

@@ -598,7 +598,7 @@ rivals:
     small_months: 24 # consecutive month ends small before it closes, shut down or acqui-hired (M15a, 30.7 V5): long-lived tiny startups held every max_alive place
   poach:
     offer_mult: 1.0 # multiplier on market rate a rival offers the player's employee (15.6): the offer's floor
-    pay_premium: 0.15 # share over the employee's current pay a rival offers, x its poach appetite (67.4; 1 before strategies): the offer is the larger (15.6; M71r-A, playtest 7 bug 5: offers below current pay never landed)
+    pay_premium: 0.03 # share over the employee's current pay a rival offers, x its poach appetite (67.4; 1 before strategies): the offer is the larger (15.6; M71r-A, playtest 7 bug 5: offers below current pay never landed, 15% of answered approaches accepted). 0.15 took acceptances to 50% (against 10-40%, M10d), 0.05 to 40% and 0.03 to 35% (seeds 1-10)
     top_fraction: 0.30 # top share of the player's staff by CA a rival may approach (15.6)
     seat_holder_weight: 0.4 # M10d (product manager, 2026-11-02): an executive-seat holder's weight in the target draw (x CA); executives are better paid and harder to reach (15.6)
     ask_mult: 1.3 # multiplier on current salary a poached key person asks (15.6)

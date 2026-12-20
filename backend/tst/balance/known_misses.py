@@ -50,6 +50,7 @@ class KnownMiss:
 # in v8 with its reading, bounds unchanged. Closed: V1, V1.30, V2.wins, V4.T1.1, V4.T4,
 # V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3 and M46.listed_capital
 # (docs/tasks/M68-v8-balance-pass-one.md, Decisions made).
+# M71r-A (review 12 ruling 1): M13b.T5 reopened at its reading, red on main too.
 BALANCE: Final = "v8"
 KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
@@ -165,6 +166,26 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         worse_than=1.0,
         reason="M68: the sensible script wins ev_maker on 9 of 10 seeds (nightly 49140906719); "
         "main 9 of 10 too (nightly 48479220388): red on main too (rule 3)",
+    ),
+    # M71r-A (review 12 ruling 1: "red by decision" ends): 27.5 target 5, red on main since M68
+    # with no row. M10 T2 (+5.4 points) and M27 40.10 T1 (1.02x) are met on M71r-A's branch.
+    # The ruling names M73 as the owner after M71r-A; the roadmap calls it v8's balance pass
+    KnownMiss(
+        target="M13b.T5",  # formulas 27.5 T5: the first-mover window adds 25-60%, >= 7 seeds
+        owner=BALANCE,
+        worse_than=-6.0,  # score: minus the seeds in the band; known at the reading, 6 of 10
+        reason="M71r-A: 6 of 10 seeds (branch nightly 50586323384); main 6 of 10 too (nightly "
+        "50470449949): red on main since M68 (M67 read 7), rule 3",
+    ),
+    KnownMiss(
+        target="E2.morale",  # balance-targets E2: events move morale within 3 points, every seed
+        owner=BALANCE,
+        worse_than=4.05,  # score: the worst seed's |morale effect|; known at the reading
+        reason="M71r-A: seed 7 +4.05 points on seeds 1-10 (main: every seed within 3). Seed "
+        "variance in a four-person company, where one leaver moves the average by about 5 "
+        "points: over seeds 11-40 the branch misses 1 of 30 (seed 38, +6.96) and main 1 of 30 "
+        "(seed 32, +3.05). The earn-and-burn script renews no contract, and since M71r-A an "
+        "overdue contract raises the leaving chance (review 12 item 9)",
     ),
 )
 

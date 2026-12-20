@@ -44,6 +44,9 @@ TALK_EVERY: Final = 12  # months between one-to-ones with one person
 TALKS_A_MONTH: Final = 1  # one-to-ones a month
 TALK_MORALE: Final = 60.0  # shown morale (0-100) under which a senior gets a one-to-one
 TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-to-one
+# whose told approaches the player counters (M71r-A, review 12 R12-28: kept as play once a
+# rival's offer sits above current pay; see contract_talks)
+COUNTER_LEVELS: Final = TALK_LEVELS
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
 MENTOR_MARGIN: Final = 2.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
@@ -160,10 +163,17 @@ def contract_talks(game: Game, *, renewals_only: bool = False) -> None:
         if _talk(game, {"occasion": "raise", "person_id": e.person_id}):
             done.add(e.person_id)
             game.notes["raises_answered"] = game.notes.get("raises_answered", 0) + 1
-    # M71r-A (review 12 R12-28, ruling 6): every told approach is countered. "Seniors only"
-    # was a trial fitted to a band; a counter costs one talk and always agrees, so a sensible
-    # player keeps everyone it is told is leaving
-    mine = {e.person_id for e in game.state.staff(PLAYER) if e.status == "active"}
+    # M71r-A (review 12 R12-28, ruling 6): counters for key people only, as play. A rival now
+    # offers above current pay (`rivals.poach.pay_premium`, playtest 7 bug 5), so a counter
+    # costs that premium for good (about 1.4x market value on median); a sensible player pays
+    # it for the seniors who lead units and mentor, and replaces a junior or mid at market.
+    # Countering everyone was re-tested: M46's listed planner lost its lift (0.7%, against
+    # 5.4% this way) and 68.9 T5's talks drifted to 1.16x market value
+    mine = {
+        e.person_id
+        for e in game.state.staff(PLAYER)
+        if e.status == "active" and e.level in COUNTER_LEVELS
+    }
     for a in game.state.approaches:
         if a.status != "pending" or a.person_id not in mine or a.person_id in done:
             continue

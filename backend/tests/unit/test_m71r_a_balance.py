@@ -1,7 +1,7 @@
 """M71r-A sub-task 5 (review 12 items 5, 11 and 32; rulings 1 and 6): the tutorial script
 decides on what the player sees, mentoring keys sit on the attribute scale, M27's automated
-founder only renews contracts, every told approach is countered, and V5.T1's known misses
-cover only the side they were read on."""
+founder only renews contracts, told approaches are countered for key people (a reason as
+play, R12-28), and V5.T1's known misses cover only the side they were read on."""
 
 from __future__ import annotations
 
@@ -64,14 +64,47 @@ def test_m27s_automated_founder_only_renews(monkeypatch: pytest.MonkeyPatch) -> 
     assert set(seen) <= {"renewal"}
 
 
-def test_every_told_approach_is_countered() -> None:
-    """R12-28: "counter seniors only" fitted a band; a sensible player counters everyone."""
-    import inspect
+def test_told_approaches_are_countered_for_seniors_not_juniors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """R12-28, re-tested (ruling 6): countering everyone cost M46's planner its lift and moved
+    68.9 T5, as a rival now offers above current pay; the sensible player counters the key
+    people (seniors and above) and lets a junior go to be replaced at market."""
+    from dataclasses import replace
 
     from tst.balance import sensible
+    from tst.balance.game import PLAYER
+    from tst.sim.rivals.models import PoachApproach
 
-    assert not hasattr(sensible, "COUNTER_LEVELS")
-    assert "e.level" not in inspect.getsource(sensible.contract_talks)
+    g, rival = _allied(0.0)
+    others = [e for e in g.state.employments if e.company_id != PLAYER and e.status == "active"]
+    moved = {e.id: lvl for e, lvl in zip(others, ("senior", "junior"), strict=False)}
+    employments = tuple(
+        replace(e, company_id=PLAYER, level=moved[e.id]) if e.id in moved else e
+        for e in g.state.employments
+    )
+    senior, junior = (e for e in employments if e.id in moved)
+    approaches = tuple(
+        PoachApproach(
+            id=900 + i,
+            rival_id=rival,
+            person_id=e.person_id,
+            offer_cents=10**7,
+            made_turn=g.state.turn,
+        )
+        for i, e in enumerate((senior, junior))
+    )
+    g.state = g.state.evolve(employments=employments, approaches=approaches)
+    countered: list[int] = []
+
+    def talk(_g: Any, params: dict[str, Any]) -> bool:
+        if params["occasion"] == "counter":
+            countered.append(int(params["approach_id"]))
+        return False
+
+    monkeypatch.setattr(sensible, "_talk", talk)
+    sensible.contract_talks(g)
+    assert countered == [900]
 
 
 def test_v5_t1_known_misses_cover_only_the_side_they_were_read_on() -> None:

@@ -44,7 +44,7 @@ def test_the_list_after_m46() -> None:
         # M67 (sub-task 6): met on branch nightly 48716107256 and weekly 48716110469
         "M13b.T1",  # 8/10 seeds
         "M13b.stage3",  # 10/10 seeds reach stage 3
-        "M13b.T5",  # 7/10 seeds
+        # M13b.T5: 7/10 seeds; reopened by M71r-A at 6 (test_m71r_a_rows)
         "V4.T1.3",  # 0.99-1.03x
         "V3.margin",  # in its band
         "M31.T3",  # 6.7% of revenue
@@ -336,3 +336,20 @@ def test_m67_rows() -> None:
     ):
         assert verdict(Reading(target, False, score)) == "fail", target
     assert all(m.owner == "v8" for m in KNOWN_MISSES)
+
+
+def test_m71r_a_rows() -> None:
+    """Review 12 ruling 1: M13b.T5, red on main since M68 with no row, bounded at its reading
+    (6 of 10 on the branch and on main); E2's event morale at the branch's worst seed (seed
+    variance: 1 of 30 seeds out on main and on the branch); M10 T2 and M27 40.10 T1 are read
+    as rows and met on the branch, with no known miss, so a miss of either fails."""
+    from tst.balance.known_misses import Reading
+
+    assert known_miss("M13b.T5").owner == "v8"  # type: ignore[union-attr]
+    assert verdict(Reading("M13b.T5", False, -6.0)) == "known"
+    assert verdict(Reading("M13b.T5", False, -5.0)) == "fail"
+    assert verdict(Reading("E2.morale", False, 4.05)) == "known"  # seed variance, rule 4
+    assert verdict(Reading("E2.morale", False, 4.06)) == "fail"
+    for met in ("M10.T2", "M27.T1"):
+        assert known_miss(met) is None
+        assert verdict(Reading(met, False, 0.001)) == "fail"
