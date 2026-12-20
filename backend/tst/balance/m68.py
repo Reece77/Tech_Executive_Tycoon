@@ -33,7 +33,7 @@ from tst.balance.report import SCENARIO
 from tst.balance.strategies_v2 import STRATEGIES
 
 SEEDS: Final = tuple(range(1, 11))
-MONTHS: Final = 120  # the talks' window: V1's ten years
+MONTHS: Final = 120  # the talks' window: V1's ten years (as built; not the brief's 61)
 MENTOR_AT: Final = 48  # the fork: four years in, when every strategy has seniors
 MENTOR_MONTHS: Final = 12
 T3_GAIN: Final = 1.20  # 68.9 target 3
