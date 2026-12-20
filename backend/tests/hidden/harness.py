@@ -71,6 +71,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from tests.helpers import answer_events, fund_save, make_person, with_candidates, with_employee
@@ -141,12 +142,32 @@ class Planted:
 # --- The save --------------------------------------------------------------------------------
 
 
+# CI time (M71r-A): one app per save folder. An app holds only its routes and handlers, and
+# its settings are built per request from the environment, so a talk's conversation mode
+# still applies; building one cost about 0.7 s, and an arm opened 40 clients. Only the real
+# factory's apps are kept: a planted-leak test's own factory builds a fresh app every time.
+_APPS: dict[str, FastAPI] = {}
+_KEEP_APPS = 4
+_REAL_FACTORY = create_app
+
+
+def _real_factory() -> bool:
+    return create_app is _REAL_FACTORY
+
+
 def client_for(save_dir: Path) -> TestClient:
     os.environ.setdefault("TST_ALLOWED_HOSTS", "testserver")
     os.environ["TST_LLM_ADAPTER"] = "mock"
     get_settings.cache_clear()  # settings read from the environment now, in every arm alike
-    app = create_app()
-    app.dependency_overrides[get_settings] = lambda: Settings(save_dir=save_dir)
+    key = str(save_dir.resolve())
+    app = _APPS.pop(key, None) if _real_factory() else None
+    if app is None:
+        app = create_app()
+        app.dependency_overrides[get_settings] = lambda: Settings(save_dir=save_dir)
+    if _real_factory():
+        _APPS[key] = app  # most recent last
+    while len(_APPS) > _KEEP_APPS:
+        _APPS.pop(next(iter(_APPS)))
     return TestClient(app)
 
 
@@ -882,11 +903,19 @@ def _ids(client: TestClient, state: GameState, planted: Planted) -> dict[str, li
     }
 
 
+_SPEC: dict[str, Any] = {}
+
+
 def route_urls(client: TestClient, state: GameState, planted: Planted) -> list[str]:
     """Every GET route, path parameters filled from the save (the planted entities first),
     each required query sampled and each optional one also set (review 12 R12-07). A route
     with a parameter the save cannot fill is an error: plant what it needs."""
-    spec = client.get("/openapi.json").json()
+    if not _real_factory():  # a planted-leak test's app has its own routes
+        spec = client.get("/openapi.json").json()
+    else:  # the routes are the code's, the same for every save (CI time)
+        if not _SPEC:
+            _SPEC.update(client.get("/openapi.json").json())
+        spec = _SPEC
     values = _ids(client, state, planted)
     fill = {
         "a": state.person(planted.a).last_name,
