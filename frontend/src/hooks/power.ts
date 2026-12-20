@@ -15,14 +15,6 @@ export type PlantQuote = Schemas['PlantQuoteOut'];
 export type PpaQuote = Schemas['PpaQuoteOut'];
 
 const path = (saveId: string) => ({ params: { path: { save_id: saveId } } });
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const FIRST_YEAR = 2010;
-
-/** A turn as its month (turn 0 = January 2010): formatting only. */
-export function turnLabel(turn: number): string {
-  return `${MONTHS[turn % 12]} ${FIRST_YEAR + Math.floor(turn / 12)}`;
-}
-
 export function formatMwh(mwh: number): string {
   if (mwh >= 1e6) return `${(mwh / 1e6).toFixed(2)} TWh`;
   if (mwh >= 1e3) return `${(mwh / 1e3).toFixed(1)} GWh`;

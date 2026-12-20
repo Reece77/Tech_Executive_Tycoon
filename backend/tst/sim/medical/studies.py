@@ -91,7 +91,7 @@ def start(
         raise MedicalRuleError("choose the device's intended use first")
     if running(state, product.id) is not None:
         raise MedicalRuleError("a study of this device is already running")
-    if design.redesign_until > state.turn:
+    if design.redesign_until is not None and design.redesign_until > state.turn:
         raise MedicalRuleError("the device is being redesigned after a failed study")
     if product.status == "retired":
         raise MedicalRuleError("the product is retired")

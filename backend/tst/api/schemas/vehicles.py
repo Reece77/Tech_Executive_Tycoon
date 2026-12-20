@@ -128,6 +128,7 @@ class EligibilityOut(BaseModel):
 
 class CarMonthOut(BaseModel):
     turn: int
+    turn_label: str = Field(description="The month, as the calendar shows it (M72)")
     units: float
     software_cents: int
     licence_cents: int

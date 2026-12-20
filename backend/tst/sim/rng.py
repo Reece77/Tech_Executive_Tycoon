@@ -30,7 +30,7 @@ OWN_ROWS: Final = MappingProxyType(
         "product_dev": 15,  # key (product_id,): monthly development noise (M3, ADR-0017)
         "finance": 16,  # key (safe_id,) or (round_id, firm_index): investors' answers (M4)
         "rival_spawn": 18,  # key (category_index,): founding rival startups (M5, 15.4)
-        "entrants": 20,  # key (entrant_index,): a scheduled entrant's people (M8, 18.7)
+        "entrants": 20,  # key (text_key(name),): a scheduled entrant's people (M8, 18.7; M67r-A)
         "macro": 21,  # key (indicator_index,), (99,) for downturns: indicators after 2025 (M10)
         "rival_region": 22,  # key (startup_id,): a rival startup's founding region (M9, 19.6)
         "supply": 26,  # key (good_index,): component indexes and shocks after 2025 (M12a, 22.4)
@@ -225,6 +225,22 @@ MAX_SEED: Final = _core.MAX_SEED
 NEGATIVE_TURN_BASE: Final = _core.NEGATIVE_TURN_BASE
 turn_key = _core.turn_key
 
+# M72 (review 12, R12-32; ADR-0024 amendment): a spawn key with a negative turn or key part is
+# packed so that it can meet no other. numpy packs each part into 32-bit words with no length
+# marker, so sim-core's NEGATIVE_TURN_BASE + |turn| (words [|turn|, 1]) made stream(-t, X, *k)
+# people_gen's stream(t, id(X), *k). Here every part of such a key is SIGNED_PART_BASE plus
+# 2|p| (plus 1 when negative): three words [2|p| + sign, high, 1], so its second word is 0 (from
+# the turn), which no key from 0 has (its second word is a stream id, from 1), and every part has
+# the same length. Keys from 0 at turns from 0 keep sim-core's derivation: a 2010 game is
+# unchanged. Raised for sim-core 0.7 (a length-prefixed derivation new starts opt into).
+SIGNED_PART_BASE: Final = 2**64  # tunable-exempt: derivation constant, never change it
+
+
+def signed_part(part: int) -> int:
+    """A turn or key part in a spawn key that has a negative one (M72)."""
+    return SIGNED_PART_BASE + 2 * abs(part) + (1 if part < 0 else 0)
+
+
 TEXT_KEY_BYTES: Final = 6  # tunable-exempt: derivation constant (48 bits), never change it
 
 
@@ -272,6 +288,6 @@ class RngFactory(_core.RngFactory):
         if turn >= 0 and (not key or min(key) >= 0):
             spawned = (turn, ids[name], *key)
         else:
-            spawned = (turn_key(turn), ids[name], *(turn_key(p) for p in key))
+            spawned = (signed_part(turn), ids[name], *(signed_part(p) for p in key))
         seq = np.random.SeedSequence(entropy=self._master_seed, spawn_key=spawned)
         return self.generator_type(np.random.PCG64(seq))

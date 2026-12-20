@@ -1,8 +1,9 @@
 # Scheduled entrants (docs/formulas.md 18.7, M8): named rival startups founded in their real
 # month, on every seed. Each is a 15.4 startup with a fixed name, personality, cash, staff
 # (people, the founder included, all generated at senior level on stream `entrants`) and
-# product. They do not count toward rivals.startup.max_alive. List order is the stream key:
-# append new entries and never reorder. listed_from (M14, formulas.md 28.1, optional): [year,
+# product. They do not count toward rivals.startup.max_alive. Each is keyed by its name (its
+# people's stream `entrants` and, from M72, its stored rival_key; a save from before M72 keeps
+# the list position it stored), so the list's order changes no draw. listed_from (M14, formulas.md 28.1, optional): [year,
 # month] the company is listed from, following history; private companies have no field.
 entrants:
   - { name: Square, year: 2010, month: 3, personality: aggressive, cash_cents: 1000000000, staff: 8, category: fintech, segments: [smb], listed_from: [2015, 11], early: [2009, 2] } # M50: founded February 2009 (R: Square's S-1); a 2010 game keeps March 2010
@@ -19,7 +20,7 @@ entrants:
   - { name: Groq, year: 2016, month: 9, personality: aggressive, cash_cents: 6000000000, staff: 10, category: chips_ai_accelerator, segments: [hyperscalers] }
   # M23a (39.3): a Chinese accelerator maker that can supply China under US controls: HiSilicon's
   # Ascend line (Ascend 310 announced October 2018, R; the team, cash and quality 55 A: a large
-  # chip group's unit launching a product behind NVIDIA's 80, not a startup). Appended: list order is the stream key.
+  # chip group's unit launching a product behind NVIDIA's 80, not a startup).
   - { name: Huawei Ascend, year: 2018, month: 10, personality: cost_leader, cash_cents: 200000000000, staff: 60, category: chips_ai_accelerator, segments: [hyperscalers], region: east_asia, quality: 55 }
   # M50 (ADR-0024, formulas.md 60.2): companies founded in 2008-2009, entering only a game begun
   # before them (a 2010 game never reaches their months, so it is unchanged). Months and first

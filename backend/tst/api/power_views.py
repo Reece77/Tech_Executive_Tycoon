@@ -24,6 +24,7 @@ from tst.api.schemas.power import (
     SitingOut,
 )
 from tst.loader import LoadedData
+from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import SimError
 from tst.sim.facilities.lifecycle import facility_name
@@ -62,6 +63,8 @@ def plant_out(state: GameState, p: Plant, b: Balance, d: GameData) -> PowerPlant
     site = state.facility(p.site_id) if p.site_id is not None else None
     m = p.month
     cf = plants.capacity_factor(t, f.region)
+    outage = p.outage_until if p.offline(state.turn) else None
+    expected = p.live_turn if p.live_turn is not None else max(f.ready_turn, state.turn)
     return PowerPlantOut(
         facility_id=p.facility_id,
         name=plants.plant_name(state, p, d),
@@ -76,7 +79,8 @@ def plant_out(state: GameState, p: Plant, b: Balance, d: GameData) -> PowerPlant
         status=_status(state, p),
         estimate_cents=p.estimate_cents,
         paid_cents=f.capex_paid_cents,
-        expected_turn=p.live_turn if p.live_turn is not None else max(f.ready_turn, state.turn),
+        expected_turn=expected,
+        expected_label=format_turn(expected),
         live_turn=p.live_turn,
         queue_lo_months=lo,
         queue_hi_months=hi,
@@ -85,9 +89,11 @@ def plant_out(state: GameState, p: Plant, b: Balance, d: GameData) -> PowerPlant
         mwh_year=p.mw * 8760 * cf,
         levelised_usd_mwh=plants.levelised(state, p.type, f.region, b, d),
         intensity=t.intensity_at(grid.year_of(state.turn)),
-        outage_until=p.outage_until if p.offline(state.turn) else None,
+        outage_until=outage,
+        outage_label=format_turn(outage) if outage is not None else None,
         month=PlantMonthOut(
             turn=m.turn,
+            turn_label=format_turn(m.turn),
             output_mwh=m.output_mwh,
             used_mwh=m.used_mwh,
             exported_mwh=m.exported_mwh,
@@ -144,6 +150,7 @@ def power_out(state: GameState, data: LoadedData) -> PowerScreenOut:
     history = [
         PowerMonthOut(
             turn=m.turn,
+            turn_label=format_turn(m.turn),
             region=m.region,
             demand_mwh=m.demand_mwh,
             plant_mwh=m.plant_mwh,
@@ -174,6 +181,8 @@ def power_out(state: GameState, data: LoadedData) -> PowerScreenOut:
             price_usd_mwh=p.price_cents / CENTS,
             start_turn=p.start_turn,
             end_turn=p.end_turn,
+            start_label=format_turn(p.start_turn),
+            end_label=format_turn(p.end_turn),
             status=p.status,
             used_mwh=p.used_mwh,
             paid_cents=p.paid_cents,
@@ -200,6 +209,7 @@ def power_out(state: GameState, data: LoadedData) -> PowerScreenOut:
                 region=q.region,
                 mw=q.mw,
                 joined_turn=q.joined_turn,
+                joined_label=format_turn(q.joined_turn),
                 lo_months=lo,
                 hi_months=hi,
                 connected_turn=q.connected_turn,
@@ -258,7 +268,12 @@ def power_out(state: GameState, data: LoadedData) -> PowerScreenOut:
         ppas=ppas,
         queue=queue,
         outages=[
-            GridOutageOut(turn=o.turn, region=o.region, region_label=d.region(o.region).label)
+            GridOutageOut(
+                turn=o.turn,
+                turn_label=format_turn(o.turn),
+                region=o.region,
+                region_label=d.region(o.region).label,
+            )
             for o in state.grid_outages
         ],
         plant_types=types,
@@ -351,6 +366,8 @@ def ppa_quote_out(
         forward_usd_mwh=q.forward_cents / CENTS,
         start_turn=q.start_turn,
         end_turn=q.end_turn,
+        start_label=format_turn(q.start_turn),
+        end_label=format_turn(q.end_turn),
         monthly_cents=q.monthly_cents,
         minimum_cents=q.minimum_cents,
     )

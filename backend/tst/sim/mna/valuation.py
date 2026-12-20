@@ -20,7 +20,7 @@ from tst.sim.mna import formulas as mf
 from tst.sim.mna.draws import fixed_draws
 from tst.sim.mna.models import RivalListing
 from tst.sim.people.models import FOUNDER_ROLE
-from tst.sim.rivals.models import ENTRANT_KEY, INCUMBENT_KEY, stream_key
+from tst.sim.rivals.models import INCUMBENT_KEY, entrant_of, stream_key
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     CompanyState,
@@ -47,8 +47,8 @@ def listed_from(company: CompanyState, data: GameData) -> tuple[int, int] | None
     key = company.rival_key
     if len(key) == 2 and key[0] == INCUMBENT_KEY and key[1] < len(data.incumbents):
         return data.incumbents[key[1]].listed_from
-    if len(key) == 2 and key[0] == ENTRANT_KEY and key[1] < len(data.entrants):
-        return data.entrants[key[1]].listed_from
+    if (entrant := entrant_of(key, data)) is not None:
+        return entrant.listed_from
     return None
 
 

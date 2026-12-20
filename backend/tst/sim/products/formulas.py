@@ -8,11 +8,11 @@ definitions in `tst.sim.scale`.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from typing import Literal
+from typing import Final, Literal
 
 from simcore.kernel import dmath
 
-from tst.sim.calendar import MONTHS_PER_YEAR
+from tst.sim.calendar import MONTHS_PER_YEAR, START_2008, start_turn_of
 from tst.sim.data_models import (
     SCORE_MAX,
     AppealWeights,
@@ -146,14 +146,20 @@ def seller_capacity(rate: float, contributions: Iterable[float]) -> float:
 # --- 11.4 Features --------------------------------------------------------------------------
 
 
+# M72: F_exp's run-back stops at the 2008 world's first month (the earliest M50 calibrated)
+RUN_BACK_FLOOR_TURN: Final = start_turn_of(START_2008)
+
+
 def expected_features(category: CategoryDef, turn: int) -> float:
     """F_exp(t) = F0 + dF x t. Before 2010 (M50, ADR-0024) the line would fall below zero, so
-    it runs back geometrically at 2010's own yearly ratio: F0 x (F0 / F_exp(12))^(-t / 12)."""
+    it runs back geometrically at 2010's own yearly ratio: F0 x (F0 / F_exp(12))^(-t / 12).
+    M72 (R12-16): the run-back holds at January 2008's value before it. Run back further it fell
+    to 0.2% of F0 by 2000, so every product of a 1995-2004 world scored 100 on features."""
     f0, df = category.features_at_start, category.features_per_month
     if turn >= 0:
         return f0 + df * turn
     ratio = f0 / (f0 + df * MONTHS_PER_YEAR)
-    return float(f0 * dmath.pow(ratio, -turn / MONTHS_PER_YEAR))
+    return float(f0 * dmath.pow(ratio, -max(turn, RUN_BACK_FLOOR_TURN) / MONTHS_PER_YEAR))
 
 
 def feature_score(points: float, category: CategoryDef, turn: int) -> float:

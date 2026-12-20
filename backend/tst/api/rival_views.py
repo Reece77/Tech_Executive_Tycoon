@@ -37,6 +37,7 @@ from tst.sim.people.models import PA_KEY
 from tst.sim.people.reveal import revealed_range
 from tst.sim.products import formulas as pf
 from tst.sim.products.models import SELLING
+from tst.sim.products.phases import shown_turn
 from tst.sim.rivals import formulas as rf
 from tst.sim.rivals.decisions import cash_months
 from tst.sim.rivals.models import PoachApproach, RivalMove
@@ -228,7 +229,7 @@ def rival_profile(
 ) -> RivalProfileOut:
     mine = player_segments(state)
     gd = data.game_data
-    turn = max(state.turn - 1, 0)
+    turn = shown_turn(state)  # M72 (R12-16): the month played, before 2010 too
     running = {
         (e.product_id, e.kind): e
         for e in state.rival_effects

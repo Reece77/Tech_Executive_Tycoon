@@ -9,7 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
+from tst.sim.data_models import EntrantDef, GameData
 from tst.sim.hidden import HIDDEN
+from tst.sim.rng import text_key
 
 type Function = Literal["builder", "seller", "marketer"]
 type EffectKind = Literal["feature_push", "quality_push", "brand_push", "cut_costs", "builder_left"]
@@ -95,6 +97,17 @@ VENTURE_KEY = 4  # tunable-exempt: rival_key tag of a player venture after the f
 HOLDING_KEY = 5  # tunable-exempt: rival_key tag of the player's holding company (M16, 31.2)
 SUBSIDIARY_KEY = 6  # tunable-exempt: rival_key tag of a subsidiary founded from scratch (M19, 35.1)
 CHAIN_KEY = 7  # tunable-exempt: rival_key tag of a chain company (M28, 41.1): (7, position)
+
+
+def entrant_of(key: tuple[int, ...], data: GameData) -> EntrantDef | None:
+    """The scheduled entrant a rival_key names (M72, B14): (ENTRANT_KEY, text_key(name)) from
+    M72; (ENTRANT_KEY, list position) in a save from before it (text keys are 48-bit, so far
+    above any position)."""
+    if len(key) != 2 or key[0] != ENTRANT_KEY:
+        return None
+    if key[1] < len(data.entrants):
+        return data.entrants[key[1]]
+    return next((e for e in data.entrants if text_key(e.name) == key[1]), None)
 
 
 def player_key(company_id: int, rival_key: tuple[int, ...]) -> tuple[int, ...]:

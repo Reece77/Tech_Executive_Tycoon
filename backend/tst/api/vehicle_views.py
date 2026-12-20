@@ -358,6 +358,7 @@ def car_out(state: GameState, p: Product, data: LoadedData) -> MyCarOut:
         history=[
             CarMonthOut(
                 turn=m.turn,
+                turn_label=format_turn(m.turn),
                 units=m.units,
                 software_cents=m.software_cents,
                 licence_cents=m.licence_cents,

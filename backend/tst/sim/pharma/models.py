@@ -119,7 +119,9 @@ class Drug:
     list_cents: int  # real US list price a patient-year
     support: float = 1.0
     launched_turn: int = 0
-    blocked_until: int = -1  # a recall stops shipments to here
+    # a recall stops shipments to here; None: never recalled (M72: -1 was "never", so a recall
+    # ending at turn -1 kept shipping, R12-37)
+    blocked_until: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

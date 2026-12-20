@@ -10130,6 +10130,11 @@ export interface components {
         CarMonthOut: {
             /** Turn */
             turn: number;
+            /**
+             * Turn Label
+             * @description The month, as the calendar shows it (M72)
+             */
+            turn_label: string;
             /** Units */
             units: number;
             /** Software Cents */
@@ -16115,6 +16120,11 @@ export interface components {
         GridOutageOut: {
             /** Turn */
             turn: number;
+            /**
+             * Turn Label
+             * @description The month, as the calendar shows it (M72)
+             */
+            turn_label: string;
             /** Region */
             region: string;
             /** Region Label */
@@ -22404,6 +22414,11 @@ export interface components {
         PlantMonthOut: {
             /** Turn */
             turn: number;
+            /**
+             * Turn Label
+             * @description The month, as the calendar shows it (M72)
+             */
+            turn_label: string;
             /** Output Mwh */
             output_mwh: number;
             /** Used Mwh */
@@ -22830,6 +22845,11 @@ export interface components {
         PowerMonthOut: {
             /** Turn */
             turn: number;
+            /**
+             * Turn Label
+             * @description The month, as the calendar shows it (M72)
+             */
+            turn_label: string;
             /** Region */
             region: string;
             /** Demand Mwh */
@@ -22914,6 +22934,11 @@ export interface components {
              * @description The month it is expected to generate (it slips)
              */
             expected_turn: number;
+            /**
+             * Expected Label
+             * @description expected_turn as a month (M72)
+             */
+            expected_label: string;
             /** Live Turn */
             live_turn: number | null;
             /** Queue Lo Months */
@@ -22938,6 +22963,11 @@ export interface components {
             intensity: number;
             /** Outage Until */
             outage_until: number | null;
+            /**
+             * Outage Label
+             * @description outage_until as a month (M72)
+             */
+            outage_label: string | null;
             month: components["schemas"]["PlantMonthOut"] | null;
         };
         /** PowerRegionOut */
@@ -23095,6 +23125,16 @@ export interface components {
             start_turn: number;
             /** End Turn */
             end_turn: number;
+            /**
+             * Start Label
+             * @description start_turn as a month (M72)
+             */
+            start_label: string;
+            /**
+             * End Label
+             * @description end_turn as a month (M72)
+             */
+            end_label: string;
             /** Status */
             status: string;
             /** Used Mwh */
@@ -23122,6 +23162,16 @@ export interface components {
             start_turn: number;
             /** End Turn */
             end_turn: number;
+            /**
+             * Start Label
+             * @description start_turn as a month (M72)
+             */
+            start_label: string;
+            /**
+             * End Label
+             * @description end_turn as a month (M72)
+             */
+            end_label: string;
             /** Monthly Cents */
             monthly_cents: number;
             /** Minimum Cents */
@@ -24232,6 +24282,11 @@ export interface components {
             mw: number;
             /** Joined Turn */
             joined_turn: number;
+            /**
+             * Joined Label
+             * @description joined_turn as a month (M72)
+             */
+            joined_label: string;
             /** Lo Months */
             lo_months: number;
             /** Hi Months */

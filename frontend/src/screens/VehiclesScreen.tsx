@@ -14,7 +14,6 @@ import { MoneyCell, NumberCell, PercentCell, RatioCell } from '../components/Cel
 import { ScreenPage } from '../components/ScreenPage';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
-import { turnLabel } from '../hooks/power';
 import {
   useBuildCellPlant,
   useBuildCharging,
@@ -625,7 +624,7 @@ function CarBody({ saveId, car, v }: { saveId: string; car: MyCar; v: Vehicles }
               .slice(-6)
               .map(
                 (h) =>
-                  `${turnLabel(h.turn)} ${formatCount(h.units)} cars, ${formatMoneyShort(h.software_cents)} software`,
+                  `${h.turn_label} ${formatCount(h.units)} cars, ${formatMoneyShort(h.software_cents)} software`,
               )
               .join('; ')}
           </p>
