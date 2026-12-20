@@ -24,7 +24,7 @@ from tst.sim.calendar import TURN_ZERO, turn_to_ym
 from tst.sim.data_models import Balance, GameData, WageHistory
 
 ECONOMY_REGION = "north_america"  # the bands' region (roles.yaml: North America = 1.0x)
-BAND_STEP_CENTS = 10_000  # tunable-exempt: display rounding to whole $100s, as roles.yaml writes bands
+BAND_STEP_CENTS = 10_000  # tunable-exempt: display rounding to whole $100s, as in roles.yaml
 
 
 def growth_after_history(balance: Balance) -> Fraction:
