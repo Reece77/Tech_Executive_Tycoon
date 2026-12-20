@@ -1,4 +1,4 @@
-"""M71 sub-task 5 (review 12 item 16; playtest 7 bug 15): "pt-bank › Financial services › Apply
+"""M71 sub-task 5 (review 12 item 16; playtest 7 bug 15): "pt-bank > Financial services > Apply
 for a charter, then Use a partner bank: HTTP 400 'the company already has a bank or a partner
 there'", though Bank offers a partner "while one is decided". A partner now runs while the
 charter is decided and ends when it comes, as one taken before applying does."""
