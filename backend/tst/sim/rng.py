@@ -28,16 +28,16 @@ OWN_ROWS: Final = MappingProxyType(
         "market": 4,
         "rivals": 5,
         "product_dev": 15,  # key (product_id,): monthly development noise (M3, ADR-0017)
-        "finance": 16,  # key (safe_id,) or (round_id, firm_index): investors' answers (M4)
-        "rival_spawn": 18,  # key (category_index,): founding rival startups (M5, 15.4)
-        "entrants": 20,  # key (text_key(name),): a scheduled entrant's people (M8, 18.7; M67r-A)
-        "macro": 21,  # key (indicator_index,), (99,) for downturns: indicators after 2025 (M10)
+        "finance": 16,  # key (safe_id,) or (round_id, text_key(firm)): investors' answers (M4)
+        "rival_spawn": 18,  # key (text_key(category),): founding rival startups (M5, 15.4)
+        "entrants": 20,  # key (text_key(entrant name),): a scheduled entrant's people (M8, 18.7)
+        "macro": 21,  # key (text_key(indicator),), downturns (text_key("downturn"),) (M10)
         "rival_region": 22,  # key (startup_id,): a rival startup's founding region (M9, 19.6)
-        "supply": 26,  # key (good_index,): component indexes and shocks after 2025 (M12a, 22.4)
+        "supply": 26,  # key (text_key(good),): component indexes and shocks after 2025 (M12a)
         "facility": 27,  # key (facility_id,): data-centre outages (M12a, 22.5)
         "research": 23,  # key (project_id,): breakthroughs and dead ends (M11, 21.3)
         "rival_research": 24,  # key (*rival key,): a researching rival's breakthroughs (M11, 21.6)
-        "lead_reveal": 25,  # key (observer, company_id, domain_index): a lead range's offset (M11)
+        "lead_reveal": 25,  # key (observer, company_id, text_key(domain)): a lead's offset (M11)
         "manufacturing": 30,  # key (facility_id,): assembly-plant yield noise (M12b, 26.2)
         "era_window": 31,  # key (era_index,): a future era's scheduled month, turn 0 (M12b, 26.4)
         "ipo": 33,  # key (company_id,): an IPO's book demand at pricing (M13, 25.2)
@@ -56,13 +56,13 @@ OWN_ROWS: Final = MappingProxyType(
         # stake purchases' price impact, minority complaints, board reviews (M16, 31)
         "group": 45,
         "founder_life": 46,  # key (company_id,): scandal draws (M24, 32.5)
-        # key (0, good_index) for a commodity, (1, region_index) for power: prices after 2025
-        # and shocks; (2, offtake_id) for a supplier's breach draw (M17, 33.1, 33.3, 33.5)
+        # key (0, text_key(good)) for a commodity, (1, text_key(region)) for power: prices after
+        # 2025 and shocks; (2, offtake_id) for a supplier's breach draw (M17, 33.1, 33.3, 33.5)
         "commodity": 47,
-        # key (region index, block index[, tag]): hidden deposits at game start (M18, 34.1)
+        # key (text_key(region), block index[, tag]): hidden deposits at game start (M18, 34.1)
         "geology": 48,
         # key (tag, ...): desk studies (0, study), surveys (1, project), sampling (2, project),
-        # holes (3, region index, block index, hole), estimates (4, project), studies
+        # holes (3, text_key(region), block index, hole), estimates (4, project), studies
         # (5, project, level), permits (6, project), protests (7, project), sales (8, project),
         # minor events (9, project) (M18, 34.2-34.3)
         "exploration": 49,
@@ -72,7 +72,7 @@ OWN_ROWS: Final = MappingProxyType(
         # key (facility id, tag[, ...]): a mine's construction months (0), overrun (1), grade
         # noise (2), accident (3), choices' draws (4) (M19, 35.2-35.4); refining 51 is M20's
         "mining": 50,
-        # key (region index,): after 2025, nationalization and export-ban events, one
+        # key (text_key(region),): after 2025, nationalization and export-ban events, one
         # generator a region a month drawing a uniform per commodity, then kind and months
         # (M19, 35.4)
         "region_risk": 52,
@@ -81,8 +81,8 @@ OWN_ROWS: Final = MappingProxyType(
         # (M26, 37.2-37.4)
         "personal": 53,
         # key: (0, facility id) a fab's capex overrun, (1, facility id) its yield noise, and at
-        # turn 0 (2, j) future node j's price and capital draws, (3, foundry index, generation)
-        # a rival foundry's lag to a node after 2025, (4, foundry index, year) its capacity
+        # turn 0 (2, text_key(node)) a future node's price and capital, (3, text_key(foundry),
+        # text_key(node)) a rival foundry's lag to it, (4, text_key(foundry)) its yearly capacity
         # growth that year (M21, 38.1-38.3)
         "fab": 54,
         # key (0,): the month's tension draws after 2025 (a normal, then escalation, détente
@@ -96,42 +96,47 @@ OWN_ROWS: Final = MappingProxyType(
         # development; (founder_id, 2) a health step-back; (founder_id, 3, n) an action's draw
         "family": 59,
         "platforms": 58,  # M31 (formulas.md 44): developers, gatekeepers, rivals, standards
-        # M32 (formulas.md 46): (0, region_index) grid outages and the seeded carbon, intensity
+        # M32 (formulas.md 46): (0, text_key(region), tag) grid outages and the carbon, intensity
         # and queue path; (1, facility) a plant's overrun and forced outages; (2, entry) a queued
-        # project's connection; (3, type_index) the game-wide learning and SMR-era draws
+        # project's connection; (3, text_key(plant type)) the learning and SMR-era draws; (4,
+        # text_key(chain company)) a rival producer's December plant decision
         "power": 60,
-        "regulation": 62,  # M34 (formulas.md 48): investigations and their outcomes
-        # M33 (formulas.md 47): (0, generation index) the quarter's allocation jitter;
-        # (1, company id, stage index, attempt) a programme's draws and overrun; (2, foundry
-        # index) a Chinese foundry's own EUV-class tools' month
+        # M34 (formulas.md 48): (0, text_key(regulator), *company key) investigations opening; (1,
+        # case id, k) a case; (2, order id, k) an appeal; (3, text_key(regulator), year) strictness
+        "regulation": 62,
+        # M33 (formulas.md 47): (0, text_key(generation)) the quarter's allocation jitter;
+        # (1, company id, stage index, attempt) a programme's draws and overrun; (2,
+        # text_key(foundry)) a Chinese foundry's own EUV-class tools' month
         "equipment": 61,
-        # M38 (formulas.md 49): (0, region_index) a region's EV-share speed and its approvals
-        # after 2025, (0, n_regions) the game-wide learning rate; (1, product_id) autonomy
-        # incidents; (2, facility) a cell plant's overrun and yield; (3, rival key) rival refreshes
+        # M38 (formulas.md 49): (0, text_key(region)[, text_key(level)]) a region's EV-share
+        # speed and approvals, (0, text_key("learning_rate")) the learning rate; (1, product_id,
+        # text_key(region)) autonomy incidents; (2, facility) a cell plant's overrun and yield;
+        # (3, rival key) rival refreshes
         "vehicles": 63,
         # M41 (formulas.md 50): (0, study_id) a study's result; (1, submission_id) a review's
         # length and outcome; (2, facility or company) inspections and recalls; (3, product_id)
-        # post-market signals; (4, regulator index) seeded review drift after 2025
+        # post-market signals; (4, text_key(health regulator)) seeded review drift after 2025
         "medical": 64,
         # M37 (formulas.md 52): (0, series, *key) a data series' seeded continuation past its
         # last entry; (1, *rival key, year) a rival leader's retirement and successor; (2,
         # person_id, year) a founder's or family member's mortality; (3, category, year) entrants
         "dynasty": 65,
-        # M39 (formulas.md 53): (0, region_index, year) installations' growth after 2025 and
-        # (0, n_regions) the home humanoid window; (1, zone_id, city_index) a zone's incidents;
-        # (2, region_index, zone_id) a zone's permit decision; (3, operator_index) rival entries
+        # M39 (formulas.md 53): (0, text_key(region), year) installations' growth after 2025, (0,
+        # text_key("home_window")) the home humanoid window; (1, zone_id, text_key(city)) a zone's
+        # incidents; (2, text_key(region), zone_id) a permit; (3, text_key(operator)) rival entries
         "robotics": 66,
         # M42 (formulas.md 55): (0, programme_id) a molecule's hidden efficacy and safety; (1,
-        # programme_id, stage, attempt) a readout; (2, review_id, k) a review; (3, programme_id,
-        # region_index) generic entry; (4, rival, year) rivals' pipelines; (5, year) seeded rules;
-        # (6, year, k) assets for licence; (7, kind, id, k) inspections and recalls; (8, id,
-        # region) an HTA's length
+        # programme_id, stage, attempt) a readout; (2, review_id, k) a review, (2, review_id, 3,
+        # text_key(region)) a reliance; (3, ...) reserved; (4, rival, year) rivals' pipelines;
+        # (5, year) seeded rules; (6, year, k) assets for licence; (7, kind, id, k) inspections
+        # and recalls; (8, id, text_key(region)) an HTA's length
         "pharma": 67,
         # M40 (formulas.md 56): (0, year) rivals' growth and (0, 0) the debris month; (1, product,
-        # flight) a flight's failure, (1, 0, constellation, n) a bought launch's; (2, region_index,
-        # company) a licence decision; (3, ...) a grounding's length and an event's answer
+        # flight) a flight's failure, (1, 0, constellation, n) a bought launch's; (2,
+        # text_key(region), company) a licence decision; (3, ...) a grounding's length and an
+        # event's answer
         "space": 68,
-        # M44 (formulas.md 57): (0, government_index, year) seeded budgets and tenders; (1,
+        # M44 (formulas.md 57): (0, text_key(government), year) seeded budgets and tenders; (1,
         # tender_id, round) rivals' bids, award tie-breaks and protests; (2, person_id) a staff
         # clearance, (2, 0, facility_id) a facility's; (3, contract_id, month) overruns and task
         # orders; (4, company_id, turn) staff reactions
@@ -139,8 +144,8 @@ OWN_ROWS: Final = MappingProxyType(
         # M47 (formulas.md 58.2): (kind index, *deal key) a counterpart's hidden zone, patience,
         # priorities, openness and revealed-range offsets, drawn at the month the talks open
         "negotiation": 70,
-        # M48 (formulas.md 59): (kind index, meeting turn) speakers' hidden priorities,
-        # receptiveness, askers and an investor day's investors; (call index, 0, analyst index)
+        # M48 (formulas.md 59): (text_key(kind), meeting turn) speakers' hidden priorities,
+        # receptiveness, askers and an investor day's investors; (text_key("call"), 0, analyst)
         # at the listing month, an analyst's name and focus
         "meetings": 71,
         # M49 (formulas.md 61): (kind index, subject id, turn) a journalist's or person's
@@ -164,7 +169,7 @@ OWN_ROWS: Final = MappingProxyType(
         "fx": 75,
         # M55 (formulas.md 65): (0, title id) a title's audience at release (never stored before
         # it); (1, person id, title id, n) a lead's reaction to the title's n-th overrule, cut or
-        # move; (2, region index, year) seeded strikes and divest-or-ban laws after 2025; (3, 0,
+        # move; (2, text_key(region), year) seeded strikes and divest-or-ban laws after 2025; (3, 0,
         # year) a format era's arrival, (3, 1, year) a console generation's, (3, 2, year, ...)
         # yearly growth; (4, year, n) the n-th creative lead on offer that year (the person, then
         # creative, vision and the hidden ego and loyalty)

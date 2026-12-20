@@ -143,7 +143,8 @@ def cash_out_runs(
 # --- Sub-task 6: the 1995 founder's scripts (60.11) --------------------------------------------
 
 # A 1995 founder builds in a market open in 1995: B2B software (v1's first product) waits for
-# the Hosted software era (March 1999). Security for the new web, then v1's developer tools.
+# the Hosted software era (March 1999). It builds v1's developer tools for small and mid-size
+# buyers (Sitecraft).
 WEB_FIRST: Final = ("Sitecraft", "dev_tools", ("smb", "mid_market"))
 # the boom's rounds, larger than steady's ($1.5M seed, $6M A): $3M seed, $10M A, $25M B, $60M C
 BOOM_ROUNDS: Final = {

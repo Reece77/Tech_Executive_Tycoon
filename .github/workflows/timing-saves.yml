@@ -1,14 +1,11 @@
 # M60: the two late v6 saves `check (timing)` times (tests/integration/test_m60_perf.py), an hour
-# each to build, so the check never builds them: this workflow builds them after each push to
-# main (and on demand, for a branch) and keeps each in the Actions cache, keyed by the commit;
-# `check (timing)` restores the newest for its branch or main. The engine is deterministic and
-# migrations bring an older save up to date, so a save built a few commits back times the same
-# world. docs/ci.md.
+# each to build. M71r-B (review 12 item 27): `check.yml`'s `timing save (N)` jobs now build them
+# on a cache miss, keyed on what builds them, so this workflow is on demand only: run it on a
+# branch to have the saves cached before pushing again (a branch reads its own and main's
+# caches). docs/ci.md.
 name: timing-saves
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +27,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # M71r-B: the saves' key, from the checkout before anything runs. A key evaluated after the
+      # build hashed the __pycache__ files Python wrote under backend/tst, so the save was kept
+      # under a key no lookup asks for (check run 50559224686).
+      - name: The saves' key
+        id: key
+        run: echo "hash=${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py', '!**/__pycache__/**') }}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,4 +53,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /tmp/tst-timing/m60_${{ matrix.save }}.tst.sqlite
-          key: timing-save-${{ matrix.save }}-${{ github.sha }}
+          key: timing-save-${{ matrix.save }}-${{ steps.key.outputs.hash }}

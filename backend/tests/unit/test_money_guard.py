@@ -19,12 +19,81 @@ from tests.money_guard import Hit, scan
 DEFERRED: dict[tuple[str, str], str] = {}
 
 
+# M71r-B (review 12 R12-43): the lines the widened scan (generator draws as floats; salary,
+# proceeds, equity, gain, capital as money names) found, triaged by reading each: none posts or
+# stores a float amount. Each is a category from tests/money_guard.py's list and why. Kept here,
+# not as `# money-exact:` comments, because M71r-B edits no game code; a lane that touches one
+# of these lines annotates it in place and removes it here (the last test keeps the list current).
+TRIAGED: dict[tuple[str, str], str] = {
+    (
+        "dynasty/nodes.py",
+        "gain = 1 + (first_gain - 1) * dmath.pow(nr.density_decay, j)",
+    ): "ratio: a node's density gain factor, not money",
+    (
+        "fabs/market.py",
+        "return capital * mid_c, wafer * mid_w",
+    ): "rate: capital per wafer-per-year, a planning estimate in float cents",
+    (
+        "fabs/nodes.py",
+        "capital[fut.key] = capital[prev] * _lerp(",
+    ): "rate: capital per wafer-per-year (float cents, nodes.py:42) x a multiplier",
+    (
+        "fabs/nodes.py",
+        "capital[step.key] = capital[prev] * step.capital_mult",
+    ): "rate: capital per wafer-per-year (float cents, nodes.py:42) x a multiplier",
+    (
+        "group/conglomerate.py",
+        "return self.operating_profit / self.capital_employed",
+    ): "ratio: return on capital employed, a ratio",
+    (
+        "hiring/formulas.py",
+        "w_eq = offer.w_equity * (",
+    ): "ratio: an offer's weights times a ratio to the asking terms; a score",
+    (
+        "hiring/formulas.py",
+        "offer.w_salary * (ratio - 1)",
+    ): "ratio: an offer's weights times a ratio to the asking terms; a score",
+    (
+        "org/pitches.py",
+        "score=room * b.pitch.record_months * min(1.0, gain * rnd.cap_per_point),",
+    ): "ratio: a pitch's score from a quality gain, not money",
+    (
+        "people/mentoring.py",
+        "return 1 + m.gain * q * r if r >= 0 else 1 + m.clash * r",
+    ): "ratio: a mentee's growth multiplier",
+    (
+        "products/phases.py",
+        "gained = output * team.gain_mult  # CPO (18.3), tech factor (21.2)",
+    ): "ratio: feature points gained (output x gain_mult)",
+    (
+        "research/estimates.py",
+        "net = gain - (lead + gain) * balance.rnd.decay",
+    ): "ratio: research lead points gained and decayed",
+    (
+        "rivals/formulas.py",
+        "return clamp01(gain / need.poach_gain) if has_target else 0.0",
+    ): "ratio: a poaching score from attribute gain and a salary-weight ratio",
+    (
+        "rivals/formulas.py",
+        "pb.salary_weight * (ratio - 1)",
+    ): "ratio: a poaching score from attribute gain and a salary-weight ratio",
+    (
+        "talent/training.py",
+        "return gain * (1 + tb.centre_gain) if centre_live(state, company_id, balance) else gain",
+    ): "ratio: an attribute gain from a course, not money",
+    (
+        "talent/training.py",
+        "step = c.gain / months * room(person, role, balance)",
+    ): "ratio: an attribute gain from a course, not money",
+}
+
+
 def _key(h: Hit) -> tuple[str, str]:
     return (h.path, h.code)
 
 
 def test_no_float_money_arithmetic_in_the_sim() -> None:
-    new = [str(h) for h in scan() if _key(h) not in DEFERRED]
+    new = [str(h) for h in scan() if _key(h) not in DEFERRED and _key(h) not in TRIAGED]
     assert new == [], "float arithmetic on money (see tests/money_guard.py):\n" + "\n".join(new)
 
 
@@ -32,6 +101,31 @@ def test_every_deferred_line_is_still_there() -> None:
     """A deferred line that has been fixed (or moved) leaves the list: keep it current."""
     found = {_key(h) for h in scan()}
     assert set(DEFERRED) <= found, set(DEFERRED) - found
+    assert set(TRIAGED) <= found, set(TRIAGED) - found
+
+
+WIDER = """
+def f(price_cents: int, gen, salary: int, proceeds: int, equity: int, gain: int, capital: int):
+    a = round(price_cents * gen.normal(1.0, 0.1))  # flag
+    b = round(price_cents * gen.uniform(0.9, 1.1))  # flag
+    c = round(salary * 1.05)  # flag
+    d = proceeds / 3  # flag
+    e = round(equity * 0.2)  # flag
+    g = round(gain * 0.5)  # flag
+    h = round(capital * 0.07)  # flag
+    k = price_cents * gen.integers(1, 4)
+    m = salary * gen.poisson(2)
+"""
+
+
+def test_the_scan_reads_draws_and_the_wider_money_names(tmp_path: Path) -> None:
+    """Review 12 R12-43: a numpy draw not wrapped in float() and money under five more names
+    passed."""
+    pkg = tmp_path / "sim"
+    pkg.mkdir()
+    (pkg / "wider.py").write_text(WIDER, encoding="utf-8")
+    flagged = [i + 1 for i, line in enumerate(WIDER.splitlines()) if line.endswith("# flag")]
+    assert [h.line for h in scan(pkg)] == flagged
 
 
 SNIPPET = """

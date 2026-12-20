@@ -74,6 +74,41 @@ ALIASES = frozenset(
         "budgets",
         "balance",
         "balances",
+        # M71r-B (review 12 R12-43): money the scan read as plain numbers
+        "salary",
+        "salaries",
+        "proceeds",
+        "equity",
+        "gain",
+        "gains",
+        "capital",
+    }
+)
+# M71r-B (review 12 R12-43): a generator's float draws (`price_cents * gen.normal(...)` passed
+# unless wrapped in float()); integer draws (`integers`, `poisson`, `binomial`, `choice`) are not
+DRAW_FLOATS = frozenset(
+    {
+        "normal",
+        "standard_normal",
+        "random",
+        "uniform",
+        "lognormal",
+        "beta",
+        "gamma",
+        "exponential",
+        "triangular",
+        "standard_t",
+        "chisquare",
+        "weibull",
+        "pareto",
+        "laplace",
+        "logistic",
+        "gumbel",
+        "vonmises",
+        "rayleigh",
+        "wald",
+        "f",
+        "power",
     }
 )
 FLOAT_ITERS = frozenset({"items", "values"})  # a float mapping's iteration yields floats
@@ -185,6 +220,8 @@ class _Scan:
                     return True
                 if isinstance(func, ast.Attribute) and _name(func.value) == "math":
                     return func.attr in MATH
+                if isinstance(func, ast.Attribute) and func.attr in DRAW_FLOATS:
+                    return True  # gen.normal(...), self.rng.uniform(...)
                 if isinstance(func, ast.Attribute) and func.attr == "get":
                     return self.floaty(func.value)  # shares.get(account, 0.0)
                 if name in ("min", "max", "abs", "sum"):

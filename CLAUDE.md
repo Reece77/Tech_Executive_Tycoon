@@ -98,7 +98,7 @@ make check-fast  # the same without the golden tests, for local iteration only
 make dev       # run API and front end together
 ```
 
-CI runs the same tests split across runners (M59): `check` as four shards plus `check (timing)` alone, `e2e` as four shards, each behind a summary job of that name; e2e fixture saves are cached. When the shard guard (`tests/unit/test_ci_shards.py`) warns, rebalance as `docs/ci.md` says; never lengthen a job's limit.
+CI runs the same tests split across runners (M59): `check` as twelve shards plus `check (timing)` alone (which fails, never skips, without this engine's two late saves; the `timing save` jobs build them when the engine changes), `e2e` as four shards, each behind a summary job of that name; e2e fixture saves are cached. When the shard guard (`tests/unit/test_ci_shards.py`) warns, rebalance as `docs/ci.md` says; never lengthen a job's limit.
 
 ## 6. Definition of done (every task)
 
@@ -114,14 +114,14 @@ CI runs the same tests split across runners (M59): `check` as four shards plus `
 
 ### Merging (from 2026-10-27, Reece's decision; pull-request route from 2026-11-03)
 
-`main` is protected: changes arrive only through a pull request whose required checks, the summary jobs `check` (four `check (shard N/4)` jobs and `check (timing)`) and `e2e` (four `e2e (shard N/4)` jobs), pass on a branch that is up to date with `main` (M59, `docs/ci.md`). When every box above is ticked, `make e2e` passes, and the `check` run on your pushed branch is green:
+`main` is protected: changes arrive only through a pull request whose required checks, the summary jobs `check` (twelve `check (shard N/12)` jobs, the `timing save` jobs and `check (timing)`) and `e2e` (four `e2e (shard N/4)` jobs), pass on a branch that is up to date with `main` (M59, `docs/ci.md`). When every box above is ticked, `make e2e` passes, and the `check` run on your pushed branch is green:
 
 1. Merge `main` into your branch if it has moved (resolve `CHANGELOG.md` conflicts by keeping both sides' lines), push, and wait for `check` to go green again.
 2. Open a pull request into `main` and merge it with a **merge commit** (not squash or rebase). The merge commit's message ends with the trailer `Milestone-Tag: mX-done` (the milestone id). Wait for the `check` run on `main` to go green. If it fails, fix it at once through another pull request (that fix's merge commit carries the trailer instead).
-3. The `tag-milestone` workflow tags the commit: when `check` succeeds on `main` and the head commit has a `Milestone-Tag:` trailer whose tag doesn't exist yet, it creates and pushes that tag. Confirm the tag appeared (`git ls-remote --tags origin mX-done`). Cloud sessions cannot push tags themselves (HTTP 403).
+3. The `tag-milestone` workflow tags the commit: when `check`, `e2e` and `determinism`'s `compare` have each succeeded on the first attempt of a push run on that exact commit of `main` (M71r-B, review 12 ruling 9; a re-run never counts) and the head commit has a `Milestone-Tag:` trailer whose tag doesn't exist yet, it creates and pushes that tag. Confirm the tag appeared (`git ls-remote --tags origin mX-done`). Cloud sessions cannot push tags themselves (HTTP 403).
 4. If the instructions name a next brief, start it on a new branch from the updated `main`; otherwise stop and report.
 
-Never force-push, rewrite `main`'s history, or merge with a red check (`check` and, from 2026-11-08, `e2e`). The product manager reviews after the merge and sends any fixes as a follow-up brief.
+Never force-push, rewrite `main`'s history, or merge with a red check (`check` and, from 2026-11-08, `e2e`). Never re-run a failed check to get green: a re-run's success tags nothing; fix the cause and push. The product manager reviews after the merge and sends any fixes as a follow-up brief.
 
 ## 7. Conventions
 
