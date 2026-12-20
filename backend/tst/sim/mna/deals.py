@@ -20,10 +20,10 @@ from tst.sim.errors import MnaRuleError
 from tst.sim.ledger import (
     CASH,
     COMMON_EQUITY,
+    DISPOSAL,
     GENERAL_ADMIN,
     GOODWILL,
     INVESTMENT_SUBSIDIARIES,
-    OTHER_INCOME,
     LedgerBalances,
     LedgerEntry,
     account_balance,
@@ -671,7 +671,8 @@ def closing_entries(
     price goes out (cash, new shares), and goodwill = price - their sum (the book equity).
     Brand: the target keeps its books; the acquirer holds its book equity in 1810 plus
     goodwill. Either way each entry balances. A price below the book equity books the
-    difference as a bargain-purchase gain (4900), never negative goodwill (M67r-A)."""
+    difference as a bargain-purchase gain (4930, non-operating: M71r-A), never negative
+    goodwill (M67r-A)."""
     target, acquirer = deal.target_id, deal.acquirer_id
     name = state.company(target).name
     lines = net_assets(balances, target, data)
@@ -680,7 +681,8 @@ def closing_entries(
     stock_part = deal.price_cents - cash_part
     paid = [ledger_line(CASH, -cash_part), ledger_line(COMMON_EQUITY, -stock_part)]
     goodwill = ledger_line(GOODWILL, mf.goodwill_cents(deal.price_cents, equity))
-    gain = ledger_line(OTHER_INCOME, -mf.bargain_gain_cents(deal.price_cents, equity))
+    # M71r-A (review 12 A10): below the operating result, never revenue (4930, NON_OPERATING)
+    gain = ledger_line(DISPOSAL, -mf.bargain_gain_cents(deal.price_cents, equity))
     if deal.mode == "brand":
         acquired = [ledger_line(INVESTMENT_SUBSIDIARIES, equity)]
     else:

@@ -26,6 +26,7 @@ from tst.sim.state import (
     CompanyState,
     GameState,
     group_listing,
+    owner_at,
     public_of,
     rival_listing,
     with_rival_listing,
@@ -65,6 +66,8 @@ def is_listed(state: GameState, company_id: int, data: GameData) -> bool:
         return company.alive
     if company.parent_id is not None or not company.alive:
         return False
+    if owner_at(state, company_id) is not None:  # M71r-A (review 12 A12): bought whole by a
+        return False  # world group (41.3): delisted, its outside holders paid at the price
     since = listed_from(company, data)
     if since is None:
         return False
