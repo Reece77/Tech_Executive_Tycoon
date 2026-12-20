@@ -5,45 +5,56 @@ everything that leaves the engine and assert it is byte-identical. Its arms come
 `hidden_names()`, so a field marked hidden later (`tst.sim.hidden.HIDDEN`) is covered without
 editing this file.
 
-**The save.** A new game (seed 3, `ex_big_tech_founders`) moved to January 2027, where M62's
-rivals' strategies are live, and planted with what the review's leaks needed (each a hidden
-value's carrier): three employees with career records (ambitions, stated wishes, a renewal due),
-true relationship values between them (chemistry) and a mentor pair; Dell's relation score with
-the player and an observed hostile move; one poaching approach the person told of and one they
-did not (with the rivals' poach moves); a signed creative lead; a raise request; interviewed
-hire and poach candidates. Then one month is played through the API, so month-end records
-(reasons, inbox items, texts) exist, and a renewal talk and a one-to-one are left open (their
-stored hidden records are arms too).
+**The save.** A new game (seed 3, `ex_big_tech_founders`) moved to December 2026 (`LATE`, M71r-A),
+where M62's rivals' strategies are live, and planted with what the reviews' leaks needed (each a
+hidden value's carrier): three employees with career records (ambitions, stated wishes, a renewal
+due), true relationship values between them (chemistry) and a mentor pair; Dell's relation score
+with the player and an observed hostile move; one poaching approach the person told of and one
+they did not (with the rivals' poach moves; made in January 2027, so answered after the played
+month), a and b at a high morale; a signed creative lead; a raise request; interviewed
+hire and poach candidates; and, from M71r-A (review 12 ruling 2, `carriers.plant_carriers`),
+every other system that stores a marked field: products in four categories, board seats, a
+listing with analysts and guidance, a target file and a deal in review, an open round with a
+term sheet, an offtake, exploration projects, a mine and a power plant, a litho programme,
+pharma trials, reviews and assessments, a zone, a medical design, submission and coverage, and a
+regulation case and order. Then one month is played through the API (January 2027: the board
+meets and the earnings call is held), so month-end records (reasons, inbox items, texts) exist;
+a leaver is fired; and a renewal talk, a one-to-one, a board meeting and an earnings call are
+left open (their stored hidden records are arms too).
 
 **An arm.** One (dataclass, hidden field) pair and an instance of it in the save (`SELECT`
 names the planted one where the review's leak sits; otherwise the first by id). The field is
-moved by `vary` (a small step, so a shown label or band is the same unless the field leaks
-exactly; ambitions swapped for kinds the reservation reads differently; loyalty moved two
-points with each observer's reveal offset moved to keep the shown range, `_vary_trait`),
-written to a copy of the save, and compared with the unvaried copy on:
+moved by `vary`: a large step (ruling 2: a share reflected, an amount scaled, a month moved by
+`TURN_STEP`, a choice swapped for another kind; loyalty moved with each observer's reveal offset
+moved to keep the shown range, `_vary_trait`), so a shown label or band moves if the field
+leaks at all. The varied value is written to a copy of the save and compared with the unvaried
+copy on:
 
 - **routes:** every GET route of the API (path parameters filled from the save, the arm's own
-  entity first), status and body;
+  entity first; an unfilled parameter fails; optional query strings added), status and body;
+  `test_every_route_answers` fails on a route that does not answer 200 (`NOT_OK` excepted);
 - **conversations:** opening each conversation the save supports (contract renewals, a raise,
-  counters, a hire and a poach for the planted people, retention talks, one-to-ones, a bid for
-  Dell, a board meeting), each on the save as it was: its opening (or refusal), its view and
-  its Skip;
+  counters, a hire and a poach for the planted people, retention talks, one-to-ones, bids for
+  Dell and the target, a board meeting, an earnings call), each on the save as it was: its
+  opening (or refusal), its view and its Skip;
 - **actions:** every action kind in `ACTION_TYPES`, built from the save's ids, applied to the
   varied state: the refusal message, or the inbox lines it writes;
 - **prompts:** every event and text the save writes, and every conversation prompt above, in
   mock mode (the prompts the adapter receives) and in template mode (the words shown);
-- **the CLI:** its read-only commands on people, rivals and their moves (review 11 item 39).
+- **the CLI:** its read-only commands on people, rivals and their moves (review 11 item 39);
+- **the month (R12-03):** one month played from both copies under the same seed (blocking
+  events answered first), then routes, actions, prompts and the CLI again with numbers masked:
+  a phase that writes a hidden value into words, keys or labels is caught. `OUTCOMES` lists the
+  arms whose hidden value decides a public event that month, by design.
 
 An entity arm (`ENTITY_ARMS`) removes a hidden record whole: the untold approach, whose
-existence is the hidden value.
+existence is the hidden value. `PUBLIC_INPUTS` lists the fields that are shown inputs by
+design since M67r-B (a talk's public zone), each with its reason.
 
-The comparison is immediate: a month played after the change would legitimately differ
-(hidden values drive outcomes); what the month writes is compared through the actions'
-inbox lines and the save's month-end records, which the base month wrote from the same
-planted state (decision recorded in the brief).
-
-Arms with no instance in the save are listed in `NOT_PLANTED` with the per-feature test that
-covers them; `test_every_hidden_field_has_an_arm` fails on a marked field in neither."""
+Every marked field is planted (ruling 2): `NOT_PLANTED` holds only fields never stored in a
+save (at most `MAX_NOT_PLANTED`), and `test_every_hidden_field_has_an_arm` fails on a marked
+field in no list. `test_marked.py` fails on a field whose comment says it is hidden but is not
+marked; `test_a_planted_leak_on_each_surface_fails_the_harness` proves each surface can fail."""
 
 from __future__ import annotations
 
@@ -62,7 +73,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from tests.helpers import answer_events, make_person, with_candidates, with_employee
+from tests.helpers import answer_events, fund_save, make_person, with_candidates, with_employee
 from tests.hidden.carriers import Carried, plant_carriers
 from tst.api.app import create_app
 from tst.config import Settings, get_settings
@@ -83,6 +94,7 @@ from tst.sim.state import (
     GameState,
     StateChanges,
     with_person,
+    with_person_state,
     with_relationship,
     with_reveal,
 )
@@ -99,10 +111,12 @@ from tst.sim.talent.scouts import SCOUT_ROLE, know, with_talent
 
 SEED = 3
 SCENARIO = "ex_big_tech_founders"
+FUNDING = 5 * 10**11  # cents: $5B of owner's money on turn 0 (fund_save)
 LATE = 203  # December 2026: M62's strategies act from 192; the base month ends in January,
 # when the board meets and a listed company holds its earnings call (M48)
 SLUG = "h"
 SALARY = 10_000_000
+MORALE = 95.0  # a's and b's planted morale (plant)
 PROSPECTS = 3  # M70: freelancers planted in the player's pool
 
 
@@ -179,6 +193,12 @@ def plant(state: GameState, loaded: LoadedData) -> tuple[GameState, Planted]:
                 raise_asked_turn=LATE - 1 if pid == a else None,  # a raise talk can open
             ),
         )
+    # a's and b's morale well above any target, so the month's drift (rate x gap) outweighs
+    # the noise (whose spread is hidden temperament) and the reason floor: which reason a
+    # month records then follows the shown terms, not a hidden value tipping a small change
+    # past `careers.reasons.min_points` or across zero (M71r-A, the Relationship.value arm)
+    for pid in (a, b):
+        state = with_person_state(state, replace(state.person_state(pid), morale=MORALE))
     for x, y, v in ((a, b, 31.0), (a, c, -12.0), (b, c, 47.0)):
         lo, hi = sorted((x, y))
         state = with_relationship(state, Relationship(lo, hi, v, v - 5.0, LATE - 20))
@@ -201,12 +221,17 @@ def plant(state: GameState, loaded: LoadedData) -> tuple[GameState, Planted]:
     moves: list[RivalMove] = []
     approaches: list[PoachApproach] = []
     notes = list(state.careers.notes)
+    # Made in January 2027, the save's month once the base month has played, so answered the
+    # month after the played one: the answer weighs the person's hidden ambitions, loyalty and
+    # memory (68.7), and a public answer in the played month would make every one of a's and
+    # b's hidden traits an outcome there (M71r-A, the CareerRecord.ambitions arms).
+    made = LATE + 1
     for rival, pid, told in ((told_rival, a, True), (dell, b, False)):
         state, mid = _take(state, "rival_move")
-        moves.append(RivalMove(mid, rival, LATE, "poach", None, None, "approached a person"))
+        moves.append(RivalMove(mid, rival, made, "poach", None, None, "approached a person"))
         state, aid = _take(state, "approach")
-        approaches.append(PoachApproach(aid, rival, pid, 13_456_789, LATE))
-        notes.append(ApproachNote(aid, told, rival, LATE))
+        approaches.append(PoachApproach(aid, rival, pid, 13_456_789, made))
+        notes.append(ApproachNote(aid, told, rival, made))
     state = state.evolve(
         rival_moves=(*state.rival_moves, *moves),
         approaches=(*state.approaches, *approaches),
@@ -316,6 +341,9 @@ def build_base(save_dir: Path, loaded: LoadedData) -> Planted:
         )
         assert r.status_code == 201, r.text
         path = save_path(save_dir, SLUG)
+        # M71r-A: the planted plants, mines and programmes cost about $150M a month; the owner's
+        # money keeps the month the harness plays solvent (three negative months end a game)
+        fund_save(path, FUNDING)
         with write_session(path) as s:
             before = load_state(s)
             state, planted = plant(before, loaded)
@@ -409,6 +437,11 @@ SELECT: dict[str, dict[str, Callable[[Any, Planted], bool]]] = {
         "untold": lambda x, pl: x.id == pl.untold,
     },
     "RivalStrategy": {"": lambda x, pl: x.company_id == pl.dell},
+    # M71r-A: Dell's file (listed: the board bar) and a private company's (its counter)
+    "TargetFile": {
+        "": lambda x, pl: x.target_id == pl.dell,
+        "private": lambda x, pl: pl.carried is not None and x.target_id == pl.carried.private,
+    },
     "Relation": {"": lambda x, pl: pl.dell in (x.a_id, x.b_id)},
     "CreativeLead": {"": lambda x, pl: x.person_id == pl.lead},
     "GeoBlock": {"": lambda x, _pl: x.true_commodity is not None},
@@ -481,13 +514,25 @@ PUBLIC_INPUTS: dict[str, str] = {
 }
 
 
+# A selection that carries only some of its class's fields (M71r-A): a listed target's file
+# has a board bar and no counter; a private one's a counter and no board bar.
+SELECT_FIELDS: dict[tuple[str, str], frozenset[str]] = {
+    ("TargetFile", ""): frozenset({"problems", "board_bar"}),
+    ("TargetFile", "private"): frozenset({"problems", "counter_exact"}),
+}
+
+
 def arms() -> list[Arm]:
     out: list[Arm] = []
     for cls, name in hidden_fields():
         if _key(cls, name) in NOT_PLANTED or _key(cls, name) in PUBLIC_INPUTS:
             continue
         picks = SELECT.get(cls.__name__, {"": lambda _x, _p: True})
-        out += [Arm(cls, name, which) for which in picks]
+        out += [
+            Arm(cls, name, which)
+            for which in picks
+            if name in SELECT_FIELDS.get((cls.__name__, which), frozenset({name}))
+        ]
     return out
 
 
@@ -646,9 +691,18 @@ def _other_kind(value: object, _loaded: LoadedData) -> object:
     return next(k for k in KINDS if k != value)
 
 
+def _other_problems(value: object, _loaded: LoadedData) -> object:
+    """A target's problems swapped for the ones it does not have (28.4)."""
+    from tst.sim.mna.models import PROBLEMS
+
+    assert isinstance(value, tuple)
+    return tuple(p for p in PROBLEMS if p not in value)
+
+
 CHOICES: dict[str, Callable[[object, LoadedData], object]] = {
     "GeoBlock.true_commodity": _other_commodity,
     "GeoBlock.true_kind": _other_kind,
+    "TargetFile.problems": _other_problems,
 }
 
 
@@ -711,6 +765,19 @@ def _label_edge(rel: Any, loaded: LoadedData) -> Any:
     return replace(rel, value=float(far))
 
 
+def _demand_edge(listing: Any, loaded: LoadedData) -> Any:
+    """A book's draw to the far edge of the word it is shown as (25.8: never the draw)."""
+    from tst.sim.markets_public.formulas import demand_word
+
+    ib = loaded.balance.ipo
+    d = listing.demand
+    word = demand_word(d, ib)
+    same = [x / 100 for x in range(30, 301) if demand_word(x / 100, ib) == word]
+    far = max(same, key=lambda x: abs(x - d))
+    assert abs(far - d) >= 0.25 * d, "a word too narrow for a large step"
+    return replace(listing, demand=far)
+
+
 OBJECT_VARY: dict[str, Callable[[Any, LoadedData], Any]] = {
     "CreativeLead.creative": _creative("creative"),
     "CreativeLead.vision": _creative("vision"),
@@ -718,6 +785,7 @@ OBJECT_VARY: dict[str, Callable[[Any, LoadedData], Any]] = {
     "Report.bias_skill": _report_bias(lambda k: k != PA_KEY, "bias_skill"),
     "PoachApproach.offer_cents[told]": _offer_edge,  # the untold offer is shown nowhere
     "Relationship.value": _label_edge,
+    "Listing.demand": _demand_edge,  # M71r-A: shown as its word by design
 }
 
 
@@ -1083,10 +1151,13 @@ NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 # design; each with the event. Every other arm's month reads the same.
 OUTCOMES: dict[str, str] = {
     "Protest.sustain": "a sustained bid protest cancels the award (57): the cancellation is news",
-    "PoachApproach.offer_cents[told]": (
-        "the offer decides whether the person takes it (68.7): their leaving is public"
+    "Person.skills": (
+        "the month's observation narrows each shown range toward the true value (formulas 4, "
+        "17.2), so the shown rating that orders the hall of fame's best hires moves with it; "
+        "and the analysts read a rival with their true strategy skill (67.6)"
     ),
-    "RivalStrategy.archetype": "a rival's strategy decides its move (67): its moves are news",
+    # the approaches are answered the month after the played one (plant), so neither their
+    # offers nor a's and b's traits decide a public answer here
 }
 
 

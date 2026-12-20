@@ -25,12 +25,16 @@ from tst.sim.markets_public.models import Analyst, Guidance, Listing, PublicComp
 from tst.sim.medical import data as md
 from tst.sim.medical.models import Coverage, Design, Submission
 from tst.sim.mining.models import Mine
+from tst.sim.mna import formulas as mf
+from tst.sim.mna import valuation
 from tst.sim.mna.models import Deal, TargetFile
 from tst.sim.pharma import data as pd
 from tst.sim.pharma.models import Asset, Hta, Review
 from tst.sim.pharma.models import Programme as PharmaProgramme
 from tst.sim.power.models import Plant
 from tst.sim.regulation.models import Case, Order
+from tst.sim.rivals.strategy.archetypes import archetype_key
+from tst.sim.rivals.strategy.models import RivalStrategy
 from tst.sim.rng import RngFactory
 from tst.sim.robotics.models import Zone
 from tst.sim.state import GameState
@@ -56,6 +60,7 @@ class Carried:
     sheet: int
     target: int  # the company in the player's deal under review
     filed: int  # the pharma programme in review
+    private: int = 0  # a private company that has countered a bid (its file's counter)
 
 
 def _take(state: GameState, kind: str) -> tuple[GameState, int]:
@@ -139,11 +144,30 @@ def plant_carriers(
         TargetFile(
             player,
             dell,
+            # looked at, no diligence: the problems drawn at the first look stay hidden until
+            # diligence finishes (28.2; two months, so none is planted)
             problems=("customer_concentration",),
-            diligence_turn=late - 3,
-            diligence_done_turn=late - 1,
             board_bar=1.35,
             counter_cents=None,
+        ),
+    )
+    # A private company's counter to an earlier bid (28.3): the talk opens from the counter as
+    # it was said; the exact one is hidden.
+    private = next(
+        c.id
+        for c in sorted(state.rivals(), key=lambda c: c.id)
+        if c.id not in (dell, target.id) and not valuation.is_listed(state, c.id, d)
+    )
+    exact = 412_345_678_901
+    files = (
+        *files,
+        TargetFile(
+            player,
+            private,
+            problems=("tech_debt",),
+            counter_cents=mf.shown_counter(exact),
+            counter_exact=exact,
+            rounds=1,
         ),
     )
     state, deal_id = _take(state, "deal")
@@ -161,6 +185,22 @@ def plant_carriers(
         market="b2b_saas",
     )
     state = state.evolve(target_files=(*state.target_files, *files), deals=(*state.deals, deal))
+
+    # Dell's strategy record as of last January's review (67.3): the records are stored only
+    # at a review or a founding, and the base month is December (M71r-A).
+    company = state.company(dell)
+    key = archetype_key(state, company, d)
+    assert key is not None
+    st = state.rival_strategy
+    record = RivalStrategy(
+        dell, key, since_turn=late - 35, bad_years=1, reviewed_turn=late - 11, share=0.21
+    )
+    state = state.evolve(
+        rival_strategy=replace(
+            st,
+            strategies=tuple(sorted((*st.strategies, record), key=lambda r: r.company_id)),
+        )
+    )
 
     # A term sheet on an open round (14.2).
     state, round_id = _take(state, "round")
@@ -295,7 +335,9 @@ def plant_carriers(
         med_designs=(*state.med_designs, Design(device, use.key)),
         med_submissions=(
             *state.med_submissions,
-            Submission(1, player, device, md.FDA, route.key, late - 4, late + 7, True),
+            # its more-information month (half way to the hidden due month) is after the
+            # month the harness plays, whichever way the arm moves it
+            Submission(1, player, device, md.FDA, route.key, late - 1, late + 30, True),
         ),
         med_coverage=(*state.med_coverage, Coverage(device, REGION, late - 2, due_turn=late + 6)),
     )
@@ -325,4 +367,5 @@ def plant_carriers(
         sheet=sheet,
         target=target.id,
         filed=filed.id,
+        private=private,
     )

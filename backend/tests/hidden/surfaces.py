@@ -95,7 +95,10 @@ def _talks(state: GameState, planted: Planted) -> list[tuple[str, str, dict[str,
         (neg, "retention", {"approach_id": planted.untold}),
         (neg, "acquisition", {"target_id": planted.dell}),
         *(
-            [(neg, "acquisition", {"target_id": planted.carried.target})]  # M71r-A: in review
+            [
+                (neg, "acquisition", {"target_id": planted.carried.target}),  # M71r-A: in review
+                (neg, "acquisition", {"target_id": planted.carried.private}),  # it countered
+            ]
             if planted.carried is not None
             else []
         ),
@@ -290,6 +293,8 @@ def cli(save_dir: Path, state: GameState, planted: Planted) -> dict[str, str]:
     try:
         for args in commands:
             r = runner.invoke(app, [*args[:1], "--save", SLUG, *args[1:]])
+            # M71r-A: a command that fails compares nothing; fail loudly instead
+            assert r.exit_code == 0, (args, r.output[-400:], repr(r.exception))
             out[f"cli {' '.join(args)}"] = f"{r.exit_code} {_norm(r.output)}"
     finally:
         if old is None:

@@ -419,9 +419,10 @@ def make_offer(
             z = float(mna_draws(rng, state.turn, *key, BOARD_TAG).standard_normal())
             found = replace(found, board_bar=mf.board_bar(z, mb))
         assert found.board_bar is not None
-        if premium >= found.board_bar or _agreed_at(
-            state, action, cap * (1 + found.board_bar), balance
-        ):
+        # an agreed bid: the talk's reservation was never harder than its public one, at the
+        # median bar (M67r-B's _no_harder; M71r-A, the board bar hidden from the talk)
+        talked = cap * (1 + min(found.board_bar, mf.board_bar(0.0, mb)))
+        if premium >= found.board_bar or _agreed_at(state, action, talked, balance):
             return _accept(state, found, action, acquirer_id, rng, balance, data)
         log = _update(
             state,
