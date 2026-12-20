@@ -10,7 +10,7 @@ from dataclasses import replace
 from tests.medical_helpers import PID, medical_state
 from tests.pharma_helpers import marketed
 from tst.loader import LoadedData
-from tst.sim.calendar import ym_to_turn
+from tst.sim.calendar import turn_to_ym, ym_to_turn
 from tst.sim.medical import data as md
 from tst.sim.medical import studies
 from tst.sim.pharma import demand
@@ -142,3 +142,20 @@ def test_entrants_are_keyed_by_name(loaded: LoadedData) -> None:
         assert listed_from(c, d) == spec.listed_from
         old = replace(c, rival_key=(ENTRANT_KEY, d.entrants.index(spec)))  # a pre-M72 save
         assert entrant_of(old.rival_key, d) == spec and listed_from(old, d) == spec.listed_from
+
+
+def test_the_determinism_job_plays_the_early_starts_and_past_2030() -> None:
+    """Sub-task 5 (item 25): tools/platform_digests.py's M72 runs end where the brief says: a
+    1995 and a 2000 start through December 2003, and a 2010 game through January 2031."""
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[3] / "tools" / "platform_digests.py"
+    spec = importlib.util.spec_from_file_location("tst_platform_digests", path)
+    assert spec is not None and spec.loader is not None
+    digests = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(digests)
+    last = {name: turn_to_ym(until - 1) for name, (_, until, _) in digests.EARLY_JOBS.items()}
+    assert last == {"start_1995": (2003, 12), "start_2000": (2003, 12), "past_2030": (2031, 1)}
+    starts = {name: year for name, (year, _, _) in digests.EARLY_JOBS.items()}
+    assert starts == {"start_1995": 1995, "start_2000": 2000, "past_2030": 2010}

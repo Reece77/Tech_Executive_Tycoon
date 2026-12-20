@@ -2,7 +2,8 @@
 # 120 months in memory on both runners, every month's full-state digest compared
 # (tools/platform_digests.py). Fails if any month differs, naming the first month and the
 # top-level state fields that differ. On demand, `dump` (JOB@TURN, space-separated) also lists
-# the differing leaves of that job's state after that turn.
+# the differing leaves of that job's state after that turn. M72 (review 12 item 25): also a 1995
+# and a 2000 start to the end of 2003 and a 2010 game to January 2031, one month past 2030.
 name: determinism
 
 on:
