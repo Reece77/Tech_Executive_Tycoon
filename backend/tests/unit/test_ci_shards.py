@@ -27,7 +27,7 @@ import pytest
 import yaml
 
 from tests import nightly_shards
-from tests.conftest import CHECK_TESTS, DURATIONS_FILE, NIGHTLY_LINKS, SHARD_OVERHEAD_S, shard_of
+from tests.conftest import CHECK_TESTS, DURATIONS_FILE, NIGHTLY_LINKS, shard_of, shard_weight
 
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOWS = REPO / ".github" / "workflows"
@@ -47,7 +47,11 @@ FAIL_SHARE = 0.90  # of the job's limit: the test fails
 # refitted by M62 on CI-measured durations (the nightly's `durations` artifact, run 47327239452,
 # committed as tests/durations.json): six shards split by the old file ran shard 4, 66.2 measured
 # weighted minutes, for at least 28.3 minutes of pytest before the 30-minute cancel (CI run
-# 47327241814), so eight shards (docs/ci.md step 3).
+# 47327241814), so eight shards (docs/ci.md step 3). M71r-B (review 12 R12-23) checked it on CI's
+# measured job minutes: shards 4-11 of 29 complete 11-shard runs (2026-12-12 to 12-19, 36.4
+# weighted minutes each) ran 12.2 minutes at the median and 17.3 at the 95th percentile, which
+# gives (17.3 - 1.7) / 36.4 = 0.429: this factor. Shard 1's 83-95% came from a test that starts
+# its own process pool (tests/conftest.py's POOLED_CHECK), which the prediction now weighs.
 CHECK_FACTOR = 28.3 / 66.2
 CHECK_FIXED_MIN = 1.7
 CHECK_EXTRA_MIN = {1: 1.1, 2: 0.3, 3: 1.0}  # mypy and ruff; the API sync; the front end
@@ -94,7 +98,7 @@ def backend_minutes(nodeids: list[str], durations: dict[str, float], shards: int
     default = sum(known) / len(known) if known else 1.0
     weight = [0.0] * shards
     for n, k in shard_of(nodeids, durations, shards).items():
-        weight[k] += durations.get(n, default) + SHARD_OVERHEAD_S
+        weight[k] += shard_weight(n, durations, default)
     return [
         CHECK_FIXED_MIN + CHECK_EXTRA_MIN.get(k + 1, 0.0) + CHECK_FACTOR * w / 60
         for k, w in enumerate(weight)
@@ -139,6 +143,55 @@ def test_check_shards_fit_their_limit(request: pytest.FixtureRequest) -> None:
     shards, limit = _job("check.yml", "shard")
     durations = json.loads(DURATIONS_FILE.read_text())
     _report(*verdict("check", backend_minutes(nodeids, durations, shards), limit))
+
+
+# M71r-B (review 12 R12-23): each check shard's job minutes as CI measured them, for the last
+# runs of the current split (tools/ci_measure.py --check-out; docs/ci.md). The guard judges the
+# slowest recorded shard as it judges the prediction; until MIN_MEASURED runs of the matrix's
+# shard count are recorded (just after a shard is added), that is a warning.
+CHECK_MEASURED = DURATIONS_FILE.parent / "check_shard_minutes.json"
+MIN_MEASURED = 5
+
+
+def measured_verdict(data: dict, shards: int, limit: int) -> tuple[str, str]:  # type: ignore[type-arg]
+    runs = data.get("runs", []) if data.get("shards") == shards else []
+    if len(runs) < MIN_MEASURED:
+        return "warn", (
+            f"check (measured): {len(runs)} CI runs of the {shards}-shard split recorded, "
+            f"fewer than {MIN_MEASURED} (tools/ci_measure.py --check-out)"
+        )
+    slowest = [max(r["minutes"][k] for r in runs) for k in range(shards)]
+    return verdict(f"check (measured on CI, slowest of {len(runs)} runs)", slowest, limit)
+
+
+def test_check_shards_measured_on_ci_fit_their_limit() -> None:
+    shards, limit = _job("check.yml", "shard")
+    _report(*measured_verdict(json.loads(CHECK_MEASURED.read_text()), shards, limit))
+
+
+def test_the_measured_guard_reads_shard_1s_real_minutes() -> None:
+    """Review 12 R12-23's case: the prediction read 60% while shard 1 ran 25-28.5 minutes."""
+    run = {"minutes": [28.5] + [15.0] * 10}
+    assert measured_verdict({"shards": 11, "runs": [run] * 5}, 11, 30)[0] == "fail"
+    run = {"minutes": [22.0] + [15.0] * 10}
+    assert measured_verdict({"shards": 11, "runs": [run] * 5}, 11, 30)[0] == "warn"
+    run = {"minutes": [18.0] + [15.0] * 10}
+    assert measured_verdict({"shards": 11, "runs": [run] * 5}, 11, 30)[0] == "ok"
+    assert measured_verdict({"shards": 11, "runs": [run] * 5}, 12, 30)[0] == "warn"
+    assert measured_verdict({"shards": 11, "runs": [run] * 4}, 11, 30)[0] == "warn"
+
+
+def test_a_pooled_test_weighs_more_and_shard_1_holds_less() -> None:
+    from tests.conftest import POOLED_CHECK
+
+    (pooled, factor), *_ = POOLED_CHECK.items()
+    durations = {pooled: 600.0} | {f"t{i}": 30.0 for i in range(60)}
+    nodeids = sorted(durations)
+    plain = backend_minutes(nodeids, durations | {}, 3)
+    with_pool = shard_of(nodeids, durations, 3)
+    others_with_pooled = sum(1 for n, k in with_pool.items() if k == with_pool[pooled]) - 1
+    assert factor > 1 and others_with_pooled < 60 / 3
+    assert max(plain) == plain[with_pool[pooled]]
 
 
 def nightly_job() -> tuple[int, int]:

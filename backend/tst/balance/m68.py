@@ -33,11 +33,18 @@ from tst.balance.report import SCENARIO
 from tst.balance.strategies_v2 import STRATEGIES
 
 SEEDS: Final = tuple(range(1, 11))
-MONTHS: Final = 120  # the talks' window: V1's ten years
+MONTHS: Final = 120  # the talks' window: V1's ten years (as built; not the brief's 61)
 MENTOR_AT: Final = 48  # the fork: four years in, when every strategy has seniors
 MENTOR_MONTHS: Final = 12
 T3_GAIN: Final = 1.20  # 68.9 target 3
 T5_WITHIN: Final = 0.10  # 68.9 target 5
+# M71r-B (review 12 R12-25): T5 read "met" with no talks at all, so a sensible step whose talks
+# stopped closing kept the nightly green. Each strategy that hires must close at least this many
+# talks of each occasion over its seeds (main, seeds 1-10: 8 raises for bootstrap-frugal, the
+# fewest; every other count 26 or more). do-nothing hires nobody and closes none.
+T5_MIN_TALKS: Final = 5
+OCCASIONS: Final = ("renewal", "raise", "counter")
+NO_TALKS: Final = frozenset({"do-nothing"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,13 +154,19 @@ def t5(runs: Sequence[Run], occasion: str | None = None) -> tuple[float | None, 
 
 
 def met(runs: Sequence[Run]) -> bool:
-    """T3 over every pair the sensible step made; T5 for each strategy with a closed talk."""
+    """T3 over every pair the sensible step made; T5 for each strategy that hires, which must
+    close at least T5_MIN_TALKS talks of each occasion."""
     gain, _ = t3(runs)
     if gain is None or gain < T3_GAIN:
         return False
     for s in dict.fromkeys(r.strategy for r in runs):
-        gap, _, n = t5([r for r in runs if r.strategy == s])
-        if n and (gap is None or gap > T5_WITHIN):
+        mine = [r for r in runs if r.strategy == s]
+        if s in NO_TALKS:
+            continue
+        if any(t5(mine, occ)[2] < T5_MIN_TALKS for occ in OCCASIONS):
+            return False
+        gap, _, _n = t5(mine)
+        if gap is None or gap > T5_WITHIN:
             return False
     return True
 
@@ -169,7 +182,7 @@ def report(runs: Sequence[Run]) -> str:
         g, n = t3(mine)
         gap, med, k = t5(mine)
         parts = []
-        for occ in ("renewal", "raise", "counter"):
+        for occ in OCCASIONS:
             _gap, om, ok = t5(mine, occ)
             parts.append(f"{occ} {fmt(om)}x/{ok}")
         lines.append(

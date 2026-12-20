@@ -27,7 +27,16 @@ def test_publishing_needs_the_gate_and_the_gate_checks_main_and_both_summaries()
     assert "needs.gate.result == 'success'" in publish["if"]
     script = "\n".join(step.get("run", "") for step in gate["steps"])
     assert "merge-base --is-ancestor" in script and "origin/main" in script
-    assert "for name in check e2e" in script and '!= "success"' in script
+    # M71r-B (review 12 ruling 9): the gate is tools/ci_gate.py, which needs check, e2e and
+    # compare each green on the first attempt of a push run on this exact commit
+    assert 'python3 tools/ci_gate.py commit "$SHA"' in script
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import ci_gate
+
+    want = {"check.yml": "check", "e2e.yml": "e2e", "determinism.yml": "compare"}
+    assert want == ci_gate.REQUIRED
     assert jobs["build"]["needs"] == "gate"
 
 

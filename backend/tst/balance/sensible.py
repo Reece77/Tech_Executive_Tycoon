@@ -268,7 +268,7 @@ def keep_promises(game: Game) -> None:
 
 
 def _keepable(game: Game, kind: str, person_id: int) -> bool:
-    if kind == "raise":  # a year of the raised salary in the bank
+    if kind == "raise":  # two years of the current (annual) salary in the bank
         e = game.state.employment_of(person_id)
         return e is not None and game.cash >= e.salary_cents * 2
     if kind == "mentor":

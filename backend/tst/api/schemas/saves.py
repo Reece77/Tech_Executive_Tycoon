@@ -12,6 +12,7 @@ from tst.api.schemas.founder_parts import StressOut
 from tst.api.schemas.modes import ScoreOut
 from tst.api.schemas.people import ActiveEffectOut, EnergyOut, InboxItemOut
 from tst.db.repository import MAX_STORED_SEED
+from tst.sim.calendar import START_YEARS
 from tst.sim.data_models import DEFAULT_DIFFICULTY
 from tst.sim.people.founder import FounderSpec
 from tst.sim.setup import DEFAULT_FOUNDER
@@ -88,7 +89,7 @@ class CreateSaveIn(BaseModel):
     start_year: int = Field(
         default=2010,
         description="M50 (ADR-0024): a campaign's first January, one of /api/meta start_years "
-        "(2000, 2008 or 2010); a Sandbox or scenario keeps its own year",
+        f"({', '.join(str(y) for y in START_YEARS)}); a Sandbox or scenario keeps its own year",
     )
     challenges: list[str] = Field(
         default_factory=list,

@@ -62,7 +62,7 @@ from tst.sim.actions import (
     UpdatePlan,
 )
 from tst.sim.actions.products import assignment_of, own_product
-from tst.sim.calendar import format_turn, ym_to_turn
+from tst.sim.calendar import START_YEARS, format_turn, ym_to_turn
 from tst.sim.data_models import DEFAULT_DIFFICULTY
 from tst.sim.errors import CriticalEventOpenError, SimError
 from tst.sim.finance import statements as fs
@@ -156,7 +156,8 @@ def new_game(
     start_year: Annotated[
         int,
         typer.Option(
-            help="M50 (ADR-0024): the campaign's first January, 2000 (M50b), 2008 or 2010"
+            help="M50 (ADR-0024): the campaign's first January, one of "
+            + ", ".join(str(y) for y in START_YEARS)
         ),
     ] = 2010,
     challenges: Annotated[

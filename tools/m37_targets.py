@@ -16,9 +16,10 @@ from __future__ import annotations
 import argparse
 
 from tst.balance import m37
+from tst.balance.report import exit_code
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--seeds", default="1-10")
@@ -28,8 +29,10 @@ def main() -> None:
         raise SystemExit(m37.write_reference(args.jobs))
     lo, _, hi = args.seeds.partition("-")
     seeds = range(int(lo), int(hi or lo) + 1)
-    print(m37.report(m37.run_all(args.jobs, seeds)))
+    text = m37.report(m37.run_all(args.jobs, seeds))
+    print(text)
+    return exit_code(text)  # M71r-B (review 12 R12-48): a MISS row exits 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

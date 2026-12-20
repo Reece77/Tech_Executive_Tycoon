@@ -10,9 +10,10 @@ import argparse
 import os
 
 from tst.balance import m50
+from tst.balance.report import exit_code
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", default="1-10")
     parser.add_argument("--workers", type=int, default=os.cpu_count() or 1)
@@ -20,8 +21,10 @@ def main() -> None:
     args = parser.parse_args()
     lo, _, hi = args.seeds.partition("-")
     seeds = tuple(range(int(lo), int(hi or lo) + 1))
-    print(m50.report(seeds, args.workers, strategies=not args.no_strategies))
+    text = m50.report(seeds, args.workers, strategies=not args.no_strategies)
+    print(text)
+    return exit_code(text)  # M71r-B (review 12 R12-48): a MISS row exits 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

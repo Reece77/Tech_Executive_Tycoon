@@ -85,7 +85,7 @@
 
    Readings (weekly 49059024876 on 99cb413): V4.T1.1 1.02x, 1.05x, 0.98x on seeds 1-10, 11-20, 21-30 (`main` 0.89x, 0.91x, 0.79x); V5.T1.cloud_first 0.95-1.12x on all six shards (`main` 0.71x on one). Both closed.
 
-3. **Sub-task 3, v7's design weaknesses (own keys, rule 1).** Tool `tst.balance.m68` and nightly test `tests/balance/test_m68_balance.py` (seeds 1-10, every founder-played strategy, 61 months):
+3. **Sub-task 3, v7's design weaknesses (own keys, rule 1).** Tool `tst.balance.m68` and nightly test `tests/balance/test_m68_balance.py` (seeds 1-10, every founder-played strategy, 61 months; as built, the talks' window is `MONTHS` = 120, V1's ten years: M71r-B, review 12 R12-58):
    - **mentoring:** `mentoring.q_mid` 2 → 0, `q_span` 8 → 6, `r_span` 20 → 10. Before, the sensible player's own pairs (mentors reading mentoring 3.5-4.6, relationships +1 to +15) grew mentees x1.06 against unpaired staff; after, x1.258 overall, x1.237-1.289 by strategy (§68.9 T3 x1.2). M63's nightly T3 reads x1.52.
    - **contract talks:** `careers.contract.spread` 0.10 → 0.06. Before, talks closed at a median 1.09-1.10x V by strategy; after, the median |gap| is 6.3-8.1% for **every** strategy (§68.9 T5: within 10%).
    - **research_heavy's dominance:** no research key changed (M61's finding stands: every key that takes it to 4 wins takes 21.8 target 2 below its band). With sub-tasks 2-4, integrator wins 2 of 10 and research_heavy 4 (nightly 49052209184; a local run on 1b47e56 the same), and over 30 seeds four strategies win (steady_regions 8, research_heavy 14, acquirer 4, integrator 4; weekly 49059024876). V1, V2.wins and V1.30 closed; V2's ARR ratio 1.26x (1.0-1.4x).

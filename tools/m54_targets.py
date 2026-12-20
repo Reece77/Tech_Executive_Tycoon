@@ -12,17 +12,26 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 from tst.balance import m54
+from tst.balance.report import exit_code
 
 
-def main() -> None:
+def missed(text: str) -> int:
+    """1 if a FAIL/MISS line, or a table row ending `| no |` (m54's Met column), else 0."""
+    rows = [line for line in text.splitlines() if line.rstrip().endswith("| no |")]
+    return 1 if rows else exit_code(text)
+
+
+def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--seeds", default="1-10")
     p.add_argument("--workers", type=int, default=4)
     a = p.parse_args()
     lo, _, hi = a.seeds.partition("-")
     seeds = tuple(range(int(lo), int(hi or lo) + 1))
-    print(m54.report(m54.run(seeds, a.workers)))
+    text = m54.report(m54.run(seeds, a.workers))
+    print(text)
+    return missed(text)  # M71r-B (review 12 R12-48)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

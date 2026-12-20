@@ -91,18 +91,33 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 SHARD_OVERHEAD_S = 1.3
 
 
+# M71r-B (review 12 R12-23): a `check` test that starts its own process pool takes the 2-core
+# runner from the shard's other worker, so it costs more than its own duration. M48's guard
+# (`m48.run(..., jobs=4)`) left shard 1 a median 7.4 minutes (up to 15) slower than the other
+# ten at the same predicted weight over 29 complete CI runs (2026-12-12 to 12-19): about 3.3x
+# its 652 s. Such a test weighs POOLED_CHECK x its duration.
+POOLED_CHECK: dict[str, float] = {
+    "tests/balance/test_m48_balance.py::test_59_4_targets_2_and_3": 3.5,
+}
+
+
+def shard_weight(nodeid: str, durations: dict[str, float], default: float) -> float:
+    """A test's weight in the split: its duration (x POOLED_CHECK) plus SHARD_OVERHEAD_S."""
+    return durations.get(nodeid, default) * POOLED_CHECK.get(nodeid, 1.0) + SHARD_OVERHEAD_S
+
+
 def shard_of(nodeids: list[str], durations: dict[str, float], shards: int) -> dict[str, int]:
     """Heaviest first, each to the shard with the least weight so far (ties: the lowest
-    shard); a test weighs its duration plus SHARD_OVERHEAD_S. A test missing from the
-    durations file counts as the mean of the known ones."""
+    shard); a test weighs `shard_weight`. A test missing from the durations file counts as the
+    mean of the known ones."""
     known = [durations[n] for n in nodeids if n in durations]
     default = sum(known) / len(known) if known else 1.0
     totals = [0.0] * shards
     shard: dict[str, int] = {}
-    for n in sorted(nodeids, key=lambda n: (-durations.get(n, default), n)):
+    for n in sorted(nodeids, key=lambda n: (-shard_weight(n, durations, default), n)):
         k = min(range(shards), key=lambda i: (totals[i], i))
         shard[n] = k
-        totals[k] += durations.get(n, default) + SHARD_OVERHEAD_S
+        totals[k] += shard_weight(n, durations, default)
     return shard
 
 
