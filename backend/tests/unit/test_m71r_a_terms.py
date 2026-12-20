@@ -219,6 +219,34 @@ def test_the_counter_talk_shows_the_rivals_offer_in_the_persons_own_voice() -> N
 # --- Item 8: people (playtest 7 bugs 7, 8 and 9, card 4) ---------------------------------------
 
 
+def test_a_one_to_one_is_in_the_persons_voice_and_varies_by_person() -> None:
+    """Playtest 7 bug 7: every employee answered "That's good to hear", and the employee was
+    shown asking the founder's questions ("Grace Nguyen: How are things going for you,
+    Grace?"). The person's lines now say how they are and what they want, from what the
+    company sees (shown morale, stated wishes), and their reactions vary by person and answer."""
+    from tests.unit.test_m67r_b_hidden import B, D, _staffed
+    from tst.conversations.talk_view import REACTIONS, reaction_words
+    from tst.sim.people.ambitions import put_record
+    from tst.sim.talks.opening import open_one_to_one
+
+    state, pid = _staffed()
+    record = state.careers.record(pid)
+    assert record is not None
+    first = state.person(pid).first_name
+    lines = {}
+    for stated, morale in (((), 80), (("money",), 35)):
+        s = put_record(state, replace(record, stated=stated, stated_turn=state.turn))
+        talk = open_one_to_one(s, pid, RngFactory(1), B, D, morale_shown=morale)
+        lines[stated] = [q.question for q in talk.questions[:2]]
+        for q in lines[stated]:
+            assert first not in q and "How are things going" not in q, q  # not the founder's
+            assert "you" not in q.split()[:3], q
+    assert lines[()] != lines[("money",)]
+    assert "pay" in " ".join(lines[("money",)])  # the stated wish, in their words
+    words = {reaction_words("one_to_one", "pleased", who, n) for who in (1, 2) for n in (0, 1)}
+    assert len(words) > 1 and REACTIONS["pleased"] not in words
+
+
 def test_a_broken_raise_promise_is_the_one_the_talk_made() -> None:
     """Playtest 7 bug 8: the talk offered a raise and promised "$132,000 within 6 months"; the
     promise judged was "$138,600": the talk's own raise landed first and the promise was
