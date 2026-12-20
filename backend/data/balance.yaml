@@ -648,6 +648,13 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
     feature_share: 0.8 # of the market's expected features at launch
     cooldown: 36 # months before the same rival copies again
     per_breakout: 2 # rivals that may copy one breakout (the first to decide; a copier's own core category is a startup one)
+    related: # M72 (review 12 item 23, Playtest 7's 2031 world: "Zynga Fintech", "Evernote Fintech", almost every incumbent in AI models): a rival copies a breakout only in a category related to one it sells (A: shared buyers and skills; enterprise suites reach payments and AI, consumer platforms reach AI, never games into payments)
+      b2b_saas: [dev_tools, cybersecurity, fintech, ai_models]
+      dev_tools: [b2b_saas, cybersecurity, ai_models]
+      cybersecurity: [b2b_saas, dev_tools]
+      fintech: [b2b_saas]
+      consumer_apps: [ai_models]
+      ai_models: [dev_tools, b2b_saas]
   buy_threat: # 67.4: consolidators buy a startup or small rival growing in their core
     gain: 0.006 # share points the threat gained over rivals.window_turns in the buyer's core category
     size: 0.25 # its revenue at most this x the buyer's
@@ -842,6 +849,10 @@ pitch: # executives' pitches: big moves they propose for the founder to approve 
   campaign_lift: 0.15 # a campaign's central case: customers x this x brand gap / 100 more customers (27.1)
   buyback_share: 0.25 # share of the cash above the CFO's cash threshold a buyback pitch spends (27.1)
   research_roles: { software_platform: software_engineer, ai: data_scientist, infrastructure: devops_engineer, chip_design: chip_designer, devices: hardware_engineer } # the role the CTO hires for a research team in each domain (27.1)
+
+# --- Wages (M72, review 12 item 23; macro_history.yaml `wages`) --------------------------
+wages:
+  population_growth: 0.005 # fraction a year: after the wage history (2025) wages grow with markets.gdp_growth.north_america less this, nominal GDP per head (A: US population growth about 0.5% a year), so 3.5% a year
 
 # --- Capital and macro (formulas.md section 20, M10 lane B) -------------------------------
 macro:

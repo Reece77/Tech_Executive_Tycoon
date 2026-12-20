@@ -137,6 +137,7 @@ from tst.sim.talent.phase import talent_month
 from tst.sim.telecom import phase as telecom_phase
 from tst.sim.vehicles import phase as vehicles_phase
 from tst.sim.vehicles import sales as vehicles_sales
+from tst.sim.wages import dated
 from tst.sim.world.phase import world_month
 
 
@@ -1353,6 +1354,7 @@ def advance_turn(
     debt history (M10r finding 1).
     `block_major`: the player is at the controls, so open major events block Continue too
     (23.1, M10b); otherwise (Holiday, scripts) they take their first choice in phase 1."""
+    data = dated(data, balance, state.turn)  # M72: the year's salary bands (tst/sim/wages.py)
     if state.ended:
         raise GameOverError(f"the game is over ({state.save_meta.game_state.replace('_', ' ')})")
     check_can_play(state, balance)  # M37 (52.1): a standard campaign ends in December 2039

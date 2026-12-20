@@ -395,10 +395,21 @@ def _check_against_balance(balance: Balance, data: GameData) -> None:
         raise DataLoadError(
             f"{BALANCE_FILE}: rivals.function_mix must cover exactly {sorted(cats)}"
         )
+    related = balance.strategy.copy_.related  # M72: copy.related names categories
+    if bad_related := sorted({c for k, v in related.items() for c in (k, *v)} - cats):
+        raise DataLoadError(f"{BALANCE_FILE}: strategy.copy.related {bad_related} unknown")
     if bad_follow := sorted(set(rv.follow_revenue_categories) - cats):  # M72
         raise DataLoadError(
             f"{BALANCE_FILE}: rivals.follow_revenue_categories {bad_follow} unknown"
         )
+    wages = data.macro_history.wages if data.macro_history is not None else None
+    if wages is not None:  # M72: every role in exactly one wage family (macro_history.yaml)
+        listed = {r for keys in wages.families.values() for r in keys}
+        if listed != {r.key for r in data.roles}:
+            raise DataLoadError(
+                f"macro_history.yaml: wages.families must list every role once: "
+                f"{sorted(listed ^ {r.key for r in data.roles})}"
+            )
     for inc in data.incumbents:
         if inc.personality not in rv.weights:
             raise DataLoadError(

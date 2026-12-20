@@ -190,3 +190,40 @@ gdp:
 # default: closed from mid-2000 to the end of 2003. No bank takes a listing in those months.
 ipo_closed:
   - ["2000-07", "2003-12"]
+
+# M72 (review 12 item 23, Playtest 7 Pc13: "a senior engineer's market rate is $100,740 in both
+# 2010 and 2019"): wage history. roles.yaml's salary bands are 2010's; each role's family scales
+# its bands by the family's index for the calendar year (2010 = 1.0, so a 2010 game is unchanged
+# until January 2011), linear between the anchor years listed, stepping each January. After the
+# last anchor year (2025) the index grows with the economy: balance.yaml markets.gdp_growth's
+# north_america less wages.population_growth a year (tst/sim/wages.py). Every reader of a band
+# (market rates, salary expectations, rivals' payroll, raises, severance) sees the year's band.
+# Each index is a US median wage for the family's proxy occupation over its 2010 value. Sources:
+#   OOH   BLS Occupational Outlook Handbook median pay: software developers $90,530 (2010, S:
+#         2012-13 edition, archived at webarchive.library.unt.edu) and $135,980 (May 2025, S:
+#         bls.gov/ooh software-developers); OEWS 15-1252 median $127,260 (May 2022, S:
+#         bls.gov/oes/2022/may/oes151252.htm). Other years and occupations recalled from OOH and
+#         OEWS editions (R): software developers (applications) $67,670 (2000), $77,090 (2005),
+#         $98,260 (2015), $107,510 (2019); marketing managers $112,800 (2010), $136,850 (2019),
+#         $161,030 (2024); sales representatives, technical and scientific products $73,710
+#         (2010), $81,020 (2019); computer hardware engineers $98,810 (2010), $117,220 (2019),
+#         $155,020 (2024); electrical engineers $84,540 (2010), $111,910 (2024).
+#   ECI   BLS Employment Cost Index, wages and salaries, private industry (R): about +17% from
+#         1995 to 2000, +17% to 2005, +13% to 2010, +10% to 2015, +12% to 2019, +12% to 2022 and
+#         +9% to 2025.
+# The general family is the ECI; 1995 (before OEWS's national series) is each family's 2000
+# value back-cast by the ECI (D); industrial blends hardware and electrical engineers (D);
+# 2022 and 2025 points between recalled years are interpolated (A where not S).
+wages:
+  families: # family -> roles.yaml keys; every role is in exactly one (the loader's check)
+    software: [software_engineer, data_scientist, devops_engineer, security_engineer, site_reliability_engineer, engineering_manager, research_scientist, product_manager, designer, creative_lead]
+    sales: [sales_representative, account_executive, sales_manager]
+    marketing: [marketer, marketing_manager, communications_manager, public_policy_manager]
+    general: [finance_manager, recruiter, operations_manager, procurement_manager, corporate_development_manager, talent_scout, legal_counsel]
+    industrial: [hardware_engineer, chip_designer, manufacturing_engineer, geologist, process_engineer, fab_engineer, mining_engineer, plant_manager, fab_manager]
+  index: # family -> anchor year -> median wage over 2010's
+    software: { 1995: 0.64, 2000: 0.75, 2005: 0.85, 2010: 1.0, 2015: 1.09, 2019: 1.19, 2022: 1.41, 2025: 1.50 } # OOH/OEWS (S 2010, 2022, 2025; R 2000-2019); 1995 D (ECI)
+    sales: { 1995: 0.68, 2000: 0.80, 2005: 0.90, 2010: 1.0, 2015: 1.05, 2019: 1.10, 2022: 1.24, 2025: 1.36 } # OEWS 41-4011 (R 2010, 2019); 2000-2005 and 2022-2025 D (ECI plus the family's 2010s gap, A)
+    marketing: { 1995: 0.63, 2000: 0.74, 2005: 0.87, 2010: 1.0, 2015: 1.13, 2019: 1.21, 2022: 1.33, 2025: 1.45 } # OOH marketing managers (R); 1995 D (ECI)
+    general: { 1995: 0.65, 2000: 0.76, 2005: 0.89, 2010: 1.0, 2015: 1.10, 2019: 1.23, 2022: 1.38, 2025: 1.51 } # ECI (R)
+    industrial: { 1995: 0.66, 2000: 0.78, 2005: 0.88, 2010: 1.0, 2015: 1.10, 2019: 1.17, 2022: 1.33, 2025: 1.45 } # OOH hardware and electrical engineers (R), blended (D); 1995 D (ECI)

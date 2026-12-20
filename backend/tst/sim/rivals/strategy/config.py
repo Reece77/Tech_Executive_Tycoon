@@ -146,6 +146,9 @@ class CopyBalance(_Frozen):
     feature_share: float = Field(ge=0, le=1)  # of the market's expected features at launch
     cooldown: int = Field(ge=0)  # months before the same rival copies again
     per_breakout: int = Field(ge=1)  # rivals that may copy one breakout
+    # M72 (review 12 item 23): category -> the categories a rival selling in it may copy into;
+    # empty: any startup category (67.4 before M72)
+    related: dict[str, tuple[str, ...]] = Field(default_factory=dict)
 
 
 class BuyThreatBalance(_Frozen):

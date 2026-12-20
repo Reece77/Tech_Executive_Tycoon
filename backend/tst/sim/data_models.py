@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 from simcore.kernel.money import BP_DENOMINATOR
 
 from tst.sim.calendar import (
@@ -1372,6 +1372,13 @@ class GeoBalance(_Frozen):
     region_entry: RegionEntryBalance
 
 
+class WagesBalance(_Frozen):
+    """M72 (review 12 item 23): wages after macro_history.yaml's wage history ends."""
+
+    # fraction a year taken from north_america's nominal GDP growth for wages per head
+    population_growth: float = Field(default=0.0, ge=0, lt=1)
+
+
 class EconomyScaleBalance(_Frozen):
     """The game's economy against the real one (M34, PM ruling 2026-11-15): real-world money and
     user thresholds (a regulator's) are multiplied by these before the game compares them."""
@@ -1469,6 +1476,7 @@ class Balance(_Frozen):
     regulation: RegulationBalance  # M34 (formulas.md 48): regulation with teeth
     medical: MedicalBalance  # M41 (formulas.md 50): medical devices
     economy_scale: EconomyScaleBalance  # M34: real thresholds read in the game's economy
+    wages: WagesBalance = WagesBalance()  # M72: wages after the wage history (item 23)
     equipment: EquipmentBalance  # M33 (formulas.md 47): semiconductor equipment
     vehicles: VehiclesBalance  # M38 (formulas.md 49): electric vehicles
     dynasty: DynastyBalance  # M37 (formulas.md 52): dynasty mode, 2040-2069
@@ -2090,6 +2098,32 @@ def _months(value: float | tuple[float, ...]) -> tuple[float, ...]:
     return value if isinstance(value, tuple) else (value,)
 
 
+class WageHistory(_Frozen):
+    """macro_history.yaml `wages` (M72, review 12 item 23): each role family's median wage by
+    anchor year over 2010's (2010 = 1.0), linear between anchors; after the last anchor the
+    economy moves it (tst/sim/wages.py)."""
+
+    families: dict[str, tuple[str, ...]]  # family -> roles.yaml keys
+    index: dict[str, dict[int, float]]  # family -> anchor year -> index
+
+    @model_validator(mode="after")
+    def _check(self) -> WageHistory:
+        if sorted(self.families) != sorted(self.index):
+            raise ValueError("wages: every family needs an index and every index a family")
+        roles = [r for keys in self.families.values() for r in keys]
+        if len(roles) != len(set(roles)):
+            raise ValueError("wages: a role is in more than one family")
+        for family, table in self.index.items():
+            if table.get(TURN_ZERO[0]) != 1.0:
+                raise ValueError(f"wages.index.{family}: 2010 must be 1.0 (the bands' year)")
+            if any(v <= 0 for v in table.values()):
+                raise ValueError(f"wages.index.{family}: values must be positive")
+        return self
+
+    def family_of(self, role: str) -> str | None:
+        return next((f for f, keys in self.families.items() if role in keys), None)
+
+
 class MacroHistory(_Frozen):
     """macro_history.yaml (M10, formulas.md 20.1): the base rate and consumer confidence by
     month and the venture climate by year, from `first_year` through the last year listed.
@@ -2106,6 +2140,8 @@ class MacroHistory(_Frozen):
     # M50b (60.5): months the IPO window was shut, ("YYYY-MM", "YYYY-MM") inclusive; each ends
     # before 2008 (the loader's check), so a 2008 or 2010 game never meets one
     ipo_closed: tuple[tuple[str, str], ...] = ()
+    # M72 (review 12 item 23): wage history by role family
+    wages: WageHistory | None = None
 
     def ipo_closed_at(self, year: int, month: int) -> tuple[str, str] | None:
         """The shut window holding this month, if any (M50b)."""
@@ -2331,6 +2367,11 @@ def _dupes(keys: list[str]) -> list[str]:
 
 
 class GameData(_Frozen):
+    # M72 (tst/sim/wages.py): this data's copies with a year's salary bands, by (year, growth),
+    # and on such a copy the data it was made from; a memo, never compared or saved
+    _dated: dict[tuple[int, Any], GameData] = PrivateAttr(default_factory=dict)
+    _base: GameData | None = PrivateAttr(default=None)
+
     accounts: tuple[Account, ...]
     personal_accounts: tuple[Account, ...] = ()  # M24 (32.2): the founder's own book
     scenarios: tuple[Scenario, ...]
