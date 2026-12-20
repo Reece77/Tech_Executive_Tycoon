@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { continueMonth } from './helpers.ts';
+import { answerBlocking, continueMonth } from './helpers.ts';
 
 // M13 flows: (a) take a company public through the IPO chain and see the Stock tab; (b) miss
 // guidance and see the price and the board react; (c) appoint a CEO, Holiday a year, and see
@@ -105,7 +105,9 @@ test("(c) appoint a CEO, Holiday a year, and see the CEO's decisions", async ({ 
   // A year away. M71 (formulas 42.7): a holiday stops when a warning starts while away (here the
   // CEO leaves a product without a team) and says why; the player goes again for the rest.
   let away = 0;
+  // A leg that stops for a critical event leaves it to answer first, as continueMonth does.
   for (let leg = 0; leg < 4 && away < 12; leg++) {
+    await answerBlocking(page);
     await page.keyboard.press('h');
     const dialog = page.getByRole('dialog', { name: 'Go on holiday' });
     await expect(dialog).toBeVisible();
