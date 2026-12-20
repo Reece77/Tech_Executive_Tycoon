@@ -240,13 +240,6 @@ def sized_pools(
     return {fn: budget * mix[fn] / loaded_cost_cents(fn, balance, data) for fn in FUNCTIONS}
 
 
-def sized_from_all_regions(categories: list[str], balance: Balance) -> bool:
-    """M72: every product in a category whose costs are 15.1's sizing, so staff are sized from
-    every region's sales (rivals.follow_revenue_categories; the rest keep the home region's)."""
-    sized = balance.rivals.follow_revenue_categories
-    return bool(categories) and all(c in sized for c in categories)
-
-
 def early_ratio(turn: int, spec: IncumbentCompany) -> float | None:
     """M72: the company's size in a start year's January over January 2010's, if listed."""
     year, month = turn_to_ym(turn)
@@ -267,7 +260,6 @@ def january_2010_size(
     regional = bool(data.region_markets)
     ai = data.compute_index.of(TURN_ZERO[0])
     rv = balance.rivals
-    every_region = sized_from_all_regions([p.category for p in spec.products], balance)
     revenue = hosting = marketing = every = 0.0
     lines: dict[str, float] = {}
     for spec_product in spec.products:
@@ -295,9 +287,11 @@ def january_2010_size(
             sales = customers * (price or 0) * rate
             every += sales  # opening cash: every region's revenue (opening_cash_cents)
             if at_home:  # marketing: the home region's sales, as setup_incumbent's
+                # money-exact: estimate (sizes headcount; never posted)
                 marketing += sales * float(rv.start_marketing_share)
-            if at_home or every_region:
+            if at_home:  # staff: the home region's sales, as setup_incumbent's (15.1)
                 line += sales
+                # money-exact: estimate (sizes headcount; never posted)
                 hosting += customers * hosting_cents(cat, segment, ai) * rate
         revenue += line
         lines[cat.key] = lines.get(cat.key, 0.0) + line
@@ -356,19 +350,11 @@ def setup_incumbent(
         revenue += float(product_revenue)
         budget = round(product_revenue * exact(rv.start_marketing_share))
         state = with_product(state, replace(product, marketing_budget_cents=budget))
-    # M72: a company whose costs are 15.1's sizing (rivals.follow_revenue_categories) is sized
-    # from every region's sales (SAP's line sells mostly abroad), as it follows them from 2010;
-    # the marketing budgets above stay the home region's
-    every_region = sized_from_all_regions([p.category for p in spec.products], balance)
-    if every_region:
-        revenue = float(monthly_revenue_cents(state, company.id, data))
     hosting = 0.0
     for product in state.company_products(company.id):
         category = data.category(product.category)
         ai = data.compute_index.of(turn_to_ym(state.turn)[0])  # game start: history
         sold = [(s.segment, s.customers) for s in state.segments_of(product.id)]
-        if every_region:
-            sold += [(s.segment, s.customers) for s in state.regional_segments_of(product.id)]
         for segment, customers in sold:  # a unit's cost of goods (M12b)
             rate = sale_rate(category, segment)
             # money-exact: estimate

@@ -13,6 +13,7 @@ from tests.helpers import (
     FINANCE_INCUMBENTS,
     FIRST_PRODUCT,
     INCUMBENTS,
+    LATER_INCUMBENTS,
     MEDIA_INCUMBENTS,
     MEDICAL_INCUMBENTS,
     PHARMA_INCUMBENTS,
@@ -42,8 +43,10 @@ def test_new_game_has_every_market_and_incumbent(tmp_path: Path, loaded: LoadedD
     with open_session(_save(tmp_path, loaded)) as session:
         state = load_state(session)
     names = [c.name for c in state.companies if not c.is_player]
-    # M50b: the 2000 world's own companies (history_only) are not in a 2010 game
-    assert names == [c.name for c in loaded.game_data.incumbents if not c.history_only]
+    # M50b: the 2000 world's own companies (history_only) are not in a 2010 game; M72: nor are
+    # those founded later (they arrive in their months)
+    in_2010 = [c for c in loaded.game_data.incumbents if not c.history_only and c.founded_turn <= 0]
+    assert names == [c.name for c in in_2010]
     assert [c.id for c in state.companies] == list(
         range(
             1,
@@ -55,12 +58,11 @@ def test_new_game_has_every_market_and_incumbent(tmp_path: Path, loaded: LoadedD
             + TELECOM_INCUMBENTS
             + FINANCE_INCUMBENTS
             + MEDIA_INCUMBENTS
+            - LATER_INCUMBENTS
             + 2,
         )
     )
-    incumbent_products = sum(  # M50b: the 2000 world's own companies are not in a 2010 game
-        len(c.products) for c in loaded.game_data.incumbents if not c.history_only
-    )
+    incumbent_products = sum(len(c.products) for c in in_2010)
     assert len(state.products) == incumbent_products and all(
         p.status == "live" for p in state.products
     )

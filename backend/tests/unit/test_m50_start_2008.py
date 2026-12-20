@@ -152,6 +152,7 @@ def test_expected_features_stay_positive_and_rising_before_2010(loaded: LoadedDa
 def test_later_launches_are_missing_at_the_start_and_join_on_their_month(
     loaded: LoadedData,
 ) -> None:
+    from tst.sim.rivals.arrivals import incumbent_arrivals
     from tst.sim.rivals.launches import incumbent_launches
 
     state, _ = _game(loaded, 2008)
@@ -159,17 +160,22 @@ def test_later_launches_are_missing_at_the_start_and_join_on_their_month(
     assert "GitHub" not in names and "Windows Azure" not in names and "Facebook" in names
     in_2010, _ = _game(loaded, 2010)
     assert {"GitHub", "Windows Azure"} <= {p.name for p in in_2010.products}
-    joined = incumbent_launches(
-        replace(state, turn=ym_to_turn(2008, 3)), loaded.balance, loaded.game_data
-    )
+    b, d, rng = loaded.balance, loaded.game_data, RngFactory(1)
+    # M72 (ruling 7): GitHub is founded in February 2008, Microsoft Azure in October 2008
+    assert not {"GitHub", "Microsoft Azure"} & {c.name for c in state.companies}
+    founded, _, _ = incumbent_arrivals(replace(state, turn=ym_to_turn(2008, 1)), rng, b, d)
+    github_co = next(c for c in founded.companies if c.name == "GitHub")
+    assert github_co.alive and github_co.founded_turn == ym_to_turn(2008, 2)
+    assert not founded.company_products(github_co.id)  # its product launches in April
+    joined = incumbent_launches(replace(founded, turn=ym_to_turn(2008, 3)), b, d)
     github = next(p for p in joined.products if p.name == "GitHub")
     assert github.launched_turn == ym_to_turn(2008, 4)
     assert all(s.customers == 0 for s in joined.segments_of(github.id))
-    azure = incumbent_launches(replace(state, turn=-1), loaded.balance, loaded.game_data)
+    azure_co, _, _ = incumbent_arrivals(replace(joined, turn=ym_to_turn(2008, 9)), rng, b, d)
+    assert "Microsoft Azure" in {c.name for c in azure_co.companies}
+    azure = incumbent_launches(replace(azure_co, turn=-1), b, d)
     product = next(p for p in azure.products if p.name == "Windows Azure")
     assert sum(s.customers for s in azure.segments_of(product.id)) > 0  # its 2010 share
-    github_co = next(c for c in state.companies if c.name == "GitHub")
-    assert github_co.alive
 
 
 def test_facebook_starts_2008_at_its_early_scale(loaded: LoadedData) -> None:

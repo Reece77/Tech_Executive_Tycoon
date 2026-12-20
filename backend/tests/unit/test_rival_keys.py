@@ -14,6 +14,7 @@ from tst.balance.game import start_game
 from tst.loader import LoadedData
 from tst.sim.hiring.models import INCUMBENT_PRODUCT_IDS_FROM
 from tst.sim.rivals.models import ENTRANT_KEY, INCUMBENT_KEY, STARTUP_KEY
+from tst.sim.rng import text_key
 
 TURNS = 24
 NEW_CATEGORY = "fintech"
@@ -57,7 +58,11 @@ def test_keys_and_id_blocks(loaded: LoadedData) -> None:
     game = start_game(loaded, 3)
     state = game.state
     incumbents = [c for c in state.companies if c.rival_key[:1] == (INCUMBENT_KEY,)]
-    in_2010 = [i for i, c in enumerate(loaded.game_data.incumbents) if not c.history_only]
+    in_2010 = [  # M72 (ruling 7): founded by January 2010; the rest arrive in their months
+        i
+        for i, c in enumerate(loaded.game_data.incumbents)
+        if not c.history_only and c.founded_turn <= 0
+    ]
     assert [c.rival_key[1] for c in incumbents] == in_2010  # M50b: 2000's own come last
     assert state.player.rival_key == ()
     for c in incumbents:  # products in the incumbent's block, by data position
@@ -67,7 +72,11 @@ def test_keys_and_id_blocks(loaded: LoadedData) -> None:
     for _ in range(40):  # Square (Mar 2010) and Stripe (Sep 2011) arrive; startups found
         game.turn()
     keys = [c.rival_key for c in game.state.companies if c.is_startup]
-    assert (ENTRANT_KEY, 0) in keys and (ENTRANT_KEY, 1) in keys
+    assert (ENTRANT_KEY, text_key("Square")) in keys  # M72 (B14): keyed by name
+    assert (ENTRANT_KEY, text_key("Stripe")) in keys
+    arrived = [c.rival_key for c in game.state.companies if c.name in ("Xiaomi", "Snap")]
+    names = [c.name for c in loaded.game_data.incumbents]
+    assert arrived == [(INCUMBENT_KEY, names.index("Xiaomi")), (INCUMBENT_KEY, names.index("Snap"))]
     startups = [k for k in keys if k[:1] == (STARTUP_KEY,)]
     assert startups and len(set(startups)) == len(startups)
     for category in {k[1] for k in startups}:

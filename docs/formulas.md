@@ -1640,6 +1640,17 @@ Four indicators, set each month in phase 1:
 | DST Global | C, D | $50M–$200M | 1.15 | 0.30 | +5 | 2010 |
 | SoftBank Vision Fund | C, D | $100M–$500M | 1.30 | 0.25 | −10 | 2017 |
 
+- **Early firms (M72)**, appended to `investors.yaml` for 1995 and 2000 starts: each answers from its founding month (`founded`) until December 2007 (`until_year`); every firm above also answers only from its own founding month.
+
+| Firm | Series | Check size | Bias | Response | Patience | Founded |
+| --- | --- | --- | --- | --- | --- | --- |
+| Band of Angels | Seed | $250k–$1M | 0.95 | 0.50 | +5 | 1994 |
+| Garage Technology Ventures | Seed | $500k–$2M | 1.00 | 0.45 | +5 | 1997 |
+| Draper Fisher Jurvetson | Seed, A | $1M–$5M | 1.05 | 0.40 | +5 | 1985 |
+| Charles River Ventures | Seed, A | $1M–$8M | 0.95 | 0.35 | 0 | 1970 |
+| Mayfield Fund | A, B | $3M–$20M | 1.00 | 0.35 | 0 | 1969 |
+| Battery Ventures | A, B | $3M–$20M | 1.00 | 0.35 | 0 | 1983 |
+
 ### 20.3 Debt (accounts `2500_debt`, `7000_interest`)
 
 | Instrument | Available | Size | Rate | Term |
@@ -4302,6 +4313,7 @@ Reece's order: **2000 second** (M50b), then 1995 (M50c).
 ### 60.5 The bust and the history eras (M50b)
 
 - **The bust is the venture climate.** macro_history's monthly climate (0.90 × each quarter's US venture dollars over 2010's quarter, capped at the climate bounds' 1.8) holds at 1.8 through the bubble to May 2001, falls to a 0.76–0.99 trough in 2002–2003 and recovers to 1.05 by January 2008. Round sizes, ARR multiples (§25.3) and IPO book demand (§25.2) read it.
+- **M72: the bust bites seeds.** From December 2000 to June 2004 the climate is 0.90 × each quarter's first-time financings (companies' first venture round) over 2010's quarter (999 a year), capped at 1.8: 1.56 in January 2001, 0.90 in August 2001, a 0.47–0.69 trough through 2002–2003, joining 0.93 in July 2004. While the IPO window is shut, a seed's live-product heat (1.5) needs `finance.round.bust_seed_gate_arr_cents` ($100k ARR); below it a seed answers at `heat_seed_bust` (0.5), live product or not.
 - **The IPO window shuts** from July 2000 to December 2003 (`macro_history.ipo_closed`): no bank takes a listing (eligibility, §25.1). Every window ends before 2008.
 - **History eras** (eras.yaml `history_eras`): social networks (February 2004: social), public cloud (March 2006: cloud hosting), video streaming (January 2007: streaming), smartphones (June 2007: devices and operating systems), electric cars and music streaming (January 2008, the 2008 world's first month). A category a history era opens takes no product launch, the player's or a rival startup's, until the era arrives: on its month, or earlier when a company's level in the era's domain reaches §21.4's threshold. History eras add no baseline and no boost, and are played only in a world begun before their month.
 

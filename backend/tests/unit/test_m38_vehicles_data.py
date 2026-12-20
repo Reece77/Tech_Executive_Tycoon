@@ -169,7 +169,9 @@ def test_car_makers_hold_history(loaded: LoadedData, world_2025: Game) -> None:
     makers = [c for c in world_2025.state.companies if c.name in names]
     assert len(makers) == len(names) and all(c.alive for c in makers)
     moves = [m for m in world_2025.state.rival_moves if m.company_id in {c.id for c in makers}]
-    assert moves == []
+    # M72 (ruling 7): Rivian (June 2009), Xiaomi (April 2010) and NIO (November 2014) are
+    # founded in their months, told as news; no maker decides or fails
+    assert {m.action for m in moves} <= {"founded"}
 
 
 def test_new_game_without_founder_spec_still_starts(loaded: LoadedData) -> None:
