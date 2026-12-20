@@ -19,7 +19,12 @@ from simcore_testing.draw_guard import check_draws
 
 from tst.sim.rng import TABLE, RngFactory
 
-ROOTS = [Path(__file__).resolve().parents[2] / "tst" / d for d in ("sim", "events")]
+TST = Path(__file__).resolve().parents[2] / "tst"
+ROOTS = [TST / d for d in ("sim", "events")]
+# M71r-B (review 12 R12-13): the draw guard reads every package that takes a stream, not only
+# the sim and events: tst/conversations (talks, meetings), the API's views, the save layer and the
+# balance scripts whose games the platform comparison digests.
+DRAW_ROOTS = [TST]
 # math's functions whose last bit is the C library's (sqrt, floor, ceil, fsum, isfinite,
 # copysign and frexp are exact everywhere)
 PLATFORM_MATH = {
@@ -27,27 +32,83 @@ PLATFORM_MATH = {
     "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh",
     "erf", "erfc", "gamma", "lgamma", "hypot", "cbrt", "dist",
 }  # fmt: skip
+# M71r-B (review 12 R12-18): numpy calls the sim may make (exact on every platform: building
+# arrays, counting, the generator's own seeding); any other `np.`/`numpy.` call is flagged. Draws
+# on a generator are the draw guard's (check_draws).
+NUMPY_CALLS = {"array", "count_nonzero", "random.SeedSequence", "random.PCG64"}
+# statistics' functions that use no platform maths (exact sums and sorts; pstdev is a correctly
+# rounded square root of an exact variance); NormalDist and geometric_mean call the C library
+STATISTICS_CALLS = {"median", "fmean", "pstdev"}
 # `**` the sim may keep: integer constants, and integer powers of these integers (exact ints)
 INT_POWERS = {("money.py", "DECIMAL_BASE"), ("formulas.py", "10")}
 WIDE = Context(prec=80)
+MODULES = ("math", "numpy", "statistics")
 
 
-def _offences() -> list[str]:
+def _aliases(tree: ast.AST) -> tuple[dict[str, str], dict[str, str]]:
+    """(local name -> module, local name -> 'module.function') for math, numpy, statistics."""
+    mods: dict[str, str] = {}
+    funcs: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                if a.name in MODULES:
+                    mods[a.asname or a.name] = a.name
+        elif isinstance(node, ast.ImportFrom) and node.module in MODULES:
+            for a in node.names:
+                funcs[a.asname or a.name] = f"{node.module}.{a.name}"
+    return mods, funcs
+
+
+def _dotted(node: ast.expr) -> list[str] | None:
+    """`np.random.normal` -> ['np', 'random', 'normal']; None for anything but a name chain."""
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    return [node.id, *reversed(parts)]
+
+
+def _platform_call(qualified: str) -> bool:
+    module, _, name = qualified.partition(".")
+    if module == "math":
+        return name in PLATFORM_MATH
+    if module == "numpy":
+        return name not in NUMPY_CALLS
+    return name.split(".")[0] not in STATISTICS_CALLS
+
+
+def _offences(roots: list[Path] | None = None) -> list[str]:
     out = []
-    for root in ROOTS:
+    for root in roots or ROOTS:
         for path in sorted(root.rglob("*.py")):
             if path.name == "dmath.py":
                 continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
+            mods, funcs = _aliases(tree)
             for node in ast.walk(tree):
                 where = f"{path.relative_to(root.parent)}:{getattr(node, 'lineno', 0)}"
-                if (
-                    isinstance(node, ast.Attribute)
-                    and isinstance(node.value, ast.Name)
-                    and node.value.id == "math"
-                    and node.attr in PLATFORM_MATH
-                ):
-                    out.append(f"{where} math.{node.attr}")
+                if isinstance(node, ast.Attribute) and (chain := _dotted(node)):
+                    module = mods.get(chain[0])
+                    if module == "math" and chain[1] in PLATFORM_MATH:
+                        out.append(f"{where} {'.'.join(chain)}")
+                if isinstance(node, ast.Call):
+                    chain = _dotted(node.func)
+                    qualified = None
+                    if chain and chain[0] in mods and len(chain) > 1:
+                        qualified = ".".join([mods[chain[0]], *chain[1:]])
+                    elif chain and len(chain) == 1 and chain[0] in funcs:
+                        qualified = funcs[chain[0]]
+                    if (
+                        qualified
+                        and not qualified.startswith("math.")
+                        and _platform_call(qualified)
+                    ):
+                        out.append(f"{where} {ast.unparse(node.func)}()")
+                    if chain == ["pow"] and len(node.args) == 2:
+                        out.append(f"{where} {ast.unparse(node)}: the builtin pow is C's on floats")
                 if isinstance(node, ast.alias) and node.name in ("NormalDist", "math.exp"):
                     out.append(f"{where} imports {node.name}")
                 if isinstance(node, ast.ImportFrom) and node.module == "math":
@@ -67,6 +128,41 @@ def test_the_sim_calls_no_platform_maths() -> None:
     assert _offences() == []
 
 
+PLANTED = """
+import math as m
+import numpy as np
+import statistics
+from numpy import exp as e
+from statistics import geometric_mean, median
+
+
+def f(x, xs):
+    a = np.exp(x) + np.tanh(x) + np.log1p(x)
+    b = m.exp(x)
+    c = pow(x, 0.5)
+    d = statistics.NormalDist().inv_cdf(0.9)
+    g = statistics.geometric_mean(xs) + geometric_mean(xs)
+    h = e(x) + np.power(x, 2.0)
+    ok = median(xs) + statistics.fmean(xs) + statistics.pstdev(xs) + m.sqrt(x) + m.floor(x)
+    ok2 = np.array(xs) + np.count_nonzero(xs) + pow(3, 2, 5)
+    return a, b, c, d, g, h, ok, ok2
+"""
+
+
+def test_the_maths_guard_catches_a_planted_file(tmp_path: Path) -> None:
+    """Review 12 R12-18: np.exp, np.tanh, np.log1p, an aliased math.exp, a float pow,
+    NormalDist and geometric_mean all passed; only np.power failed, through the draw guard."""
+    sim = tmp_path / "sim"
+    sim.mkdir()
+    (sim / "zz_plant.py").write_text(PLANTED, encoding="utf-8")
+    found = _offences([sim])
+    lines = sorted({int(f.split(":")[1].split()[0]) for f in found})
+    assert lines == [10, 11, 12, 13, 14, 15], found  # not line 16 or 17 (exact calls)
+    for name in ("np.exp", "np.tanh", "np.log1p", "m.exp", "pow(x, 0.5)", "NormalDist",
+                 "statistics.geometric_mean", "geometric_mean()", "e()", "np.power"):  # fmt: skip
+        assert any(name in f for f in found), name
+
+
 def _reference(d: Decimal) -> float:
     return float(WIDE.plus(d))
 
@@ -77,11 +173,37 @@ def _reference(d: Decimal) -> float:
 # no numpy distribution that still uses the C library, and builds no generator of its own.
 
 
-def test_the_sim_draws_only_platform_exact_distributions() -> None:
+def draw_problems(roots: list[Path]) -> list[str]:
     problems: list[str] = []
-    for root in ROOTS:
+    for root in roots:
         problems += check_draws(sorted(root.rglob("*.py")), root.parent)
-    assert problems == []
+    return problems
+
+
+def test_the_sim_draws_only_platform_exact_distributions() -> None:
+    assert draw_problems(DRAW_ROOTS) == []
+
+
+def test_the_draw_guard_reads_conversations_and_api_views(tmp_path: Path) -> None:
+    """A draw the guard bans, planted in a talk or an API view, fails the live guard's roots."""
+    import shutil
+
+    copy = tmp_path / "tst"
+    for sub in ("conversations", "api"):
+        shutil.copytree(TST / sub, copy / sub, ignore=shutil.ignore_patterns("__pycache__"))
+    (copy / "conversations" / "zz_plant.py").write_text(
+        "def f(rng):\n    return rng.gamma(2.0)\n", encoding="utf-8"
+    )
+    (copy / "api" / "zz_plant_views.py").write_text(
+        "import numpy as np\ndef g():\n    return np.random.default_rng(1).random()\n",
+        encoding="utf-8",
+    )
+    for sub in ("conversations", "api", "sim", "events"):  # the live guard reads them
+        assert any((TST / sub).is_relative_to(r) for r in DRAW_ROOTS), sub
+    problems = draw_problems([copy])
+    assert len(problems) == 2, problems
+    assert problems[0].startswith("tst/api/zz_plant_views.py:3")
+    assert problems[1].startswith("tst/conversations/zz_plant.py:2")
 
 
 def test_the_draw_guard_catches_a_planted_draw(tmp_path: Path) -> None:

@@ -13,7 +13,7 @@ import sys
 from tst.balance import m52
 
 
-def main() -> None:
+def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     workers = int(args[0]) if args else 4
     ok = True
@@ -41,8 +41,8 @@ def main() -> None:
                 flush=True,
             )
             ok = ok and r.error is None and r.revenue_2100 * m52.ECONOMY_MARGIN < m52.INT64
-    raise SystemExit(0 if ok else 1)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,8 +1,11 @@
 // M64 (docs/ui/navigation.md, Reece 2026-12-02): the map's 30 destinations in 7 groups, a home
 // for every route, and the G + letter and [ ] keys.
 import { readFileSync } from 'node:fs';
-import { matchPath } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { createElement, type ComponentType } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { matchPath, MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+import { Moved } from '../components/Redirects';
 import {
   crumbs,
   DESTINATIONS,
@@ -19,6 +22,16 @@ import {
   tabsOf,
   tabStep,
 } from './nav';
+
+// M71r-B (review 12 item 28): static rendering runs no effects, so a <Navigate> shows where it
+// would go instead of going; every other export of react-router is the real one.
+vi.mock('react-router', async (importOriginal) => {
+  const real = await importOriginal<typeof import('react-router')>();
+  return {
+    ...real,
+    Navigate: ({ to }: { to: string }) => createElement('a', { 'data-navigate': to }),
+  };
+});
 
 const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
 const gameBlock = app.slice(app.indexOf('path="/game/:saveId"'), app.lastIndexOf('path="*"'));
@@ -303,5 +316,89 @@ describe('not found (M66, review 11 #14)', () => {
       const param = /:([a-zA-Z]+Id)/.exec(r)?.[1];
       expect(element, r).toContain(`<NumericIds params={['${param}']}>`);
     }
+  });
+});
+
+// M71r-B (review 12 item 28, R12-49): the redirects as App.tsx renders them. The tests above
+// follow `homePath`, a copy of the redirect's logic, and accept any live route the result
+// matches, so `products/power -> people/power` "landed" on a person called power. These render
+// the real `Moved` element at each old path, under App.tsx's own route patterns, then render
+// where it sends you and read which route React Router actually picked.
+const probe = (pattern: string) => createElement('i', { 'data-route': pattern });
+
+function Where() {
+  const { pathname, search, hash } = useLocation();
+  return createElement('b', { 'data-at': `${pathname}${search}${hash}` });
+}
+
+function renderAt(
+  url: string,
+  redirects: Readonly<Record<string, string>>,
+  moved: ComponentType<{ to: string }>,
+): string {
+  const routes = [
+    ...live.map((r) => createElement(Route, { key: `l:${r}`, path: r, element: probe(r) })),
+    ...Object.entries(redirects).map(([from, to]) =>
+      createElement(Route, { key: `r:${from}`, path: from, element: createElement(moved, { to }) }),
+    ),
+    createElement(Route, { key: '*', path: '*', element: probe('*') }),
+  ];
+  return renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      { initialEntries: [url] },
+      createElement(Where),
+      createElement(Routes, null, createElement(Route, { path: '/game/:saveId' }, ...routes)),
+    ),
+  );
+}
+
+/** Each redirect's problems: where it sent `?q=1#h` and which route rendered there. */
+function redirectProblems(
+  redirects: Readonly<Record<string, string>>,
+  moved: ComponentType<{ to: string }> = Moved,
+): string[] {
+  const problems: string[] = [];
+  for (const [from, to] of Object.entries(redirects)) {
+    const old = `/game/s/${example(from)}?q=1#h`;
+    const first = renderAt(old, redirects, moved);
+    const sent = /data-navigate="([^"]*)"/.exec(first)?.[1]?.replace(/&amp;/g, '&');
+    if (sent === undefined) {
+      problems.push(`${from}: rendered no redirect`);
+      continue;
+    }
+    const want = `/game/s/${example(to)}?q=1#h`;
+    if (sent !== want) problems.push(`${from}: sent to ${sent}, not ${want}`);
+    const second = renderAt(sent, redirects, moved);
+    const route = /data-route="([^"]*)"/.exec(second)?.[1];
+    if (route !== to) problems.push(`${from}: ${to} rendered route ${route ?? 'a redirect'}`);
+  }
+  return problems;
+}
+
+describe('M71r-B: every redirect renders its own target', () => {
+  it('sends each old path, with its parameters, query and hash, to the screen it names', () => {
+    expect(Object.keys(REDIRECTS).length).toBeGreaterThanOrEqual(40);
+    expect(redirectProblems(REDIRECTS)).toEqual([]);
+  });
+
+  it('fails a redirect to the wrong screen, to no screen, or one that drops the tail', () => {
+    // planted: people/power matches people/:personId, a live route, but not the screen named
+    expect(redirectProblems({ 'products/power': 'people/power' })).toEqual([
+      'products/power: people/power rendered route people/:personId',
+    ]);
+    expect(redirectProblems({ 'products/power': 'powr' })).toEqual([
+      'products/power: powr rendered route *',
+    ]);
+    // a target that is itself an old path: a chain, not a screen
+    expect(
+      redirectProblems({ 'products/power': 'finance/board', 'finance/board': 'board' }),
+    ).toEqual(['products/power: finance/board rendered route a redirect']);
+    function Tailless({ to }: { to: string }) {
+      return createElement('a', { 'data-navigate': `/game/s/${to}` });
+    }
+    expect(redirectProblems({ 'products/power': 'power' }, Tailless)).toEqual([
+      'products/power: sent to /game/s/power, not /game/s/power?q=1#h',
+    ]);
   });
 });

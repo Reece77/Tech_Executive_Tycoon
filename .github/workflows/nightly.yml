@@ -132,6 +132,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Fetch the milestone and release tags  # the known-miss owner check (M71r-B)
+        run: git fetch --no-tags --depth=1 origin '+refs/tags/m*-done:refs/tags/m*-done' '+refs/tags/v*:refs/tags/v*'
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
