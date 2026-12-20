@@ -87,12 +87,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # M71r-B: the saves' key, from the checkout before anything runs. A key evaluated after the
+      # build hashed the __pycache__ files Python wrote under backend/tst, so the save was kept
+      # under a key no lookup asks for (check run 50559224686).
+      - name: The saves' key
+        id: key
+        run: echo "hash=${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py', '!**/__pycache__/**') }}" >> "$GITHUB_OUTPUT"
+
       - name: Is the save for this commit's world cached?
         id: cached
         uses: actions/cache/restore@v4
         with:
           path: /tmp/tst-timing/m60_${{ matrix.save }}.tst.sqlite
-          key: timing-save-${{ matrix.save }}-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+          key: timing-save-${{ matrix.save }}-${{ steps.key.outputs.hash }}
           lookup-only: true
 
       - uses: actions/setup-python@v5
@@ -119,7 +126,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /tmp/tst-timing/m60_${{ matrix.save }}.tst.sqlite
-          key: timing-save-${{ matrix.save }}-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+          key: timing-save-${{ matrix.save }}-${{ steps.key.outputs.hash }}
 
   # The turn-time budgets (1.0 s a turn), without xdist and alone on their runner, so they
   # measure on an otherwise idle machine (M14, product manager 2026-11-06).
@@ -130,6 +137,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      # M71r-B: the saves' key, from the checkout before anything runs. A key evaluated after the
+      # build hashed the __pycache__ files Python wrote under backend/tst, so the save was kept
+      # under a key no lookup asks for (check run 50559224686).
+      - name: The saves' key
+        id: key
+        run: echo "hash=${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py', '!**/__pycache__/**') }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
         with:
@@ -149,21 +163,21 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /tmp/tst-timing/m60_2069.tst.sqlite
-          key: timing-save-2069-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+          key: timing-save-2069-${{ steps.key.outputs.hash }}
           fail-on-cache-miss: true
 
       - name: Restore the 2100 save
         uses: actions/cache/restore@v4
         with:
           path: /tmp/tst-timing/m60_2100.tst.sqlite
-          key: timing-save-2100-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+          key: timing-save-2100-${{ steps.key.outputs.hash }}
           fail-on-cache-miss: true
 
       - name: make check-timing
         env:
           TST_REQUIRE_TIMING_SAVES: "1"
         run: |
-          echo "Timed saves: timing-save-{2069,2100}-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }} (this commit's engine, data and migrations)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Timed saves: timing-save-{2069,2100}-${{ steps.key.outputs.hash }} (this commit's engine, data and migrations)" >> "$GITHUB_STEP_SUMMARY"
           make check-timing TIMING_SAVE_DIR=/tmp/tst-timing
 
   check:

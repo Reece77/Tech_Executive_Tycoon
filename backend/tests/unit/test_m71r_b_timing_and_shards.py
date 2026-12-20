@@ -46,6 +46,32 @@ def _restores(job: dict[str, Any]) -> list[dict[str, Any]]:
     return [s["with"] for s in job["steps"] if str(s.get("uses", "")).startswith("actions/cache")]
 
 
+KEY_INPUTS = ("backend/tst/**", "backend/data/**", "backend/migrations/**", "!**/__pycache__/**")
+
+
+def key_problems(job: dict[str, Any]) -> list[str]:
+    """The saves' key is hashed once, from the checkout, before any step runs Python, and every
+    cache step uses it. Check run 50559224686 hashed backend/tst again after the build, which
+    had written __pycache__ there: the save was kept under a key no lookup asked for."""
+    steps = job["steps"]
+    problems = []
+    names = [str(s.get("uses", s.get("name", ""))) for s in steps]
+    at = next((i for i, s in enumerate(steps) if s.get("id") == "key"), None)
+    if at is None or at != 1 or not names[0].startswith("actions/checkout"):
+        problems.append("the key step is not the first step after the checkout")
+    else:
+        run = str(steps[at]["run"])
+        missing = [k for k in KEY_INPUTS if f"'{k}'" not in run]
+        if "hashFiles(" not in run or missing:
+            problems.append(f"the key does not hash {missing or 'the inputs'}")
+    for s in steps:
+        if str(s.get("uses", "")).startswith("actions/cache"):
+            key = s["with"]["key"]
+            if "hashFiles(" in key or "steps.key.outputs.hash" not in key:
+                problems.append(f"{s.get('name', s['uses'])}: key {key!r} is not the key step's")
+    return problems
+
+
 def test_the_timing_job_restores_exactly_this_commits_saves_or_fails() -> None:
     jobs = _wf("check.yml")["jobs"]
     timing, build = jobs["timing"], jobs["timing-save"]
@@ -56,12 +82,12 @@ def test_the_timing_job_restores_exactly_this_commits_saves_or_fails() -> None:
     for r in restores:
         assert "restore-keys" not in r, "a prefix restore times an older commit's save"
         assert r.get("fail-on-cache-miss") is True
-        assert "hashFiles(" in r["key"] and "github.sha" not in r["key"]
+        assert "github.sha" not in r["key"]
         assert r["key"].replace("2069", "N").replace("2100", "N") in {
             k.replace("${{ matrix.save }}", "N") for k in built
         }
-    for k in ("backend/tst/**", "backend/data/**", "backend/migrations/**"):
-        assert all(k in r["key"] for r in restores), k
+    for job in (timing, build, _wf("timing-saves.yml")["jobs"]["build"]):
+        assert key_problems(job) == []
     run = next(s for s in timing["steps"] if "make check-timing" in str(s.get("run", "")))
     assert run["env"][REQUIRE] == "1"
     summary = jobs["check"]
@@ -69,11 +95,44 @@ def test_the_timing_job_restores_exactly_this_commits_saves_or_fails() -> None:
     assert "$SAVES" in summary["steps"][0]["run"]
 
 
+def test_the_key_check_catches_a_key_hashed_after_the_build() -> None:
+    """Planted: the shape that failed on CI, a save step hashing backend/tst after the build."""
+    inline = "timing-save-N-${{ hashFiles('backend/tst/**', 'backend/data/**') }}"
+    broken = {
+        "steps": [
+            {"uses": "actions/checkout@v4"},
+            {"name": "build", "run": "make timing-save-2069"},
+            {"name": "Keep the save", "uses": "actions/cache/save@v4", "with": {"key": inline}},
+        ]
+    }
+    assert key_problems(broken) == [
+        "the key step is not the first step after the checkout",
+        f"Keep the save: key {inline!r} is not the key step's",
+    ]
+    no_exclusion = {
+        "steps": [
+            {"uses": "actions/checkout@v4"},
+            {"id": "key", "run": "echo hash=${{ hashFiles('backend/tst/**') }}"},
+        ]
+    }
+    assert key_problems(no_exclusion)[0].startswith("the key does not hash [")
+
+
 def test_the_timing_saves_workflow_keys_the_saves_the_same_way() -> None:
     wf = _wf("timing-saves.yml")
     assert list(wf[True]) == ["workflow_dispatch"]  # check.yml builds on a miss
     saved = _restores(wf["jobs"]["build"])[0]["key"]
     assert saved in {w["key"] for w in _restores(_wf("check.yml")["jobs"]["timing-save"])}
+    keys = {
+        str(s["run"])
+        for job in (
+            wf["jobs"]["build"],
+            *(_wf("check.yml")["jobs"][j] for j in ("timing", "timing-save")),
+        )
+        for s in job["steps"]
+        if s.get("id") == "key"
+    }
+    assert len(keys) == 1, "every job hashes the same inputs"
 
 
 # --- shard counts ----------------------------------------------------------------------------

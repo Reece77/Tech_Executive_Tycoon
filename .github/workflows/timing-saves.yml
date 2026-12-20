@@ -27,6 +27,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # M71r-B: the saves' key, from the checkout before anything runs. A key evaluated after the
+      # build hashed the __pycache__ files Python wrote under backend/tst, so the save was kept
+      # under a key no lookup asks for (check run 50559224686).
+      - name: The saves' key
+        id: key
+        run: echo "hash=${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py', '!**/__pycache__/**') }}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -46,4 +53,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /tmp/tst-timing/m60_${{ matrix.save }}.tst.sqlite
-          key: timing-save-${{ matrix.save }}-${{ hashFiles('backend/tst/**', 'backend/data/**', 'backend/migrations/**', 'backend/uv.lock', 'tools/v6_save.py', 'tools/profile_m60_v6_arm.py', 'tools/m52_save.py') }}
+          key: timing-save-${{ matrix.save }}-${{ steps.key.outputs.hash }}

@@ -61,7 +61,9 @@ about an hour to build, longer than the job's limit, so the job never builds the
 
 - the saves are cached under `timing-save-N-<hash>`, the hash of `backend/tst`, `backend/data`,
   `backend/migrations`, `backend/uv.lock` and the three save tools (M71r-B), so a save is built by
-  the engine it times;
+  the engine it times. Each job hashes them once, in a step right after the checkout and
+  excluding `__pycache__`, and every cache step uses that output: a key hashed again after the
+  build saw the `.pyc` files Python wrote and named a cache nothing looked up (CI run 50559224686);
 - `check.yml`'s `timing save (N)` jobs look the key up; on a miss (a pull request that changes the
   engine or data, or an evicted cache) they build the save, about an hour, and cache it;
 - `check (timing)` restores exactly those keys into `/tmp/tst-timing` and fails if one is missing
