@@ -165,7 +165,8 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
         )}
         <BlockGrid
           blocks={blocks}
-          commodity={commodityLabel(x, commodity)}
+          commodity={commodity}
+          commodityName={commodityLabel(x, commodity)}
           onLicence={(b) => setConfirm(b)}
           onOpen={(id) => setSelected(id)}
           busy={act.isPending}
@@ -206,12 +207,14 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
 function BlockGrid({
   blocks,
   commodity,
+  commodityName,
   onLicence,
   onOpen,
   busy,
 }: {
   blocks: GeoBlock[];
   commodity: string;
+  commodityName: string;
   onLicence: (b: GeoBlock) => void;
   onOpen: (projectId: number) => void;
   busy: boolean;
@@ -235,7 +238,7 @@ function BlockGrid({
             data-held={held ? 'true' : 'false'}
             disabled={busy || (held && !mine)}
             title={
-              (band ? `${band} for ${commodity}` : 'not studied') +
+              (band ? `${band} for ${commodityName}` : 'not studied') +
               (held ? ` · held by ${b.holder}` : ' · free')
             }
             onClick={() => (mine && b.project_id !== null ? onOpen(b.project_id) : onLicence(b))}

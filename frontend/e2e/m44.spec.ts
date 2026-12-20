@@ -54,7 +54,7 @@ async function bid(page: Page, product: string | RegExp) {
   await detail.getByTestId('bid-product').click();
   await page.getByRole('option', { name: product }).click();
   await detail.getByTestId('bid-submit').click();
-  await expect(detail.getByTestId('bid-status')).toContainText('submitted');
+  await expect(detail.getByTestId('bid-status')).toContainText('Submitted'); // M71: status labels;
 }
 
 test('(a) bid on a cloud tender and win or lose it with a score band', async ({ page }) => {
