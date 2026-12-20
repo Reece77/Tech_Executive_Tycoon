@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { whatNextHref } from './guides';
+import { eventsHeaderText } from './inbox';
 import { offerHref, type Offer } from './offers';
 
 // M71 (playtest 7): the game tells you what matters.
@@ -25,5 +26,20 @@ describe('offers (sub-task 1, P1)', () => {
   it("sends What next's blocked deal to Deals", () => {
     const item = { key: 'offer', text: 't', link_kind: 'deals', link_id: null, link_key: null };
     expect(whatNextHref('s', item)).toBe('/game/s/group/deals');
+  });
+});
+
+describe('the Events header states the rule Continue applies (sub-task 2, P25)', () => {
+  it('never says majors take their first choice when they block', () => {
+    // Interruptions at major (the default): one major blocks, one minor goes at Continue
+    expect(eventsHeaderText(2, 1)).toBe(
+      '2 events to answer. 1 must be answered before Continue; the others take their first choice at it.',
+    );
+    expect(eventsHeaderText(1, 1)).toBe('1 event to answer. It must be answered before Continue.');
+    // Interruptions at critical only: nothing blocks
+    expect(eventsHeaderText(2, 0)).toBe(
+      '2 events to answer. Each takes its first choice at Continue.',
+    );
+    expect(eventsHeaderText(0, 0)).toBe('No events to answer this month.');
   });
 });

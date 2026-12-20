@@ -21,6 +21,7 @@ type StopReason = Literal[
     "promise",
     "deal",
     "offer",
+    "warning",
     "months",
 ]
 
@@ -33,6 +34,7 @@ LABELS: Final[dict[str, str]] = {
     "promise": "a promise comes due",
     "deal": "a deal waits for your decision",
     "offer": "an offer waits for your answer before it lapses",
+    "warning": "something started that needs your attention",  # the alert's words replace it
     "months": "a year has passed",
 }
 

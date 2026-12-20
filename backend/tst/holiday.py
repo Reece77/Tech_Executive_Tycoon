@@ -22,6 +22,7 @@ from tst.db import repository
 from tst.db.models import InboxEventLinkRow, InboxItemRow
 from tst.llm.base import LLMAdapter
 from tst.loader import LoadedData
+from tst.sim.alerts import Alert, alerts, observe, start_watch
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance
 from tst.sim.decisions import Decisions
@@ -36,7 +37,7 @@ log = logging.getLogger(__name__)
 
 type StopLevel = Literal["minor", "major", "critical"]
 type StopReason = Literal[
-    "game_over", "event", "pitch", "approval", "runway", "offer", "months", "stopped"
+    "game_over", "event", "pitch", "approval", "runway", "offer", "warning", "months", "stopped"
 ]
 
 STOP_LEVELS: tuple[StopLevel, ...] = ("minor", "major", "critical")  # rank: the index
@@ -62,6 +63,7 @@ REASON_TEXT: dict[StopReason, str] = {
     "approval": "someone running an area needs your approval",  # M27a (40.2)
     "runway": "runway is getting short",
     "offer": "investors made an offer",
+    "warning": "something started that needs your attention",  # M71: the alert's words follow
     "months": "the months you chose have passed",
     "stopped": "you stopped it",
 }
@@ -90,6 +92,13 @@ class HolidayResult:
     start: Vitals
     end: Vitals
     summary_item_id: int | None
+    detail: str | None = None  # M71: the alert a "warning" stop is for
+
+
+def reason_text(reason: StopReason, detail: str | None) -> str:
+    if reason == "warning" and detail:
+        return detail[:1].lower() + detail[1:].rstrip(".")
+    return REASON_TEXT[reason]
 
 
 def _vitals(path: Path, data: LoadedData) -> tuple[GameState, Vitals]:
@@ -97,6 +106,10 @@ def _vitals(path: Path, data: LoadedData) -> tuple[GameState, Vitals]:
         state = repository.read_state(session)
         cash = company_cash(repository.current_balances(session, state.turn), state.player.id)
         snap = repository.latest_snapshot(session, state.player.id)
+    return state, _vitals_of(state, cash, snap.arr_cents if snap else 0, data)
+
+
+def _vitals_of(state: GameState, cash: Cents, arr: Cents, data: LoadedData) -> Vitals:
     staff = state.staff(state.player.id)
     morale = [
         m
@@ -104,10 +117,10 @@ def _vitals(path: Path, data: LoadedData) -> tuple[GameState, Vitals]:
         if not state.person(e.person_id).is_founder
         and (m := state.person_state(e.person_id).morale) is not None
     ]
-    return state, Vitals(
+    return Vitals(
         turn=state.turn,
         cash_cents=cash,
-        arr_cents=snap.arr_cents if snap else 0,
+        arr_cents=arr,
         headcount=len(staff),
         avg_morale=sum(morale) / len(morale) if morale else None,
         runway_months=projected_runway(state, state.player.id, cash, data.balance, data.game_data),
@@ -157,6 +170,7 @@ class HolidayJob:
     turn: int = 0
     status: Literal["running", "finished", "failed"] = "running"
     reason: StopReason | None = None
+    detail: str | None = None  # M71: a "warning" stop's alert
     summary_item_id: int | None = None
     error: str | None = None
     stop_requested: threading.Event = field(default_factory=threading.Event)
@@ -177,19 +191,24 @@ def run_holiday(
     reservation (or nobody does, in a single-threaded CLI). `stop_for_approvals` (M27a, 40.2):
     a one-off from an area owner stops the holiday; off, it waits and the holiday goes on."""
     check_start(path, data, months, stop, stop_for_approvals=stop_for_approvals)
-    _, start = _vitals(path, data)
+    state, start = _vitals(path, data)
+    keys = data.balance
+    watch = start_watch(_alerts(state, start, data), start.headcount, keys)
     limit = data.balance.holiday.stop_runway_months
     warned = start.runway_months is not None and start.runway_months < limit
     done = 0
     reason: StopReason | None = None
+    detail: str | None = None
     end = start
     while reason is None:
         # M24 (32.1): a month on Holiday lowers the founder's stress.
         result = repository.run_turn(path, data, Decisions(holiday=True), adapter=adapter)
         done += 1
-        _, end = _vitals(path, data)
+        state, end = _vitals(path, data)
         if on_month is not None:
             on_month(done, end.turn)
+        # M71 (42.7): an alert that starts while away, or a quarter of the staff gone
+        watch, alert = observe(watch, _alerts(state, end, data), end.headcount, keys)
         reason = _reason(
             result,
             end,
@@ -202,10 +221,16 @@ def run_holiday(
             data.balance,
             stop_for_approvals=stop_for_approvals,
         )
+        if alert is not None and reason in (None, "months", "stopped"):
+            reason, detail = "warning", alert.text
         if end.runway_months is not None and end.runway_months < limit:
             warned = True  # only the first fall below the limit stops a holiday
-    item_id = write_summary(path, data, done, reason, start, end)
-    return HolidayResult(done, reason, start, end, item_id)
+    item_id = write_summary(path, data, done, reason, start, end, detail)
+    return HolidayResult(done, reason, start, end, item_id, detail)
+
+
+def _alerts(state: GameState, vitals: Vitals, data: LoadedData) -> tuple[Alert, ...]:
+    return alerts(state, vitals.cash_cents, data.balance, data.game_data)
 
 
 def big_pitch_waiting(state: GameState, cash: Cents, balance: Balance) -> bool:
@@ -295,6 +320,7 @@ def write_summary(
     reason: StopReason,
     start: Vitals,
     end: Vitals,
+    detail: str | None = None,
 ) -> int:
     """The "While you were away" inbox item (17.1), written in its own transaction."""
     with repository.read_session(path) as session:
@@ -324,7 +350,7 @@ def write_summary(
     lines = [
         f"Away {months_played} month{'' if months_played == 1 else 's'}, "
         f"{format_turn(start.turn)} to {format_turn(end.turn)}. "
-        f"Stopped because {REASON_TEXT[reason]}.",
+        f"Stopped because {reason_text(reason, detail)}.",
         "",
         f"Cash: {format_money(start.cash_cents)} -> {format_money(end.cash_cents)}",
         f"ARR: {format_money(start.arr_cents)} -> {format_money(end.arr_cents)}",
@@ -433,6 +459,7 @@ def start_job(
             repository.release(path, token)  # before "finished": the next write is free
         if result is not None:
             job.reason, job.summary_item_id = result.reason, result.summary_item_id
+            job.detail = result.detail
             job.status = "finished"
         else:
             job.error = error

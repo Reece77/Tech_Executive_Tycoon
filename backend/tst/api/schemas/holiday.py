@@ -22,7 +22,10 @@ class HolidayOut(BaseModel):
     turn: int = Field(description="The save's current turn")
     date_label: str
     reason: str | None = Field(
-        description="game_over | event | runway | offer | months | stopped, once finished"
+        description=(
+            "game_over | event | pitch | approval | runway | offer | warning | months | stopped,"
+            " once finished"
+        )
     )
     reason_text: str | None
     summary_item_id: int | None = Field(description="The 'While you were away' inbox item")

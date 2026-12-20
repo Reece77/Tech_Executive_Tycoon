@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from simcore.kernel.money import Cents
 
+from tst.sim.alerts import alerts
 from tst.sim.calendar import MONTHS_PER_YEAR as MONTHS
 from tst.sim.coo import Issue, briefing
 from tst.sim.data_models import Balance, GameData
@@ -304,6 +305,16 @@ def what_next(
                 offer.link_id if offer.link_kind == "person" else None,
             )
         )
+    # M71 (sub-task 2): capital, cash, unstaffed products and idle assets, while they last
+    found = [
+        a
+        for a in alerts(state, cash, balance, data)
+        if a.kind != "idle_network" or (a.idle_months or 0) >= balance.holiday.idle_months
+    ]
+    for a in found:
+        items.append(Item(a.kind, a.text, a.link_kind, a.link_id, a.link_key))
+    rotting = {a.link_id for a in found if a.kind == "unstaffed"}
+    capital = any(a.kind in ("capital_breach", "capital_near") for a in found)
     for p in state.pending_proposals(cid):
         items.append(Item("proposal", f"A proposal waits for your answer: {p.text}", "org"))
     for pitch in state.pending_pitches(cid):
@@ -311,9 +322,13 @@ def what_next(
     for issue in briefing(state, cash, balance, data):
         if risk is not None and risk.link_kind == "event" and issue.link_id == risk.link_id:
             continue  # the same event, already first
+        if issue.key == "rotting" and issue.link_id in rotting:
+            continue  # the same product, already an alert
         items.append(_from_issue(issue))
     items += automation_items(state, balance)  # M27a (40.8; M29 follow-up 4)
-    items += system_items(state, balance, data)  # M65
+    items += [  # M65; a bank's capital once only
+        i for i in system_items(state, balance, data) if not (capital and i.key == "bank_capital")
+    ]
     for system in unlocked_now:
         items.append(
             Item(

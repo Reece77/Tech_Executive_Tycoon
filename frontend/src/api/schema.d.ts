@@ -16912,7 +16912,7 @@ export interface components {
             date_label: string;
             /**
              * Reason
-             * @description game_over | event | runway | offer | months | stopped, once finished
+             * @description game_over | event | pitch | approval | runway | offer | warning | months | stopped, once finished
              */
             reason: string | null;
             /** Reason Text */

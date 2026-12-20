@@ -74,6 +74,7 @@ from tst.sim.actions import (
     action_payload,
     apply_action,
 )
+from tst.sim.alerts import Alert, Watch, alerts, observe, start_watch
 from tst.sim.calendar import (
     MONTHS_PER_YEAR,
     TURN_ZERO,
@@ -1027,23 +1028,55 @@ def run_turn(
     return result
 
 
+@dataclass(frozen=True, slots=True)
+class UntilResult:
+    months_played: int
+    reason: StopReason
+    detail: str | None = None  # an alert's words (M71), else None: LABELS[reason] says it
+
+
 def continue_until(
     save_path: Path, data: LoadedData, max_months: int = MAX_MONTHS
 ) -> tuple[int, StopReason]:
     """Play months as the player's Continue does until something needs the player, or
     `max_months` (30.5). Returns the months played and why it stopped; it decides nothing."""
+    out = continue_until_detail(save_path, data, max_months)
+    return out.months_played, out.reason
+
+
+def _alerts_now(session: Session, state: GameState, data: LoadedData) -> tuple[Alert, ...]:
+    cash = company_cash(current_balances(session, state.turn), state.player.id)
+    return alerts(state, cash, data.balance, data.game_data)
+
+
+def continue_until_detail(
+    save_path: Path, data: LoadedData, max_months: int = MAX_MONTHS
+) -> UntilResult:
+    """`continue_until`, with the words of the alert it stopped for. M71 (42.7): an alert that
+    starts while it plays (an unstaffed product, an idle asset, a capital breach or its
+    warning, cash under three months of costs) or a quarter of the staff gone stops it."""
     played = 0
     started: int | None = None
+    watch: Watch | None = None
     while True:
         with read_session(save_path) as session:
             state = read_state(session)
+            found = _alerts_now(session, state, data)
+        headcount = len(state.staff(state.player.id))
         if started is None:
             started = state.turn  # offers arriving from here on stop it (M71)
+            watch = start_watch(found, headcount, data.balance)
         reason = needs_player(state, data.balance, arrived_since=started)
+        if reason == "game_over":
+            return UntilResult(played, reason)
+        if played > 0 and watch is not None:  # named first: an event waits in Needs you anyway
+            watch, stop = observe(watch, found, headcount, data.balance)
+            if stop is not None:
+                return UntilResult(played, "warning", stop.text)
         if reason is not None:
-            return played, reason
+            return UntilResult(played, reason)
         if played >= max_months:
-            return played, "months"
+            return UntilResult(played, "months")
         run_turn(save_path, data, block_major=True)
         played += 1
 
