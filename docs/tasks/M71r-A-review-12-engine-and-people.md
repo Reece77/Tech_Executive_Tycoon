@@ -75,4 +75,69 @@ Items 1 and 2 are P1s, already reported and ruled: **fix them; don't stop for th
 
 ## Decisions made
 
+Sub-task 1, the harness (`tests/hidden/`):
+
+- **The save.** Seed 3, `ex_big_tech_founders`, moved to December 2026 (`LATE = 203`) so M62's strategies are live and January's board meeting and earnings call fall in the base month. $5B of owner's money (`FUNDING`, `fund_save`) keeps the listing, bids and deals affordable in both copies. `carriers.plant_carriers` plants every other system that stores a marked field (products in four categories, board seats, a listing, a public and a private target file, a deal in review, a round, pharma, medical, regulation, exploration, dynasty, facilities, telecom, mining, Dell's rival strategy).
+- **Large steps.** Each arm reflects the value across its scale (`reflect`), or moves it to another choice (`CHOICES`), or across a word band's edge where the shown band is the design (`OBJECT_VARY`: a listing's demand is shown as a word band, 25.8). A person's attributes are moved with every observer's reveal offset moved too (`held`), so the ranges shown stay the same and only the truth moves.
+- **Every marked field planted.** `NOT_PLANTED` holds only fields never stored in a save; `PUBLIC_INPUTS` lists a talk's public zone (M67r-B); `SELECT`/`SELECT_FIELDS` pick the planted instance per field (the private target file's counter and problems).
+- **Every route.** `route_urls` fills every save GET route's path parameters from the planted save and fails on one it cannot fill; `NOT_OK` lists the routes that answer non-200 by design, each with its reason.
+- **The month.** One month played from both copies (blocking events answered first with first choices, `answer_events`), then every surface again with numbers masked. `OUTCOMES` lists two fields whose month changes are play, not leaks: `Protest.sustain` (a sustained protest cancels the award: public news) and `Person.skills` (a month's reveal narrows the shown range toward the truth, so the hall of fame's best hires and an analyst's read of a rival's strategy move with the true skill by design, formulas §4).
+- **Approaches answered after the played month.** The planted approaches are made in January 2027 (`LATE + 1`), so they are answered the month after the played one. Their answer weighs the person's hidden ambitions, loyalty and memory by design (68.7); the approach, its move and its note all carry the same month (`made`). Answered in the played month, every one of a's and b's hidden traits became an outcome there (the `CareerRecord.ambitions` arms found it). `PoachApproach.offer_cents[told]` and the untold approach are no longer outcomes and are checked strictly.
+- **a and b at morale 95** (`MORALE`), so the month's drift (rate × gap) outweighs the noise, whose spread is hidden temperament, and the reason floor (`careers.reasons.min_points`, 0.25): the `Relationship.value` arm moved b's drift from -0.35 to -0.19 points, which put the month's "manager" reason across the floor. The reasons a month records then follow the shown terms only.
+- **Surfaces.** Routes, conversations (renewal, one-to-one, board, call, both acquisition talks), action refusals, prompts and the CLI (each command must exit 0). One planted-leak test per surface (`test_m71r_a_hidden.py`).
+
+Leaks the harness found, and the fixes:
+
+- Contract talks, renewal reservations and market values from true skills → from the shown skills and ability (R12-01; `contracts.shown_skills`, `reservation_of`).
+- Morale reasons chosen from the true terms → from `reasons.public_terms`, the terms the morale page shows.
+- An acquisition talk opened from the target file's true board bar (a public target opened at $14B instead of $10.4B) → a listed target's public zone sits at the median board bar (`mna.board_bar(0, mb)`) with the acquisition spread; a private target's at the counter shown. A bid at the price agreed in the talk is accepted at the lower of the true and median bars (`make_offer`).
+- The product page's output, pace label and churn factor from true skills, tags and chemistry → `product_team(estimate=True)` reads the shown skills (displayed ranges' midpoints), noticed tags and chemistry at the relationship labels' points (`chemistry_factors(shown=True)`); the product page no longer re-scales that team with `shown_team`, which takes a team built from true values.
+- Hidden fields marked (people models, target file problems and board bar, pharma, medical, regulation, exploration, dynasty arrival, facilities mean skill, telecom bidder value, mining crew skill).
+
+Sub-tasks 2 and 3:
+
+- Closing reprices at the net-cash floor (`valuation.price_cents`); net cash counts cash, banks' reserves, securities and investments (`NET_CASH_ASSETS`). A stale counter resets when the target's price moves. A rival does not raise a round while a deal for it is open.
+- A bargain gain posts to DISPOSAL 4930 (non-operating). A company the world buys is delisted and its stakes and founder holdings settle at the price, capped at it.
+
+Sub-task 4:
+
+- An offtake's agreed price is stored as `price_bp` on the quote and paid. An agreed acquisition bid carries `agreed=True` and is accepted at the agreed price, or refused with a stated reason.
+- One-to-one morale words fall at `talks.one_to_one.morale_words` [70, 50, 30] of shown morale (a validator requires them to fall), not literals in code (ADR-0008).
+- Rivals' approach offers: max(market × offer_mult, salary × (1 + `rivals.poach.pay_premium` × appetite)), so an offer never sits below current pay. `pay_premium` 0.03: on seeds 1–10 (the rival test's 4, 10-40% of answered approaches accepted, M10d) main reads 15%, and on the branch 0.15 reads 50%, 0.10 44%, 0.05 40%, 0.03 35% and 0 30%. "Poach from" matches role and function and never offers the CEO or an executive.
+- One-to-ones speak in the person's voice, with their morale and ambition words; the rival's offer is stated in the counter.
+- A broken promise's baseline is the pay before the promise.
+- Promote proposes a raise of `org.promote_raise` (0.10); `PayPreviewOut.proposed_salary_cents`. The Promote form's pre-fill (`frontend/src/components/PersonOrg.tsx` and its fixture in `org.test.tsx`, M71's front end) was changed minimally, two lines: the field is pre-filled with the proposal, with no layout change. The bug was the missing proposal, and card 4 needed a reproducing test through the interface. The generated client was regenerated (`make check-api`).
+- An overdue contract multiplies the player's leaving chance by `1 + overdue_leave × months overdue`.
+- The emergency recruiter's base is `hiring.emergency_base_salaries` (7.5) × the leaver's salary, not the company's cash.
+
+Sub-task 5:
+
+- The tutorial script (`tst/balance/m65.py`) decides on the talk's opening, never on `skip_terms` (which reads the true zone) (R12-08).
+- Mentoring keys on the attribute scale: `q_mid` 0 → 1, `q_span` 6 → 9, `gain` 0.6 → 1.2 (the same gain per point of skill gap); `MentoringBalance` rejects keys outside [1, 20].
+- Sensible-player changes: counters for seniors and above only, kept as play (R12-28). Countering every told approach was re-tested as the review asked. With rivals now offering above current pay, a counter costs that premium for good (counters read 1.40x market value on median, steady, seeds 1–4), and M46's listed planner lost its lift: 0.7% against at least 5% (main 7.0%; 5.4% seniors-only, seeds 1–10). 68.9 T5's talks read 1.16x market value (gap 0.156 against at most 0.10; seniors-only 0.082). A sensible player pays the premium for the seniors who lead units and mentor, and replaces a junior or mid at market; the contract spread 0.10 → 0.06 is kept as a deliberate narrowing, recorded in formulas.md (R12-30); M27's automated arms run only renewals (`RENEWALS_ONLY`), and its steady-regions arm the full sensible step (R12-31).
+- V5.T1's score is signed (a reading above the centre is a miss, not a pass) (R12-45).
+- Known-miss bounds tightened to readings: V4.T2 worse_than 6.0 → 5.0; V5.T1.ev_integrator 0.446 → 0.355; M51.T2.no_acquisitions 0.13 → 0.10.
+- Ruling 1's three rows. M10 T2 is met on the branch: +5.4 founder points (main 4.92; nightly 50586323384). M27 40.10 T1 is met: 1.02x (band 0.85–1.2; main 1.356), because the automated arms renew only (R12-31). Both are now read as rows (`Reading`), with no known miss, so a miss of either fails. M13b.T5 reads 6 of 10 seeds on both the branch and main: red on main since M68, so it is bounded at that reading (`worse_than` -6.0). Its owner is `v8`, the roadmap's name for the balance pass ruling 1 calls M73 (the roadmap has no M73 row yet, and `test_owners_are_unmerged_milestones` reads it).
+- E2 (events move average morale by at most 3 points on every seed): seed 7 reads +4.05 on the branch, against every seed within 3 on main. Over seeds 11–40 the branch misses 1 of 30 (seed 38, +6.96) and main 1 of 30 (seed 32, +3.05): seed variance (rule 4) in a four-person company, where one leaver moves the average by about 5 points. The cause is that the earn-and-burn script renews no contract, and item 9's overdue factor now raises the leaving chance (seed 7 reads +2.06 with `overdue_leave` 0). Bounded as row `E2.morale` at 4.05, owner `v8`; the event test reads it as a row.
+- The ten-year API test answered `blocking_event_ids` in id order, so a major event came before the critical one, and a save is read only until its critical event is answered. The branch's run met that order first (Aug 2015, a co-founder leaving while "Two camps" was open). The helper now answers `blocking_event_id` first, as the front end's modal does.
+- M8 18.9 support reads 1.075 at `pay_premium` 0.15 (nightly 50586323384) and 1.095 at 0.03 with seniors-only counters (local, seeds 1–10; main 1.102), against at least 1.08.
+- Money-guard notes (`# money-exact: ratio`) on three ratios the guard read as money: the board bar on the cap in `make_offer` (ceiled once in `_agreed_at`), chemistry's relationship value over its span, and the pay premium on a poach offer (exact through `times`).
+
+Fixtures re-recorded (intentional result changes: shown-skill contract talks and market values, rival offers above current pay, renewals-only M27 arms, the mentoring keys, overdue contracts' leaving chance, and the one-to-one and morale-reason changes alter scripted games from their first months):
+
+- M30's state cache, M32's history, M37's pre-2040 reference and M45's dynasty digests: weekly run WEEKLY_RECORD (`record-fixture`) on 598fb8f2 (first recorded from 50586325016 on 28e0a387, before the poach premium and counter changes).
+- M50b's and M50c's identity digests: re-recorded locally on 598fb8f2 (`identity_write`, `--write-identity`). On the first recording, the 2010 runs first differed at month 2, the 2000 and 2008 runs at months 5–14, and m50c's `full_integrator` seeds 1 and 3 each ended one month earlier.
+- Golden snapshots unchanged (they play no balance script and meet no approach that moves them).
+
+CI time:
+
+- Harness CI time: `client_for` keeps one app per save folder (only the real factory's apps; a planted-leak test's factory builds fresh), and `route_urls` builds the OpenAPI spec once per process. Requests and comparisons are unchanged. An arm took about 60 s and now takes about 30 s; most of the saving is the conversations' 36 app builds.
+
 ## Follow-ups
+
+- **Counter talks settle at about 1.4x market value** now that a rival's offer sits above current pay and a counter's floor is `careers.contract.counter_share` (0.97) of it. The sensible player counters seniors and above for this reason. The next balance pass (M73) may revisit the counter's zone, and whether a counter should sometimes fail (R12-28's "the game's counter rule never fails").
+- **`GET /events` lists `blocking_event_ids` by id**, so a major event can come before the critical one that makes the save read only. The ten-year API test now answers `blocking_event_id` first, as the front end's modal does. Listing the critical first in `blocking_event_ids` would help any client that answers in order (an API change, not made here).
+- **A conversation's write publishes no state** (`write_session` without `publish`), so the next read reloads the whole save (about 0.5 s on the harness's 2027 save). Publishing after a talk's open and skip would speed up play and the harness.
+- **The harness costs about 30 s an arm** (105 tests in 13.8 min on 4 cores). Its timings in `tests/durations.json` (M71r-B's file) should be re-measured from this branch's nightly `durations` artifacts, so the check shards stay balanced.
+- **The earn-and-burn script never renews a contract**, so since item 9 its people leave more once their contracts are overdue; a renewal step there would make the M6 and M5 scripts play like a player (a change to every guard that uses them).
+
