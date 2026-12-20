@@ -64,7 +64,8 @@ def judge(r: m50.Reading) -> Reading:
         return Reading(r.target, False, inf, "unmeasurable")
     for (target, measure), (name, score) in KNOWN_ROWS.items():
         if r.target == target and r.measure.startswith(measure):
-            return Reading(name, r.ok, score(r.value))
+            # the score at the table's precision: a bound is the reading as printed
+            return Reading(name, r.ok, round(score(r.value), 3))
     return Reading(r.target, r.ok, inf)
 
 
@@ -118,6 +119,10 @@ def test_a_known_row_is_judged_by_its_score_and_an_unmeasurable_one_fails() -> N
         "60.11 T1", "named rivals' customers, Jan 2008 in a 1995 game", 1.6, "0.7-1.3x", False
     )
     assert judge(worse).score == pytest.approx(0.3)
+    printed = m50.Reading(
+        "60.11 T1", "named rivals' customers, Jan 2000 in a 1995 game", 2.77104, "0.7-1.3x", False
+    )
+    assert verdict(judge(printed)) == "known"  # 1.47104 reads as 1.471, the row's bound
     assert verdict(judge(worse)) == "fail"  # beyond the row's bound
     campaign = m50.Reading(
         "60.7 T3", "2000 campaigns (steady) reaching December 2029", 1.0, "3/3", False
