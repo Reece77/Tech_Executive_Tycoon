@@ -421,6 +421,7 @@ def make_offer(
         assert found.board_bar is not None
         # an agreed bid: the talk's reservation was never harder than its public one, at the
         # median bar (M67r-B's _no_harder; M71r-A, the board bar hidden from the talk)
+        # money-exact: ratio (the board's bar on the cap, ceiled once in _agreed_at)
         talked = cap * (1 + min(found.board_bar, mf.board_bar(0.0, mb)))
         if premium >= found.board_bar or _agreed_at(state, action, talked, balance):
             return _accept(state, found, action, acquirer_id, rng, balance, data)

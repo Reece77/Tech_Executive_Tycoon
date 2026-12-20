@@ -763,6 +763,7 @@ def approach(
     )
     pb = balance.rivals.poach
     appetite = poach_appetite(state, company, balance, data)
+    # money-exact: ratio (the premium on pay is a rate; times() rounds once)
     above = times(employment.salary_cents, 1 + pb.pay_premium * appetite)
     offer = max(times(market, pb.offer_mult), above)
     approach_id, ids = state.next_ids.take("approach")

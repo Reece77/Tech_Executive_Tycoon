@@ -217,12 +217,12 @@ def chemistry_factors(
             if view.unit_of[r.b] != unit:
                 continue
             together = min(1.0, max(0, state.turn - r.since_turn) / cfg.settle_months)
-            # money-exact: ratio (a relationship's value over its span, not money)
             value = (
                 cfg.label_points[relationship_label(r.value, balance.relationships)]
                 if shown
                 else r.value
             )
+            # money-exact: ratio (a relationship's value over its span, not money)
             sums[unit] = sums.get(unit, 0.0) + max(-1.0, min(1.0, value / cfg.span)) * together
         out: dict[int | None, float] = {}
         for unit, members in view.members.items():
