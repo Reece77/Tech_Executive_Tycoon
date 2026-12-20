@@ -171,7 +171,7 @@ function breaches(file: string): string[] {
     const at = `${file}:${i + 1}`;
     if (/\.toFixed\(|\.toLocaleString\(/.test(line)) out.push(`${at} local number format`);
     // M71 (review 12 A56): a ratio reads "1.04×" (formatRatio), never "×1.04"
-    if (/×\$\{format/.test(line)) out.push(`${at} a ratio written ×x`);
+    if (/×\$?\{format/.test(line)) out.push(`${at} a ratio written ×x`);
     // M71 (review 12 A56): the names that slipped through (price, qty, index, millions) too
     if (
       /^(export )?(const|function) (pct|fmt\w*|bp|money\w*|percent\w*|price|qty|index|millions|upTo|trimZeros)\b/.test(

@@ -25,7 +25,7 @@ from tst.db.state_io import sync_state
 from tst.loader import LoadedData, load_all
 from tst.sim.calendar import ym_to_turn
 from tst.sim.modes.scenarios import scenario_spec
-from tst.sim.state import with_company
+from tst.sim.state import with_company, with_product
 
 PROFIT_CENTS = 400_000_00  # $400k a month operating profit, the eleven months before
 REVENUE_CENTS = 900_000_00  # on $900k a month of revenue
@@ -74,6 +74,21 @@ def december(save_dir: Path, name: str, data: LoadedData) -> Path:
     return path
 
 
+def _as_played(path: Path) -> None:
+    """Marks a live product with no team as phase 3 would after any month (11.4): the builder
+    writes the company without playing one, so Until needed (M71, 42.7) would otherwise stop
+    at its first month for a warning that was already true when it was pressed."""
+    with open_session(path) as session, session.begin():
+        before = load_state(session)
+        cid = before.player.id
+        staffed = {u.product_id for u in before.units if u.company_id == cid}
+        state = before
+        for p in before.company_products(cid):
+            if p.status == "live" and p.id not in staffed and not p.rotting:
+                state = with_product(state, replace(p, rotting=True))
+        sync_state(session, before, state)
+
+
 def pitch(save_dir: Path, name: str, data: LoadedData) -> Path:
     import shutil
 
@@ -83,6 +98,7 @@ def pitch(save_dir: Path, name: str, data: LoadedData) -> Path:
 
     for seed in SEEDS:
         path, _, _ = _company(save_dir, name, seed, data, ("cpo", "cto"))
+        _as_played(path)
         trial = path.with_name(f"{name}-trial.tst.sqlite")
         shutil.copyfile(path, trial)
         played, why = continue_until(trial, data)

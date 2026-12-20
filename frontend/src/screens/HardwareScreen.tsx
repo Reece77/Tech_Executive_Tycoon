@@ -472,7 +472,7 @@ function ChipsPanel({ hw }: { hw: Hardware }) {
               {c.gpu_capex_factor !== null && (
                 <span data-testid="gpu-capex">
                   {' '}
-                  · GPU data-centre capex ×{formatCount(c.gpu_capex_factor, 2)}
+                  · GPU data-centre capex {formatRatio(c.gpu_capex_factor)}
                 </span>
               )}
             </span>

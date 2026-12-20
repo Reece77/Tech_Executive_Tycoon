@@ -2,7 +2,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { useMemo, type HTMLAttributes } from 'react';
 import { DataTable } from './DataTable';
 import { useGameTable } from '../hooks/useGameTable';
-import { formatCount, formatMoneyWhole } from '../lib/format';
+import { formatCount, formatMoneyWhole, formatRatio } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 import type { Nodes } from '../hooks/fabs';
 
@@ -56,9 +56,9 @@ export function NodeTimeline({ nodes }: { nodes: Nodes }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <p style={{ margin: 0, fontSize: 13 }} data-testid="node-edge">
         Leading edge {nodes.leading_label}; a typical chip is on {nodes.median_label}. Foundry
-        prices ×{formatCount(nodes.price_factor, 2)}, allocation ×
-        {formatCount(nodes.allocation_factor, 2)}. EUV tools from {nodes.euv_supplier}:{' '}
-        {formatMoneyWhole(Math.round(nodes.euv_tool_cents))} each
+        prices {formatRatio(nodes.price_factor)}, allocation {formatRatio(nodes.allocation_factor)}.
+        EUV tools from {nodes.euv_supplier}: {formatMoneyWhole(Math.round(nodes.euv_tool_cents))}{' '}
+        each
         {nodes.euv_short ? ', in short supply' : ''}.
       </p>
       <DataTable

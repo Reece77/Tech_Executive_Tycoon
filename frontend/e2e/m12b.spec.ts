@@ -85,7 +85,7 @@ test('(c) design an AI accelerator; a GPU data centre costs less', async ({ page
   await page.getByText('Kestrel TPU').first().click();
   await page.getByTestId('launch').click();
   await page.goto(`/game/${save}/products/hardware`);
-  await expect(page.getByTestId('gpu-capex')).toContainText('GPU data-centre capex ×0.');
+  await expect(page.getByTestId('gpu-capex')).toContainText(/GPU data-centre capex 0\.\d\d×/);
   const after = await preview();
   expect(after).toBeLessThan(before * 0.8);
 });
