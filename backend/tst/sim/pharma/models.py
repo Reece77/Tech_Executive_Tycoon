@@ -90,9 +90,10 @@ class Review:
     regulator: str
     application: str
     filed_turn: int
-    due_turn: int  # drawn at filing; never shown
+    due_turn: int = field(metadata=HIDDEN)  # drawn at filing; never shown
     priority: bool = False
-    adcom: bool = False  # drawn at filing; shown only once the committee meets (mid-review)
+    # drawn at filing; shown only once the committee meets (mid-review)
+    adcom: bool = field(default=False, metadata=HIDDEN)
     adcom_turn: int | None = None
     adcom_positive: bool | None = None
     status: ReviewStatus = "review"
@@ -129,7 +130,7 @@ class Hta:
     programme_id: int
     region: str
     requested_turn: int
-    due_turn: int  # drawn at the request; never shown
+    due_turn: int = field(metadata=HIDDEN)  # drawn at the request; never shown
     status: Literal["pending", "covered", "refused"] = "pending"
     decided_turn: int | None = None
 

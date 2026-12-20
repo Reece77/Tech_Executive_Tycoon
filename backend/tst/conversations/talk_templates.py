@@ -3,7 +3,7 @@ suggested answers without an LLM, from the same public view. Deterministic."""
 
 from __future__ import annotations
 
-from tst.conversations.talk_view import REACTIONS, PublicTalk
+from tst.conversations.talk_view import PublicTalk, reaction_words
 
 
 def question_line(p: PublicTalk, q: int) -> str:
@@ -13,7 +13,8 @@ def question_line(p: PublicTalk, q: int) -> str:
 def speak_line(p: PublicTalk, reaction: str | None, next_q: int | None) -> str:
     parts = []
     if reaction is not None:
-        parts.append(REACTIONS[reaction])
+        n = len(p.answers) - 1 if p.answers else 0
+        parts.append(reaction_words(p.kind, reaction, p.counterpart.person_id, n))
     if next_q is not None:
         parts.append(question_line(p, next_q))
     elif p.kind == "one_to_one":

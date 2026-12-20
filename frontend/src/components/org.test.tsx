@@ -175,6 +175,7 @@ describe('RaiseFacts', () => {
           monthly_cost_change_cents: 50_000,
           below_market: false,
           morale_change: 3,
+          proposed_salary_cents: 0,
         }}
       />,
     );

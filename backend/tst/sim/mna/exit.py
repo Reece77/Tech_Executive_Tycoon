@@ -14,6 +14,7 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.finance.captable import fd_shares, person_shares
 from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, account_balance
 from tst.sim.log import LogItem, inbox_item
+from tst.sim.mna import valuation
 from tst.sim.mna.models import Deal
 from tst.sim.state import GameState, public_of, with_acquisition
 from tst.sim.world.models import WorldBid
@@ -70,6 +71,12 @@ def sell_company(
             ),
         )
     shares = fd_shares(state, company_id)
+    # M71r-A (review 12 A42, ruling 3): never below the company's net cash, as every sale
+    if (
+        shares
+        and valuation.price_cents(per_share * shares, balances, company_id) > per_share * shares
+    ):
+        per_share = -(-valuation.net_cash_cents(balances, company_id) // shares)
     price = per_share * shares
     buyer_name = state.company(buyer).name
     if account_balance(balances, buyer, CASH) < price:

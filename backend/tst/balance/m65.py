@@ -178,7 +178,8 @@ def scale_to_ipo(game: Game) -> None:
 def _talk(game: Game, target: int, budget: int) -> bool:
     """M67r-B (review 11 item 19): the chapter teaches M47's negotiation, so the bid goes
     through it: the talks opened on the target, closed by Skip (the median outcome, 58.4),
-    integrated at closing, within the budget. True once the deal is agreed."""
+    integrated at closing, when the opening the player is shown fits the budget. True once the
+    deal is agreed."""
     from tst.sim.errors import SimError
     from tst.sim.negotiation import deals as nd
     from tst.sim.negotiation import engine
@@ -196,9 +197,11 @@ def _talk(game: Game, target: int, budget: int) -> bool:
     neg = engine.open_negotiation(
         deal.ref, rng, game.state.turn, engine.skill_factor(skills, b.negotiation), persona, 0, b
     )
-    terms = engine.skip_terms(neg, b.negotiation)
-    if terms[0] > budget:
+    # M71r-A (review 12 R12-08): decided on what the player is shown, the opening (Skip's
+    # price, hidden until Skip, is never above it), then closed by Skip
+    if neg.opening[0] > budget:
         return False
+    terms = engine.skip_terms(neg, b.negotiation)
     game.act(nd.agreement(deal, terms, game.founder_id, deal.ref.terms[0].base))
     return any(
         d.target_id == target and d.acquirer_id == PLAYER and d.status in OPEN_DEALS

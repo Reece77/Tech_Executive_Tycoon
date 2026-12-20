@@ -86,6 +86,52 @@ def term_values(terms: object) -> dict[str, float]:
     return out
 
 
+def public_terms(
+    state: GameState, view: object, employment: object, terms: object, balance: Balance
+) -> dict[str, float]:
+    """The drift terms as the company is shown them on the morale page (formulas.md 13.11 and
+    the M67r-B rule beside it), the only ones a reason may name (M71r-A, review 12's month
+    arm on CareerRecord.ambitions): a reason chosen from the true terms named "pay" or not as
+    a hidden ambition was weaker or stronger than it.
+
+    Fit only once the profile is known; relationships at their shown labels' points; the
+    team as the noticed teammate tags; the ambition term and a remembered broken promise
+    never (they reach neither the shown target nor "other")."""
+    from tst.sim.data_models import ORG_TAGS
+    from tst.sim.org.formulas import tag_term
+    from tst.sim.org.relationships import unit_mate_values
+    from tst.sim.org.rules import teammate_tag_holders
+    from tst.sim.people.relationships import relationship_label, relationship_morale
+
+    company_id = employment.company_id  # type: ignore[attr-defined]
+    person_id = employment.person_id  # type: ignore[attr-defined]
+    out = term_values(terms)
+    reveal = state.reveal(company_id, person_id)
+    if reveal is None or reveal.profile_revealed_turn is None:
+        out["fit"] = 0.0
+    points = balance.chemistry.label_points
+    labels = [
+        points[relationship_label(v, balance.relationships)]
+        for v in unit_mate_values(state, view, person_id)  # type: ignore[arg-type]
+    ]
+    out["relationships"] = relationship_morale(labels, balance.relationships)
+    holders = teammate_tag_holders(state, view, person_id)  # type: ignore[arg-type]
+    team = 0.0
+    for tag in ORG_TAGS:
+        noticed = [
+            p
+            for p in holders[tag]
+            if (r := state.reveal(company_id, p)) is not None
+            and tag in {t for t, _ in r.revealed_tags}
+        ]
+        if noticed:
+            team += tag_term(tag, len(noticed), balance.org)
+    out["team"] = team
+    out["ambitions"] = 0.0
+    out["memory"] = 0.0
+    return out
+
+
 def words(key: str, points: float) -> str:
     up, down = REASON_WORDS.get(key, (key.replace("_", " "), key.replace("_", " ")))
     return up if points >= 0 else down

@@ -747,8 +747,11 @@ def enter_region(
 def approach(
     state: GameState, company: CompanyState, person_id: int, balance: Balance, data: GameData
 ) -> GameState:
-    """A poach approach at offer_mult x the role and level's market rate (15.6)."""
+    """A poach approach (15.6): above the person's current pay by `pay_premium` x the rival's
+    poach appetite (67.4), and at least offer_mult x the role and level's market rate (M71r-A,
+    playtest 7 bug 5: an offer at the market rate sat below a well-paid person's salary)."""
     from tst.sim.hiring.formulas import market_mid_cents
+    from tst.sim.rivals.strategy.archetypes import poach_appetite
 
     employment = state.employment_of(person_id)
     assert employment is not None
@@ -758,7 +761,11 @@ def approach(
         data.role(employment.role).salary_band_mid_cents[employment.level],
         work_multiplier_bp(state, employment, balance, data),
     )
-    offer = times(market, balance.rivals.poach.offer_mult)
+    pb = balance.rivals.poach
+    appetite = poach_appetite(state, company, balance, data)
+    # money-exact: ratio (the premium on pay is a rate; times() rounds once)
+    above = times(employment.salary_cents, 1 + pb.pay_premium * appetite)
+    offer = max(times(market, pb.offer_mult), above)
     approach_id, ids = state.next_ids.take("approach")
     return with_approach(
         state.evolve(next_ids=ids),
@@ -869,10 +876,16 @@ def rival_month(
         gen = rng.stream(state.turn, "rivals", *stream_key(company.id, company.rival_key))
         chosen = choose(state, company, gen, balances, balance, data)
         if company.is_startup:
+            from tst.sim.mna.deals import open_deal
+
             months = cash_months(state, company.id, balances, balance, data)
             cost = monthly_cost_cents(state, company.id, balance, data)
+            u = float(gen.random())  # drawn either way, so the month's later draws stay put
+            # M71r-A (review 12 A02a): a startup under an agreed sale raises no round
+            if open_deal(state, company.id) is not None:
+                months = float("inf")
             state, raised, funded, failed = startup_funding(
-                state, company, float(gen.random()), months, cost, balance, data
+                state, company, u, months, cost, balance, data
             )
             entries += raised
             if funded is not None:

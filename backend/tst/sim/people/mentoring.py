@@ -194,11 +194,14 @@ def unit_chemistry(state: GameState, members: tuple[int, ...], balance: Balance)
 
 
 def chemistry_factors(
-    state: GameState, company_id: int, balance: Balance
+    state: GameState, company_id: int, balance: Balance, *, shown: bool = False
 ) -> Mapping[int | None, float]:
     """Each unit's output factor 1 + max_effect x c (the root's key is None), for a company
-    whose people have relationships (the player's); none (every factor 1) for any other."""
+    whose people have relationships (the player's); none (every factor 1) for any other.
+    `shown`: each relationship at the value its shown label stands for (`label_points`, 68.10;
+    M71r-A: the API's estimates read no true value, 16.7)."""
     from tst.sim.org.rules import org_view
+    from tst.sim.people.relationships import relationship_label
 
     if not state.company(company_id).is_player:
         return {}
@@ -214,8 +217,13 @@ def chemistry_factors(
             if view.unit_of[r.b] != unit:
                 continue
             together = min(1.0, max(0, state.turn - r.since_turn) / cfg.settle_months)
+            value = (
+                cfg.label_points[relationship_label(r.value, balance.relationships)]
+                if shown
+                else r.value
+            )
             # money-exact: ratio (a relationship's value over its span, not money)
-            sums[unit] = sums.get(unit, 0.0) + max(-1.0, min(1.0, r.value / cfg.span)) * together
+            sums[unit] = sums.get(unit, 0.0) + max(-1.0, min(1.0, value / cfg.span)) * together
         out: dict[int | None, float] = {}
         for unit, members in view.members.items():
             n = len(members) * (len(members) - 1) // 2
@@ -225,6 +233,14 @@ def chemistry_factors(
 
     return from_all(
         (state.relationships, state.employments, state.units, state.holdings, state.people),
-        ("m63_chemistry", company_id, state.turn, cfg.span, cfg.settle_months, cfg.max_effect),
+        (
+            "m63_chemistry",
+            company_id,
+            state.turn,
+            cfg.span,
+            cfg.settle_months,
+            cfg.max_effect,
+            shown,
+        ),
         compute,
     )

@@ -45,9 +45,11 @@ from tst.sim.state import (
     with_acquisition,
     with_company,
     with_employment,
+    with_ownership,
     with_person_state,
     with_product,
     with_research_lead,
+    with_stake,
     with_unit,
     without_acquired_person,
 )
@@ -174,7 +176,7 @@ def integrate(
     company = state.company(target)
     products = [p for p in state.company_products(target) if p.status != "retired"]
     if not state.company(acquirer).is_player:
-        return _rival_integrate(state, acquisition, products, balance, data)
+        return _rival_integrate(state, acquisition, products, balances, balance, data)
     unit_ids: list[int] = []
     for product in products:
         held = product.held_feature
@@ -267,6 +269,7 @@ def integrate(
         blended = mf.blended_lead(mine, lead.lead, ib)
         state = with_research_lead(state, ResearchLead(acquirer, lead.domain, blended))
     state = with_company(state, replace(company, failed_turn=state.turn))
+    state = _reparent(state, target, acquirer, balances, data)
     acquisition = replace(
         acquisition,
         pool_kept=kept,
@@ -294,6 +297,7 @@ def _rival_integrate(
     state: GameState,
     acquisition: Acquisition,
     products: list[Product],
+    balances: LedgerBalances,
     balance: Balance,
     data: GameData,
 ) -> tuple[GameState, Acquisition, list[LedgerEntry], list[LogItem]]:
@@ -324,9 +328,48 @@ def _rival_integrate(
         blended = mf.blended_lead(mine_lead, lead.lead, balance.integration)
         state = with_research_lead(state, ResearchLead(acquirer, lead.domain, blended))
     state = with_company(state, replace(state.company(target), failed_turn=state.turn))
+    state = _reparent(state, target, acquirer, balances, data)
     state = _clear_rows(state, target)
     acquisition = replace(acquisition, pool_kept=kept, product_ids=tuple(p.id for p in products))
     return state, acquisition, [], []
+
+
+def _reparent(
+    state: GameState, target: int, acquirer: int, balances: LedgerBalances, data: GameData
+) -> GameState:
+    """M71r-A (review 12 A40): what a folded-in company owned passes to its acquirer with the
+    1810, 1820 and 1830 lines closing moved (28.3): its brands' parent, its holdings of them
+    (ended and reopened at their carrying amount, as forming a holding passes them, 31.2) and
+    its stakes, so nothing is left on a company that is gone."""
+    from tst.sim.group.models import Ownership
+    from tst.sim.group.ownership import carrying_cents, equity_cents, goodwill_of
+
+    for company in [c for c in state.companies if c.parent_id == target]:
+        state = with_company(state, replace(company, parent_id=acquirer))
+    for held in [o for o in state.ownerships if o.owner_id == target and o.is_open]:
+        carrying = carrying_cents(held, balances, data) if held.id else 0
+        goodwill = goodwill_of(state, held) if held.id else 0
+        if held.id:
+            state = with_ownership(
+                state, replace(held, to_turn=state.turn, end_reason="transferred")
+            )
+        state = with_ownership(
+            state,
+            Ownership(
+                id=0,
+                company_id=held.company_id,
+                owner_id=acquirer,
+                from_turn=state.turn,
+                book_cents=carrying,
+                equity_cents=equity_cents(balances, held.company_id, data),
+                stake_bp=held.stake_at(),
+                goodwill_cents=goodwill,
+                common_control=True,
+            ),
+        )
+    for stake in [x for x in state.stakes if x.owner_id == target and x.is_open]:
+        state = with_stake(state, replace(stake, owner_id=acquirer))
+    return state
 
 
 def _clear_rows(state: GameState, target: int) -> GameState:
@@ -539,6 +582,8 @@ def _sweeps(
     for company in state.companies:
         if company.parent_id is None or not company.alive:
             continue
+        if not state.company(company.parent_id).alive:  # M71r-A (review 12 A40)
+            continue
         closed = max(
             (a.closed_turn for a in state.acquisitions if a.target_id == company.id), default=0
         )
@@ -623,6 +668,8 @@ def _fund_brands(
     paid: dict[int, int] = {}
     for company in state.companies:
         if company.parent_id is None or not company.alive:
+            continue
+        if not state.company(company.parent_id).alive:  # M71r-A (review 12 A40)
             continue
         if stake_of(state, company.id) < 1:  # with minorities, no funding from the parent (31.4)
             continue

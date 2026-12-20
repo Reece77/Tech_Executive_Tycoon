@@ -142,6 +142,7 @@ def _acquisition(
         raise NegotiationRuleError(f"{company.name} already has a deal agreed")
     mb = balance.mna
     key = md.key_of(state, target)
+    public: tuple[int, int] | None = None  # the talk's public zone, where it differs (67r-B)
     if valuation.is_listed(state, target, data):
         cap = valuation.market_cap_cents(state, target, balances, balance, data) or 0
         bar = found.board_bar if found is not None else None
@@ -149,12 +150,19 @@ def _acquisition(
             z = float(mna_draws(rng, state.turn, *key, md.BOARD_TAG).standard_normal())
             bar = mf.board_bar(z, mb)
         reservation = math.ceil(cap * (1 + bar))  # money-exact: the board's bar (28.3)
-        aspiration = reservation + times(reservation, 2 * balance.negotiation.spread["acquisition"])
+        width = 2 * balance.negotiation.spread["acquisition"]
+        aspiration = reservation + times(reservation, width)
+        # M71r-A (review 12 harness): the talk opens from the median bar, never the board's
+        # own (hidden, 28.8), so the opening, ranges and Skip read nothing hidden
+        public_res = math.ceil(cap * (1 + mf.board_bar(0.0, mb)))  # money-exact: as above
+        public = (public_res + times(public_res, width), public_res)
         who, role = f"the board of {company.name}", "board"
     else:
         reservation = md.reservation_cents(state, target, balances, balance, data)
         if found is not None and found.counter_exact is not None:
             aspiration = max(found.counter_exact, reservation)
+            # M71r-A: the talk opens from the counter as it was said, never the exact one
+            public = (max(found.counter_cents or found.counter_exact, reservation), reservation)
         else:
             personality = company.personality or ""
             anchor = mb.counter_anchor.get(personality, max(mb.counter_anchor.values()))
@@ -187,6 +195,8 @@ def _acquisition(
             else "Part in shares",
         ),
         zones=((aspiration, reservation),),
+        public_medians=None if public is None else ((public[0] + public[1]) // 2,),
+        public_zones=None if public is None else (public,),
     )
     return Deal("acquisition", params, ref, target)
 
@@ -636,7 +646,7 @@ def relation_shift(state: GameState, ref: DealRef, balance: Balance) -> DealRef:
     Intelligence reads them) moves the public medians and zones the opening, ranges and Skip
     come from."""
     from tst.sim.rivals.strategy.archetypes import active
-    from tst.sim.rivals.strategy.ledger import SCALE, observed_score, score
+    from tst.sim.rivals.strategy.ledger import observed_score, score
 
     other = ref.counterpart.company_id
     if other is None or not active(state, balance):
@@ -648,12 +658,8 @@ def relation_shift(state: GameState, ref: DealRef, balance: Balance) -> DealRef:
         return ref
 
     def mover(value: float) -> Callable[[int, TermSpec], int]:
-        weight = Fraction(str(balance.relations.negotiation))
-        shift = weight * Fraction(str(value)) / Fraction(SCALE)
-
         def moved(v: int, term: TermSpec) -> int:
-            factor = 1 - shift if term.wants == "lower" else 1 + shift
-            return max(1, round(Fraction(v) * factor))
+            return _shifted(v, term.wants, value, balance)
 
         return moved
 
@@ -677,6 +683,28 @@ def relation_shift(state: GameState, ref: DealRef, balance: Balance) -> DealRef:
         ),
         public_zones=zones(ref.public_zones if ref.public_zones is not None else ref.zones, public),
     )
+
+
+def _shifted(v: int, wants: str, value: float, balance: Balance) -> int:
+    """67.5: a term moved by a relation score `value`, in the player's favour for an ally."""
+    from tst.sim.rivals.strategy.ledger import SCALE
+
+    shift = Fraction(str(balance.relations.negotiation)) * Fraction(str(value)) / Fraction(SCALE)
+    factor = 1 - shift if wants == "lower" else 1 + shift
+    return max(1, round(Fraction(v) * factor))
+
+
+def related_price(state: GameState, company_id: int, cents: int, balance: Balance) -> int:
+    """M71r-A (review 12 item 6, R12-13): a price the player pays `company_id` as the talk's
+    true zone moves it (`relation_shift`): the engine judges an agreed bid against the same
+    reservation the talk accepted at."""
+    from tst.sim.rivals.strategy.archetypes import active
+    from tst.sim.rivals.strategy.ledger import score
+
+    if not active(state, balance):
+        return cents
+    s = score(state, state.player.id, company_id)
+    return cents if s == 0 else _shifted(cents, "lower", s, balance)
 
 
 def _deal_for(

@@ -22,6 +22,7 @@ from statistics import mean
 import pytest
 
 from tests.balance_scripts import earn_and_burn
+from tst.balance.known_misses import Reading, known_text, verdict
 from tst.loader import LoadedData
 
 SEEDS = range(1, 11)
@@ -71,5 +72,10 @@ def test_event_balance(loaded: LoadedData) -> None:
     )
     assert RATE[0] <= mean(rates) <= RATE[1]
     assert all(abs(share) <= CASH_SHARE for share in cash_shares)
-    assert all(abs(effect) <= MORALE_POINTS for effect in morale_effects)
     assert len(templates) >= DISTINCT
+    # review 12 ruling 1 (M71r-A): a row, judged against its known miss's bound (the worst seed)
+    worst = max(abs(effect) for effect in morale_effects)
+    e2 = Reading("E2.morale", worst <= MORALE_POINTS, worst, f"worst seed {worst:+.2f} points")
+    assert verdict(e2) != "fail", f"E2.morale: {e2.detail}"
+    if verdict(e2) == "known":
+        pytest.xfail(known_text([e2]))

@@ -7,6 +7,7 @@ appear in an error or a message (28.8): a refused offer says only that it was re
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from fractions import Fraction
@@ -20,10 +21,10 @@ from tst.sim.errors import MnaRuleError
 from tst.sim.ledger import (
     CASH,
     COMMON_EQUITY,
+    DISPOSAL,
     GENERAL_ADMIN,
     GOODWILL,
     INVESTMENT_SUBSIDIARIES,
-    OTHER_INCOME,
     LedgerBalances,
     LedgerEntry,
     account_balance,
@@ -71,6 +72,9 @@ class BidForCompany:
     cash_share: float = 1.0
     hostile: bool = False
     mode: Mode = "integrate"
+    # M71r-A (R12-13): set only by AgreeAcquisition: the price agreed in talks, judged against
+    # the reservation the talk's relation moved (67.5)
+    agreed: bool = False
     kind: Literal["bid_for_company"] = "bid_for_company"
 
 
@@ -415,7 +419,11 @@ def make_offer(
             z = float(mna_draws(rng, state.turn, *key, BOARD_TAG).standard_normal())
             found = replace(found, board_bar=mf.board_bar(z, mb))
         assert found.board_bar is not None
-        if premium >= found.board_bar:
+        # an agreed bid: the talk's reservation was never harder than its public one, at the
+        # median bar (M67r-B's _no_harder; M71r-A, the board bar hidden from the talk)
+        # money-exact: ratio (the board's bar on the cap, ceiled once in _agreed_at)
+        talked = cap * (1 + min(found.board_bar, mf.board_bar(0.0, mb)))
+        if premium >= found.board_bar or _agreed_at(state, action, talked, balance):
             return _accept(state, found, action, acquirer_id, rng, balance, data)
         log = _update(
             state,
@@ -426,6 +434,18 @@ def make_offer(
         )
         return DealOutcome(with_target_file(state, found), (), (log,), "rejected")
     return _negotiate(state, found, action, acquirer_id, balances, rng, balance, data)
+
+
+def _agreed_at(
+    state: GameState, action: BidForCompany, reservation: float, balance: Balance
+) -> bool:
+    """An agreed bid at or above the reservation as the talk's relation moved it (R12-13)."""
+    if not action.agreed:
+        return False
+    from tst.sim.negotiation.deals import related_price
+
+    floor = related_price(state, action.target_id, math.ceil(reservation), balance)
+    return action.price_cents >= floor
 
 
 def _negotiate(
@@ -453,8 +473,14 @@ def _negotiate(
     name = state.company(target).name
     price = action.price_cents
     reservation = reservation_cents(state, target, balances, balance, data)
-    if price >= reservation:
+    if price >= reservation or _agreed_at(state, action, reservation, balance):
         return _accept(state, found, action, acquirer_id, rng, balance, data)
+    if found.counter_exact is not None and max(found.counter_exact, found.counter_cents or 0) < (
+        reservation
+    ):
+        # M71r-A (review 12 A02b): a counter below today's reservation (the target grew or
+        # gained cash since) is stale: the target counters afresh, never at the old number
+        found = replace(found, counter_exact=None, counter_cents=None, rounds=0)
     if found.counter_exact is None:
         personality = state.company(target).personality or ""
         anchor = mb.counter_anchor.get(personality, max(mb.counter_anchor.values()))
@@ -665,7 +691,8 @@ def closing_entries(
     price goes out (cash, new shares), and goodwill = price - their sum (the book equity).
     Brand: the target keeps its books; the acquirer holds its book equity in 1810 plus
     goodwill. Either way each entry balances. A price below the book equity books the
-    difference as a bargain-purchase gain (4900), never negative goodwill (M67r-A)."""
+    difference as a bargain-purchase gain (4930, non-operating: M71r-A), never negative
+    goodwill (M67r-A)."""
     target, acquirer = deal.target_id, deal.acquirer_id
     name = state.company(target).name
     lines = net_assets(balances, target, data)
@@ -674,7 +701,8 @@ def closing_entries(
     stock_part = deal.price_cents - cash_part
     paid = [ledger_line(CASH, -cash_part), ledger_line(COMMON_EQUITY, -stock_part)]
     goodwill = ledger_line(GOODWILL, mf.goodwill_cents(deal.price_cents, equity))
-    gain = ledger_line(OTHER_INCOME, -mf.bargain_gain_cents(deal.price_cents, equity))
+    # M71r-A (review 12 A10): below the operating result, never revenue (4930, NON_OPERATING)
+    gain = ledger_line(DISPOSAL, -mf.bargain_gain_cents(deal.price_cents, equity))
     if deal.mode == "brand":
         acquired = [ledger_line(INVESTMENT_SUBSIDIARIES, equity)]
     else:

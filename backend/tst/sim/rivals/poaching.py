@@ -207,8 +207,9 @@ def poach_batch(
     balance: Balance,
     data: GameData,
 ) -> tuple[GameState, int]:
-    """2 to 4 of the rival's key people in the search's role (any role if none), as
-    candidates asking 1.3x their salary (15.6)."""
+    """2 to 4 of the rival's key people in the search's role, as candidates asking 1.3x their
+    salary (15.6). M71r-A (playtest 7 bug 6): with none in the role, people of the role's
+    product function; never the rival's CEO or an executive (a CEO came as an engineer)."""
     pb = balance.rivals.poach
     count = int(gen.integers(int(pb.candidates.lo), int(pb.candidates.hi), endpoint=True))
     rival = search.rival_id
@@ -217,7 +218,14 @@ def poach_batch(
     staff = sorted(
         (e for e in state.staff(rival) if e.status == "active"), key=lambda e: e.person_id
     )
-    pool = [e for e in staff if e.role == search.role] or staff
+    from tst.sim.press.names import rival_ceo_id
+
+    ceo = rival_ceo_id(state, rival)
+    staff = [e for e in staff if e.person_id != ceo and e.level != "exec"]
+    function = data.role(search.role).product_function
+    pool = [e for e in staff if e.role == search.role] or [
+        e for e in staff if data.role(e.role).product_function == function
+    ]
     taken = {c.person_id for c in state.candidates if c.status == "open"}
     pool = [e for e in pool if e.person_id not in taken]
     picks = (

@@ -145,6 +145,10 @@ class PayPreviewOut(BaseModel):
     monthly_cost_change_cents: int = Field(description="Change in salary plus benefits a month")
     below_market: bool = Field(description="The new salary is below the new market rate")
     morale_change: float = Field(description="One-off morale points (formulas.md 13.8)")
+    proposed_salary_cents: int = Field(
+        description="M71r-A: the raise a promotion proposes: org.promote_raise over today's pay, "
+        "never below the new level's market rate (0 for a raise or the founder)"
+    )
 
 
 class PlanActivityOut(BaseModel):

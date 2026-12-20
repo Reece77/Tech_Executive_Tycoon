@@ -8,6 +8,7 @@ from fractions import Fraction
 from typing import Literal
 
 FULL_STAKE_BP = 10_000  # tunable-exempt: 100% in basis points
+PUBLIC_FLOAT = "Public float"  # the cap-table holder of a carve-out's listed shares (31.5)
 
 type EndReason = Literal["failed", "sold", "spun_off", "integrated", "transferred"]
 # Ends that are transactions with the group's own shareholders or inside the group (a

@@ -259,6 +259,9 @@ def _one_to_one(
     logs: list[LogItem] = []
     person = state.person(pid)
     name = f"{person.first_name} {person.last_name}"
+    # M71r-A (playtest 7 bug 8): a promise is the one its words made, on today's pay before
+    # this talk's own raise ($132,000 was promised and $138,600 judged)
+    pay_before = e.salary_cents
     if a.raise_salary_cents:
         expected = times(e.salary_cents, 1 + tb.one_to_one.raise_share)
         if int(a.raise_salary_cents) != expected:
@@ -334,7 +337,9 @@ def _one_to_one(
         kind, _product, person_id, months = a.promise
         if person_id is None or int(person_id) != pid:
             raise TalkRuleError("a one-to-one promises something to its person")
-        state = make_person_promise(state, cid, pid, str(kind), int(months), balance)
+        state = make_person_promise(
+            state, cid, pid, str(kind), int(months), balance, salary_cents=pay_before
+        )
     elif a.promise is not None:
         kind, _product, person_id, months = a.promise
         if str(kind) != "promotion" or person_id is None or int(person_id) != pid:

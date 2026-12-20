@@ -16,7 +16,7 @@ step.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from simcore.kernel import dmath
 
@@ -25,6 +25,7 @@ from tst.sim.dynasty.config import DynastyBalance
 from tst.sim.dynasty.draws import NODES, SERIES, gen
 from tst.sim.fabs.config import FutureNodeDef, NodesFile
 from tst.sim.facilities.config import month_to_turn
+from tst.sim.hidden import HIDDEN
 from tst.sim.rng import RngFactory
 
 MONTHS = 12  # tunable-exempt: calendar
@@ -62,7 +63,7 @@ def with_successors(nodes: NodesFile, rule: DynastyBalance) -> NodesFile:
 @dataclass(frozen=True, slots=True)
 class Successor:
     key: str
-    arrival: int  # the scheduled month (hidden until it arrives)
+    arrival: int = field(metadata=HIDDEN)  # the scheduled month (hidden until it arrives)
     wafer_mult: float
     capital_mult: float
     density_gain: float  # x transistor density over the previous node

@@ -56,6 +56,7 @@ from tst.sim.markets_public.ipo import PUBLIC_HOLDERS, QUARTER_MONTHS
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     GameState,
+    group_listing,
     holding_in,
     listed_id,
     next_record_id,
@@ -110,6 +111,22 @@ def sensitive_target(state: GameState, company_id: int) -> int | None:
     return None
 
 
+def float_shares(state: GameState, company_id: int, balance: Balance) -> int:
+    """Another listed company's shares on the market (M71r-A, review 12 A38): its shares
+    outstanding less what its owner and every group stake hold, so the founder can never hold
+    more of it than there is to buy, nor be paid more than its price when it is bought."""
+    from tst.sim.founder.wealth import shares_outstanding
+    from tst.sim.group.models import FULL_STAKE_BP, PUBLIC_FLOAT
+
+    outstanding = shares_outstanding(state, company_id, balance)
+    listing = group_listing(state, company_id)
+    if listing is not None:
+        free = sum(e.shares for e in state.company_cap(company_id) if e.name == PUBLIC_FLOAT)
+        return free if free else outstanding
+    held = sum(s.stake_bp for s in state.stakes if s.is_open and s.company_id == company_id)
+    return outstanding - round(Fraction(outstanding * held, FULL_STAKE_BP))
+
+
 def trade(
     state: GameState,
     person_id: int,
@@ -143,6 +160,11 @@ def trade(
     held_cost = held.cost_cents if held is not None else 0
     logs: list[LogItem] = []
     if side == "buy":
+        free = None if own else float_shares(state, company_id, balance)
+        if free is not None and held_shares + shares > free:  # M71r-A (review 12 A38)
+            raise InvalidActionError(
+                f"{company.name} has {max(0, free - held_shares):,} shares on the market"
+            )
         if value + cost > cash_cents(state, person_id):
             raise InvalidActionError("not enough personal cash for that")
         if own:
