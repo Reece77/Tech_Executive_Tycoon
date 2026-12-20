@@ -150,6 +150,14 @@ class OptionOut(BaseModel):
     label: str
 
 
+class AssemblyQuoteOut(BaseModel):
+    """M71 (review 12 A55): a plant size's quote, worked out here, not in the front end."""
+
+    units: int
+    capex_cents: int
+    engineers: int
+
+
 class HardwareOut(BaseModel):
     turn_label: str
     products: list[ManufacturingOut]
@@ -175,6 +183,7 @@ class HardwareOut(BaseModel):
     plant_capex_per_unit_cents: int = Field(description="At this month's equipment index")
     plant_build_months: int
     plant_staff_per: int = Field(description="Units a month per manufacturing engineer")
+    plant_quotes: list[AssemblyQuoteOut]
 
 
 class CmContractIn(BaseModel):

@@ -343,9 +343,7 @@ function ProjectsTable({
                 onClick={() =>
                   onBudget(
                     row.original,
-                    row.original.budget_cents === null
-                      ? Math.round(row.original.needed_cents / 2)
-                      : null,
+                    row.original.budget_cents === null ? row.original.half_needed_cents : null,
                   )
                 }
               >

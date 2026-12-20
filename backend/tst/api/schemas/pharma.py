@@ -90,6 +90,7 @@ class RxProgrammeOut(BaseModel):
     modality: str
     stage: str
     status: str
+    status_label: str  # M71 (review 12 A51, B15): the status in words
     design: str
     patients: int
     started: str

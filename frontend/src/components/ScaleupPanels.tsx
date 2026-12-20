@@ -164,7 +164,7 @@ function Body({ saveId, org, s }: { saveId: string; org: Org; s: Scaleup }) {
                     </Button>
                   </span>
                 ) : (
-                  <span className="tst-muted">{p.status}</span>
+                  <span className="tst-muted">{p.status_label}</span>
                 )}
               </div>
             ))}

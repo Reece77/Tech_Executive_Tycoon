@@ -38354,6 +38354,30 @@
         ],
         "title": "AreaSettingsIn"
       },
+      "AssemblyQuoteOut": {
+        "properties": {
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "capex_cents": {
+            "type": "integer",
+            "title": "Capex Cents"
+          },
+          "engineers": {
+            "type": "integer",
+            "title": "Engineers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "units",
+          "capex_cents",
+          "engineers"
+        ],
+        "title": "AssemblyQuoteOut",
+        "description": "M71 (review 12 A55): a plant size's quote, worked out here, not in the front end."
+      },
       "AssignIn": {
         "properties": {
           "unit_id": {
@@ -38523,6 +38547,11 @@
             "title": "Reserve Cents",
             "description": "A block"
           },
+          "suggested_limit_cents": {
+            "type": "integer",
+            "title": "Suggested Limit Cents",
+            "description": "M71 (review 12 A55): the bid box's first limit"
+          },
           "month": {
             "type": "string",
             "title": "Month"
@@ -38587,6 +38616,7 @@
           "mhz",
           "blocks",
           "reserve_cents",
+          "suggested_limit_cents",
           "month",
           "term_years",
           "obligation",
@@ -39097,6 +39127,10 @@
             "type": "string",
             "title": "Area"
           },
+          "area_label": {
+            "type": "string",
+            "title": "Area Label"
+          },
           "announced": {
             "type": "string",
             "title": "Announced"
@@ -39127,6 +39161,7 @@
           "vendor",
           "region",
           "area",
+          "area_label",
           "announced",
           "no_new",
           "replace_by",
@@ -41095,6 +41130,10 @@
             "type": "array",
             "title": "Capex"
           },
+          "capex_total_cents": {
+            "type": "integer",
+            "title": "Capex Total Cents"
+          },
           "acquisitions_cents": {
             "type": "integer",
             "title": "Acquisitions Cents",
@@ -41110,6 +41149,7 @@
         "required": [
           "year",
           "capex",
+          "capex_total_cents",
           "acquisitions_cents",
           "returned_cents"
         ],
@@ -47118,6 +47158,10 @@
             "type": "string",
             "title": "Status"
           },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
           "quality": {
             "type": "number",
             "title": "Quality"
@@ -47227,6 +47271,7 @@
           "category",
           "category_label",
           "status",
+          "status_label",
           "quality",
           "use",
           "use_label",
@@ -55078,6 +55123,13 @@
             "type": "array",
             "title": "Open To"
           },
+          "open_to_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Open To Labels"
+          },
           "refuses": {
             "items": {
               "type": "string"
@@ -55103,6 +55155,7 @@
           "defence_cents_year",
           "civil_cents_year",
           "open_to",
+          "open_to_labels",
           "refuses",
           "open_tenders",
           "you_may_bid"
@@ -56542,6 +56595,13 @@
             "type": "integer",
             "title": "Plant Staff Per",
             "description": "Units a month per manufacturing engineer"
+          },
+          "plant_quotes": {
+            "items": {
+              "$ref": "#/components/schemas/AssemblyQuoteOut"
+            },
+            "type": "array",
+            "title": "Plant Quotes"
           }
         },
         "type": "object",
@@ -56567,7 +56627,8 @@
           "build_energy",
           "plant_capex_per_unit_cents",
           "plant_build_months",
-          "plant_staff_per"
+          "plant_staff_per",
+          "plant_quotes"
         ],
         "title": "HardwareOut"
       },
@@ -65101,6 +65162,10 @@
             "title": "Status",
             "description": "submitted, won, lost, disqualified or withdrawn"
           },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
           "band": {
             "anyOf": [
               {
@@ -65147,6 +65212,7 @@
           "team",
           "month",
           "status",
+          "status_label",
           "band",
           "score_floor",
           "reasons",
@@ -67627,6 +67693,10 @@
             "type": "string",
             "title": "Status"
           },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
           "warned_from": {
             "type": "string",
             "title": "Warned From"
@@ -67652,6 +67722,7 @@
           "ordered",
           "deadline",
           "status",
+          "status_label",
           "warned_from",
           "can_sell",
           "can_spin_off"
@@ -74649,6 +74720,11 @@
             "title": "Needed Cents",
             "description": "Full funding this month"
           },
+          "half_needed_cents": {
+            "type": "integer",
+            "title": "Half Needed Cents",
+            "description": "M71 (review 12 A55): half of it, for Fund half"
+          },
           "funded_pct": {
             "type": "number",
             "title": "Funded Pct"
@@ -74732,6 +74808,7 @@
           "researchers",
           "budget_cents",
           "needed_cents",
+          "half_needed_cents",
           "funded_pct",
           "gain_per_month",
           "last_month_gain",
@@ -74975,6 +75052,10 @@
             "type": "string",
             "title": "Status",
             "description": "pending | approved | declined | lapsed"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
           }
         },
         "type": "object",
@@ -74986,7 +75067,8 @@
           "date_label",
           "kind",
           "text",
-          "status"
+          "status",
+          "status_label"
         ],
         "title": "ProposalOut",
         "description": "An executive's proposal (24.1, M10c): pending ones block Continue."
@@ -77165,6 +77247,14 @@
             "title": "Mhz",
             "description": "Band -> population-weighted MHz you hold"
           },
+          "mhz_held": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Mhz Held",
+            "description": "M71 (playtest 7 bug 26): band -> MHz your licences hold in the region's areas"
+          },
           "neutrality": {
             "type": "boolean",
             "title": "Neutrality",
@@ -77198,6 +77288,7 @@
           "households",
           "licensed",
           "mhz",
+          "mhz_held",
           "neutrality",
           "rivals"
         ],
@@ -81145,6 +81236,10 @@
             "type": "string",
             "title": "Status"
           },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
           "design": {
             "type": "string",
             "title": "Design"
@@ -81335,6 +81430,7 @@
           "modality",
           "stage",
           "status",
+          "status_label",
           "design",
           "patients",
           "started",
@@ -84998,6 +85094,13 @@
             "type": "array",
             "title": "Formats"
           },
+          "format_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Format Labels"
+          },
           "adoption": {
             "type": "number",
             "title": "Adoption",
@@ -85013,6 +85116,17 @@
               }
             ],
             "title": "Winner"
+          },
+          "winner_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner Label"
           },
           "tipped_label": {
             "anyOf": [
@@ -85044,8 +85158,10 @@
           "label",
           "category",
           "formats",
+          "format_labels",
           "adoption",
           "winner",
+          "winner_label",
           "tipped_label",
           "historical",
           "yours_on_loser"
@@ -89154,6 +89270,11 @@
             "type": "integer",
             "title": "Spent Cents"
           },
+          "cut_to_cents": {
+            "type": "integer",
+            "title": "Cut To Cents",
+            "description": "M71 (review 12 A55): the budget Cut 20% sets"
+          },
           "book_cents": {
             "type": "integer",
             "title": "Book Cents",
@@ -89327,6 +89448,7 @@
           "stage",
           "budget_cents",
           "spent_cents",
+          "cut_to_cents",
           "book_cents",
           "amortised_cents",
           "written_off_cents",
@@ -89385,6 +89507,13 @@
             "type": "array",
             "title": "Destinations"
           },
+          "destination_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Destination Labels"
+          },
           "in_force": {
             "type": "boolean",
             "title": "In Force"
@@ -89408,6 +89537,7 @@
           "month_label",
           "generation_labels",
           "destinations",
+          "destination_labels",
           "in_force",
           "source"
         ],
@@ -91450,6 +91580,13 @@
             "type": "array",
             "title": "Refused In",
             "description": "Regions whose bans refuse new radios from it"
+          },
+          "refused_in_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Refused In Labels"
           }
         },
         "type": "object",
@@ -91459,7 +91596,8 @@
           "price_mult",
           "world_share",
           "radio_cents",
-          "refused_in"
+          "refused_in",
+          "refused_in_labels"
         ],
         "title": "VendorOut"
       },

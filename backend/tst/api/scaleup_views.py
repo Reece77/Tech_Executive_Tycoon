@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from tst.api.finance_views import _label
+from tst.api.labels import status_label
 from tst.api.schemas.saves import SupportTileOut
 from tst.api.schemas.scaleup import (
     AppointCandidateOut,
@@ -347,6 +348,7 @@ def scaleup_out(
                 kind=p.kind,
                 text=p.text,
                 status=p.status,
+                status_label=status_label(p.status),
             )
             for p in sorted(
                 (p for p in state.proposals if p.company_id == company.id),

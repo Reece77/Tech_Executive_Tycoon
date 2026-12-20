@@ -39,7 +39,7 @@ import {
   type ServiceMonth,
   type Title,
 } from '../hooks/media';
-import { formatCount, formatMoneyShort, formatPercent } from '../lib/format';
+import { formatCount, formatMillions, formatMoneyShort, formatPercent } from '../lib/format';
 import {
   engagementNote,
   noServiceText,
@@ -57,8 +57,6 @@ const monthHelper = createColumnHelper<GameTableFeatures, ServiceMonth>();
 const gameHelper = createColumnHelper<GameTableFeatures, GameTitle>();
 const adHelper = createColumnHelper<GameTableFeatures, AdMarket>();
 
-const millions = (x: number | null | undefined) =>
-  x === null || x === undefined ? '—' : `${formatCount(x, 1)}M`;
 const range = (r: { lo: number; hi: number }) => (r.lo === r.hi ? `${r.lo}` : `${r.lo}-${r.hi}`);
 
 function useMediaScreen(): { saveId: string; q: ReturnType<typeof useMedia> } {
@@ -288,7 +286,7 @@ function Slate({
                   onClick={() =>
                     cut.mutate({
                       titleId: t.id,
-                      budget_cents: Math.max(t.spent_cents, Math.round(t.budget_cents * 0.8)),
+                      budget_cents: t.cut_to_cents,
                     })
                   }
                 >
@@ -378,7 +376,7 @@ function Released({ titles }: { titles: Title[] }) {
           meta: { term: 'media.audience' },
           cell: (c) => (
             <span data-testid={`audience-${c.row.original.id}`}>
-              {millions(c.getValue())} of {millions(c.row.original.expected)} expected{' '}
+              {formatMillions(c.getValue())} of {formatMillions(c.row.original.expected)} expected{' '}
               <Explain metric="title_result" entity={c.row.original.id} label="its result" />
             </span>
           ),
@@ -777,8 +775,8 @@ function GameTable({ saveId, rows }: { saveId: string; rows: GameTitle[] }) {
           meta: { term: 'media.live_service' },
           cell: (c) =>
             c.row.original.title.monetisation === 'free_to_play'
-              ? `${millions(c.getValue())} (-${formatPercent(c.row.original.decay, 1)} a month)`
-              : millions(c.row.original.title.audience),
+              ? `${formatMillions(c.getValue())} (-${formatPercent(c.row.original.decay, 1)} a month)`
+              : formatMillions(c.row.original.title.audience),
         }),
         gameHelper.accessor((r) => r.title.revenue_cents, {
           id: 'revenue',

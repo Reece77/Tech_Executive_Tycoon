@@ -44,6 +44,7 @@ class ProjectOut(BaseModel):
     researchers: int
     budget_cents: int | None = Field(description="Monthly budget; null = full funding")
     needed_cents: int = Field(description="Full funding this month")
+    half_needed_cents: int = Field(description="M71 (review 12 A55): half of it, for Fund half")
     funded_pct: float
     gain_per_month: float = Field(description="Estimated lead gained a month, before decay")
     last_month_gain: float | None = Field(description="Lead gained last month")

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from tst.api.labels import region_label
+from tst.api.labels import format_label, region_label
 from tst.api.schemas.platforms import (
     AppFeeOut,
     AppProductOut,
@@ -254,8 +254,10 @@ def platforms_out(state: GameState, data: LoadedData) -> PlatformsOut:
                 label=s.label,
                 category=s.category,
                 formats=list(s.formats),
+                format_labels=[format_label(x) for x in s.formats],
                 adoption=round(s.adoption, 3),
                 winner=s.winner,
+                winner_label=format_label(s.winner) if s.winner else None,
                 tipped_label=format_turn(s.tipped_turn) if s.tipped_turn is not None else None,
                 historical=s.historical,
                 yours_on_loser=losers,

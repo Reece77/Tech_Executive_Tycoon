@@ -48,6 +48,7 @@ from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
 PCT = 100  # tunable-exempt: a fraction as a percent
+CUT_KEEP, CUT_OF = 4, 5  # tunable-exempt: the Cut 20% button's step (a UI shortcut, not a rule)
 
 
 def _person_name(state: GameState, person_id: int | None) -> str | None:
@@ -68,6 +69,7 @@ def title_out(t: Title, state: GameState) -> TitleOut:
         stage=t.stage,
         budget_cents=t.budget_cents,
         spent_cents=t.spent_cents,
+        cut_to_cents=max(t.spent_cents, t.budget_cents * CUT_KEEP // CUT_OF),
         book_cents=t.book_cents,
         amortised_cents=t.amortised_cents,
         written_off_cents=t.written_off_cents,

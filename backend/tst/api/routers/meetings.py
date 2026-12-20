@@ -31,6 +31,7 @@ from tst.conversations import meetings
 from tst.conversations.common import mode_info
 from tst.conversations.meeting_view import PublicMove
 from tst.db import repository
+from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
 from tst.sim.press.moments import credibility
 from tst.sim.press.promises import MEETING_KINDS, meeting_words
@@ -42,7 +43,17 @@ def _move(m: PublicMove) -> MeetingMoveOut:
     return MeetingMoveOut(kind=m.kind, fact=m.fact, words=m.words)
 
 
-def meeting_out(t: meetings.MeetingTalks) -> MeetingOut:
+def _organisation(key: str | None, data: LoadedData) -> str | None:
+    """M71 (playtest 7 bug 27): a director's fund by name, not its key (`first_round`)."""
+    if key is None:
+        return None
+    try:
+        return data.game_data.firm(key).name
+    except KeyError:
+        return key
+
+
+def meeting_out(t: meetings.MeetingTalks, data: LoadedData) -> MeetingOut:
     v = t.view
     said = {n: (msg, src, reply, by) for n, msg, src, reply, by in t.messages}
     blank = ("", "", "", "")
@@ -60,7 +71,7 @@ def meeting_out(t: meetings.MeetingTalks) -> MeetingOut:
                 kind=s.kind,
                 name=s.name,
                 role=s.role,
-                organisation=s.organisation,
+                organisation=_organisation(s.organisation, data),
                 focus=s.focus,
                 confidence=s.confidence,
                 rating=s.rating,
@@ -170,13 +181,13 @@ def open_meeting(
 ) -> MeetingOut:
     """Hold this month's meeting of a kind (or resume it while it is open)."""
     path = _path(settings, save_id)
-    return meeting_out(meetings.open_meeting(path, data, body.kind, dict(body.params)))
+    return meeting_out(meetings.open_meeting(path, data, body.kind, dict(body.params)), data)
 
 
 @router.get("/{meeting_id}", response_model=MeetingOut, responses=ERRORS, operation_id="getMeeting")
 def get_meeting(save_id: str, meeting_id: int, settings: SettingsDep, data: DataDep) -> MeetingOut:
     """The meeting and, once it is over, its visible effects."""
-    return meeting_out(meetings.get(_path(settings, save_id), data, meeting_id))
+    return meeting_out(meetings.get(_path(settings, save_id), data, meeting_id), data)
 
 
 @router.post(
@@ -197,7 +208,7 @@ def answer_item(
         moves=None if body.moves is None else [m.model_dump(exclude_none=True) for m in body.moves],
         source=body.source,
     )
-    return meeting_out(t)
+    return meeting_out(t, data)
 
 
 @router.post(
@@ -205,4 +216,4 @@ def answer_item(
 )
 def skip_meeting(save_id: str, meeting_id: int, settings: SettingsDep, data: DataDep) -> MeetingOut:
     """Skip: today's outcome; nothing the meeting would have moved moves (59)."""
-    return meeting_out(meetings.skip(_path(settings, save_id), data, meeting_id))
+    return meeting_out(meetings.skip(_path(settings, save_id), data, meeting_id), data)

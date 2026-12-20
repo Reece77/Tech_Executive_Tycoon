@@ -23,6 +23,7 @@ class TitleOut(BaseModel):
     stage: str = Field(description="development, released or cancelled")
     budget_cents: int
     spent_cents: int
+    cut_to_cents: int = Field(description="M71 (review 12 A55): the budget Cut 20% sets")
     book_cents: int = Field(description="Carried as a content asset (1560)")
     amortised_cents: int
     written_off_cents: int

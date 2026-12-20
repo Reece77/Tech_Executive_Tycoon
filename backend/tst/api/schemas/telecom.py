@@ -39,6 +39,9 @@ class RegionNetworkOut(BaseModel):
     households: float
     licensed: dict[str, float] = Field(description="Band -> licensed share of the region")
     mhz: dict[str, float] = Field(description="Band -> population-weighted MHz you hold")
+    mhz_held: dict[str, float] = Field(
+        description="M71 (playtest 7 bug 26): band -> MHz your licences hold in the region's areas"
+    )
     neutrality: bool = Field(description="A net-neutrality rule is in force in the region")
     rivals: list[OperatorShareOut]
 
@@ -128,6 +131,7 @@ class AuctionOut(BaseModel):
     mhz: float
     blocks: int
     reserve_cents: int = Field(description="A block")
+    suggested_limit_cents: int = Field(description="M71 (review 12 A55): the bid box's first limit")
     month: str
     term_years: int
     obligation: float
@@ -148,6 +152,7 @@ class VendorOut(BaseModel):
     world_share: float = Field(description="Its share of the RAN market this year (data)")
     radio_cents: dict[str, float] = Field(description="Generation -> a site's radios from it now")
     refused_in: list[str] = Field(description="Regions whose bans refuse new radios from it")
+    refused_in_labels: list[str]  # M71 (review 12 A51): region labels
 
 
 class BanOut(BaseModel):
@@ -155,6 +160,7 @@ class BanOut(BaseModel):
     vendor: str
     region: str
     area: str
+    area_label: str  # M71 (review 12 A51)
     announced: str
     no_new: str
     replace_by: str | None

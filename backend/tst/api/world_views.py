@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Final
 
+from tst.api.labels import news_text
 from tst.api.schemas.world import (
     ChainGoodOut,
     ChainOut,
@@ -96,7 +97,7 @@ def news_item(state: GameState, data: GameData, n: WorldNews) -> WorldNewsItemOu
         date_label=format_turn(n.turn),
         kind=n.kind,
         kind_label=KIND_LABELS.get(n.kind, n.kind),
-        message=n.message,
+        message=news_text(n.message),  # M71 (review 12 A53)
         company=_ref(state, n.company_id),
         other=_ref(state, n.other_id),
         region=_region(data, n.region),

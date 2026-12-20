@@ -5,6 +5,7 @@ reads a hidden value."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 
 from tst.api.schemas.common import KeyLabelOut
@@ -43,3 +44,78 @@ def country_label(data: GameData, key: str) -> str:
         if place is not None:
             return place.label
     return BLOC_LABELS.get(key, humanize(key))
+
+
+# M71 (review 12 A51, B15): statuses the API sends, in words. One table for every screen's
+# badge; a status missing here falls back to humanize().
+STATUS_LABELS: dict[str, str] = {
+    "in_development": "In development",
+    "live": "Live",
+    "sunset": "Sunset",
+    "retired": "Retired",
+    "active": "Active",
+    "ready": "Ready to file",
+    "failed": "Failed",
+    "stopped": "Stopped",
+    "marketed": "Marketed",
+    "withdrawn": "Withdrawn",
+    "out": "Licensed out",
+    "review": "In review",
+    "approved": "Approved",
+    "crl": "Complete response letter (not approved yet)",
+    "open": "Open",
+    "appealing": "Under appeal",
+    "spun_off": "Spun off",
+    "sold": "Sold",
+    "overturned": "Overturned",
+    "lapsed": "Lapsed",
+    "submitted": "Submitted",
+    "won": "Won",
+    "lost": "Lost",
+    "disqualified": "Disqualified",
+    "pending": "Pending",
+    "declined": "Declined",
+    "expired": "Expired",
+}
+
+
+def status_label(key: str) -> str:
+    return STATUS_LABELS.get(key, humanize(key))
+
+
+# Standards' historical formats (platforms.yaml names them by key; generated contests' formats
+# are already words).
+FORMAT_LABELS: dict[str, str] = {
+    "usb_c": "USB-C",
+    "lightning": "Lightning",
+    "qi": "Qi",
+    "pma": "PMA",
+}
+
+
+def format_label(key: str) -> str:
+    return FORMAT_LABELS.get(key, key)
+
+
+_CENTS_AMOUNT = re.compile(r"(-?)\$([\d,]+)\.(\d{2})\b")
+
+
+def _short(cents: int) -> str:
+    """The front end's formatMoneyShort: $2.2B, $25.2M, $640k, $900 (one decimal, no ".0")."""
+    sign = "-" if cents < 0 else ""
+    d = abs(cents) / 100
+    for size, suffix in ((1_000_000_000, "B"), (1_000_000, "M"), (1_000, "k"), (1, "")):
+        if d >= size or size == 1:
+            text = f"{d / size:.1f}".removesuffix(".0")
+            return f"{sign}${text}{suffix}"
+    raise AssertionError("unreachable")
+
+
+def news_text(message: str) -> str:
+    """M71 (review 12 A53): the engine writes a deal's price to the cent ("$25,165,684.81");
+    the feed and search show it once, in the short form ("$25.2M"), so one deal reads one way
+    and the front end parses nothing."""
+    return _CENTS_AMOUNT.sub(
+        lambda m: _short(int(f"{m.group(1)}{m.group(2).replace(',', '')}{m.group(3)}")),
+        message,
+    )

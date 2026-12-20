@@ -8985,6 +8985,18 @@ export interface components {
             /** Guardrails */
             guardrails?: components["schemas"]["GuardrailIn"][] | null;
         };
+        /**
+         * AssemblyQuoteOut
+         * @description M71 (review 12 A55): a plant size's quote, worked out here, not in the front end.
+         */
+        AssemblyQuoteOut: {
+            /** Units */
+            units: number;
+            /** Capex Cents */
+            capex_cents: number;
+            /** Engineers */
+            engineers: number;
+        };
         /** AssignIn */
         AssignIn: {
             /**
@@ -9058,6 +9070,11 @@ export interface components {
              * @description A block
              */
             reserve_cents: number;
+            /**
+             * Suggested Limit Cents
+             * @description M71 (review 12 A55): the bid box's first limit
+             */
+            suggested_limit_cents: number;
             /** Month */
             month: string;
             /** Term Years */
@@ -9301,6 +9318,8 @@ export interface components {
             region: string;
             /** Area */
             area: string;
+            /** Area Label */
+            area_label: string;
             /** Announced */
             announced: string;
             /** No New */
@@ -10156,6 +10175,8 @@ export interface components {
             year: number;
             /** Capex */
             capex: components["schemas"]["CapexOut"][];
+            /** Capex Total Cents */
+            capex_total_cents: number;
             /**
              * Acquisitions Cents
              * @description Acquisitions, stakes and goodwill
@@ -12788,6 +12809,8 @@ export interface components {
             category_label: string;
             /** Status */
             status: string;
+            /** Status Label */
+            status_label: string;
             /** Quality */
             quality: number;
             /** Use */
@@ -15936,6 +15959,8 @@ export interface components {
             civil_cents_year: number;
             /** Open To */
             open_to: string[];
+            /** Open To Labels */
+            open_to_labels: string[];
             /** Refuses */
             refuses: string[];
             /** Open Tenders */
@@ -16547,6 +16572,8 @@ export interface components {
              * @description Units a month per manufacturing engineer
              */
             plant_staff_per: number;
+            /** Plant Quotes */
+            plant_quotes: components["schemas"]["AssemblyQuoteOut"][];
         };
         /** HeadcountTargetIn */
         HeadcountTargetIn: {
@@ -20052,6 +20079,8 @@ export interface components {
              * @description submitted, won, lost, disqualified or withdrawn
              */
             status: string;
+            /** Status Label */
+            status_label: string;
             /** @description Score bands once awarded (not when disqualified) */
             band: components["schemas"]["ScoreBandOut"] | null;
             /**
@@ -21107,6 +21136,8 @@ export interface components {
             deadline: string;
             /** Status */
             status: string;
+            /** Status Label */
+            status_label: string;
             /** Warned From */
             warned_from: string;
             /** Can Sell */
@@ -24137,6 +24168,11 @@ export interface components {
              * @description Full funding this month
              */
             needed_cents: number;
+            /**
+             * Half Needed Cents
+             * @description M71 (review 12 A55): half of it, for Fund half
+             */
+            half_needed_cents: number;
             /** Funded Pct */
             funded_pct: number;
             /**
@@ -24269,6 +24305,8 @@ export interface components {
              * @description pending | approved | declined | lapsed
              */
             status: string;
+            /** Status Label */
+            status_label: string;
         };
         /** ProspectOut */
         ProspectOut: {
@@ -25169,6 +25207,13 @@ export interface components {
              * @description Band -> population-weighted MHz you hold
              */
             mhz: {
+                [key: string]: number;
+            };
+            /**
+             * Mhz Held
+             * @description M71 (playtest 7 bug 26): band -> MHz your licences hold in the region's areas
+             */
+            mhz_held: {
                 [key: string]: number;
             };
             /**
@@ -26803,6 +26848,8 @@ export interface components {
             stage: string;
             /** Status */
             status: string;
+            /** Status Label */
+            status_label: string;
             /** Design */
             design: string;
             /** Patients */
@@ -28382,6 +28429,8 @@ export interface components {
             category: string;
             /** Formats */
             formats: string[];
+            /** Format Labels */
+            format_labels: string[];
             /**
              * Adoption
              * @description Share of new products on the first format
@@ -28389,6 +28438,8 @@ export interface components {
             adoption: number;
             /** Winner */
             winner: string | null;
+            /** Winner Label */
+            winner_label: string | null;
             /** Tipped Label */
             tipped_label: string | null;
             /** Historical */
@@ -30124,6 +30175,11 @@ export interface components {
             /** Spent Cents */
             spent_cents: number;
             /**
+             * Cut To Cents
+             * @description M71 (review 12 A55): the budget Cut 20% sets
+             */
+            cut_to_cents: number;
+            /**
              * Book Cents
              * @description Carried as a content asset (1560)
              */
@@ -30220,6 +30276,8 @@ export interface components {
             generation_labels: string[];
             /** Destinations */
             destinations: string[];
+            /** Destination Labels */
+            destination_labels: string[];
             /** In Force */
             in_force: boolean;
             /** Source */
@@ -31087,6 +31145,8 @@ export interface components {
              * @description Regions whose bans refuse new radios from it
              */
             refused_in: string[];
+            /** Refused In Labels */
+            refused_in_labels: string[];
         };
         /** VentureIn */
         VentureIn: {

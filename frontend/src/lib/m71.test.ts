@@ -1,4 +1,8 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { formatMillions, formatQuantity, formatRatio } from './format';
 import { whatNextHref } from './guides';
 import { estimateText, saveStartText, startBlockers } from './editor';
 import { eventsHeaderText } from './inbox';
@@ -199,5 +203,30 @@ describe('palette recents (sub-task 6, review 12 A54)', () => {
     expect(readRecent('dev')).toHaveLength(1);
     clearRecent('dev');
     expect(readRecent('dev')).toHaveLength(0);
+  });
+});
+
+describe('labels and text (sub-task 6, review 12 A56, playtest 7 bug 27)', () => {
+  const src = (f: string) => readFileSync(join(__dirname, '..', f), 'utf8');
+  it('formats quantities, millions and ratios in format.ts', () => {
+    expect(formatQuantity(1250)).toBe('1,250');
+    expect(formatQuantity(12.5)).toBe('12.5');
+    expect(formatQuantity(0.07)).toBe('0.07');
+    expect(formatMillions(1.234)).toBe('1.2M');
+    expect(formatMillions(null)).toBe('—');
+    expect(formatRatio(1.5)).toBe('1.50×');
+  });
+  it('keeps the spaces in "Hold a one-to-one with"', () => {
+    expect(src('components/OneToOnePanel.tsx')).toMatch(
+      /<span>\s*Hold a <Term term="talk.one_to_one">one-to-one<\/Term> with \{firstName\}\s*<\/span>/,
+    );
+  });
+  it('separates the generations ("Oct 2001 · 4G", never "Oct 20014G")', () => {
+    expect(src('screens/TelecomScreen.tsx')).toContain("{i > 0 ? ' · ' : ''}");
+  });
+  it('says "somewhere from X to Y", never "between X to Y"', () => {
+    const text = src('components/NegotiationPanel.tsx');
+    expect(text).toContain('is somewhere from');
+    expect(text).not.toContain('lies between');
   });
 });

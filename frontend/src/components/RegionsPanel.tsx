@@ -9,12 +9,7 @@ import {
   type ProductRegion,
   type ProductRegions,
 } from '../hooks/api';
-import {
-  formatCount as formatFixed,
-  formatMoneyWhole,
-  formatPercent,
-  parseDollars,
-} from '../lib/format';
+import { formatRatio, formatMoneyWhole, formatPercent, parseDollars } from '../lib/format';
 import { formatCount } from '../lib/products';
 import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
@@ -99,7 +94,7 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
               <span className="tst-num" data-testid={`region-marketing-${row.original.region}`}>
                 {formatPercent(row.original.marketing_share, 0)}
                 {row.original.awareness_factor !== null &&
-                  ` · awareness ×${formatFixed(row.original.awareness_factor, 2)}`}
+                  ` · awareness ${formatRatio(row.original.awareness_factor)}`}
               </span>
             ),
         }),
@@ -221,7 +216,7 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
       <p className="tst-muted" style={{ fontSize: 13 }} data-testid="team-spread">
         Builders: {r.team.map((t) => `${t.label} ${t.builders}`).join(', ') || 'none assigned'}
         {r.time_zone_factor < 1
-          ? ` — working across regions costs output (×${formatFixed(r.time_zone_factor, 2)})`
+          ? ` — working across regions costs output (${formatRatio(r.time_zone_factor)})`
           : ''}
       </p>
       {launching && (

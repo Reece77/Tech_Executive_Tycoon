@@ -11,6 +11,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from tst.api.deps import DataDep, SettingsDep
+from tst.api.labels import news_text
 from tst.api.routers.game import _path
 from tst.api.routers.onboarding import palette
 from tst.api.routers.saves import ERRORS
@@ -42,7 +43,7 @@ def index(state: GameState, data: LoadedData) -> list[GlobalSearchResultOut]:
             GlobalSearchResultOut(
                 kind="news",
                 id=n.id,
-                label=n.message,
+                label=news_text(n.message),  # M71 (review 12 A53): as the feed shows it
                 detail=f"{format_turn(n.turn)} · {KIND_LABELS.get(n.kind, n.kind)}",
                 path=where,
             )

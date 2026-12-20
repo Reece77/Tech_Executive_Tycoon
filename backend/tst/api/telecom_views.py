@@ -5,6 +5,7 @@ only once announced (or come); subscription growth after 2025 is never shown."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Final
 
 from tst.api.labels import region_label, region_labels
@@ -133,6 +134,7 @@ def _regions(
                 households=nw.households(state, region, balance, data),
                 licensed=dict(best.licensed) if best else {},
                 mhz=dict(best.mhz) if best else {},
+                mhz_held=_held(state, ids, region),
                 neutrality=services.neutrality_in_force(state, region, data),
                 rivals=_rivals(state, region, home, balance, ids),
             )
@@ -196,6 +198,7 @@ def _auctions(state: GameState, ids: set[int], data: GameData) -> list[AuctionOu
                 mhz=a.mhz,
                 blocks=a.blocks,
                 reserve_cents=a.reserve_cents,
+                suggested_limit_cents=a.reserve_cents * SUGGESTED_RESERVES,
                 month=format_turn(a.turn),
                 term_years=a.term_years,
                 obligation=a.obligation,
@@ -223,6 +226,25 @@ def _auctions(state: GameState, ids: set[int], data: GameData) -> list[AuctionOu
     return sorted(out, key=lambda x: (x.status != "announced", x.id))
 
 
+SUGGESTED_RESERVES = 2  # tunable-exempt: the bid box's first limit, in reserves (a UI default)
+
+
+def _held(state: GameState, ids: Iterable[int], region: str) -> dict[str, float]:
+    """M71 (playtest 7 bug 26): MHz held by band, as licensed (60 MHz in Korea reads 60, not
+    the region's population-weighted 2)."""
+    out: dict[str, float] = {}
+    for c in sorted(ids):
+        for lic in state.telecom.licences_of(c, region):
+            out[lic.band] = out.get(lic.band, 0.0) + lic.mhz
+    return out
+
+
+def _area_label(region: str, key: str, data: GameData) -> str:
+    """M71 (review 12 A51): a ban's area in words ("Germany", not `germany`)."""
+    area = file(data).region(region).area(key)
+    return area.label if area else region_label(data, key)
+
+
 def _bans(state: GameState, data: GameData) -> list[BanOut]:
     out = []
     bans: list[BanDef | SeededBan] = [*file(data).bans, *state.telecom.world.bans]
@@ -236,6 +258,7 @@ def _bans(state: GameState, data: GameData) -> list[BanOut]:
                     vendor=_vendor_label(b.vendor, data),
                     region=b.region,
                     area=b.area,
+                    area_label=_area_label(b.region, b.area, data),
                     announced=format_turn(b.announced_turn),
                     no_new=format_turn(b.no_new_turn),
                     replace_by=format_turn(b.replace_turn) if b.replace_turn is not None else None,
@@ -252,6 +275,7 @@ def _bans(state: GameState, data: GameData) -> list[BanOut]:
                     vendor=_vendor_label(b.vendor, data),
                     region=b.region,
                     area=b.area,
+                    area_label=where,
                     announced=format_turn(b.announced_turn),
                     no_new=format_turn(b.announced_turn),
                     replace_by=format_turn(b.replace_turn),
@@ -307,6 +331,7 @@ def telecom_out(state: GameState, loaded: LoadedData) -> TelecomScreenOut:
                     if generation_open(state, g.key, d)
                 },
                 refused_in=refused,
+                refused_in_labels=region_labels(d, refused),
             )
         )
     lines = []

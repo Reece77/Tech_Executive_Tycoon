@@ -165,3 +165,15 @@ export function formatSignedPct(value: number): string {
   const text = formatCount(Math.abs(value), 1).replace(/\.0$/, '');
   return `${value < 0 ? '−' : '+'}${text}%`;
 }
+
+/** M71 (review 12 A56): a quantity or a unit price that may be small: whole at 100 and above,
+ * otherwise up to two decimal places without trailing zeros (12.5, 0.07, 1,250). */
+export function formatQuantity(value: number): string {
+  if (value >= 100) return formatCount(value);
+  return formatCount(value, 2).replace(/\.?0+$/, '');
+}
+
+/** M71 (review 12 A56): millions from the API, one decimal: 1.234 -> "1.2M"; none -> "—". */
+export function formatMillions(value: number | null | undefined): string {
+  return value === null || value === undefined ? '—' : `${formatCount(value, 1)}M`;
+}

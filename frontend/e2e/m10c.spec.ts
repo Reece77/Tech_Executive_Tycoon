@@ -58,7 +58,7 @@ test('(b) a CFO proposal blocks Continue and approving it opens the round', asyn
   const proposal = page.getByTestId('exec-proposal').first();
   await expect(proposal).toContainText('seed round');
   await proposal.getByTestId('proposal-approve').click();
-  await expect(proposal).toContainText('approved');
+  await expect(proposal).toContainText('Approved');
   await expect(page.getByTestId('continue-blocked')).toHaveCount(0);
   await page.goto(`/game/${CFO}/finance/fundraising`);
   await expect(page.getByTestId('open-round')).toContainText('Seed · open');

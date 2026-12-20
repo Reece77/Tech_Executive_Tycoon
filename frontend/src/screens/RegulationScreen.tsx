@@ -108,7 +108,7 @@ function Orders({ saveId, r }: { saveId: string; r: Regulation }) {
         <div key={o.id} data-testid={`order-${o.id}`} style={{ marginBottom: 8 }}>
           <strong>{o.regulator_name}</strong> ordered the company to separate{' '}
           <strong>{o.unit}</strong> ({o.ordered}; warned from {o.warned_from}). Deadline{' '}
-          {o.deadline}. <Badge>{o.status}</Badge>
+          {o.deadline}. <Badge>{o.status_label}</Badge>
           {o.status === 'open' && (
             <Group gap="xs" mt={4}>
               <Button

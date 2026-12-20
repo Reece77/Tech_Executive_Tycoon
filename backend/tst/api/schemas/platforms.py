@@ -116,8 +116,10 @@ class StandardOut(BaseModel):
     label: str
     category: str
     formats: list[str]
+    format_labels: list[str]  # M71 (review 12 A51)
     adoption: float = Field(description="Share of new products on the first format")
     winner: str | None
+    winner_label: str | None  # M71 (review 12 A51)
     tipped_label: str | None
     historical: bool
     yours_on_loser: list[int] = Field(description="The group's products on the losing format")

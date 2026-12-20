@@ -72,7 +72,12 @@ from tst.sim.state import GameState
 
 STATUS_LABELS = {"in_development": "In development", "sunset": "Sunset", "retired": "Retired"}
 LIVE_LABEL, GROWTH_LABEL, MATURE_LABEL = "Live", "Growth", "Mature"
-CONSUMER_SEGMENT = "consumer"  # customers there are users, shown apart from businesses
+# Segments whose customers are people, shown as users apart from businesses. M71 (playtest 7
+# bug 27): every people segment, not only `consumer` (a mobile line's subscribers were
+# "businesses").
+CONSUMER_SEGMENTS: frozenset[str] = frozenset(
+    {"consumer", "telecom_consumer", "bank_consumer", "ins_life", "viewers", "players", "users"}
+)
 # Product history (product_month) stays home-only by decision (M9 brief): its series say so.
 HOME_SCOPE, HOME_SCOPE_LABEL = "home_region", "Home region"
 BRAND_STEADY = 0.05  # brand points a month below which the brand trend reads "steady"
@@ -276,7 +281,7 @@ def categories_out(state: GameState, data: LoadedData) -> list[CategoryOut]:
                         hosting_cents(cat, m.segment, ai_index(state, data.game_data))
                     ),
                     weights=_weights(data.game_data.segment(m.segment)),
-                    counts_users=m.segment == CONSUMER_SEGMENT,
+                    counts_users=m.segment in CONSUMER_SEGMENTS,
                     size_cents_year=size_cents_year(
                         _addressable(state, cat.key, m.segment), m.reference_price_cents
                     ),
@@ -348,7 +353,7 @@ def market_out(
                     else max(1, round(m.reference_price_cents * index))
                 ),
                 weights=_weights(seg_def),
-                counts_users=m.segment == CONSUMER_SEGMENT,
+                counts_users=m.segment in CONSUMER_SEGMENTS,
                 player_sells=any(state.company(r.product.company_id).is_player for r in rows),
                 products=products,
                 size_cents_year=size_cents_year(addressable, m.reference_price_cents, index),
@@ -445,7 +450,7 @@ def product_out(
                 note=capacity_note(shown, seg_def, seg.capacity_limited, data.balance),
                 new_last_month=last[seg.segment].new if seg.segment in last else 0.0,
                 churned_last_month=last[seg.segment].churned if seg.segment in last else 0.0,
-                counts_users=seg.segment == CONSUMER_SEGMENT,
+                counts_users=seg.segment in CONSUMER_SEGMENTS,
                 share_breakdown=breakdowns.market_share(
                     appeal,
                     _price_score(state, product, seg, data),
@@ -587,7 +592,8 @@ def team_strength(
         text = f"{head} Add about {add} builder{'s' if add != 1 else ''} to stop the slide."
     elif output < scope:
         add = builders_to_add(output, n, scope)
-        text = f"{head} About {add} more builder{'s' if add != 1 else ''} reach full speed."
+        # M71 (playtest 7 bug 27): "About 1 more builder reach full speed"
+        text = f"{head} Add about {add} more builder{'s' if add != 1 else ''} to reach full speed."
     else:
         add = 0
         text = f"{head} The team is at full speed."
@@ -714,7 +720,7 @@ def portfolio_out(
             *state.regional_segments_of(product.id),
         ]
         for seg in rows:
-            if seg.segment == CONSUMER_SEGMENT:
+            if seg.segment in CONSUMER_SEGMENTS:
                 users += seg.customers
             else:
                 business += seg.customers

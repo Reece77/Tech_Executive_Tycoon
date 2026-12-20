@@ -53,7 +53,7 @@ test('(a) a silicon smelter where power is cheap costs less than one in Europe',
   await page.getByTestId('refineries-link').click();
   await pick(page, 'recipe-select', /Silicon smelter: Quartz to silicon metal/);
   await pick(page, 'build-region', 'Europe');
-  await expect(page.getByTestId('quote-power')).toContainText('×1.50');
+  await expect(page.getByTestId('quote-power')).toContainText('1.50×');
   const europe = dollars(await page.getByTestId('quote-unit-cost').textContent());
   await pick(page, 'build-region', 'South and Southeast Asia');
   await expect(page.getByTestId('quote-power')).toContainText('×0.85');
