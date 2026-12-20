@@ -32,7 +32,14 @@ YEAR_RANGE: Final = (1900, 2200)  # tunable-exempt: what counts as a calendar-ye
 ZERO_YEAR: Final = TURN_ZERO[0]
 # path suffixes read only from 2010 (see the module docstring)
 # M50b: incumbents' `early_scale` is keyed by start year and `ipo_closed` lists windows: not series
-EXEMPT: Final = (".growth_by_year", "eras.yaml.base_growth", ".early_scale", ".ipo_closed")
+# M72: incumbents' `early_size` is keyed by start year too (one founded after 1995 has no 1995)
+EXEMPT: Final = (
+    ".growth_by_year",
+    "eras.yaml.base_growth",
+    ".early_scale",
+    ".early_size",
+    ".ipo_closed",
+)
 
 
 def _year_keys(node: dict[Any, Any]) -> list[int]:

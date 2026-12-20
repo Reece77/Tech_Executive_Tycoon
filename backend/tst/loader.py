@@ -395,6 +395,10 @@ def _check_against_balance(balance: Balance, data: GameData) -> None:
         raise DataLoadError(
             f"{BALANCE_FILE}: rivals.function_mix must cover exactly {sorted(cats)}"
         )
+    if bad_follow := sorted(set(rv.follow_revenue_categories) - cats):  # M72
+        raise DataLoadError(
+            f"{BALANCE_FILE}: rivals.follow_revenue_categories {bad_follow} unknown"
+        )
     for inc in data.incumbents:
         if inc.personality not in rv.weights:
             raise DataLoadError(

@@ -21,8 +21,6 @@ from tst.sim.products.models import MarketSegment, Product, ProductSegment
 from tst.sim.rivals.models import INCUMBENT_KEY
 from tst.sim.state import CompanyState
 
-FOUNDED_MONTH = 1  # incumbents' founding is shown by year only
-
 
 @dataclass(frozen=True, slots=True)
 class InitialMarket:
@@ -221,11 +219,14 @@ def initial_market(
     first_product_id: int,
     home: str | None = None,
     incumbent_blocks: bool = False,
+    founded_only: bool = False,
 ) -> InitialMarket:
     """Every market segment and every incumbent, in data-file order, as of `turn`.
 
     `home` (M9): the home region; other regions get markets and the incumbents listed there
-    (19.5). None (migration 0008, older saves): v1's markets and incumbents only."""
+    (19.5). None (migration 0008, older saves): v1's markets and incumbents only.
+    `founded_only` (M72, ruling 7; a new game): only companies founded by `turn`; the rest are
+    founded in their months (tst.sim.rivals.launches.incumbent_arrivals)."""
     markets = tuple(
         MarketSegment(cat.key, m.segment, addressable_at(data, cat.key, m.segment, turn))
         for cat in data.categories
@@ -268,6 +269,8 @@ def initial_market(
         for inc in incumbents
         if inc.world_before is None or turn < start_turn_of(inc.world_before)
     )
+    if founded_only:
+        incumbents = tuple(inc for inc in incumbents if inc.founded_turn <= turn)
     for offset, inc in enumerate(incumbents):
         company_id = first_company_id + offset
         index = data.incumbents.index(inc)
@@ -277,7 +280,7 @@ def initial_market(
                 name=inc.name,
                 is_player=False,
                 stage=inc.stage,
-                founded_turn=ym_to_turn(inc.founded_year, FOUNDED_MONTH),
+                founded_turn=inc.founded_turn,
                 rival_key=(INCUMBENT_KEY, index) if incumbent_blocks else (),
             )
         )

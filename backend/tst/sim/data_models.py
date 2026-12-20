@@ -12,7 +12,14 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from simcore.kernel.money import BP_DENOMINATOR
 
-from tst.sim.calendar import MONTHS_PER_YEAR, START_2008, START_YEARS, TURN_ZERO, ym_to_turn
+from tst.sim.calendar import (
+    MONTHS_PER_YEAR,
+    START_2008,
+    START_YEARS,
+    TURN_ZERO,
+    turn_to_ym,
+    ym_to_turn,
+)
 from tst.sim.chips.config import ChipsBalance
 from tst.sim.commodities.config import (
     CommoditiesFile,
@@ -917,6 +924,9 @@ class RivalsBalance(_Frozen):
     pool_morale: float = Field(ge=0, le=100)  # tunable-exempt: morale scale 0-100
     pool_skill_other: float = Field(ge=1, le=20)  # tunable-exempt: attribute scale 1-20
     start_marketing_share: float = Field(ge=0, le=1)
+    # M72: share of the gap to the headcount its revenue pays for that an incumbent closes a month
+    follow_revenue_share: float = Field(default=0.0, ge=0, le=1)
+    follow_revenue_categories: tuple[str, ...] = ()  # M72: categories whose costs are 15.1's
     key_people: int = Field(ge=0)
     key_people_levels: dict[str, float]
     free_agent_months: int = Field(ge=0)
@@ -1920,7 +1930,10 @@ class IncumbentProduct(_Frozen):
 class IncumbentCompany(_Frozen):
     name: str = Field(min_length=1, max_length=80)  # tunable-exempt: name column width
     stage: int = Field(ge=0)
-    founded_year: int
+    # M72 (ruling 7): (year, month) the business the game models began (for a merger or a
+    # spin-off, its earliest predecessor's). A game begun earlier founds it in that month
+    # (tst.sim.rivals.arrivals); before it, it does not exist.
+    founded: tuple[int, int]
     personality: str  # M5 (15.1): one of PERSONALITIES
     builder_skill: float = Field(ge=1, le=20)  # tunable-exempt: attribute scale; pool skill d
     target_margin_bp: int = Field(ge=0, lt=BP_DENOMINATOR)  # margin its pools are sized for
@@ -1943,9 +1956,24 @@ class IncumbentCompany(_Frozen):
     # that company's product in the same category and segment), or closed when None
     exit: tuple[int, int] | None = None
     exit_into: str | None = None
+    # M72 (ruling 7): {start year before 2010: the whole company's size then over January
+    # 2010's, from its staff}. A game begun that January gives it at least that share of the
+    # staff and cash its January 2010 revenue sizes (tst.sim.rivals.setup), as its modelled
+    # line may not have been on sale yet (Oracle's hosted CRM in 2000). docs/v8-research/
+    # m72-world-dossier.md lists each figure and its source.
+    early_size: dict[int, float] = Field(default_factory=dict)
+
+    @property
+    def founded_turn(self) -> int:
+        return ym_to_turn(*self.founded)
 
     @model_validator(mode="after")
     def _check_history(self) -> IncumbentCompany:
+        if not 1 <= self.founded[1] <= MONTHS_PER_YEAR:
+            raise ValueError(f"{self.name!r}: founded month must be 1-12")
+        for year, ratio in self.early_size.items():
+            if year not in START_YEARS or year >= TURN_ZERO[0] or ratio <= 0:
+                raise ValueError(f"{self.name!r}: early_size {year}: {ratio} is not a start ratio")
         if (self.exit is not None or self.exit_into is not None) and not self.history_only:
             raise ValueError(f"{self.name!r}: only a history_only company has an exit")
         if self.exit_into is not None and self.exit is None:
@@ -1965,6 +1993,8 @@ def on_sale_at_start(company: IncumbentCompany, product: IncumbentProduct, year:
     if company.history_only and year >= START_2008:
         return False
     if company.world_before is not None and year >= company.world_before:
+        return False
+    if company.founded_turn > start:  # M72 (ruling 7): founded later, so not yet in the world
         return False
     if product.launched is None:
         return True
@@ -1996,12 +2026,30 @@ class InvestorFirm(_Frozen):
     response: float = Field(ge=0, le=1)
     patience: float
     from_year: int | None = None  # M10 (20.2): the first year it answers; None = always
+    # M72 (ruling 7): (year, month) the firm (or the fund the game models) began; it answers
+    # no round before that month, in any start year
+    founded: tuple[int, int]
+    # M72: the last year the game's sample of the market lists the firm (none = no limit): the
+    # 1995-2003 firms stand for that era's seed and early market until the 2010 sample's firms
+    # are founded, so the 2010 sample, which earlier milestones balanced, is unchanged
+    until_year: int | None = None
 
     @model_validator(mode="after")
     def _check(self) -> InvestorFirm:
         if self.check_min_cents > self.check_max_cents:
             raise ValueError(f"{self.key}: check_min_cents exceeds check_max_cents")
+        if not 1 <= self.founded[1] <= MONTHS_PER_YEAR:
+            raise ValueError(f"{self.key}: founded month must be 1-12")
         return self
+
+    def answers_in(self, turn: int) -> bool:
+        """The firm exists and answers rounds this month (its founding; M10's from_year)."""
+        year = turn_to_ym(turn)[0]
+        if self.from_year is not None and year < self.from_year:
+            return False
+        if self.until_year is not None and year > self.until_year:
+            return False
+        return ym_to_turn(*self.founded) <= turn
 
 
 type Instrument = Literal["venture_debt", "bank_loan"]

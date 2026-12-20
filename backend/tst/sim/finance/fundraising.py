@@ -12,7 +12,7 @@ from fractions import Fraction
 import numpy as np
 from simcore.kernel.money import BP_DENOMINATOR, Cents, times
 
-from tst.sim.calendar import MONTHS_PER_YEAR, format_turn, turn_to_ym
+from tst.sim.calendar import MONTHS_PER_YEAR, format_turn
 from tst.sim.data_models import Balance, GameData, Series
 from tst.sim.finance import formulas as f
 from tst.sim.finance.board import seat_board
@@ -227,13 +227,12 @@ def deliver_term_sheets(
         base = base_value(state, rnd.company_id, balance, data)
         mood = climate(state, data)
         heat = round_heat(state, rnd.company_id, rnd.series, balance)
-        year = turn_to_ym(state.turn)[0]
         count = 0
         for firm in data.investors:
             if rnd.series not in firm.series:
                 continue
-            if firm.from_year is not None and year < firm.from_year:
-                continue  # M10: SoftBank's Vision Fund answers from 2017 (20.2)
+            if not firm.answers_in(state.turn):
+                continue  # M72 (ruling 7): not before its founding (M10: SoftBank's from 2017)
             # M67r-A (F42): the firm's key, never its position in investors.yaml
             gen = finance_stream(rng, state.turn, rnd.id, text_key(firm.key))
             chance = f.response_chance(firm.response, mood, rb.max_response, heat)

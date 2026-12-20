@@ -578,6 +578,8 @@ rivals:
   pool_morale: 60 # morale points of every pool (15.1)
   pool_skill_other: 12 # attribute points; seller and marketer pool skill (15.1)
   start_marketing_share: 0.08 # fraction of each product's revenue spent on marketing at start (15.1)
+  follow_revenue_share: 0.05 # M72 (item 23): from 2010, the share of the gap between an incumbent's pools and the headcount its revenue pays for (15.1's sizing, every region) closed each month (A: about a 13-month half-life, as large firms hire and shed over a year or so)
+  follow_revenue_categories: [b2b_saas, dev_tools, consumer_apps, cybersecurity, fintech, ai_models, streaming, social, games] # M72: the categories whose costs are 15.1's sizing (staff, hosting, marketing); an incumbent follows revenue only when every product is in one. Hardware, chips, cloud, cars, robots, medical, space, telecom, finance and music book production, data centres, claims or royalties in their own systems, which 15.1's estimate misses (measured: following revenue there bankrupted 40 of them by 2031); their staffing is a follow-up
   key_people: 8 # generated individuals per incumbent, included in its headcount (15.1)
   key_people_levels: { senior: 50, staff: 35, principal: 15 } # percent level mix of key people (15.1: senior to principal)
   free_agent_months: 6 # months a failed rival's people stay in the free-agent pool for the player's searches (M6 sub-task 0)

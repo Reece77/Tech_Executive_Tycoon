@@ -102,8 +102,10 @@ from tst.sim.research.licensing import leaks, royalties
 from tst.sim.research.projects import decay_leads, run_projects
 from tst.sim.research.rivals import month_start as rival_research_start
 from tst.sim.research.rivals import rival_research_month
+from tst.sim.rivals.arrivals import incumbent_arrivals
 from tst.sim.rivals.ceo_knowledge import ceo_knowledge_month
 from tst.sim.rivals.decisions import apply_effects, market_news, remember_shares, rival_month
+from tst.sim.rivals.follow import follow_revenue
 from tst.sim.rivals.launches import incumbent_exits, incumbent_launches
 from tst.sim.rivals.models import RivalMove
 from tst.sim.rivals.poaching import answer_approaches, join_rivals
@@ -967,13 +969,18 @@ def p9_markets_and_rivals(ctx: TurnContext) -> TurnContext:
     state, launched = launch_ready(state, ctx.balance, ctx.data)  # rival startups (M5, 15.4)
     state, arriving, arrived = found_entrants(state, ctx.rng, ctx.balance, ctx.data)  # M8 (18.7)
     state, founding, founded = found_startups(state, ctx.rng, ctx.balance, ctx.data)
+    # M72 (ruling 7): incumbents founded after the start arrive in their founding month
+    state, opening, opened = incumbent_arrivals(state, ctx.rng, ctx.balance, ctx.data)
     state = incumbent_launches(state, ctx.balance, ctx.data)  # M50: a 2008 game's later launches
+    state = follow_revenue(state, ctx.balance, ctx.data)  # M72: headcount follows revenue
     state, exits = incumbent_exits(state, ctx.balance, ctx.data)  # M50b: the 2000 world's exits
     # M37 (52.3): each January from 2040, rival leaders hand over and short markets get entrants
     state, successions = dynasty_rivals.leaders_month(state, ctx.rng, ctx.balance, ctx.data)
     state, entering, entered = dynasty_rivals.entrants_month(state, ctx.rng, ctx.balance, ctx.data)
-    moves = ctx.rival_moves + launched + arrived + founded + entered + exits
-    ctx = replace(ctx, state=state, rival_moves=moves).post(*arriving, *founding, *entering)
+    moves = ctx.rival_moves + launched + arrived + founded + opened + entered + exits
+    ctx = replace(ctx, state=state, rival_moves=moves).post(
+        *arriving, *founding, *opening, *entering
+    )
     return ctx.log(*going_live, *car_logs, *space_logs, *successions)
 
 

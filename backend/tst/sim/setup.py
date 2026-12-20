@@ -141,6 +141,7 @@ def new_game(
         first_product_id=FIRST_PRODUCT_ID,
         home=data.city(hq).region,
         incumbent_blocks=True,  # ADR-0013 amendment (M12a)
+        founded_only=True,  # M72 (ruling 7): the rest are founded in their months
     )
     state = GameState(
         save_meta=SaveMeta(

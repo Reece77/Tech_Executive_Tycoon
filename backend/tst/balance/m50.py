@@ -154,7 +154,9 @@ def world_run(job: tuple[int, int]) -> WorldRun:
         v = climate(game.state, data.game_data)
         run.climate[turn] = v
         run.sheets[turn] = sum(
-            ff.response_chance(f.response, v, rb.max_response, 1.0) for f in firms
+            ff.response_chance(f.response, v, rb.max_response, 1.0)
+            for f in firms
+            if f.answers_in(turn)  # M72: firms founded by this month only
         )
         run.value[turn] = float(
             ff.base_value_cents(
