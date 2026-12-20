@@ -140,7 +140,8 @@ def product_team(
     estimate: bool = False,
 ) -> Team:
     """Members of the assigned units by function; members of child units do not count.
-    `estimate`: seat effects from displayed ranges, for the API (M8r)."""
+    `estimate`: seat effects from displayed ranges, for the API (M8r); from M71r-A also
+    skills, tags and chemistry as the company sees them."""
     pb = balance.products
     builders: list[Builder] = []
     sellers: list[Contributor] = []
@@ -151,7 +152,7 @@ def product_team(
     # M63 (68.4): each unit's chemistry and each mentor's time, the player's companies only
     from tst.sim.people.mentoring import chemistry_factors, mentor_load
 
-    chemistry = chemistry_factors(state, cid, balance)
+    chemistry = chemistry_factors(state, cid, balance, shown=estimate)
     load = mentor_load(state, balance) if chemistry else {}
     if state.talent.courses:  # M70 (69.7): a person on a course gives up time_share
         from tst.sim.talent.training import course_load
@@ -171,10 +172,18 @@ def product_team(
                 if employment is None:
                     continue
                 function = data.role(employment.role).product_function
-            skills = person.skills
+            # M71r-A (review 12 harness): the API's estimate from what the company is shown,
+            # as the research lab's (21.7, 23.4): displayed ranges' midpoints, noticed tags
+            if estimate:
+                from tst.sim.research.projects import _known_tags, _shown_skills
+
+                skills = _shown_skills(state, cid, person_id)
+                tags = _known_tags(state, cid, person_id)
+            else:
+                skills, tags = person.skills.as_dict(), person.tags
             if function == "builder":
-                d = f.dev_skill(skills.as_dict(), category.dev_weights)
-                t = f.tag_multiplier(person.tags, pb)
+                d = f.dev_skill(skills, category.dev_weights)
+                t = f.tag_multiplier(tags, pb)
                 builders.append(
                     Builder(
                         person_id=person_id,
@@ -182,8 +191,8 @@ def product_team(
                         output=f.builder_output(d, m, t)
                         * (mods.builder.get(person_id, 1.0) if mods else 1.0)
                         * unit_output,
-                        perfectionist=PERFECTIONIST in person.tags,
-                        maverick=MAVERICK in person.tags,
+                        perfectionist=PERFECTIONIST in tags,
+                        maverick=MAVERICK in tags,
                     )
                 )
             elif function == "seller":

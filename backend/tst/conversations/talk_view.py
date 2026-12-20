@@ -58,6 +58,27 @@ REACTIONS = {
     "noted": "Okay.",
     "unconvinced": "I'm not sure that answers it.",
 }
+# M71r-A (playtest 7 bug 7): a one-to-one's reactions are the employee's, varied by person and
+# answer ("That's good to hear" from every employee read as canned)
+PERSON_REACTIONS = {
+    "pleased": ("Thanks, that means a lot.", "Good. I'll hold you to that.", "That helps, really."),
+    "noted": ("Okay. I'll think about it.", "Fair enough.", "Right. We'll see."),
+    "unconvinced": (
+        "I'm not sure that changes much.",
+        "With respect, I've heard that before.",
+        "That doesn't really answer it.",
+    ),
+}
+
+
+def reaction_words(kind: str, reaction: str, person_id: int | None, n: int) -> str:
+    """A reaction's words: the person's own in a one-to-one, varied by person and answer."""
+    if kind != "one_to_one":
+        return REACTIONS[reaction]
+    options = PERSON_REACTIONS[reaction]
+    return options[((person_id or 0) + n) % len(options)]
+
+
 PLEASED_FROM = 0.3  # display only: a reaction's words
 UNCONVINCED_BELOW = -0.1  # display only
 
@@ -212,7 +233,12 @@ def public(talk: Talk, tb: TalksBalance) -> PublicTalk:
                 tuple(PublicMove(m.kind, MOVE_WORDS.get(m.kind, "no effect")) for m in a.claimed),
                 tuple(PublicMove(m.kind, MOVE_WORDS.get(m.kind, "no effect")) for m in a.moves),
                 reaction_of(strength_public(talk, qs[a.n], a.moves, tb)),
-                REACTIONS[reaction_of(strength_public(talk, qs[a.n], a.moves, tb))],
+                reaction_words(
+                    talk.kind,
+                    reaction_of(strength_public(talk, qs[a.n], a.moves, tb)),
+                    c.person_id,
+                    a.n,
+                ),
             )
             for a in talk.answers
         ),

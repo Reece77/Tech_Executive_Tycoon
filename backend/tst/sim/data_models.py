@@ -463,6 +463,7 @@ class HiringBalance(_Frozen):
     channel: dict[str, ChannelBalance]
     job_post_cost_cents: int = Field(ge=0)
     recruiter_fee_bp: int = Field(ge=0)
+    emergency_base_salaries: float = Field(gt=0)  # M71r-A (review 12 item 10)
     candidate_shelf_turns: int = Field(gt=0)
     lowball_ratio: float = Field(ge=0)
     max_offer_equity_bp: int = Field(ge=0)
@@ -551,6 +552,7 @@ class OrgBalance(_Frozen):
     raise_cooldown_turns: int = Field(ge=0)
     pay_cut_morale: float
     promote_morale: float
+    promote_raise: float = Field(ge=0)  # M71r-A: Promote and raise's proposal over current pay
     remote: RemoteBalance
     # M8 (formulas.md 18.1-18.4): divisions, coordination cost and support
     division_stage: int = Field(ge=0)
@@ -879,6 +881,7 @@ class StartupBalance(_Frozen):
 
 class PoachBalance(_Frozen):
     offer_mult: float = Field(gt=0)
+    pay_premium: float = Field(ge=0)  # M71r-A: share over current pay, x appetite
     top_fraction: float = Field(gt=0, le=1)
     seat_holder_weight: float = Field(ge=0)  # M10d: a seat holder's weight in the target draw
     ask_mult: float = Field(gt=0)

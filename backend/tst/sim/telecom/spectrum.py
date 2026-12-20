@@ -26,7 +26,7 @@ obligation is checked by the region's telecom regulator (tst.sim.telecom.regulat
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Final
 
@@ -34,6 +34,7 @@ from simcore.kernel.money import exact, times
 
 from tst.sim.calendar import format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData
+from tst.sim.hidden import HIDDEN
 from tst.sim.ledger import CASH, SPECTRUM, LedgerEntry
 from tst.sim.ledger import SPECTRUM_AMORTIZATION as AMORTIZATION
 from tst.sim.log import LogItem, inbox_item
@@ -54,7 +55,9 @@ class Bidder:
     name: str
     company_id: int | None
     blocks: int
-    value_cents: float | int  # a block (hidden); the player's is their exact integer limit
+    value_cents: float | int = field(
+        metadata=HIDDEN
+    )  # a block (hidden); the player's is their exact integer limit
 
 
 def next_price(price: int, increment: float) -> int:

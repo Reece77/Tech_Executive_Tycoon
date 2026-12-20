@@ -314,6 +314,21 @@ def _forced_severity(template: EventTemplate) -> Severity:
     return usable[-1] if usable else template.severities[0]
 
 
+def _event_base(
+    state: GameState, trigger: str, person_ids: tuple[int, ...], base: Cents, balance: Balance
+) -> Cents:
+    """The event's cash base (16.3): max(cash, 3 x revenue), except that a key person's exit
+    is priced on their pay (M71r-A, review 12 item 10: a $761M emergency recruiter)."""
+    if trigger != "key_exit" or not person_ids:
+        return base
+    job = state.employment_of(person_ids[0])
+    if job is None:
+        return base
+    from tst.sim.hiring.formulas import emergency_cash_base_cents
+
+    return emergency_cash_base_cents(job.salary_cents, balance.hiring)
+
+
 def direct(
     state: GameState,
     start: GameState,
@@ -497,7 +512,7 @@ def direct(
             segment=targets.segment,
             rival_id=targets.rival_id,
             months=targets.months,
-            cash_base_cents=base,
+            cash_base_cents=_event_base(state, trigger, targets.person_ids, base, balance),
             tone=tone,
             storyline_id=storyline_id,
             loan_id=targets.loan_id,

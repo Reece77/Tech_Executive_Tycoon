@@ -50,7 +50,6 @@ from tst.sim.geo.formulas import regional_growth, relative_row
 from tst.sim.geo.models import RegionalSegment
 from tst.sim.org.rules import org_view
 from tst.sim.products import formulas as f
-from tst.sim.products.estimates import shown_team
 from tst.sim.products.formulas import hosting_cents
 from tst.sim.products.models import SELLING, Product, ProductMonth, ProductSegment
 from tst.sim.products.phases import (
@@ -412,10 +411,12 @@ def product_out(
     """One of the player's products, with its team by name (11.13)."""
     game = data.game_data
     company = state.company(product.company_id)
-    # Seat effects shown as estimates from displayed ranges (18.8; M8r).
+    # Seat effects shown as estimates from displayed ranges (18.8; M8r); from M71r-A the
+    # team's skills, tags and chemistry too, so it is already the team as judged (23.4) and
+    # is not re-scaled by `shown_team` (which takes a team built from true values).
     team = team_of(state, org_view(state, company.id), product, data.balance, game, estimate=True)
     category = game.category(product.category)
-    shown = shown_team(state, company.id, team, category, data.balance)  # 23.4: as judged
+    shown = team
     months = _months(history)
     last = months[-1] if months else {}
     segments = []

@@ -21810,6 +21810,11 @@ export interface components {
              * @description One-off morale points (formulas.md 13.8)
              */
             morale_change: number;
+            /**
+             * Proposed Salary Cents
+             * @description M71r-A: the raise a promotion proposes: org.promote_raise over today's pay, never below the new level's market rate (0 for a raise or the founder)
+             */
+            proposed_salary_cents: number;
         };
         /**
          * PaybackOut

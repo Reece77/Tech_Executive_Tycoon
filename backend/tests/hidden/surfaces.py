@@ -94,6 +94,14 @@ def _talks(state: GameState, planted: Planted) -> list[tuple[str, str, dict[str,
         (neg, "retention", {"approach_id": planted.told}),
         (neg, "retention", {"approach_id": planted.untold}),
         (neg, "acquisition", {"target_id": planted.dell}),
+        *(
+            [
+                (neg, "acquisition", {"target_id": planted.carried.target}),  # M71r-A: in review
+                (neg, "acquisition", {"target_id": planted.carried.private}),  # it countered
+            ]
+            if planted.carried is not None
+            else []
+        ),
         (talk, "one_to_one", {"person_id": planted.a}),
         (talk, "one_to_one", {"person_id": planted.b}),
     ]
@@ -105,7 +113,7 @@ def _open_and_skip(client: TestClient, route: str, kind: str, params: dict[str, 
     parts = [f"open {r.status_code} {_norm(r.text)}"]
     if r.status_code == 200:
         body = r.json()
-        cid = body.get("negotiation_id", body.get("talk_id"))
+        cid = body.get("negotiation_id", body.get("talk_id", body.get("meeting_id")))
         g = client.get(f"{route}/{cid}")
         parts.append(f"get {g.status_code} {_norm(g.text)}")
         s = client.post(f"{route}/{cid}/skip")
@@ -121,7 +129,8 @@ def conversations(
     from tests.hidden.harness import client_for, restored
 
     out: dict[str, str] = {}
-    talks = [*_talks(state, planted), (f"/api/saves/{SLUG}/meetings", "board", {})]
+    meetings = f"/api/saves/{SLUG}/meetings"
+    talks = [*_talks(state, planted), (meetings, "board", {}), (meetings, "call", {})]
     with conversation_mode(mode), recording() as prompts:
         for route, kind, params in talks:
             label = f"talk {mode} {kind} {json.dumps(params, sort_keys=True)}"
@@ -284,6 +293,8 @@ def cli(save_dir: Path, state: GameState, planted: Planted) -> dict[str, str]:
     try:
         for args in commands:
             r = runner.invoke(app, [*args[:1], "--save", SLUG, *args[1:]])
+            # M71r-A: a command that fails compares nothing; fail loudly instead
+            assert r.exit_code == 0, (args, r.output[-400:], repr(r.exception))
             out[f"cli {' '.join(args)}"] = f"{r.exit_code} {_norm(r.output)}"
     finally:
         if old is None:

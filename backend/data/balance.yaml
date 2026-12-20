@@ -234,6 +234,7 @@ hiring:
       knowledge: [job_post_screen, job_post_screen]
   job_post_cost_cents: 50000 # cents per month while a job post is open; also the cash needed to open one
   recruiter_fee_bp: 2000 # bp of annual salary, charged when a recruiter candidate is hired
+  emergency_base_salaries: 7.5 # annual salaries of the leaver; the cash base of a key-person-exit crisis (M71r-A, review 12 item 10), so its emergency recruiter (share 0.4 of the critical 10% cap) costs 0.3 of their year's pay, not a share of company cash
   candidate_shelf_turns: 3 # turns a candidate stays available after their batch arrives
   lowball_ratio: 0.85 # ratio; offers below this share of the expectation are always declined
   max_offer_equity_bp: 200 # bp; most equity one offer may carry
@@ -312,6 +313,7 @@ org:
   raise_cooldown_turns: 12 # turns; raise_morale is given at most once in this many turns per person (13.8)
   pay_cut_morale: -10 # morale points, once, for any pay cut (13.8)
   promote_morale: 5 # morale points, once, for a promotion (13.8)
+  promote_raise: 0.10 # share over current pay that Promote and raise proposes, never below the new level's market rate (13.8; M71r-A, playtest 7 bug 9: it proposed the market rate, a cut for anyone paid above it)
   remote: # work-location policy morale terms (13.9)
     sociable_at: 14 # attribute points; sociability at or above this dislikes remote work
     sociable_morale: -3 # morale points for a sociable remote worker
@@ -601,11 +603,12 @@ rivals:
     small_staff: 3 # people; a rival startup below this many is small (M15a, 30.7 V5; product manager 2026-11-07)
     small_months: 24 # consecutive month ends small before it closes, shut down or acqui-hired (M15a, 30.7 V5): long-lived tiny startups held every max_alive place
   poach:
-    offer_mult: 1.0 # multiplier on market rate a rival offers the player's employee (15.6)
+    offer_mult: 1.0 # multiplier on market rate a rival offers the player's employee (15.6): the offer's floor
+    pay_premium: 0.03 # share over the employee's current pay a rival offers, x its poach appetite (67.4; 1 before strategies): the offer is the larger (15.6; M71r-A, playtest 7 bug 5: offers below current pay never landed, 15% of answered approaches accepted). At leave_penalty -0.3, 0.15 took acceptances to 50% (against 10-40%, M10d), 0.05 to 40% and 0.03 to 35% (seeds 1-10); 29% with leave_penalty -0.5
     top_fraction: 0.30 # top share of the player's staff by CA a rival may approach (15.6)
     seat_holder_weight: 0.4 # M10d (product manager, 2026-11-02): an executive-seat holder's weight in the target draw (x CA); executives are better paid and harder to reach (15.6)
     ask_mult: 1.3 # multiplier on current salary a poached key person asks (15.6)
-    leave_penalty: -0.3 # offer-score points for leaving an employer (15.6)
+    leave_penalty: -0.5 # offer-score points for leaving an employer (15.6). M71r-A (rule 2): -0.3 (M10d) -> -0.5 (M5's value) once offers sat above current pay (pay_premium) and the sensible player counters executives; at -0.3 the player lost 1.85 staff a year to rivals with 30+ staff (steady; band 0.5-1.5, M10d; main 0.53) and 35% of answered approaches were accepted; at -0.5 0.57 / 0.55 a year (steady / blitzscale) and 29% (band 10-40%; seeds 1-10); -0.7 read 0.44 / 0.43
     key_builder_quality_hit: 2 # quality points each of the rival's products loses over push_turns when a key builder leaves (15.6)
     bands: [0.20, 0.50] # probability; below: likely to stay, above: likely to go, between: might go (15.6)
     candidates: [2, 4] # key people shown per poach search (15.6)
@@ -4148,6 +4151,7 @@ talks: # 61: press interviews, crisis conferences and one-to-ones (M49, v6 lane 
   one_to_one: # 61.2
     unhappy_below: 50 # shown morale; under it the People screen flags the person
     burnout_from: 70 # stress; from here the burnout topic comes up (32.1)
+    morale_words: [70, 50, 30] # shown morale; from each, a one-to-one's opening reads good, fine, not great (below the last: close to the edge) (M71r-A, playtest 7 bug 7; display wording only)
     morale_step: 6 # morale points one talk moves at most (61.2)
     morale_points: 4 # morale points a full-strength answer moves (A)
     loyalty_step: 1.0 # loyalty points one talk moves at most (A)
@@ -4281,10 +4285,10 @@ promises: # 68.5: promises to a person made in a one-to-one (promotion keeps tal
   key_ca: 120 # a key person from this current ability (also seat holders and unit leads)
 mentoring: # 68.4: mentor pairs. A = an assumption, tuned only for 68.9 target 3
   max_mentees: 2 # mentees a mentor takes at most
-  gain: 0.6 # a perfect pair's growth term x (1 + this)
+  gain: 1.2 # a perfect pair's growth term x (1 + this) (M71r-A: 0.6 -> 1.2 with q_mid 1 and q_span 9, so a typical senior mentor, mentoring 3.5-4.6, teaches as before: q x gain 0.33-0.48 against 0.35-0.46)
   clash: 0.25 # a hostile pair's growth term x (1 - this)
-  q_mid: 0 # mentoring skill that teaches nothing (M67, PM note 2026-12-10: 6 -> 2; generated seniors read median 4, 90th percentile 7.8, so at 6 almost no real mentor taught; M68: 2 -> 0, as the sensible player's own pairs, mentors of mentoring 3.5-4.6, gained x1.06 against 68.9 target 3's x1.2)
-  q_span: 6 # ...and this much more teaches fully (M67: 10 -> 8, so a 10 teaches fully and the median senior a quarter; M68: 8 -> 6, so a 6 teaches fully and the median senior, about 4, two thirds)
+  q_mid: 1 # mentoring skill that teaches nothing (M67, PM note 2026-12-10: 6 -> 2; generated seniors read median 4, 90th percentile 7.8, so at 6 almost no real mentor taught; M68: 2 -> 0, as the sensible player's own pairs, mentors of mentoring 3.5-4.6, gained x1.06 against 68.9 target 3's x1.2); M71r-A, review 12 R12-29: 0 -> 1, the attribute floor, so the key sits inside the attribute range
+  q_span: 9 # ...and this much more teaches fully (M67: 10 -> 8, so a 10 teaches fully and the median senior a quarter; M68: 8 -> 6, so a 6 teaches fully and the median senior, about 4, two thirds); M71r-A: 6 -> 9, so a 10 teaches fully again (M67's intent) and skills 7-10 differ
   r_span: 10 # relationship that counts fully (M68: 20 -> 10; a pair starts from temperament at most +15 (relationships.start_clamp), so at 20 no new pair ever counted fully and a typical one, +8, a fifth of it)
   time_cost: 0.04 # share of the mentor's own output a mentee costs (A; M67, PM note 2026-12-10: 0.10 -> 0.04, as at 0.10 a sensible player's mentoring cost steady_regions 3% of its 10-year ARR, $33.09B against $34.05B without; at 0.04 $34.22B)
   mentor_levels: [senior, staff, principal]

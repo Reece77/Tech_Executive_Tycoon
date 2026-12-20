@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Literal
 
 from simcore.kernel import dmath
-from simcore.kernel.money import BP_DENOMINATOR, Cents, pct_of, round_half_even
+from simcore.kernel.money import BP_DENOMINATOR, Cents, pct_of, round_half_even, times
 
 from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import (
@@ -85,6 +85,12 @@ def hint_band(score: float, hiring: HiringBalance) -> HintBand:
 
 def recruiter_fee_cents(annual_salary_cents: Cents, hiring: HiringBalance) -> Cents:
     return pct_of(annual_salary_cents, hiring.recruiter_fee_bp)
+
+
+def emergency_cash_base_cents(annual_salary_cents: Cents, hiring: HiringBalance) -> Cents:
+    """M71r-A (review 12 item 10): a key-person-exit crisis's cash base (16.3) is the leaver's
+    pay in annual salaries, so its emergency recruiter scales with salary, not company cash."""
+    return times(annual_salary_cents, hiring.emergency_base_salaries)
 
 
 # --- Section 8: payroll ---------------------------------------------------------------------

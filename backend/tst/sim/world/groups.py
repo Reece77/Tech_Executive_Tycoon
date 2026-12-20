@@ -270,8 +270,13 @@ def _new_deals(
             ):
                 continue
             value = value_cents(state, target.id, balances, balance, data)
-            price = round(value * (1 + exact(gb.premium)))
-            if price <= 0 or price > cash - buffer:
+            if value <= 0:
+                continue
+            # M71r-A (review 12 ruling 3): the one floored price every acquisition pays
+            price = valuation.price_cents(
+                round(value * (1 + exact(gb.premium))), balances, target.id
+            )
+            if price > cash - buffer:
                 continue
             kind = deal_kind(state, buyer, target, balance, data)
             fit = gb.fit[buyer.personality or "fast_follower"].get(kind, 0.0)
@@ -351,6 +356,10 @@ def _reviews_end(
             continue
         buyer, target = state.company(deal.buyer_id), state.company(deal.target_id)
         cash = account_balance(balances, buyer.id, CASH)
+        # M71r-A (ruling 3): at the target's net cash when the review ends, if that is more
+        deal = replace(
+            deal, price_cents=valuation.price_cents(deal.price_cents, balances, target.id)
+        )
         if deal.share < 0 or not buyer.alive or not target.alive or cash < deal.price_cents:
             done = replace(deal, status="blocked", share=abs(deal.share))
             state = _with_deal(state, done)

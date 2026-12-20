@@ -45,7 +45,7 @@ def test_the_list_after_m46() -> None:
         # M67 (sub-task 6): met on branch nightly 48716107256 and weekly 48716110469
         "M13b.T1",  # 8/10 seeds
         "M13b.stage3",  # 10/10 seeds reach stage 3
-        "M13b.T5",  # 7/10 seeds
+        # M13b.T5: 7/10 seeds; reopened by M71r-A at 6 (test_m71r_a_rows)
         "V4.T1.3",  # 0.99-1.03x
         "V3.margin",  # in its band
         "M31.T3",  # 6.7% of revenue
@@ -187,7 +187,9 @@ def test_m57r_b_rows() -> None:
     assert (
         verdict(Row("V3.ai", "margin gap", "unmeasurable", "+3 to +10", False, score=inf)) == "fail"
     )
-    assert verdict(Reading("M51.T2.no_acquisitions", False, 0.10 - (1 - 569.5 / 553.0))) == "known"
+    # M71r-A (review 12 R12-45): bounded at M68's reading (no drop), so M51's 3% rise now fails
+    assert verdict(Reading("M51.T2.no_acquisitions", False, 0.10)) == "known"
+    assert verdict(Reading("M51.T2.no_acquisitions", False, 0.10 - (1 - 569.5 / 553.0))) == "fail"
     assert verdict(Reading("M51.T2.hard_rivals", False, 0.10)) == "fail"  # past a 1% drop's
 
 
@@ -213,7 +215,7 @@ def test_m61_carried_rows() -> None:
         return verdict(Row(target, "", "", "", False, score=score))
 
     bounds = {
-        "V5.T1.ev_integrator": (0.446, "v8"),  # 0.705x
+        "V5.T1.ev_integrator": (0.355, "v8"),  # M71r-A (R12-45): M68's 0.80x (M61: 0.705x)
         # M67 (Reece, 2026-12-11): main's worst printed shard, 0.88x (M61: 0.896x)
         "V5.T1.space_and_defence": (0.275, "v8"),
         "M50.T2.rounds": (0.7334, "v8"),  # M67r-A: a 33.3% rise (M61: 7.4%, 0.474)
@@ -372,7 +374,7 @@ def test_m67_rows() -> None:
     from tst.balance.known_misses import Reading
 
     for target, reading, bound in (
-        ("V4.T2", 6.0, 6.0),  # litho_bet 6 of 10 (main 6 on seeds 21-30; M68 5)
+        ("V4.T2", 5.0, 5.0),  # M71r-A (R12-45): litho_bet 5 of 10, M68's reading (M67: 6)
         ("M51.T1.ev_maker", 1.0, 1.0),  # the sensible script 9 of 10 (main 9)
     ):
         row = known_miss(target)
@@ -389,6 +391,26 @@ def test_m67_rows() -> None:
     ):
         assert verdict(Reading(target, False, score)) == "fail", target
     assert all(m.owner == "v8" for m in KNOWN_MISSES)
+
+
+def test_m71r_a_rows() -> None:
+    """Review 12 ruling 1: M13b.T5, red on main since M68 with no row, bounded at its reading
+    (6 of 10 on the branch and on main); E2's event morale at the branch's worst seed (seed
+    variance: 1 of 30 seeds out on main and on the branch); M27 40.10 T1 at its reading (1.228x,
+    inside main's 1.356x); M10 T2 is read as a row and met on the branch, with no known miss, so
+    a miss fails."""
+    from tst.balance.known_misses import Reading
+
+    assert known_miss("M13b.T5").owner == "v8"  # type: ignore[union-attr]
+    assert verdict(Reading("M13b.T5", False, -6.0)) == "known"
+    assert verdict(Reading("M13b.T5", False, -5.0)) == "fail"
+    assert verdict(Reading("E2.morale", False, 4.05)) == "known"  # seed variance, rule 4
+    assert verdict(Reading("E2.morale", False, 4.06)) == "fail"
+    assert known_miss("M27.T1").owner == "v8"  # type: ignore[union-attr]
+    assert verdict(Reading("M27.T1", False, 0.0277)) == "known"
+    assert verdict(Reading("M27.T1", False, 0.0278)) == "fail"
+    assert known_miss("M10.T2") is None
+    assert verdict(Reading("M10.T2", False, 0.001)) == "fail"
 
 
 def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:

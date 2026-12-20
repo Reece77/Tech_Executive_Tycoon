@@ -8,9 +8,10 @@ a stage's window as the range it was drawn from, never the month or the chance."
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
+from tst.sim.hidden import HIDDEN
 from tst.sim.regulation.config import Conduct, DutyKind
 
 type CaseStage = Literal["inquiry", "objections", "ruling", "appeal", "closed"]
@@ -69,7 +70,7 @@ class Case:
     opened_turn: int
     stage: CaseStage
     stage_turn: int  # when the stage began
-    due_turn: int  # when it ends (drawn; never shown)
+    due_turn: int = field(metadata=HIDDEN)  # when it ends (drawn; never shown)
     outcome: CaseOutcome = "open"
     fine_cents: int = 0
     remedy: DutyKind | None = None
@@ -109,7 +110,7 @@ class Order:
     ordered_turn: int
     deadline_turn: int
     status: OrderStatus = "open"
-    appeal_until: int | None = None  # drawn; never shown
+    appeal_until: int | None = field(default=None, metadata=HIDDEN)  # drawn; never shown
     asked_turn: int | None = None
     asked_template: str | None = None
     closed_turn: int | None = None

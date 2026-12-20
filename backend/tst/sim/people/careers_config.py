@@ -8,6 +8,7 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from tst.sim.facilities.config import Range
+from tst.sim.scale import ATTR_MAX, ATTR_MIN
 
 # 68.1: the ambition kinds, in draw order. Append only: a kind's index orders the draws.
 type Ambition = Literal[
@@ -213,6 +214,14 @@ class MentoringBalance(_Frozen):
     time_cost: float = Field(ge=0, lt=1)  # share of the mentor's output a mentee costs
     mentor_levels: tuple[str, ...]  # levels a mentor may be at
     mentee_levels: tuple[str, ...]  # levels a mentee may be at
+
+    @model_validator(mode="after")
+    def _in_range(self) -> MentoringBalance:
+        """M71r-A (review 12 R12-29): the skill that teaches nothing and the one that teaches
+        fully both on the attribute scale, so every mentoring skill reads differently."""
+        if not ATTR_MIN <= self.q_mid < self.q_mid + self.q_span <= ATTR_MAX:
+            raise ValueError("mentoring.q_mid and q_mid + q_span must lie in [1, 20]")
+        return self
 
 
 class ChemistryBalance(_Frozen):

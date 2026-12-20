@@ -295,6 +295,7 @@ def agree_acquisition(
         action.price_cents,
         cash_share=action.cash_share,
         mode=action.mode,  # type: ignore[arg-type]
+        agreed=True,
     )
     out = apply_mna(state, bid, rng, balance, data, balances)
     new = out.state
@@ -304,8 +305,13 @@ def agree_acquisition(
         and d.status in OPEN_DEALS
         for d in new.deals
     )
+    if not agreed:  # M71r-A (R12-13): a talk never closes as agreed with no deal opened
+        from tst.sim.errors import NegotiationRuleError
+
+        said = "; ".join(i.message for i in out.log if i.message) or "no deal opened"
+        raise NegotiationRuleError(f"the bid at the agreed price was not accepted: {said}")
     mode = new.mode
-    if agreed and mode is not None and action.target_id not in mode.talked_targets:
+    if mode is not None and action.target_id not in mode.talked_targets:
         talked = tuple(sorted((*mode.talked_targets, action.target_id)))
         new = new.evolve(mode=replace(mode, talked_targets=talked))
     return Outcome(new, out.entries, out.log)

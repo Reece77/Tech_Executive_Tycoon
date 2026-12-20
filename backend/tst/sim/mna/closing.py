@@ -11,7 +11,7 @@ from simcore.kernel.money import format_money
 from tst.sim.data_models import Balance, GameData
 from tst.sim.ledger import CASH, LedgerBalances, LedgerEntry, account_balance, apply_entries
 from tst.sim.log import LogItem, inbox_item
-from tst.sim.mna import antitrust, deals, integration
+from tst.sim.mna import antitrust, deals, integration, valuation
 from tst.sim.mna.models import Acquisition, Deal, Problem
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, target_file, with_acquisition, with_deal, with_target_file
@@ -51,7 +51,13 @@ def close_deal(
     data: GameData,
 ) -> tuple[GameState, list[LedgerEntry], list[LogItem]]:
     """Close one deal (28.3): the cash part must be on hand; the price posts with goodwill,
-    the target's problems come to light, and the chosen mode runs (28.5)."""
+    the target's problems come to light, and the chosen mode runs (28.5).
+
+    M71r-A (review 12 #2, ruling 3): the price paid is `valuation.price_cents` on the books at
+    closing, so cash a target gained after the price was agreed (a round raised under an
+    accepted deal, months of profit) goes to its sellers, never to the buyer."""
+    agreed = deal.price_cents
+    deal = replace(deal, price_cents=valuation.price_cents(agreed, balances, deal.target_id))
     name = state.company(deal.target_id).name
     cash_part = deals.cash_part_cents(deal.price_cents, deal.cash_share)
     if account_balance(balances, deal.acquirer_id, CASH) < cash_part:
@@ -110,8 +116,13 @@ def close_deal(
                 state,
                 deal.acquirer_id,
                 f"Acquisition closed: {name}",
-                f"You paid {format_money(deal.price_cents)}; {name} is {how}. Problems found: "
-                f"{problems}.",
+                f"You paid {format_money(deal.price_cents)}"
+                + (
+                    f" (agreed at {format_money(agreed)}, raised to the cash it held at closing)"
+                    if deal.price_cents != agreed
+                    else ""
+                )
+                + f"; {name} is {how}. Problems found: {problems}.",
                 deal.target_id,
             ),
         )
@@ -129,7 +140,11 @@ def settle(
     """The price at closing, once (28.3): the acquirer's postings (cash out, new shares,
     goodwill, the brand's book equity in 1810 or its books moved over), the shares issued, and
     the closed deal with its acquisition record. Shared by a closing and by a sale after a
-    takeover bid (M15r, Codex review 4 finding 1)."""
+    takeover bid (M15r, Codex review 4 finding 1). The price is floored at the target's net
+    cash here too (`valuation.price_cents`, M71r-A), whichever path settles."""
+    deal = replace(
+        deal, price_cents=valuation.price_cents(deal.price_cents, balances, deal.target_id)
+    )
     posted = list(deals.closing_entries(state, deal, balances, data))
     state = deals.issue_shares(state, deal)
     acquisition = Acquisition(
