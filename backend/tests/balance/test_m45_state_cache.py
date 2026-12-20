@@ -1,8 +1,8 @@
 """M45's long state-cache check (docs/tasks/M45-performance-at-scale-part-two.md sub-task 1):
-M37's dynasty game on seeds 1-3, 720 months each (January 2010 to December 2069), every month's
-full-state digest equal to the one recorded before any M45 change
-(tests/fixtures/m45_dynasty_hashes.json, tools/m45_state_hashes.py). A speed-up never changes a
-result. Weekly (`make weekly-m45`): each run takes about 14 minutes.
+M37's dynasty game on seeds 1, 2 and 4 (M72: seed 3 ends in 2045), 720 months each (January
+2010 to December 2069), every month's full-state digest equal to the one recorded before any
+M45 change (tests/fixtures/m45_dynasty_hashes.json, tools/m45_state_hashes.py). A speed-up
+never changes a result. Weekly (`make weekly-m45`): each run takes about 14 minutes.
 
 `--update-state-cache` re-records this fixture too, by M30's rule: only for an intentional
 change of results, with the reason in CHANGELOG.md.
