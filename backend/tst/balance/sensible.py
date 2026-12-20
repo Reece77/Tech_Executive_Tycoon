@@ -45,8 +45,8 @@ TALKS_A_MONTH: Final = 1  # one-to-ones a month
 TALK_MORALE: Final = 60.0  # shown morale (0-100) under which a senior gets a one-to-one
 TALK_LEVELS: Final = ("senior", "staff", "principal")  # who gets a yearly one-to-one
 # whose told approaches the player counters (M71r-A, review 12 R12-28: kept as play once a
-# rival's offer sits above current pay; see contract_talks)
-COUNTER_LEVELS: Final = TALK_LEVELS
+# rival's offer sits above current pay, and executives added; see contract_talks)
+COUNTER_LEVELS: Final = (*TALK_LEVELS, "exec")
 KEEPABLE: Final = ("raise", "mentor")  # the promises a script makes, and keeps
 PAIRS_A_MONTH: Final = 1  # new mentor pairs a month
 MENTOR_MARGIN: Final = 2.0  # shown mentoring skill above balance.mentoring.q_mid a mentor needs
@@ -166,9 +166,11 @@ def contract_talks(game: Game, *, renewals_only: bool = False) -> None:
     # M71r-A (review 12 R12-28, ruling 6): counters for key people only, as play. A rival now
     # offers above current pay (`rivals.poach.pay_premium`, playtest 7 bug 5), so a counter
     # costs that premium for good (about 1.4x market value on median); a sensible player pays
-    # it for the seniors who lead units and mentor, and replaces a junior or mid at market.
-    # Countering everyone was re-tested: M46's listed planner lost its lift (0.7%, against
-    # 5.4% this way) and 68.9 T5's talks drifted to 1.16x market value
+    # it for the seniors who lead units and mentor, and for its executives, and replaces a
+    # junior or mid at market. Countering everyone was re-tested: M46's listed planner lost
+    # its lift (0.7%, against 5.4% seniors-only) and 68.9 T5's talks drifted to 1.16x market
+    # value. Executives were added once offers landed: uncountered, steady_regions lost 14 of
+    # them on seed 3 (main 4) and V2 read 1.45x (band 1.0-1.4; 1.27x with them countered)
     mine = {
         e.person_id
         for e in game.state.staff(PLAYER)

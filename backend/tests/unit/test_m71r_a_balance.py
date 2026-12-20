@@ -64,12 +64,13 @@ def test_m27s_automated_founder_only_renews(monkeypatch: pytest.MonkeyPatch) -> 
     assert set(seen) <= {"renewal"}
 
 
-def test_told_approaches_are_countered_for_seniors_not_juniors(
+def test_told_approaches_are_countered_for_seniors_and_executives_not_juniors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """R12-28, re-tested (ruling 6): countering everyone cost M46's planner its lift and moved
     68.9 T5, as a rival now offers above current pay; the sensible player counters the key
-    people (seniors and above) and lets a junior go to be replaced at market."""
+    people (seniors and above, executives included: uncountered, steady_regions lost 14
+    executives on seed 3 and V2 read 1.45x) and lets a junior go to be replaced at market."""
     from dataclasses import replace
 
     from tst.balance import sensible
@@ -78,12 +79,13 @@ def test_told_approaches_are_countered_for_seniors_not_juniors(
 
     g, rival = _allied(0.0)
     others = [e for e in g.state.employments if e.company_id != PLAYER and e.status == "active"]
-    moved = {e.id: lvl for e, lvl in zip(others, ("senior", "junior"), strict=False)}
+    moved = {e.id: lvl for e, lvl in zip(others, ("senior", "exec", "junior"), strict=False)}
     employments = tuple(
         replace(e, company_id=PLAYER, level=moved[e.id]) if e.id in moved else e
         for e in g.state.employments
     )
-    senior, junior = (e for e in employments if e.id in moved)
+    assert len(moved) == 3
+    senior, executive, junior = (e for e in employments if e.id in moved)
     approaches = tuple(
         PoachApproach(
             id=900 + i,
@@ -92,7 +94,7 @@ def test_told_approaches_are_countered_for_seniors_not_juniors(
             offer_cents=10**7,
             made_turn=g.state.turn,
         )
-        for i, e in enumerate((senior, junior))
+        for i, e in enumerate((senior, executive, junior))
     )
     g.state = g.state.evolve(employments=employments, approaches=approaches)
     countered: list[int] = []
@@ -104,7 +106,7 @@ def test_told_approaches_are_countered_for_seniors_not_juniors(
 
     monkeypatch.setattr(sensible, "_talk", talk)
     sensible.contract_talks(g)
-    assert countered == [900]
+    assert countered == [900, 901]
 
 
 def test_v5_t1_known_misses_cover_only_the_side_they_were_read_on() -> None:
