@@ -125,7 +125,7 @@ Sub-task 5:
 
 Fixtures re-recorded (intentional result changes: shown-skill contract talks and market values, rival offers above current pay, renewals-only M27 arms, the mentoring keys, overdue contracts' leaving chance, and the one-to-one and morale-reason changes alter scripted games from their first months):
 
-- M30's state cache, M32's history, M37's pre-2040 reference and M45's dynasty digests: weekly run WEEKLY_RECORD (`record-fixture`) on 598fb8f2 (first recorded from 50586325016 on 28e0a387, before the poach premium and counter changes).
+- M30's state cache, M32's history, M37's pre-2040 reference and M45's dynasty digests: weekly run 50610118541 (`record-fixture`) on 0c4ae83b, the merge of `main` after 598fb8f2 (first recorded from 50586325016 on 28e0a387, before the poach premium and counter changes).
 - M50b's and M50c's identity digests: re-recorded locally on 598fb8f2 (`identity_write`, `--write-identity`). On the first recording, the 2010 runs first differed at month 2, the 2000 and 2008 runs at months 5–14, and m50c's `full_integrator` seeds 1 and 3 each ended one month earlier.
 - Golden snapshots unchanged (they play no balance script and meet no approach that moves them).
 
