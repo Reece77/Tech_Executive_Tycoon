@@ -113,9 +113,10 @@ Reece's answers (2026-12-20) to three questions the brief left open: rivals' siz
     | M50.T2.rounds crisis rounds per attempt (>= 40% fewer) | -52% (score 0.922) | -33% (0.733) | 0.617 / 0.732 (both within the bound) | seed variance (rule 4); row unchanged |
     | M50.T2.failures short-runway failures (>= 2x) | 0.29x | 0x | | known, within its bound (score 2.0) |
     | M13b.T5 (>= 7/10) | 6/10 | 6/10 | | red on `main` (rule 3) |
-    | Hidden harness, `Hidden.public_reservation` | red | green | | held for M71r-A (Reece, 2026-12-20) |
+    | Hidden harness, `Hidden.public_reservation` | red | green | | held for M71r-A (Reece, 2026-12-20); decision 16 |
 
     The first three move with M72's world and have both sides missing on seeds 11-40. Reece's wage ruling (index all, re-tune, record what misses) records them as rows bounded at M72's reading, owned by v8. M70's and M26's tests now judge that target against the known-miss list and keep their other targets strict. M24.T3 was closed by M68, and `test_known_misses.py` moves it to `test_m72_rows`, which pins all six M72 rows. The M14b and M50 rows are left red and recorded here. Rule 4 forbids a new row, and their bounds are never widened. `known_misses.py` and `tst/balance/` are M71r-A's lane: M72 adds rows and fixes two scripts there by the brief's and Reece's rulings, and edits nothing else.
+16. **The hidden harness after M71r-A merged** (Reece, 2026-12-21). On the merge, M71r-A's reworked harness passes every immediate check, but three arms fail its next-month check. The harness jumps its save to December 2026 (`LATE`) with pay at its first month's bands. With the year's wages, its staff are about 1.5x underpaid, the `underpaid` trigger fires, and hidden values decide that month's public pay events. `CareerRecord.ambitions[b]` decides whether an employee asks for a raise. `Relationship.start` moves morale through the monthly drift (16.7), and so which underpaid event the director picks. `RevealRecord.offset` moves the month's narrowed range, and with it a prompt's list of shown strengths (as `Person.skills`). No hidden value is written into any text. Paying the planted staff the year's rate was tried and rejected: other people events then fire, decided by ambitions and `Relationship.value`/`start`. Reece chose to list the three arms in `OUTCOMES` with their reasons (`tests/hidden/harness.py`). Their immediate checks stay strict, and `OUTCOMES` still fails an arm that changes nothing. Local `pytest tests/hidden`: 102 passed.
 
 ## Follow-ups
 
@@ -129,3 +130,5 @@ Reece's answers (2026-12-20) to three questions the brief left open: rivals' siz
 - Zynga reaches AI models through consumer apps; narrow `strategy.copy.related` if that reads wrong.
 - *Cash out before the crash*: Fundraising shows "ARR $0" in a scenario's first month because there is no month-end record yet (`fundraising.arr_cents`; a scenario start in any year).
 - No news story marks the March 2000 crash or the 2001 bust; the climate moves silently.
+- The hidden harness's base save keeps its first month's pay after jumping to 2026, so the base month fires pay events (decision 16). A base save built by play to `LATE`, or a quieter base month, would let those three arms leave `OUTCOMES`.
+- M70.T2, M24.T3 and M26.T2 rows: the next balance pass should find which part of M72's world moves each (decision 15).
