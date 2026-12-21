@@ -10,7 +10,7 @@ import { ALIASES, pathIsOpen, tabsOf, DESTINATIONS } from './nav';
 import { conceptOptions, matchOptions } from './palette';
 import { GUIDES } from './guides';
 import { clearRecent, pushRecent, readRecent } from './recent';
-import { offerHref, type Offer } from './offers';
+import { continueEnabled, offerHref, type Offer } from './offers';
 import { startButtonLabel, startYearOf } from './newgame';
 import { guidanceResultText } from './public';
 import type { LeadAction, Service } from '../hooks/media';
@@ -243,5 +243,28 @@ describe('the editor (playtest 7 card 12)', () => {
     const roles = [{ key: 'hardware_engineer', label: 'Hardware engineer' }];
     expect(optionLabel(roles, 'hardware_engineer')).toBe('Hardware engineer');
     expect(optionLabel(roles, 'unknown_key')).toBe('unknown_key');
+  });
+});
+
+describe('Continue waits for the open offers (P1)', () => {
+  const ready = {
+    loaded: true,
+    offersKnown: true,
+    advancing: false,
+    ended: false,
+    blocked: false,
+    away: false,
+  };
+  it('is enabled once the game and its offers have loaded', () => {
+    expect(continueEnabled(ready)).toBe(true);
+  });
+  it('waits while the offers are unknown, so a lapse is always asked about first', () => {
+    expect(continueEnabled({ ...ready, offersKnown: false })).toBe(false);
+  });
+  it('keeps the earlier rules', () => {
+    for (const key of ['advancing', 'ended', 'blocked', 'away'] as const) {
+      expect(continueEnabled({ ...ready, [key]: true })).toBe(false);
+    }
+    expect(continueEnabled({ ...ready, loaded: false })).toBe(false);
   });
 });

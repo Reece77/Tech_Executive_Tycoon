@@ -9,6 +9,7 @@ import { CooPanel } from '../components/CooPanel';
 import { CriticalEventModal, SetAsideBanner } from '../components/EventCard';
 import { HolidayDialog, HolidayStrip } from '../components/Holiday';
 import { LapseWarning } from '../components/LapseWarning';
+import { continueEnabled } from '../lib/offers';
 import { LeftNav } from '../components/LeftNav';
 import { ScreenErrorBoundary } from '../components/ScreenErrorBoundary';
 import { ShortcutHelp } from '../components/ShortcutHelp';
@@ -74,13 +75,21 @@ export function GameLayout() {
   // M71 (P1): offers that lapse at this Continue are asked about first
   const lapsing = (events.data?.offers ?? []).filter((o) => o.lapses_now);
   const [lapseOpen, setLapseOpen] = useState(false);
+  const canContinue = continueEnabled({
+    loaded: overview.data !== undefined,
+    offersKnown: events.data !== undefined,
+    advancing: advance.isPending,
+    ended,
+    blocked,
+    away,
+  });
   const onContinue = () => {
     if (lapsing.length > 0 && !lapseOpen) {
-      if (overview.data && !advance.isPending && !ended && !blocked && !away) setLapseOpen(true);
+      if (canContinue) setLapseOpen(true);
       return;
     }
     setLapseOpen(false);
-    if (overview.data && !advance.isPending && !ended && !blocked && !away) {
+    if (canContinue) {
       advance.mutate(undefined, {
         // The month that ends the game opens the game over screen (ADR-0018).
         onSuccess: (next) => {
@@ -132,6 +141,7 @@ export function GameLayout() {
         proposals={proposals}
         eventsHref={answerHref(saveId, events.data?.blocking_event_ids ?? [], proposals)}
         away={away}
+        offersKnown={events.data !== undefined}
         onContinue={onContinue}
         onContinueUntil={onContinueUntil}
         untilRunning={until.isPending}

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { answerBlocking, closeCards, continueMonth, offerToAll } from './helpers.ts';
+import { answerBlocking, clickContinue, closeCards, continueMonth, offerToAll } from './helpers.ts';
 
 // M65: onboarding and the tutorial. (a) The tutorial's first chapter played from the new-game
 // screen to its verdict through the interface: a job post, interviews and offers on
@@ -27,15 +27,9 @@ function tool(...args: string[]): void {
 /** Continue a month; the month the chapter is decided ends the game on its result page. */
 async function advance(page: Page): Promise<'playing' | 'over'> {
   await answerBlocking(page);
-  const [response] = await Promise.all([
-    page.waitForResponse(
-      (r) =>
-        r.request().method() === 'POST' &&
-        /^\/api\/saves\/[^/]+\/advance$/.test(new URL(r.url()).pathname) &&
-        r.status() !== 409,
-    ),
-    page.getByTestId('continue').click(),
-  ]);
+  // M71 (P1): an offer lapsing this month is asked about first (helpers.clickContinue)
+  await expect(page.getByTestId('continue')).toBeEnabled();
+  const response = await clickContinue(page);
   expect(response.ok(), `Continue was refused: ${response.status()}`).toBe(true);
   const played = (await response.json()) as { date_label: string };
   const result = page.getByTestId('scenario-result');

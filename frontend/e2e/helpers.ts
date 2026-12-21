@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page, type Response } from '@playwright/test';
 
 export interface SetupOptions {
   company: string;
@@ -97,8 +97,17 @@ export async function continueMonth(page: Page) {
  * (M6, `retryBusy` in src/hooks/api.ts), so the response that counts is the first one that
  * is not such a refusal (M50: PR #105's e2e met one while the reload's reads held the save). */
 export async function pressContinue(page: Page) {
-  const button = page.getByTestId('continue');
-  await expect(button).toBeEnabled();
+  await expect(page.getByTestId('continue')).toBeEnabled();
+  const response = await clickContinue(page);
+  expect(response.ok(), `Continue was refused: ${response.status()}`).toBe(true);
+  const month = (await response.json()) as { date_label: string };
+  await expect(page.getByTestId('game-date')).toHaveText(month.date_label);
+}
+
+/** Click Continue and return the response that played the month (the first that is not a
+ * retryable `save_busy`, which the app sends again). M71 (P1): Continue asks before an offer
+ * lapses; flows not about offers let it lapse, as Continue did before the question existed. */
+export async function clickContinue(page: Page): Promise<Response> {
   const played = page.waitForResponse(async (r) => {
     if (
       r.request().method() !== 'POST' ||
@@ -109,9 +118,7 @@ export async function pressContinue(page: Page) {
     const body = (await r.json().catch(() => ({}))) as { code?: string; retryable?: boolean };
     return !(body.code === 'save_busy' && body.retryable === true);
   });
-  await button.click();
-  // M71 (P1): Continue asks before letting an offer lapse; flows not about offers let it
-  // lapse, as Continue did before the question existed
+  await page.getByTestId('continue').click();
   const lapse = page.getByTestId('lapse-continue');
   const first = await Promise.race([
     played.then(() => 'played' as const),
@@ -121,10 +128,7 @@ export async function pressContinue(page: Page) {
     ),
   ]);
   if (first === 'asked') await lapse.click();
-  const response = await played;
-  expect(response.ok(), `Continue was refused: ${response.status()}`).toBe(true);
-  const month = (await response.json()) as { date_label: string };
-  await expect(page.getByTestId('game-date')).toHaveText(month.date_label);
+  return played;
 }
 
 /** Founder energy left this month, from the top bar ("52 / 60"). */

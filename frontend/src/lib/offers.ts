@@ -14,3 +14,17 @@ export function offerHref(saveId: string, offer: Offer): string {
       return `${base}/capital/fundraising`;
   }
 }
+
+/** What Continue waits on (M71, P1): the game loaded, no month playing, nothing blocking, no
+ * holiday, and the open offers known, so an offer lapsing at this Continue is always asked
+ * about first (before they load, a quick Continue played the month without asking). */
+export function continueEnabled(s: {
+  loaded: boolean;
+  offersKnown: boolean;
+  advancing: boolean;
+  ended: boolean;
+  blocked: boolean;
+  away: boolean;
+}): boolean {
+  return s.loaded && s.offersKnown && !s.advancing && !s.ended && !s.blocked && !s.away;
+}
