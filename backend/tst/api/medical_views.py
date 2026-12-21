@@ -14,6 +14,7 @@ from typing import Final
 
 from simcore.kernel.money import format_money
 
+from tst.api.labels import status_label
 from tst.api.schemas.medical import (
     DatedRuleOut,
     DeviceOut,
@@ -217,6 +218,7 @@ def device_out(state: GameState, product: Product, balance: Balance, data: GameD
         category=product.category,
         category_label=sub.label,
         status=product.status,
+        status_label=status_label(product.status),
         quality=round(product.quality, 1),
         use=use.key if use else None,
         use_label=use.label if use else None,

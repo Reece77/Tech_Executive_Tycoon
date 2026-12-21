@@ -383,7 +383,7 @@ function CapitalTable({ rows }: { rows: CapitalYear[] }) {
     () =>
       capitalHelper.columns([
         capitalHelper.accessor('year', { header: 'Year', meta: { term: 'conglomerate.year' } }),
-        capitalHelper.accessor((r) => r.capex.reduce((s, c) => s + c.cents, 0), {
+        capitalHelper.accessor('capex_total_cents', {
           id: 'capex',
           header: 'Capital spending',
           meta: { term: 'conglomerate.capex' },

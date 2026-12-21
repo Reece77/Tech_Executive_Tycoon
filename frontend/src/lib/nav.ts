@@ -100,7 +100,7 @@ export const SCREENS: readonly Screen[] = [
   s('finance', 'Finance'),
   s('finance/statements', 'Statements'),
   s('finance/divisions', 'Divisions'),
-  s('finance/currency', 'Currency', 'currency'), // M54
+  s('finance/currency', 'Currency'), // M54; M71 (playtest 7 bug 16): always shown, and found
   s('capital/captable', 'Cap table'),
   s('capital/fundraising', 'Fundraising'),
   s('capital/debt', 'Debt'),
@@ -471,6 +471,12 @@ export const REDIRECTS: Readonly<Record<string, string>> = {
   'competitors/platforms': 'platforms',
   'competitors/regulation': 'regulation',
   'competitors/world': 'world',
+};
+
+/** M71 (playtest 7 card 2): words players type for a screen that never had that path. */
+export const ALIASES: Readonly<Record<string, string>> = {
+  rivals: 'competitors',
+  'rivals/:rivalId': 'competitors/:rivalId',
 };
 
 /** Finance's old tab keys (`finance/:tab`) and their homes: kept for links that name a tab. */

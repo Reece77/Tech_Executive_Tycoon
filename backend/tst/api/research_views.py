@@ -7,6 +7,8 @@ skill ranges it sees; eras still to come show thresholds and no historical dates
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 from tst.api.schemas.research import (
     CategoryTechOut,
     DomainOut,
@@ -115,6 +117,7 @@ def projects_out(state: GameState, data: LoadedData, cid: int) -> list[ProjectOu
                 researchers=len(work.researchers),
                 budget_cents=p.budget_cents,
                 needed_cents=work.needed_cents,
+                half_needed_cents=round(Fraction(work.needed_cents, 2)),
                 funded_pct=_r1(work.funded * PERCENT),
                 gain_per_month=round(look.gain, 2),
                 last_month_gain=round(p.recent[-1], 2) if p.recent else None,

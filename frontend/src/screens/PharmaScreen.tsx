@@ -725,7 +725,7 @@ export function PharmaProgrammeScreen() {
       <Panel title={`${p.indication_label} · ${humanize(p.modality)}`} testId="rx-programme">
         <Group gap="xs" mb="xs">
           <Badge>{stageWord(p.stage)}</Badge>
-          <Badge color="gray">{p.status}</Badge>
+          <Badge color="gray">{p.status_label}</Badge>
           {p.ai && <Badge color="grape">AI discovery</Badge>}
           {p.breakthrough && (
             <Badge color="teal">

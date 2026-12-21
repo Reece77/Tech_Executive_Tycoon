@@ -97,7 +97,10 @@ export function OneToOneBody({
                   'Resume the one-to-one'
                 ) : (
                   <>
-                    Hold a <Term term="talk.one_to_one">one-to-one</Term> with {firstName}
+                    {/* M71 (playtest 7 bug 27): one span, so the button's flex keeps the spaces */}
+                    <span>
+                      Hold a <Term term="talk.one_to_one">one-to-one</Term> with {firstName}
+                    </span>
                   </>
                 )}
               </Button>

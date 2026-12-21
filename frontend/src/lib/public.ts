@@ -17,3 +17,18 @@ export function openIpoEvent(events: GameEventOut[] | undefined): GameEventOut |
 export function scopeLabel(scope: string): string {
   return scope.length <= 3 ? scope.toUpperCase() : humanize(scope);
 }
+
+const RESULT_TEXT: Record<string, string> = { beat: 'Beat', miss: 'Miss', inline: 'In line' };
+const AGAINST_CONSENSUS: Record<string, string> = {
+  beat: 'above the consensus',
+  miss: 'below the consensus',
+  inline: 'in line with the consensus',
+};
+
+/** A reported quarter's result. M71 (playtest 7 bug 21): with no guidance from the player the
+ * quarter is judged against the analysts' consensus, so it reads "No guidance given", not
+ * "Miss". */
+export function guidanceResultText(result: string, byPlayer: boolean): string {
+  if (!byPlayer) return `No guidance given · ${AGAINST_CONSENSUS[result] ?? result}`;
+  return RESULT_TEXT[result] ?? result;
+}

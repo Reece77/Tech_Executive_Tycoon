@@ -171,6 +171,11 @@ class HolidayBalance(_Frozen):
     default_months: int = Field(gt=0)
     default_stop: Literal["minor", "major", "critical"]
     stop_runway_months: int = Field(ge=0)
+    # M71 (sub-task 2): what Until needed and Holiday stop for, and What next warns of
+    idle_months: int = Field(ge=1)
+    cash_months: int = Field(ge=1)
+    capital_margin: float = Field(ge=0.0, le=0.1)  # tunable-exempt: validation bound, 10 points
+    headcount_fall: float = Field(gt=0.0, lt=1.0)
 
     @model_validator(mode="after")
     def _check(self) -> HolidayBalance:

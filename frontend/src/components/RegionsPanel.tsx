@@ -9,12 +9,7 @@ import {
   type ProductRegion,
   type ProductRegions,
 } from '../hooks/api';
-import {
-  formatCount as formatFixed,
-  formatMoneyWhole,
-  formatPercent,
-  parseDollars,
-} from '../lib/format';
+import { formatRatio, formatMoneyWhole, formatPercent, parseDollars } from '../lib/format';
 import { formatCount } from '../lib/products';
 import { type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
@@ -99,7 +94,7 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
               <span className="tst-num" data-testid={`region-marketing-${row.original.region}`}>
                 {formatPercent(row.original.marketing_share, 0)}
                 {row.original.awareness_factor !== null &&
-                  ` · awareness ×${formatFixed(row.original.awareness_factor, 2)}`}
+                  ` · awareness ${formatRatio(row.original.awareness_factor)}`}
               </span>
             ),
         }),
@@ -135,15 +130,27 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
           header: '',
           cell: ({ row }) =>
             row.original.status === 'not_launched' ? (
-              <Button
-                size="xs"
-                data-testid={`launch-${row.original.region}`}
-                disabled={row.original.launch_problem !== null}
-                title={row.original.launch_problem ?? undefined}
-                onClick={() => setLaunching(row.original)}
-              >
-                Launch
-              </Button>
+              <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 2 }}>
+                <Button
+                  size="xs"
+                  data-testid={`launch-${row.original.region}`}
+                  disabled={row.original.launch_problem !== null}
+                  title={row.original.launch_problem ?? undefined}
+                  onClick={() => setLaunching(row.original)}
+                >
+                  Launch
+                </Button>
+                {row.original.launch_problem && (
+                  // M71 (playtest 7, card 8): the reason on screen, not only in a tooltip
+                  <span
+                    className="tst-muted"
+                    style={{ fontSize: 11, maxWidth: 220 }}
+                    data-testid={`launch-problem-${row.original.region}`}
+                  >
+                    Not yet: {row.original.launch_problem}
+                  </span>
+                )}
+              </span>
             ) : row.original.status !== 'home' ? (
               <Button
                 size="xs"
@@ -209,7 +216,7 @@ function Body({ saveId, r }: { saveId: string; r: ProductRegions }) {
       <p className="tst-muted" style={{ fontSize: 13 }} data-testid="team-spread">
         Builders: {r.team.map((t) => `${t.label} ${t.builders}`).join(', ') || 'none assigned'}
         {r.time_zone_factor < 1
-          ? ` — working across regions costs output (×${formatFixed(r.time_zone_factor, 2)})`
+          ? ` — working across regions costs output (${formatRatio(r.time_zone_factor)})`
           : ''}
       </p>
       {launching && (

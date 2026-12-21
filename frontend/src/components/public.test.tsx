@@ -88,6 +88,7 @@ const PRICING: Ipo = {
   price_cents: 12_792,
   new_shares: 1_764_706,
   shares_after: 11_764_706,
+  issued_after: 10_764_706,
   implied_cap_cents: 150_493_119_152,
   price_to_sales: 14.6,
   stake_pct_after: 59.499999405,

@@ -4,14 +4,14 @@
 // Games (titles by platform, players and decay, in-app revenue, generations) and Social (users by
 // region, network effect, format, moderation, ad revenue, the ad market). One view feeds all four.
 // No game values are computed here: figures are formatted.
-import { Alert, Button, Checkbox, NumberInput, Select, TextInput } from '@mantine/core';
+import { Alert, Button, Checkbox, Modal, NumberInput, Select, TextInput } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
-import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { MoneyCell, PercentCell } from '../components/Cells';
 import { ScreenPage } from '../components/ScreenPage';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
@@ -30,6 +30,7 @@ import {
   type AdMarket,
   type GameTitle,
   type Lead,
+  type LeadAction,
   type LeadOffer,
   type Media,
   type Network,
@@ -38,7 +39,14 @@ import {
   type ServiceMonth,
   type Title,
 } from '../hooks/media';
-import { formatCount, formatMoneyShort, formatPercent } from '../lib/format';
+import { formatCount, formatMillions, formatMoneyShort, formatPercent } from '../lib/format';
+import {
+  engagementNote,
+  noServiceText,
+  overruleText,
+  reputationText,
+  titleQualityText,
+} from '../lib/media';
 import { type GameTableFeatures } from '../lib/table';
 
 const titleHelper = createColumnHelper<GameTableFeatures, Title>();
@@ -49,8 +57,6 @@ const monthHelper = createColumnHelper<GameTableFeatures, ServiceMonth>();
 const gameHelper = createColumnHelper<GameTableFeatures, GameTitle>();
 const adHelper = createColumnHelper<GameTableFeatures, AdMarket>();
 
-const millions = (x: number | null | undefined) =>
-  x === null || x === undefined ? '—' : `${formatCount(x, 1)}M`;
 const range = (r: { lo: number; hi: number }) => (r.lo === r.hi ? `${r.lo}` : `${r.lo}-${r.hi}`);
 
 function useMediaScreen(): { saveId: string; q: ReturnType<typeof useMedia> } {
@@ -96,7 +102,12 @@ export function StudioScreen() {
         <Greenlight saveId={saveId} m={m} />
       </Panel>
       <Panel title="The slate in development" testId="studio-slate">
-        <Slate saveId={saveId} titles={m.studio.slate} />
+        <Slate
+          saveId={saveId}
+          titles={m.studio.slate}
+          leads={m.studio.leads}
+          actions={m.studio.lead_actions}
+        />
       </Panel>
       <Panel title="Released titles" testId="studio-released">
         <Released titles={m.studio.released} />
@@ -158,6 +169,11 @@ function Greenlight({ saveId, m }: { saveId: string; m: Media }) {
           placeholder="none"
           data-testid="greenlight-lead"
         />
+        {kind !== 'game' && video.length === 0 ? (
+          <span style={{ fontSize: 12 }} data-testid="greenlight-no-service">
+            {noServiceText(kind)}
+          </span>
+        ) : null}
         {kind !== 'game' && video.length > 0 ? (
           <Checkbox
             label="On your own service"
@@ -198,8 +214,21 @@ function Greenlight({ saveId, m }: { saveId: string; m: Media }) {
   );
 }
 
-function Slate({ saveId, titles }: { saveId: string; titles: Title[] }) {
+function Slate({
+  saveId,
+  titles,
+  leads,
+  actions,
+}: {
+  saveId: string;
+  titles: Title[];
+  leads: Lead[];
+  actions: LeadAction[];
+}) {
   const overrule = useOverrule(saveId);
+  // M71 (playtest 7 bug 23): an overrule is confirmed, with what it costs the lead
+  const [confirming, setConfirming] = useState<Title | null>(null);
+  const cost = actions.find((a) => a.key === 'overrule');
   const cancel = useCancelTitle(saveId);
   const cut = useCutBudget(saveId);
   const move = useMoveRelease(saveId);
@@ -246,7 +275,7 @@ function Slate({ saveId, titles }: { saveId: string; titles: Title[] }) {
                   variant="light"
                   disabled={t.lead_person_id === null || t.lead_walked}
                   data-testid={`overrule-${t.id}`}
-                  onClick={() => overrule.mutate(t.id)}
+                  onClick={() => setConfirming(t)}
                 >
                   Overrule
                 </Button>
@@ -257,7 +286,7 @@ function Slate({ saveId, titles }: { saveId: string; titles: Title[] }) {
                   onClick={() =>
                     cut.mutate({
                       titleId: t.id,
-                      budget_cents: Math.max(t.spent_cents, Math.round(t.budget_cents * 0.8)),
+                      budget_cents: t.cut_to_cents,
                     })
                   }
                 >
@@ -285,7 +314,7 @@ function Slate({ saveId, titles }: { saveId: string; titles: Title[] }) {
           },
         }),
       ]),
-    [overrule, cut, move, cancel],
+    [cut, move, cancel],
   );
   const table = useGameTable('medias.slate', {
     columns,
@@ -300,6 +329,37 @@ function Slate({ saveId, titles }: { saveId: string; titles: Title[] }) {
         empty="Nothing in development."
       />
       <ErrorLine error={overrule.error ?? cut.error ?? move.error ?? cancel.error} />
+      {confirming && cost ? (
+        <Modal
+          opened
+          onClose={() => setConfirming(null)}
+          title={`Overrule the lead on ${confirming.name}?`}
+          data-testid="overrule-confirm"
+        >
+          <p data-testid="overrule-effect">
+            {overruleText(
+              cost,
+              leads.find((l) => l.person_id === confirming.lead_person_id),
+            )}
+          </p>
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <Button variant="default" size="xs" onClick={() => setConfirming(null)}>
+              Keep their cut
+            </Button>
+            <Button
+              size="xs"
+              color="red"
+              data-testid="overrule-confirm-button"
+              loading={overrule.isPending}
+              onClick={() =>
+                overrule.mutate(confirming.id, { onSettled: () => setConfirming(null) })
+              }
+            >
+              Overrule
+            </Button>
+          </div>
+        </Modal>
+      ) : null}
     </>
   );
 }
@@ -316,7 +376,7 @@ function Released({ titles }: { titles: Title[] }) {
           meta: { term: 'media.audience' },
           cell: (c) => (
             <span data-testid={`audience-${c.row.original.id}`}>
-              {millions(c.getValue())} of {millions(c.row.original.expected)} expected{' '}
+              {formatMillions(c.getValue())} of {formatMillions(c.row.original.expected)} expected{' '}
               <Explain metric="title_result" entity={c.row.original.id} label="its result" />
             </span>
           ),
@@ -324,7 +384,7 @@ function Released({ titles }: { titles: Title[] }) {
         titleHelper.accessor('quality', {
           header: 'Quality',
           meta: { term: 'media.quality' },
-          cell: (c) => <NumberCell value={c.getValue()} digits={2} />,
+          cell: (c) => titleQualityText(c.getValue()),
         }),
         titleHelper.accessor('total_revenue_cents', {
           id: 'revenue_cents', // the column's id before M66, so saved views keep it
@@ -375,7 +435,7 @@ function Leads({ leads }: { leads: Lead[] }) {
         leadHelper.accessor('reputation', {
           header: 'Reputation',
           meta: { term: 'media.creative_lead' },
-          cell: (c) => <NumberCell value={c.getValue()} digits={2} />,
+          cell: (c) => reputationText(c.getValue()),
         }),
         leadHelper.accessor('morale', {
           header: 'Morale',
@@ -593,6 +653,11 @@ function ServicePanel({ saveId, s, adOpen }: { saveId: string; s: Service; adOpe
         · <Term term="media.cash">cash since launch</Term> {formatMoneyShort(s.cash_cents)}
         {s.paid_back ? `, paid back in ${s.paid_back}` : ''}
       </p>
+      {engagementNote(s) ? (
+        <p style={{ margin: '4px 0' }} data-testid={`engagement-note-${s.product_id}`}>
+          {engagementNote(s)}
+        </p>
+      ) : null}
       <RegionTable rows={s.regions} label="Subscribers" />
       <DataTable
         table={table}
@@ -710,8 +775,8 @@ function GameTable({ saveId, rows }: { saveId: string; rows: GameTitle[] }) {
           meta: { term: 'media.live_service' },
           cell: (c) =>
             c.row.original.title.monetisation === 'free_to_play'
-              ? `${millions(c.getValue())} (-${formatPercent(c.row.original.decay, 1)} a month)`
-              : millions(c.row.original.title.audience),
+              ? `${formatMillions(c.getValue())} (-${formatPercent(c.row.original.decay, 1)} a month)`
+              : formatMillions(c.row.original.title.audience),
         }),
         gameHelper.accessor((r) => r.title.revenue_cents, {
           id: 'revenue',

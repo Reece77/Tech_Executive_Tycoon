@@ -213,3 +213,16 @@ export function intersectKinds(...lists: (string[] | null)[]): string[] | null {
     return acc.filter((k) => list.includes(k));
   }, null);
 }
+
+/** M71 (P25): the Events header states the rule Continue applies. `blocking` are the open
+ * events Continue waits for (critical, and major unless Interruptions is critical only). */
+export function eventsHeaderText(toAnswer: number, blocking: number): string {
+  if (toAnswer === 0) return 'No events to answer this month.';
+  const head = `${toAnswer} event${toAnswer === 1 ? '' : 's'} to answer.`;
+  const rest = toAnswer - blocking;
+  if (blocking === 0) return `${head} Each takes its first choice at Continue.`;
+  const must = `${blocking === toAnswer ? (toAnswer === 1 ? 'It' : 'All') : blocking} must be answered before Continue`;
+  return rest > 0
+    ? `${head} ${must}; the others take their first choice at it.`
+    : `${head} ${must}.`;
+}

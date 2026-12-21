@@ -1,6 +1,7 @@
 // TanStack Query hooks over the generated client. All server state goes through here.
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Schemas } from '../api/client';
+import { clearRecent } from '../lib/recent';
 
 export type Overview = Schemas['OverviewOut'];
 export type Save = Schemas['SaveOut'];
@@ -315,7 +316,10 @@ export function useCreateSave() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (body: CreateSave) => unwrap(await api.POST('/api/saves', { body })),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.saves }),
+    onSuccess: (out) => {
+      clearRecent(out.save_id); // M71 (review 12 A54)
+      return client.invalidateQueries({ queryKey: keys.saves });
+    },
   });
 }
 
@@ -335,7 +339,10 @@ export function useDuplicateSave() {
   return useMutation({
     mutationFn: async ({ saveId, name }: { saveId: string; name: string }) =>
       unwrap(await api.POST('/api/saves/{save_id}/duplicate', { ...path(saveId), body: { name } })),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.saves, exact: true }),
+    onSuccess: (out) => {
+      clearRecent(out.save_id); // M71 (review 12 A54)
+      return client.invalidateQueries({ queryKey: keys.saves, exact: true });
+    },
   });
 }
 
@@ -347,6 +354,7 @@ export function useDeleteSave() {
       if (!res.response.ok) unwrap(res);
     },
     onSuccess: (_data, saveId) => {
+      clearRecent(saveId); // M71 (review 12 A54): a later save of the same name starts clean
       client.removeQueries({ queryKey: keys.save(saveId) });
       void client.invalidateQueries({ queryKey: keys.saves, exact: true });
     },

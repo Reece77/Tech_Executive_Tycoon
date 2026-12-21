@@ -173,6 +173,21 @@ def assignment_of(state: GameState, company_id: int, unit_id: int | None) -> int
     return unit.product_id if unit is not None else None
 
 
+def launch_needs(category: str, balance: Balance, data: GameData) -> tuple[float, float]:
+    """(quality, feature score) a launch in `category` needs (11.2): one threshold each, the
+    one `launch_problems` checks and every screen shows (M71, playtest 7 bug 19)."""
+    pb = balance.products
+    cat = data.category(category)
+    quality = max(pb.launch_min_quality, cat.launch_quality or 0)
+    # M31 (44.1): an operating system's long build
+    feature = (
+        balance.platforms.os_build_features
+        if cat.pseudo and category != balance.robotics.mobility  # M39 (53.3): a robotaxi service
+        else pb.launch_min_feature
+    )
+    return quality, feature
+
+
 def launch_problems(
     state: GameState,
     product: Product,
@@ -183,24 +198,16 @@ def launch_problems(
 ) -> list[str]:
     """What still stands between a product in development and its launch (11.2).
     `needs_source=False` for a rival: its manufacturing is abstract (26.1, M15a fix)."""
-    pb = balance.products
     problems = []
     if product.status != "in_development":
         problems.append(f"it is already {product.status.replace('_', ' ')}")
         return problems
     if not category_open(state, data, product.category):  # M50b (60.5): its era is still ahead
         problems.append(opens_label(data, product.category) or "its market to open")
-    needed = max(pb.launch_min_quality, data.category(product.category).launch_quality or 0)
+    needed, min_feature = launch_needs(product.category, balance, data)
     if product.quality < needed:  # a category's launch_quality adds compliance (M8, 18.6)
         problems.append(f"quality {product.quality:.0f} of the {needed:.0f} needed")
     feature = current_feature(product, data, shown_turn(state))
-    # M31 (44.1): an operating system's long build
-    min_feature = (
-        balance.platforms.os_build_features
-        if data.category(product.category).pseudo
-        and product.category != balance.robotics.mobility  # M39 (53.3): a robotaxi service
-        else pb.launch_min_feature
-    )
     if feature < min_feature:
         problems.append(f"feature score {feature:.0f} of the {min_feature:.0f} needed")
     for seg in state.segments_of(product.id):
@@ -243,6 +250,8 @@ def create_product(
         raise ProductRuleError(
             f"{category.label} sells spare assembly-plant capacity: start it from Hardware"
         )
+    if not category_open(state, data, category.key):  # M71 (playtest 7 bug 11): its era
+        raise ProductRuleError(f"{category.label} opens with {opens_label(data, category.key)}")
     if category.pseudo and action.segments:
         raise ProductRuleError(f"{category.label} has no market segments")
     if not action.segments and not category.pseudo:

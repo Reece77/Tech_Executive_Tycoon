@@ -127,7 +127,7 @@ function Device({ saveId, m, d }: { saveId: string; m: Medical; d: MedicalDevice
   return (
     <Panel title={`${d.name} — ${d.category_label}`} testId={`device-${d.product_id}`}>
       <Group gap="xs" mb="xs">
-        <Badge>{d.status}</Badge>
+        <Badge>{d.status_label}</Badge>
         {d.use_label && <Badge color="gray">{d.use_label}</Badge>}
         {d.us_class && <Badge color="teal">US class {d.us_class}</Badge>}
         {d.eu_class && <Badge color="teal">EU class {d.eu_class}</Badge>}

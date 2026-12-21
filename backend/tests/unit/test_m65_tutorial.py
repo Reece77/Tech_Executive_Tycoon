@@ -50,7 +50,9 @@ def test_the_rival_war_start_undercuts_the_player(loaded: LoadedData) -> None:
     _open_start(a, "rival_war", loaded)
     ra = tutorial.rival_of(a, loaded.game_data)
     assert ra is not None
-    assert tutorial.apply_start(a, "rival_war", loaded.game_data).segments_of(ra.id) == (
+    assert tutorial.apply_start(a, "rival_war", loaded.game_data, loaded.balance).segments_of(
+        ra.id
+    ) == (
         a.segments_of(ra.id)
     )  # applying it again changes nothing: the start is a function of the state
     ch = tutorial.chapter(loaded.game_data, "rival_war")

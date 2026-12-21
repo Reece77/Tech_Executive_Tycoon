@@ -31,7 +31,7 @@ import { OverviewScreen } from './screens/OverviewScreen';
 import { PeopleScreen } from './screens/PeopleScreen';
 import { PersonScreen } from './screens/PersonScreen';
 import { DestinationIndex, FinanceTabRedirect, Moved } from './components/Redirects';
-import { REDIRECTS } from './lib/nav';
+import { ALIASES, REDIRECTS } from './lib/nav';
 import { PressScreen } from './screens/PressScreen';
 import { ProductScreen } from './screens/ProductScreen';
 import { ProductsScreen } from './screens/ProductsScreen';
@@ -230,6 +230,9 @@ export default function App() {
           <Route path="history/:tab" element={<HistoryScreen />} />
           <Route path="guide/:guideKey?" element={<GuideScreen />} />
           {Object.entries(REDIRECTS).map(([from, to]) => (
+            <Route key={from} path={from} element={<Moved to={to} />} />
+          ))}
+          {Object.entries(ALIASES).map(([from, to]) => (
             <Route key={from} path={from} element={<Moved to={to} />} />
           ))}
           <Route path="*" element={<NotFound />} />

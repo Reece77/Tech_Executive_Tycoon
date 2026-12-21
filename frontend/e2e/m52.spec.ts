@@ -40,8 +40,26 @@ test.describe.serial('a custom scenario', () => {
     await expect(saveAs).toBeEnabled();
     await saveAs.click();
     await expect(page.getByTestId('editor-message')).toHaveText(`Saved as ${slug}`);
+    // M71 (playtest 7 bug 17): the estimate says where it is and can be cancelled, and Start
+    // says why it waits
+    await page.getByTestId('editor-difficulty-button').click();
+    await expect(page.getByTestId('editor-difficulty')).toContainText('Seed 1 of 3', {
+      timeout: 30_000,
+    });
+    await page.getByTestId('editor-difficulty-cancel').click();
+    await expect(page.getByTestId('editor-difficulty')).toContainText('Cancelled', {
+      timeout: 60_000,
+    });
+    await page.getByTestId('editor-game-company').fill('');
+    await expect(page.getByTestId('editor-start-blockers')).toContainText('Name the company');
+    await expect(page.getByTestId('editor-start-game-button')).toBeDisabled();
     await page.getByTestId('editor-game-company').fill(`Volt ${stamp}`);
+    await expect(page.getByTestId('editor-start-blockers')).toBeHidden({ timeout: 30_000 });
     await page.getByTestId('editor-start-game-button').click();
+    // M71 (bug 18): the world's months as they are built, not only a spinner
+    await expect(page.getByTestId('editor-start-progress')).toContainText(
+      /Building the world|Creating the save|Opening the game/,
+    );
     await expect(page).toHaveURL(/\/game\/[^/]+\/inbox$/, { timeout: 180_000 });
     const save = new URL(page.url()).pathname.split('/')[2];
     await expect(page.getByTestId('game-date')).toHaveText('Jan 2016');

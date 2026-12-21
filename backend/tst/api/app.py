@@ -66,6 +66,7 @@ from tst.api.routers import (
     research,
     rivals,
     robotics,
+    save_starts,
     saves,
     scaleup,
     scenarios,
@@ -138,6 +139,7 @@ def create_app() -> FastAPI:
 
     load_cards(_settings().data_dir)  # M65: the first-unlock cards fail at startup if invalid
     app.include_router(saves.router)
+    app.include_router(save_starts.router)  # M71
     app.include_router(game.router)
     app.include_router(org.router)
     app.include_router(products.router)

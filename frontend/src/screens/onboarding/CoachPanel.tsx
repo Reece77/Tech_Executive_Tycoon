@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { Panel } from '../../components/ScreenState';
 import { useSaveTutorial } from '../../hooks/tutorial';
-import { GUIDES } from '../../lib/guides';
+import { stepPath } from '../../lib/tutorial';
 
 // The tutorial's coach (M65) on a chapter save's Overview: the goal and its deadline, the
 // steps ticked from the save's state, the coach's line (written text, never the LLM; silent in
@@ -63,7 +63,7 @@ export function CoachPanel({ saveId }: { saveId: string }) {
               {s.done ? '✓' : '○'}
             </span>
             <Link
-              to={`/game/${saveId}/${GUIDES[s.screen]?.path ?? s.screen}`}
+              to={`/game/${saveId}/${stepPath(s)}`}
               style={s.done ? { color: 'var(--tst-muted)' } : undefined}
             >
               {s.text}

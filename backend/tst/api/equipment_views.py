@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Final
 
+from tst.api.labels import country_label
 from tst.api.schemas.equipment import (
     EquipmentOut,
     LithoProgrammeOut,
@@ -192,6 +193,7 @@ def controls_out(state: GameState, data: LoadedData) -> list[ToolControlOut]:
                 month_label=format_turn(c.turn),
                 generation_labels=[ef.generation(c.generation).label],
                 destinations=list(c.to),
+                destination_labels=[country_label(gd, t) for t in c.to],
                 in_force=state.turn <= fm.HISTORY_END,
                 source=c.source,
             )
@@ -208,6 +210,9 @@ def controls_out(state: GameState, data: LoadedData) -> list[ToolControlOut]:
                     month_label=format_turn(a.start_turn),
                     generation_labels=[g.label for g in ef.queued()],
                     destinations=[str(t) if isinstance(t, str) else t.entity for t in a.rule.to],
+                    destination_labels=[
+                        country_label(gd, t) if isinstance(t, str) else t.entity for t in a.rule.to
+                    ],
                     in_force=a.key in live,
                     source=a.rule.source,
                 )

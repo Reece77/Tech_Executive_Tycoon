@@ -67,6 +67,7 @@ class ToolControlOut(BaseModel):
     month_label: str
     generation_labels: list[str]
     destinations: list[str]
+    destination_labels: list[str]  # M71 (review 12 A51)
     in_force: bool
     source: str | None
 

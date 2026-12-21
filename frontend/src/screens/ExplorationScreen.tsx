@@ -33,6 +33,10 @@ const BAND_COLOR: Record<string, string> = {
 
 /** Exploration (M18, formulas.md 34): the region map with heat-map bands and licences, desk
  * studies, and each project's pipeline, ranges, permit and sale. Only revealed values. */
+/** M71 (review 12 A52): a commodity's label from the API, never humanize()'s guess. */
+const commodityLabel = (x: Exploration, key: string | null | undefined) =>
+  key ? (x.commodities.find((c) => c.key === key)?.label ?? key) : '—';
+
 export function ExplorationScreen() {
   const { saveId = '' } = useParams();
   const exploration = useExploration(saveId);
@@ -147,7 +151,7 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
             style={{ fontSize: 12, marginTop: 0 }}
             data-testid="region-facts"
           >
-            Prospectivity for {humanize(commodity)}:{' '}
+            Prospectivity for {commodityLabel(x, commodity)}:{' '}
             {info.prospectivity[commodity] === undefined
               ? ''
               : formatCount(info.prospectivity[commodity], 2)}{' '}
@@ -162,6 +166,7 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
         <BlockGrid
           blocks={blocks}
           commodity={commodity}
+          commodityName={commodityLabel(x, commodity)}
           onLicence={(b) => setConfirm(b)}
           onOpen={(id) => setSelected(id)}
           busy={act.isPending}
@@ -202,12 +207,14 @@ function Body({ saveId, x }: { saveId: string; x: Exploration }) {
 function BlockGrid({
   blocks,
   commodity,
+  commodityName,
   onLicence,
   onOpen,
   busy,
 }: {
   blocks: GeoBlock[];
   commodity: string;
+  commodityName: string;
   onLicence: (b: GeoBlock) => void;
   onOpen: (projectId: number) => void;
   busy: boolean;
@@ -231,7 +238,7 @@ function BlockGrid({
             data-held={held ? 'true' : 'false'}
             disabled={busy || (held && !mine)}
             title={
-              (band ? `${band} for ${humanize(commodity)}` : 'not studied') +
+              (band ? `${band} for ${commodityName}` : 'not studied') +
               (held ? ` · held by ${b.holder}` : ' · free')
             }
             onClick={() => (mine && b.project_id !== null ? onOpen(b.project_id) : onLicence(b))}
@@ -371,13 +378,13 @@ function ProjectPanel({
               label="Status"
               value={`${p.status}${p.stage ? `, ${humanize(p.stage)} running` : ''}`}
             />
-            <Fact label="Commodity" value={p.commodity ? humanize(p.commodity) : '—'} />
+            <Fact label="Commodity" value={commodityLabel(x, p.commodity)} />
             <Fact
               label="Survey"
               term="exploration.reading"
               value={
                 p.reading
-                  ? `${p.reading} anomaly${p.kind ? `, ${humanize(p.kind)}` : ''} · ${formatCount((p.deposit_chance_low ?? 0) * 100)}–${formatPercent(p.deposit_chance_high ?? 0, 0)} chance of a deposit`
+                  ? `${p.reading === 'none' ? 'no' : p.reading} anomaly${p.kind ? `, ${humanize(p.kind)}` : ''} · ${formatCount((p.deposit_chance_low ?? 0) * 100)}–${formatPercent(p.deposit_chance_high ?? 0, 0)} chance of a deposit`
                   : '—'
               }
             />
@@ -655,7 +662,7 @@ function LicenceDialog({
           label="Desk study bands"
           value={
             bands.length
-              ? bands.map(([c, b]) => `${humanize(c)} ${b}`).join(', ')
+              ? bands.map(([c, b]) => `${commodityLabel(x, c)} ${b}`).join(', ')
               : 'not studied yet: a desk study shows its bands'
           }
         />
@@ -715,7 +722,7 @@ function StudiesList({
             onClick={() => onShow(s.region, s.commodity)}
             title={s.done ? 'Show it on the map' : 'Still running'}
           >
-            {label(s.region)} · {humanize(s.commodity)}
+            {label(s.region)} · {commodityLabel(x, s.commodity)}
             {s.done ? '' : ' (running)'}
           </Button>
         );

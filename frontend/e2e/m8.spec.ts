@@ -77,7 +77,9 @@ test('(c) create a fintech product and launch one', async ({ page }) => {
   await page.getByTestId('new-product').click();
   await page.getByTestId('new-product-name').fill('Payroll');
   await page.getByTestId('product-category').selectOption('fintech');
-  await expect(page.getByTestId('category-note')).toContainText('Launch needs quality 30');
+  // M71 (playtest 7 bug 19): one launch threshold, the category's, shown once
+  await expect(page.getByTestId('launch-needs')).toContainText('once quality reaches 30 ');
+  await expect(page.getByTestId('new-product-dialog')).not.toContainText('reaches 25');
   await page.getByTestId('segment-smb').check();
   await page.getByTestId('create-product').click();
   await expect(page.getByTestId('product-name')).toHaveText('Payroll');

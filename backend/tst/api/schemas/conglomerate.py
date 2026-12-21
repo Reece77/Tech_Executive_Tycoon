@@ -57,6 +57,7 @@ class CapexOut(BaseModel):
 class CapitalYearOut(BaseModel):
     year: int
     capex: list[CapexOut]
+    capex_total_cents: int  # M71 (review 12 A55): the year's capital spending, summed here
     acquisitions_cents: int = Field(description="Acquisitions, stakes and goodwill")
     returned_cents: int = Field(description="Dividends and buybacks")
 

@@ -9,7 +9,7 @@
 
 chapters:
   - key: found_and_ship
-    label: "1. Found and ship"
+    label: "Found and ship"
     description: >-
       January 2010. You, an idea and $1M of savings and angel money. Hire a team, build a
       product and win your first hundred customers.
@@ -28,8 +28,10 @@ chapters:
         text: Hire two people, interviewing them first
         hint: >-
           Open Recruitment, start a job post for a software engineer, then interview the
-          candidates who arrive next month and offer the best one their asking salary. Do it
-          twice: builders first.
+          candidates who arrive next month. Offer the best one at least their asking salary and
+          read the offer's "Your read" before you send it: people weigh their interests (equity,
+          the work, where they work) as well as pay, so a bare asking salary can be declined.
+          Do it twice: builders first.
         screen: recruitment
         check: hires
         n: 2
@@ -54,7 +56,7 @@ chapters:
       description: Completed the tutorial's first chapter.
 
   - key: series_a
-    label: "2. Grow to a Series A"
+    label: "Grow to a Series A"
     description: >-
       January 2011. A live B2B product, four staff and a price set by guesswork. Fix the price,
       market it, raise a seed and grow to the Series A's revenue bar.
@@ -82,8 +84,10 @@ chapters:
       - key: reprice
         text: Change your product's price
         hint: >-
-          Open Ledgerline on Products and set each segment's price near its reference price
-          (shown beside it). Cheap is not a strategy: it leaves money on the table.
+          Open Ledgerline on Products and set each segment's price near its typical price: the
+          Products list shows it under each segment, and the product page's market panel says
+          "Price scores 50 at the segment's typical price". Cheap is not a strategy: it leaves
+          money on the table.
         screen: products
         check: price_changed
       - key: market
@@ -96,9 +100,11 @@ chapters:
       - key: seed
         text: Raise a seed round
         hint: >-
-          On Finance, start a seed round. Investors send term sheets over the next months;
-          accept the best. A live product makes a seed easier to raise.
+          On Capital › Fundraising, start a seed round. Investors send term sheets over the next
+          months; accept the best before the round's deadline (What next shows it). A live
+          product makes a seed easier to raise.
         screen: finance
+        path: capital/fundraising
         check: round
         series: seed
       - key: arr
@@ -115,13 +121,13 @@ chapters:
       description: Completed the tutorial's second chapter.
 
   - key: rival_war
-    label: "3. Your first rival war"
+    label: "Your first rival war"
     description: >-
       January 2013. A growing SaaS company, until a rival cuts its prices far below yours.
       Answer with price, marketing or a new niche, and grow anyway.
     intro: >-
-      A rival has just cut its prices well below yours, and some of your customers will
-      notice. Open Competitors to see who it is. You can match on price, out-market them, or
+      A rival has just cut its prices to half of yours and started a price war: it will hold
+      that price for as long as the chapter runs. Open Competitors to see who it is. You can match on price, out-market them, or
       move into a segment they do not serve; doing nothing loses customers month by month.
     year: 2013
     background: ex_big_tech_founders
@@ -140,8 +146,8 @@ chapters:
         brand: 15
         segments: { smb: { price_dollars: 50, customers: 1500 }, mid_market: { price_dollars: 800, customers: 40 } }
     undercut: { share: 0.5, quality: 60, company: Zoho } # M67r-B: the rival the coach names (review 11 item 19)
-    goal: { kind: tutorial, text: "Answer the rival and grow your customers by 60%" }
-    deadline: [2013, 12]
+    goal: { kind: tutorial, text: "Answer the rival and triple your customers" }
+    deadline: [2015, 6]
     steps:
       - key: respond
         text: Answer the rival
@@ -152,27 +158,27 @@ chapters:
         screen: competitors
         check: responded
       - key: grow
-        text: Grow Brightdesk's customers by 60% within the year
+        text: Triple Brightdesk's customers by June 2015
         hint: >-
           Hold your answer and keep building: quality and features win customers back over
           months. Watch the market share on Markets.
         screen: markets
         check: customers_growth
-        ratio: 1.6
+        ratio: 3.0
     achievement:
       key: tutorial_rival_war
       label: Held the line
       description: Completed the tutorial's third chapter.
 
   - key: scale_to_ipo
-    label: "4. Scale to an IPO"
+    label: "Scale to an IPO"
     description: >-
       January 2016. A scale-up with $15M of ARR and a board. Open a second region, appoint a
       COO, keep the board behind you and take the company public.
     intro: >-
       Public markets want scale, growth and a company that runs without you in every
       meeting. Take your product into a second region, put a COO in the seat, and once the
-      revenue bar is cleared hire the banks from Finance.
+      revenue bar is cleared hire the banks from Capital › Fundraising.
     year: 2016
     background: funded_spinout
     cash_dollars: 30000000
@@ -216,15 +222,17 @@ chapters:
         text: Keep the board's confidence at 50 or more
         hint: >-
           The board must back an IPO. Growth and results lift its confidence; misses and
-          surprises cost it. See the board on Finance.
+          surprises cost it. See the board on the Board screen.
         screen: finance
+        path: board
         check: board
       - key: ipo
         text: List the company
         hint: >-
           Once ARR clears the IPO bar and revenue has grown for a year, hire the banks on
-          Finance and follow the IPO's steps as they reach your inbox.
+          Capital › Fundraising and follow the IPO's steps as they reach your inbox.
         screen: finance
+        path: capital/fundraising
         check: listed
     achievement:
       key: tutorial_scale_to_ipo
@@ -232,7 +240,7 @@ chapters:
       description: Completed the tutorial's fourth chapter.
 
   - key: first_acquisition
-    label: "5. A conglomerate's first acquisition"
+    label: "A conglomerate's first acquisition"
     description: >-
       January 2019. A well-funded company with cash to spend. Find a startup worth buying,
       agree a price and fold it into your company.

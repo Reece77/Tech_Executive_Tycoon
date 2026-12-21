@@ -472,7 +472,7 @@ function ChipsPanel({ hw }: { hw: Hardware }) {
               {c.gpu_capex_factor !== null && (
                 <span data-testid="gpu-capex">
                   {' '}
-                  · GPU data-centre capex ×{formatCount(c.gpu_capex_factor, 2)}
+                  · GPU data-centre capex {formatRatio(c.gpu_capex_factor)}
                 </span>
               )}
             </span>
@@ -593,6 +593,7 @@ function PlantDialog({
   const [city, setCity] = useState(hw.cheap_city);
   const [units, setUnits] = useState(params.get('plant') || String(hw.plant_sizes[0] ?? ''));
   const size = Number(units);
+  const quote = hw.plant_quotes.find((q) => q.units === size); // M71 (review 12 A55)
   return (
     <Modal opened onClose={onClose} title="Build an assembly plant">
       <Select
@@ -611,9 +612,8 @@ function PlantDialog({
         data-testid="plant-size"
       />
       <p className="tst-muted" style={{ fontSize: 12 }} data-testid="plant-quote">
-        Capex {formatMoneyWhole(size * hw.plant_capex_per_unit_cents)}, paid over{' '}
-        {hw.plant_build_months} months; needs {Math.ceil(size / hw.plant_staff_per)} manufacturing
-        engineers. Energy {hw.build_energy}.
+        Capex {formatMoneyWhole(quote?.capex_cents ?? 0)}, paid over {hw.plant_build_months} months;
+        needs {quote?.engineers ?? 0} manufacturing engineers. Energy {hw.build_energy}.
       </p>
       <Button
         loading={busy}

@@ -1,3 +1,4 @@
+import { useScrollIntoView } from '../hooks/useScrollIntoView';
 import { Alert, Button, NumberInput, Select } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
@@ -778,9 +779,11 @@ function OfferPanel({
   const hint = p && p.hint in HINTS ? HINTS[p.hint as keyof typeof HINTS] : undefined;
   const canSend = current && p !== undefined && p.problems.length === 0 && salaryCents > 0;
   const lowballPct = Math.round(hiring.lowball_ratio * 100);
+  const panelRef = useScrollIntoView<HTMLElement>(); // M71: below a long table, scroll to it
 
   return (
     <aside
+      ref={panelRef}
       className="tst-panel"
       aria-label="Make an offer"
       style={{

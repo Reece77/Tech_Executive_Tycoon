@@ -45,6 +45,12 @@ holiday: # auto-advance: ordinary Continues until a stop reason (formulas.md 17.
   default_months: 6 # months; the dialog's starting value
   default_stop: major # minor | major | critical; stop after an event at or above this severity
   stop_runway_months: 6 # months; stop the first time runway falls below this during a holiday
+  # M71 (sub-task 2): Until needed and Holiday stop when one of these starts while away, and
+  # What next warns of each while it lasts
+  idle_months: 3 # months; a network or facility with no customers or use this long
+  cash_months: 3 # months of this month's projected costs; cash under this is a warning
+  capital_margin: 0.01 # capital ratio (1 = 100%); a bank within this of its minimum is warned
+  headcount_fall: 0.25 # share; headcount falling by this much since leaving stops the run
 
 coo: # "Ask my COO" (formulas.md 17.3)
   max_question_chars: 300 # characters in the player's question

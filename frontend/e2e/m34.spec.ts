@@ -88,5 +88,5 @@ test('(c) a structural order after ignored warnings offers spin-off or sale', as
   await choices.filter({ hasText: 'Sell it' }).click();
   await expect(page.getByRole('dialog').filter({ hasText: 'orders Kestrel' })).toHaveCount(0);
   await page.goto(`/game/${save}/competitors/regulation`);
-  await expect(page.getByTestId('orders')).toContainText('sold');
+  await expect(page.getByTestId('orders')).toContainText('Sold'); // M71: status labels (labels.status_label);
 });

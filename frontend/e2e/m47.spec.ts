@@ -69,7 +69,7 @@ test('(a) negotiate an acquisition in template mode and close below the opening'
   await conversationSettings(page, { conversation_mode: 'template' });
   await openTalks(page, targets[0]);
   await expect(page.getByTestId('negotiation-mode')).toContainText('Template mode');
-  await expect(page.getByTestId('negotiation-range')).toContainText('lies between');
+  await expect(page.getByTestId('negotiation-range')).toContainText('is somewhere from');
   await page.getByTestId('negotiation-offer-0').fill('1');
   await page.getByTestId('move-anchor').click();
   await page.getByTestId('move-justify').click();

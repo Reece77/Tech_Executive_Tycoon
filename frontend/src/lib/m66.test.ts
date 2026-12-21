@@ -43,6 +43,7 @@ const GROUPS: Record<string, readonly string[]> = {
     'screens/DataEditorScreen.tsx',
     'screens/GameOverScreen.tsx',
     'screens/onboarding/CoachPanel.tsx',
+    'screens/onboarding/CoachStrip.tsx',
     'screens/onboarding/FirstUnlockCard.tsx',
     'screens/onboarding/WayIn.tsx',
     'components/ChallengePicker.tsx',
@@ -169,7 +170,14 @@ function breaches(file: string): string[] {
   lines.forEach((line, i) => {
     const at = `${file}:${i + 1}`;
     if (/\.toFixed\(|\.toLocaleString\(/.test(line)) out.push(`${at} local number format`);
-    if (/^(export )?(const|function) (pct|fmt\w*|bp|money\w*|percent\w*)\b/.test(line))
+    // M71 (review 12 A56): a ratio reads "1.04×" (formatRatio), never "×1.04"
+    if (/×\$?\{format/.test(line)) out.push(`${at} a ratio written ×x`);
+    // M71 (review 12 A56): the names that slipped through (price, qty, index, millions) too
+    if (
+      /^(export )?(const|function) (pct|fmt\w*|bp|money\w*|percent\w*|price|qty|index|millions|upTo|trimZeros)\b/.test(
+        line,
+      )
+    )
       out.push(`${at} local formatter`);
     if (/<table\b/.test(line) && !file.endsWith('DataTable.tsx'))
       out.push(`${at} hand-written table`);

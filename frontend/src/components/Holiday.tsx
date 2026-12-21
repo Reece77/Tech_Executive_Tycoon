@@ -196,7 +196,8 @@ export function HolidayStrip({ saveId }: { saveId: string }) {
           />
         </div>
         <span className="tst-muted">
-          Stops after: {STOP_LABELS[h.stop ?? 'major']?.toLowerCase()}, short runway or an offer
+          Stops after: {STOP_LABELS[h.stop ?? 'major']?.toLowerCase()}, short runway, an offer or a
+          new warning
         </span>
         <Button
           variant="default"

@@ -177,7 +177,9 @@ function ChapterCard({
       data-testid={`chapter-${chapter.key}`}
     >
       <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-        <span style={{ fontWeight: 600 }}>{chapter.label}</span>
+        <span style={{ fontWeight: 600 }}>
+          {chapter.number}. {chapter.label}
+        </span>
         <span className="tst-muted" style={{ fontSize: 12 }}>
           {chapter.completed
             ? `Completed · ${chapter.achievement.label}`

@@ -80,7 +80,13 @@ def event_links(state: GameState, event: GameEvent, data: LoadedData) -> list[Ev
 
     if event.product_id is not None:
         product = state.product(event.product_id)
-        add(f"products/{event.product_id}", product.name if product else "The product")
+        if product is None or product.status == "retired":
+            # M71 (review 12 A57): a retired product has no detail page; its history has it
+            add(f"history/timeline?product={event.product_id}", "The product (retired)")
+        elif product.company_id != state.player.id:
+            add(f"competitors/{product.company_id}", product.name)
+        else:
+            add(f"products/{event.product_id}", product.name)
     if event.category == "mining":
         for mine_id, name in _mines(state, event, data):
             add(f"products/mines?mine={mine_id}", name)

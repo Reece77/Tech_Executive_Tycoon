@@ -142,6 +142,7 @@ class OrderOut(BaseModel):
     ordered: str
     deadline: str
     status: str
+    status_label: str  # M71 (review 12 A51, B15): the status in words
     warned_from: str
     can_sell: bool
     can_spin_off: bool

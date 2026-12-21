@@ -19,6 +19,7 @@ from tst.config import Settings, get_settings
 from tst.db.repository import create_save, load_state, open_session, run_turn
 from tst.db.state_io import sync_state
 from tst.loader import LoadedData
+from tst.sim.actions.products import launch_needs
 from tst.sim.state import with_person
 
 SAVE = "m3a"
@@ -155,7 +156,13 @@ def test_create_staff_launch_and_sunset_through_the_api(
             break
         play_turn(path, loaded)  # answers a critical event first (M10b: key exits)
     product = api.get(f"{BASE}/products/{PRODUCT}")
-    assert product["launch"] == {"ready": True, "missing": []}
+    quality, feature = launch_needs(product["category"], loaded.balance, loaded.game_data)
+    assert product["launch"] == {  # M71: with the one threshold each screen shows
+        "ready": True,
+        "missing": [],
+        "quality_needed": quality,
+        "feature_needed": feature,
+    }
     out = api.post(f"{BASE}/products/{PRODUCT}/launch")
     assert out["product"]["status"] == "live" and out["unread_inbox"] >= 1
     for _ in range(3):

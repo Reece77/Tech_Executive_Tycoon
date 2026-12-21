@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { FinanceSummary, Overview } from '../hooks/api';
 import { formatMoneyWhole, formatRunway } from '../lib/format';
+import { continueEnabled } from '../lib/offers';
 import { OverviewTip, Term } from './Term';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
   proposals?: number; // executives' proposals waiting: they block Continue too (24.1, M10c)
   eventsHref?: string; // where they are answered
   away?: boolean; // a holiday is running (M7b)
+  offersKnown?: boolean; // M71 (P1): the open offers have loaded, so Continue can ask first
   onContinue: () => void;
   onContinueUntil?: () => void; // M15b (30.5): months until something needs the player
   untilRunning?: boolean;
@@ -173,6 +175,7 @@ export function TopBar({
   proposals = 0,
   eventsHref,
   away = false,
+  offersKnown = true,
   onContinue,
   onContinueUntil,
   untilRunning = false,
@@ -327,7 +330,16 @@ export function TopBar({
             radius="md"
             px={18}
             onClick={onContinue}
-            disabled={!overview || advancing || ended || blocked || away}
+            disabled={
+              !continueEnabled({
+                loaded: overview !== undefined,
+                offersKnown,
+                advancing,
+                ended,
+                blocked,
+                away,
+              })
+            }
             title={blocked ? blockText : undefined}
             leftSection={advancing ? <Loader size="xs" color="dark" /> : undefined}
             data-testid="continue"

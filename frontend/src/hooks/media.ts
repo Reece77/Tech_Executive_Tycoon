@@ -15,6 +15,7 @@ export type GameTitle = Schemas['GameTitleOut'];
 export type Network = Schemas['SocialNetworkOut'];
 export type AdMarket = Schemas['AdMarketOut'];
 export type RegionCustomers = Schemas['RegionCustomersOut'];
+export type LeadAction = Schemas['LeadActionOut'];
 
 const path = (saveId: string) => ({ params: { path: { save_id: saveId } } });
 const titlePath = (saveId: string, titleId: number) => ({

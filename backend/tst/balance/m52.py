@@ -37,7 +37,7 @@ from tst.sim.ledger import apply_entries
 from tst.sim.modes import custom
 from tst.sim.modes import scenarios as sc
 from tst.sim.modes.custom_config import CustomScenario
-from tst.sim.modes.world import start_mode
+from tst.sim.modes.world import MonthHook, start_mode
 from tst.sim.rng import RngFactory
 from tst.sim.setup import DEFAULT_FOUNDER, new_game
 from tst.sim.state import GameState
@@ -50,7 +50,13 @@ DETERMINISM_SEED: Final = 1
 log = logging.getLogger(__name__)
 
 
-def _start(loaded: LoadedData, key: str, seed: int, spec: CustomScenario | None) -> Game:
+def _start(
+    loaded: LoadedData,
+    key: str,
+    seed: int,
+    spec: CustomScenario | None,
+    on_month: MonthHook | None = None,
+) -> Game:
     """A scenario's start (`spec` None) or a custom one's, as `create_save` builds it."""
     data = loaded.game_data
     if spec is not None:
@@ -75,7 +81,15 @@ def _start(loaded: LoadedData, key: str, seed: int, spec: CustomScenario | None)
     )
     mode = sc.scenario_spec(key, data) if spec is None else custom.mode_spec(spec, sf.sha256(spec))
     state, opening = start_mode(
-        state, entries, mode, founder, RngFactory(seed), loaded.balance, data, custom=spec
+        state,
+        entries,
+        mode,
+        founder,
+        RngFactory(seed),
+        loaded.balance,
+        data,
+        custom=spec,
+        on_month=on_month,
     )
     if spec is not None:  # the game plays with the data its save would load
         from tst.db.custom_io import data_with
@@ -90,8 +104,11 @@ def start_historical(loaded: LoadedData, key: str, seed: int) -> Game:
     return _start(loaded, key, seed, None)
 
 
-def start_custom(loaded: LoadedData, spec: CustomScenario, seed: int) -> Game:
-    return _start(loaded, spec.key, seed, spec)
+def start_custom(
+    loaded: LoadedData, spec: CustomScenario, seed: int, on_month: MonthHook | None = None
+) -> Game:
+    """`on_month` (M71): the world-building months, for the editor's estimate's progress."""
+    return _start(loaded, spec.key, seed, spec, on_month)
 
 
 def opened_and_saved(loaded: LoadedData, key: str) -> CustomScenario:

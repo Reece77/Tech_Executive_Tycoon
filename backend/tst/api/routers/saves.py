@@ -34,7 +34,7 @@ from tst.sim.geo.offices import employee_office_cents
 from tst.sim.hiring.formulas import benefits_cents, monthly_salary_cents
 from tst.sim.hiring.phases import employment_monthly_cost_cents, monthly_costs
 from tst.sim.modes.custom_config import CustomScenario
-from tst.sim.modes.world import ModeSpec
+from tst.sim.modes.world import ModeSpec, MonthHook
 from tst.sim.org.rules import is_remote
 from tst.sim.products.phases import projected_revenue
 from tst.sim.setup import DEFAULT_FOUNDER
@@ -222,6 +222,17 @@ def list_saves(settings: SettingsDep) -> list[SaveOut]:
     operation_id="createSave",
 )
 def create_save(body: CreateSaveIn, settings: SettingsDep, data: DataDep) -> SaveOut:
+    return make_save(body, settings, data)
+
+
+def make_save(
+    body: CreateSaveIn,
+    settings: SettingsDep,
+    data: LoadedData,
+    on_month: MonthHook | None = None,
+) -> SaveOut:
+    """POST /api/saves's work; `on_month` (M71): the world-building months' progress, for a
+    start begun as a job (`routers/save_starts.py`)."""
     # The sim never generates seeds; the API does when the player leaves it blank.
     seed = body.seed if body.seed is not None else secrets.randbits(SEED_BITS)
     if body.mod:  # M25: the base files with the mod merged in, validated like them
@@ -257,6 +268,7 @@ def create_save(body: CreateSaveIn, settings: SettingsDep, data: DataDep) -> Sav
         start_year=body.start_year,  # M50 (ADR-0024)
         challenges=tuple(body.challenges),  # M51 (63.2): a campaign's (a mode's are in its spec)
         custom=spec,
+        on_month=on_month,
     )
     out = _save_out(saves_db.describe(path))
     if body.help_level is not None:  # M65: guided unless chosen otherwise (UI state, not saved)

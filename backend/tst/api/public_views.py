@@ -74,6 +74,31 @@ def _first_day_words(r: float) -> str:
     return "likely flat (est.)"
 
 
+def _roadshow_detail(listing: Listing, data: LoadedData) -> str:
+    """M71 (playtest 7 bug 22): the choices made so far, and what is still to choose, never
+    placeholders."""
+    made: list[str] = []
+    todo: list[str] = []
+    if listing.ambition:
+        made.append(f"{listing.ambition} ambition")
+    else:
+        todo.append("the ambition")
+    if listing.share_choice:
+        share = data.balance.ipo.share_sold[listing.share_choice]
+        made.append(f"sell {share * PCT:.0f}% of the company")
+    else:
+        todo.append("the share to sell")
+    if listing.dual_class is not None:
+        made.append("dual-class shares" if listing.dual_class else "one share class")
+    else:
+        todo.append("the share classes")
+    text = ", ".join(made)
+    if todo:
+        rest = ", ".join(todo[:-1]) + (" and " if len(todo) > 1 else "") + todo[-1]
+        text = f"{text}; still to choose: {rest}" if text else f"choose {rest}"
+    return text
+
+
 def _steps(listing: Listing, data: LoadedData) -> list[IpoStepOut]:
     order = ["hired", "filing", "roadshow", "pricing", "priced", "listed"]
     at = order.index(listing.status) if listing.status in order else len(order)
@@ -84,13 +109,7 @@ def _steps(listing: Listing, data: LoadedData) -> list[IpoStepOut]:
             return "done" if index < 3 else "next"  # tunable-exempt: steps before pricing
         return "done" if at > index else ("now" if at == index else "next")
 
-    roadshow = f"{listing.ambition or '...'} ambition, sell {listing.share_choice or '...'}, " + (
-        "dual-class"
-        if listing.dual_class
-        else "one class"
-        if listing.dual_class is not None
-        else "..."
-    )
+    roadshow = _roadshow_detail(listing, data)
     filing = (
         "restated a metric (a month later)"
         if listing.filed_late
@@ -200,6 +219,9 @@ def ipo_out(state: GameState, company_id: int, data: LoadedData) -> IpoOut | Non
         price_cents=price,
         new_shares=new,
         shares_after=after,
+        # M71 (playtest 7 bug 20): the count Stock's dividend uses, so the two agree
+        issued_after=outstanding_shares(state, company_id)
+        + (0 if listing.listed_turn is not None else new),
         implied_cap_cents=cap,
         price_to_sales=round(cap / arr, 1) if arr and cap else None,
         stake_pct_after=stake * PCT / after if after else 0.0,

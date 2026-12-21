@@ -23,6 +23,7 @@ from tst.sim.state import GameState, public_of, with_company, with_product_segme
 
 CENTS_A_DOLLAR: Final = 100  # tunable-exempt: cents in a dollar
 MONTHS_A_YEAR: Final = 12  # tunable-exempt: calendar
+PERCENT: Final = 100  # tunable-exempt: a share shown as a percentage
 
 
 def is_tutorial_key(key: str | None) -> bool:
@@ -259,10 +260,12 @@ def _seed_arr(state: GameState) -> GameState:
     return with_company(state, replace(player, mrr_history=(mrr,)))
 
 
-def apply_start(state: GameState, key: str, data: GameData) -> GameState:
+def apply_start(state: GameState, key: str, data: GameData, balance: Balance) -> GameState:
     """Every chapter: ARR seeded at the start (`_seed_arr`). Chapter 3's scripted rival
     (`undercut`, `undercut_of`), priced at `share` of the player's start price in every segment
-    both sell to (and at `quality`, if given)."""
+    both sell to (and at `quality`, if given). M71 (playtest 7, card 1): the cut is a price war
+    on the player until the chapter's deadline (67.4's, so the rival holds its price instead of
+    stepping back to its target each month), and a move in the news the month it starts."""
     ch = chapter(data, key)
     state = _seed_arr(state)
     rival = undercut_of(state, ch)
@@ -270,16 +273,66 @@ def apply_start(state: GameState, key: str, data: GameData) -> GameState:
         return state
     spec = ch.products[0]
     cut = ch.undercut
+    cut_segments: list[str] = []
     for seg in state.segments_of(rival.id):
         mine = spec.segments.get(seg.segment)
         if mine is not None:
             price = times(round(mine.price_dollars * CENTS_A_DOLLAR), cut.share)
             state = with_product_segment(state, replace(seg, price_cents=price))
+            cut_segments.append(seg.segment)
     if cut.quality is not None:
         from tst.sim.state import with_product
 
         state = with_product(state, replace(rival, quality=max(rival.quality, cut.quality)))
-    return state
+    return _declare_war(state, ch, rival, cut_segments, data, balance)
+
+
+def _declare_war(
+    state: GameState,
+    ch: TutorialChapter,
+    rival: Product,
+    segments: list[str],
+    data: GameData,
+    balance: Balance,
+) -> GameState:
+    """M71: chapter 3's cut as 67.4's price war on the player in each cut segment, running to
+    the deadline, and one `price_cut` move naming it (Competitors' news, the headlines)."""
+    from tst.sim.modes.scenarios import deadline_turn
+    from tst.sim.rivals.models import RivalMove
+    from tst.sim.rivals.strategy.ledger import start_war
+    from tst.sim.rivals.strategy.models import PriceWar
+    from tst.sim.state import with_rival_move
+
+    if not segments:
+        return state
+    company = state.company(rival.company_id)
+    mine = next(p for p in state.company_products(state.player.id) if p.name == ch.products[0].name)
+    for segment in segments:
+        war = PriceWar(
+            company_id=company.id,
+            target_id=state.player.id,
+            product_id=rival.id,
+            segment=segment,
+            start_turn=state.turn,
+            end_turn=deadline_turn(ch),
+        )
+        state = start_war(state, war, balance)
+    labels = " and ".join(data.segment(s).label for s in segments)
+    share = round((ch.undercut.share if ch.undercut else 0) * PERCENT)
+    move_id, ids = state.next_ids.take("rival_move")
+    move = RivalMove(
+        id=move_id,
+        company_id=company.id,
+        turn=state.turn,
+        action="price_cut",
+        product_id=rival.id,
+        segment=segments[0],
+        detail=(
+            f"{company.name} cut {rival.name}'s prices to {share}% of {mine.name}'s in {labels},"
+            " starting a price war"
+        ),
+    )
+    return with_rival_move(state.evolve(next_ids=ids), move)
 
 
 def rival_of(state: GameState, data: GameData) -> Product | None:

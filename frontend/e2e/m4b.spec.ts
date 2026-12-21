@@ -171,6 +171,7 @@ test('(c) run out of cash, see the insolvency badge and bridge, ignore it, reach
     blocking_pitch_ids?: number[];
   };
   let over = false;
+  let warned = false;
   for (let step = 0; step < 12 && !over; step++) {
     const open = await api<Blocking>(request, 'GET', `${base}/events`);
     if (open.blocking_event_id !== null) {
@@ -195,12 +196,25 @@ test('(c) run out of cash, see the insolvency badge and bridge, ignore it, reach
     await expect(page.getByTestId('insolvent-badge')).toBeVisible();
     await expect(cont).toBeEnabled();
     const before = (await date.textContent()) ?? '';
-    const [advanced] = await Promise.all([
-      page.waitForResponse(
-        (r) => r.request().method() === 'POST' && r.url().endsWith(`/api${base}/advance`),
+    const played = page.waitForResponse(
+      (r) => r.request().method() === 'POST' && r.url().endsWith(`/api${base}/advance`),
+    );
+    await cont.click();
+    // M71 (playtest 7 bug 1): Continue asks before the bridge lapses; ignoring it is the flow
+    const lapse = page.getByTestId('lapse-warning');
+    const asked = await Promise.race([
+      played.then(() => false),
+      lapse.waitFor({ state: 'visible' }).then(
+        () => true,
+        () => false,
       ),
-      cont.click(),
     ]);
+    if (asked) {
+      warned = true;
+      await expect(lapse).toContainText('bridge');
+      await page.getByTestId('lapse-continue').click();
+    }
+    const advanced = await played;
     expect(advanced.ok()).toBe(true);
     const next = (await advanced.json()) as { game_state: string };
     if (next.game_state !== 'active') {
@@ -209,6 +223,7 @@ test('(c) run out of cash, see the insolvency badge and bridge, ignore it, reach
       await expect(date).not.toHaveText(before);
     }
   }
+  expect(warned).toBe(true); // the lapse was asked about, not silent
   await expect(page).toHaveURL(/\/over$/);
   await expect(page.getByTestId('over-kicker')).toContainText('Bankrupt');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Broke Co ran out of money');

@@ -50,6 +50,9 @@ class TutorialStep(_Frozen):
     text: str = Field(min_length=1)  # the step in words, as the checklist shows it
     hint: str = Field(min_length=1)  # the coach's line while this is the next step
     screen: str  # an unlocks.SYSTEMS key the step links to
+    # M71: the route where the step is done, when it is not the system's own screen (a
+    # seed round is on Capital, Fundraising, not Finance's Statements); the coach shows there
+    path: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_/-]*$")
     check: StepCheck
     n: int | None = Field(default=None, ge=1)
     series: str | None = None

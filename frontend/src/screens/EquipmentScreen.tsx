@@ -100,7 +100,7 @@ function Body({ saveId, x }: { saveId: string; x: Equipment }) {
             {x.controls.map((c) => (
               <li key={c.key} data-testid="equipment-control">
                 {c.month_label}: {c.title} ({c.generation_labels.join(', ')}; to{' '}
-                {c.destinations.join(', ')}){c.in_force ? '' : ' — no longer in force'}
+                {c.destination_labels.join(', ')}){c.in_force ? '' : ' — no longer in force'}
               </li>
             ))}
           </ul>

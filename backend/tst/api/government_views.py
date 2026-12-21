@@ -9,6 +9,7 @@ from typing import Final
 
 from simcore.kernel.money import exact
 
+from tst.api.labels import country_label, status_label
 from tst.api.schemas.government import (
     ClearanceOut,
     DefenceRecordOut,
@@ -80,6 +81,7 @@ def _bid_out(state: GameState, bid: Bid, tender: Tender, data: LoadedData) -> My
         team=list(bid.team),
         month=format_turn(bid.turn),
         status=bid.status,
+        status_label=status_label(bid.status),
         band=band,
         score_floor=(
             int(min(PCT - width, max(0.0, bid.terms.weighted)) // width * width)
@@ -235,6 +237,7 @@ def government_out(state: GameState, data: LoadedData) -> GovernmentScreenOut:
             defence_cents_year=round(budget_cents(state, g, year, b, civil=False)),
             civil_cents_year=round(budget_cents(state, g, year, b, civil=True)),
             open_to=list(g.open_to),
+            open_to_labels=[country_label(d, k) for k in g.open_to],
             refuses=list(g.refuses),
             open_tenders=sum(1 for t in shown if t.government == g.key and t.status == "open"),
             you_may_bid=bloc in g.open_to,

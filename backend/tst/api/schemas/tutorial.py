@@ -20,6 +20,9 @@ class TutorialStepOut(BaseModel):
     text: str
     hint: str = Field(description="The coach's line while this is the next step")
     screen: str = Field(description="A systems key the step links to")
+    path: str | None = Field(
+        default=None, description="M71: the route where the step is done, if not the screen's"
+    )
     done: bool | None = Field(description="Ticked from the save's state; null outside a save")
 
 

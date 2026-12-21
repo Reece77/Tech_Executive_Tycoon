@@ -254,6 +254,7 @@ def conglomerate_out(session: Session, state: GameState, data: LoadedData) -> Co
                 CapexOut(key=k, label=names.get(k, k), cents=v)
                 for k, v in sorted(u.capex.items(), key=lambda kv: (-kv[1], kv[0]))
             ],
+            capex_total_cents=sum(u.capex.values()),
             acquisitions_cents=u.stakes,
             returned_cents=u.returned,
         )

@@ -20,7 +20,7 @@ from tst.sim.errors import FinanceRuleError, UnknownSafeError, UnknownTermSheetE
 from tst.sim.finance import debt
 from tst.sim.finance.board import adds_common_seat, default_nominee, nominee_problem
 from tst.sim.finance.captable import open_round
-from tst.sim.finance.fundraising import safe_fraction, series_problem
+from tst.sim.finance.fundraising import listed_problem, safe_fraction, series_problem
 from tst.sim.finance.insolvency import bridge_amount
 from tst.sim.finance.models import FundingRound, Safe, SheetStatus
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
@@ -122,6 +122,8 @@ def raise_safe(state: GameState, action: RaiseSafe, balance: Balance) -> Outcome
         raise FinanceRuleError(
             f"a SAFE raises ${sb.min_cents // 100:,} to ${sb.max_cents // 100:,}"
         )
+    if (listed := listed_problem(state, company)) is not None:  # M71 (playtest 7 bug 20)
+        raise FinanceRuleError(listed)
     if any(s.status == "pending" for s in state.company_safes(company)):
         raise FinanceRuleError("a SAFE raise is already open; investors answer at Continue")
     claimed = safe_fraction(state, company) + Fraction(action.amount_cents, action.cap_cents)

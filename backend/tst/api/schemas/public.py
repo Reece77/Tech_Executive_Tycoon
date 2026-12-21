@@ -52,7 +52,10 @@ class IpoOut(BaseModel):
     demand: str | None = Field(description="The book in words (strong, weak...), from pricing")
     price_cents: int | None = Field(description="The bank's suggested price a share")
     new_shares: int
-    shares_after: int
+    shares_after: int = Field(description="Fully diluted after listing (the pool and options too)")
+    issued_after: int = Field(
+        description="M71: issued shares after listing, the count dividends are paid on"
+    )
     implied_cap_cents: int
     price_to_sales: float | None
     stake_pct_after: float

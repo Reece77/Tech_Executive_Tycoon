@@ -13,6 +13,7 @@ from simcore.kernel.money import exact
 from tst.api import commodity_views
 from tst.api.facility_views import Stored, components_out
 from tst.api.schemas.hardware import (
+    AssemblyQuoteOut,
     BomLineOut,
     ChipOut,
     CmOut,
@@ -430,6 +431,16 @@ def hardware_out(state: GameState, data: LoadedData, stored: Stored) -> Hardware
         ),
         plant_build_months=kind.build_months,
         plant_staff_per=round(kind.staff_per),
+        plant_quotes=[
+            AssemblyQuoteOut(
+                units=size,
+                capex_cents=ff.capex_cents(
+                    size, kind.capex_per_unit_cents, goods.index_now(state, kind.input_good, d)
+                ),
+                engineers=ff.staff_needed(size, kind.staff_per),
+            )
+            for size in (kind.sizes or b.facility.sizes)
+        ],
     )
 
 
