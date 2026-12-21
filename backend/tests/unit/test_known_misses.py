@@ -427,13 +427,14 @@ def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:
 
 def test_m71_rows() -> None:
     """M71 (Reece, 2026-12-20): P20's fix (no private round or SAFE once listed) took away the
-    scripts' post-IPO down rounds; M24.T3 reopened and M10.T2 new, owned by v8 and bounded at
-    M71's readings."""
+    scripts' post-IPO down rounds; M24.T3 reopened, M10.T2 and M10d.blitzscale new, owned by v8
+    and bounded at M71's readings."""
     from tst.balance.known_misses import Reading
 
     for target, reading, bound in (
         ("M24.T3", 5.0, 5.0),  # blitzscale 1 of 10 (main 6)
         ("M10.T2", 4.035, 4.035),  # debt saves +0.965 points with M71r-A (main +5.4)
+        ("M10d.blitzscale", 0.5 - 0.4235294117647059, 0.0765),  # 0.42 a year (main 0.55)
     ):
         row = known_miss(target)
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target

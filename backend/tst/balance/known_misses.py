@@ -51,8 +51,8 @@ class KnownMiss:
 # V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3 and M46.listed_capital
 # (docs/tasks/M68-v8-balance-pass-one.md, Decisions made).
 # M71 (Reece, 2026-12-20): P20's fix (a listed company raises no private round or SAFE) took the
-# scripts' post-IPO down rounds away; M24.T3 reopened and M10.T2 added at M71's readings, owned
-# by v8 (docs/tasks/M71-the-game-tells-you-what-matters.md, Decisions made).
+# scripts' post-IPO down rounds away; M24.T3 reopened, M10.T2 and M10d.blitzscale added at M71's
+# readings, owned by v8 (docs/tasks/M71-the-game-tells-you-what-matters.md, Decisions made).
 # M71r-A (review 12 ruling 1): M13b.T5 reopened at its reading, red on main too; M27.T1 bounded
 # at its reading, inside main's.
 BALANCE: Final = "v8"
@@ -188,6 +188,15 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         reason="M71: +0.97 points on M71 merged with M71r-A (local run of m10.run, seeds 1-10; "
         "+1.9 before M71r-A, nightly 50582728617); main +5.4 (M71r-A). The equity script no "
         "longer dilutes through private rounds after listing (P20's fix)",
+    ),
+    KnownMiss(
+        target="M10d.blitzscale",  # formulas 15.7 target 6: 0.5-1.5 staff a year to rivals
+        owner=BALANCE,  # M71: new in v8 (M71r-A read 0.55)
+        # score: distance outside the band; known at M71's reading (0.4235 a year: 0.0765)
+        worse_than=0.0765,
+        reason="M71: blitzscale 0.42 staff a year (nightly 50697252329, local run the same; main "
+        "0.55, M71r-A). Seed 5 alone moves (0.41 against 0.55): with only "
+        "fundraising.listed_problem switched off it reads 0.55, as main (P20's fix)",
     ),
     # M71r-A (review 12 ruling 1: "red by decision" ends): 27.5 target 5, red on main since M68
     # with no row. M10 T2 (+5.4 points) and M27 40.10 T1 (1.02x) are met on M71r-A's branch.

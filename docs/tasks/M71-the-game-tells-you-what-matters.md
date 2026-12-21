@@ -127,6 +127,15 @@
 
     By the same ruling, each bound sits at the merged reading: M24.T3 at 1 of 10 (5.0, unchanged), M10.T2 at +0.965 points (4.035). `test_m71r_a_rows` no longer asserts that M10.T2 has no row (lane C has merged: rule 8); `test_m71_rows` pins the bound. The fixtures were re-recorded again on the merge: M30, M32, M37 and M45 (weekly 50693583767), and M50b locally. With P20 and P21 switched off on the merge commit, all eight M50b runs equal `main`'s fixture (M71r-A's), and M50c is unchanged.
 
+    **M10d (nightly 50697252329 on 459f99ed).** Shard 3 failed `test_staff_lost_to_rivals`: blitzscale loses 0.42 staff a year to rivals (band 0.5-1.5). Local runs, seeds 1-10, read the same as CI to the digit:
+
+    | Guard | `main` (5c7b8bfb) | merged | merged, `listed_problem` off |
+    |---|---|---|---|
+    | M10d steady | 0.573 | 0.573 | — |
+    | M10d blitzscale | 0.545 | 0.424 | seed 5: 0.55 (as `main`) |
+
+    Only seed 5 moves (0.41 a year against `main`'s 0.55); with `listed_problem` switched off it reads `main`'s 0.55, so this is P20's fix again. By the same ruling it is a known miss owned by v8 at the reading: `M10d.blitzscale`, bounded at 0.0765 outside the band (0.4235 a year). `test_m10d_balance.py` now reads each strategy as a row (`M10d.steady`, `M10d.blitzscale`) through `judge()`. `M10d.steady` has no row, so any miss fails. `test_m71_rows` pins the bound.
+
 ### Each playtest bug and its test (ruling 8)
 
 | Bug | Test that reproduces it |
