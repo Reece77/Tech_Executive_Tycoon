@@ -420,7 +420,7 @@ function Standards({ saveId, p }: { saveId: string; p: Platforms }) {
           header: 'Standard',
           meta: { term: 'platform.standard' },
         }),
-        standardHelper.accessor((s) => s.formats.join(' vs '), {
+        standardHelper.accessor((s) => s.format_labels.join(' vs '), {
           id: 'formats',
           header: 'Formats',
           meta: { term: 'platform.standard' },
@@ -430,11 +430,14 @@ function Standards({ saveId, p }: { saveId: string; p: Platforms }) {
           meta: { term: 'platform.standard' },
           cell: (c) => formatShare(c.getValue()),
         }),
-        standardHelper.accessor((s) => (s.winner ? `${s.winner} (${s.tipped_label})` : 'open'), {
-          id: 'winner',
-          header: 'Winner',
-          meta: { term: 'platform.standard' },
-        }),
+        standardHelper.accessor(
+          (s) => (s.winner_label ? `${s.winner_label} (${s.tipped_label})` : 'open'),
+          {
+            id: 'winner',
+            header: 'Winner',
+            meta: { term: 'platform.standard' },
+          },
+        ),
         standardHelper.display({
           id: 'adopt',
           header: '',

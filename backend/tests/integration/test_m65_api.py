@@ -44,24 +44,21 @@ def _complete(save_dir: Path, chapter: str) -> None:
     kept._write(kept.results_path(save_dir), kept.profile_name(), stored)
 
 
-def test_five_chapters_open_one_after_another(client: TestClient, save_dir: Path) -> None:
+def test_five_chapters_each_playable_alone(client: TestClient, save_dir: Path) -> None:
+    """M71 (playtest 7, card 1): every chapter is open from the start, as the card says
+    ("each chapter ... can be played alone"); M65 opened them one after another."""
     out = client.get("/api/tutorial").json()
     keys = [c["key"] for c in out["chapters"]]
     assert keys == ["found_and_ship", "series_a", "rival_war", "scale_to_ipo", "first_acquisition"]
-    assert [c["unlocked"] for c in out["chapters"]] == [True, False, False, False, False]
+    assert [c["unlocked"] for c in out["chapters"]] == [True] * 5
+    assert out["chapters"][0]["label"] == "Found and ship"  # no double numbering
     assert all(c["steps"] for c in out["chapters"])
     assert all(c["achievement"]["key"].startswith("tutorial_") for c in out["chapters"])
     assert out["graduate"]["earned"] is False
-    # a locked chapter is refused
-    r = client.post(
-        "/api/saves",
-        json={"name": "t2", "seed": 1, "scenario": "garage_bootstrap", "company_name": "K",
-              "tutorial": "series_a"},
-    )  # fmt: skip
-    assert r.status_code == 400, r.text
+    # chapter 3 starts with nothing completed (it was refused with 400 before M71)
+    _create(client, "t3", tutorial="rival_war")
     _complete(save_dir, "found_and_ship")
     out = client.get("/api/tutorial").json()
-    assert [c["unlocked"] for c in out["chapters"]][:3] == [True, True, False]
     assert out["chapters"][0]["completed"] and out["chapters"][0]["achievement"]["earned"]
     _create(client, "t2", tutorial="series_a")
     for key in keys[1:]:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from fractions import Fraction
+from typing import Final
 
 import numpy as np
 from simcore.kernel.money import BP_DENOMINATOR, Cents, times
@@ -39,6 +40,7 @@ from tst.sim.org.executives import CFO, multiplier
 from tst.sim.rng import RngFactory, text_key
 from tst.sim.state import (
     GameState,
+    public_of,
     with_cap_entry,
     with_round,
     with_safe,
@@ -187,8 +189,20 @@ def next_series(state: GameState, company_id: int) -> Series | None:
     return {"seed": "a", "a": "b", "b": "c", "c": "d"}.get(latest.series)  # type: ignore[return-value]
 
 
+LISTED: Final = (
+    "a listed company raises from the market (a share sale on Stock), not in private rounds"
+)
+
+
+def listed_problem(state: GameState, company_id: int) -> str | None:
+    """M71 (playtest 7 bug 20): a listed company raises no private round or SAFE."""
+    return LISTED if public_of(state, company_id) is not None else None
+
+
 def series_problem(state: GameState, company_id: int, series: str, balance: Balance) -> str | None:
     """Why a series cannot be raised now (14.5 gates), or None."""
+    if (listed := listed_problem(state, company_id)) is not None:
+        return listed
     expected = next_series(state, company_id)
     if expected is None:
         return "there is no round after Series D until the IPO milestone"

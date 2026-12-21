@@ -60,7 +60,7 @@ class WhatNextOut(BaseModel):
 
 
 class PaletteEntryOut(BaseModel):
-    kind: Literal["person", "product", "facility", "rival"]
+    kind: Literal["person", "product", "facility", "rival", "rival_product"]
     id: int
     label: str
     detail: str = Field(description="A role, a category, a place or 'rival'")

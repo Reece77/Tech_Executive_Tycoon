@@ -74,6 +74,7 @@ class DeviceOut(BaseModel):
     category: str
     category_label: str
     status: str
+    status_label: str  # M71 (review 12 A51, B15): the status in words
     quality: float
     use: str | None
     use_label: str | None

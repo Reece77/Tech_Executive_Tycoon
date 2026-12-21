@@ -11,6 +11,7 @@ one opening entry each, so their balances carry over and the new save stays smal
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final
 
@@ -39,6 +40,7 @@ if TYPE_CHECKING:
 CENTS_A_DOLLAR: Final = 100  # tunable-exempt: cents in a dollar
 DORMANT_CASH: Final = 10**15  # tunable-exempt: the dormant player's cash while the world plays
 JANUARY: Final = 1  # tunable-exempt: calendar
+type MonthHook = Callable[[int, int, int], None]  # (month reached, played, to play): progress
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,18 +85,23 @@ def play_world(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
+    on_month: MonthHook | None = None,
 ) -> tuple[GameState, LedgerBalances]:
     """Advance month by month to `until_turn` with the player dormant and the ledger in
-    memory: the same world a 2010 game has in that month."""
+    memory: the same world a 2010 game has in that month. `on_month(turn, done, total)` after each
+    month (M71: the start's progress; it reads nothing back, so results never depend on it)."""
     from tst.sim.turn import advance_turn
 
     player = state.player.id
     balances = dict(balances)
     balances[(player, CASH, USD)] = balances.get((player, CASH, USD), 0) + DORMANT_CASH
+    total = max(0, until_turn - state.turn)
     while state.turn < until_turn:
         result = advance_turn(state, Decisions(), rng, balance, data, balances)
         balances = dict(apply_entries(balances, result.ledger_entries))
         state = result.new_state
+        if on_month is not None:
+            on_month(state.turn, total - (until_turn - state.turn), total)
     return state, balances
 
 
@@ -216,6 +223,7 @@ def start_mode(
     balance: Balance,
     data: GameData,
     custom: CustomScenario | None = None,
+    on_month: MonthHook | None = None,
 ) -> tuple[GameState, tuple[LedgerEntry, ...]]:
     """A new game's turn-0 state and entries turned into a Sandbox or scenario start: the
     world played to January of the start year, the company founded then with its cash.
@@ -233,7 +241,9 @@ def start_mode(
     cash = spec.cash_cents
     if cash is None:
         cash = sum(ln.amount for e in starting for ln in e.lines if ln.account == CASH)
-    world, balances = play_world(state, apply_entries({}, entries), start_turn, rng, balance, data)
+    world, balances = play_world(
+        state, apply_entries({}, entries), start_turn, rng, balance, data, on_month
+    )
     world = found_player(world, founder, rng, balance, data)
     world = thin_rivals(world, spec.rivals, balance)
     extra: tuple[LedgerEntry, ...] = ()
@@ -244,7 +254,7 @@ def start_mode(
         from tst.sim.modes import tutorial
 
         if tutorial.is_tutorial_key(spec.scenario):  # M65: chapter 3's scripted rival
-            world = tutorial.apply_start(world, spec.scenario, data)
+            world = tutorial.apply_start(world, spec.scenario, data, balance)
     if custom is not None:  # M52 (66.1): rivals, markets, world and rules
         from tst.sim.modes.custom import apply_overrides
 

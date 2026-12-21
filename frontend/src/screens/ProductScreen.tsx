@@ -1,3 +1,4 @@
+import { useScrollIntoView } from '../hooks/useScrollIntoView';
 import { Alert, Button, Modal, NativeSelect, TextInput } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
@@ -32,6 +33,7 @@ import {
   useMarket,
   useOrg,
   usePricePreview,
+  ApiError,
   useProduct,
   useProductAction,
   useProductsMeta,
@@ -73,6 +75,22 @@ export function ProductScreen() {
   const product = useProduct(saveId, id);
   const meta = useProductsMeta();
   if (product.isPending || meta.isPending) return <Loading />;
+  if (product.error instanceof ApiError && product.error.code === 'unknown_product') {
+    // M71 (review 12 A57): a retired product (or one no longer yours) has no detail page;
+    // links to it still land somewhere that shows it
+    return (
+      <ScreenPage title="Product not on sale">
+        <Panel testId="product-retired">
+          <p style={{ marginTop: 0 }}>
+            This product is retired, or no longer yours, so it has no page of its own.
+          </p>
+          <Link to={`/game/${saveId}/history/timeline?product=${id}`}>See its history</Link>
+          {' · '}
+          <Link to={`/game/${saveId}/products`}>Products on sale</Link>
+        </Panel>
+      </ScreenPage>
+    );
+  }
   if (product.error || meta.error) {
     return (
       <LoadError
@@ -645,8 +663,8 @@ function Readiness({
         Launch readiness
       </h2>
       <div style={{ maxWidth: 420 }}>
-        {row('Quality', p.quality, meta.launch_min_quality)}
-        {row('Feature score', p.feature_score, meta.launch_min_feature)}
+        {row('Quality', p.quality, p.launch.quality_needed)}
+        {row('Feature score', p.feature_score, p.launch.feature_needed)}
       </div>
       {children}
       <p
@@ -792,6 +810,7 @@ function PricePreview({
   onCancel: () => void;
 }) {
   const [debounced] = useDebouncedValue(priceCents, 300);
+  const panelRef = useScrollIntoView<HTMLElement>(); // M71: it opens under the Regions table
   const preview = usePricePreview(saveId, p.product_id, seg.segment, debounced, true);
   const pv = preview.data;
   const arrow = (before: string | null, after: string) =>
@@ -800,6 +819,7 @@ function PricePreview({
     pv && pv.current_choice_share !== null && pv.choice_share > pv.current_choice_share;
   return (
     <section
+      ref={panelRef}
       aria-label="Price preview"
       data-testid="price-preview"
       className="tst-panel"

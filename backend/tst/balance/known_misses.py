@@ -50,6 +50,9 @@ class KnownMiss:
 # in v8 with its reading, bounds unchanged. Closed: V1, V1.30, V2.wins, V4.T1.1, V4.T4,
 # V5.T1.cloud_first, M13b.T3, M17.T3, M17.T5, M19.T1, M21.T3, M24.T3 and M46.listed_capital
 # (docs/tasks/M68-v8-balance-pass-one.md, Decisions made).
+# M71 (Reece, 2026-12-20): P20's fix (a listed company raises no private round or SAFE) took the
+# scripts' post-IPO down rounds away; M24.T3 reopened, M10.T2 and M10d.blitzscale added at M71's
+# readings, owned by v8 (docs/tasks/M71-the-game-tells-you-what-matters.md, Decisions made).
 # M71r-A (review 12 ruling 1): M13b.T5 reopened at its reading, red on main too; M27.T1 bounded
 # at its reading, inside main's.
 BALANCE: Final = "v8"
@@ -210,14 +213,6 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "change the pool the scout reads; the cause within it is not isolated",
     ),
     KnownMiss(
-        target="M24.T3",  # formulas 32.7 T3: blitzscale's top trait reckless/ruthless on >= 6/10
-        owner=BALANCE,  # M72: new (M68 closed it at 6/10)
-        worse_than=2.0,  # score: seeds short of 6; the reading, 4 of 10
-        reason="M72: 4 of 10 seeds (branch nightly 50680812546 on c115048f); main 6 of 10. "
-        "Seeds 11-40 miss on both: main 15 of 30, branch 12 of 30. M72's dated wages and "
-        "rivals change the persona's games; the cause within them is not isolated",
-    ),
-    KnownMiss(
         target="M26.T2",  # formulas 37.6 T2: known founders' 5-year survival >= 1.3x blind
         owner=BALANCE,  # M72: new
         worse_than=0.371,  # score: 1.3 less the ratio; the reading, 0.93x
@@ -225,6 +220,33 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "nightly 50680812546 on c115048f); main 1.31x. Seeds 11-40 miss on both: main 1.26x, "
         "branch 1.17x. M72's dated wages and rivals change the backed startups' games; the "
         "cause within them is not isolated",
+    ),
+    KnownMiss(
+        target="M24.T3",  # formulas 32.7 T3: blitzscale's top trait reckless or ruthless, >= 6/10
+        owner=BALANCE,  # M71: reopened in v8 (M68 closed it at 6 of 10)
+        # score: 6 less the count; known at M71's reading (1 of 10: 5.0)
+        worse_than=5.0,
+        reason="M71: blitzscale 1 of 10 (nightly 50582728617; main 6 of 10, nightly 50470449949): "
+        "the script's Reckless came from private down rounds raised after its IPO, which P20's fix "
+        "refuses; with only fundraising.listed_problem switched off the branch reads 6 of 10",
+    ),
+    KnownMiss(
+        target="M10.T2",  # formulas 20.5 T2: debt saves the founder >= 5 points of dilution
+        owner=BALANCE,  # M71: new in v8 (M68: seed luck at 4.92 points, no row; M71r-A met it)
+        # score: 5 less the points saved; known at M71's reading with M71r-A (+0.965: 4.035)
+        worse_than=4.035,
+        reason="M71: +0.97 points on M71 merged with M71r-A (local run of m10.run, seeds 1-10; "
+        "+1.9 before M71r-A, nightly 50582728617); main +5.4 (M71r-A). The equity script no "
+        "longer dilutes through private rounds after listing (P20's fix)",
+    ),
+    KnownMiss(
+        target="M10d.blitzscale",  # formulas 15.7 target 6: 0.5-1.5 staff a year to rivals
+        owner=BALANCE,  # M71: new in v8 (M71r-A read 0.55)
+        # score: distance outside the band; known at M71's reading (0.4235 a year: 0.0765)
+        worse_than=0.0765,
+        reason="M71: blitzscale 0.42 staff a year (nightly 50697252329, local run the same; main "
+        "0.55, M71r-A). Seed 5 alone moves (0.41 against 0.55): with only "
+        "fundraising.listed_problem switched off it reads 0.55, as main (P20's fix)",
     ),
     # M71r-A (review 12 ruling 1: "red by decision" ends): 27.5 target 5, red on main since M68
     # with no row. M10 T2 (+5.4 points) and M27 40.10 T1 (1.02x) are met on M71r-A's branch.

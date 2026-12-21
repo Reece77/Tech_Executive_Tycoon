@@ -307,21 +307,23 @@ def _report(
             price_before_cents=public.price_cents,
         ),
     )
+    guided_margin = g.margin_bp if g.by_player else g.consensus_margin_bp
     logs = [
         inbox_item(
             turn,
             cid,
-            "earnings_report",
+            # M71 (P21): with no guidance given, the quarter is judged against the consensus
+            "earnings_report" if g.by_player else "earnings_report_consensus",
             link_kind="finance",
             result=result,
             actual_cents=actual,
-            guided_cents=g.revenue_cents,
+            guided_cents=g.revenue_cents if g.by_player else g.consensus_revenue_cents,
             surprise=f"{s:+.1%}",
             margin=f"{margin / pf.PCT:.1f}%",
-            guided_margin=f"{g.margin_bp / pf.PCT:.1f}%",
+            guided_margin=f"{guided_margin / pf.PCT:.1f}%",
         )
     ]
-    if result == "miss":
+    if result == "miss" and g.by_player:  # M71 (P21): only guidance the company gave can be missed
         state = ipo.queue_public(state, cid, EARNINGS_MISS, turn + 1)
     words = {"beat": "a beat", "inline": "in line", "miss": "a miss"}[result]
     state = queue_moment(state, cid, "earnings", {"result": words})  # M14b (29.1)

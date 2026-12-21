@@ -405,6 +405,8 @@ def candidates(
                     in_war(state, product.id, seg_key),
                     balance,
                 )
+            elif in_war(state, product.id, seg_key):  # M71: a scripted war (tutorial ch. 3)
+                rise = 0.0  # 67.4: no rise during a price war, for a rival without an archetype
             out += [
                 Candidate("price_cut", cut, product.id, seg_key),
                 Candidate("price_rise", rise, product.id, seg_key),

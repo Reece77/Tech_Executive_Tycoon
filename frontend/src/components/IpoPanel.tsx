@@ -242,7 +242,11 @@ export function Offering({ ipo }: { ipo: Ipo }) {
           ? `${formatShares(ipo.new_shares)}${ipo.share_sold_pct !== null ? ` (${pctText(ipo.share_sold_pct)})` : ''}`
           : 'set on the roadshow'}
       </Row>
-      <Row label="Shares after listing">{formatShares(ipo.shares_after)}</Row>
+      <Row label="Shares after listing">
+        <span data-testid="ipo-shares-after">
+          {formatShares(ipo.issued_after)} issued · {formatShares(ipo.shares_after)} fully diluted
+        </span>
+      </Row>
       <Row label={<Term term="public.market_cap">Implied market cap{atPrice}</Term>}>
         {ipo.implied_cap_cents > 0 ? formatMoneyShort(ipo.implied_cap_cents) : 'set at pricing'}
       </Row>

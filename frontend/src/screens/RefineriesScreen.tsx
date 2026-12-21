@@ -17,7 +17,14 @@ import {
   type Refineries,
   type RefiningAction,
 } from '../hooks/refining';
-import { formatCount, formatMoney, formatMoneyWhole, formatPercent } from '../lib/format';
+import {
+  formatCount,
+  formatMoney,
+  formatMoneyWhole,
+  formatPercent,
+  formatQuantity,
+  formatRatio,
+} from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 const plantHelper = createColumnHelper<GameTableFeatures, Plant>();
@@ -26,11 +33,6 @@ const dealHelper = createColumnHelper<GameTableFeatures, Refineries['deals'][num
 /** A share to one decimal place, or a dash when the API sends none. */
 const share = (v: number | null | undefined) =>
   v === null || v === undefined ? '—' : formatPercent(v, 1);
-/** A quantity: whole above 100, otherwise up to two decimal places without trailing zeros. */
-const qty = (v: number) => (v >= 100 ? formatCount(v) : trimZeros(formatCount(v, 2)));
-const trimZeros = (text: string) => text.replace(/\.?0+$/, '');
-/** A power index the API sends as a multiple: "×1.50". */
-const index = (v: number) => `×${formatCount(v, 2)}`;
 
 /** Refineries (M20, formulas.md 36): each plant's inputs, outputs, yield, power cost and unit
  * cost against market; building, staffing and contracts; power by region; own supply. */
@@ -72,7 +74,7 @@ function Body({ saveId, x }: { saveId: string; x: Refineries }) {
         <Panel title="Power by region" testId="power-panel">
           <dl className="tst-facts" style={{ fontSize: 13, margin: 0 }}>
             {x.power.map((r) => (
-              <Fact key={r.region} label={r.label} value={index(r.index)} narrow />
+              <Fact key={r.region} label={r.label} value={formatRatio(r.index)} narrow />
             ))}
           </dl>
         </Panel>
@@ -117,14 +119,14 @@ function Body({ saveId, x }: { saveId: string; x: Refineries }) {
           <ul style={{ fontSize: 13, margin: 0, paddingLeft: 18 }}>
             {x.supply.map((s, i) => (
               <li key={i} data-testid="supply-row">
-                {qty(s.volume)} {s.good_label} from {s.seller} to {s.buyer}
+                {formatQuantity(s.volume)} {s.good_label} from {s.seller} to {s.buyer}
                 {s.product ? ` (${s.product})` : ''} at {formatMoney(Math.round(s.unit_cents))}{' '}
                 against {formatMoney(Math.round(s.market_cents))} at market;{' '}
                 <span
-                  title={`Of the ${qty(s.volume)} ${s.unit} supplied, what ${s.buyer} put to use this month; the rest waits for next month.`}
+                  title={`Of the ${formatQuantity(s.volume)} ${s.unit} supplied, what ${s.buyer} put to use this month; the rest waits for next month.`}
                   data-testid="supply-used"
                 >
-                  used {qty(s.taken)} {s.unit}
+                  used {formatQuantity(s.taken)} {s.unit}
                 </span>
               </li>
             ))}
@@ -154,7 +156,7 @@ function PlantsTable({ plants, onSelect }: { plants: Plant[]; onSelect: (id: num
           header: 'Output',
           cell: ({ row }) =>
             row.original.month
-              ? `${qty(row.original.month.made)} ${row.original.output_unit}`
+              ? `${formatQuantity(row.original.month.made)} ${row.original.output_unit}`
               : '—',
         }),
         plantHelper.accessor((p) => p.month?.unit_cost_cents ?? 0, {
@@ -191,7 +193,7 @@ function PlantsTable({ plants, onSelect }: { plants: Plant[]; onSelect: (id: num
           header: 'Power',
           cell: ({ row }) =>
             row.original.month
-              ? `${formatMoneyWhole(row.original.month.power_cents)} ${index(row.original.month.power_index)}`
+              ? `${formatMoneyWhole(row.original.month.power_cents)} ${formatRatio(row.original.month.power_index)}`
               : '—',
         }),
       ]),
@@ -292,17 +294,17 @@ function PlantPanel({
           <>
             <Fact
               label="Latest month"
-              value={`${qty(m.made)} ${p.output_unit} of ${qty(m.possible)} possible`}
+              value={`${formatQuantity(m.made)} ${p.output_unit} of ${formatQuantity(m.possible)} possible`}
               testId="plant-output"
             />
             <Fact
               label="Inputs"
-              value={`group ${qty(m.input_group)}, contracts ${qty(m.input_contract)}, spot ${qty(m.input_spot)}${m.input_short > 0 ? `, short ${qty(m.input_short)}` : ''}; ${formatMoneyWhole(m.input_cents)}`}
+              value={`group ${formatQuantity(m.input_group)}, contracts ${formatQuantity(m.input_contract)}, spot ${formatQuantity(m.input_spot)}${m.input_short > 0 ? `, short ${formatQuantity(m.input_short)}` : ''}; ${formatMoneyWhole(m.input_cents)}`}
               testId="plant-inputs"
             />
             <Fact
               label="Costs"
-              value={`power ${formatMoneyWhole(m.power_cents)} (${index(m.power_index)}), other ${formatMoneyWhole(m.other_cents)}, fixed ${formatMoneyWhole(m.fixed_cents)}, depreciation ${formatMoneyWhole(m.depreciation_cents)}, staff ${formatMoneyWhole(m.staff_cents)}`}
+              value={`power ${formatMoneyWhole(m.power_cents)} (${formatRatio(m.power_index)}), other ${formatMoneyWhole(m.other_cents)}, fixed ${formatMoneyWhole(m.fixed_cents)}, depreciation ${formatMoneyWhole(m.depreciation_cents)}, staff ${formatMoneyWhole(m.staff_cents)}`}
             />
             <Fact
               label="Unit cost"
@@ -312,7 +314,7 @@ function PlantPanel({
             />
             <Fact
               label="Output to"
-              value={`group ${qty(m.to_group)}, contracts ${qty(m.to_contract)}, spot ${qty(m.to_spot)}; revenue ${formatMoneyWhole(m.revenue_cents)}`}
+              value={`group ${formatQuantity(m.to_group)}, contracts ${formatQuantity(m.to_contract)}, spot ${formatQuantity(m.to_spot)}; revenue ${formatMoneyWhole(m.revenue_cents)}`}
               testId="plant-outputs"
             />
           </>
@@ -417,7 +419,7 @@ function BuildPanel({
           />
           <Fact
             label="Of which power"
-            value={`${formatMoney(Math.round(q.power_cents))} at ${index(q.power_index)}; input ${formatMoney(Math.round(q.input_cents))}`}
+            value={`${formatMoney(Math.round(q.power_cents))} at ${formatRatio(q.power_index)}; input ${formatMoney(Math.round(q.input_cents))}`}
             testId="quote-power"
           />
         </dl>
@@ -434,7 +436,7 @@ function DealsTable({ deals }: { deals: Refineries['deals'] }) {
         dealHelper.accessor('good_label', { header: 'Good' }),
         dealHelper.accessor('monthly_volume', {
           header: 'A month',
-          cell: ({ row }) => `${qty(row.original.monthly_volume)} ${row.original.unit}`,
+          cell: ({ row }) => `${formatQuantity(row.original.monthly_volume)} ${row.original.unit}`,
         }),
         dealHelper.accessor('price_cents', {
           header: 'Price',

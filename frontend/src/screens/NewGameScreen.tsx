@@ -16,6 +16,7 @@ import { PageLayout } from '../components/PageLayout';
 import { TutorialStart, WayIn, type Way } from './onboarding/WayIn';
 import type { HelpLevel } from '../hooks/tutorial';
 import { ModePicker, type ModeChoice } from '../components/ModePicker';
+import { startButtonLabel, startYearOf } from '../lib/newgame';
 import { useMods } from '../hooks/mods';
 import { LoadError, Loading } from '../components/ScreenState';
 import {
@@ -761,7 +762,7 @@ function SetupForm({
           loading={create.isPending}
           data-testid="start-game"
         >
-          Start in January 2010
+          {startButtonLabel(startYearOf(mode, startYear, meta.historical ?? []))}
         </Button>
       </div>
     </form>

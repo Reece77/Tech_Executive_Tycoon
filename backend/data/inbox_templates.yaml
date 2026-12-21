@@ -198,6 +198,9 @@ templates:
   earnings_report: # M13 (25.4): a quarter's results against guidance
     title: "Quarterly results: a {result}"
     body: "Revenue came in at {actual_cents} against guidance of {guided_cents} ({surprise}); operating margin {margin} against {guided_margin} guided."
+  earnings_report_consensus: # M71 (P21): a quarter's results when the company gave no guidance
+    title: "Quarterly results: no guidance given, a {result} against the consensus"
+    body: "Revenue came in at {actual_cents} against the analysts' consensus of {guided_cents} ({surprise}); operating margin {margin} against {guided_margin} expected. You gave no guidance this quarter."
   guidance_set: # M13 (25.4)
     title: "Guidance for the quarter"
     body: "You guided revenue of {revenue_cents} and an operating margin of {margin} for the quarter; the consensus was {consensus_cents}."

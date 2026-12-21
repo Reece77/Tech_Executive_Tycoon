@@ -20,7 +20,7 @@ import { Term } from '../../components/Term';
 import { usePublic, usePublicAction, type GuidanceRow, type Stock } from '../../hooks/api';
 import { formatMoney, formatMoneyShort, formatSignedPct } from '../../lib/format';
 import { formatShares } from '../../lib/finance';
-import { pctText } from '../../lib/public';
+import { guidanceResultText, pctText } from '../../lib/public';
 import { type GameTableFeatures } from '../../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, GuidanceRow>();
@@ -32,7 +32,6 @@ const MARK_COLOR: Record<string, string> = {
   miss: 'var(--tst-warn)',
   inline: 'var(--tst-muted)',
 };
-const RESULT_TEXT: Record<string, string> = { beat: 'Beat', miss: 'Miss', inline: 'In line' };
 const EFFECT_COLOR: Record<string, string> = {
   lifts: 'var(--tst-good)',
   'weighs on': 'var(--tst-warn)',
@@ -311,9 +310,9 @@ export function GuidanceTable({ rows }: { rows: GuidanceRow[] }) {
               <span
                 data-testid="guidance-result"
                 data-result={r.result}
-                style={{ color: MARK_COLOR[r.result] }}
+                style={{ color: r.by_player ? MARK_COLOR[r.result] : 'var(--tst-text-2)' }}
               >
-                {RESULT_TEXT[r.result] ?? r.result}
+                {guidanceResultText(r.result, r.by_player)}
                 {r.price_before_cents !== null && r.price_after_cents !== null && (
                   <span className="tst-num" style={{ display: 'block', fontSize: 12 }}>
                     {formatMoney(r.price_before_cents)} → {formatMoney(r.price_after_cents)}
@@ -498,7 +497,7 @@ function Capital({ saveId, stock }: { saveId: string; stock: Stock }) {
             description={
               c.dividend_declared_cents > 0
                 ? `Declared: ${formatMoney(c.dividend_declared_cents)} a share, paid at month end`
-                : `Paid at month end on ${formatShares(c.shares_outstanding)} shares`
+                : `Paid at month end on ${formatShares(c.shares_outstanding)} issued shares (not the option pool or unexercised options)`
             }
             inputWrapperOrder={['label', 'input', 'description', 'error']}
             prefix="$"

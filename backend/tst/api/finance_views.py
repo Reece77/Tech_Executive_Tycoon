@@ -74,6 +74,7 @@ from tst.sim.finance.consolidation import consolidated_lines
 from tst.sim.finance.fundraising import (
     arr_cents,
     base_value,
+    listed_problem,
     next_series,
     plan_close,
     safe_fraction,
@@ -503,8 +504,9 @@ def _round_out(state: GameState, rnd: FundingRound, data: LoadedData) -> RoundOu
 
 def rounds_out(state: GameState, data: LoadedData) -> RoundsOut:
     company = state.player.id
-    series = next_series(state, company)
-    problem = (
+    listed = listed_problem(state, company)  # M71 (playtest 7 bug 20): none after listing
+    series = None if listed else next_series(state, company)
+    problem = listed or (
         series_problem(state, company, series or "", data.balance)
         if series
         else ("there is no round after Series B until v2")
@@ -564,7 +566,8 @@ def safes_out(state: GameState, cash_cents: Cents, data: LoadedData) -> SafesOut
         min_cents=sb.min_cents,
         max_cents=sb.max_cents,
         open=any(s.status == "pending" for s in safes),
-        blocked=SAFE_BLOCKED if open_round(state, company) is not None else None,
+        blocked=listed_problem(state, company)
+        or (SAFE_BLOCKED if open_round(state, company) is not None else None),
         energy_cost=energy_cost("raise_safe", data.balance),
     )
 

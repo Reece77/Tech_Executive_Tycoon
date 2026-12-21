@@ -13,7 +13,16 @@ from tst.sim.state import GameState
 MAX_MONTHS: Final = 12  # tunable-exempt: 30.5 defines the loop's limit as a year
 
 type StopReason = Literal[
-    "game_over", "critical_event", "event", "pitch", "proposal", "promise", "deal", "months"
+    "game_over",
+    "critical_event",
+    "event",
+    "pitch",
+    "proposal",
+    "promise",
+    "deal",
+    "offer",
+    "warning",
+    "months",
 ]
 
 LABELS: Final[dict[str, str]] = {
@@ -24,13 +33,19 @@ LABELS: Final[dict[str, str]] = {
     "proposal": "an executive's proposal waits for you",
     "promise": "a promise comes due",
     "deal": "a deal waits for your decision",
+    "offer": "an offer waits for your answer before it lapses",
+    "warning": "something started that needs your attention",  # the alert's words replace it
     "months": "a year has passed",
 }
 
 
-def needs_player(state: GameState, balance: Balance | None = None) -> StopReason | None:
+def needs_player(
+    state: GameState, balance: Balance | None = None, *, arrived_since: int | None = None
+) -> StopReason | None:
     """The first thing that needs the player now, or None. With `balance`, a standard
-    campaign at its end (M37, 52.1) is over too."""
+    campaign at its end (M37, 52.1) is over too. M71 (P1): with `balance`, an open offer
+    that lapses at the next Continue stops the loop, and so does one that arrived in a month
+    the loop played (`arrived_since`: the month it started on)."""
     if state.save_meta.game_state != "active":
         return "game_over"
     if balance is not None:
@@ -55,4 +70,12 @@ def needs_player(state: GameState, balance: Balance | None = None) -> StopReason
         return "promise"
     if any(d.acquirer_id == cid and d.status == "blocked" for d in state.deals):
         return "deal"  # a remedy to accept or a deal to abandon (28.4)
+    if balance is not None:
+        from tst.sim.offers import open_offers
+
+        for offer in open_offers(state, balance):
+            if offer.lapses_now(state.turn) or (
+                arrived_since is not None and offer.arrived_turn >= arrived_since
+            ):
+                return "offer"
     return None

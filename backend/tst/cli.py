@@ -280,12 +280,13 @@ def advance(
         try:
             path = repository.existing_save_path(settings.resolved_save_dir(), save)
             data = _save_data(settings, path, data)  # M25: its mod, if any
-            played, why = repository.continue_until(path, data)
+            out = repository.continue_until_detail(path, data)
         except SimError as exc:
             raise _fail(exc.message) from exc
         with repository.read_session(path) as session:
             now = repository.read_state(session).turn
-        typer.echo(f"Played {played} month(s); now {format_turn(now)}. Stopped: {LABELS[why]}.")
+        why = (out.detail or LABELS[out.reason]).rstrip(".")
+        typer.echo(f"Played {out.months_played} month(s); now {format_turn(now)}. Stopped: {why}.")
         return
     try:
         path = repository.existing_save_path(settings.resolved_save_dir(), save)
@@ -335,7 +336,7 @@ def holiday(
         raise _fail(exc.message) from exc
     typer.echo(
         f"Holiday: {result.months_played} month(s), now {format_turn(result.end.turn)};"
-        f" stopped because {hol.REASON_TEXT[result.reason]}"
+        f" stopped because {hol.reason_text(result.reason, result.detail)}"
     )
     with repository.open_session(path) as session:
         item = session.get(InboxItemRow, result.summary_item_id)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Final
 
+from tst.api.labels import status_label
 from tst.api.schemas.regulation import (
     CaseOut,
     DesignationOut,
@@ -296,6 +297,7 @@ def _orders(state: GameState, data: LoadedData) -> list[OrderOut]:
             ordered=format_turn(o.ordered_turn),
             deadline=format_turn(o.deadline_turn),
             status=o.status,
+            status_label=status_label(o.status),
             warned_from=format_turn(o.warned_from),
             can_sell=o.status == "open" and structural.buyer_of(state, o) is not None,
             can_spin_off=o.status == "open" and structural.can_spin_off(state, o),

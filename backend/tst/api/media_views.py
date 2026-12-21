@@ -19,6 +19,7 @@ from tst.api.schemas.media import (
     GamesOut,
     GameTitleOut,
     LawOut,
+    LeadActionOut,
     LeadOfferOut,
     LeadOut,
     MediaLicenceOut,
@@ -46,6 +47,9 @@ from tst.sim.products.models import Product
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
+PCT = 100  # tunable-exempt: a fraction as a percent
+CUT_KEEP, CUT_OF = 4, 5  # tunable-exempt: the Cut 20% button's step (a UI shortcut, not a rule)
+
 
 def _person_name(state: GameState, person_id: int | None) -> str | None:
     if person_id is None:
@@ -65,6 +69,7 @@ def title_out(t: Title, state: GameState) -> TitleOut:
         stage=t.stage,
         budget_cents=t.budget_cents,
         spent_cents=t.spent_cents,
+        cut_to_cents=max(t.spent_cents, t.budget_cents * CUT_KEEP // CUT_OF),
         book_cents=t.book_cents,
         amortised_cents=t.amortised_cents,
         written_off_cents=t.written_off_cents,
@@ -174,7 +179,34 @@ def _studio(state: GameState, data: LoadedData) -> StudioOut:
         kinds=kinds,
         strikes=[d.region(r).label for r in talent.strikes_now(state, d)],
         deal_years=[int(tb.deal_years.lo), int(tb.deal_years.hi)],
+        lead_actions=lead_actions(b),
     )
+
+
+EGO_TYPICAL = 10.0  # tunable-exempt: the attribute scale's middle, an average ego
+
+
+def lead_actions(b: Balance) -> list[LeadActionOut]:
+    """M71 (playtest 7 bug 23): an action's morale cost is its base x ego / 20 (65.6), so over
+    egos 1-20 it runs from base / 20 to base; the lead's own ego stays hidden."""
+    tb = b.media.talent
+    out = []
+    for key, base in (
+        ("overrule", tb.overrule_morale),
+        ("cut", tb.cut_morale),
+        ("move", tb.move_morale),
+    ):
+        out.append(
+            LeadActionOut(
+                key=key,
+                morale_min=round(base / talent.EGO_SCALE, 1),
+                morale_typical=round(base * EGO_TYPICAL / talent.EGO_SCALE, 1),
+                morale_max=base,
+                reach_pct=round(tb.overrule_reach * PCT, 1) if key == "overrule" else 0.0,
+                walk_below=tb.walk_morale,
+            )
+        )
+    return out
 
 
 def _regions(
@@ -222,6 +254,16 @@ def _service(state: GameState, p: Product, data: LoadedData) -> MediaServiceOut:
         content_cents=last.content_cents if last is not None else 0,
         cash_cents=last.cash_cents if last is not None else 0,
         paid_back=format_turn(pb) if pb is not None else None,
+        # M71 (playtest 7 bug 24): what feeds engagement, so a 0.00 explains itself
+        own_titles=len(streaming.own_titles(state, p)) if p.category == b.media.streaming else 0,
+        licensed_titles=sum(
+            1
+            for t in state.media.titles
+            if t.company_id == p.company_id
+            and t.stage == "released"
+            and t.window != titles.OWN
+            and t.kind != titles.GAME
+        ),
         months=[
             ServiceMonthOut(
                 month=format_turn(m.turn),
@@ -382,6 +424,7 @@ def media_out(state: GameState, data: LoadedData) -> MediaScreenOut:
                 kinds=[],
                 strikes=[],
                 deal_years=[],
+                lead_actions=[],
             ),
             streaming=StreamingOut(
                 services=[],

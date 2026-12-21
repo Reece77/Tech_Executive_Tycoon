@@ -65,6 +65,10 @@ test('(b) overrule a lead and see the morale warning', async ({ page }) => {
   tool('media', save);
   await signAndGreenlight(page, save);
   await page.getByTestId('slate-row').first().locator('[data-testid^="overrule-"]').click();
+  // M71 (playtest 7 bug 23): a confirmation that says what the overrule costs the lead
+  await expect(page.getByTestId('overrule-effect')).toContainText('morale');
+  await expect(page.getByTestId('overrule-effect')).toContainText('average ego');
+  await page.getByTestId('overrule-confirm-button').click();
   await expect(page.getByTestId('slate-row').first()).toContainText('1');
   await page.goto(`/game/${save}/inbox`);
   await expect(

@@ -45,7 +45,7 @@ def test_team_strength_names_both_lines(loaded: LoadedData) -> None:
     nobody = team_strength(product, _team(), SCOPE, loaded.balance)
     assert nobody is not None and nobody.text.startswith(f"Nobody is working on {product.name}")
     fine = team_strength(product, _team(2.0, 2.0), SCOPE, loaded.balance)
-    assert fine is not None and fine.text.endswith("About 1 more builder reach full speed.")
+    assert fine is not None and fine.text.endswith("Add about 1 more builder to reach full speed.")
 
 
 def test_the_two_slipping_messages(loaded: LoadedData) -> None:

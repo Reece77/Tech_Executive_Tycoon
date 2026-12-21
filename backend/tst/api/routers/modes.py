@@ -37,13 +37,13 @@ def continue_until(save_id: str, settings: SettingsDep, data: DataDep) -> Contin
     from tst.sim.modes.continue_until import LABELS
 
     path = _path(settings, save_id)
-    played, why = repository.continue_until(path, data)
+    out = repository.continue_until_detail(path, data)
     with repository.read_session(path) as session:
         turn = repository.read_state(session).turn
     return ContinueUntilOut(
-        months_played=played,
-        stopped_for=why,
-        stopped_label=LABELS[why],
+        months_played=out.months_played,
+        stopped_for=out.reason,
+        stopped_label=out.detail or LABELS[out.reason],
         turn=turn,
         date_label=format_turn(turn),
     )

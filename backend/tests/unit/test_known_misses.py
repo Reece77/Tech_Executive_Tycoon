@@ -63,7 +63,7 @@ def test_the_list_after_m46() -> None:
         "M17.T5",  # germanium 6 of 10
         "M19.T1",  # a 10.9% median IRR
         "M21.T3",  # 12.4% at 80% use on seed 3
-        # M24.T3: closed by M68 (blitzscale 6 of 10), reopened by M72 at 4 (test_m72_rows)
+        # M24.T3: closed by M68 (blitzscale 6 of 10), reopened by M71 (test_m71_rows)
         "M46.listed_capital",  # a 7.0% lift
     ):
         assert known_miss(closed) is None
@@ -381,8 +381,8 @@ def test_m67_rows() -> None:
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
         assert verdict(Reading(target, False, reading)) == "known", target
         assert verdict(Reading(target, False, bound + 0.01)) == "fail", target
-    # M68 closed V1.30, V5.T1.cloud_first, M13b.T3 and M17.T3: any miss fails (M68 closed
-    # M24.T3 too; M72 reopened it, test_m72_rows)
+    # M68 closed V1.30, V5.T1.cloud_first, M13b.T3, M17.T3 and M24.T3: any miss fails (M71
+    # reopened M24.T3: test_m71_rows)
     for target, score in (
         ("V1.30", 1.0),
         ("V5.T1.cloud_first", 0.46),
@@ -396,7 +396,8 @@ def test_m67_rows() -> None:
 def test_m72_rows() -> None:
     """M72: M50b's and M50c's printed targets, red on main too, and the misses after M72's
     wage index and dated world (Reece: index all, re-tune, record what misses), each owned by
-    v8 and bounded at M72's reading: a reading beyond it, or an unmeasurable one, fails."""
+    v8 and bounded at M72's reading: a reading beyond it, or an unmeasurable one, fails. M24.T3
+    is M71's row (test_m71_rows), which M72's reading (4 of 10) is within."""
     from math import inf
 
     from tst.balance.known_misses import Reading
@@ -407,7 +408,6 @@ def test_m72_rows() -> None:
         ("M50c.T1.rivals_2008", 0.113),  # 1.413x (0.7-1.3x)
         ("M50c.T3", 5.0),  # 1 of 10 listers fail (>= 6)
         ("M70.T2", 0.066),  # 23% of 47 months (>= 30%)
-        ("M24.T3", 2.0),  # blitzscale 4 of 10 (>= 6)
         ("M26.T2", 0.371),  # known founders' survival 0.93x blind (>= 1.3x)
     ):
         row = known_miss(target)
@@ -421,8 +421,8 @@ def test_m71r_a_rows() -> None:
     """Review 12 ruling 1: M13b.T5, red on main since M68 with no row, bounded at its reading
     (6 of 10 on the branch and on main); E2's event morale at the branch's worst seed (seed
     variance: 1 of 30 seeds out on main and on the branch); M27 40.10 T1 at its reading (1.228x,
-    inside main's 1.356x); M10 T2 is read as a row and met on the branch, with no known miss, so
-    a miss fails."""
+    inside main's 1.356x); M10 T2 is read as a row and was met on M71r-A's branch, with no known
+    miss (M71's P20 fix then gave it one: test_m71_rows)."""
     from tst.balance.known_misses import Reading
 
     assert known_miss("M13b.T5").owner == "v8"  # type: ignore[union-attr]
@@ -433,8 +433,7 @@ def test_m71r_a_rows() -> None:
     assert known_miss("M27.T1").owner == "v8"  # type: ignore[union-attr]
     assert verdict(Reading("M27.T1", False, 0.0277)) == "known"
     assert verdict(Reading("M27.T1", False, 0.0278)) == "fail"
-    assert known_miss("M10.T2") is None
-    assert verdict(Reading("M10.T2", False, 0.001)) == "fail"
+    # M71 (P20, Reece 2026-12-20) gave M10 T2 a row at its reading once merged: test_m71_rows
 
 
 def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:
@@ -448,3 +447,20 @@ def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:
         make = next(i for i, s in enumerate(steps) if "make check" in str(s.get("run", "")))
         fetch = next(i for i, s in enumerate(steps) if "refs/tags/" in str(s.get("run", "")))
         assert fetch < make, (name, job)
+
+
+def test_m71_rows() -> None:
+    """M71 (Reece, 2026-12-20): P20's fix (no private round or SAFE once listed) took away the
+    scripts' post-IPO down rounds; M24.T3 reopened, M10.T2 and M10d.blitzscale new, owned by v8
+    and bounded at M71's readings."""
+    from tst.balance.known_misses import Reading
+
+    for target, reading, bound in (
+        ("M24.T3", 5.0, 5.0),  # blitzscale 1 of 10 (main 6)
+        ("M10.T2", 4.035, 4.035),  # debt saves +0.965 points with M71r-A (main +5.4)
+        ("M10d.blitzscale", 0.5 - 0.4235294117647059, 0.0765),  # 0.42 a year (main 0.55)
+    ):
+        row = known_miss(target)
+        assert row is not None and row.owner == "v8" and row.worse_than == bound, target
+        assert verdict(Reading(target, False, reading)) == "known", target
+        assert verdict(Reading(target, False, bound + 0.01)) == "fail", target

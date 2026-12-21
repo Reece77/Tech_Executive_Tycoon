@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { continueMonth } from './helpers.ts';
+import { answerBlocking, continueMonth } from './helpers.ts';
 
 // M13 flows: (a) take a company public through the IPO chain and see the Stock tab; (b) miss
 // guidance and see the price and the board react; (c) appoint a CEO, Holiday a year, and see
@@ -90,7 +90,7 @@ test('(b) miss guidance and see the price and board react', async ({ page }) => 
 });
 
 test("(c) appoint a CEO, Holiday a year, and see the CEO's decisions", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const save = `m13-ceo-${STAMP}`;
   fixture('listed', save);
   await page.goto(`/game/${save}/org`);
@@ -102,14 +102,33 @@ test("(c) appoint a CEO, Holiday a year, and see the CEO's decisions", async ({ 
   await expect(seat.getByTestId('ceo-name')).toBeVisible();
   await expect(seat).toContainText('You are Chair');
 
-  await page.keyboard.press('h');
-  const dialog = page.getByRole('dialog', { name: 'Go on holiday' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByTestId('holiday-months').fill('12');
-  await dialog.getByText('Critical only').click();
-  await dialog.getByTestId('holiday-start').click();
-  const done = page.getByTestId('holiday-done');
-  await expect(done).toContainText('Back from holiday after 12 months', { timeout: 150_000 });
+  // A year away. M71 (formulas 42.7): a holiday stops when a warning starts while away (here the
+  // CEO leaves a product without a team) and says why; the player goes again for the rest.
+  let away = 0;
+  // A leg that stops for a critical event leaves it to answer first, as continueMonth does;
+  // answering reloads the page, so wait for the game to load (Continue enabled) before H, and
+  // tell each leg's strip by its own summary link (a reload shows the last one again).
+  let last: string | null = null;
+  for (let leg = 0; leg < 4 && away < 12; leg++) {
+    await answerBlocking(page);
+    await expect(page.getByTestId('continue')).toBeEnabled();
+    await page.keyboard.press('h');
+    const dialog = page.getByRole('dialog', { name: 'Go on holiday' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByTestId('holiday-months').fill(String(12 - away));
+    await dialog.getByText('Critical only').click();
+    await dialog.getByTestId('holiday-start').click();
+    const done = page.getByTestId('holiday-done');
+    const link = done.getByTestId('holiday-summary-link');
+    await expect(done).toContainText('Back from holiday after', { timeout: 150_000 });
+    if (last !== null) await expect(link).not.toHaveAttribute('href', last, { timeout: 150_000 });
+    last = await link.getAttribute('href');
+    const text = (await done.textContent()) ?? '';
+    away += Number(/after (\d+) months?/.exec(text)?.[1] ?? '12');
+    if (away < 12) await expect(done).toContainText('stopped because');
+    await done.getByRole('button', { name: 'Dismiss' }).click();
+  }
+  expect(away).toBe(12);
 
   await page.goto(`/game/${save}/org`);
   await expect(seat.getByTestId('ceo-name')).toBeVisible();

@@ -174,6 +174,7 @@ INBOX_CATEGORY: dict[str, str] = {
     "ipo_listed": "finance",
     "ipo_pulled": "finance",
     "earnings_report": "finance",
+    "earnings_report_consensus": "finance",  # M71 (P21)
     "dividend_paid": "finance",
     "buyback_done": "finance",
     "secondary_done": "finance",

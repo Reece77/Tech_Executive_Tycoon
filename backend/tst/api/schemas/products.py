@@ -66,6 +66,10 @@ class CategoryOut(BaseModel):
     segments: list[CategorySegmentOut]
     note: str | None = Field(default=None, description="e.g. compute costs follow the market (M8)")
     launch_quality: float | None = Field(default=None, description="Quality a launch needs (M8)")
+    opens: str | None = Field(
+        default=None,
+        description="Not yet open: when its history era arrives (M71); it can't be started",
+    )
     capacity_market: bool = Field(
         default=False,
         description="Sells spare data-centre capacity; not a product to create (M12a)",
@@ -223,6 +227,8 @@ class RegionalPriceOut(BaseModel):
 class LaunchReadinessOut(BaseModel):
     ready: bool
     missing: list[str] = Field(description="What still stands between it and launch")
+    quality_needed: float = Field(description="Quality a launch needs: the one threshold (M71)")
+    feature_needed: float = Field(description="Feature score a launch needs (M71)")
 
 
 class ProductOut(BaseModel):

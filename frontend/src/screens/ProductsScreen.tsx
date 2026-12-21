@@ -346,7 +346,8 @@ function NewProductDialog({
   const list = (categories.data ?? []).filter((c) => !c.capacity_market && !c.assembly_market); // M12a, M12b
   const category: Category | undefined = list.find((c) => c.key === categoryKey) ?? list[0];
   const cost = meta.energy_costs.create_product;
-  const ready = name.trim() !== '' && chosen.length > 0 && category !== undefined;
+  const ready =
+    name.trim() !== '' && chosen.length > 0 && category !== undefined && !category.opens; // M71: era
 
   const submit = () => {
     if (!category) return;
@@ -386,7 +387,10 @@ function NewProductDialog({
           <NativeSelect
             label="Category"
             value={category?.key ?? ''}
-            data={list.map((c) => ({ value: c.key, label: c.label }))}
+            data={list.map((c) => ({
+              value: c.key,
+              label: c.opens ? `${c.label} (not open yet)` : c.label,
+            }))}
             onChange={(e) => {
               setCategoryKey(e.currentTarget.value);
               setChosen([]);
@@ -394,10 +398,14 @@ function NewProductDialog({
             data-testid="product-category"
           />
         </div>
-        {category && (category.note || category.launch_quality) && (
+        {category?.opens && (
+          <Alert color="yellow" title="Not open yet" data-testid="category-opens">
+            {category.label} opens with {category.opens}. You can start one then.
+          </Alert>
+        )}
+        {category?.note && (
           <p className="tst-muted" style={{ margin: 0, fontSize: 13 }} data-testid="category-note">
-            {category.note ? `${category.note}. ` : ''}
-            {category.launch_quality ? `Launch needs quality ${category.launch_quality}.` : ''}
+            {category.note}.
           </p>
         )}
         {category && (
@@ -466,11 +474,11 @@ function NewProductDialog({
             ))}
           </fieldset>
         )}
-        <p className="tst-muted" style={{ margin: 0, fontSize: 12 }}>
+        <p className="tst-muted" style={{ margin: 0, fontSize: 12 }} data-testid="launch-needs">
           It starts in development at quality {formatScore(meta.start_quality)} with no features.
           Assign a unit to build it from the product page; it can launch once quality reaches{' '}
-          {formatScore(meta.launch_min_quality)} and features {formatScore(meta.launch_min_feature)}
-          . You set prices before launch.
+          {formatScore(category?.launch_quality ?? meta.launch_min_quality)} and features{' '}
+          {formatScore(meta.launch_min_feature)}. You set prices before launch.
         </p>
         {create.error && (
           <Alert color="red" title="Could not create the product">

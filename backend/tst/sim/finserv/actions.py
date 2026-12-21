@@ -229,7 +229,14 @@ def partner_bank(
     _region(action.region, data)
     if not _has_line(state, company, (balance.finserv.banking_category,)):
         raise FinservRuleError("a partner bank holds a banking line's deposits: make one first")
-    if state.finserv.bank_in(company, action.region) is not None:
+    here = [
+        b
+        for b in state.finserv.banks
+        if b.company_id == company and b.region == action.region and b.status != "failed"
+    ]
+    # M71 (playtest 7 bug 15): a partner runs while a charter is decided, as Bank says; it ends
+    # when the charter comes (phase 9), as one taken before applying does
+    if any(b.status != "applying" for b in here):
         raise FinservRuleError("the company already has a bank or a partner there")
     state = spend_energy(
         state, action.actor_id, "partner_bank", balance, cost=balance.finserv.energy["partner"]
@@ -243,7 +250,10 @@ def partner_bank(
         applied_turn=state.turn,
         beta=bb.default_beta,
     )
-    state = state.evolve(finserv=replace(state.finserv, banks=(*state.finserv.banks, bank)))
+    # before an application in the region, so `bank_in` reads the live partner (as apply_charter
+    # orders a partner taken first)
+    rest = tuple(b for b in state.finserv.banks if b not in here)
+    state = state.evolve(finserv=replace(state.finserv, banks=(*rest, bank, *here)))
     log = inbox_item(state.turn, company, "bank_partner", region=data.region(action.region).label)
     return Outcome(state, (), (log,))
 

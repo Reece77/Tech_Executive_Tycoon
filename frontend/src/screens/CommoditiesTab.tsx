@@ -26,7 +26,13 @@ import {
   type CommodityPlan,
   type OfftakeBody,
 } from '../hooks/api';
-import { formatCount, formatMoney, formatPercent, formatSignedPercent } from '../lib/format';
+import {
+  formatCount,
+  formatMoney,
+  formatPercent,
+  formatQuantity,
+  formatSignedPercent,
+} from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 type Good = components['schemas']['CommodityOut'];
@@ -42,14 +48,6 @@ const planHelper = createColumnHelper<GameTableFeatures, CommodityPlan>();
 const share = (x: number) => formatPercent(x, 0);
 
 /** Up to `digits` places, trailing zeros dropped: 3.5 -> "3.5", 80000 -> "80,000". */
-function upTo(x: number, digits: number): string {
-  const text = formatCount(x, digits);
-  return digits > 0 ? text.replace(/\.?0+$/, '') : text;
-}
-
-function price(x: number): string {
-  return upTo(x, x < 100 ? 2 : 0);
-}
 
 /** The Market screen's Commodities tab (M17, formulas.md 33): prices to this month with their
  * history, power by region, your contracts and offtakes, and the suppliers. Display only: every
@@ -113,7 +111,8 @@ function GoodsTable({
           meta: { term: 'commodity.price' },
           cell: ({ row }) => (
             <span className="tst-num">
-              {price(row.original.price)} <span className="tst-muted">{row.original.unit}</span>
+              {formatQuantity(row.original.price)}{' '}
+              <span className="tst-muted">{row.original.unit}</span>
             </span>
           ),
         }),
@@ -146,7 +145,7 @@ function GoodsTable({
           meta: { term: 'commodity.use' },
           cell: ({ row }) => (
             <span className="tst-num">
-              {price(row.original.use_month)} {row.original.volume_unit}
+              {formatQuantity(row.original.use_month)} {row.original.volume_unit}
             </span>
           ),
         }),
@@ -172,9 +171,9 @@ function PriceChart({ good }: { good: Good }) {
   return (
     <Panel title={`${good.label}: price by month`} testId="commodity-chart">
       <p className="tst-muted" style={{ margin: 0, fontSize: 13 }} data-testid="commodity-peak">
-        <Term term="commodity.peak">Highest shown</Term>: {price(good.peak_price)} {good.unit} (
-        {good.peak_label}) · long-run level {price(good.long_run)} {good.unit} · largest producer{' '}
-        {good.top_country} {share(good.top_share)}
+        <Term term="commodity.peak">Highest shown</Term>: {formatQuantity(good.peak_price)}{' '}
+        {good.unit} ({good.peak_label}) · long-run level {formatQuantity(good.long_run)} {good.unit}{' '}
+        · largest producer {good.top_country} {share(good.top_share)}
       </p>
       <div role="img" aria-label={`${good.label} price by month`}>
         <ResponsiveContainer width="100%" height={180}>
@@ -190,11 +189,11 @@ function PriceChart({ good }: { good: Good }) {
               stroke="var(--tst-muted)"
               fontSize={11}
               fontFamily="var(--tst-font-mono)"
-              tickFormatter={(v: number) => price(v)}
+              tickFormatter={(v: number) => formatQuantity(v)}
               width={64}
             />
             <Tooltip
-              formatter={(v) => `${price(Number(v))} ${good.unit}`}
+              formatter={(v) => `${formatQuantity(Number(v))} ${good.unit}`}
               contentStyle={{
                 background: 'var(--tst-panel)',
                 border: '1px solid var(--tst-border)',
@@ -259,7 +258,7 @@ function DealsPanel({ saveId, deals }: { saveId: string; deals: Deal[] }) {
               </div>
               <div className="tst-muted" style={{ fontSize: 12 }}>
                 {row.original.signed} – {row.original.ends} · {row.original.status} ·{' '}
-                {price(row.original.volume_year)} a year
+                {formatQuantity(row.original.volume_year)} a year
               </div>
             </div>
           ),
@@ -269,8 +268,8 @@ function DealsPanel({ saveId, deals }: { saveId: string; deals: Deal[] }) {
           meta: { term: 'commodity.collar' },
           cell: ({ row }) => (
             <span className="tst-num">
-              {price(row.original.floor)}–{price(row.original.ceiling)}{' '}
-              <span className="tst-muted">pays {price(row.original.price_now)}</span>
+              {formatQuantity(row.original.floor)}–{formatQuantity(row.original.ceiling)}{' '}
+              <span className="tst-muted">pays {formatQuantity(row.original.price_now)}</span>
             </span>
           ),
         }),
@@ -425,9 +424,9 @@ function OfftakeForm({
       </div>
       {quote.data && (
         <p style={{ margin: 0, fontSize: 13 }} data-testid="offtake-quote-out">
-          <Term term="commodity.collar">Collar</Term> {price(quote.data.floor)}–
-          {price(quote.data.ceiling)} around {price(quote.data.price)} now; a year&apos;s volume{' '}
-          {formatMoney(quote.data.year_value_cents)}; prepaid{' '}
+          <Term term="commodity.collar">Collar</Term> {formatQuantity(quote.data.floor)}–
+          {formatQuantity(quote.data.ceiling)} around {formatQuantity(quote.data.price)} now; a
+          year&apos;s volume {formatMoney(quote.data.year_value_cents)}; prepaid{' '}
           {formatMoney(quote.data.prepaid_cents)}; take-or-pay {share(c.offtake_take_or_pay)} of
           each month&apos;s volume.
         </p>
@@ -474,7 +473,7 @@ function SuppliersTable({ saveId, suppliers }: { saveId: string; suppliers: Supp
             <span className="tst-num" title={row.original.revenue_note ?? undefined}>
               {row.original.revenue_2010_usd_m === null
                 ? '—'
-                : `$${price(row.original.revenue_2010_usd_m)}M`}
+                : `$${formatQuantity(row.original.revenue_2010_usd_m)}M`}
             </span>
           ),
         }),
@@ -494,7 +493,7 @@ function SuppliersTable({ saveId, suppliers }: { saveId: string; suppliers: Supp
 }
 
 function vol(x: number, unit: string): string {
-  return `${upTo(x, x < 10 ? 2 : 0)} ${unit}`;
+  return `${formatQuantity(x)} ${unit}`;
 }
 
 /** The planning view (M23c, playtest 5): each commodity's need over the next 12 months at

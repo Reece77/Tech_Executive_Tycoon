@@ -157,7 +157,8 @@ function Log({ n }: { n: Negotiation }) {
 function RangeLine({ n }: { n: Negotiation }) {
   return (
     <p style={{ margin: 0 }} data-testid="negotiation-range">
-      <Term term="negotiation.reservation">Their limit</Term> lies between{' '}
+      {/* M71 (playtest 7 bug 27): each range reads "X to Y", so not "between X to Y" */}
+      <Term term="negotiation.reservation">Their limit</Term> is somewhere from{' '}
       {n.ranges.map((r) => r.shown).join('; ')}{' '}
       <Explain metric="negotiation_range" entity={n.negotiation_id} label="the revealed range" />
     </p>

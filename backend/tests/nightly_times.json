@@ -275,6 +275,10 @@
   "s": 2400.0,
   "cpu": 9200.0
  },
+ "tests/balance/test_m71_tutorial.py::test_chapter_three_takes_at_least_18_months": {
+  "s": 240.0,
+  "cpu": 900.0
+ },
  "tests/balance/test_m8_balance.py::test_m8_target[blitz]": {
   "s": 677.74,
   "cpu": 2182.3

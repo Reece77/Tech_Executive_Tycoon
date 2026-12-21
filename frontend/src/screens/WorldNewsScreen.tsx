@@ -7,7 +7,6 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { CompanyLink } from '../components/CompanyLink';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { ScreenPage } from '../components/ScreenPage';
-import { formatMoneyShort } from '../lib/format';
 import {
   NEWS_PAGE,
   useWorldNews,
@@ -17,17 +16,6 @@ import {
 } from '../hooks/world';
 
 const FILTERS = ['company', 'region', 'good', 'kind'] as const;
-
-/** M66: the engine writes a deal's price to the cent ("$25,165,684.81"); the feed shows it in
- * the short money form ("$25.2M"), by reading the printed amount back as integer cents. Display
- * only: the amount itself is the engine's. */
-function wholeAmounts(message: string): string {
-  return message.replace(
-    /(-?)\$([\d,]+)\.(\d{2})\b/g,
-    (_m, sign: string, whole: string, cents: string) =>
-      formatMoneyShort(Number(`${sign}${whole.replace(/,/g, '')}${cents}`)),
-  );
-}
 
 export function WorldNewsScreen() {
   const { saveId = '' } = useParams();
@@ -134,7 +122,7 @@ export function WorldNewsBody({
           n.items.map((x) => (
             <div key={x.news_id} style={{ fontSize: 13, padding: '3px 0' }} data-testid="news-item">
               <span className="tst-muted">{x.date_label}</span>{' '}
-              <strong style={{ fontWeight: 600 }}>{x.kind_label}</strong> {wholeAmounts(x.message)}
+              <strong style={{ fontWeight: 600 }}>{x.kind_label}</strong> {x.message}
               {(x.company || x.other || x.good || x.region) && (
                 <span className="tst-muted" style={{ fontSize: 12 }}>
                   {' '}

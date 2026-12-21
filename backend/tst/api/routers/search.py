@@ -11,6 +11,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from tst.api.deps import DataDep, SettingsDep
+from tst.api.labels import news_text
 from tst.api.routers.game import _path
 from tst.api.routers.onboarding import palette
 from tst.api.routers.saves import ERRORS
@@ -25,7 +26,7 @@ router = APIRouter(prefix="/api/saves/{save_id}", tags=["search"])
 
 SEARCH_LIMIT = 20  # results a page by default (a display count, not a game value)
 SEARCH_LIMIT_MAX = 50
-KIND_ORDER = {"person": 0, "product": 1, "facility": 2, "rival": 3, "news": 4}
+KIND_ORDER = {"person": 0, "product": 1, "facility": 2, "rival": 3, "rival_product": 4, "news": 5}
 
 
 def index(state: GameState, data: LoadedData) -> list[GlobalSearchResultOut]:
@@ -42,7 +43,7 @@ def index(state: GameState, data: LoadedData) -> list[GlobalSearchResultOut]:
             GlobalSearchResultOut(
                 kind="news",
                 id=n.id,
-                label=n.message,
+                label=news_text(n.message),  # M71 (review 12 A53): as the feed shows it
                 detail=f"{format_turn(n.turn)} · {KIND_LABELS.get(n.kind, n.kind)}",
                 path=where,
             )

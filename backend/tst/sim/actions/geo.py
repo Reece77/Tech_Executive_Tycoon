@@ -8,6 +8,7 @@ from typing import Literal
 
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.actions.org import active_unit
+from tst.sim.actions.products import LaunchProduct, launch_problems, launch_product
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import GeoRuleError, InsufficientCashError, UnknownCityError
@@ -24,7 +25,8 @@ from tst.sim.ledger import (
     account_balance,
     ledger_line,
 )
-from tst.sim.log import inbox_item
+from tst.sim.log import LogItem, inbox_item
+from tst.sim.products.models import Product
 from tst.sim.state import (
     GameState,
     with_marketing_split,
@@ -33,6 +35,7 @@ from tst.sim.state import (
     with_regional_segment,
     with_unit,
 )
+from tst.sim.telecom.data import is_service
 
 SPLIT_BP = 10_000  # tunable-exempt: a whole budget in basis points
 
@@ -233,13 +236,34 @@ def launch_problem(
         return f"unknown region {region!r}"
     if region == home_region(state, balance, data):
         return "it already sells in its home region"
+    if product.status == "in_development" and _first_where_held(state, product, region, balance):
+        # M71 (playtest 7, card 8): a telecom line launches first where its network is
+        problems = launch_problems(state, product, balance, data)
+        return f"it needs {'; '.join(problems)}" if problems else None
     if product.status != "live":
+        if is_service(product, balance):
+            return "it must be live at home first, or hold spectrum or a network there"
         return "it must be live at home first"
     if state.product_region(product.id, region) is not None:
         return "it has already launched there"
     if not any(s.price_cents is not None for s in state.segments_of(product.id)):
         return "it has no priced segment at home"
     return None
+
+
+def _first_where_held(state: GameState, product: Product, region: str, balance: Balance) -> bool:
+    """A telecom service line (mobile, fixed or wholesale) whose company holds spectrum, towers,
+    fibre or a cable in `region` (62.1): it can launch there before home (M71)."""
+    if not is_service(product, balance):
+        return False
+    cid = product.company_id
+    t = state.telecom
+    return bool(
+        t.licences_of(cid, region)
+        or any(r.company_id == cid and r.region == region for r in t.radios)
+        or any(f.company_id == cid and f.region == region for f in t.fibres)
+        or any(c.company_id == cid and region in c.regions for c in t.cables)
+    )
 
 
 def launch_in_region(
@@ -258,6 +282,11 @@ def launch_in_region(
         raise GeoRuleError(f"no product {action.product_id}")
     if problem := launch_problem(state, product.id, action.region, balance, data):
         raise GeoRuleError(f"{product.name} cannot launch there: {problem}")
+    first: tuple[LogItem, ...] = ()
+    if product.status == "in_development":  # M71: a telecom line's first launch is here
+        launched = launch_product(state, LaunchProduct(action.actor_id, product.id), balance, data)
+        state, first = launched.state, launched.log
+        product = state.product(product.id) or product
     cost = gf.localization_cents(data.category(product.category).scope, balance)
     if account_balance(balances, company, CASH) < cost:
         raise InsufficientCashError(f"localization needs {cost} cents in cash")
@@ -285,7 +314,7 @@ def launch_in_region(
         cost_cents=cost,
         live=format_turn(live),
     )
-    return Outcome(state, (entry,), (log,))
+    return Outcome(state, (entry,), (*first, log))
 
 
 def add_regional_segments(

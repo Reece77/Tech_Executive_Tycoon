@@ -33,3 +33,13 @@ export function pushRecent(saveId: string, item: Recent): Recent[] {
   }
   return next;
 }
+
+/** M71 (review 12 A54): a save's recents go with it. Called when a save is deleted and when one
+ * is created or copied under an id, so a new game never lists an old game's people. */
+export function clearRecent(saveId: string): void {
+  try {
+    window.localStorage.removeItem(storageKey(saveId));
+  } catch {
+    // storage blocked: nothing kept to clear
+  }
+}

@@ -40,6 +40,10 @@ const licenceHelper = createColumnHelper<GameTableFeatures, Licence>();
 const vendorHelper = createColumnHelper<GameTableFeatures, Vendor>();
 const operatorHelper = createColumnHelper<GameTableFeatures, Operator>();
 
+/** A generation's label from the API (M71: never rebuilt from its key). */
+const generationLabel = (t: Telecom, key: string) =>
+  t.generations.find((g) => g.key === key)?.label ?? key;
+
 export function TelecomScreen() {
   const { saveId = '' } = useParams();
   const q = useTelecom(saveId);
@@ -63,8 +67,10 @@ function TelecomBody({ saveId, t }: { saveId: string; t: Telecom }) {
     >
       <Panel title="Generations" testId="telecom-generations">
         <p style={{ margin: 0 }}>
-          {t.generations.map((g) => (
-            <span key={g.key} data-testid={`generation-${g.key}`} style={{ marginRight: 12 }}>
+          {/* M71 (playtest 7 bug 27): separated, so the text never runs "Oct 20014G" */}
+          {t.generations.map((g, i) => (
+            <span key={g.key} data-testid={`generation-${g.key}`}>
+              {i > 0 ? ' · ' : ''}
               <Term term="telecom.generation">{g.label}</Term>:{' '}
               {g.open ? `commercial since ${g.first ?? ''}` : 'not yet commercial'}
             </span>
@@ -121,7 +127,7 @@ function TelecomBody({ saveId, t }: { saveId: string; t: Telecom }) {
           <ul style={{ margin: 0 }}>
             {t.bans.map((b) => (
               <li key={`${b.label}-${b.area}`} data-testid="ban-row">
-                {b.label} ({b.vendor}, {b.area}): no new radios from {b.no_new}
+                {b.label} ({b.vendor}, {b.area_label}): no new radios from {b.no_new}
                 {b.replace_by ? `; replaced by ${b.replace_by}` : '; no removal ordered'}
                 {b.scope < 1 ? ` (${formatPercent(b.scope, 0)} of its networks)` : ''}
               </li>
@@ -167,7 +173,7 @@ function RegionTable({ t }: { t: Telecom }) {
             <span data-testid={`coverage-${c.row.original.region}`}>
               {formatPercent(c.getValue(), 0)}
               {Object.entries(c.row.original.coverage_by_generation)
-                .map(([g, v]) => ` · ${g.replace('g', '')}G ${formatPercent(v, 0)}`)
+                .map(([g, v]) => ` · ${generationLabel(t, g)} ${formatPercent(v, 0)}`)
                 .join('')}
             </span>
           ),
@@ -190,9 +196,11 @@ function RegionTable({ t }: { t: Telecom }) {
           header: 'Spectrum',
           meta: { term: 'telecom.band' },
           cell: (c) =>
-            Object.entries(c.row.original.mhz)
+            // M71 (playtest 7 bug 26): the MHz your licences hold, not the region's
+            // population-weighted share of it (60 MHz in Korea read "2 MHz")
+            Object.entries(c.row.original.mhz_held)
               .filter(([, v]) => v > 0)
-              .map(([b, v]) => `${b} ${formatCount(v)} MHz`)
+              .map(([b, v]) => `${b} ${formatCount(v)} MHz held`)
               .join(', ') || 'none',
         }),
         regionHelper.accessor((r) => r.rivals[0]?.name ?? '', {
@@ -204,7 +212,7 @@ function RegionTable({ t }: { t: Telecom }) {
             '—',
         }),
       ]),
-    [],
+    [t],
   );
   const table = useGameTable('telecom.region-table', {
     columns,
@@ -239,7 +247,7 @@ function AuctionCard({ saveId, a }: { saveId: string; a: Auction }) {
   const bid = useBidSpectrum(saveId);
   const [blocks, setBlocks] = useState<number | string>(a.my_blocks || 1);
   const [limit, setLimit] = useState<number | string>(
-    a.my_limit_cents ? a.my_limit_cents / 100 : (a.reserve_cents * 2) / 100,
+    (a.my_limit_cents || a.suggested_limit_cents) / 100,
   );
   return (
     <div data-testid={`auction-${a.id}`} style={{ marginBottom: 10 }}>
@@ -655,17 +663,17 @@ function VendorTable({ t }: { t: Telecom }) {
           meta: { term: 'telecom.generation' },
           cell: (c) =>
             Object.entries(c.row.original.radio_cents)
-              .map(([g, v]) => `${g.replace('g', '')}G ${formatMoneyShort(v)}`)
+              .map(([g, v]) => `${generationLabel(t, g)} ${formatMoneyShort(v)}`)
               .join(', '),
         }),
-        vendorHelper.accessor((v) => v.refused_in.join(', '), {
+        vendorHelper.accessor((v) => v.refused_in_labels.join(', '), {
           id: 'refused',
           header: 'Refused in',
           meta: { term: 'telecom.rip_and_replace' },
           cell: (c) => c.getValue() || '—',
         }),
       ]),
-    [],
+    [t],
   );
   const table = useGameTable('telecom.vendor-table', {
     columns,

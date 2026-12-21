@@ -6,13 +6,14 @@ import {
   Group,
   NativeSelect,
   NumberInput,
+  Progress,
   Textarea,
   TextInput,
 } from '@mantine/core';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../hooks/useGameTable';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { PageLayout } from '../components/PageLayout';
@@ -28,11 +29,14 @@ import {
   usePreview,
   useSaveCustom,
   useStartCustomGame,
+  useCancelDifficulty,
+  useSaveStart,
   useStartDifficulty,
   type CustomSpec,
   type EditorOptions,
 } from '../hooks/editor';
-import { formatMoneyWhole, formatNumber, humanize } from '../lib/format';
+import { estimateText, optionLabel, rangeText, saveStartText, startBlockers } from '../lib/editor';
+import { formatMoneyWhole, humanize } from '../lib/format';
 import { type GameTableFeatures } from '../lib/table';
 
 // The scenario editor (M52, formulas.md 66.1-66.2, ADR-0026): open a blank start or any
@@ -45,11 +49,6 @@ type Ranges = EditorOptions['ranges'];
 type Overrides = NonNullable<CustomSpec['overrides']>;
 type Rival = NonNullable<Overrides['rivals']>[string];
 type Market = NonNullable<Overrides['markets']>[string];
-
-const rangeText = (ranges: Ranges, key: string, unit = '') => {
-  const r = ranges[key];
-  return r ? `Range ${formatNumber(r.lo)} to ${formatNumber(r.hi)}${unit}` : undefined;
-};
 
 function Num({
   label,
@@ -145,7 +144,12 @@ function CompanySection({
   const staffColumns = useMemo(
     () =>
       staffHelper.columns([
-        staffHelper.accessor('role', { header: 'Role', meta: { term: 'editor.role' } }),
+        // M71 (playtest 7 card 12): the role's name, never "hardware_engineer"
+        staffHelper.accessor('role', {
+          header: 'Role',
+          meta: { term: 'editor.role' },
+          cell: ({ row }) => optionLabel(opts.roles, row.original.role),
+        }),
         staffHelper.accessor('level', { header: 'Level', meta: { term: 'editor.level' } }),
         staffHelper.accessor('unit', {
           header: 'Team',
@@ -174,6 +178,7 @@ function CompanySection({
         productHelper.accessor('category', {
           header: 'Category',
           meta: { term: 'editor.category' },
+          cell: ({ row }) => optionLabel(opts.categories, row.original.category),
         }),
         productHelper.accessor('quality', {
           header: 'Quality',
@@ -308,7 +313,9 @@ function CompanySection({
       {(spec.fabs ?? []).length > 0 && (
         <p className="tst-muted" style={{ fontSize: 12 }}>
           Fabs running at the start:{' '}
-          {(spec.fabs ?? []).map((f) => `${f.node} in ${humanize(f.region)}`).join(', ')}
+          {(spec.fabs ?? [])
+            .map((f) => `${f.node} in ${optionLabel(opts.regions, f.region)}`)
+            .join(', ')}
         </p>
       )}
     </Panel>
@@ -648,6 +655,13 @@ export function EditorScreen() {
   const startDifficulty = useStartDifficulty();
   const difficulty = useDifficulty(jobId);
   const startGame = useStartCustomGame();
+  const [startJob, setStartJob] = useState<string | null>(null);
+  const building = useSaveStart(startJob);
+  const cancelEstimate = useCancelDifficulty();
+  const builtId = building.data?.status === 'done' ? building.data.save?.save_id : undefined;
+  useEffect(() => {
+    if (builtId) void navigate(`/game/${builtId}`);
+  }, [builtId, navigate]);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const open = async (key: string, fromFile: boolean) => {
@@ -699,6 +713,15 @@ export function EditorScreen() {
   const customKeys = new Set(saved.data.map((c) => c.slug));
   const reasons = check.data?.reasons ?? [];
   const valid = check.data?.valid === true && !check.isPlaceholderData;
+  // M71 (playtest 7 bug 17): Start says why it waits
+  const blockers = startBlockers({
+    existing,
+    checking: check.isFetching || check.isPlaceholderData,
+    valid,
+    refusals: reasons.length,
+    company,
+  });
+  const buildingNow = building.data?.status === 'running';
 
   const doSave = (asNew: boolean) => {
     if (!spec) return;
@@ -933,13 +956,22 @@ export function EditorScreen() {
                 </div>
               )}
               {difficulty.data && (
-                <p style={{ fontSize: 13 }} data-testid="editor-difficulty">
-                  {difficulty.data.status === 'running'
-                    ? `Playing seeds ${difficulty.data.seeds.join(', ')}… ${difficulty.data.results.length} done`
-                    : difficulty.data.status === 'failed'
-                      ? `The estimate failed: ${difficulty.data.error ?? ''}`
-                      : `${difficulty.data.difficulty ?? 'no goal'} · ${difficulty.data.wins} of ${difficulty.data.seeds.length} won · scores ${difficulty.data.results.map((x) => x.score ?? '—').join(', ')}`}
-                </p>
+                <Group gap="xs" mt={8}>
+                  <p style={{ fontSize: 13, margin: 0 }} data-testid="editor-difficulty">
+                    {estimateText(difficulty.data)}
+                  </p>
+                  {difficulty.data.status === 'running' && (
+                    <Button
+                      size="compact-xs"
+                      variant="default"
+                      loading={cancelEstimate.isPending}
+                      onClick={() => cancelEstimate.mutate(difficulty.data.job_id)}
+                      data-testid="editor-difficulty-cancel"
+                    >
+                      Cancel
+                    </Button>
+                  )}
+                </Group>
               )}
             </Panel>
             <Panel title="Start a game" testId="editor-start-game">
@@ -963,8 +995,8 @@ export function EditorScreen() {
                 />
                 <Button
                   size="xs"
-                  disabled={!existing || !valid || company.trim() === '' || startGame.isPending}
-                  loading={startGame.isPending}
+                  disabled={blockers.length > 0 || startGame.isPending || buildingNow}
+                  loading={startGame.isPending || buildingNow}
                   onClick={() =>
                     startGame.mutate(
                       {
@@ -973,7 +1005,7 @@ export function EditorScreen() {
                         company: company.trim(),
                         seed: seed === '' ? null : seed,
                       },
-                      { onSuccess: (s) => void navigate(`/game/${s.save_id}`) },
+                      { onSuccess: (j) => setStartJob(j.job_id) },
                     )
                   }
                   data-testid="editor-start-game-button"
@@ -981,10 +1013,30 @@ export function EditorScreen() {
                   Start the game
                 </Button>
               </Group>
-              {!existing && (
-                <p className="tst-muted" style={{ fontSize: 12 }}>
-                  Save the scenario first: a game keeps its own copy of the saved file.
-                </p>
+              {blockers.length > 0 && (
+                <ul
+                  className="tst-muted"
+                  style={{ fontSize: 12, margin: '6px 0 0', paddingLeft: 18 }}
+                  data-testid="editor-start-blockers"
+                >
+                  {blockers.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              )}
+              {building.data && (
+                <div style={{ marginTop: 8 }} data-testid="editor-start-progress">
+                  <Progress
+                    value={
+                      building.data.months_total > 0
+                        ? (100 * building.data.months_done) / building.data.months_total
+                        : 0
+                    }
+                    animated={building.data.status === 'running'}
+                    size="sm"
+                  />
+                  <p style={{ fontSize: 12, margin: '4px 0 0' }}>{saveStartText(building.data)}</p>
+                </div>
               )}
             </Panel>
           </Section>

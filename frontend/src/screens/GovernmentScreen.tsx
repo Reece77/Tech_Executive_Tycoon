@@ -264,7 +264,7 @@ function TenderPanel({ saveId, g, t }: { saveId: string; g: Government; t: Tende
       {mine && (
         <div data-testid="bid-status">
           Your bid: {mine.product}, {formatMoney(mine.price_cents)} ({mine.month}) —{' '}
-          <b>{mine.status}</b>
+          <b>{mine.status_label}</b>
           {mine.band && (
             <span data-testid="bid-band">
               {' '}
@@ -586,10 +586,13 @@ function BudgetTable({ g }: { g: Government }) {
           header: 'Civil technology',
           cell: (c) => <MoneyCell cents={c.getValue()} form="short" />,
         }),
-        buyerHelper.accessor((x) => `${x.open_to.join(', ')}${x.you_may_bid ? '' : ' (not you)'}`, {
-          id: 'open_to',
-          header: 'Takes bids from',
-        }),
+        buyerHelper.accessor(
+          (x) => `${x.open_to_labels.join(', ')}${x.you_may_bid ? '' : ' (not you)'}`,
+          {
+            id: 'open_to',
+            header: 'Takes bids from',
+          },
+        ),
         buyerHelper.accessor('open_tenders', { header: 'Open tenders' }),
       ]),
     [],

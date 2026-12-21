@@ -27,6 +27,7 @@ import {
 import { formatMoney, formatMoneyWhole, formatWhole, humanize } from '../lib/format';
 import {
   financeTab,
+  eventsHeaderText,
   intersectKinds,
   kindChoices,
   kindLabel,
@@ -718,8 +719,8 @@ function ReplaceButton({ saveId, personId }: { saveId: string; personId: number 
   );
 }
 
-/** Events still to answer this month (M6): minor and major ones resolve to their first
- * choice at Continue; links the month's AI spend to Settings. */
+/** Events still to answer this month (M6): those that do not block Continue resolve to
+ * their first choice at it (M71, P25: as Interruptions says); links the month's AI spend. */
 function EventsHeader({ saveId }: { saveId: string }) {
   const events = useEvents(saveId);
   if (!events.data) return null;
@@ -730,9 +731,7 @@ function EventsHeader({ saveId }: { saveId: string }) {
       style={{ margin: '0 0 12px', fontSize: 13 }}
       data-testid="events-header"
     >
-      {n === 0
-        ? 'No events to answer this month.'
-        : `${n} event${n === 1 ? '' : 's'} to answer. Minor and major ones take their first choice at Continue.`}{' '}
+      {eventsHeaderText(n, events.data.blocking_event_ids.length)}{' '}
       <Link to={`/game/${saveId}/settings`}>
         AI writing: {formatMoney(Math.round(events.data.ai_spend_cents))} of{' '}
         {formatMoney(events.data.ai_budget_cents)} this month

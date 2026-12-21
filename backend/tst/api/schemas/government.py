@@ -27,6 +27,7 @@ class MyBidOut(BaseModel):
     team: list[int]
     month: str
     status: str = Field(description="submitted, won, lost, disqualified or withdrawn")
+    status_label: str  # M71 (review 12 A51, B15): the status in words
     band: ScoreBandOut | None = Field(
         description="Score bands once awarded (not when disqualified)"
     )
@@ -128,6 +129,7 @@ class GovBuyerOut(BaseModel):
     defence_cents_year: int = Field(description="This year's defence budget, real 2010 cents")
     civil_cents_year: int = Field(description="This year's civil technology budget, real")
     open_to: list[str]
+    open_to_labels: list[str]  # M71 (review 12 A51): blocs and countries in words
     refuses: list[str]
     open_tenders: int
     you_may_bid: bool = Field(description="Its tenders take bids from your bloc")

@@ -14,7 +14,7 @@ from typing import Final
 
 from simcore.kernel.money import format_money
 
-from tst.api.labels import region_options
+from tst.api.labels import region_options, status_label
 from tst.api.schemas.common import KeyLabelOut
 from tst.api.schemas.pharma import (
     PharmaOut,
@@ -205,6 +205,7 @@ def programme_out(
         modality=p.modality,
         stage=p.stage,
         status=p.status,
+        status_label=status_label(p.status),
         design=p.design,
         patients=p.patients,
         started=format_turn(p.start_turn),

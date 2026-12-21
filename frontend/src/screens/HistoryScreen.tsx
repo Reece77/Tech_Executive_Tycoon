@@ -3,7 +3,7 @@ import { DynastyPanel } from './FamilyScreen';
 import { Alert, Button, NativeSelect, SegmentedControl, TextInput } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import {
   CartesianGrid,
   Legend,
@@ -183,12 +183,16 @@ function TimelineTab({ saveId, companyId }: { saveId: string; companyId?: number
   const [source, setSource] = useState('');
   const [person, setPerson] = useState('');
   const [offset, setOffset] = useState(0);
+  // M71 (review 12 A57): a retired product's links land here, on its own history
+  const [params, setParams] = useSearchParams();
+  const product = Number(params.get('product')) || undefined;
   const query: TimelineQuery = {
     search: search.trim() || undefined,
     year: year ? Number(year) : undefined,
     category: (category || undefined) as TimelineQuery['category'],
     source: (source || undefined) as TimelineQuery['source'],
     person_id: person ? Number(person) : undefined,
+    product_id: product,
     offset,
     limit: HISTORY_PAGE,
     company_id: companyId,
@@ -210,8 +214,25 @@ function TimelineTab({ saveId, companyId }: { saveId: string; companyId?: number
   const t = timeline.data;
   const page = Math.floor(offset / HISTORY_PAGE) + 1;
   const pages = t ? Math.max(1, Math.ceil(t.total / HISTORY_PAGE)) : 1;
+  const productName = t?.rows.find((r) => r.product_id === product)?.product_name;
   return (
     <Panel>
+      {product !== undefined && (
+        <Alert color="gray" mb="sm" data-testid="history-product-filter">
+          Showing {productName ?? 'one product'}'s history only.{' '}
+          <Button
+            variant="subtle"
+            size="compact-xs"
+            onClick={() => {
+              params.delete('product');
+              setParams(params);
+              setOffset(0);
+            }}
+          >
+            Show everything
+          </Button>
+        </Alert>
+      )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
         <TextInput
           w={240}

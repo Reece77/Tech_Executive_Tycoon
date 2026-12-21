@@ -153,6 +153,7 @@ class ProposalOut(BaseModel):
     kind: str = Field(description="round | loan | lease")
     text: str
     status: str = Field(description="pending | approved | declined | lapsed")
+    status_label: str  # M71 (review 12 A51, B15): the status in words
 
 
 class DecisionOut(BaseModel):

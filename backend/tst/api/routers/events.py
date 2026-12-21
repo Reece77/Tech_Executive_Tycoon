@@ -18,6 +18,7 @@ from tst.api.schemas.events import (
     EventsOut,
     LLMSettingsIn,
     LLMSettingsOut,
+    OpenOfferOut,
     RelationshipOut,
     StorylineOut,
     TeamMoodOut,
@@ -36,6 +37,7 @@ from tst.llm.settings import (
 )
 from tst.sim.actions import ChooseEvent
 from tst.sim.errors import NotFoundError
+from tst.sim.offers import open_offers
 from tst.ui_settings import TABLE_ID, TableViews, UISettings, load_ui, save_table
 
 router = APIRouter(prefix="/api/saves/{save_id}", tags=["events"])
@@ -92,6 +94,17 @@ def list_events(save_id: str, settings: SettingsDep, data: DataDep) -> EventsOut
         blocking_pitch_ids=[p.id for p in state.pending_pitches(cid)],
         open=[event_views.event_out(state, e, data) for e in shown],
         recent=[event_views.event_out(state, e, data) for e in recent],
+        offers=[
+            OpenOfferOut(
+                kind=o.kind,
+                text=o.text,
+                deadline_label=o.deadline_text(state.turn),
+                lapses_now=o.lapses_now(state.turn),
+                link_kind=o.link_kind,
+                link_id=o.link_id,
+            )
+            for o in open_offers(state, data.balance)
+        ],
         ai_spend_cents=round(month_spend(settings.resolved_save_dir()).cents, 4),
         ai_budget_cents=llm.monthly_budget_cents,
     )

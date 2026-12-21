@@ -183,6 +183,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/save-starts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Save
+         * @description Begin a new game in the background; poll GET /api/save-starts/{job_id}.
+         */
+        post: operations["startSave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/save-starts/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Save Start */
+        get: operations["getSaveStart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/people": {
         parameters: {
             query?: never;
@@ -5023,7 +5060,11 @@ export interface paths {
         get: operations["getDifficulty"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Cancel Difficulty
+         * @description M71 (playtest 7 bug 17): stop the estimate at its next month.
+         */
+        delete: operations["cancelDifficulty"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8944,6 +8985,18 @@ export interface components {
             /** Guardrails */
             guardrails?: components["schemas"]["GuardrailIn"][] | null;
         };
+        /**
+         * AssemblyQuoteOut
+         * @description M71 (review 12 A55): a plant size's quote, worked out here, not in the front end.
+         */
+        AssemblyQuoteOut: {
+            /** Units */
+            units: number;
+            /** Capex Cents */
+            capex_cents: number;
+            /** Engineers */
+            engineers: number;
+        };
         /** AssignIn */
         AssignIn: {
             /**
@@ -9017,6 +9070,11 @@ export interface components {
              * @description A block
              */
             reserve_cents: number;
+            /**
+             * Suggested Limit Cents
+             * @description M71 (review 12 A55): the bid box's first limit
+             */
+            suggested_limit_cents: number;
             /** Month */
             month: string;
             /** Term Years */
@@ -9260,6 +9318,8 @@ export interface components {
             region: string;
             /** Area */
             area: string;
+            /** Area Label */
+            area_label: string;
             /** Announced */
             announced: string;
             /** No New */
@@ -10115,6 +10175,8 @@ export interface components {
             year: number;
             /** Capex */
             capex: components["schemas"]["CapexOut"][];
+            /** Capex Total Cents */
+            capex_total_cents: number;
             /**
              * Acquisitions Cents
              * @description Acquisitions, stakes and goodwill
@@ -10384,6 +10446,11 @@ export interface components {
              * @description Quality a launch needs (M8)
              */
             launch_quality?: number | null;
+            /**
+             * Opens
+             * @description Not yet open: when its history era arrives (M71); it can't be started
+             */
+            opens?: string | null;
             /**
              * Capacity Market
              * @description Sells spare data-centre capacity; not a product to create (M12a)
@@ -12747,6 +12814,8 @@ export interface components {
             category_label: string;
             /** Status */
             status: string;
+            /** Status Label */
+            status_label: string;
             /** Quality */
             quality: number;
             /** Use */
@@ -12797,7 +12866,7 @@ export interface components {
             job_id: string;
             /**
              * Status
-             * @description running | done | failed
+             * @description running | done | failed | cancelled
              */
             status: string;
             /** Seeds */
@@ -12813,6 +12882,22 @@ export interface components {
             difficulty: string | null;
             /** Error */
             error?: string | null;
+            /**
+             * Seed Now
+             * @description M71: the seed being played
+             */
+            seed_now?: number | null;
+            /**
+             * Month Label
+             * @description M71: the month it has reached
+             */
+            month_label?: string | null;
+            /**
+             * Building
+             * @description M71: building the world to the start (else playing it)
+             * @default false
+             */
+            building?: boolean;
         };
         /** DigestAreaOut */
         DigestAreaOut: {
@@ -13749,6 +13834,11 @@ export interface components {
              * @description Answered events of the last few months
              */
             recent: components["schemas"]["EventOut"][];
+            /**
+             * Offers
+             * @description M71: open offers, soonest deadline first; Continue warns of those lapsing
+             */
+            offers?: components["schemas"]["OpenOfferOut"][];
             /**
              * Ai Spend Cents
              * @description Real cents spent this calendar month
@@ -15789,7 +15879,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "person" | "product" | "facility" | "rival" | "news";
+            kind: "person" | "product" | "facility" | "rival" | "rival_product" | "news";
             /** Id */
             id: number;
             /** Label */
@@ -15874,6 +15964,8 @@ export interface components {
             civil_cents_year: number;
             /** Open To */
             open_to: string[];
+            /** Open To Labels */
+            open_to_labels: string[];
             /** Refuses */
             refuses: string[];
             /** Open Tenders */
@@ -16490,6 +16582,8 @@ export interface components {
              * @description Units a month per manufacturing engineer
              */
             plant_staff_per: number;
+            /** Plant Quotes */
+            plant_quotes: components["schemas"]["AssemblyQuoteOut"][];
         };
         /** HeadcountTargetIn */
         HeadcountTargetIn: {
@@ -16917,7 +17011,7 @@ export interface components {
             date_label: string;
             /**
              * Reason
-             * @description game_over | event | runway | offer | months | stopped, once finished
+             * @description game_over | event | pitch | approval | runway | offer | warning | months | stopped, once finished
              */
             reason: string | null;
             /** Reason Text */
@@ -17499,8 +17593,16 @@ export interface components {
             price_cents: number | null;
             /** New Shares */
             new_shares: number;
-            /** Shares After */
+            /**
+             * Shares After
+             * @description Fully diluted after listing (the pool and options too)
+             */
             shares_after: number;
+            /**
+             * Issued After
+             * @description M71: issued shares after listing, the count dividends are paid on
+             */
+            issued_after: number;
             /** Implied Cap Cents */
             implied_cap_cents: number;
             /** Price To Sales */
@@ -17786,6 +17888,16 @@ export interface components {
              * @description What still stands between it and launch
              */
             missing: string[];
+            /**
+             * Quality Needed
+             * @description Quality a launch needs: the one threshold (M71)
+             */
+            quality_needed: number;
+            /**
+             * Feature Needed
+             * @description Feature score a launch needs (M71)
+             */
+            feature_needed: number;
         };
         /** LaunchRegionIn */
         LaunchRegionIn: {
@@ -17813,6 +17925,43 @@ export interface components {
             deadline: string;
             /** Status */
             status: string;
+        };
+        /**
+         * LeadActionOut
+         * @description M71 (playtest 7 bug 23): what overruling, cutting or moving costs the lead, before you
+         *     confirm. Ranges over every ego, never the lead's own (hidden).
+         */
+        LeadActionOut: {
+            /**
+             * Key
+             * @description overrule, cut or move
+             */
+            key: string;
+            /**
+             * Morale Min
+             * @description Morale points lost at the lowest ego
+             */
+            morale_min: number;
+            /**
+             * Morale Typical
+             * @description At an average ego
+             */
+            morale_typical: number;
+            /**
+             * Morale Max
+             * @description At the highest ego
+             */
+            morale_max: number;
+            /**
+             * Reach Pct
+             * @description The title's audience gain, percent (overrules only)
+             */
+            reach_pct: number;
+            /**
+             * Walk Below
+             * @description Below this morale the lead may walk to a rival
+             */
+            walk_below: number;
         };
         /** LeadOfferOut */
         LeadOfferOut: {
@@ -18981,6 +19130,16 @@ export interface components {
             months: components["schemas"]["ServiceMonthOut"][];
             /** Licences */
             licences: components["schemas"]["MediaLicenceOut"][];
+            /**
+             * Own Titles
+             * @description M71: your released titles on this service (they feed it)
+             */
+            own_titles: number;
+            /**
+             * Licensed Titles
+             * @description M71: your released series and films licensed out (they don't feed it)
+             */
+            licensed_titles: number;
         };
         /** MedicalActionOut */
         MedicalActionOut: {
@@ -19930,6 +20089,8 @@ export interface components {
              * @description submitted, won, lost, disqualified or withdrawn
              */
             status: string;
+            /** Status Label */
+            status_label: string;
             /** @description Score bands once awarded (not when disqualified) */
             band: components["schemas"]["ScoreBandOut"] | null;
             /**
@@ -20810,6 +20971,36 @@ export interface components {
              */
             stop_for_approvals?: boolean;
         };
+        /**
+         * OpenOfferOut
+         * @description M71 (P1): an open offer that lapses unanswered (tst.sim.offers).
+         */
+        OpenOfferOut: {
+            /**
+             * Kind
+             * @description term_sheets | bridge | approach | raise_request | deal
+             */
+            kind: string;
+            /** Text */
+            text: string;
+            /**
+             * Deadline Label
+             * @description When it must be answered, in words
+             */
+            deadline_label: string;
+            /**
+             * Lapses Now
+             * @description It lapses at the next Continue unless answered
+             */
+            lapses_now: boolean;
+            /**
+             * Link Kind
+             * @description fundraising | person | deals
+             */
+            link_kind: string;
+            /** Link Id */
+            link_id: number | null;
+        };
         /** OpenRoundOut */
         OpenRoundOut: {
             /** Company Id */
@@ -20955,6 +21146,8 @@ export interface components {
             deadline: string;
             /** Status */
             status: string;
+            /** Status Label */
+            status_label: string;
             /** Warned From */
             warned_from: string;
             /** Can Sell */
@@ -21534,7 +21727,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "person" | "product" | "facility" | "rival";
+            kind: "person" | "product" | "facility" | "rival" | "rival_product";
             /** Id */
             id: number;
             /** Label */
@@ -24030,6 +24223,11 @@ export interface components {
              * @description Full funding this month
              */
             needed_cents: number;
+            /**
+             * Half Needed Cents
+             * @description M71 (review 12 A55): half of it, for Fund half
+             */
+            half_needed_cents: number;
             /** Funded Pct */
             funded_pct: number;
             /**
@@ -24162,6 +24360,8 @@ export interface components {
              * @description pending | approved | declined | lapsed
              */
             status: string;
+            /** Status Label */
+            status_label: string;
         };
         /** ProspectOut */
         ProspectOut: {
@@ -25067,6 +25267,13 @@ export interface components {
              * @description Band -> population-weighted MHz you hold
              */
             mhz: {
+                [key: string]: number;
+            };
+            /**
+             * Mhz Held
+             * @description M71 (playtest 7 bug 26): band -> MHz your licences hold in the region's areas
+             */
+            mhz_held: {
                 [key: string]: number;
             };
             /**
@@ -26701,6 +26908,8 @@ export interface components {
             stage: string;
             /** Status */
             status: string;
+            /** Status Label */
+            status_label: string;
             /** Design */
             design: string;
             /** Patients */
@@ -27159,6 +27368,39 @@ export interface components {
              * @description The data-editor mod the game started with (M25)
              */
             mod_name?: string | null;
+        };
+        /**
+         * SaveStartOut
+         * @description M71 (playtest 7 bug 18): a new game begun as a job, for a start that plays the world's
+         *     months first (a scenario, a Sandbox or a custom scenario), so the screen shows progress.
+         */
+        SaveStartOut: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done" | "failed";
+            /**
+             * Months Done
+             * @description World months played so far
+             */
+            months_done: number;
+            /**
+             * Months Total
+             * @description World months to play (0 until known, or none)
+             */
+            months_total: number;
+            /**
+             * Month Label
+             * @description The month the world has reached
+             */
+            month_label?: string | null;
+            /** @description The new save, once done */
+            save?: components["schemas"]["SaveOut"] | null;
+            /** Error */
+            error?: string | null;
         };
         /** ScaleupActionOut */
         ScaleupActionOut: {
@@ -28247,6 +28489,8 @@ export interface components {
             category: string;
             /** Formats */
             formats: string[];
+            /** Format Labels */
+            format_labels: string[];
             /**
              * Adoption
              * @description Share of new products on the first format
@@ -28254,6 +28498,8 @@ export interface components {
             adoption: number;
             /** Winner */
             winner: string | null;
+            /** Winner Label */
+            winner_label: string | null;
             /** Tipped Label */
             tipped_label: string | null;
             /** Historical */
@@ -28564,6 +28810,8 @@ export interface components {
             strikes: string[];
             /** Deal Years */
             deal_years: number[];
+            /** Lead Actions */
+            lead_actions: components["schemas"]["LeadActionOut"][];
         };
         /** StudyIn */
         StudyIn: {
@@ -29987,6 +30235,11 @@ export interface components {
             /** Spent Cents */
             spent_cents: number;
             /**
+             * Cut To Cents
+             * @description M71 (review 12 A55): the budget Cut 20% sets
+             */
+            cut_to_cents: number;
+            /**
              * Book Cents
              * @description Carried as a content asset (1560)
              */
@@ -30083,6 +30336,8 @@ export interface components {
             generation_labels: string[];
             /** Destinations */
             destinations: string[];
+            /** Destination Labels */
+            destination_labels: string[];
             /** In Force */
             in_force: boolean;
             /** Source */
@@ -30444,6 +30699,11 @@ export interface components {
              * @description A systems key the step links to
              */
             screen: string;
+            /**
+             * Path
+             * @description M71: the route where the step is done, if not the screen's
+             */
+            path?: string | null;
             /**
              * Done
              * @description Ticked from the save's state; null outside a save
@@ -30945,6 +31205,8 @@ export interface components {
              * @description Regions whose bans refuse new radios from it
              */
             refused_in: string[];
+            /** Refused In Labels */
+            refused_in_labels: string[];
         };
         /** VentureIn */
         VentureIn: {
@@ -32362,6 +32624,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OverviewBreakdownsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    startSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveStartOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getSaveStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveStartOut"];
                 };
             };
             /** @description Bad Request */
@@ -48022,6 +48402,64 @@ export interface operations {
         };
     };
     getDifficulty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DifficultyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    cancelDifficulty: {
         parameters: {
             query?: never;
             header?: never;

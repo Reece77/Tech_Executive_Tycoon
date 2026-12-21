@@ -14,7 +14,7 @@ function issueHref(saveId: string, issue: Coo['briefing'][number]): string {
     case 'event':
       return issue.link_id != null ? `${base}/events/${issue.link_id}` : `${base}/inbox`;
     case 'product':
-      return `${base}/products/${issue.link_id}`;
+      return issue.link_id != null ? `${base}/products/${issue.link_id}` : `${base}/products`;
     case 'person':
       return `${base}/people/${issue.link_id}`;
     case 'org':

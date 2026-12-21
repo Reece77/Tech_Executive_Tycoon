@@ -30,7 +30,7 @@ def _out(
         turn=turn,
         date_label=format_turn(turn),
         reason=job.reason if job else None,
-        reason_text=holiday.REASON_TEXT[job.reason] if job and job.reason else None,
+        reason_text=holiday.reason_text(job.reason, job.detail) if job and job.reason else None,
         summary_item_id=job.summary_item_id if job else None,
         error=job.error if job else None,
         stop_requested=job.stop_requested.is_set() if job else False,

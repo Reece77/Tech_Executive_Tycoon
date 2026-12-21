@@ -8,11 +8,14 @@ import { CommandPalette } from '../components/CommandPalette';
 import { CooPanel } from '../components/CooPanel';
 import { CriticalEventModal, SetAsideBanner } from '../components/EventCard';
 import { HolidayDialog, HolidayStrip } from '../components/Holiday';
+import { LapseWarning } from '../components/LapseWarning';
+import { continueEnabled } from '../lib/offers';
 import { LeftNav } from '../components/LeftNav';
 import { ScreenErrorBoundary } from '../components/ScreenErrorBoundary';
 import { ShortcutHelp } from '../components/ShortcutHelp';
 import { TopBar } from '../components/TopBar';
 import { UnlockToasts } from '../components/UnlockToast';
+import { CoachStrip } from './onboarding/CoachStrip';
 import { FirstUnlockCards } from './onboarding/FirstUnlockCard';
 import { useAdvance, useEvents, useFinanceSummary, useHoliday, useOverview } from '../hooks/api';
 import { useContinueUntil } from '../hooks/modes';
@@ -69,8 +72,24 @@ export function GameLayout() {
   }, [here, names, saveId]);
   const canHoliday = overview.data !== undefined && !ended && !blocked && !away;
 
+  // M71 (P1): offers that lapse at this Continue are asked about first
+  const lapsing = (events.data?.offers ?? []).filter((o) => o.lapses_now);
+  const [lapseOpen, setLapseOpen] = useState(false);
+  const canContinue = continueEnabled({
+    loaded: overview.data !== undefined,
+    offersKnown: events.data !== undefined,
+    advancing: advance.isPending,
+    ended,
+    blocked,
+    away,
+  });
   const onContinue = () => {
-    if (overview.data && !advance.isPending && !ended && !blocked && !away) {
+    if (lapsing.length > 0 && !lapseOpen) {
+      if (canContinue) setLapseOpen(true);
+      return;
+    }
+    setLapseOpen(false);
+    if (canContinue) {
       advance.mutate(undefined, {
         // The month that ends the game opens the game over screen (ADR-0018).
         onSuccess: (next) => {
@@ -122,6 +141,7 @@ export function GameLayout() {
         proposals={proposals}
         eventsHref={answerHref(saveId, events.data?.blocking_event_ids ?? [], proposals)}
         away={away}
+        offersKnown={events.data !== undefined}
         onContinue={onContinue}
         onContinueUntil={onContinueUntil}
         untilRunning={until.isPending}
@@ -130,6 +150,14 @@ export function GameLayout() {
         onSearch={() => setPaletteOpen(true)}
         onHelp={() => setHelpOpen(true)}
       />
+      {lapseOpen && (
+        <LapseWarning
+          saveId={saveId}
+          offers={lapsing}
+          onContinue={onContinue}
+          onClose={() => setLapseOpen(false)}
+        />
+      )}
       {cooOpen && <CooPanel saveId={saveId} onClose={() => setCooOpen(false)} />}
       <AchievementToasts saveId={saveId} />
       <UnlockToasts saveId={saveId} />
@@ -184,6 +212,7 @@ export function GameLayout() {
           )}
           {/* A new screen resets the boundary; opening another message (/inbox/:id, M7c) does
               not, so the inbox keeps its folder filter. */}
+          <CoachStrip saveId={saveId} here={here} />
           <ScreenErrorBoundary key={location.pathname.replace(/\/inbox\/\d+$/, '/inbox')}>
             <Outlet />
           </ScreenErrorBoundary>

@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import { useUnlockedKeys } from '../hooks/onboarding';
 import { useSearch, type SearchResult } from '../hooks/search';
 import { destinationOf, homePath, pathIsOpen, SCREENS } from '../lib/nav';
-import { matchOptions, type Option } from '../lib/palette';
+import { conceptOptions, matchOptions, type Option } from '../lib/palette';
 import { pushRecent, readRecent } from '../lib/recent';
 
 // The command palette (M29, 42.4; M64 global search): Ctrl+K (or Cmd+K) jumps to any open
@@ -20,6 +20,9 @@ const KIND_LABELS: Record<string, string> = {
   product: 'Product',
   facility: 'Facility',
   rival: 'Rival',
+  rival_product: 'Rival product',
+  guide: 'Guide',
+  concept: 'Concept',
   news: 'News',
 };
 const SEARCH_DEBOUNCE_MS = 120; // typing pause before the server search (a display delay)
@@ -80,13 +83,18 @@ function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void 
       }),
     [unlocked],
   );
+  // M71 (playtest 7 card 2): concepts and every Guide entry, matched here like screens
+  const concepts = useMemo<Option[]>(
+    () => conceptOptions().filter((o) => pathIsOpen(o.path, unlocked)),
+    [unlocked],
+  );
   // Screens first (matched here), then the server's results for the same words.
   const found =
     search.data && search.data.query === query.trim()
       ? search.data.results.filter((r) => pathIsOpen(r.path, unlocked)).map(toOption)
       : [];
   const shown: Option[] = query.trim()
-    ? [...matchOptions(screens, query), ...found].slice(0, MAX_SHOWN)
+    ? [...matchOptions([...screens, ...concepts], query), ...found].slice(0, MAX_SHOWN)
     : recent
         .filter((r) => pathIsOpen(r.path, unlocked))
         .map((r) => ({ key: `recent-${r.path}`, ...r, detail: KIND_LABELS[r.kind] ?? '' }));
@@ -101,7 +109,7 @@ function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void 
     <>
       <TextInput
         data-autofocus
-        placeholder="A screen, person, product, facility, rival or news"
+        placeholder="A screen, person, product, facility, rival, concept or news"
         value={query}
         aria-label="Search screens, people, products, facilities, rivals and news"
         data-testid="palette-input"
