@@ -107,6 +107,7 @@ SPACE_INCUMBENTS = 13  # M40 (56): appended after M42's, ids 94..106; new games 
 TELECOM_INCUMBENTS = 28  # M53 (62): 23 operators and 5 vendors, ids 107..134; new games only
 FINANCE_INCUMBENTS = 25  # M54 (64.5): banks, networks, acquirers, insurers, ids 135..159
 MEDIA_INCUMBENTS = 22  # M55 (65.7): media rivals, ids 160..181 (after M54's); new games only
+LATER_INCUMBENTS = 12  # M72 (ruling 7): founded after January 2010, so not in a new 2010 game
 
 
 def move_directors(state: GameState) -> GameState:

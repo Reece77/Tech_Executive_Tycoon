@@ -491,6 +491,7 @@ from tst.sim.vehicles.actions import (
     VehicleAction,
     apply_vehicles,
 )
+from tst.sim.wages import dated
 
 type Action = (
     HiringAction
@@ -875,6 +876,7 @@ def apply_action(
     `draws` makes the generator for any randomness inside the action; by default it is
     stream `actions` keyed by `seq` (player actions).
     """
+    data = dated(data, balance, state.turn)  # M72: the year's salary bands (tst/sim/wages.py)
     if isinstance(action, Retire):  # M15b addendum 10: the choices after an exit
         return ActionResult(retire(state), (), ())
     if isinstance(action, FoundAgain):

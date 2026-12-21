@@ -1187,6 +1187,20 @@ OUTCOMES: dict[str, str] = {
     ),
     # the approaches are answered the month after the played one (plant), so neither their
     # offers nor a's and b's traits decide a public answer here
+    # M72 (Reece, 2026-12-21): the base save jumps to LATE with pay at its first month's bands;
+    # with the year's wages (M72) its staff are underpaid, and that month's pay events follow
+    "CareerRecord.ambitions[b]": (
+        "an underpaid employee with the ambition asks for a raise (the raise_request item and "
+        "the career page's raise occasion); the ambition itself is never shown"
+    ),
+    "Relationship.start": (
+        "a relationship drifts toward its start each month (formulas 16.7), which moves morale "
+        "and so which underpaid event the director picks (a competing offer or a salary survey)"
+    ),
+    "RevealRecord.offset": (
+        "the month's observation narrows a shown range around the true value plus the offset, "
+        "so the prompt's list of a person's shown strengths moves with it (as Person.skills)"
+    ),
 }
 
 

@@ -3,7 +3,7 @@
 M45 may change any engine, database or API code to make it faster, but never a result. M30's
 state cache (tst.balance.m30) covers January 2010 to December 2039; this one covers the dynasty
 years M37 added. It plays M37's 2040-2069 runs (`tst.balance.m37.dynasty_run`'s game: the
-full_integrator script, dynasty mode on, M36's family with two children) on seeds 1-3 for 720
+full_integrator script, dynasty mode on, M36's family with two children) on seeds 1, 2 and 4 for 720
 months (January 2010 to December 2069) in memory, and digests the full state and the ledger
 balances after every month with M30's canonical digest. `tests/fixtures/m45_dynasty_hashes.json`
 holds the digests recorded before any M45 change (`tools/m45_state_hashes.py --write`); the
@@ -22,7 +22,7 @@ from tst.balance import m30, m37
 from tst.sim.dynasty.mode import continue_dynasty
 from tst.sim.modes.models import GameMode
 
-SEEDS: Final = (1, 2, 3)
+SEEDS: Final = (1, 2, 4)  # M72 (Reece, 2026-12-20): seed 3's board removes the founder in 2045
 TURNS: Final = m37.END  # 720: January 2010 to December 2069
 HASH_FILE: Final = (
     Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "m45_dynasty_hashes.json"

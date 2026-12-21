@@ -5,7 +5,13 @@
 # pools, key people, a ledger and decisions (formulas.md 15). Company ids follow this
 # file's order after the player (2, 3, ...); product ids follow it too, so append new
 # entries and never reorder.
-# - stage: company stage (spec section 3); founded_year: shown only.
+# - stage: company stage (spec section 3).
+# - founded (M72, ruling 7): [year, month] the business began. A game begun earlier has no such
+#   company until that month, when it arrives with the products then on sale (tst/sim/rivals/
+#   arrivals.py); a game begun later has it from its first month. A merged or renamed company
+#   keeps today's name and dates from the earliest business the game models (Stellantis from
+#   Fiat, JPMorgan Chase from the Manhattan Company): the M72 decision, in its brief. Tags as
+#   below (S sourced, R recalled, A an assumption with its basis).
 # - listed_from (M14, formulas.md 28.1, optional): [year, month] the company is listed from,
 #   following history (an IPO or a spin-off); listed rivals show a public market cap. Private
 #   companies have no field and show an estimated value range.
@@ -33,8 +39,8 @@
 #   that month with no customers (one launched in 2010 joins in January 2010 with its share, as
 #   a 2010 game has it); `early_scale` {start year: its customers that January over its January
 #   2010 customers}, from its revenue (or users) then against 2010's. A product without one
-#   keeps its share of the smaller 2008 market. Companies themselves all exist from the start
-#   (their founding year is shown only). Tags: R recalled from the named filing or report (not
+#   keeps its share of the smaller 2008 market. (Before M72 companies all existed from the start;
+#   from M72 each exists from its `founded` month.) Tags: R recalled from the named filing or report (not
 #   re-read in this session), A an assumption with its basis. The car, robot, medical, pharma
 #   and space makers' 2008-2009 positions are their own systems' data (vehicles.yaml and the rest).
 # - M50b (formulas.md 60.4): 2000-2007 added the same way: a 2000 `early_scale` entry for each
@@ -46,7 +52,8 @@
 companies:
   - name: Salesforce
     stage: 4
-    founded_year: 1999
+    founded: [1999, 3] # M72 (ruling 7): S: 8 March 1999 (M50c's dossier)
+    early_size: { 2000: 0.025, 2008: 0.657 } # M72: R: staff 100 (2000), 2,606 (2008) against 3,969 (2010); employees at January fiscal year ends (10-K); 2000 A: a ten-month-old startup
     listed_from: [2004, 6] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 14
@@ -70,7 +77,8 @@ companies:
 
   - name: Oracle
     stage: 4
-    founded_year: 1977
+    founded: [1977, 6] # M72 (ruling 7): R: Software Development Laboratories, 16 June 1977
+    early_size: { 1995: 0.161, 2000: 0.394, 2008: 0.802 } # M72: R: staff 16,882 (1995), 41,320 (2000), 84,233 (2008) against 105,000 (2010); employees at May fiscal year ends (10-K)
     listed_from: [1986, 3] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 12
@@ -90,7 +98,7 @@ companies:
 
   - name: Zoho
     stage: 3
-    founded_year: 1996
+    founded: [1996, 1] # M72 (ruling 7): R: AdventNet, 1996 (month A)
     personality: cost_leader
     builder_skill: 11
     target_margin_bp: 1500
@@ -109,7 +117,7 @@ companies:
 
   - name: Atlassian
     stage: 3
-    founded_year: 2002
+    founded: [2002, 1] # M72 (ruling 7): R: 2002 (month A); Jira from 2002
     listed_from: [2015, 12] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 14
@@ -130,7 +138,8 @@ companies:
 
   - name: Microsoft
     stage: 4
-    founded_year: 1975
+    founded: [1975, 4] # M72 (ruling 7): R: 4 April 1975
+    early_size: { 1995: 0.2, 2000: 0.439, 2008: 1.022 } # M72: R: staff 17,801 (1995), 39,100 (2000), 91,000 (2008) against 89,000 (2010); employees at June fiscal year ends (10-K)
     listed_from: [1986, 3] # M14 (28.1): listed from this month, following history
     personality: aggressive
     builder_skill: 13
@@ -150,7 +159,7 @@ companies:
 
   - name: GitHub
     stage: 2
-    founded_year: 2008
+    founded: [2008, 2] # M72 (ruling 7): R: February 2008; launched April 2008
     personality: aggressive
     builder_skill: 15
     target_margin_bp: 0
@@ -168,7 +177,7 @@ companies:
 
   - name: Facebook
     stage: 3
-    founded_year: 2004
+    founded: [2004, 2] # M72 (ruling 7): R: 4 February 2004
     listed_from: [2012, 5] # M14 (28.1): listed from this month, following history
     personality: aggressive
     builder_skill: 13
@@ -187,7 +196,7 @@ companies:
 
   - name: Zynga
     stage: 3
-    founded_year: 2007
+    founded: [2007, 4] # M72 (ruling 7): R: April 2007
     listed_from: [2011, 12] # M14 (28.1): listed from this month, following history
     personality: aggressive
     builder_skill: 11
@@ -205,7 +214,7 @@ companies:
 
   - name: Evernote
     stage: 2
-    founded_year: 2007
+    founded: [2007, 1] # M72 (ruling 7): R: Evernote Corporation, 2007 (month A)
     personality: premium
     builder_skill: 14
     target_margin_bp: 0
@@ -222,7 +231,8 @@ companies:
 
   - name: Symantec
     stage: 4
-    founded_year: 1982
+    founded: [1982, 3] # M72 (ruling 7): R: March 1982
+    early_size: { 1995: 0.103, 2000: 0.132, 2008: 1.011 } # M72: R: staff 1,800 (1995), 2,300 (2000), 17,600 (2008) against 17,400 (2010); employees at March fiscal year ends (10-K); 1995 A
     listed_from: [1989, 6] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 12
@@ -244,7 +254,8 @@ companies:
 
   - name: McAfee
     stage: 4
-    founded_year: 1987
+    founded: [1987, 1] # M72 (ruling 7): R: 1987 (month A)
+    early_size: { 1995: 0.279, 2000: 0.557, 2008: 0.918 } # M72: R: staff 1,700 (1995), 3,400 (2000), 5,600 (2008) against 6,100 (2010); McAfee Associates and Network Associates, then McAfee (10-K); 1995 A
     listed_from: [1992, 10] # M14 (28.1): listed from this month, following history
     personality: cost_leader
     builder_skill: 11
@@ -266,7 +277,8 @@ companies:
 
   - name: Check Point
     stage: 4
-    founded_year: 1993
+    founded: [1993, 1] # M72 (ruling 7): R: 1993 (month A)
+    early_size: { 1995: 0.045, 2000: 0.409, 2008: 0.909 } # M72: R: staff 100 (1995), 900 (2000), 2,000 (2008) against 2,200 (2010); employees at year ends (20-F); 1995 A
     listed_from: [1996, 6] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 14
@@ -291,7 +303,7 @@ companies:
   # method (share* / churn at the fixed scores, rounded to 50 bp); values in the M8 brief.
   - name: PayPal
     stage: 4
-    founded_year: 1998
+    founded: [1998, 12] # M72 (ruling 7): R: Confinity, December 1998
     listed_from: [2015, 7] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 12
@@ -312,7 +324,8 @@ companies:
 
   - name: Intuit
     stage: 4
-    founded_year: 1983
+    founded: [1983, 1] # M72 (ruling 7): R: 1983 (month A)
+    early_size: { 1995: 0.26, 2000: 0.578, 2008: 1.065 } # M72: R: staff 2,000 (1995), 4,450 (2000), 8,200 (2008) against 7,700 (2010); employees at July fiscal year ends (10-K); 1995 A
     listed_from: [1993, 3] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 13
@@ -332,7 +345,8 @@ companies:
 
   - name: Fiserv
     stage: 4
-    founded_year: 1984
+    founded: [1984, 1] # M72 (ruling 7): R: 1984 (month A)
+    early_size: { 1995: 0.3, 2000: 0.85, 2008: 1.0 } # M72: R: staff 6,000 (1995), 17,000 (2000), 20,000 (2008) against 20,000 (2010); employees at year ends (10-K); 1995 A
     listed_from: [1986, 9] # M14 (28.1): listed from this month, following history
     personality: cost_leader
     builder_skill: 11
@@ -353,7 +367,8 @@ companies:
 
   - name: IBM
     stage: 4
-    founded_year: 1911
+    founded: [1911, 6] # M72 (ruling 7): R: Computing-Tabulating-Recording Company, 16 June 1911
+    early_size: { 1995: 0.528, 2000: 0.741, 2008: 0.934 } # M72: R: staff 225,347 (1995), 316,303 (2000), 398,455 (2008) against 426,751 (2010); employees at year ends (annual reports)
     listed_from: [1916, 11] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 13
@@ -371,7 +386,7 @@ companies:
 
   - name: Nuance
     stage: 4
-    founded_year: 1992
+    founded: [1992, 1] # M72 (ruling 7): R: 1992 (Visioneer, ScanSoft's predecessor; month A)
     listed_from: [1995, 4] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 12
@@ -394,7 +409,8 @@ companies:
 
   - name: SAP
     stage: 4
-    founded_year: 1972
+    founded: [1972, 4] # M72 (ruling 7): R: 1 April 1972
+    early_size: { 1995: 0.172, 2000: 0.452, 2008: 0.963 } # M72: R: staff 9,202 (1995), 24,178 (2000), 51,544 (2008) against 53,513 (2010); employees at year ends (annual reports)
     listed_from: [1988, 11] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 13
@@ -415,7 +431,8 @@ companies:
 
   - name: Kaspersky
     stage: 3
-    founded_year: 1997
+    founded: [1997, 6] # M72 (ruling 7): R: 1997 (month A: its product's launch)
+    early_size: { 2000: 0.043, 2008: 0.87 } # M72: A: staff 100 (2000), 2,000 (2008) against 2,300 (2010); company statements; 2000 A
     personality: cost_leader
     builder_skill: 13
     target_margin_bp: 2000
@@ -436,7 +453,8 @@ companies:
 
   - name: Tencent
     stage: 4
-    founded_year: 1998
+    founded: [1998, 11] # M72 (ruling 7): R: 11 November 1998
+    early_size: { 2000: 0.013, 2008: 0.6 } # M72: R: staff 100 (2000), 4,800 (2008) against 8,000 (2010); employees at year ends (annual reports); 2000 A
     listed_from: [2004, 6] # M14 (28.1): listed from this month, following history
     personality: aggressive
     builder_skill: 13
@@ -457,7 +475,7 @@ companies:
 
   - name: Alibaba
     stage: 4
-    founded_year: 1999
+    founded: [1999, 4] # M72 (ruling 7): R: 4 April 1999
     listed_from: [2014, 9] # M14 (28.1): listed from this month, following history
     personality: aggressive
     builder_skill: 12
@@ -478,7 +496,7 @@ companies:
 
   - name: Baidu
     stage: 4
-    founded_year: 2000
+    founded: [2000, 1] # M72 (ruling 7): R: January 2000
     listed_from: [2005, 8] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 12
@@ -497,7 +515,8 @@ companies:
 
   - name: Infosys
     stage: 4
-    founded_year: 1981
+    founded: [1981, 7] # M72 (ruling 7): R: 2 July 1981
+    early_size: { 1995: 0.011, 2000: 0.047, 2008: 0.801 } # M72: R: staff 1,200 (1995), 5,389 (2000), 91,187 (2008) against 113,796 (2010); employees at March fiscal year ends (20-F); 1995 A
     listed_from: [1993, 6] # M14 (28.1): listed from this month, following history
     personality: cost_leader
     builder_skill: 11
@@ -522,7 +541,7 @@ companies:
   # market (AWS far ahead); not fitted by the M3a steady-state method (M12a decision).
   - name: Amazon Web Services
     stage: 4
-    founded_year: 2006
+    founded: [2002, 7] # M72 (ruling 7): R: Amazon Web Services launched July 2002; S3 March 2006
     listed_from: [1997, 5] # M14 (28.1): listed from this month, following history
     personality: aggressive
     builder_skill: 15
@@ -544,7 +563,7 @@ companies:
 
   - name: Microsoft Azure
     stage: 4
-    founded_year: 2010
+    founded: [2008, 10] # M72 (ruling 7): R: Windows Azure announced 27 October 2008; commercial February 2010
     listed_from: [1986, 3] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 13
@@ -565,7 +584,8 @@ companies:
 
   - name: Rackspace
     stage: 4
-    founded_year: 1998
+    founded: [1998, 12] # M72 (ruling 7): R: 1998 (month A)
+    early_size: { 2000: 0.034, 2008: 0.897 } # M72: R: staff 100 (2000), 2,600 (2008) against 2,900 (2010); employees at year ends (10-K); 2000 A
     listed_from: [2008, 8] # M14 (28.1): listed from this month, following history
     personality: cost_leader
     builder_skill: 12
@@ -586,7 +606,7 @@ companies:
 
   - name: IBM SoftLayer
     stage: 4
-    founded_year: 2005
+    founded: [2005, 1] # M72 (ruling 7): R: SoftLayer, 2005 (month A)
     personality: premium
     builder_skill: 13
     target_margin_bp: 2000
@@ -614,7 +634,8 @@ companies:
 
   - name: NVIDIA
     stage: 4
-    founded_year: 1993
+    founded: [1993, 4] # M72 (ruling 7): R: 5 April 1993
+    early_size: { 1995: 0.007, 2000: 0.053, 2008: 0.875 } # M72: R: staff 40 (1995), 300 (2000), 4,985 (2008) against 5,700 (2010); employees at January fiscal year ends (10-K); 1995 and 2000 A
     listed_from: [1999, 1] # M14 (28.1): listed from this month, following history
     personality: aggressive
     builder_skill: 15
@@ -635,7 +656,8 @@ companies:
 
   - name: Intel
     stage: 4
-    founded_year: 1968
+    founded: [1968, 7] # M72 (ruling 7): R: 18 July 1968
+    early_size: { 1995: 0.504, 2000: 1.044, 2008: 1.017 } # M72: R: staff 41,600 (1995), 86,100 (2000), 83,900 (2008) against 82,500 (2010); employees at year ends (10-K)
     listed_from: [1971, 10] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 14
@@ -657,7 +679,8 @@ companies:
 
   - name: AMD
     stage: 4
-    founded_year: 1969
+    founded: [1969, 5] # M72 (ruling 7): R: 1 May 1969
+    early_size: { 1995: 1.081, 2000: 1.297, 2008: 1.324 } # M72: R: staff 12,000 (1995), 14,400 (2000), 14,700 (2008) against 11,100 (2010); employees at year ends (10-K); fabs spun off as GlobalFoundries in 2009
     listed_from: [1972, 9] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 12
@@ -688,7 +711,8 @@ companies:
 
   - name: Qualcomm
     stage: 4
-    founded_year: 1985
+    founded: [1985, 7] # M72 (ruling 7): R: 1 July 1985
+    early_size: { 1995: 0.171, 2000: 0.36, 2008: 0.88 } # M72: R: staff 3,000 (1995), 6,300 (2000), 15,400 (2008) against 17,500 (2010); employees at September fiscal year ends (10-K); 1995 A
     listed_from: [1991, 12] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 14
@@ -707,7 +731,8 @@ companies:
 
   - name: Apple
     stage: 4
-    founded_year: 1976
+    founded: [1976, 4] # M72 (ruling 7): R: 1 April 1976
+    early_size: { 1995: 0.279, 2000: 0.184, 2008: 0.687 } # M72: R: staff 13,000 (1995), 8,568 (2000), 32,000 (2008) against 46,600 (2010); employees at September fiscal year ends (10-K); 1995 A: about 13,000 permanent
     listed_from: [1980, 12] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 16
@@ -728,7 +753,8 @@ companies:
 
   - name: Samsung
     stage: 4
-    founded_year: 1938
+    founded: [1938, 3] # M72 (ruling 7): R: 1 March 1938
+    early_size: { 1995: 0.289, 2000: 0.337, 2008: 0.842 } # M72: R: staff 55,000 (1995), 64,000 (2000), 160,000 (2008) against 190,000 (2010); Samsung Electronics' employees worldwide (annual reports); 1995 A
     listed_from: [1975, 6] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 13
@@ -749,7 +775,8 @@ companies:
 
   - name: Lenovo
     stage: 4
-    founded_year: 1984
+    founded: [1984, 11] # M72 (ruling 7): R: Legend, 1 November 1984
+    early_size: { 1995: 0.185, 2000: 0.444, 2008: 0.852 } # M72: R: staff 5,000 (1995), 12,000 (2000), 23,000 (2008) against 27,000 (2010); Legend, then Lenovo (annual reports); 1995 A
     listed_from: [1994, 2] # M14 (28.1): listed from this month, following history
     personality: cost_leader
     builder_skill: 11
@@ -771,7 +798,8 @@ companies:
 
   - name: Dell
     stage: 4
-    founded_year: 1984
+    founded: [1984, 2] # M72 (ruling 7): R: 1 February 1984
+    early_size: { 1995: 0.087, 2000: 0.38, 2008: 0.919 } # M72: R: staff 8,400 (1995), 36,500 (2000), 88,200 (2008) against 96,000 (2010); employees at January fiscal year ends (10-K)
     listed_from: [1988, 6] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 12
@@ -793,7 +821,8 @@ companies:
 
   - name: HPE
     stage: 4
-    founded_year: 1939
+    founded: [1939, 1] # M72 (ruling 7): R: Hewlett-Packard, 1 January 1939 (HPE split from it in 2015)
+    early_size: { 1995: 0.315, 2000: 0.273, 2008: 0.989 } # M72: R: staff 102,300 (1995), 88,500 (2000), 321,000 (2008) against 324,600 (2010); Hewlett-Packard's employees at October fiscal year ends (10-K); Agilent spun off 1999
     listed_from: [2015, 11] # M14 (28.1): listed from this month, following history
     personality: premium
     builder_skill: 13
@@ -815,7 +844,7 @@ companies:
 
   - name: Supermicro
     stage: 3
-    founded_year: 1993
+    founded: [1993, 11] # M72 (ruling 7): R: November 1993
     listed_from: [2007, 3] # M14 (28.1): listed from this month, following history
     personality: cost_leader
     builder_skill: 11
@@ -837,7 +866,8 @@ companies:
 
   - name: Foxconn
     stage: 4
-    founded_year: 1974
+    founded: [1974, 2] # M72 (ruling 7): R: Hon Hai, 20 February 1974
+    early_size: { 1995: 0.017, 2000: 0.056, 2008: 0.667 } # M72: R: staff 15,000 (1995), 50,000 (2000), 600,000 (2008) against 900,000 (2010); Hon Hai's employees (news reports); 1995 and 2000 A
     listed_from: [1991, 6] # M14 (28.1): listed from this month, following history
     personality: cost_leader
     builder_skill: 12
@@ -858,7 +888,7 @@ companies:
 
   - name: Pegatron
     stage: 4
-    founded_year: 2008
+    founded: [2008, 1] # M72 (ruling 7): R: spun off from ASUS, January 2008
     listed_from: [2010, 6] # M14 (28.1): listed from this month, following history
     personality: fast_follower
     builder_skill: 11
@@ -890,7 +920,7 @@ companies:
 
   - name: Tesla
     stage: 4
-    founded_year: 2003
+    founded: [2003, 7] # M72 (ruling 7): R: 1 July 2003
     listed_from: [2010, 6]
     personality: aggressive
     builder_skill: 15
@@ -912,7 +942,7 @@ companies:
 
   - name: BYD
     stage: 4
-    founded_year: 1995
+    founded: [1995, 2] # M72 (ruling 7): R: February 1995
     listed_from: [2002, 7]
     personality: cost_leader
     builder_skill: 13
@@ -934,7 +964,7 @@ companies:
 
   - name: Volkswagen Group
     stage: 4
-    founded_year: 1937
+    founded: [1937, 5] # M72 (ruling 7): R: 28 May 1937
     listed_from: [1961, 8]
     personality: fast_follower
     builder_skill: 13
@@ -956,7 +986,7 @@ companies:
 
   - name: Toyota
     stage: 4
-    founded_year: 1937
+    founded: [1937, 8] # M72 (ruling 7): R: 28 August 1937
     listed_from: [1949, 5]
     personality: premium
     builder_skill: 14
@@ -978,7 +1008,7 @@ companies:
 
   - name: Hyundai-Kia
     stage: 4
-    founded_year: 1967
+    founded: [1967, 12] # M72 (ruling 7): R: Hyundai Motor, 29 December 1967
     listed_from: [1974, 6]
     personality: fast_follower
     builder_skill: 13
@@ -1000,7 +1030,7 @@ companies:
 
   - name: General Motors
     stage: 4
-    founded_year: 1908
+    founded: [1908, 9] # M72 (ruling 7): R: 16 September 1908
     listed_from: [2010, 11]
     personality: fast_follower
     builder_skill: 12
@@ -1022,7 +1052,7 @@ companies:
 
   - name: Ford
     stage: 4
-    founded_year: 1903
+    founded: [1903, 6] # M72 (ruling 7): R: 16 June 1903
     listed_from: [1956, 1]
     personality: fast_follower
     builder_skill: 12
@@ -1044,7 +1074,7 @@ companies:
 
   - name: Stellantis
     stage: 4
-    founded_year: 2021
+    founded: [1899, 7] # M72 (ruling 7): R: Fiat, 11 July 1899 (Stellantis itself January 2021)
     listed_from: [2021, 1]
     personality: cost_leader
     builder_skill: 11
@@ -1066,7 +1096,7 @@ companies:
 
   - name: Geely
     stage: 4
-    founded_year: 1986
+    founded: [1986, 11] # M72 (ruling 7): R: 1986 (month A)
     listed_from: [2005, 5]
     personality: fast_follower
     builder_skill: 12
@@ -1088,7 +1118,7 @@ companies:
 
   - name: SAIC
     stage: 4
-    founded_year: 1955
+    founded: [1955, 1] # M72 (ruling 7): R: 1955 (month A)
     listed_from: [1997, 11]
     personality: cost_leader
     builder_skill: 11
@@ -1110,7 +1140,7 @@ companies:
 
   - name: NIO
     stage: 4
-    founded_year: 2014
+    founded: [2014, 11] # M72 (ruling 7): R: November 2014
     listed_from: [2018, 9]
     personality: premium
     builder_skill: 13
@@ -1132,7 +1162,7 @@ companies:
 
   - name: Xiaomi
     stage: 4
-    founded_year: 2010
+    founded: [2010, 4] # M72 (ruling 7): R: 6 April 2010
     listed_from: [2018, 7]
     personality: aggressive
     builder_skill: 14
@@ -1154,7 +1184,7 @@ companies:
 
   - name: Rivian
     stage: 4
-    founded_year: 2009
+    founded: [2009, 6] # M72 (ruling 7): R: 2009 (month A)
     listed_from: [2021, 11]
     personality: premium
     builder_skill: 13
@@ -1181,7 +1211,7 @@ companies:
   # Apple's books to 2025 stay as they are (M41 decision).
   - name: Medtronic
     stage: 4
-    founded_year: 1949
+    founded: [1949, 4] # M72 (ruling 7): R: 29 April 1949
     listed_from: [1977, 1] # A: listed long before 2010 (NYSE)
     personality: fast_follower
     builder_skill: 14
@@ -1208,7 +1238,7 @@ companies:
 
   - name: Johnson & Johnson MedTech
     stage: 4
-    founded_year: 1886
+    founded: [1886, 1] # M72 (ruling 7): R: Johnson & Johnson, January 1886
     listed_from: [1944, 9] # A: Johnson & Johnson's devices arm (MD&D $24.6B in 2010, https://www.odtmag.com/heaps/view/1348/1/184044); J&J listed 1944
     personality: fast_follower
     builder_skill: 13
@@ -1227,7 +1257,7 @@ companies:
 
   - name: Abbott
     stage: 4
-    founded_year: 1888
+    founded: [1888, 1] # M72 (ruling 7): R: 1888 (month A)
     listed_from: [1929, 3] # A: NYSE since 1929
     personality: fast_follower
     builder_skill: 13
@@ -1255,7 +1285,7 @@ companies:
 
   - name: Stryker
     stage: 4
-    founded_year: 1941
+    founded: [1941, 1] # M72 (ruling 7): R: 1941 (month A)
     listed_from: [1979, 1] # A: listed long before 2010 ($7.32B revenue in 2010: https://www.biospace.com/stryker-corporation-increases-expected-2010-results-and-provides-2011-outlook)
     personality: premium
     builder_skill: 13
@@ -1283,7 +1313,7 @@ companies:
 
   - name: Boston Scientific
     stage: 4
-    founded_year: 1979
+    founded: [1979, 6] # M72 (ruling 7): R: 1979 (month A)
     listed_from: [1992, 5] # A: IPO May 1992 ($7.81B revenue in 2010: https://news.bostonscientific.com/financial-results-q4-fy-2010)
     personality: fast_follower
     builder_skill: 13
@@ -1302,7 +1332,7 @@ companies:
 
   - name: Siemens Healthineers
     stage: 4
-    founded_year: 1847
+    founded: [1847, 10] # M72 (ruling 7): R: Siemens, 1 October 1847
     listed_from: [2018, 3] # IPO 16 Mar 2018 (A: Siemens' Healthcare sector before; EUR 12.4B in FY2010: https://www.sec.gov/Archives/edgar/data/0001135644/000095012310110234/f03502e20vf.htm)
     personality: premium
     builder_skill: 14
@@ -1329,7 +1359,7 @@ companies:
 
   - name: GE HealthCare
     stage: 4
-    founded_year: 1892
+    founded: [1892, 4] # M72 (ruling 7): R: General Electric, 15 April 1892
     listed_from: [2023, 1] # spun off from GE, listed 4 Jan 2023 (A: GE Healthcare segment ~$16.9B in 2010: https://www.massdevice.com/report-samsung-looks-muscle-ge-siemens-imaging-market/)
     personality: fast_follower
     builder_skill: 13
@@ -1356,7 +1386,7 @@ companies:
 
   - name: Philips
     stage: 4
-    founded_year: 1891
+    founded: [1891, 5] # M72 (ruling 7): R: 15 May 1891
     listed_from: [1912, 1] # A: Amsterdam-listed; Healthcare EUR 8.6B in 2010 (https://www.auntminnieeurope.com/clinical-news/article/15643059/philips-healthcare-sales-edge-higher-in-q4)
     personality: premium
     builder_skill: 13
@@ -1391,7 +1421,7 @@ companies:
 
   - name: Intuitive Surgical
     stage: 4
-    founded_year: 1995
+    founded: [1995, 11] # M72 (ruling 7): R: November 1995
     listed_from: [2000, 6] # IPO 13 Jun 2000 (2010: revenue $1.413B, 53% recurring, 1,752 systems: https://www.sec.gov/Archives/edgar/data/1035267/000119312511020229/d10k.htm)
     personality: premium
     builder_skill: 15
@@ -1410,7 +1440,7 @@ companies:
 
   - name: Dexcom
     stage: 4
-    founded_year: 1999
+    founded: [1999, 5] # M72 (ruling 7): R: May 1999
     listed_from: [2005, 4] # IPO April 2005 (A); 2010 revenue $48.6M (https://benzinga.com/z/902210)
     personality: aggressive
     builder_skill: 13
@@ -1430,7 +1460,7 @@ companies:
 
   - name: Edwards Lifesciences
     stage: 4
-    founded_year: 1958
+    founded: [1958, 1] # M72 (ruling 7): R: 1958 (month A)
     listed_from: [2000, 4] # spun off from Baxter, April 2000 (A); $1.447B revenue in 2010 (https://www.sec.gov/Archives/edgar/data/0001099800/000104746911001550/a2202139z10-k.htm)
     personality: premium
     builder_skill: 14
@@ -1449,7 +1479,7 @@ companies:
 
   - name: BD
     stage: 4
-    founded_year: 1897
+    founded: [1897, 1] # M72 (ruling 7): R: 1897 (month A)
     listed_from: [1962, 1] # A: NYSE-listed; $7.37B revenue in FY2010 (https://investors.bd.com/news-events/press-releases/detail/667/bd-announces-results-for-2010-fourth-fiscal-quarter-and-full-year)
     personality: cost_leader
     builder_skill: 12
@@ -1479,7 +1509,7 @@ companies:
 
   - name: FANUC
     stage: 4
-    founded_year: 1972
+    founded: [1972, 5] # M72 (ruling 7): R: spun off from Fujitsu, May 1972
     listed_from: [1984, 1]
     personality: premium
     builder_skill: 15
@@ -1500,7 +1530,7 @@ companies:
 
   - name: ABB Robotics
     stage: 4
-    founded_year: 1974
+    founded: [1974, 1] # M72 (ruling 7): R: ASEA's IRB 6, 1974 (month A)
     personality: fast_follower
     builder_skill: 14
     target_margin_bp: 1500
@@ -1520,7 +1550,7 @@ companies:
 
   - name: Yaskawa
     stage: 4
-    founded_year: 1915
+    founded: [1915, 7] # M72 (ruling 7): R: 16 July 1915
     listed_from: [1949, 5]
     personality: cost_leader
     builder_skill: 14
@@ -1541,7 +1571,7 @@ companies:
 
   - name: KUKA
     stage: 4
-    founded_year: 1898
+    founded: [1898, 1] # M72 (ruling 7): R: 1898 (month A)
     personality: premium
     builder_skill: 14
     target_margin_bp: 1000
@@ -1561,7 +1591,7 @@ companies:
 
   - name: Universal Robots
     stage: 3
-    founded_year: 2005
+    founded: [2005, 1] # M72 (ruling 7): R: 2005 (month A)
     personality: aggressive
     builder_skill: 13
     target_margin_bp: 1500
@@ -1581,7 +1611,7 @@ companies:
 
   - name: Estun
     stage: 3
-    founded_year: 1993
+    founded: [1993, 1] # M72 (ruling 7): R: 1993 (month A)
     listed_from: [2015, 3]
     personality: cost_leader
     builder_skill: 12
@@ -1602,7 +1632,7 @@ companies:
 
   - name: Tesla Optimus
     stage: 3
-    founded_year: 2021
+    founded: [2021, 8] # M72 (ruling 7): R: announced at Tesla's AI Day, 19 August 2021
     personality: aggressive
     builder_skill: 15
     target_margin_bp: 1500
@@ -1623,7 +1653,7 @@ companies:
 
   - name: Figure AI
     stage: 2
-    founded_year: 2022
+    founded: [2022, 1] # M72 (ruling 7): R: 2022 (month A)
     personality: aggressive
     builder_skill: 15
     target_margin_bp: 1000
@@ -1644,7 +1674,7 @@ companies:
 
   - name: Agility Robotics
     stage: 2
-    founded_year: 2015
+    founded: [2015, 1] # M72 (ruling 7): R: 2015 (month A)
     personality: fast_follower
     builder_skill: 13
     target_margin_bp: 1000
@@ -1664,7 +1694,7 @@ companies:
 
   - name: Unitree
     stage: 3
-    founded_year: 2016
+    founded: [2016, 8] # M72 (ruling 7): R: August 2016
     personality: cost_leader
     builder_skill: 13
     target_margin_bp: 1500
@@ -1685,7 +1715,7 @@ companies:
 
   - name: UBTech
     stage: 3
-    founded_year: 2012
+    founded: [2012, 3] # M72 (ruling 7): R: March 2012
     listed_from: [2023, 12]
     personality: fast_follower
     builder_skill: 12
@@ -1706,7 +1736,7 @@ companies:
 
   - name: Boston Dynamics
     stage: 3
-    founded_year: 1992
+    founded: [1992, 1] # M72 (ruling 7): R: 1992 (month A)
     personality: premium
     builder_skill: 15
     target_margin_bp: 1000
@@ -1734,7 +1764,7 @@ companies:
   # (listed long before 2010, except Sandoz). cash_months: of pharma revenue at the start (A).
   - name: Pfizer
     stage: 4
-    founded_year: 1849
+    founded: [1849, 1] # M72 (ruling 7): R: 1849 (month A)
     listed_from: [1944, 1]
     personality: fast_follower
     builder_skill: 14
@@ -1745,7 +1775,7 @@ companies:
 
   - name: Johnson & Johnson Innovative Medicine
     stage: 4
-    founded_year: 1886
+    founded: [1886, 1] # M72 (ruling 7): R: Johnson & Johnson, January 1886
     listed_from: [1944, 9]
     personality: fast_follower
     builder_skill: 14
@@ -1756,7 +1786,7 @@ companies:
 
   - name: Roche
     stage: 4
-    founded_year: 1896
+    founded: [1896, 10] # M72 (ruling 7): R: 1 October 1896
     listed_from: [1955, 1]
     personality: premium
     builder_skill: 14
@@ -1767,7 +1797,7 @@ companies:
 
   - name: Merck & Co.
     stage: 4
-    founded_year: 1891
+    founded: [1891, 1] # M72 (ruling 7): R: 1891 (month A)
     listed_from: [1946, 1]
     personality: premium
     builder_skill: 14
@@ -1778,7 +1808,7 @@ companies:
 
   - name: AbbVie
     stage: 4
-    founded_year: 2013
+    founded: [1888, 1] # M72 (ruling 7): R: Abbott's pharmaceuticals, 1888 (AbbVie itself January 2013)
     listed_from: [2013, 1]
     personality: fast_follower
     builder_skill: 14
@@ -1789,7 +1819,7 @@ companies:
 
   - name: Novartis
     stage: 4
-    founded_year: 1996
+    founded: [1859, 1] # M72 (ruling 7): R: Ciba, 1859 (Novartis itself December 1996; month A)
     listed_from: [1996, 12]
     personality: premium
     builder_skill: 14
@@ -1800,7 +1830,7 @@ companies:
 
   - name: AstraZeneca
     stage: 4
-    founded_year: 1999
+    founded: [1913, 1] # M72 (ruling 7): R: Astra, 1913 (AstraZeneca itself April 1999; month A)
     listed_from: [1999, 4]
     personality: fast_follower
     builder_skill: 14
@@ -1811,7 +1841,7 @@ companies:
 
   - name: Novo Nordisk
     stage: 4
-    founded_year: 1923
+    founded: [1923, 1] # M72 (ruling 7): R: Nordisk, 1923 (month A)
     listed_from: [1974, 1]
     personality: premium
     builder_skill: 14
@@ -1822,7 +1852,7 @@ companies:
 
   - name: Eli Lilly
     stage: 4
-    founded_year: 1876
+    founded: [1876, 5] # M72 (ruling 7): R: 10 May 1876
     listed_from: [1970, 1]
     personality: premium
     builder_skill: 14
@@ -1833,7 +1863,7 @@ companies:
 
   - name: Bristol Myers Squibb
     stage: 4
-    founded_year: 1887
+    founded: [1887, 1] # M72 (ruling 7): R: 1887 (month A)
     listed_from: [1929, 1]
     personality: fast_follower
     builder_skill: 14
@@ -1844,7 +1874,7 @@ companies:
 
   - name: Sanofi
     stage: 4
-    founded_year: 1973
+    founded: [1973, 1] # M72 (ruling 7): R: 1973 (month A)
     listed_from: [1973, 1]
     personality: fast_follower
     builder_skill: 14
@@ -1855,7 +1885,7 @@ companies:
 
   - name: GSK
     stage: 4
-    founded_year: 2000
+    founded: [1830, 1] # M72 (ruling 7): R: Smith Kline, 1830 (GSK itself December 2000; month A)
     listed_from: [2000, 12]
     personality: fast_follower
     builder_skill: 14
@@ -1866,7 +1896,7 @@ companies:
 
   - name: Teva
     stage: 4
-    founded_year: 1901
+    founded: [1901, 1] # M72 (ruling 7): R: 1901 (month A)
     listed_from: [1951, 1]
     personality: cost_leader
     builder_skill: 14
@@ -1877,7 +1907,7 @@ companies:
 
   - name: Sandoz
     stage: 4
-    founded_year: 1886
+    founded: [1886, 7] # M72 (ruling 7): R: July 1886
     listed_from: [2023, 10]
     personality: cost_leader
     builder_skill: 14
@@ -1888,7 +1918,7 @@ companies:
 
   - name: Viatris
     stage: 4
-    founded_year: 1961
+    founded: [1961, 1] # M72 (ruling 7): R: Mylan, 1961 (Viatris itself November 2020; month A)
     listed_from: [1973, 1]
     personality: cost_leader
     builder_skill: 14
@@ -1899,7 +1929,7 @@ companies:
 
   - name: Sun Pharma
     stage: 4
-    founded_year: 1983
+    founded: [1983, 1] # M72 (ruling 7): R: 1983 (month A)
     listed_from: [1994, 1]
     personality: cost_leader
     builder_skill: 14
@@ -1919,7 +1949,7 @@ companies:
 
   - name: SpaceX
     stage: 3
-    founded_year: 2002
+    founded: [2002, 5] # M72 (ruling 7): R: 6 May 2002
     personality: aggressive
     builder_skill: 17
     target_margin_bp: 1500
@@ -1950,7 +1980,7 @@ companies:
 
   - name: United Launch Alliance
     stage: 3
-    founded_year: 2006
+    founded: [2002, 8] # M72 (ruling 7): A: its modelled line, Atlas V, first flew in August 2002 (Lockheed Martin's; the alliance dates from 1 December 2006)
     personality: premium
     builder_skill: 14
     target_margin_bp: 1000
@@ -1970,7 +2000,7 @@ companies:
 
   - name: Arianespace
     stage: 3
-    founded_year: 1980
+    founded: [1980, 3] # M72 (ruling 7): R: 26 March 1980
     personality: premium
     builder_skill: 13
     target_margin_bp: 500
@@ -1989,7 +2019,7 @@ companies:
 
   - name: Rocket Lab
     stage: 2
-    founded_year: 2006
+    founded: [2006, 6] # M72 (ruling 7): R: June 2006
     listed_from: [2021, 8]
     personality: fast_follower
     builder_skill: 14
@@ -2009,7 +2039,7 @@ companies:
 
   - name: CASC
     stage: 4
-    founded_year: 1999
+    founded: [1956, 10] # M72 (ruling 7): R: China's Fifth Academy, October 1956 (CASC itself July 1999)
     personality: cost_leader
     builder_skill: 14
     target_margin_bp: 500
@@ -2028,7 +2058,7 @@ companies:
 
   - name: ISRO
     stage: 3
-    founded_year: 1969
+    founded: [1969, 8] # M72 (ruling 7): R: 15 August 1969
     personality: cost_leader
     builder_skill: 12
     target_margin_bp: 0
@@ -2047,7 +2077,7 @@ companies:
 
   - name: Blue Origin
     stage: 2
-    founded_year: 2000
+    founded: [2000, 9] # M72 (ruling 7): R: 8 September 2000
     personality: premium
     builder_skill: 15
     target_margin_bp: 1000
@@ -2066,7 +2096,7 @@ companies:
 
   - name: Eutelsat OneWeb
     stage: 2
-    founded_year: 2012
+    founded: [2012, 1] # M72 (ruling 7): R: WorldVu (OneWeb), 2012 (month A)
     personality: fast_follower
     builder_skill: 13
     target_margin_bp: 500
@@ -2086,7 +2116,7 @@ companies:
 
   - name: Amazon Kuiper
     stage: 2
-    founded_year: 2019
+    founded: [2019, 4] # M72 (ruling 7): R: Project Kuiper's FCC filing, April 2019
     personality: aggressive
     builder_skill: 15
     target_margin_bp: 0
@@ -2107,7 +2137,7 @@ companies:
 
   - name: Viasat
     stage: 3
-    founded_year: 1986
+    founded: [1986, 5] # M72 (ruling 7): R: May 1986
     listed_from: [1996, 12]
     personality: premium
     builder_skill: 13
@@ -2129,7 +2159,7 @@ companies:
 
   - name: SES
     stage: 3
-    founded_year: 1985
+    founded: [1985, 3] # M72 (ruling 7): R: 1 March 1985
     listed_from: [1998, 1]
     personality: premium
     builder_skill: 13
@@ -2150,7 +2180,7 @@ companies:
 
   - name: Planet Labs
     stage: 2
-    founded_year: 2010
+    founded: [2010, 12] # M72 (ruling 7): R: Cosmogia, December 2010
     listed_from: [2021, 12]
     personality: fast_follower
     builder_skill: 14
@@ -2170,7 +2200,7 @@ companies:
 
   - name: Maxar
     stage: 3
-    founded_year: 1992
+    founded: [1992, 1] # M72 (ruling 7): R: DigitalGlobe (WorldView Imaging), 1992 (month A)
     personality: premium
     builder_skill: 14
     target_margin_bp: 1000
@@ -2203,7 +2233,7 @@ companies:
 
   - name: Verizon
     stage: 4
-    founded_year: 1983
+    founded: [1983, 10] # M72 (ruling 7): R: Bell Atlantic, October 1983 (Verizon itself 2000)
     personality: premium
     builder_skill: 16
     target_margin_bp: 1500
@@ -2240,7 +2270,7 @@ companies:
 
   - name: AT&T
     stage: 4
-    founded_year: 1983
+    founded: [1983, 10] # M72 (ruling 7): R: Southwestern Bell (SBC), October 1983
     personality: premium
     builder_skill: 15
     target_margin_bp: 1300
@@ -2276,7 +2306,7 @@ companies:
 
   - name: T-Mobile US
     stage: 4
-    founded_year: 1994
+    founded: [1994, 1] # M72 (ruling 7): R: VoiceStream (Western Wireless), 1994 (month A)
     personality: aggressive
     builder_skill: 15
     target_margin_bp: 1000
@@ -2295,7 +2325,7 @@ companies:
 
   - name: Sprint
     stage: 4
-    founded_year: 1899
+    founded: [1899, 1] # M72 (ruling 7): R: Brown Telephone, 1899 (month A)
     personality: cost_leader
     builder_skill: 13
     target_margin_bp: 500
@@ -2314,7 +2344,7 @@ companies:
 
   - name: Comcast
     stage: 4
-    founded_year: 1963
+    founded: [1963, 6] # M72 (ruling 7): R: 28 June 1963
     personality: premium
     builder_skill: 14
     target_margin_bp: 1500
@@ -2333,7 +2363,7 @@ companies:
 
   - name: Charter Communications
     stage: 4
-    founded_year: 1993
+    founded: [1993, 1] # M72 (ruling 7): R: 1993 (month A)
     personality: fast_follower
     builder_skill: 13
     target_margin_bp: 1300
@@ -2352,7 +2382,7 @@ companies:
 
   - name: America Movil
     stage: 4
-    founded_year: 2000
+    founded: [1947, 1] # M72 (ruling 7): R: Telmex, 1947 (America Movil spun off September 2000; month A)
     personality: cost_leader
     builder_skill: 14
     target_margin_bp: 1500
@@ -2406,7 +2436,7 @@ companies:
 
   - name: Vodafone
     stage: 4
-    founded_year: 1991
+    founded: [1985, 1] # M72 (ruling 7): R: Racal-Vodafone's first call, 1 January 1985
     personality: premium
     builder_skill: 15
     target_margin_bp: 1200
@@ -2460,7 +2490,7 @@ companies:
 
   - name: Vodafone Idea
     stage: 3
-    founded_year: 2018
+    founded: [1994, 1] # M72 (ruling 7): R: Hutchison Max, 1994 (Vodafone Idea itself August 2018; month A)
     personality: cost_leader
     builder_skill: 12
     target_margin_bp: 300
@@ -2480,7 +2510,7 @@ companies:
 
   - name: Deutsche Telekom
     stage: 4
-    founded_year: 1995
+    founded: [1995, 1] # M72 (ruling 7): R: 1 January 1995 (Deutsche Bundespost Telekom from 1989)
     personality: premium
     builder_skill: 15
     target_margin_bp: 1300
@@ -2516,7 +2546,7 @@ companies:
 
   - name: Orange
     stage: 4
-    founded_year: 1988
+    founded: [1988, 1] # M72 (ruling 7): R: France Telecom, 1988 (month A)
     personality: fast_follower
     builder_skill: 14
     target_margin_bp: 1200
@@ -2569,7 +2599,7 @@ companies:
 
   - name: Telefonica
     stage: 4
-    founded_year: 1924
+    founded: [1924, 4] # M72 (ruling 7): R: 19 April 1924
     personality: fast_follower
     builder_skill: 14
     target_margin_bp: 1100
@@ -2623,7 +2653,7 @@ companies:
 
   - name: China Mobile
     stage: 4
-    founded_year: 1997
+    founded: [1997, 9] # M72 (ruling 7): R: September 1997
     personality: cost_leader
     builder_skill: 15
     target_margin_bp: 2000
@@ -2660,7 +2690,7 @@ companies:
 
   - name: China Telecom
     stage: 4
-    founded_year: 2002
+    founded: [1995, 4] # M72 (ruling 7): R: China Telecommunications Corporation, April 1995 (the listed group 2002)
     personality: cost_leader
     builder_skill: 14
     target_margin_bp: 1500
@@ -2696,7 +2726,7 @@ companies:
 
   - name: China Unicom
     stage: 4
-    founded_year: 1994
+    founded: [1994, 7] # M72 (ruling 7): R: July 1994
     personality: cost_leader
     builder_skill: 13
     target_margin_bp: 1200
@@ -2724,7 +2754,7 @@ companies:
 
   - name: NTT Docomo
     stage: 4
-    founded_year: 1991
+    founded: [1991, 8] # M72 (ruling 7): R: August 1991
     personality: premium
     builder_skill: 16
     target_margin_bp: 2000
@@ -2743,7 +2773,7 @@ companies:
 
   - name: SK Telecom
     stage: 4
-    founded_year: 1984
+    founded: [1984, 3] # M72 (ruling 7): R: March 1984
     personality: premium
     builder_skill: 15
     target_margin_bp: 1500
@@ -2762,7 +2792,7 @@ companies:
 
   - name: Reliance Jio
     stage: 3
-    founded_year: 2007
+    founded: [2007, 2] # M72 (ruling 7): R: 2007 (month A)
     personality: aggressive
     builder_skill: 15
     target_margin_bp: 500
@@ -2792,7 +2822,7 @@ companies:
 
   - name: Bharti Airtel
     stage: 4
-    founded_year: 1995
+    founded: [1995, 7] # M72 (ruling 7): R: 7 July 1995
     personality: fast_follower
     builder_skill: 14
     target_margin_bp: 1000
@@ -2829,7 +2859,7 @@ companies:
 
   - name: Telkomsel
     stage: 4
-    founded_year: 1995
+    founded: [1995, 5] # M72 (ruling 7): R: 26 May 1995
     personality: premium
     builder_skill: 13
     target_margin_bp: 2000
@@ -2848,7 +2878,7 @@ companies:
 
   - name: MTN Group
     stage: 4
-    founded_year: 1994
+    founded: [1994, 1] # M72 (ruling 7): R: 1994 (month A)
     personality: fast_follower
     builder_skill: 13
     target_margin_bp: 2000
@@ -2888,7 +2918,7 @@ companies:
 
   - name: Telstra
     stage: 4
-    founded_year: 1975
+    founded: [1975, 7] # M72 (ruling 7): R: Telecom Australia, 1 July 1975
     personality: premium
     builder_skill: 15
     target_margin_bp: 2000
@@ -2924,7 +2954,7 @@ companies:
 
   - name: Optus
     stage: 4
-    founded_year: 1981
+    founded: [1981, 1] # M72 (ruling 7): R: AUSSAT, 1981 (month A)
     personality: fast_follower
     builder_skill: 13
     target_margin_bp: 1000
@@ -2943,7 +2973,7 @@ companies:
 
   - name: Ericsson
     stage: 4
-    founded_year: 1876
+    founded: [1876, 4] # M72 (ruling 7): R: 1 April 1876
     personality: premium
     builder_skill: 16
     target_margin_bp: 1200
@@ -2961,7 +2991,7 @@ companies:
 
   - name: Nokia
     stage: 4
-    founded_year: 1865
+    founded: [1865, 5] # M72 (ruling 7): R: 12 May 1865
     personality: fast_follower
     builder_skill: 15
     target_margin_bp: 1000
@@ -2979,7 +3009,7 @@ companies:
 
   - name: Huawei
     stage: 4
-    founded_year: 1987
+    founded: [1987, 9] # M72 (ruling 7): R: 15 September 1987
     personality: cost_leader
     builder_skill: 16
     target_margin_bp: 1200
@@ -2997,7 +3027,7 @@ companies:
 
   - name: ZTE
     stage: 4
-    founded_year: 1985
+    founded: [1985, 2] # M72 (ruling 7): R: February 1985
     personality: cost_leader
     builder_skill: 13
     target_margin_bp: 800
@@ -3015,7 +3045,7 @@ companies:
 
   - name: Samsung Networks
     stage: 3
-    founded_year: 1977
+    founded: [1977, 1] # M72 (ruling 7): R: 1977 (month A)
     personality: fast_follower
     builder_skill: 14
     target_margin_bp: 800
@@ -3038,7 +3068,7 @@ companies:
   # region it lists (M53 decision 8). Quality, features and brand: A (reputation, app ratings).
   - name: JPMorgan Chase
     stage: 4
-    founded_year: 2000
+    founded: [1799, 9] # M72 (ruling 7): R: the Bank of the Manhattan Company, 1 September 1799 (JPMorgan Chase itself December 2000)
     listed_from: [2000, 12] # M54: R
     personality: premium
     builder_skill: 15
@@ -3058,7 +3088,7 @@ companies:
 
   - name: Bank of America
     stage: 4
-    founded_year: 1998
+    founded: [1904, 10] # M72 (ruling 7): R: the Bank of Italy, 17 October 1904
     listed_from: [1998, 9] # M54: R
     personality: cost_leader
     builder_skill: 13
@@ -3078,7 +3108,7 @@ companies:
 
   - name: Wells Fargo
     stage: 4
-    founded_year: 1852
+    founded: [1852, 3] # M72 (ruling 7): R: 18 March 1852
     listed_from: [1998, 11] # M54: R
     personality: cost_leader
     builder_skill: 13
@@ -3098,7 +3128,7 @@ companies:
 
   - name: Citigroup
     stage: 4
-    founded_year: 1812
+    founded: [1812, 6] # M72 (ruling 7): R: the City Bank of New York, 16 June 1812
     listed_from: [1998, 10] # M54: R
     personality: premium
     builder_skill: 13
@@ -3118,7 +3148,7 @@ companies:
 
   - name: Silicon Valley Bank
     stage: 4
-    founded_year: 1983
+    founded: [1983, 10] # M72 (ruling 7): R: 17 October 1983
     listed_from: [1987, 1] # M54: R
     personality: fast_follower
     builder_skill: 13
@@ -3137,7 +3167,7 @@ companies:
 
   - name: HSBC
     stage: 4
-    founded_year: 1865
+    founded: [1865, 3] # M72 (ruling 7): R: 3 March 1865
     listed_from: [1991, 7] # M54: R
     personality: premium
     builder_skill: 14
@@ -3157,7 +3187,7 @@ companies:
 
   - name: BNP Paribas
     stage: 4
-    founded_year: 2000
+    founded: [1848, 3] # M72 (ruling 7): R: the Comptoir national d'escompte de Paris, 7 March 1848 (BNP Paribas itself May 2000)
     listed_from: [1993, 10] # M54: R
     personality: cost_leader
     builder_skill: 13
@@ -3177,7 +3207,7 @@ companies:
 
   - name: ICBC
     stage: 4
-    founded_year: 1984
+    founded: [1984, 1] # M72 (ruling 7): R: 1 January 1984
     listed_from: [2006, 10] # M54: R
     personality: cost_leader
     builder_skill: 12
@@ -3197,7 +3227,7 @@ companies:
 
   - name: HDFC Bank
     stage: 4
-    founded_year: 1994
+    founded: [1994, 8] # M72 (ruling 7): R: August 1994
     listed_from: [1995, 5] # M54: R
     personality: fast_follower
     builder_skill: 14
@@ -3217,7 +3247,7 @@ companies:
 
   - name: Itau Unibanco
     stage: 4
-    founded_year: 1924
+    founded: [1924, 1] # M72 (ruling 7): R: 1924 (month A)
     listed_from: [2008, 11] # M54: R
     personality: premium
     builder_skill: 14
@@ -3237,7 +3267,7 @@ companies:
 
   - name: Visa
     stage: 4
-    founded_year: 1958
+    founded: [1958, 9] # M72 (ruling 7): R: BankAmericard, 18 September 1958
     listed_from: [2008, 3] # M54: R
     personality: premium
     builder_skill: 16
@@ -3256,7 +3286,7 @@ companies:
 
   - name: Mastercard
     stage: 4
-    founded_year: 1966
+    founded: [1966, 1] # M72 (ruling 7): R: the Interbank Card Association, 1966 (month A)
     listed_from: [2006, 5] # M54: R
     personality: fast_follower
     builder_skill: 15
@@ -3275,7 +3305,7 @@ companies:
 
   - name: American Express
     stage: 4
-    founded_year: 1850
+    founded: [1850, 3] # M72 (ruling 7): R: 18 March 1850
     listed_from: [1977, 5] # M54: R
     personality: premium
     builder_skill: 15
@@ -3294,7 +3324,7 @@ companies:
 
   - name: UnionPay
     stage: 4
-    founded_year: 2002
+    founded: [2002, 3] # M72 (ruling 7): R: 26 March 2002
     personality: cost_leader
     builder_skill: 12
     target_margin_bp: 3000
@@ -3313,7 +3343,7 @@ companies:
 
   - name: First Data
     stage: 4
-    founded_year: 1971
+    founded: [1971, 1] # M72 (ruling 7): R: 1971 (month A)
     listed_from: [2015, 10] # M54: R
     personality: cost_leader
     builder_skill: 12
@@ -3332,7 +3362,7 @@ companies:
 
   - name: Worldpay
     stage: 4
-    founded_year: 1989
+    founded: [1989, 1] # M72 (ruling 7): R: 1989 (month A)
     listed_from: [2015, 10] # M54: R
     personality: cost_leader
     builder_skill: 12
@@ -3351,7 +3381,7 @@ companies:
 
   - name: Adyen
     stage: 4
-    founded_year: 2006
+    founded: [2006, 1] # M72 (ruling 7): R: 2006 (month A)
     listed_from: [2018, 6] # M54: R
     personality: aggressive
     builder_skill: 16
@@ -3371,7 +3401,7 @@ companies:
 
   - name: Ant Group
     stage: 4
-    founded_year: 2004
+    founded: [2003, 10] # M72 (ruling 7): R: Alipay, launched in Taobao in October 2003 (Ant's own company December 2004)
     personality: aggressive
     builder_skill: 15
     target_margin_bp: 2500
@@ -3390,7 +3420,7 @@ companies:
 
   - name: Allianz
     stage: 4
-    founded_year: 1890
+    founded: [1890, 2] # M72 (ruling 7): R: 5 February 1890
     listed_from: [1985, 1] # M54: R
     personality: premium
     builder_skill: 13
@@ -3410,7 +3440,7 @@ companies:
 
   - name: AXA
     stage: 4
-    founded_year: 1817
+    founded: [1817, 1] # M72 (ruling 7): R: its earliest predecessor, 1817 (month A)
     listed_from: [1985, 1] # M54: R
     personality: premium
     builder_skill: 13
@@ -3430,7 +3460,7 @@ companies:
 
   - name: Generali
     stage: 4
-    founded_year: 1831
+    founded: [1831, 12] # M72 (ruling 7): R: 26 December 1831
     listed_from: [1985, 1] # M54: R
     personality: cost_leader
     builder_skill: 12
@@ -3450,7 +3480,7 @@ companies:
 
   - name: Ping An
     stage: 4
-    founded_year: 1988
+    founded: [1988, 3] # M72 (ruling 7): R: 21 March 1988
     listed_from: [2004, 6] # M54: R
     personality: fast_follower
     builder_skill: 14
@@ -3470,7 +3500,7 @@ companies:
 
   - name: Berkshire Hathaway
     stage: 4
-    founded_year: 1839
+    founded: [1839, 1] # M72 (ruling 7): R: 1839 (month A)
     listed_from: [1988, 11] # M54: R
     personality: cost_leader
     builder_skill: 14
@@ -3489,7 +3519,7 @@ companies:
 
   - name: MetLife
     stage: 4
-    founded_year: 1868
+    founded: [1868, 3] # M72 (ruling 7): R: March 1868
     listed_from: [2000, 4] # M54: R
     personality: premium
     builder_skill: 12
@@ -3508,7 +3538,7 @@ companies:
 
   - name: Chubb
     stage: 4
-    founded_year: 1985
+    founded: [1985, 1] # M72 (ruling 7): R: ACE, 1985 (month A)
     listed_from: [1993, 3] # M54: R
     personality: premium
     builder_skill: 14
@@ -3533,7 +3563,7 @@ companies:
   # and players' reception, R loosely).
   - name: Netflix # R: listed 23 May 2002 (NFLX)
     stage: 3
-    founded_year: 1997
+    founded: [1997, 8] # M72 (ruling 7): R: 29 August 1997
     listed_from: [2002, 5]
     personality: aggressive
     builder_skill: 15
@@ -3553,7 +3583,7 @@ companies:
 
   - name: Disney # R: The Walt Disney Company (DIS); listed on the NYSE from 1957
     stage: 4
-    founded_year: 1923
+    founded: [1923, 10] # M72 (ruling 7): R: 16 October 1923
     listed_from: [1957, 11]
     personality: premium
     builder_skill: 15
@@ -3590,7 +3620,7 @@ companies:
 
   - name: Warner Bros. Discovery # R: Time Warner to June 2018, WarnerMedia (AT&T) to April 2022, then Warner Bros. Discovery (one record, A); listed throughout as Time Warner, AT&T and WBD (A: from Time Warner's 1990 merger)
     stage: 4
-    founded_year: 1990
+    founded: [1923, 4] # M72 (ruling 7): R: Warner Bros., 4 April 1923
     listed_from: [1992, 1]
     personality: premium
     builder_skill: 14
@@ -3610,7 +3640,7 @@ companies:
 
   - name: NBCUniversal # R: Comcast's media arm (majority from January 2011, all from March 2013); a record of its own beside Comcast's telecom lines (A)
     stage: 4
-    founded_year: 2004
+    founded: [1926, 11] # M72 (ruling 7): R: NBC, 15 November 1926
     personality: premium
     builder_skill: 14
     target_margin_bp: 1500
@@ -3629,7 +3659,7 @@ companies:
 
   - name: Paramount # R: CBS Corporation, then ViacomCBS (December 2019) and Paramount Global (February 2022); listed throughout (A)
     stage: 4
-    founded_year: 2005
+    founded: [1912, 5] # M72 (ruling 7): R: Famous Players, May 1912
     listed_from: [2005, 12]
     personality: fast_follower
     builder_skill: 13
@@ -3649,7 +3679,7 @@ companies:
 
   - name: Sony # R: Sony's games, pictures and Crunchyroll lines (its devices are not in the game's records)
     stage: 4
-    founded_year: 1946
+    founded: [1946, 5] # M72 (ruling 7): R: 7 May 1946
     listed_from: [1958, 12]
     personality: premium
     builder_skill: 14
@@ -3677,7 +3707,7 @@ companies:
 
   - name: Spotify # R: listed by direct listing 3 April 2018 (SPOT)
     stage: 2
-    founded_year: 2006
+    founded: [2006, 4] # M72 (ruling 7): R: 23 April 2006
     listed_from: [2018, 4]
     personality: aggressive
     builder_skill: 15
@@ -3697,7 +3727,7 @@ companies:
 
   - name: Electronic Arts # R: EA (Nasdaq from 1989)
     stage: 4
-    founded_year: 1982
+    founded: [1982, 5] # M72 (ruling 7): R: 27 May 1982
     listed_from: [1989, 9]
     personality: fast_follower
     builder_skill: 14
@@ -3716,7 +3746,7 @@ companies:
 
   - name: Activision Blizzard # R: formed July 2008; Microsoft's from 13 October 2023 (its line closes then; Microsoft Gaming's revenue includes it after)
     stage: 4
-    founded_year: 2008
+    founded: [1979, 10] # M72 (ruling 7): R: Activision, 1 October 1979
     listed_from: [2008, 7]
     personality: aggressive
     builder_skill: 14
@@ -3735,7 +3765,7 @@ companies:
 
   - name: Microsoft Gaming # R: Xbox (Microsoft's gaming segment); a record of its own beside Microsoft's, which the game holds as dev tools (A)
     stage: 4
-    founded_year: 2001
+    founded: [2001, 11] # M72 (ruling 7): R: the Xbox's launch, 15 November 2001
     personality: aggressive
     builder_skill: 14
     target_margin_bp: 1500
@@ -3754,7 +3784,7 @@ companies:
 
   - name: Take-Two # R: Take-Two Interactive (Nasdaq from April 1997); Zynga from May 2022 (its line here)
     stage: 3
-    founded_year: 1993
+    founded: [1993, 9] # M72 (ruling 7): R: 30 September 1993
     listed_from: [1997, 4]
     personality: premium
     builder_skill: 14
@@ -3773,7 +3803,7 @@ companies:
 
   - name: Ubisoft # R: Ubisoft (Euronext Paris from July 1996)
     stage: 3
-    founded_year: 1986
+    founded: [1986, 3] # M72 (ruling 7): R: 28 March 1986
     listed_from: [1996, 7]
     personality: fast_follower
     builder_skill: 13
@@ -3792,7 +3822,7 @@ companies:
 
   - name: Nintendo # R: Nintendo (Osaka and Kyoto exchanges from 1962)
     stage: 4
-    founded_year: 1889
+    founded: [1889, 9] # M72 (ruling 7): R: 23 September 1889
     listed_from: [1962, 1]
     personality: premium
     builder_skill: 15
@@ -3811,7 +3841,7 @@ companies:
 
   - name: Tencent Media # R: Tencent's games, WeChat, Tencent Video and QQ Music (Tencent Music listed separately from December 2018); a record of its own beside Tencent's QQ (A)
     stage: 4
-    founded_year: 1998
+    founded: [1998, 11] # M72 (ruling 7): R: Tencent, 11 November 1998
     listed_from: [2004, 6]
     personality: aggressive
     builder_skill: 14
@@ -3858,7 +3888,7 @@ companies:
 
   - name: NetEase # R: NetEase (Nasdaq from June 2000)
     stage: 3
-    founded_year: 1997
+    founded: [1997, 6] # M72 (ruling 7): R: June 1997
     listed_from: [2000, 6]
     personality: fast_follower
     builder_skill: 14
@@ -3878,7 +3908,7 @@ companies:
 
   - name: Meta Platforms # R: Facebook's social network and Instagram (April 2012, $1B); Meta Platforms from October 2021; a record of its own beside the Facebook record's consumer app (A)
     stage: 4
-    founded_year: 2004
+    founded: [2004, 2] # M72 (ruling 7): R: Facebook, 4 February 2004
     listed_from: [2012, 5]
     personality: aggressive
     builder_skill: 14
@@ -3907,7 +3937,7 @@ companies:
 
   - name: Twitter # R: listed 7 November 2013; private from 27 October 2022 (Musk's $44B purchase; X from July 2023)
     stage: 2
-    founded_year: 2006
+    founded: [2006, 3] # M72 (ruling 7): R: 21 March 2006
     listed_from: [2013, 11]
     personality: fast_follower
     builder_skill: 13
@@ -3927,7 +3957,7 @@ companies:
 
   - name: Snap # R: listed 2 March 2017 (SNAP)
     stage: 2
-    founded_year: 2011
+    founded: [2011, 7] # M72 (ruling 7): R: Picaboo, July 2011 (Snapchat from September 2011)
     listed_from: [2017, 3]
     personality: aggressive
     builder_skill: 14
@@ -3947,7 +3977,7 @@ companies:
 
   - name: ByteDance # R: private (BD)
     stage: 3
-    founded_year: 2012
+    founded: [2012, 3] # M72 (ruling 7): R: March 2012
     personality: aggressive
     builder_skill: 15
     target_margin_bp: 2000
@@ -3975,7 +4005,7 @@ companies:
 
   - name: Roblox # R: listed by direct listing 10 March 2021 (RBLX)
     stage: 2
-    founded_year: 2004
+    founded: [2004, 1] # M72 (ruling 7): R: 2004 (month A)
     listed_from: [2021, 3]
     personality: aggressive
     builder_skill: 14
@@ -3995,7 +4025,7 @@ companies:
 
   - name: YouTube # R: Google's from November 2006 ($1.65B); a record of its own (the game has no Alphabet record; M55 decision 3)
     stage: 4
-    founded_year: 2005
+    founded: [2005, 2] # M72 (ruling 7): R: 14 February 2005
     personality: aggressive
     builder_skill: 14
     target_margin_bp: 2500
@@ -4023,7 +4053,7 @@ companies:
 
   - name: Amazon Prime Video # R: Amazon's video service (Unbox 2006, Instant Video 2008, Prime Video); a record of its own beside Amazon Web Services (M55 decision 3)
     stage: 4
-    founded_year: 2006
+    founded: [2006, 9] # M72 (ruling 7): R: Amazon Unbox, 7 September 2006
     personality: premium
     builder_skill: 13
     target_margin_bp: 500
@@ -4055,7 +4085,7 @@ companies:
     exit: [2002, 5] # S: merged into HP (the game's HPE record holds HP's ProLiant)
     exit_into: HPE
     stage: 4
-    founded_year: 1982
+    founded: [1982, 2] # M72 (ruling 7): R: February 1982
     listed_from: [1983, 12] # S year (NYSE, 1983, $67M raised); R month: December 1983
     personality: fast_follower # A: as Dell's record (a cost leader needs a 60-month cushion, M12b)
     builder_skill: 12
@@ -4077,7 +4107,7 @@ companies:
     exit: [2010, 1] # S: merged into Oracle; Oracle's record sells no servers, so Sun's customers return to the market
     exit_into: Oracle
     stage: 4
-    founded_year: 1982
+    founded: [1982, 2] # M72 (ruling 7): R: 24 February 1982
     listed_from: [1986, 3] # S year (SUNW, 1986); R month: March 1986
     personality: premium
     builder_skill: 15
@@ -4097,7 +4127,7 @@ companies:
   - name: Cisco # S: founded 10 Dec 1984; no exit (it outlives the history)
     history_only: true
     stage: 4
-    founded_year: 1984
+    founded: [1984, 12] # M72 (ruling 7): R: 10 December 1984
     listed_from: [1990, 2] # S: Nasdaq, 16 Feb 1990
     personality: aggressive
     builder_skill: 14
@@ -4126,7 +4156,7 @@ companies:
   - name: Motorola # S: founded 1928 (Galvin Manufacturing); S: split 4 Jan 2011 (the game keeps one record, A); no exit
     history_only: true
     stage: 4
-    founded_year: 1928
+    founded: [1928, 9] # M72 (ruling 7): R: 25 September 1928
     listed_from: [1953, 1] # A: the NYSE (MOT) long before 2000; the month is not given
     personality: fast_follower
     builder_skill: 13
@@ -4154,7 +4184,7 @@ companies:
   - name: AOL # S: began as Control Video Corporation, 1983 (Quantum Computer Services 1985, R); S: Time Warner merger completed January 2001 (the game keeps AOL's record; no exit)
     history_only: true
     stage: 4
-    founded_year: 1985
+    founded: [1985, 5] # M72 (ruling 7): R: Quantum Computer Services, 24 May 1985
     listed_from: [1992, 3] # S: NYSE from 1992; R: IPO March 1992
     personality: aggressive
     builder_skill: 11
@@ -4172,7 +4202,7 @@ companies:
   - name: Yahoo # S: January 1994 (incorporated 2 Mar 1995); no exit
     history_only: true
     stage: 4
-    founded_year: 1994
+    founded: [1994, 1] # M72 (ruling 7): R: the directory, January 1994 (incorporated March 1995)
     listed_from: [1996, 4] # S: IPO April 1996
     personality: fast_follower
     builder_skill: 13
@@ -4191,7 +4221,7 @@ companies:
   - name: eBay # S: founded 3 Sep 1995 (AuctionWeb); its payments are PayPal's record (S: bought October 2002); no exit
     history_only: true
     stage: 4
-    founded_year: 1995
+    founded: [1995, 9] # M72 (ruling 7): R: 3 September 1995
     listed_from: [1998, 9] # S: Nasdaq, September 1998
     personality: premium
     builder_skill: 12
@@ -4210,7 +4240,7 @@ companies:
   - name: Google # S: incorporated 4 Sep 1998; S: $25M round 7 Jun 1999; a private start-up in 2000; no exit
     history_only: true
     stage: 2
-    founded_year: 1998
+    founded: [1998, 9] # M72 (ruling 7): R: 4 September 1998
     listed_from: [2004, 8] # S: IPO 19 Aug 2004
     personality: premium
     builder_skill: 17
@@ -4236,7 +4266,7 @@ companies:
     exit: [1999, 3] # S/R: merged into AOL
     exit_into: AOL
     stage: 2
-    founded_year: 1994
+    founded: [1994, 4] # M72 (ruling 7): R: 4 April 1994
     listed_from: [1995, 8] # S: Nasdaq, 9 August 1995
     personality: aggressive # A: "fast-moving" browser releases and free downloads
     builder_skill: 15 # A: the Mosaic team

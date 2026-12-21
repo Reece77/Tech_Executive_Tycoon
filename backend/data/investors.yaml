@@ -1,29 +1,43 @@
 # Investor firms (docs/formulas.md 14.5; real names, personal use, CLAUDE.md section 7).
-# Order matters: a firm's index here is its key in the finance RNG stream (ADR-0018 §5),
-# so append new firms at the end and never reorder.
+# A firm's key (text_key of `key`) is its key in the finance RNG stream (M67r-A; it was its
+# list index), so the order changes no draw.
 # - series: which priced rounds the firm invests in (seed, a, b; c and d from M10, 20.2).
 # - check_min_cents / check_max_cents: the firm's check size, in cents.
 # - bias: multiplier on the shared base value V_base when the firm quotes a pre-money (14.5).
 # - response: chance the firm answers a round, before the funding climate (14.5).
 # - patience: points added to the board-confidence target of the firm's seat (14.6).
-# - from_year: the first calendar year the firm answers rounds (M10, 20.2; default 2010).
+# - from_year: the first calendar year the firm answers rounds (M10, 20.2; none = no limit).
+# - founded (M72, ruling 7): [year, month] the firm (or the fund the game models) began; it
+#   answers no round before then, in any start year. R recalled from the firm's own history
+#   (not re-read), A an assumption with its basis (docs/v8-research/m72-world-dossier.md).
 firms:
-  - { key: sv_angel, name: SV Angel, series: [seed], check_min_cents: 25000000, check_max_cents: 100000000, bias: 1.05, response: 0.6, patience: 5 }
-  - { key: first_round, name: First Round Capital, series: [seed], check_min_cents: 50000000, check_max_cents: 200000000, bias: 1.00, response: 0.5, patience: 5 }
-  - { key: union_square, name: Union Square Ventures, series: [seed, a], check_min_cents: 100000000, check_max_cents: 500000000, bias: 0.95, response: 0.4, patience: 0 }
-  - { key: founders_fund, name: Founders Fund, series: [seed, a, b], check_min_cents: 100000000, check_max_cents: 1500000000, bias: 1.10, response: 0.3, patience: 5 }
-  - { key: accel, name: Accel Partners, series: [a, b], check_min_cents: 300000000, check_max_cents: 2000000000, bias: 1.00, response: 0.4, patience: 0 }
-  - { key: benchmark, name: Benchmark, series: [a], check_min_cents: 400000000, check_max_cents: 1200000000, bias: 1.05, response: 0.3, patience: 0 }
-  - { key: sequoia, name: Sequoia Capital, series: [a, b], check_min_cents: 500000000, check_max_cents: 3000000000, bias: 0.95, response: 0.35, patience: -5 }
-  - { key: a16z, name: Andreessen Horowitz, series: [a, b], check_min_cents: 500000000, check_max_cents: 3000000000, bias: 1.15, response: 0.35, patience: 0 }
-  - { key: kleiner, name: Kleiner Perkins, series: [b], check_min_cents: 1000000000, check_max_cents: 3000000000, bias: 0.90, response: 0.4, patience: -5 }
-  - { key: greylock, name: Greylock Partners, series: [a, b], check_min_cents: 500000000, check_max_cents: 2500000000, bias: 1.00, response: 0.35, patience: 0 }
+  - { key: sv_angel, name: SV Angel, series: [seed], check_min_cents: 25000000, check_max_cents: 100000000, bias: 1.05, response: 0.6, patience: 5, founded: [2009, 1] } # M72: R: Ron Conway's SV Angel fund, 2009 (month A)
+  - { key: first_round, name: First Round Capital, series: [seed], check_min_cents: 50000000, check_max_cents: 200000000, bias: 1.00, response: 0.5, patience: 5, founded: [2004, 1] } # M72: R: Josh Kopelman's First Round Capital, 2004 (month A)
+  - { key: union_square, name: Union Square Ventures, series: [seed, a], check_min_cents: 100000000, check_max_cents: 500000000, bias: 0.95, response: 0.4, patience: 0, founded: [2003, 1] } # M72: R: Union Square Ventures, 2003 (month A)
+  - { key: founders_fund, name: Founders Fund, series: [seed, a, b], check_min_cents: 100000000, check_max_cents: 1500000000, bias: 1.10, response: 0.3, patience: 5, founded: [2005, 1] } # M72: R: Founders Fund, 2005 (month A)
+  - { key: accel, name: Accel Partners, series: [a, b], check_min_cents: 300000000, check_max_cents: 2000000000, bias: 1.00, response: 0.4, patience: 0, founded: [1983, 1] } # M72: R: Accel Partners, 1983 (month A)
+  - { key: benchmark, name: Benchmark, series: [a], check_min_cents: 400000000, check_max_cents: 1200000000, bias: 1.05, response: 0.3, patience: 0, founded: [1995, 5] } # M72: R: Benchmark Capital, May 1995
+  - { key: sequoia, name: Sequoia Capital, series: [a, b], check_min_cents: 500000000, check_max_cents: 3000000000, bias: 0.95, response: 0.35, patience: -5, founded: [1972, 11] } # M72: R: Sequoia Capital, November 1972
+  - { key: a16z, name: Andreessen Horowitz, series: [a, b], check_min_cents: 500000000, check_max_cents: 3000000000, bias: 1.15, response: 0.35, patience: 0, founded: [2009, 6] } # M72: R: Andreessen Horowitz, June 2009
+  - { key: kleiner, name: Kleiner Perkins, series: [b], check_min_cents: 1000000000, check_max_cents: 3000000000, bias: 0.90, response: 0.4, patience: -5, founded: [1972, 9] } # M72: R: Kleiner Perkins, September 1972
+  - { key: greylock, name: Greylock Partners, series: [a, b], check_min_cents: 500000000, check_max_cents: 2500000000, bias: 1.00, response: 0.35, patience: 0, founded: [1965, 1] } # M72: R: Greylock, 1965 (month A)
   # Growth investors (M10, docs/formulas.md 20.2), appended so earlier firms' keys stay put.
-  - { key: insight, name: Insight Partners, series: [b, c, d], check_min_cents: 2000000000, check_max_cents: 10000000000, bias: 1.00, response: 0.40, patience: 0 }
-  - { key: general_atlantic, name: General Atlantic, series: [c, d], check_min_cents: 4000000000, check_max_cents: 15000000000, bias: 0.95, response: 0.35, patience: -5 }
-  - { key: tiger_global, name: Tiger Global, series: [c, d], check_min_cents: 3000000000, check_max_cents: 20000000000, bias: 1.20, response: 0.30, patience: 5 }
-  - { key: dst_global, name: DST Global, series: [c, d], check_min_cents: 5000000000, check_max_cents: 20000000000, bias: 1.15, response: 0.30, patience: 5 }
-  - { key: softbank_vision, name: SoftBank Vision Fund, series: [c, d], check_min_cents: 10000000000, check_max_cents: 50000000000, bias: 1.30, response: 0.25, patience: -10, from_year: 2017 }
+  - { key: insight, name: Insight Partners, series: [b, c, d], check_min_cents: 2000000000, check_max_cents: 10000000000, bias: 1.00, response: 0.40, patience: 0, founded: [1995, 1] } # M72: R: Insight Venture Partners, 1995 (month A)
+  - { key: general_atlantic, name: General Atlantic, series: [c, d], check_min_cents: 4000000000, check_max_cents: 15000000000, bias: 0.95, response: 0.35, patience: -5, founded: [1980, 1] } # M72: R: General Atlantic, 1980 (month A)
+  - { key: tiger_global, name: Tiger Global, series: [c, d], check_min_cents: 3000000000, check_max_cents: 20000000000, bias: 1.20, response: 0.30, patience: 5, founded: [2001, 1] } # M72: R: Tiger Technology, 2001 (month A)
+  - { key: dst_global, name: DST Global, series: [c, d], check_min_cents: 5000000000, check_max_cents: 20000000000, bias: 1.15, response: 0.30, patience: 5, founded: [2009, 1] } # M72: R: DST Global, spun from Digital Sky Technologies in 2009 (month A)
+  - { key: softbank_vision, name: SoftBank Vision Fund, series: [c, d], check_min_cents: 10000000000, check_max_cents: 50000000000, bias: 1.30, response: 0.25, patience: -10, from_year: 2017, founded: [2017, 5] } # M72: R: first close, May 2017
+  # M72 (ruling 7, review 12 item 21): the seed and early firms of 1995-2003, when the firms
+  # above that invest in seed rounds had not been founded (SV Angel 2009, First Round 2004, Union
+  # Square 2003, Founders Fund 2005). Checks and response as the seed and Series A firms above (A).
+  # until_year 2007: the game's sample lists them until the firms above are founded (A, so that
+  # 2010's sample is the one earlier milestones balanced); they live on.
+  - { key: band_of_angels, name: Band of Angels, series: [seed], check_min_cents: 25000000, check_max_cents: 100000000, bias: 0.95, response: 0.5, patience: 5, founded: [1994, 1], until_year: 2007 } # M72: R: Silicon Valley's angel group, 1994 (month A)
+  - { key: garage, name: Garage Technology Ventures, series: [seed], check_min_cents: 50000000, check_max_cents: 200000000, bias: 1.00, response: 0.45, patience: 5, founded: [1997, 1], until_year: 2007 } # M72: R: Guy Kawasaki's Garage.com, 1997 (month A)
+  - { key: dfj, name: Draper Fisher Jurvetson, series: [seed, a], check_min_cents: 100000000, check_max_cents: 500000000, bias: 1.05, response: 0.4, patience: 5, founded: [1985, 1], until_year: 2007 } # M72: R: Draper Associates, 1985 (month A); DFJ from 1991
+  - { key: crv, name: Charles River Ventures, series: [seed, a], check_min_cents: 100000000, check_max_cents: 800000000, bias: 0.95, response: 0.35, patience: 0, founded: [1970, 1], until_year: 2007 } # M72: R: Charles River Ventures, 1970 (month A)
+  - { key: mayfield, name: Mayfield Fund, series: [a, b], check_min_cents: 300000000, check_max_cents: 2000000000, bias: 1.00, response: 0.35, patience: 0, founded: [1969, 1], until_year: 2007 } # M72: R: Mayfield Fund, 1969 (month A)
+  - { key: battery, name: Battery Ventures, series: [a, b], check_min_cents: 300000000, check_max_cents: 2000000000, bias: 1.00, response: 0.35, patience: 0, founded: [1983, 1], until_year: 2007 } # M72: R: Battery Ventures, 1983 (month A)
 
 # Lenders (M10, docs/formulas.md 20.3). A lender answers at once, with no draw: the first
 # lender in this list that offers the instrument in the current calendar year signs.

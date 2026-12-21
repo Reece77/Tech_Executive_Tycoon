@@ -464,6 +464,8 @@ finance:
       d: [6000000000, 20000000000] # $60M-$200M (M10, 20.2)
     heat_max: 3 # multiplier; a Series A or B's response x climate is also x clamp(ARR / gate, 1, this) (14.5, M4c)
     heat_seed_live: 1.5 # multiplier; a seed's heat with a live product, else 1 (14.5, M4c)
+    bust_seed_gate_arr_cents: 10000000 # $100k; M72 (review 12 item 22): while the IPO window is shut (macro_history.ipo_closed, July 2000-December 2003), a seed needs this ARR for heat_seed_live (A: after the crash, seed investors funded paying customers, not prototypes)
+    heat_seed_bust: 0.5 # multiplier; M72: ... and a seed below it answers at this heat, live product or not (A: half the answer chance; with the bust's climate, at most 1 of 4 firms offers a $2k-ARR company in August 2001, Playtest 7's P12)
 
 board:
   start: 70 # confidence of a new director (14.6)
@@ -586,6 +588,8 @@ rivals:
   pool_morale: 60 # morale points of every pool (15.1)
   pool_skill_other: 12 # attribute points; seller and marketer pool skill (15.1)
   start_marketing_share: 0.08 # fraction of each product's revenue spent on marketing at start (15.1)
+  follow_revenue_share: 0.05 # M72 (item 23): from 2010, the share of the gap between an incumbent's pools and the headcount its revenue pays for (15.1's sizing, every region) closed each month (A: about a 13-month half-life, as large firms hire and shed over a year or so)
+  follow_revenue_categories: [b2b_saas, dev_tools, consumer_apps, cybersecurity, fintech, ai_models, streaming, social, games] # M72: the categories whose costs are 15.1's sizing (staff, hosting, marketing); an incumbent follows revenue only when every product is in one. Hardware, chips, cloud, cars, robots, medical, space, telecom, finance and music book production, data centres, claims or royalties in their own systems, which 15.1's estimate misses (measured: following revenue there bankrupted 40 of them by 2031); their staffing is a follow-up
   key_people: 8 # generated individuals per incumbent, included in its headcount (15.1)
   key_people_levels: { senior: 50, staff: 35, principal: 15 } # percent level mix of key people (15.1: senior to principal)
   free_agent_months: 6 # months a failed rival's people stay in the free-agent pool for the player's searches (M6 sub-task 0)
@@ -653,6 +657,13 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
     feature_share: 0.8 # of the market's expected features at launch
     cooldown: 36 # months before the same rival copies again
     per_breakout: 2 # rivals that may copy one breakout (the first to decide; a copier's own core category is a startup one)
+    related: # M72 (review 12 item 23, Playtest 7's 2031 world: "Zynga Fintech", "Evernote Fintech", almost every incumbent in AI models): a rival copies a breakout only in a category related to one it sells (A: shared buyers and skills; enterprise suites reach payments and AI, consumer platforms reach AI, never games into payments)
+      b2b_saas: [dev_tools, cybersecurity, fintech, ai_models]
+      dev_tools: [b2b_saas, cybersecurity, ai_models]
+      cybersecurity: [b2b_saas, dev_tools]
+      fintech: [b2b_saas]
+      consumer_apps: [ai_models]
+      ai_models: [dev_tools, b2b_saas]
   buy_threat: # 67.4: consolidators buy a startup or small rival growing in their core
     gain: 0.006 # share points the threat gained over rivals.window_turns in the buyer's core category
     size: 0.25 # its revenue at most this x the buyer's
@@ -847,6 +858,10 @@ pitch: # executives' pitches: big moves they propose for the founder to approve 
   campaign_lift: 0.15 # a campaign's central case: customers x this x brand gap / 100 more customers (27.1)
   buyback_share: 0.25 # share of the cash above the CFO's cash threshold a buyback pitch spends (27.1)
   research_roles: { software_platform: software_engineer, ai: data_scientist, infrastructure: devops_engineer, chip_design: chip_designer, devices: hardware_engineer } # the role the CTO hires for a research team in each domain (27.1)
+
+# --- Wages (M72, review 12 item 23; macro_history.yaml `wages`) --------------------------
+wages:
+  population_growth: 0.005 # fraction a year: after the wage history (2025) wages grow with markets.gdp_growth.north_america less this, nominal GDP per head (A: US population growth about 0.5% a year), so 3.5% a year
 
 # --- Capital and macro (formulas.md section 20, M10 lane B) -------------------------------
 macro:

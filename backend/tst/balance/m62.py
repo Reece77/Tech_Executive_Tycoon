@@ -158,7 +158,13 @@ def decade(game: Game, result: SeedResult) -> None:
 
 def place_undercut(game: Game) -> bool:
     """Target 2's setup: the player sells a copy of the largest cost leader's best live core
-    product, priced at 80% of its price in each segment (also tools/e2e_m62_save.py)."""
+    product, priced at 80% of its price in each segment (also tools/e2e_m62_save.py).
+
+    M72 (rule 2): only a software product, which the player can sell with no factory,
+    network, licence or studio, as a sensible player would. In M72's world a devices maker is
+    the largest cost leader on seeds 3 and 6; selling its hardware at 80% of its price
+    bankrupted the player by April 2026 (and a telecom line needs spectrum). On main every
+    seed picks a software product, so main's readings are unchanged."""
     state = game.state
     data = game.loaded.game_data
     best: tuple[float, int, int] | None = None
@@ -166,6 +172,12 @@ def place_undercut(game: Game) -> bool:
         if archetype_key(state, c, data) != "cost_leader":
             continue
         core = main_category(state, c.id)
+        if (
+            core is None
+            or data.category(core).family is not None
+            or data.category(core).sells_units
+        ):
+            continue  # software only: no factory, network, licence or studio needed
         for p in state.company_products(c.id):
             if p.category != core or p.status != "live":
                 continue

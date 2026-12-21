@@ -434,7 +434,7 @@ def found_entrants(
     entries: list[LedgerEntry] = []
     moves: list[RivalMove] = []
     begun = world_start_turn(state.mode)
-    for index, entrant in enumerate(data.entrants):
+    for entrant in data.entrants:
         if founding_turn(entrant, begun) != state.turn:
             continue
         if any(c.name == entrant.name for c in state.companies):
@@ -457,7 +457,9 @@ def found_entrants(
             data,
             # M67r-A (F42): keyed by the entrant's name (its data key), never its list position
             gen=rng.stream(state.turn, "entrants", text_key(entrant.name)),
-            rival_key=(ENTRANT_KEY, index),  # ADR-0013 amendment (M12a)
+            # M72 (B14): keyed by its name, as its people are; a save from before M72 keeps the
+            # list position it stored (tst.sim.rivals.models.entrant_of reads both)
+            rival_key=(ENTRANT_KEY, text_key(entrant.name)),
         )
         entries.append(entry)
         product_id = state.company_products(company.id)[0].id

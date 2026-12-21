@@ -31,6 +31,13 @@ def test_investors_and_climate_match_formulas_tables(loaded: LoadedData) -> None
         "Tiger Global",
         "DST Global",
         "SoftBank Vision Fund",
+        # M72: the firms of 1995-2007, appended (20.2)
+        "Band of Angels",
+        "Garage Technology Ventures",
+        "Draper Fisher Jurvetson",
+        "Charles River Ventures",
+        "Mayfield Fund",
+        "Battery Ventures",
     ]
     a16z = loaded.game_data.firm("a16z")
     assert (a16z.series, a16z.check_min_cents, a16z.check_max_cents) == (

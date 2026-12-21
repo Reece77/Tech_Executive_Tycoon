@@ -35,6 +35,7 @@ class PowerRegionOut(BaseModel):
 
 class PowerMonthOut(BaseModel):
     turn: int
+    turn_label: str = Field(description="The month, as the calendar shows it (M72)")
     region: str
     demand_mwh: float
     plant_mwh: float
@@ -51,6 +52,7 @@ class PowerMonthOut(BaseModel):
 
 class PlantMonthOut(BaseModel):
     turn: int
+    turn_label: str = Field(description="The month, as the calendar shows it (M72)")
     output_mwh: float
     used_mwh: float
     exported_mwh: float
@@ -80,6 +82,7 @@ class PowerPlantOut(BaseModel):
     estimate_cents: int = Field(description="The quoted capex")
     paid_cents: int = Field(description="Capex paid so far (an overrun shows as it is paid)")
     expected_turn: int = Field(description="The month it is expected to generate (it slips)")
+    expected_label: str = Field(description="expected_turn as a month (M72)")
     live_turn: int | None
     queue_lo_months: float | None
     queue_hi_months: float | None
@@ -89,6 +92,7 @@ class PowerPlantOut(BaseModel):
     levelised_usd_mwh: float = Field(description="A new plant of this type here, $/MWh")
     intensity: float
     outage_until: int | None
+    outage_label: str | None = Field(description="outage_until as a month (M72)")
     month: PlantMonthOut | None
 
 
@@ -102,6 +106,8 @@ class PpaOut(BaseModel):
     price_usd_mwh: float
     start_turn: int
     end_turn: int
+    start_label: str = Field(description="start_turn as a month (M72)")
+    end_label: str = Field(description="end_turn as a month (M72)")
     status: str
     used_mwh: float
     paid_cents: int
@@ -115,6 +121,7 @@ class QueueOut(BaseModel):
     region: str
     mw: float
     joined_turn: int
+    joined_label: str = Field(description="joined_turn as a month (M72)")
     lo_months: float
     hi_months: float
     connected_turn: int | None
@@ -122,6 +129,7 @@ class QueueOut(BaseModel):
 
 class GridOutageOut(BaseModel):
     turn: int
+    turn_label: str = Field(description="The month, as the calendar shows it (M72)")
     region: str
     region_label: str
 
@@ -225,6 +233,8 @@ class PpaQuoteOut(BaseModel):
     forward_usd_mwh: float
     start_turn: int
     end_turn: int
+    start_label: str = Field(description="start_turn as a month (M72)")
+    end_label: str = Field(description="end_turn as a month (M72)")
     monthly_cents: int
     minimum_cents: int
 

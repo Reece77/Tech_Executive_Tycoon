@@ -32,7 +32,9 @@ class Design:
     surveillance: bool = False
     evidence: float = 0.0  # 0-1, from studies read out (50.3)
     cleared_features: float = 0.0  # SaMD: feature points at its last US clearance
-    redesign_until: int = -1  # after a failed study, no new study before this turn
+    # after a failed study, no new study before this turn; None: never failed (M72: -1 was
+    # "never", which read as a redesign in every month before December 2009, R12-15)
+    redesign_until: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

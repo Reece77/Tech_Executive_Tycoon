@@ -38,6 +38,7 @@ from tst.sim.log import LinkKind, LogItem, inbox_item
 from tst.sim.markets import saturation
 from tst.sim.medical import gate as medical_gate
 from tst.sim.modes import challenges
+from tst.sim.modes.models import world_start_turn
 from tst.sim.modes.rankings import brand_bonus
 from tst.sim.org.executives import CRO, side_factor
 from tst.sim.org.pitch_execution import execution_factor
@@ -105,8 +106,10 @@ def team_of(
 
 
 def shown_turn(state: GameState) -> int:
-    """The turn whose phase 3 last ran: displayed feature scores use its F_exp (11.14)."""
-    return max(state.turn - 1, 0)
+    """The turn whose phase 3 last ran: displayed feature scores use its F_exp (11.14). In the
+    world's first month nothing has run yet, so that month (M72, R12-16: not January 2010's, which
+    a game begun before 2010 showed until 2010)."""
+    return max(state.turn - 1, world_start_turn(state.mode))
 
 
 def current_feature(product: Product, data: GameData, turn: int) -> float:

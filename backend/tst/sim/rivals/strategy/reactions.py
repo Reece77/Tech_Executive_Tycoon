@@ -194,7 +194,8 @@ def copy_source(
     state: GameState, company: CompanyState, balance: Balance, data: GameData
 ) -> tuple[int, str] | None:
     """67.4's copy trigger: (breakout product id, segment) of the first breakout outside the
-    rival's group, in a startup category it sells nothing in, copied by fewer than
+    rival's group, in a startup category it sells nothing in and (M72) related to one it sells
+    (copy.related), copied by fewer than
     copy.per_breakout rivals; only for a rival whose core category is a startup one, with no
     copy under way and none decided within copy.cooldown months."""
     cb = balance.strategy.copy_
@@ -211,9 +212,13 @@ def copy_source(
     copied: dict[int, int] = {}
     for c in state.rival_strategy.copies:
         copied[c.source_product_id] = copied.get(c.source_product_id, 0) + 1
+    related = cb.related
+    reach = {r for c in sold for r in related.get(c, ())}  # M72: categories it may copy into
     for b in breakouts(state, balance):
         if b.category in sold or ultimate_owner(state, b.company_id) == owner:
             continue
+        if related and b.category not in reach:
+            continue  # M72: a game studio does not copy a payments breakout (item 23)
         if copied.get(b.product_id, 0) >= cb.per_breakout:
             continue
         if not startup_category(data.category(b.category)):

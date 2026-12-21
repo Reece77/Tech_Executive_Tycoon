@@ -1,7 +1,8 @@
 """The same game on every platform (M35a sub-task 1): play M30's three strategies on seeds 1-3
 for 120 months in memory (M52: and one custom scenario, the edited EV maker, for its first 24
 months: formulas.md 66.4 target 3; M57r-A: and a probe of Generator.poisson at large means on
-the engine's streams) and record every month's full-state digest (tst.balance.m30's
+the engine's streams; M72: a 1995 and a 2000 start to the end of 2003, and a 2010 game to
+January 2031) and record every month's full-state digest (tst.balance.m30's
 canonical digest), with a digest of each top-level state field, so two platforms' records name
 the first month and the first part of the state that differ. CI
 (.github/workflows/determinism.yml) runs `run` on Linux and Windows and `compare` on the two.
@@ -89,6 +90,18 @@ POISSON = "poisson"
 POISSON_SEED = 42
 POISSON_MEANS = (10.0, 10.5, 13.7, 25.0, 100.0, 1_234.5, 1e5, 3.3e7)
 POISSON_DRAWS = 16
+# M72 (review 12 item 25): the early starts and the far years. A 1995 and a 2000 start (M30's
+# full integrator, seed 1) to the end of 2003, through the boom and the bust; and a 2010 game
+# played by no one to January 2031, one month past 2030 (the macro cycles, wages and markets'
+# own growth after the history ends). Each job's last month is absolute: (start year, the
+# turn it plays up to, the strategy or None).
+EARLY_1995, EARLY_2000, PAST_2030 = "start_1995", "start_2000", "past_2030"
+EARLY_JOBS: dict[str, tuple[int, int, str | None]] = {
+    EARLY_1995: (1995, -72, "full_integrator"),  # January 2004: every month to December 2003
+    EARLY_2000: (2000, -72, "full_integrator"),
+    PAST_2030: (2010, 253, None),  # February 2031: January 2031 played
+}
+EARLY_SEED = 1
 
 
 def run_job(job: tuple[str, int, int, tuple[int, ...]]) -> dict[str, Any]:
@@ -105,6 +118,12 @@ def run_job(job: tuple[str, int, int, tuple[int, ...]]) -> dict[str, Any]:
         turns = game.state.turn + min(turns, CUSTOM_MONTHS)
     elif name == POISSON:  # M57r-A: large-mean poisson draws on the engine's streams
         return _poisson_job(seed, turns)
+    elif name in EARLY_JOBS:  # M72: the early starts and one month past 2030
+        from tst.balance import m50
+
+        year, turns, strategy = EARLY_JOBS[name]
+        game = m50.start(seed, year)
+        script = m30.strategy(strategy) if strategy is not None else _no_one
     else:
         game = start_game(m30.loaded(), seed, SCENARIO)
         script = m30.strategy(name)
@@ -121,6 +140,10 @@ def run_job(job: tuple[str, int, int, tuple[int, ...]]) -> dict[str, Any]:
         if played in dumps:
             dumped[str(played)] = dict(leaves(game.state))
     return {"months": months, "dumps": dumped}
+
+
+def _no_one(game: Any) -> None:
+    """A month with no decisions (M72's past_2030 run)."""
 
 
 def _poisson_job(seed: int, turns: int) -> dict[str, Any]:
@@ -146,8 +169,10 @@ def run(out: Path, turns: int, workers: int, dumps: list[str]) -> int:
     for item in dumps:
         job, _, turn = item.partition("@")
         wanted.setdefault(job, set()).add(int(turn))
-    # M52: and one custom scenario; M57r-A: and one poisson-heavy run
-    jobs = [*m30.jobs(), (CUSTOM, CUSTOM_SEED), (POISSON, POISSON_SEED)]
+    # M52: and one custom scenario; M57r-A: and one poisson-heavy run; M72: the early starts
+    # and one month past 2030, the longest first so the pool ends sooner
+    early = [(name, EARLY_SEED) for name in (PAST_2030, EARLY_1995, EARLY_2000)]
+    jobs = [*early[:1], *m30.jobs(), *early[1:], (CUSTOM, CUSTOM_SEED), (POISSON, POISSON_SEED)]
     todo = [(n, s, turns, tuple(sorted(wanted.get(m30.key(n, s), ())))) for n, s in jobs]
     started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=max(1, workers)) as pool:

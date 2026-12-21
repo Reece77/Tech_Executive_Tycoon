@@ -103,7 +103,11 @@ def test_robotics_routes_actions_and_hidden_values(tmp_path: Path, loaded: Loade
         api.post(f"{base}/advance")
         body = api.get(f"{base}/robotics")
         assert {r["region"] for r in body["regions"]} == set(loaded.game_data.region_keys)
-        assert {m["company"] for m in body["makers"]} >= {"FANUC", "KUKA", "Tesla Optimus"}
+        assert {m["company"] for m in body["makers"]} >= {
+            "FANUC",
+            "KUKA",
+            "Boston Dynamics",
+        }  # M72: Optimus from 2021
         (plant,) = body["plants"]
         assert plant["robots"] == 0 and plant["max_robots"] > 0
         api.post(f"{base}/robotics/plants/{fid}/robots", {"robots": 10**6}, 400)

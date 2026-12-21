@@ -494,7 +494,11 @@ def _round_out(state: GameState, rnd: FundingRound, data: LoadedData) -> RoundOu
         closed_turn=rnd.closed_turn,
         closed_label=format_turn(rnd.closed_turn) if rnd.closed_turn is not None else None,
         term_sheets=[_sheet_out(state, t, data) for t in state.sheets_of(rnd.id)],
-        firms_asked=sum(1 for firm in data.game_data.investors if rnd.series in firm.series),
+        firms_asked=sum(
+            1
+            for firm in data.game_data.investors
+            if rnd.series in firm.series and firm.answers_in(rnd.opened_turn)
+        ),
     )
 
 

@@ -284,7 +284,7 @@ def _drug_out(state: GameState, p: Programme, balance: Balance, data: GameData) 
             )
             for m in months[-HISTORY_POINTS:]
         ],
-        blocked=state.turn < drug.blocked_until,
+        blocked=drug.blocked_until is not None and state.turn < drug.blocked_until,
     )
 
 

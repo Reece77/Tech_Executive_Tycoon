@@ -188,7 +188,9 @@ def test_robot_makers_hold_on_history(loaded: LoadedData) -> None:
     b, d = loaded.balance, loaded.game_data
     state = fresh_game(loaded)
     fanuc = next(c for c in state.companies if c.name == "FANUC")
-    optimus = next(c for c in state.companies if c.name == "Tesla Optimus")
+    # M72 (ruling 7): Tesla Optimus is founded in 2021; Boston Dynamics (1992) is a humanoid
+    # maker from the start
+    optimus = next(c for c in state.companies if c.name == "Boston Dynamics")
     assert rivals.holds(state, fanuc, b, d)
     assert rivals.holds(state, optimus, b, d)
     later = replace(state, turn=b.robotics.start_turn)

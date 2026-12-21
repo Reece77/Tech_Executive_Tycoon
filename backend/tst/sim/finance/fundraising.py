@@ -214,13 +214,30 @@ def series_problem(state: GameState, company_id: int, series: str, balance: Bala
     return None
 
 
-def round_heat(state: GameState, company_id: int, series: str, balance: Balance) -> float:
-    """How hot investors find the company for this series (14.5, M4c)."""
+def round_heat(
+    state: GameState,
+    company_id: int,
+    series: str,
+    balance: Balance,
+    data: GameData | None = None,
+) -> float:
+    """How hot investors find the company for this series (14.5, M4c). M72 (review 12 item
+    22): with `data`, while the IPO window is shut (the bust) a seed with less than
+    `bust_seed_gate_arr_cents` of ARR answers at `heat_seed_bust`, live product or not."""
     rb = balance.finance.round
     live = any(p.status == "live" for p in state.company_products(company_id))
+    arr = arr_cents(state, company_id, balance)
+    if (
+        series == "seed"
+        and data is not None
+        and data.macro_history is not None
+        and data.macro_history.ipo_closed_at(*turn_to_ym(state.turn)) is not None
+        and arr < rb.bust_seed_gate_arr_cents
+    ):
+        return rb.heat_seed_bust
     return f.round_heat(
         series,
-        arr_cents(state, company_id, balance),
+        arr,
         rb.gate_arr_cents.get(series),  # type: ignore[call-overload]
         live,
         rb.heat_max,
@@ -240,14 +257,13 @@ def deliver_term_sheets(
             continue
         base = base_value(state, rnd.company_id, balance, data)
         mood = climate(state, data)
-        heat = round_heat(state, rnd.company_id, rnd.series, balance)
-        year = turn_to_ym(state.turn)[0]
+        heat = round_heat(state, rnd.company_id, rnd.series, balance, data)
         count = 0
         for firm in data.investors:
             if rnd.series not in firm.series:
                 continue
-            if firm.from_year is not None and year < firm.from_year:
-                continue  # M10: SoftBank's Vision Fund answers from 2017 (20.2)
+            if not firm.answers_in(state.turn):
+                continue  # M72 (ruling 7): not before its founding (M10: SoftBank's from 2017)
             # M67r-A (F42): the firm's key, never its position in investors.yaml
             gen = finance_stream(rng, state.turn, rnd.id, text_key(firm.key))
             chance = f.response_chance(firm.response, mood, rb.max_response, heat)

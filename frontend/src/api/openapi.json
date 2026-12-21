@@ -41161,6 +41161,11 @@
             "type": "integer",
             "title": "Turn"
           },
+          "turn_label": {
+            "type": "string",
+            "title": "Turn Label",
+            "description": "The month, as the calendar shows it (M72)"
+          },
           "units": {
             "type": "number",
             "title": "Units"
@@ -41181,6 +41186,7 @@
         "type": "object",
         "required": [
           "turn",
+          "turn_label",
           "units",
           "software_cents",
           "licence_cents",
@@ -55720,6 +55726,11 @@
             "type": "integer",
             "title": "Turn"
           },
+          "turn_label": {
+            "type": "string",
+            "title": "Turn Label",
+            "description": "The month, as the calendar shows it (M72)"
+          },
           "region": {
             "type": "string",
             "title": "Region"
@@ -55732,6 +55743,7 @@
         "type": "object",
         "required": [
           "turn",
+          "turn_label",
           "region",
           "region_label"
         ],
@@ -71008,6 +71020,11 @@
             "type": "integer",
             "title": "Turn"
           },
+          "turn_label": {
+            "type": "string",
+            "title": "Turn Label",
+            "description": "The month, as the calendar shows it (M72)"
+          },
           "output_mwh": {
             "type": "number",
             "title": "Output Mwh"
@@ -71060,6 +71077,7 @@
         "type": "object",
         "required": [
           "turn",
+          "turn_label",
           "output_mwh",
           "used_mwh",
           "exported_mwh",
@@ -72089,6 +72107,11 @@
             "type": "integer",
             "title": "Turn"
           },
+          "turn_label": {
+            "type": "string",
+            "title": "Turn Label",
+            "description": "The month, as the calendar shows it (M72)"
+          },
           "region": {
             "type": "string",
             "title": "Region"
@@ -72141,6 +72164,7 @@
         "type": "object",
         "required": [
           "turn",
+          "turn_label",
           "region",
           "demand_mwh",
           "plant_mwh",
@@ -72272,6 +72296,11 @@
             "title": "Expected Turn",
             "description": "The month it is expected to generate (it slips)"
           },
+          "expected_label": {
+            "type": "string",
+            "title": "Expected Label",
+            "description": "expected_turn as a month (M72)"
+          },
           "live_turn": {
             "anyOf": [
               {
@@ -72345,6 +72374,18 @@
             ],
             "title": "Outage Until"
           },
+          "outage_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outage Label",
+            "description": "outage_until as a month (M72)"
+          },
           "month": {
             "anyOf": [
               {
@@ -72372,6 +72413,7 @@
           "estimate_cents",
           "paid_cents",
           "expected_turn",
+          "expected_label",
           "live_turn",
           "queue_lo_months",
           "queue_hi_months",
@@ -72381,6 +72423,7 @@
           "levelised_usd_mwh",
           "intensity",
           "outage_until",
+          "outage_label",
           "month"
         ],
         "title": "PowerPlantOut"
@@ -72744,6 +72787,16 @@
             "type": "integer",
             "title": "End Turn"
           },
+          "start_label": {
+            "type": "string",
+            "title": "Start Label",
+            "description": "start_turn as a month (M72)"
+          },
+          "end_label": {
+            "type": "string",
+            "title": "End Label",
+            "description": "end_turn as a month (M72)"
+          },
           "status": {
             "type": "string",
             "title": "Status"
@@ -72768,6 +72821,8 @@
           "price_usd_mwh",
           "start_turn",
           "end_turn",
+          "start_label",
+          "end_label",
           "status",
           "used_mwh",
           "paid_cents"
@@ -72812,6 +72867,16 @@
             "type": "integer",
             "title": "End Turn"
           },
+          "start_label": {
+            "type": "string",
+            "title": "Start Label",
+            "description": "start_turn as a month (M72)"
+          },
+          "end_label": {
+            "type": "string",
+            "title": "End Label",
+            "description": "end_turn as a month (M72)"
+          },
           "monthly_cents": {
             "type": "integer",
             "title": "Monthly Cents"
@@ -72832,6 +72897,8 @@
           "forward_usd_mwh",
           "start_turn",
           "end_turn",
+          "start_label",
+          "end_label",
           "monthly_cents",
           "minimum_cents"
         ],
@@ -75437,6 +75504,11 @@
             "type": "integer",
             "title": "Joined Turn"
           },
+          "joined_label": {
+            "type": "string",
+            "title": "Joined Label",
+            "description": "joined_turn as a month (M72)"
+          },
           "lo_months": {
             "type": "number",
             "title": "Lo Months"
@@ -75466,6 +75538,7 @@
           "region",
           "mw",
           "joined_turn",
+          "joined_label",
           "lo_months",
           "hi_months",
           "connected_turn"

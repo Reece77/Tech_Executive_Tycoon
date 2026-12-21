@@ -171,6 +171,73 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         reason="M68: the sensible script wins ev_maker on 9 of 10 seeds (nightly 49140906719); "
         "main 9 of 10 too (nightly 48479220388): red on main too (rule 3)",
     ),
+    # M72 (sub-task 5): M50b's and M50c's targets were printed with no test until M72's
+    # tests/balance/test_m72_early_starts.py; their carried misses (M50b decision 9, M50c
+    # decisions 12-13) are red on main too (rule 3) and bounded at M72's reading
+    # (docs/tasks/M72-a-believable-world.md, Decisions made)
+    KnownMiss(
+        target="M50b.T2.goal",  # formulas 60.7 T2 (M51's band): Survive the bust won 3-8 of 10
+        owner=BALANCE,  # M72: new (M50b decision 9 carried it with no row)
+        worse_than=2.0,  # score: wins beyond the band; the reading, 10 of 10
+        reason="M72: the sensible plan meets Survive the bust's goal on 10 of 10 seeds (local "
+        "m50b.report on m72-world); main 10 of 10 too: red on main too (rule 3)",
+    ),
+    KnownMiss(
+        target="M50c.T1.rivals_2000",  # formulas 60.11 T1: named rivals, 1995 over 2000, 0.7-1.3x
+        owner=BALANCE,  # M72: new (M50c decision 12 carried it with no row)
+        worse_than=1.471,  # score: distance outside the band; the reading, 2.771x
+        reason="M72: 2.771x (local m50c.report on m72-world); main 2.824x (M50c decision 12: "
+        "five years of rival entry abroad from 1995 positions)",
+    ),
+    KnownMiss(
+        target="M50c.T1.rivals_2008",  # formulas 60.11 T1: named rivals, 1995 over 2008, 0.7-1.3x
+        owner=BALANCE,  # M72: new (M50c decision 12 carried it with no row)
+        worse_than=0.113,  # score: distance outside the band; the reading, 1.413x
+        reason="M72: 1.413x (local m50c.report on m72-world); main 1.453x",
+    ),
+    KnownMiss(
+        target="M50c.T3",  # formulas 60.11 T3: the loss-making 1999 lister fails on >= 6/10
+        owner=BALANCE,  # M72: new (M50c decision 13 carried it with no row)
+        worse_than=6.0,  # score: failures short of 6; the reading, 0 of 10
+        reason="M72: 0 of 10 listers fail by 2002 (branch nightly 50757073177, M71r-A and M71 "
+        "merged in; 1 of 10 before them); main 0 of 10 too: the bust closes capital, not "
+        "customers (M50c decision 13)",
+    ),
+    # M72 (sub-task 6): misses after M72's wage index and dated world, re-measured as Reece ruled
+    # (index all wages, re-tune, and record what misses), bounded at M72's reading
+    KnownMiss(
+        target="M70.T2",  # formulas 69.10 T2: a weak scout's top pick below the pool median >= 30%
+        owner=BALANCE,  # M72: new
+        worse_than=0.066,  # score: the share short of 30%; the reading, 11 of 47 months (23%)
+        reason="M72: 23% of 47 months on seeds 1-10 (branch nightly 50680812546 on c115048f); "
+        "main 34%. Seeds 11-40 miss on both: main 21%, branch 16%. M72's dated wages and rivals "
+        "change the pool the scout reads; the cause within it is not isolated",
+    ),
+    KnownMiss(
+        target="M26.T2",  # formulas 37.6 T2: known founders' 5-year survival >= 1.3x blind
+        owner=BALANCE,  # M72: new
+        worse_than=0.371,  # score: 1.3 less the ratio; the reading, 0.93x
+        reason="M72: 0.93x on seeds 1-10, 22% of 60 known against 23% of 60 blind (branch "
+        "nightly 50680812546 on c115048f); main 1.31x. Seeds 11-40 miss on both: main 1.26x, "
+        "branch 1.17x. M72's dated wages and rivals change the backed startups' games; the "
+        "cause within them is not isolated",
+    ),
+    # M72 with M71r-A and M71 merged in (Reece, 2026-12-21: rows for the guards that pass on
+    # main and miss on the merge; branch nightly 50757073177, main nightly 50757132399)
+    KnownMiss(
+        target="M8.support",  # formulas 18.9 target 3: support seats lift ARR >= 1.08x
+        owner=BALANCE,  # M72: new
+        worse_than=0.0035,  # score: the ratio short of 1.08; the reading, 1.0765x
+        reason="M72: 1.0765x (branch nightly 50757073177 on 0930108d, M71r-A and M71 merged "
+        "in); main 1.086x (nightly 50757132399 on 082ea249). Seeds 11-40 not read",
+    ),
+    KnownMiss(
+        target="M11.T2",  # formulas 21.8 T2: research / steady median ARR net of research >= 1.10
+        owner=BALANCE,  # M72: new
+        worse_than=0.0021,  # score: the ratio short of 1.10; the reading, 1.0979x
+        reason="M72: 1.0979x net (gross 1.12; branch nightly 50757073177 on 0930108d); main "
+        "1.12x net (nightly 50757132399). Seeds 11-40 not read",
+    ),
     KnownMiss(
         target="M24.T3",  # formulas 32.7 T3: blitzscale's top trait reckless or ruthless, >= 6/10
         owner=BALANCE,  # M71: reopened in v8 (M68 closed it at 6 of 10)
@@ -221,11 +288,14 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="M27.T1",  # formulas 40.10 T1: automated spread / steady_regions ARR, 0.85-1.2x
         owner=BALANCE,
-        worse_than=0.0277,  # score: the distance outside the band; known at the reading
-        reason="M71r-A (ruling 1): 1.228x (branch nightly 50643496903 on a10df5ea; main 1.356x, "
-        "nightly 50608015677). It read 1.02x while rivals' poach premium was 0.15 and the arms "
-        "lost seat holders they never countered; with offers 3% above pay and leave_penalty -0.5 "
-        "(M10d's losses back in band) the renewals-only spread arm keeps more of its seats",
+        # score: the distance outside the band; known at M72's reading (1.4710x: 0.2711; M71r-A
+        # 1.228x: 0.0277), moved by Reece's decision (2026-12-21)
+        worse_than=0.2711,
+        reason="M72: 1.471x with M71r-A and M71 merged in (branch nightly 50757073177 and a "
+        "local run on 0930108d); main 1.227x (nightly 50757132399). M71r-A (ruling 1): 1.228x "
+        "(branch nightly 50643496903 on a10df5ea; main then 1.356x). It read 1.02x while rivals' "
+        "poach premium was 0.15 and the arms lost seat holders they never countered; with offers "
+        "3% above pay and leave_penalty -0.5 the renewals-only spread arm keeps more of its seats",
     ),
 )
 

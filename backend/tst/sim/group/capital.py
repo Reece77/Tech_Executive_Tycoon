@@ -256,7 +256,8 @@ def sell_stake(
     price = gf.stake_price_cents(value, action.stake_bp, 0.0 if listed else gb.private_discount)
     company = state.company(cid)
     gen = group_draws(rng, state.turn, company, FIRM_TAG)
-    firm = data.investors[int(gen.integers(0, len(data.investors)))]
+    firms = [f for f in data.investors if f.answers_in(state.turn)]  # M72: founded by now
+    firm = firms[int(gen.integers(0, len(firms)))]
     state = _cap_table(state, cid, held)
     sold = round(Fraction(action.stake_bp, FULL_STAKE_BP) * BASE_SHARES)
     owner_name = state.company(held.owner_id).name

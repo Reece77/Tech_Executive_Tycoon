@@ -24,7 +24,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 # Bumped by any migration that changes the schema; stored in save_meta.schema_version.
 # M57r-B: 0071 (data only); M63: 0072
-SCHEMA_VERSION = 75  # M70: 0075; M67r-A: 0074; M62: 0073; M63: 0072; M57r-B: 0071
+SCHEMA_VERSION = 76  # M72: 0076; M70: 0075; M67r-A: 0074; M62: 0073; M63: 0072; M57r-B: 0071
 # M55: 0070; M54: 0069; M52: 0068; M53: 0067; M50: 0066; M47: 0065; M25: 0040
 # M17: 0041; M18: 0042
 # M19: 0043; M26: 0044; M20: 0045

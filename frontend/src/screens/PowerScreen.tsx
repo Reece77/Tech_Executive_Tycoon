@@ -16,7 +16,6 @@ import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
   formatMwh,
-  turnLabel,
   useBuildPowerPlant,
   usePlantQuote,
   usePower,
@@ -101,7 +100,7 @@ export function PowerBody({ saveId, p }: { saveId: string; p: Power }) {
           <ul data-testid="power-outage-list" style={{ margin: 0 }}>
             {p.outages.map((o) => (
               <li key={`${o.turn}-${o.region}`}>
-                {turnLabel(o.turn)}: the {o.region_label} grid went down
+                {o.turn_label}: the {o.region_label} grid went down
               </li>
             ))}
           </ul>
@@ -125,10 +124,9 @@ function QueueTable({ rows }: { rows: QueueRow[] }) {
           meta: { term: 'power.mw' },
           cell: (c) => <NumberCell value={c.getValue()} />,
         }),
-        queueHelper.accessor('joined_turn', {
+        queueHelper.accessor('joined_label', {
           header: 'Since',
           meta: { term: 'power.since' },
-          cell: (c) => turnLabel(c.getValue()),
         }),
         queueHelper.accessor('lo_months', {
           header: 'Typical wait',
@@ -205,7 +203,7 @@ function WafersLost({ p }: { p: Power }) {
     <ul data-testid="power-wafers-lost" style={{ margin: '8px 0 0' }}>
       {lost.map((h) => (
         <li key={`${h.turn}-${h.region}`}>
-          {turnLabel(h.turn)}: {formatCount(h.wafers_lost)} wafer starts lost to the outage
+          {h.turn_label}: {formatCount(h.wafers_lost)} wafer starts lost to the outage
         </li>
       ))}
     </ul>
@@ -296,10 +294,9 @@ function PlantTable({ saveId, p }: { saveId: string; p: Power }) {
           meta: { term: 'power.behind_the_meter' },
         }),
         plantHelper.accessor('status', { header: 'Status' }),
-        plantHelper.accessor((x) => x.expected_turn, {
+        plantHelper.accessor((x) => x.expected_label, {
           id: 'expected',
           header: 'Generating',
-          cell: (c) => turnLabel(c.getValue()),
         }),
         plantHelper.accessor('paid_cents', {
           header: 'Capex',
@@ -443,7 +440,7 @@ function PpaTable({ saveId, p }: { saveId: string; p: Power }) {
           meta: { term: 'power.ppa' },
           cell: (c) => <NumberCell value={c.getValue()} digits={1} />,
         }),
-        ppaHelper.accessor((x) => `${turnLabel(x.start_turn)}–${turnLabel(x.end_turn)}`, {
+        ppaHelper.accessor((x) => `${x.start_label}–${x.end_label}`, {
           id: 'term',
           header: 'Term',
         }),
@@ -554,8 +551,8 @@ function SignPpa({ saveId, p }: { saveId: string; p: Power }) {
         <div data-testid="ppa-quote" style={{ fontSize: 13, marginTop: 6 }}>
           <Term term="power.ppa">${formatCount(q.price_usd_mwh, 1)} a MWh</Term> against a forward
           of ${formatCount(q.forward_usd_mwh, 1)}: {formatMoneyShort(q.monthly_cents)} a month,{' '}
-          {turnLabel(q.start_turn)} to {turnLabel(q.end_turn)}; at least{' '}
-          {formatMoneyShort(q.minimum_cents)} a month ({formatPercent(p.take_or_pay, 0)}
+          {q.start_label} to {q.end_label}; at least {formatMoneyShort(q.minimum_cents)} a month (
+          {formatPercent(p.take_or_pay, 0)}
           take-or-pay).
         </div>
       )}
@@ -597,7 +594,7 @@ export function PowerPlantScreen() {
         </div>
         <div className="tst-row">
           <span>Generating</span>
-          <span>{turnLabel(x.expected_turn)}</span>
+          <span>{x.expected_label}</span>
         </div>
         {x.queue_lo_months !== null && x.queue_hi_months !== null && (
           <div className="tst-row">
@@ -628,11 +625,11 @@ export function PowerPlantScreen() {
           </span>
         </div>
         {x.outage_until !== null && (
-          <Alert color="warn">In a forced outage until {turnLabel(x.outage_until)}.</Alert>
+          <Alert color="warn">In a forced outage until {x.outage_label}.</Alert>
         )}
       </Panel>
       {m && (
-        <Panel title={`Last month (${turnLabel(m.turn)})`} testId="plant-month">
+        <Panel title={`Last month (${m.turn_label})`} testId="plant-month">
           <div className="tst-row">
             <span>Generated</span>
             <span>

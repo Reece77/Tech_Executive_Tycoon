@@ -18,3 +18,12 @@ CLAUDE.md §7 fixes turn 0 at January 2010, and every system's data starts in 20
 
 - CLAUDE.md §7's "Turn 0 = January 2010" still holds; M50 adds a sentence about negative turns.
 - Displays and the API show dates, never raw turns, so negative turns are invisible to the player.
+
+## Amendment (M72, 2026-12-20): negative keys packed apart
+
+Review 12 (R12-32) found that sim-core's packing of a negative turn, `NEGATIVE_TURN_BASE + |turn|` (two 32-bit words `[|turn|, 1]`), meets a key from 0: numpy packs a spawn key's parts into words with no length marker, so `stream(-t, X, *k)` drew what `stream(t, people_gen, *k)` drew whenever X's id was followed by people_gen's id (1). Decision 3 is amended:
+
+- A spawn key whose turn or any key part is negative is packed by TST's factory (`tst.sim.rng.signed_part`): every part becomes `2**64 + 2|p| + (1 if p < 0)`, three words `[2|p| + sign, 0, 1]`. Its second word is 0; a key from 0 has a stream id (from 1) there, so the two can never meet, and every part has the same length, so two signed keys meet only when equal.
+- A key from 0 at a turn from 0 keeps sim-core's derivation: a 2010 game draws exactly as before. Games that begin before 2010 draw differently from M72 on (their fixtures were re-recorded, CHANGELOG M72).
+- `tests/unit/test_m56_streams.py` keeps sim-core's recorded corpus for every key from 0 and pins TST's draws for the signed keys; `tests/unit/test_m72_negative_turns.py` shows the old collision and that it is gone.
+- A length-prefixed derivation that new starts opt into is raised for sim-core 0.7; when TST adopts it, this amendment's packing stays for saves made with it.
