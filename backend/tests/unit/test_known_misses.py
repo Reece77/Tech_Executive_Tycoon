@@ -406,9 +406,12 @@ def test_m72_rows() -> None:
         ("M50b.T2.goal", 2.0),  # Survive the bust won 10 of 10 (3-8)
         ("M50c.T1.rivals_2000", 1.471),  # 2.771x (0.7-1.3x)
         ("M50c.T1.rivals_2008", 0.113),  # 1.413x (0.7-1.3x)
-        ("M50c.T3", 5.0),  # 1 of 10 listers fail (>= 6)
+        ("M50c.T3", 6.0),  # 0 of 10 listers fail (>= 6), as main
         ("M70.T2", 0.066),  # 23% of 47 months (>= 30%)
         ("M26.T2", 0.371),  # known founders' survival 0.93x blind (>= 1.3x)
+        ("M8.support", 0.0035),  # support seats 1.0765x (>= 1.08x)
+        ("M11.T2", 0.0021),  # research / steady net ARR 1.0979x (>= 1.10x)
+        ("M27.T1", 0.2711),  # M71r-A's row at M72's 1.4710x (0.85-1.2x; Reece, 2026-12-21)
     ):
         row = known_miss(target)
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
@@ -421,8 +424,9 @@ def test_m71r_a_rows() -> None:
     """Review 12 ruling 1: M13b.T5, red on main since M68 with no row, bounded at its reading
     (6 of 10 on the branch and on main); E2's event morale at the branch's worst seed (seed
     variance: 1 of 30 seeds out on main and on the branch); M27 40.10 T1 at its reading (1.228x,
-    inside main's 1.356x); M10 T2 is read as a row and was met on M71r-A's branch, with no known
-    miss (M71's P20 fix then gave it one: test_m71_rows)."""
+    inside main's 1.356x; M72 moved its bound to 1.471x, test_m72_rows); M10 T2 is read as a
+    row and was met on M71r-A's branch, with no known miss (M71's P20 fix then gave it one:
+    test_m71_rows)."""
     from tst.balance.known_misses import Reading
 
     assert known_miss("M13b.T5").owner == "v8"  # type: ignore[union-attr]
@@ -431,8 +435,7 @@ def test_m71r_a_rows() -> None:
     assert verdict(Reading("E2.morale", False, 4.05)) == "known"  # seed variance, rule 4
     assert verdict(Reading("E2.morale", False, 4.06)) == "fail"
     assert known_miss("M27.T1").owner == "v8"  # type: ignore[union-attr]
-    assert verdict(Reading("M27.T1", False, 0.0277)) == "known"
-    assert verdict(Reading("M27.T1", False, 0.0278)) == "fail"
+    assert verdict(Reading("M27.T1", False, 0.0277)) == "known"  # M72 moved the bound: below
     # M71 (P20, Reece 2026-12-20) gave M10 T2 a row at its reading once merged: test_m71_rows
 
 

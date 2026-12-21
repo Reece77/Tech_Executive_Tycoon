@@ -198,9 +198,10 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="M50c.T3",  # formulas 60.11 T3: the loss-making 1999 lister fails on >= 6/10
         owner=BALANCE,  # M72: new (M50c decision 13 carried it with no row)
-        worse_than=5.0,  # score: failures short of 6; the reading, 1 of 10
-        reason="M72: 1 of 10 listers fail by 2002 (local m50c.report on m72-world); main 0 of "
-        "10: the bust closes capital, not customers (M50c decision 13)",
+        worse_than=6.0,  # score: failures short of 6; the reading, 0 of 10
+        reason="M72: 0 of 10 listers fail by 2002 (branch nightly 50757073177, M71r-A and M71 "
+        "merged in; 1 of 10 before them); main 0 of 10 too: the bust closes capital, not "
+        "customers (M50c decision 13)",
     ),
     # M72 (sub-task 6): misses after M72's wage index and dated world, re-measured as Reece ruled
     # (index all wages, re-tune, and record what misses), bounded at M72's reading
@@ -220,6 +221,22 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "nightly 50680812546 on c115048f); main 1.31x. Seeds 11-40 miss on both: main 1.26x, "
         "branch 1.17x. M72's dated wages and rivals change the backed startups' games; the "
         "cause within them is not isolated",
+    ),
+    # M72 with M71r-A and M71 merged in (Reece, 2026-12-21: rows for the guards that pass on
+    # main and miss on the merge; branch nightly 50757073177, main nightly 50757132399)
+    KnownMiss(
+        target="M8.support",  # formulas 18.9 target 3: support seats lift ARR >= 1.08x
+        owner=BALANCE,  # M72: new
+        worse_than=0.0035,  # score: the ratio short of 1.08; the reading, 1.0765x
+        reason="M72: 1.0765x (branch nightly 50757073177 on 0930108d, M71r-A and M71 merged "
+        "in); main 1.086x (nightly 50757132399 on 082ea249). Seeds 11-40 not read",
+    ),
+    KnownMiss(
+        target="M11.T2",  # formulas 21.8 T2: research / steady median ARR net of research >= 1.10
+        owner=BALANCE,  # M72: new
+        worse_than=0.0021,  # score: the ratio short of 1.10; the reading, 1.0979x
+        reason="M72: 1.0979x net (gross 1.12; branch nightly 50757073177 on 0930108d); main "
+        "1.12x net (nightly 50757132399). Seeds 11-40 not read",
     ),
     KnownMiss(
         target="M24.T3",  # formulas 32.7 T3: blitzscale's top trait reckless or ruthless, >= 6/10
@@ -271,11 +288,14 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="M27.T1",  # formulas 40.10 T1: automated spread / steady_regions ARR, 0.85-1.2x
         owner=BALANCE,
-        worse_than=0.0277,  # score: the distance outside the band; known at the reading
-        reason="M71r-A (ruling 1): 1.228x (branch nightly 50643496903 on a10df5ea; main 1.356x, "
-        "nightly 50608015677). It read 1.02x while rivals' poach premium was 0.15 and the arms "
-        "lost seat holders they never countered; with offers 3% above pay and leave_penalty -0.5 "
-        "(M10d's losses back in band) the renewals-only spread arm keeps more of its seats",
+        # score: the distance outside the band; known at M72's reading (1.4710x: 0.2711; M71r-A
+        # 1.228x: 0.0277), moved by Reece's decision (2026-12-21)
+        worse_than=0.2711,
+        reason="M72: 1.471x with M71r-A and M71 merged in (branch nightly 50757073177 and a "
+        "local run on 0930108d); main 1.227x (nightly 50757132399). M71r-A (ruling 1): 1.228x "
+        "(branch nightly 50643496903 on a10df5ea; main then 1.356x). It read 1.02x while rivals' "
+        "poach premium was 0.15 and the arms lost seat holders they never countered; with offers "
+        "3% above pay and leave_penalty -0.5 the renewals-only spread arm keeps more of its seats",
     ),
 )
 
