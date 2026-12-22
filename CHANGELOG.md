@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Golden snapshot regenerations must be listed with their reason.
 
+## v7.2.0
+
+- **Scouts and a talent pool:** hire talent scouts and send them after a region and a kind of role; each month they bring back freelancers, rivals' staff and students. Shortlist the ones you like and their ratings narrow as reports come in, faster from a good judge, but rivals are scouting too.
+- **Universities, interns and training:** partner with universities, take interns each summer, offer the best a graduate place and see your own graduates marked in Staff; or raise the people you have with training courses, from a budget you can delegate.
+- **Nothing lapses unseen:** every offer with a deadline shows in Needs you and What next from the month it arrives, and Continue asks before one runs out. Until needed and Holiday stop for problems too, such as a product with no team, cash running short or staff leaving in numbers, and say why they stopped.
+- **A tutorial with a coach:** the coach is now on every screen, its advice is corrected, every chapter can be played on its own, and chapter 3's rival starts a price war you can see.
+- **A believable world in every start year:** companies and investors appear only once they were really founded, at the size they were then; the dot-com bust makes seed money hard to raise without traction; and wages follow history, so a senior engineer costs far more in 2031 than in 2010.
+- **Fairer people:** a rival's offer to your staff now beats their current pay, "Poach from" never brings you a CEO, one-to-ones sound like the person you're talking to, Promote suggests a 10% raise, and letting a contract run overdue makes someone likelier to leave.
+- **Deals that keep their word:** the price you agree in a supply deal is the price applied, an agreed bid opens its deal or tells you why not, and every acquisition and exit is valued the same way.
+
 ## v7.1.0
 
 - **The 1995 start:** found your company in January 1995 as the web arrives, with every market and rival back to 1995, a boom that runs straight into the 2000 bust, Europe's currencies before the euro, and the web's companies (Yahoo!, eBay, Google, PayPal, Salesforce and more) appearing in the months they really did, with Netscape until AOL buys it in 1999.
