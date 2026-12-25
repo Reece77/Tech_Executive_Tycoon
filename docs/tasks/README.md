@@ -114,6 +114,8 @@ Each brief is a self-contained prompt for a coding agent. Hand one brief to Clau
 | [M72-a-believable-world.md](M72-a-believable-world.md) | A believable world (v8, lane B): companies and investors only from their founding, the bust bites, wages over time, negative-turn fixes, early-start guards | M70 |
 | [M71r-A-review-12-engine-and-people.md](M71r-A-review-12-engine-and-people.md) | Review 12's engine, hidden-value and people fixes (lane C): a harness that can fail, one valuation path, terms applied, people and poaching fixes, nightly green or bounded | M70 |
 | [M71r-B-review-12-guards-and-ci.md](M71r-B-review-12-guards-and-ci.md) | Review 12's guards and CI (lane D): no skipped nightlies, re-runs or skipped timing; guards that can fail; docs drift | M70 |
+| [M73-v8-balance-pass-two.md](M73-v8-balance-pass-two.md) | v8 balance pass two: retune what round 2 moved, M50's red targets first, at least half the 26 known misses closed | M72 |
+| [M74-claude-playtest-v7-2.md](M74-claude-playtest-v7-2.md) | Claude's playtest of v7.2.0: playtest 7's 27 bugs re-checked, the talent pipeline played, a 15-year campaign, a ranked recommendation (no game changes) | v7.2.0 |
 | [M60c-turn-time.md](M60c-turn-time.md) | Turn time (engineering, urgent): a runner adjustment from pooled samples and a workload that tracks a month across CPU types; January, June and December made proportional with identical results, every month's worst under 900 ms adjusted; the 2100 timing save builds again | M67r-A |
 
 Briefs for M2 onward are written after the previous milestone's retrospective, so they reflect what was actually built.
