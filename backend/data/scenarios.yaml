@@ -267,7 +267,7 @@ historical:
     # M51 decision: from Dec 2023; with the goal at 68,500 the sensible script crossed it in
     # May-Dec 2023 on 10 of 10 seeds, so the deadline is August 2023
     deadline: [2023, 8]
-    sensible_wins: 7 # M51 (63.3): the sensible script's wins on seeds 1-10 (tst/balance/m51.py); M57: 7 at 58,500
+    sensible_wins: 5 # M51 (63.3): the sensible script's wins on seeds 1-10 (tst/balance/m51.py); M57: 7 at 58,500; M73: 5 (nightly 51868155037)
 
   - key: failing_chipmaker
     label: The failing chipmaker
@@ -368,10 +368,12 @@ historical:
         quality: 45
         features: 60
         brand: 15
-        segments: { smb: { price_dollars: 150, customers: 60 }, mid_market: { price_dollars: 1500, customers: 3 } }
+        # M73 (M50b.T2.goal): from $150 and $1,500, two to three times the reference, which made the
+        # sensible plan profitable by 2003 on every seed whatever the cash; at $90 and $900 it wins 5
+        segments: { smb: { price_dollars: 90, customers: 60 }, mid_market: { price_dollars: 900, customers: 3 } }
     goal: { kind: solvent_margin, text: "Positive cash flow by the end of 2003, without going bankrupt" }
     deadline: [2003, 12]
-    sensible_wins: 10 # M50b: the sensible script's wins on seeds 1-10 (tst/balance/m50b.py; above M51's 3-8, a recorded decision)
+    sensible_wins: 5 # the sensible script's wins on seeds 1-10 (tst/balance/m50b.py; M73: 10 -> 5, in M51's 3-8)
 
   - key: cash_out_before_the_crash
     label: Cash out before the crash
