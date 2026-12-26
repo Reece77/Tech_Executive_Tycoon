@@ -673,7 +673,7 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
     cooldown: 12 # months
   founding: # 67.7: startups founded by the strategies of those active in a category
     empty_months: 36 # months without a rival launch: an empty category, which draws premium innovators
-    empty_mult: 5.0 # x the category's founding chance (V5.cells, V5.cats; M73: 3 -> 5, after M72 business software was empty in 4 of 10 runs of the 2030s)
+    empty_mult: 3.0 # x the category's founding chance (V5.cells, V5.cats)
     hot_mult: 1.5 # x the founding chance of a hot category (a breakout in it, 67.4), which draws fast followers
     crowded_mult: 0.5 # x the chance where a startup is already alive in the category
     empty_extra: 2 # startup places beyond rivals.startup.max_alive that only empty categories may use

@@ -369,11 +369,12 @@ historical:
         features: 60
         brand: 15
         # M73 (M50b.T2.goal): from $150 and $1,500, two to three times the reference, which made the
-        # sensible plan profitable by 2003 on every seed whatever the cash; at $90 and $900 it wins 5
-        segments: { smb: { price_dollars: 90, customers: 60 }, mid_market: { price_dollars: 900, customers: 3 } }
+        # sensible plan profitable by 2003 on every seed whatever the cash; at $95 and $950 it wins 7
+        # (4 on seeds 11-20)
+        segments: { smb: { price_dollars: 95, customers: 60 }, mid_market: { price_dollars: 950, customers: 3 } }
     goal: { kind: solvent_margin, text: "Positive cash flow by the end of 2003, without going bankrupt" }
     deadline: [2003, 12]
-    sensible_wins: 5 # the sensible script's wins on seeds 1-10 (tst/balance/m50b.py; M73: 10 -> 5, in M51's 3-8)
+    sensible_wins: 7 # the sensible script's wins on seeds 1-10 (tst/balance/m50b.py; M73: 10 -> 7, in M51's 3-8)
 
   - key: cash_out_before_the_crash
     label: Cash out before the crash
