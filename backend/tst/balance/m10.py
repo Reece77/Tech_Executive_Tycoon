@@ -21,7 +21,7 @@ from typing import Final
 
 from tst.balance.game import PLAYER, Game, start_game
 from tst.balance.report import SCENARIO, _loaded
-from tst.balance.strategies import blitzscale, fundraise, private_until, steady
+from tst.balance.strategies import blitzscale, fundraise, steady
 from tst.sim.actions import TakeLoan
 from tst.sim.calendar import ym_to_turn
 from tst.sim.finance import debt, macro
@@ -76,8 +76,7 @@ def _play(seed: int, arm: str) -> CapitalRun:
             fundraise(game, later, pick="pre")
             if arm == "debt" and "b" in _closed(game):
                 take_max_venture_debt(game)
-            # M73: the equity arm is the one that raises a C, so it lists after it has closed
-            steady(game, listing=arm != "equity" or not private_until(game, "c"))
+            steady(game)
         elif arm == "blitz_debt":
             blitzscale(game)
             take_max_venture_debt(game)

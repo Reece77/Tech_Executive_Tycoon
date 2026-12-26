@@ -1629,8 +1629,8 @@ Four indicators, set each month in phase 1:
 
 | Series | Allowed when | Typical raise |
 | --- | --- | --- |
-| Series C | after a Series B and ARR ≥ $25M | $30M–$80M |
-| Series D | after a Series C and ARR ≥ $60M | $60M–$200M |
+| Series C | after a Series B and ARR ≥ $12M (M73; $25M before) | $30M–$80M |
+| Series D | after a Series C and ARR ≥ $18M (M73; $60M before: above the IPO floor, §25.1) | $60M–$200M |
 
 - §14.5's mechanics apply unchanged. Heat is `clamp(ARR / gate, 1, 3)`. The round's lead takes a board seat, but no more than 2 seats per round series after B, and the board has at most 7 seats (the founder's included).
 - **Growth investors** (appended to `investors.yaml`):

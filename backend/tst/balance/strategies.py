@@ -293,13 +293,6 @@ def closed_series(game: Game) -> set[str]:
     return {r.series for r in game.state.company_rounds(PLAYER) if r.status == "closed"}
 
 
-def private_until(game: Game, last: str) -> bool:
-    """M73 (M24.T3, M10d, M10.T2): a founder whose plan names private rounds up to series
-    `last` lists only once it has closed: since M71 a listed company raises no private round
-    (playtest 7 bug 20) and the rules say so, so listing first gives the later rounds up."""
-    return last not in closed_series(game)
-
-
 # --- The strategies --------------------------------------------------------------------------
 
 
@@ -357,13 +350,11 @@ def steady(
     appoint: bool = True,
     keep: frozenset[int] = frozenset(),
     marketing: bool = True,
-    listing: bool = True,
 ) -> None:
     """The M3a team on one product; a seed at launch or when runway falls below 12 months,
     whichever comes first, and a Series A when allowed, best pre-money; grows while runway
     stays above 18 months; a second product at $5M ARR. `marketing=False` leaves the month's
-    marketing to the caller (M43: steady_regions sets it once, split over its products).
-    `listing=False` keeps the company private this month (M73: a caller raising a Series C)."""
+    marketing to the caller (M43: steady_regions sets it once, split over its products)."""
     accept_bridges(game)
     months = runway(game)
     live = any(p.status == "live" for p in _products(game))
@@ -379,8 +370,7 @@ def steady(
     hire(game, wanted, per_month=2, keep=keep)
     if marketing:
         set_marketing(game, max(STEADY_MARKETING_MIN, round(STEADY_MARKETING * last_revenue(game))))
-    if listing:
-        go_public(game)  # M13 (25.9)
+    go_public(game)  # M13 (25.9)
     if appoint:  # M8 target 2's vacant arm turns this off
         appoint_executives(game)  # from stage 3
 
@@ -402,8 +392,7 @@ BLITZ_MARKETING = 0.40
 
 def blitzscale(game: Game, second: tuple[str, str, tuple[str, ...]] = SECOND_PRODUCT) -> None:
     """15 staff by month 12, then hires while runway is above 12 months; every round as soon
-    as allowed (seed, A, B, C, D), largest amount; a second product at Series A; the IPO once
-    the Series D has closed (M73: `private_until`)."""
+    as allowed (seed, A, B, C, D), largest amount; a second product at Series A."""
     accept_bridges(game)
     fundraise(game, BLITZ_ROUNDS, pick="amount")
     ensure_product(game, 0)
@@ -417,8 +406,7 @@ def blitzscale(game: Game, second: tuple[str, str, tuple[str, ...]] = SECOND_PRO
         grow = months is None or months > BLITZ_RUNWAY
         hire(game, headcount(game) + (2 if grow else 0), per_month=2)
     set_marketing(game, max(BLITZ_MARKETING_MIN, round(BLITZ_MARKETING * last_revenue(game))))
-    if not private_until(game, "d"):
-        go_public(game)  # M13 (25.9)
+    go_public(game)  # M13 (25.9)
     appoint_executives(game)  # M8: from stage 3
 
 

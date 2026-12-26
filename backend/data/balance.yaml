@@ -452,8 +452,8 @@ finance:
     gate_arr_cents: # cents of ARR a series needs, besides the previous round (14.5; c and d from M10, 20.2)
       a: 100000000 # $1M
       b: 500000000 # $5M
-      c: 2500000000 # $25M (M10, 20.2)
-      d: 6000000000 # $60M (M10, 20.2)
+      c: 1200000000 # $12M (M10, 20.2: $25M; M73: below the IPO floor, $20.5M in the game's economy since M43 (ipo.min_arr_cents), so the private rounds come before the listing: a listed company raises none since M71)
+      d: 1800000000 # $18M (M10, 20.2: $60M; M73, as c)
     fee_min_cents: 1500000 # cents; smallest legal fee on a priced round, $15,000 (14.5)
     fee_bp: 50 # bp of the amount raised; legal fee on a priced round (14.5)
     typical_cents: # cents [min, max]; the typical raise per series, shown as guidance only (14.5)

@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 from tests.helpers import fresh_game, make_person, rival_cash, with_employee
+from tst.balance.sensible import contract_talks
 from tst.loader import LoadedData
 from tst.sim.actions import (
     Action,
@@ -41,10 +42,16 @@ class Run:
     seq: int = 0
     snapshots: list[CompanySnapshot] = field(default_factory=list)
     launched_turn: int | None = None
+    talks: list[tuple[int, str, int, int]] = field(default_factory=list)  # closed renewals (M73)
     events: bool = False  # M6: write events with MockLLMAdapter, as the service would
     event_requests: int = 0
 
-    def act(self, action: Action) -> None:
+    @property
+    def founder_id(self) -> int:
+        return FOUNDER
+
+    def act(self, action: Action) -> bool:
+        """Apply one action; a rule error raises (a script's mistake), so it is always True."""
         self.seq += 1
         out = apply_action(
             self.state,
@@ -57,12 +64,17 @@ class Run:
         )
         self.state = out.new_state
         self.balances = dict(apply_entries(self.balances, out.ledger_entries))
+        return True
 
     def turn(self) -> None:
         if self.events:  # a critical event must be answered first: take its first choice
             for event in self.state.open_events(1):
                 if event.severity == "critical" and event.status == "open":
                     self.act(ChooseEvent(FOUNDER, event.id, event.choices[0].key))
+        # M73 (E2.morale): the founder renews every contract that falls due, as any employer of
+        # five people would; since M71r-A an overdue one raises the chance of leaving, and one
+        # leaver moves a five-person average by about 5 points
+        contract_talks(self, renewals_only=True)
         result = advance_turn(
             self.state,
             Decisions(),
