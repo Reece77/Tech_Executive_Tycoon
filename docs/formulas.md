@@ -2302,7 +2302,7 @@ It is written by the LLM within §16's budget from engine-supplied facts only, i
 
 ### 27.3 Eras the player can feel
 
-- **Stronger first-mover window:** `rnd.first_mover_months` 12 → 24, `first_mover_cap` 5 → 8, `first_mover_brand` 10 → 15, and a new **appeal bonus** `rnd.first_mover_appeal` (×1.15) on the first mover's products in the era's categories for the window. All tunable for 27.5 target 5, which tuned them to 24 months, cap +5, brand +6 and appeal ×1 (no bonus; the mechanism stays). The arrival item names the appeal only when it is above ×1.
+- **Stronger first-mover window:** `rnd.first_mover_months` 12 → 24, `first_mover_cap` 5 → 8, `first_mover_brand` 10 → 15, and a new **appeal bonus** `rnd.first_mover_appeal` (×1.15) on the first mover's products in the era's categories for the window. All tunable for 27.5 target 5, which tuned them to 24 months, cap +5, brand +6 and appeal ×1 (no bonus; the mechanism stays). The arrival item names the appeal only when it is above ×1. M73: `first_mover_brand` 6 → 4 (27.5 target 5, 7 of 10 seeds in the band).
 - **On arrival:** a critical inbox item names the era, who caused it and how many months early, and lists the player's affected products with their new cap, brand target and appeal.
 - **At the window's end:** an **era report**: the products' customers and MRR against their pre-era 12-month trend, the category's demand against its pre-era path, and what the window added.
 - **Charts:** the Market demand chart and the Product trend chart mark era arrivals (a labelled vertical line).

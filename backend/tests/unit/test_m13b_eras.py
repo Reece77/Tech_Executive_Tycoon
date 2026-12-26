@@ -79,7 +79,7 @@ def test_the_arrival_item_lists_the_affected_products(loaded: LoadedData) -> Non
     )
     note = str(dict(news.params)["note"])
     assert "17 months early" in str(dict(news.params)["when"])
-    assert "Oracle (quality" in note and "cap +5" in note and "target +6" in note
+    assert "Oracle (quality" in note and "cap +5" in note and "target +4" in note
     assert "appeal" not in note  # no appeal bonus shipped (27.5 target 5)
     _, boosted = _caused(_appeal(loaded))
     news = next(i for i in boosted if i.template == "era_arrived")

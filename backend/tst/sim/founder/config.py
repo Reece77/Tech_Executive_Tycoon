@@ -104,7 +104,8 @@ class AngelBalance(_Frozen):
     skill_runway: float = Field(
         ge=0
     )  # a backed founder's true skill above skill_mid: share of cash
-    skill_mid: float = Field(ge=1, le=20)  # M73: ... the mean skill that brings no extra cash
+    # M73: ... the mean skill that brings no extra cash
+    skill_mid: float = Field(ge=1, le=20)  # tunable-exempt: the attribute range
     team: tuple[int, int]  # a backed startup's team, besides its founder
     network_size: int = Field(ge=0)  # people who left the player's companies kept in the network
 

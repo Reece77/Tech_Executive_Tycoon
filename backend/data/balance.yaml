@@ -673,7 +673,7 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
     cooldown: 12 # months
   founding: # 67.7: startups founded by the strategies of those active in a category
     empty_months: 36 # months without a rival launch: an empty category, which draws premium innovators
-    empty_mult: 3.0 # x the category's founding chance (V5.cells, V5.cats)
+    empty_mult: 5.0 # x the category's founding chance (V5.cells, V5.cats; M73: 3 -> 5, with startup names that never run out: at 3, fintech had no new rival in 2 of 9 research_heavy runs of the 2020s)
     hot_mult: 1.5 # x the founding chance of a hot category (a breakout in it, 67.4), which draws fast followers
     crowded_mult: 0.5 # x the chance where a startup is already alive in the category
     empty_extra: 2 # startup places beyond rivals.startup.max_alive that only empty categories may use
@@ -1507,7 +1507,7 @@ rnd:
   era_baseline: 5 # points added to the domain's baseline when an era arrives (21.4)
   first_mover_months: 24 # months of the first mover's window (21.4; M13b 27.3: 12 -> 24)
   first_mover_cap: 5 # quality-cap points for the first mover's products in the era's categories (21.4; M13b 27.3: 5 -> 8; 27.5 target 5: back to 5)
-  first_mover_brand: 6 # brand-target points for those products (21.4; M13b 27.3: 10 -> 15; 27.5 target 5: 6, the window alone adds 25-60% customers)
+  first_mover_brand: 4 # brand-target points for those products (21.4; M13b 27.3: 10 -> 15; 27.5 target 5: 6, the window alone adds 25-60% customers; M73: 6 -> 4, in the band on 7 of 10 seeds, from 6)
   first_mover_appeal: 1.0 # multiplier on those products' appeal during the window (M13b 27.3; 1 = none; 27.5 target 5: 1.15 -> 1)
   license: # licensing (21.5)
     energy: 8 # founder energy to license in or out
