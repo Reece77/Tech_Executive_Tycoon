@@ -2526,7 +2526,7 @@ geopolitics:
   variant: # 39.3: a compliant variant under the threshold (NVIDIA's A800, H20)
     energy: 5 # 39.3
     quality_penalty: 10 # 39.3: its quality cap is the parent's less this, in the restricted market
-    keep: 0.85 # A (M22 decision; M73: 0.7 -> 0.85, 39.4 target 2: every seed 7.1-7.4%, was 10.8-21.1%): the share of a restricted destination's buyers who will take a cut-down chip; the rest wind down as if blocked
+    keep: 0.7 # A (M22 decision; M73 tried 0.85, which met 39.4 target 2 but moved rivals' books from 2022 and events in 2024, against 41.8's history): the share of a restricted destination's buyers who will take a cut-down chip; the rest wind down as if blocked
   equipment_node: n16 # 39.2: chip_equipment controls cover fabs at this nodes.yaml node and below (October 2022's 16/14 nm line; M21 merge)
   exit_rate: 0.25 # A: the share of a blocked destination's remaining customers who leave each month
   buy: # 39.3: buying controlled inputs from a restricting actor

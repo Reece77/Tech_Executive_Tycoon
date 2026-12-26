@@ -165,7 +165,7 @@ def test_layer_tax_and_cross_division(loaded: LoadedData) -> None:
     k = 1 - 0.5 * -0.5  # COO vacant: e = -0.5
     cto = 1 + 0.10 * -0.5
     pools = support_pools(state, org_view(state, 1), loaded.balance, loaded.game_data)
-    support = 1 - 0.15 * (1 - pools[None].coverage) * k
+    support = 1 - 0.21 * (1 - pools[None].coverage) * k
     assert mods.builder[2] == pytest.approx((1 - 0.03 * k) * support * cto)
     one = _output(loaded, state)
     state = run(loaded, state, CreateUnit(FOUNDER, "division", "Fintech"))
@@ -303,7 +303,7 @@ def test_support_pools_central_and_embedded(loaded: LoadedData) -> None:
     assert mods is not None
     k = 1.25  # COO vacant
     cto = 0.95
-    assert mods.builder[2] == pytest.approx((1 - 0.15 * k) * 1.05 * cto)
+    assert mods.builder[2] == pytest.approx((1 - 0.21 * k) * 1.05 * cto)
     employment = state.employment_of(2)
     assert employment is not None
     terms = morale_terms(state, view, employment, loaded.balance, loaded.game_data, 0, 0)
