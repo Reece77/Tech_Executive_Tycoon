@@ -39,7 +39,14 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.press.names import rival_ceo_id
 from tst.sim.rivals.models import RivalMove, stream_key
 from tst.sim.rivals.setup import hire_key_people, key_people_split, market_salary_cents
-from tst.sim.rivals.startups import ENTRANT_LEVEL, _mix, _record, found_company, sell_first_in
+from tst.sim.rivals.startups import (
+    ENTRANT_LEVEL,
+    _mix,
+    _record,
+    found_company,
+    free_names,
+    sell_first_in,
+)
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
     CompanyState,
@@ -58,7 +65,6 @@ LIVE = ("live", "sunset")
 LOSS_MONTHS = 12  # tunable-exempt: "the last 12 months" (52.3's performance)
 HOWS: tuple[SuccessorKind, ...] = ("heir", "insider", "outside")
 SECOND = " II"  # tunable-exempt: a relaunched brand's mark
-NAME_SUFFIXES = ("Labs", "Systems", "Works", "Group", "Dynamics", "Industries", "Technologies")
 
 
 def _record_state(state: GameState) -> DynastyState:
@@ -199,17 +205,6 @@ def leaders_month(
     return state, tuple(logs)
 
 
-def _free_names(pool: tuple[str, ...], taken: set[str]) -> list[str]:
-    """Startup names not in use; once the pool is used up (it has a few dozen), the pool's names
-    with a suffix, the first suffix that frees any."""
-    free = [n for n in pool if n not in taken]
-    for suffix in NAME_SUFFIXES:
-        if free:
-            break
-        free = [f"{n} {suffix}" for n in pool if f"{n} {suffix}" not in taken]
-    return free
-
-
 def active_rivals(state: GameState, category: str, mine: set[int]) -> int:
     live = {
         p.company_id
@@ -280,7 +275,7 @@ def enter(
         while name in taken:
             name += "I"
     else:
-        names = _free_names(data.startup_names, taken)
+        names = free_names(data.startup_names, taken)
         if not names:
             return None
         name = names[min(len(names) - 1, int(u_name * len(names)))]

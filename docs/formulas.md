@@ -1115,7 +1115,7 @@ U(a) = need(a) \times w_{personality}(a) + N(0,\, 0.1)
 ### 15.4 Rival startups (phase 9, stream `rival_spawn`, key `(category_index,)`)
 
 - Each month, each category founds a startup with probability `0.01 × climate × (1 + g)` (`g` = the category's annual growth), while fewer than 8 rival startups are alive.
-- A startup: a generated name (`names.yaml` company pool), a founder and 3 to 8 individual employees (stream `people_gen`), $1M to $3M cash, one product in development in that category for one or two segments, and a random personality other than premium. It develops, launches and prices like the player's products (§11, using its individuals' output) and decides with §15.3.
+- A startup: a generated name (`names.yaml` company pool; once every name has been used, the names with a suffix such as "Labs" (M73: the 40 names ran out between 2032 and 2036, and no startup could be founded after that)), a founder and 3 to 8 individual employees (stream `people_gen`), $1M to $3M cash, one product in development in that category for one or two segments, and a random personality other than premium. It develops, launches and prices like the player's products (§11, using its individuals' output) and decides with §15.3.
 - **Funding:** when its cash covers fewer than 6 months, it raises 18 months of costs with probability `0.6 × climate` once a quarter; otherwise it cuts costs. In a funding slump (M73, §60.3 target 2: the climate below `rivals.startup.slump_climate`, 0.75) the probability is also × `slump_chance` (0.35): investors keep their reserves for companies they already hold. Bankruptcy follows §14.7. A dead startup's people become candidates in the player's next searches for their roles.
 
 ### 15.5 What the player sees

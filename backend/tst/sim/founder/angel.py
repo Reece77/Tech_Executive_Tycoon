@@ -369,7 +369,7 @@ def back_startup(
     ):
         raise InvalidActionError(f"a new startup cannot start in {category.label}")
     taken = {c.name for c in state.companies}
-    names = [n for n in data.startup_names if n not in taken]
+    names = su.free_names(data.startup_names, taken)
     if not names:
         raise InvalidActionError("no startup names are left")
     known = known_well(state, founder_id, data, balance)
