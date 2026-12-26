@@ -1766,7 +1766,7 @@ Reece's decisions (2026-10-31): domain levels and research projects underneath, 
 \Delta R_d = \frac{rnd.rate \cdot o}{1 + R_d / rnd.half}
 ```
 
-  with `rnd.rate` 0.25 (tuned in M11 to 0.4; §21.10) and `rnd.half` 30. Returns diminish: the first 15 points come about twice as fast as the next 15. Decay (§21.1) applies after progress.
+  with `rnd.rate` 0.25 (tuned in M11 to 0.4, §21.10; in M15a to 0.3; in M73 to 0.27) and `rnd.half` 30. Returns diminish: the first 15 points come about twice as fast as the next 15. Decay (§21.1) applies after progress.
 - **Breakthroughs and dead ends** (phase 3, stream `research`, id 23, key `(project_id,)`): each active project each month draws:
   - **breakthrough** with probability `0.02 × q`, where `q = clamp(mean research skill / 12, 0.5, 1.5)`: +5 lead at once;
   - **dead end** with probability `0.015 / q`: −50% of the last 3 months' progress.
