@@ -1378,7 +1378,7 @@ c = \min\left(1,\; \frac{n}{h / \rho}\right)
 ```
 
   with `ρ = org.support_ratio` (15).
-- **Shortfall.** For everyone in a pool with `c < 1`, builder output, seller capacity and marketing points are multiplied by `1 − 0.15 (1 − c) k_COO`. A morale term `W_support = −6 (1 − c)` joins §9; it shows in the morale breakdown as "Admin and support".
+- **Shortfall.** For everyone in a pool with `c < 1`, builder output, seller capacity and marketing points are multiplied by `1 − 0.21 (1 − c) k_COO` (`org.support_shortfall`; M73: from 0.15, for §18.9 target 3). A morale term `W_support = −6 (1 − c)` joins §9; it shows in the morale breakdown as "Admin and support".
 - **Churn and delegates (2026-10-31).** The base churn of the pool's products (a product's pool is its division's if embedded, else central) is × `1 + 0.4 (1 − c) k_COO` (`org.support_churn`), and each delegate's monthly energy is × `c` of their pool, rounded down.
 - **Shared services** per division: `central` (default) or `embedded` (immediate action, energy 2).
   - **Central pool:** corporate and every central division share one pool, which uses the central support staff.
@@ -1460,7 +1460,7 @@ Named rival startups founded in their real month. Each is a §15.4 startup with 
 
 **Seat effect.** A CTO with `s = 14` has `e = 0.5`, so builder output × 1.05. The seat vacant at stage 3 gives × 0.95.
 
-**Support shortfall.** 120 staff with 5 support staff: need 8, `c = 0.625`. Output × (1 − 0.15 × 0.375) = × 0.944, and morale −2.25. With a COO at `e = 0.5`, `k_COO = 0.75`, so output × 0.958.
+**Support shortfall.** 120 staff with 5 support staff: need 8, `c = 0.625`. Output × (1 − 0.21 × 0.375) = × 0.921, and morale −2.25. With a COO at `e = 0.5`, `k_COO = 0.75`, so output × 0.941.
 
 **Layer tax.** A team under a department under a division is at depth 3: `λ = 1 − 0.03 × 1 = 0.97`. With the COO above, 0.9775.
 

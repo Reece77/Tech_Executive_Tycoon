@@ -327,7 +327,7 @@ org:
   layer_free_depth: 2 # depth (root 0, division 1, department 2, team 3) with no layer tax (18.2)
   cross_division_factor: 0.90 # multiplier on a product's output when its units sit in two or more divisions (18.2)
   support_ratio: 15 # staff per support employee needed for full coverage (rho, 18.4)
-  support_shortfall: 0.15 # fraction of output lost at zero coverage (18.4)
+  support_shortfall: 0.21 # fraction of output lost at zero coverage (18.4; M73: 0.15 -> 0.21 for 18.9 target 3, support seats lifted ARR 1.077x of the 1.08x needed, now 1.084x; seeds 11-40 1.096x)
   support_morale: -6 # morale points at zero coverage, scaled by (1 - c) ("Admin and support", 18.4)
   embedded_bonus: 1.05 # multiplier on builder output and seller capacity in an embedded division (18.4)
   support_churn: 0.4 # base churn of a pool's products x (1 + support_churn (1 - c) k_COO); delegate energy x c (18.4)

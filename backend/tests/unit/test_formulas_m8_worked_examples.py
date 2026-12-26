@@ -36,19 +36,19 @@ def test_seat_effect(loaded: LoadedData) -> None:
 
 
 def test_support_shortfall(loaded: LoadedData) -> None:
-    """120 staff, 5 support: need 8, c = 0.625, output x 0.944, morale -2.25; with a COO at
-    e = 0.5, k_COO = 0.75 and output x 0.958."""
+    """120 staff, 5 support: need 8, c = 0.625, output x 0.921, morale -2.25; with a COO at
+    e = 0.5, k_COO = 0.75 and output x 0.941."""
     org = loaded.balance.org
     ex = loaded.balance.exec_seats
     assert support_need(120, org) == 8
     c = coverage(120, 5, org)
     assert c == pytest.approx(0.625)
-    assert support_factor(c, 1.0, org) == pytest.approx(0.94375)
-    assert round(support_factor(c, 1.0, org), 3) == 0.944
+    assert support_factor(c, 1.0, org) == pytest.approx(0.92125)
+    assert round(support_factor(c, 1.0, org), 3) == 0.921
     assert support_morale(c, org) == pytest.approx(-2.25)
     k = coo_factor(0.5, ex.seats["coo"].effect)
     assert k == pytest.approx(0.75)
-    assert round(support_factor(c, k, org), 3) == 0.958
+    assert round(support_factor(c, k, org), 3) == 0.941
     assert coverage(0, 0, org) == 1.0
     assert coverage(30, 5, org) == 1.0
 
