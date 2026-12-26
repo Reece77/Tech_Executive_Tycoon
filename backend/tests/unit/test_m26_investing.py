@@ -55,6 +55,7 @@ from tst.sim.state import (
     with_angel_stake,
     with_company,
     with_deal,
+    with_person,
     with_startup_round,
     with_target_file,
     with_trade,
@@ -323,13 +324,44 @@ def test_backing_a_former_employee() -> None:
         for line in e.lines
         if line.account == CASH
     )
-    assert cash == cheque
+    # M73 (37.6 target 2): the cheque, plus skill_runway of it per point of the founder's true
+    # mean skill above skill_mid
+    above = angel.mean_true_skill(state.person(pid), D) - B.angel.skill_mid
+    assert cash == cheque + round(cheque * B.angel.skill_runway * max(0.0, above))
     lo, hi = B.angel.team
     assert lo + 1 <= len(after.staff(startup.id)) <= hi + 1
     with pytest.raises(InvalidActionError):  # not in the network
         _act(state, BackStartup(fid, fid, category, cheque))
     with pytest.raises(InvalidActionError):  # below the minimum cheque
         _act(state, BackStartup(fid, pid, category, MILLION // 10))
+
+
+@pytest.mark.parametrize(
+    ("skill", "extra"),
+    [(1.0, 0.0), (B.angel.skill_mid, 0.0), (B.angel.skill_mid + 2, 2 * B.angel.skill_runway)],
+)
+def test_a_strong_founder_brings_more_money(skill: float, extra: float) -> None:
+    """M73 (37.2): nothing at or below angel.skill_mid, then skill_runway of the cheque a point."""
+    state, pid = _with_leaver(_rich(fresh_game(LOADED)))
+    person = state.person(pid)
+    flat = replace(person, skills=person.skills.updated(dict.fromkeys(person.skills.keys(), skill)))
+    state = with_person(state, flat)
+    category = next(
+        c.key for c in D.categories if not (c.capacity_market or c.sells_units or c.assembly_market)
+    )
+    cheque = 2 * MILLION
+    act = BackStartup(_fid(state), pid, category, cheque)
+    out = apply_action(state, act, RngFactory(1), B, D, BIG, seq=1)
+    stake = out.new_state.angel_stakes[-1]
+    cash = sum(
+        line.amount
+        for e in out.ledger_entries
+        if e.entity_id == stake.company_id
+        for line in e.lines
+        if line.account == CASH
+    )
+    assert cash == cheque + round(cheque * extra)
+    assert stake.cost_cents == cheque and stake.last_post_cents > cheque  # priced on the cheque
 
 
 # --- 37.3 Public shares ------------------------------------------------------------------------
