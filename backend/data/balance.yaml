@@ -1966,7 +1966,8 @@ angel: # 37.2: the founder's own angel and venture investing (M26)
   seed_stake: [0.2, 0.4] # backing a new startup: the founder's stake, from the smallest cheque to seed_full_cents
   seed_full_cents: 300000000 # cents ($3M, the top of 15.4's founding cash): a cheque this large takes the top of seed_stake
   known_hw: 2.5 # attribute points: a person whose skills' mean revealed half-width is at most this counts as known
-  skill_runway: 0.0 # a backed founder's true mean skill above 10: share of extra founding cash per point (0: none; M26 tuning key)
+  skill_runway: 0.0 # a backed founder's true mean skill above skill_mid: share of extra founding cash per point (0: none; M26 tuning key)
+  skill_mid: 6.0 # attribute points: the mean over every skill of a typical senior colleague (5.9 on seeds 1-40), who brings no extra cash (M73: it was a fixed 10, which no generated person reaches, so skill_runway did nothing)
   team: [3, 8] # a backed startup's team besides its founder (15.4's 3 to 8)
   network_size: 40 # people: the most recent leavers of your companies kept in your network (M26 decision; saves keep their records loaded)
 

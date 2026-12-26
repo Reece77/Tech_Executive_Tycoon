@@ -101,7 +101,10 @@ class AngelBalance(_Frozen):
     seed_stake: tuple[float, float]  # backing a new startup: the stake, by cheque size
     seed_full_cents: int = Field(gt=0)  # a cheque this large takes the top of seed_stake
     known_hw: float = Field(gt=0)  # a person's mean skill half-width at or below this: known
-    skill_runway: float = Field(ge=0)  # a backed founder's true skill above 10: share of cash
+    skill_runway: float = Field(
+        ge=0
+    )  # a backed founder's true skill above skill_mid: share of cash
+    skill_mid: float = Field(ge=1, le=20)  # M73: ... the mean skill that brings no extra cash
     team: tuple[int, int]  # a backed startup's team, besides its founder
     network_size: int = Field(ge=0)  # people who left the player's companies kept in the network
 
