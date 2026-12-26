@@ -882,6 +882,8 @@ class StartupBalance(_Frozen):
     cash_cents: Span
     raise_months: float = Field(gt=0)
     raise_chance: float = Field(ge=0, le=1)
+    slump_climate: float = Field(default=0.0, ge=0)  # M73 (60.3 T2): below it, a funding slump
+    slump_chance: float = Field(default=1.0, ge=0, le=1)  # ...raise_chance x this
     low_cash_months: float = Field(ge=0)
     salary_mult: float = Field(gt=0)
     personalities: tuple[str, ...] = Field(min_length=1)

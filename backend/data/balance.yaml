@@ -600,6 +600,8 @@ rivals:
     cash_cents: [100000000, 300000000] # cents [min, max] of starting cash (15.4)
     raise_months: 12 # months of costs raised when funding comes (15.4; M7a: 18 -> 12, T7)
     raise_chance: 0.18 # probability per quarter before climate (15.4; M7a: 0.6 -> 0.25 so 20-60% of startups survive five years, T7; M8: 0.25 -> 0.18, six categories spread the startup cap thinner)
+    slump_climate: 0.75 # multiplier; M73 (60.3 target 2): a venture climate below this is a funding slump (October 2008 to September 2009, January 2002 to February 2004, and a downturn after 2025); the 2010-2025 table never is, so a 2010 game is unchanged to then
+    slump_chance: 0.35 # multiplier on raise_chance x climate in a slump (A: investors keep their reserves for the companies they already hold). The climate alone cut the expected chance 43% in Q4 2008-Q2 2009 against 2010, at 60.3 target 2's 40% edge, so ten seeds missed or passed by luck
     low_cash_months: 6 # months of costs in cash below which a startup tries to raise (15.4)
     salary_mult: 1.0 # multiplier on market rate for startup salaries (15.4)
     personalities: [aggressive, fast_follower, cost_leader] # 15.4: any but premium
@@ -4336,8 +4338,8 @@ talent: # 69: the talent pipeline (M70, v8 lane A): scouts, the pool, reports, u
     other: 1.0 # m for other skills (A)
     potential: 0.8 # m for potential (slowest for a good scout) (A; 0.6 before 69.10's tuning)
   bias: # 69.3: a report's hidden bias, x w(j) = clamp((free_from - j) / (free_from - 1), 0, 1)
-    free_from: 18 # judgement from which a scout has no bias (A)
-    pa_sd: 40 # potential points (10-200 scale) at w = 1 (A; tuned for 69.10 targets 1-2; 30 before)
+    free_from: 16 # judgement from which a scout has no bias (A; M73: 18 before, so a wider bias falls on weak scouts and leaves 69.10 target 1's good scout alone)
+    pa_sd: 70 # potential points (10-200 scale) at w = 1 (A; tuned for 69.10 targets 1-2; 30, then 40 before. M73: 70 once M72's wages and rivals moved the pool: a weak scout's top pick below the median 23% -> 36% of months, a good scout's lift +15.0% -> +16.6%, seeds 1-10; 11-40 16% -> 24%, +12.7% -> +14.2%)
     skill_sd: 2.0 # skill points at w = 1 (A)
   report: # 69.3: the recommendation from the report's potential midpoint
     star: 150 # "a future star" from this potential midpoint (§4's "excellent")

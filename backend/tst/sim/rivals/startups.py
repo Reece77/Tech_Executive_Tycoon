@@ -279,7 +279,8 @@ def startup_funding(
 ) -> tuple[GameState, tuple[LedgerEntry, ...], RivalMove | None, bool]:
     """15.4: with cash for fewer than 6 months, a startup tries once a quarter to raise 18
     months of costs (chance 0.6 x climate). Returns (state, entries, move, failed): a failed
-    attempt means it cuts costs instead."""
+    attempt means it cuts costs instead. M73 (60.3 target 2): in a funding slump (the climate
+    below `slump_climate`) the chance is also x `slump_chance`."""
     sb = balance.rivals.startup
     quarter = 3  # tunable-exempt: "once a quarter"
     if months >= sb.low_cash_months:
@@ -288,7 +289,9 @@ def startup_funding(
         return state, (), None, False
     company = replace(company, last_raise_turn=state.turn)
     state = with_company(state, company)
-    if draw >= sb.raise_chance * climate(state, data):
+    mood = climate(state, data)
+    slump = sb.slump_chance if mood < sb.slump_climate else 1.0  # M73: investors' follow-ons stop
+    if draw >= sb.raise_chance * mood * slump:
         return state, (), None, True
     amount = times(monthly_cost, sb.raise_months)
     entry = LedgerEntry.transfer(
