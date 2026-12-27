@@ -11,6 +11,7 @@ bank, month)) and only a run that happened is stored; a catastrophe is drawn in 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Final
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,13 +42,16 @@ class RunRecord:
     failed: bool
 
 
+GONE: Final = ("failed", "sold")  # a bank its company no longer runs
+
+
 @dataclass(frozen=True, slots=True)
 class Bank:
     """A company's bank in a region (64.1): applying for a charter (`applying`, from `applied_turn`
     to `charter_turn`), chartered, or a fintech's partner-bank programme (`partner`: deposits held
     at the partner, a share of their interest kept, no capital), or `failed` (taken by its
-    regulator). A chartered bank's books: reserves (1060), loans by kind (1310), securities lots
-    (1320) and deposits by segment (2310), every amount integer cents."""
+    regulator), or `sold` (M78, 72.5). A chartered bank's books: reserves (1060), loans by kind
+    (1310), securities lots (1320) and deposits by segment (2310), every amount integer cents."""
 
     id: int
     company_id: int
@@ -73,6 +77,7 @@ class Bank:
     stress: tuple[StressResult, ...] = ()
     runs: tuple[RunRecord, ...] = ()
     year_profit_cents: int = 0  # this year's profit so far (dividends each December)
+    minority_bp: int = 0  # M78 (72.5): the share sold to outside holders, in basis points
 
     @property
     def deposits_cents(self) -> int:
@@ -265,7 +270,7 @@ class FinservState:
             (
                 b
                 for b in self.banks
-                if b.company_id == company_id and b.region == region and b.status != "failed"
+                if b.company_id == company_id and b.region == region and b.status not in GONE
             ),
             None,
         )

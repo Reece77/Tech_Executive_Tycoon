@@ -1451,3 +1451,52 @@ fibre_home_usd: { 1995: [2000, 2000, A], 2000: [2000, 2000, A], 2004: [1400, 200
 # M50b D: Southern Cross about $1.5B for 28,900 km (Southern Cross Cable, S, currency not given: USD A)
 # M50c A: 1995-1999 held at 2000's value (cable_km_usd)
 cable_km_usd: { 1995: [52000, 2000, A], 2000: [52000, 2000, D], 2008: [27800, 2008, D], 2018: [20000, 2018, D], 2023: [40000, 2023, D] } # TIC: Trans-Pacific Express about $500M for 18,000 km (S); Hawaiki about US$300M for 15,000 km (S); Amitie EUR 250M for 6,800 km (S) x 1.08
+
+# --- MVNO wholesale rates (72.3, M78) ------------------------------------------------------------------------
+# What a network owner charges an MVNO, as a share of the region's reference price a subscription (a
+# revenue-share or retail-minus rate). Sources, read 2026-12-27 as web-search extracts:
+#   KBR   Korea Business Review 2017 (kasba.or.kr ART002225071): SK Telecom's split with MVNOs in 2016 gave
+#         the host 40%, 45% or 50% by plan band
+#   MSIP  Korea's ministry, 2015 release (korea.kr 156054698): the host's 55% cut to 50% on plans from
+#         KRW 72,000; data wholesale KRW 21.65, 11.15, 9.64 and 6.62 a MB in 2012, 2013, 2014 and 2015
+#   DD    Digital Daily, December 2022: the 1.2 GB tier at 40% since 2017, the 11 GB tier at 50% since 2019
+#   ASIAE Asia Economy 2021, 2022, 2025: LG U+'s 100 GB plan 62.5% to 62% in 2021; KRW 1.61 to 1.29 a MB in
+#         December 2022, to 0.82 in 2025
+#   AM    Analysys Mason, January 2015: retail-minus is a common way to price wholesale access
+# Only South Korea publishes a series: every other region is A, set from Korea's level and falling with it
+# (regulated or competitive hosts, Europe and Oceania, a little lower; few hosts, a little higher).
+# 1995-2007 is held at 2008's level (A: early resellers' discounts).
+wholesale_share:
+  north_america: { 1995: [0.55, A], 2008: [0.55, A], 2012: [0.50, A], 2015: [0.45, A], 2020: [0.42, A], 2025: [0.40, A] } # A: set from Korea's level
+  europe: { 1995: [0.52, A], 2008: [0.52, A], 2012: [0.48, A], 2015: [0.43, A], 2020: [0.40, A], 2025: [0.38, A] } # A: set from Korea's level
+  east_asia: { 1995: [0.58, A], 2008: [0.58, A], 2012: [0.52, D], 2015: [0.47, D], 2017: [0.45, D], 2020: [0.43, D], 2025: [0.40, D] } # D: KBR's and DD's bands, weighted to the smaller plans MVNOs sell
+  south_southeast_asia: { 1995: [0.60, A], 2008: [0.60, A], 2015: [0.52, A], 2020: [0.50, A], 2025: [0.48, A] } # A: set from Korea's level
+  latin_america: { 1995: [0.60, A], 2008: [0.60, A], 2015: [0.52, A], 2020: [0.48, A], 2025: [0.45, A] } # A: set from Korea's level
+  africa: { 1995: [0.60, A], 2008: [0.60, A], 2015: [0.55, A], 2020: [0.52, A], 2025: [0.50, A] } # A: set from Korea's level
+  oceania: { 1995: [0.52, A], 2008: [0.52, A], 2012: [0.48, A], 2015: [0.44, A], 2020: [0.41, A], 2025: [0.39, A] } # A: set from Korea's level
+
+# --- Cities a network can start in (72.4, M78) ---------------------------------------------------------------
+# A cities.yaml city's metropolitan population over its region's (R: national statistics and UN World
+# Urbanization Prospects, about 2020; the region's people as the areas above), inside its licence area.
+cities:
+  - { key: san_francisco, area: united_states, share: [0.0095, R] } # 4.7M of 498M
+  - { key: seattle, area: united_states, share: [0.0080, R] } # 4.0M
+  - { key: new_york, area: united_states, share: [0.0404, R] } # 20.1M
+  - { key: austin, area: united_states, share: [0.0046, R] } # 2.3M
+  - { key: toronto, area: canada, share: [0.0124, R] } # 6.2M
+  - { key: london, area: united_kingdom, share: [0.0121, R] } # 9.0M (Greater London) of 745M
+  - { key: berlin, area: germany, share: [0.0050, R] } # 3.7M
+  - { key: dublin, area: rest_of_eu, share: [0.0019, R] } # 1.4M
+  - { key: tel_aviv, area: rest_of_europe, share: [0.0054, R] } # 4.0M
+  - { key: bangalore, area: india, share: [0.0049, R] } # 12.3M of 2,500M
+  - { key: singapore, area: rest_of_south_asia, share: [0.0023, R] } # 5.7M
+  - { key: shenzhen, area: china, share: [0.0108, R] } # 17.5M of 1,624M; spectrum is assigned to state operators
+  - { key: tokyo, area: japan, share: [0.0230, R] } # 37.4M
+  - { key: sao_paulo, area: brazil, share: [0.0415, R] } # 22.0M of 530M
+  - { key: santiago, area: rest_of_latin_america, share: [0.0128, R] } # 6.8M
+  - { key: lagos, area: nigeria, share: [0.0107, R] } # 14.4M of 1,340M
+  - { key: nairobi, area: rest_of_africa, share: [0.0035, R] } # 4.7M
+  - { key: cape_town, area: south_africa, share: [0.0034, R] } # 4.6M
+  - { key: johannesburg, area: south_africa, share: [0.0043, R] } # 5.8M
+  - { key: sydney, area: australia, share: [0.1230, R] } # 5.3M of 43M
+  - { key: perth, area: australia, share: [0.0490, R] } # 2.1M

@@ -3626,6 +3626,41 @@ telecom: # 62: telecom (M53, v6 lane B). Data (subscriptions, ARPU, generations,
   energy: { build: 4, bid: 3, replace: 2, setting: 1 } # founder energy (A)
   unlock_year: 2012 # the Telecom screen opens (M29) from 2012 for a stage-3 company that makes devices or chips, or with a telecom line or network
 
+scaleview: # 72: honest scale (M78, v8 lane C): scale previews, MVNOs, single-city networks, and warnings to a parent beside a profitable unit. A = an assumption for gameplay, tuned only for 72.6
+  preview: # 72.2
+    horizon_months: 180 # months a market preview looks ahead: 15 years, a spectrum licence's shortest term
+    comfort: 0.6 # "you can afford this" when the cash needed is at most this share of cash; above it, credit or a raise (A: keeps a reserve)
+    ramp_months: 1 # months a finished plant takes to fill (22.2: a live facility runs at once)
+  mvno: # 72.3
+    setup_cents: 200000000 # $2M once: integration with the host's core, SIM cards and billing (A: MVNE launches of $1M-5M, R)
+    monthly_cents: 5000000 # $50K a month: the host's platform fee whatever is sold (A)
+    coverage: 0.95 # share of a region's people an established operator's network reaches (A: the big operators' population coverage, R)
+    appeal: 0.95 # a line on a host's network has its appeal x this: its traffic waits behind the host's own (A)
+    energy: 3 # founder energy to sign or end an agreement (as telecom.energy.bid)
+  city: # 72.4
+    mhz: 40 # MHz leased in the city on the band chosen (A: a US county CBRS licence is 10 MHz and a holder may have four, R)
+    price_mult: 1.5 # x telecom.auction.seeded_reserve_cents_mhz_pop: a small lease costs more a person than a national licence (A)
+    term_years: 10 # years a city lease runs before it renews (R: CBRS priority licences, 10 years)
+  runway: # 72.5
+    months: [6, 3, 1] # a parent is warned as its runway falls to each (the brief)
+    profit_months: 3 # a unit is profitable when its last this many months together made money
+    energy: 4 # founder energy a dividend, stake sale, loan or sale takes
+    dividend:
+      steps: [0.0, 0.2, 0.4, 0.6] # share of the last year's profit a bank may pay by quarter of its capital buffer left, lowest first (R: Basel III's capital conservation steps, 100/80/60/40% kept)
+      keep_months: 1 # months of its own costs a subsidiary keeps when it pays its parent early (as group.mandate.return_keep_months)
+    loan: # instrument unit_loan
+      advance: 0.4 # most lent against the units' value (A: a secured holding-company loan)
+      covenant: 0.6 # breached above this share of the units' value (A)
+      spread_bp: 450 # bp a year over the base rate (A: between bank debt's 300 and venture debt's 600)
+      term_months: 60
+      interest_only_months: 12
+    sale:
+      earnings_multiple: 11 # x the last year's profit a bank sells for (R: US bank price-earnings about 10-13)
+      book_floor: 0.6 # at least this x its equity (A: weak banks sell below book)
+      book_cap: 2.0 # at most this x its equity (R: strong US banks about 2x tangible book)
+      max_minority: 0.49 # most of a bank sold while keeping control (as group.max_sale)
+      minority_discount: 0.2 # an unlisted minority stake sells this far below its share (as group.private_discount)
+
 fx: # 64.4 and ADR-0025: currencies (M54, v6 lane A). History (2008-2025) is fx_history.yaml's, from FRED; these are the game's dials. The player's regional lines translate from the start; rivals and the seeded walk from `applies_from`. A = an assumption for gameplay, tuned only for 64.6
   applies_from: "2026-01" # rivals' regional lines translate, and the indexes walk, from this month (ADR-0025 point 4)
   home: north_america # the region whose currency is the US dollar (its index is 1 always)

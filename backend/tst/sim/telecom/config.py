@@ -56,6 +56,15 @@ class AreaDef(_Frozen):
     method: AreaMethod = "auction"
 
 
+class CityAreaDef(_Frozen):
+    """A city a network can start in (72.4, M78): its metropolitan share of the region's people and
+    the licence area it lies in. `key` is a cities.yaml city."""
+
+    key: str
+    area: str
+    share: float = Field(gt=0, le=1)
+
+
 class RegionDef(_Frozen):
     """A game region's telecom history to 2025 (real world): mobile and fixed broadband
     subscriptions (millions), fibre's share of fixed, a subscription's revenue a month (ARPU,
@@ -320,6 +329,9 @@ class TelecomFile(_Frozen):
     site_civil_cents: dict[int, float]  # a macro site's mast, power and backhaul (2010 cents)
     fibre_home_cents: dict[int, float]  # fibre a home passed (2010 cents)
     cable_km_cents: dict[int, float]  # a subsea cable a km (2010 cents)
+    # M78 (72.3): region -> an MVNO's wholesale rate, a share of the region's reference price
+    wholesale_share: dict[str, dict[int, float]] = Field(default_factory=dict)
+    cities: tuple[CityAreaDef, ...] = ()  # M78 (72.4): cities a network can start in
 
     @model_validator(mode="before")
     @classmethod
@@ -334,6 +346,12 @@ class TelecomFile(_Frozen):
             if r.key == key:
                 return r
         raise KeyError(key)
+
+    def city(self, key: str) -> CityAreaDef | None:
+        return next((c for c in self.cities if c.key == key), None)
+
+    def wholesale_share_at(self, region: str, year: float) -> float:
+        return interp(self.wholesale_share[region], year)
 
     def generation(self, key: str) -> GenerationDef:
         for g in self.generations:

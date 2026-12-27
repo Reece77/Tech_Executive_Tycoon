@@ -115,6 +115,7 @@ from tst.sim.regulation.config import RegulationBalance, RegulationFile
 from tst.sim.research.data import ErasFile, RndBalance, TechFrontierFile, latest_year
 from tst.sim.rivals.strategy.config import RelationsBalance, RivalsFile, StrategyBalance
 from tst.sim.robotics.config import RoboticsBalance, RoboticsFile
+from tst.sim.scaleview.config import ScaleviewBalance
 from tst.sim.space.config import SpaceBalance, SpaceFile
 from tst.sim.talent.config import TalentBalance, UniversitiesFile
 from tst.sim.talks.config import TalksBalance
@@ -1494,6 +1495,7 @@ class Balance(_Frozen):
     pharma: PharmaBalance  # M42 (formulas.md 55): pharmaceuticals
     space: SpaceBalance  # M40 (formulas.md 56): space and satellites
     telecom: TelecomBalance  # M53 (formulas.md 62): telecom
+    scaleview: ScaleviewBalance  # M78 (formulas.md 72): honest scale
     fx: FxBalance  # M54 (formulas.md 64.4, ADR-0025): currencies and hedging
     finserv: FinservBalance  # M54 (formulas.md 64.1-64.3, 64.5): banking, payments, insurance
     media: MediaBalance  # M55 (formulas.md 65): media and entertainment

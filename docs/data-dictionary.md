@@ -897,7 +897,7 @@ Venture debt and bank loans (formulas.md 20.3).
 | --- | --- | --- | --- |
 | `id` | INTEGER PK | no | Loan id (ids continue from the largest stored). |
 | `company_id` | INTEGER FK → company.id | no | The borrower (the player). |
-| `instrument` | VARCHAR(16) | no | `venture_debt` or `bank_loan`. |
+| `instrument` | VARCHAR(16) | no | `venture_debt`, `bank_loan` or `unit_loan` (M78, 72.5). |
 | `lender` | VARCHAR(32) | no | investors.yaml `lenders` key. |
 | `principal_cents` | BIGINT | no | Amount borrowed. |
 | `balance_cents` | BIGINT | no | Principal still owed. |
@@ -2400,4 +2400,16 @@ Every talent-pipeline record, one row each, rewritten by collection when it chan
 | --- | --- | --- | --- |
 | `n` | INTEGER | no | Primary key: the collection's index x 1,000,000 + the record's position (keeps each collection's order). |
 | `kind` | VARCHAR | no | The collection: `assignments` (`scout_id`, `company_id`, `region`, `family` or null, `specialism`, `since_turn`), `pool` (`company_id`, `person_id`, `found_turn`, `source` `rival`/`freelancer`/`graduate`/`student`, `scout_id`, `university`, `shortlisted`, `approached_turn`, `watcher_id`), `reports` (`scout_id`, `person_id`, `company_id`, `created_turn`, `months`, `attributes` as `[key, hw, offset, last_updated_turn]` lists, skills then `potential_ability`, `bias_pa` hidden, `bias_skill` hidden), `partnerships` (`company_id`, `university`, `kind` `research`/`careers`, `since_turn`, `due_turn` the next yearly fee), `goodwill` (`company_id`, `university`, `value` 0-100), `interns` (`company_id`, `person_id`, `university`, `start_turn`, `end_turn`), `places` (`company_id`, `person_id`, `university`, `offered_turn`, `join_turn`, `status` `pending`/`accepted`/`declined`, `intern`), `graduates` (`company_id`, `person_id`, `university`, `joined_turn`, `ca_mark` hidden, `mark_turn`), `reputation` (`company_id`, `region`, `value` 0-100), `courses` (`company_id`, `person_id`, `family`, `level`, `start_turn`, `end_turn`, `gain`, `cost_cents`), `budgets` (`company_id`, `unit_id`, `cents_year`, `year`, `spent_cents`), `shortlists` (`rival_id`, `person_id`, `turn`, all hidden). |
+| `data` | JSON | no | The record's fields, as listed under `kind`. |
+
+Honest scale (formulas.md 72, M78) lives in `scale_record`, one row a record (`tst/db/scale_io.py`): every collection of `GameState.scale` (`tst.sim.scaleview.models.ScaleState`). No RNG stream. Balance keys `scaleview.*` (`preview`, `mvno`, `city`, `runway`). Data: telecom.yaml `wholesale_share` (an MVNO's rate by region and year) and `cities` (a city's licence area and share of its region's people). A city's spectrum lease is a `licences` record in `telecom_record` whose `area` is `city:<cities.yaml key>` and `auction_id` 0. A bank's `finserv_record.data` gains `minority_bp` (the share sold to outside holders, basis points; absent = 0) and the status `sold`; `loan.instrument` gains `unit_loan`. `save_meta.schema_version` is 77. Existing saves have no agreement and no warning.
+
+### scale_record
+
+Every honest-scale record, one row each, rewritten by collection when it changes.
+
+| Column | Type | Null | Meaning |
+| --- | --- | --- | --- |
+| `n` | INTEGER | no | Primary key: the collection's index x 1,000,000 + the record's position (keeps each collection's order). |
+| `kind` | VARCHAR | no | The collection: `mvnos` (`company_id`, `region`, `host_id`, `turn` signed) or `warnings` (`company_id`, `months` threshold, `turn` warned). |
 | `data` | JSON | no | The record's fields, as listed under `kind`. |
