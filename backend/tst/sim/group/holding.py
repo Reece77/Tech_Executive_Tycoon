@@ -268,6 +268,7 @@ def _move_listing(state: GameState, old: int, new: int, name: str, turn: int) ->
             replace(g, company_id=new) if g.company_id == old else g for g in state.guidance
         ),
         seats=tuple(replace(s, company_id=new) if s.company_id == old else s for s in state.seats),
+        board_room=state.board_room.moved(old, new),  # M77 (71): the board keeps its year
     )
     moved = [e for e in state.company_cap(old) if e.holder_kind != "pool"]
     shares = sum(e.shares for e in moved)

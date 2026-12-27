@@ -2323,6 +2323,19 @@ INBOX_TEMPLATE_KEYS = (
     "round_closed",
     "board_meeting",
     "board_warning",
+    "board_year_set",  # M77 (71.1)
+    "board_line_near",  # M77 (71.2)
+    "board_request_made",  # M77 (71.3)
+    "board_request_accepted",  # M77 (71.3)
+    "board_request_softened",  # M77 (71.3)
+    "board_request_stands",  # M77 (71.3)
+    "board_request_dropped",  # M77 (71.3)
+    "board_request_refused",  # M77 (71.3)
+    "board_request_kept",  # M77 (71.3)
+    "board_request_missed",  # M77 (71.3)
+    "board_request_lapsed",  # M77 (71.3)
+    "board_ask_yes",  # M77 (71.3)
+    "board_ask_no",  # M77 (71.3)
     "founder_removed",
     "board_seat_empty",  # M4c: name a nominee to the empty common seat
     "nominee_left",  # M4c: the nominee left the company

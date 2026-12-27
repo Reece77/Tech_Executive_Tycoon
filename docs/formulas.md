@@ -4961,9 +4961,9 @@ The CEO's job is 14.6's removal vote (25 for 3 months).
 The CEO answers from the Board screen (action `answer_board_request`):
 
 - **accept:** +1.5 confidence with every voting director; kept +3, missed -6;
-- **refuse:** -4;
+- **refuse:** -3;
 - **negotiate,** once, with one of M48's moves (59.1): score = the move's base + `skill_weight` x (the founder's meeting factor - 1) + `trust_weight` x (confidence - 50) / 100, against the request's `firmness` (HIDDEN). Won: `commit` halves what is asked and accepts it, `explain` adds 3 months (a delay loses 3) and accepts it, `push_back` drops the request for 1 point. Lost: 1 point, and the request stands;
-- **unanswered** for `lapse` (3) months: -3.
+- **unanswered** for `lapse` (3) months: -4 (worse than an honest no).
 
 A refusal, a lapse or a broken yes is remembered for `memory_months` (12).
 

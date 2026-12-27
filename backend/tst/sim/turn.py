@@ -998,7 +998,7 @@ def p10_stages(ctx: TurnContext) -> TurnContext:
     state, funded = insolvency.funding_stages(state, ctx.balance)  # M4 (14.8)
     logs = (*logs, *funded)
     cash = {c.id: account_balance(ctx.balances, c.id, CASH) for c in state.ledger_companies()}
-    state, board = board_month(state, cash, ctx.balance, ctx.data)  # M4 (14.6)
+    state, board = board_month(state, cash, ctx.balance, ctx.data, ctx.rng)  # M4 (14.6)
     # M37 (52.4): each January from 2040, the founder's lifetime
     state, life = lifetime_month(state, ctx.rng, ctx.balances, ctx.balance, ctx.data)
     return replace(ctx, state=state).log(*logs, *board, *life)

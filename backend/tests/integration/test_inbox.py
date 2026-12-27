@@ -52,7 +52,7 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.state import GameState, reach_stage, with_company, with_employment, with_event
 
 # Market news (M5) and events (M6) arrive alongside; these tests are about other messages.
-NOT_PRODUCT_NOTES = ("market_news", "event", "critical_event")
+NOT_PRODUCT_NOTES = ("board_year_set", "market_news", "event", "critical_event")
 
 
 def test_render_formats_money(loaded: LoadedData) -> None:
@@ -322,6 +322,7 @@ def test_every_emitted_template_renders(loaded: LoadedData) -> None:
     items += _m14b_items(loaded)
     items += _m50b_items(loaded)
     items += _m63_items()
+    items += _m77_items(loaded)
     for item in items:
         if item.template is None:
             continue
@@ -655,3 +656,62 @@ def _m63_items() -> list[LogItem]:
     key = m63.B.model_copy(update={"promises": m63.B.promises.model_copy(update={"key_ca": 0.0})})
     _, broken = promises.check(due, RngFactory(1), key, m63.D)
     return [*kept, *broken]
+
+
+def _m77_items(loaded: LoadedData) -> list[LogItem]:
+    """M77 (71.2): the board warns before a decision's line."""
+    from tests.unit import test_m77_board as m77
+    from tst.sim.finance.board_year import warnings_month
+
+    state = m77.at(m77.with_year(m77.grown(loaded), m77.year_of(growth_now=0.1)), 42.0)
+    _, near = warnings_month(state, 1, loaded.balance)
+    return [*near, *_m77_request_items(loaded)]
+
+
+def _m77_request_items(loaded: LoadedData) -> list[LogItem]:
+    """M77 (71.3): every answer to a request, its outcomes, and a yes and a no to an ask."""
+    from tests.unit import test_m77_board as m77
+    from tests.unit import test_m77_requests as req
+    from tst.sim.actions import apply_action
+    from tst.sim.finance.board_requests import AnswerBoardRequest, AskBoard, requests_month
+
+    out: list[LogItem] = []
+
+    def act(state: GameState, action: object) -> GameState:
+        result = apply_action(
+            state,
+            action,  # type: ignore[arg-type]
+            req.RNG,
+            loaded.balance,
+            loaded.game_data,
+            {},
+            seq=1,
+        )
+        out.extend(result.log_items)
+        return result.new_state
+
+    def month(state: GameState, burn: int, turn: int) -> None:
+        _, logs = requests_month(
+            replace(state, turn=turn), 1, 9, 60.0, lambda: burn, req.RNG, loaded.balance
+        )
+        out.extend(logs)
+
+    asked = req.asked(loaded, req.request(firmness=0.0))
+    accepted = act(asked, AnswerBoardRequest(1, "accept"))
+    month(accepted, 1, 3)
+    month(accepted, 10**9, 6)
+    month(asked, 1, 3)
+    act(asked, AnswerBoardRequest(1, "refuse"))
+    for move in ("commit", "push_back"):
+        act(asked, AnswerBoardRequest(1, "negotiate", move))
+    act(req.asked(loaded, req.request(firmness=2.0)), AnswerBoardRequest(1, "negotiate", "commit"))
+    act(m77.at(asked, 80.0), AskBoard(1, "budget"))
+    act(m77.at(asked, 20.0), AskBoard(1, "budget"))
+    bare = m77.at(m77.grown(loaded), 40.0)
+    for turn in range(120):  # until the seeded board asks for something
+        _, logs = requests_month(
+            replace(bare, turn=turn), 1, 9, 40.0, lambda: 10**6, req.RNG, loaded.balance
+        )
+        if logs:
+            return [*out, *logs]
+    raise AssertionError("the board never asked")

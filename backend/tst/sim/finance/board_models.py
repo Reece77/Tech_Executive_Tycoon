@@ -23,6 +23,8 @@ class BoardYear:
     milestone: str  # "launch", "region" or "ipo_ready"
     leniency: float = field(metadata=HIDDEN)  # points under a published line it still approves
     growth_target: float | None = None  # annual MRR growth (ratio); None: too young to say
+    growth_now: float | None = None  # g6 at the last month end the board looked
+    money_now: float | None = None  # the margin or the runway then; None: no runway limit
     milestone_turn: int | None = None  # the month the milestone was reached
     warned: tuple[str, ...] = ()  # the decision lines it has warned about (71.2)
     verdict: int | None = None  # expectations met at the year's end
@@ -107,6 +109,21 @@ class BoardState:
                 ),
             )
         return replace(self, requests=(*self.requests, item))
+
+    def moved(self, old: int, new: int) -> BoardState:
+        """The board of `old` now sits at `new` (a holding company formed, 31.2)."""
+        return BoardState(
+            years=tuple(
+                sorted(
+                    (replace(y, company_id=new) if y.company_id == old else y for y in self.years),
+                    key=_year_key,
+                )
+            ),
+            requests=tuple(
+                replace(r, company_id=new) if r.company_id == old else r for r in self.requests
+            ),
+            asks=tuple(replace(a, company_id=new) if a.company_id == old else a for a in self.asks),
+        )
 
     def with_ask(self, item: BoardAsk) -> BoardState:
         return replace(self, asks=(*self.asks, item))

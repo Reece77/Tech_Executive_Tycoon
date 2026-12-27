@@ -381,6 +381,45 @@ templates:
   board_warning:
     title: "Formal warning from your board"
     body: "Average board confidence has fallen to {confidence}. The board expects growth closer to plan and a safer runway. Directors who stay below {removal} for {months} months will vote to remove you."
+  board_year_set: # M77 (71.1)
+    title: "What your board expects of {year}"
+    body: "{last}This year your board expects {asks}. Its confidence follows how you do against these; the Board screen shows progress."
+  board_line_near: # M77 (71.2)
+    title: "Your board is wavering: {confidence} confidence"
+    body: "Average confidence is {confidence}, {state} the {line} it needs for {decision}. Why: {expected}. What would change its mind: {fix}."
+  board_request_made: # M77 (71.3)
+    title: "The board has a request"
+    body: "Your board asks you to {request}. Accept, negotiate or refuse on the Board screen: each moves its confidence, and it remembers a refusal."
+  board_request_accepted:
+    title: "You accepted the board's request"
+    body: "You told the board you will {request}. It will hold you to it."
+  board_request_softened:
+    title: "The board eased its request"
+    body: "You talked it through, and the board settled for this: {request}. It will hold you to it."
+  board_request_stands:
+    title: "The board was not persuaded"
+    body: "The request stands: {request}. You can still accept or refuse it."
+  board_request_dropped:
+    title: "The board dropped its request"
+    body: "You pushed back and the board let it go. It no longer asks you to {request}."
+  board_request_refused:
+    title: "You refused the board's request"
+    body: "The board had asked you to {request}. Its confidence fell, and it will remember the refusal for a year."
+  board_request_kept:
+    title: "You did what the board asked"
+    body: "The board had asked you to {request}, and it is done. Its confidence rose."
+  board_request_missed:
+    title: "You did not do what you told the board"
+    body: "You had agreed to {request}, and it has not happened. The board's confidence fell, and it will remember."
+  board_request_lapsed:
+    title: "The board never had an answer"
+    body: "The board asked you to {request} and heard nothing. Its confidence fell more than a refusal would have cost."
+  board_ask_yes:
+    title: "The board agreed to {ask}"
+    body: "The board said yes to {ask}, for {months} months: {reason}."
+  board_ask_no:
+    title: "The board said no to {ask}"
+    body: "The board said no to {ask}: {reason}. You can ask again in {months} months."
   founder_removed:
     title: "The board has removed you as CEO"
     body: "{votes} of {seats} directors voted to remove you. The game is over; your save stays open to look back on."

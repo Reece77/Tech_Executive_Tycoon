@@ -7,14 +7,17 @@ so later events can name them. Their randomness uses stream `board`, key `(seat_
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 from typing import Final
 
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import LEVELS, SCORE_MAX, Balance, BoardBalance, GameData, Series
+from tst.sim.finance import board_requests
+from tst.sim.finance import board_year as year
 from tst.sim.finance import formulas as f
 from tst.sim.finance.captable import last_round, mrr_now_and_then
 from tst.sim.finance.models import BoardSeat, SeatKind
-from tst.sim.finance.statements import projected_runway
+from tst.sim.finance.statements import projected_net_burn, projected_runway
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.describe import founder_protected, public_patience
 from tst.sim.org.executives import cfo_confidence
@@ -210,7 +213,11 @@ def growth_term(state: GameState, company_id: int, balance: Balance) -> float:
         )
         return bb.no_product_penalty if waited and not live else 0.0
     g6 = f.growth_6(now, then, balance.finance)
-    return f.growth_points(g6, bb.expected_growth[latest.series], bb)
+    expected = bb.expected_growth[latest.series]
+    this_year = state.board_room.latest(company_id)
+    if this_year is not None and this_year.growth_target is not None:
+        expected = min(expected, this_year.growth_target)  # M77 (71.1)
+    return f.growth_points(g6, expected, bb)
 
 
 def actual_growth(state: GameState, company_id: int, balance: Balance) -> float | None:
@@ -236,10 +243,16 @@ def average_confidence(state: GameState, company_id: int) -> float | None:
 
 
 def board_month(
-    state: GameState, cash_cents: dict[int, int], balance: Balance, data: GameData
+    state: GameState,
+    cash_cents: dict[int, int],
+    balance: Balance,
+    data: GameData,
+    rng: RngFactory | None = None,
 ) -> tuple[GameState, tuple[LogItem, ...]]:
     """Phase 10: every director's confidence moves toward its target; quarter ends bring a
-    meeting summary (and a warning below 40); a majority voting to remove ends the game."""
+    meeting summary (and a warning below 40); a majority voting to remove ends the game.
+    M77 (71): with `rng` (every played month), the year's expectations are set and looked at
+    first, and the board's warnings follow."""
     bb = balance.board
     logs: list[LogItem] = []
     for company in state.ledger_companies():
@@ -247,15 +260,32 @@ def board_month(
         if not any(s.votes for s in seats):
             continue
         runway = projected_runway(state, company.id, cash_cents.get(company.id, 0), balance, data)
+        if rng is not None:  # M77 (71.1)
+            state, letters = year.expectations_month(state, company.id, runway, rng, balance, data)
+            logs += letters
+            state, asked = board_requests.requests_month(
+                state,
+                company.id,
+                runway,
+                average_confidence(state, company.id) or 0.0,
+                partial(projected_net_burn, state, company.id, balance, data),
+                rng,
+                balance,
+            )
+            logs += asked
+            seats = state.board(company.id)
         growth = growth_term(state, company.id, balance)
         runway_pts = f.runway_points(runway, bb)
+        if state.board_room.granted(company.id, "budget", state.turn) is not None:
+            runway_pts = max(0.0, runway_pts)  # M77 (71.3): the board agreed the budget
+        expected = year.expectation_points(state, company.id, balance)  # M77 (71.1): E
         cfo = cfo_confidence(state, company.id, balance)  # M8 (18.3): 0 before stage 3
         listed = public_patience(state, company.id, balance)  # M13 (25.7): 0 until listed
         for seat in seats:
             if seat.confidence is None:
                 continue
             patience = (data.firm(seat.firm).patience if seat.firm else 0.0) + listed
-            target = f.confidence_target(growth, runway_pts, patience, bb)
+            target = f.confidence_target(growth, runway_pts, patience, bb) + expected
             b = f.next_confidence(seat.confidence, target, bb)
             if cfo:
                 b = min(SCORE_MAX, max(0.0, b + cfo))
@@ -264,6 +294,10 @@ def board_month(
             state = with_seat(
                 state, replace(seat, confidence=b, months_below=below, history=history)
             )
+        if rng is not None:  # M77 (71.1, 71.2)
+            state = year.verdict_month(state, company.id, balance)
+            state, near = year.warnings_month(state, company.id, balance)
+            logs += near
         avg = average_confidence(state, company.id)
         _, month = turn_to_ym(state.turn)
         if avg is not None and month in bb.meeting_months:

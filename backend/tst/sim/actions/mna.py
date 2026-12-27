@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import Balance, GameData
+from tst.sim.errors import MnaRuleError
+from tst.sim.finance.board_year import deal_vote
 from tst.sim.ledger import LedgerBalances
 from tst.sim.mna import antitrust, deals, integration
 from tst.sim.mna.antitrust import AcceptRemedy
@@ -45,6 +47,8 @@ def apply_mna(
             out = deals.start_diligence(state, action, company, balances, balance, data, spend)
             return Outcome(out.state, out.entries, out.logs)
         case BidForCompany():
+            if problem := deal_vote(state, company, action.price_cents, balance):  # M77 (71.2)
+                raise MnaRuleError(problem)
             out = deals.make_offer(state, action, company, rng, balances, balance, data, spend)
             new = out.state
             founder = new.founder_of(company)
