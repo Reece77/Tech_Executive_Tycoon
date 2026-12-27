@@ -104,12 +104,12 @@ def test_60_11_the_1995_start() -> None:
 
 
 def test_a_known_row_is_judged_by_its_score_and_an_unmeasurable_one_fails() -> None:
-    """The judge's rules, without playing: the goal band's known row is bounded at its
-    reading; a miss with no row fails, as does a reading with no value."""
+    """The judge's rules, without playing: a known row is bounded at its reading; a miss
+    with no row fails (M73 closed the goal band's), as does a reading with no value."""
     goal = m50.Reading(
         "60.7 T2 (M51 band)", "sensible plan meets the scenario's goal", 10.0, "3-8", False
     )
-    assert verdict(judge(goal)) == "known"
+    assert verdict(judge(goal)) == "fail"
     assert judge(goal).score == 2.0
     gone = m50.Reading("60.11 T2", "boom raiser", None, ">= 7/10", None)
     assert verdict(judge(gone)) == "fail"

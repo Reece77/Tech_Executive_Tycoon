@@ -50,17 +50,19 @@ def test_60_3_targets_2_and_3() -> None:
 def test_an_unmeasurable_row_fails() -> None:
     """Review 11 ruling 7 (item 23): the failures clause printed "-" on seeds 1-10 and was
     dropped, so the test passed without it. It now fails, as does a rounds row with no
-    attempts; a measured rounds reading within M50.T2.rounds' bound stays a known miss."""
+    attempts. M73 closed M50.T2.rounds, so any measured rounds reading under 40% fails too."""
     gone = m50.Reading("60.3 T2", "short-runway startups failing (x)", None, ">= 2x", None)
     assert verdict(judge(gone)) == "fail"
     rounds = m50.Reading("60.3 T2", "startup rounds closed per attempt", None, ">= 40%", None)
     assert verdict(judge(rounds)) == "fail"
     held = m50.Reading("60.3 T2", "startup rounds closed per attempt", -0.07, ">= 40%", False)
-    assert verdict(judge(held)) == "known"
-    # M67r-A: M50.T2.failures is bounded at its 0x reading, the worst a measured ratio can be,
-    # so only an unmeasurable failures clause fails (above); rounds beyond its bound still fail
-    at = m50.Reading("60.3 T2", "short-runway startups failing (x)", 0.0, ">= 2x", False)
+    assert verdict(judge(held)) == "fail"
+    # M73: M50.T2.failures is bounded at its 0.294x reading (M67r-A: 0x), so a reading at the
+    # bound stays a known miss and 0x fails
+    at = m50.Reading("60.3 T2", "short-runway startups failing (x)", 0.294, ">= 2x", False)
     assert verdict(judge(at)) == "known"
+    none = m50.Reading("60.3 T2", "short-runway startups failing (x)", 0.0, ">= 2x", False)
+    assert verdict(judge(none)) == "fail"
     worse = m50.Reading("60.3 T2", "startup rounds closed per attempt", -0.34, ">= 40%", False)
     assert verdict(judge(worse)) == "fail"
     missed = m50.Reading("60.3 T3", "category sizes", 0.5, "0.9-1.1x", False)
