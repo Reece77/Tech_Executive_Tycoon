@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any, Final, Literal
 
@@ -28,7 +28,9 @@ from simcore.kernel.money import Cents, format_money
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import NegotiationRuleError
+from tst.sim.people import clauses as cl
 from tst.sim.people.careers_config import OCCASIONS
+from tst.sim.people.clauses import Terms
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
@@ -51,6 +53,7 @@ class Package:
     equity_bp: int = 0
     title: bool = False
     term: int = 0  # months; 0 for the default term
+    clauses: Terms = field(default_factory=Terms)  # M77 (71.4)
 
 
 def contract_until(state: GameState, person_id: int, balance: Balance) -> int | None:
@@ -116,7 +119,7 @@ def package_of(params: Params, balance: Balance) -> Package:
         raise NegotiationRuleError(f"options are one of {list(cfg.equity_bp)} bp")
     if term and term not in cfg.terms:
         raise NegotiationRuleError(f"the term is one of {list(cfg.terms)} months")
-    return Package(equity, bool(params.get("title", False)), term)
+    return Package(equity, bool(params.get("title", False)), term, cl.terms_of(params, balance))
 
 
 def subject_of(state: GameState, params: Params) -> tuple[Occasion, int]:
@@ -163,11 +166,30 @@ def subject_of(state: GameState, params: Params) -> tuple[Occasion, int]:
     return occasion, pid
 
 
-def check_package(state: GameState, occasion: Occasion, pid: int, package: Package) -> None:
+def check_package(
+    state: GameState,
+    occasion: Occasion,
+    pid: int,
+    package: Package,
+    balance: Balance,
+    data: GameData,
+) -> None:
     from tst.sim.actions.org import next_level
 
     if occasion in CANDIDATE_OCCASIONS and (package.title or package.term):
         raise NegotiationRuleError("a hire's package is salary and options only")
+    if occasion in CANDIDATE_OCCASIONS and not package.clauses.plain:
+        raise NegotiationRuleError("clauses are agreed with someone who already works here")
+    if package.clauses.noncompete:
+        allowed = cl.allowed_months(state, pid, balance, data)
+        if package.clauses.noncompete > allowed:
+            raise NegotiationRuleError(
+                f"the law where they work allows a non-compete of at most {allowed} months"
+                if allowed
+                else "a non-compete is void where they work"
+            )
+    if package.clauses.vesting and not package.equity_bp:
+        raise NegotiationRuleError("a vesting schedule needs options in the package")
     if package.title:
         e = state.employment_of(pid)
         if e is None or next_level(e.level) is None:
@@ -309,6 +331,10 @@ def share_fraction(
         package_part += _q(cfg.title_value[1 if "title" in ambitions else 0])
     if package.term and "stability" in ambitions:
         package_part += _q(cfg.term_value) * max(0, package.term // MONTHS_A_YEAR - 1)
+    if not package.clauses.plain:  # M77 (71.4)
+        years = Fraction(package.term or cfg.default_term, MONTHS_A_YEAR)
+        tie = (_q(inputs.loyalty) - _q(MID_TRAIT)) / _q(TRAIT_SPAN)
+        package_part -= cl.ratio_part(package.clauses, package.equity_bp, years, tie, balance)
     share = 1 + money + mood + loyalty + _q(cfg.occasion[occasion]) - package_part
     return max(_q(cfg.r_clamp.lo), min(_q(cfg.r_clamp.hi), share))
 
@@ -355,7 +381,7 @@ def reservation_of(
     if occasion == "renewal" and not renewal_due(state, pid, balance):
         raise NegotiationRuleError("their contract has not come up for renewal")
     package = package_of(params, balance)
-    check_package(state, occasion, pid, package)
+    check_package(state, occasion, pid, package, balance, data)
     v = market_value(state, pid, occasion, package.title, balance, data)
     v_seen = market_value(state, pid, occasion, package.title, balance, data, shown=True)
     true = share_fraction(
@@ -428,6 +454,11 @@ class AgreeContract:
     title: bool = False
     term: int = 0
     approach_id: int = 0
+    release_pct: int = 0  # M77 (71.4): the clauses, as chosen
+    bonus_pct: int = 0
+    noncompete: int = 0
+    notice: int = 0  # 0 for the default
+    vesting: int = 0
     kind: Literal["agree_contract"] = "agree_contract"
 
 
@@ -464,6 +495,7 @@ def apply_contract(
         raise NegotiationRuleError("they are not one of your active people")
     if action.salary_cents <= 0:
         raise NegotiationRuleError("salary must be positive")
+    before = state
     entries: tuple[Any, ...] = ()
     logs: tuple[Any, ...] = ()
     if action.salary_cents != e.salary_cents:
@@ -480,6 +512,24 @@ def apply_contract(
         except Exception as exc:  # the pool or an existing grant (TalkRuleError)
             raise NegotiationRuleError(str(exc)) from exc
     state = _set_term(state, action.person_id, action.term, balance)
+    package = Package(
+        action.equity_bp,
+        action.title,
+        action.term,
+        cl.terms_of({k: getattr(action, k) for k in cl.PARAMS}, balance),
+    )
+    if not package.clauses.plain:  # a hand-made action is held to the same rules (71.4)
+        check_package(before, "renewal", action.person_id, package, balance, data)
+    state = cl.sign(
+        state,
+        action.person_id,
+        company,
+        action.salary_cents,
+        action.equity_bp,
+        state.turn + (action.term or balance.careers.contract.default_term),
+        package.clauses,
+        balance,
+    )
     if action.occasion == "counter":
         approach = pending_approach(state, action.approach_id)
         state = with_approach(state, replace(approach, status="declined", resolved_turn=state.turn))
@@ -546,6 +596,17 @@ def contract_facts(
         bits.append("a promotion")
     if package.term:
         bits.append(f"a {package.term}-month term")
+    if package.clauses.release_pct:
+        bits.append(f"a release fee of {package.clauses.release_pct / PCT_BP:g}x salary")
+    if package.clauses.bonus_pct:
+        bits.append(f"a loyalty bonus of {package.clauses.bonus_pct}% of salary")
+    if package.clauses.noncompete:
+        bits.append(f"a {package.clauses.noncompete}-month non-compete")
+    if package.clauses.notice > 1:
+        bits.append(f"{package.clauses.notice} months' notice")
+    if package.clauses.vesting:
+        cliff, months = balance.careers.clauses.vesting[package.clauses.vesting]
+        bits.append(f"options vesting over {months} months with a {cliff}-month cliff")
     offer = "The package includes " + ", ".join(bits) if bits else "The offer is salary only"
     why = {
         "hire": "We are hiring for the role",
@@ -569,5 +630,4 @@ def contract_facts(
             lo, hi = offer_band(approach.offer_cents)
             rival = state.company(approach.rival_id).name
             why = f"{rival} offered {name} {format_money(lo)} to {format_money(hi)} a year"
-    del balance
     return (pay, why, offer)

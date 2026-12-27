@@ -221,10 +221,17 @@ def drop_people(state: GameState, keep: set[int]) -> GameState:
     records = tuple(r for r in c.records if r.person_id in keep)
     reasons = tuple(r for r in c.reasons if r.person_id in keep)
     mentors = tuple(p for p in c.mentors if p.mentee_id in keep and p.mentor_id in keep)
-    if (len(records), len(reasons), len(mentors)) == (
+    # M77 (71.4): someone who left for a rival keeps their clauses until they join it, so their
+    # non-compete still holds
+    waiting = {a.person_id for a in state.approaches if a.status == "accepted"}
+    clauses = tuple(x for x in c.clauses if x.person_id in keep or x.person_id in waiting)
+    if (len(records), len(reasons), len(mentors), len(clauses)) == (
         len(c.records),
         len(c.reasons),
         len(c.mentors),
+        len(c.clauses),
     ):
         return state
-    return state.evolve(careers=replace(c, records=records, reasons=reasons, mentors=mentors))
+    return state.evolve(
+        careers=replace(c, records=records, reasons=reasons, mentors=mentors, clauses=clauses)
+    )

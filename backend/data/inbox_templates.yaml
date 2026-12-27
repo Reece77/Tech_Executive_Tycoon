@@ -387,6 +387,18 @@ templates:
   board_line_near: # M77 (71.2)
     title: "Your board is wavering: {confidence} confidence"
     body: "Average confidence is {confidence}, {state} the {line} it needs for {decision}. Why: {expected}. What would change its mind: {fix}."
+  release_fee_met: # M77 (71.4)
+    title: "{rival} paid {name}'s release fee"
+    body: "{rival} met the release clause in {name}'s contract and {name} took the offer. {rival} has paid you {fee_cents}."
+  release_fee_refused:
+    title: "{rival} would not pay {name}'s release fee"
+    body: "{rival} approached {name}, but would not meet the {fee_cents} release fee in their contract. {name} stays."
+  loyalty_bonus_paid:
+    title: "Loyalty bonus paid to {name}"
+    body: "{name} stayed to the end of their term and was paid the {bonus_cents} loyalty bonus in their contract."
+  noncompete_starts:
+    title: "{name} cannot join {rival} yet"
+    body: "{name}'s non-compete runs for {months} months after they leave: {rival} waits until {until}. Pay you owe them for it: {pay_cents}."
   board_request_made: # M77 (71.3)
     title: "The board has a request"
     body: "Your board asks you to {request}. Accept, negotiate or refuse on the Board screen: each moves its confidence, and it remembers a refusal."

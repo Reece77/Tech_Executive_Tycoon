@@ -45,7 +45,7 @@ from tst.sim.events.describe import running_text, signed
 from tst.sim.events.models import Modifier
 from tst.sim.events.modifiers import founder_factor, running
 from tst.sim.finance.captable import fd_shares
-from tst.sim.finance.options import at_cliff, next_vesting
+from tst.sim.finance.options import at_cliff, next_vesting, schedule_of
 from tst.sim.geo.cities import home_city, person_work_city
 from tst.sim.geo.models import ANYWHERE
 from tst.sim.geo.offices import employee_office_cents
@@ -68,7 +68,8 @@ def options_out(state: GameState, employment_id: int, data: LoadedData) -> Optio
         return None
     fb = data.balance.finance
     fd = fd_shares(state, grant.company_id)
-    nxt = next_vesting(grant, state.turn, fb)
+    schedule = schedule_of(state, grant, fb)
+    nxt = next_vesting(grant, state.turn, schedule)
     return OptionsOut(
         granted=grant.granted,
         vested=grant.vested,
@@ -76,7 +77,7 @@ def options_out(state: GameState, employment_id: int, data: LoadedData) -> Optio
         fraction=grant.outstanding / fd if fd else 0.0,
         next_vest_label=format_turn(nxt[0]) if nxt else None,
         next_vest_shares=nxt[1] if nxt else 0,
-        next_vest_is_cliff=nxt is not None and at_cliff(grant, nxt[0], fb),
+        next_vest_is_cliff=nxt is not None and at_cliff(grant, nxt[0], schedule),
     )
 
 

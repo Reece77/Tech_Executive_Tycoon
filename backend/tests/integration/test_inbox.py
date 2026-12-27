@@ -665,7 +665,26 @@ def _m77_items(loaded: LoadedData) -> list[LogItem]:
 
     state = m77.at(m77.with_year(m77.grown(loaded), m77.year_of(growth_now=0.1)), 42.0)
     _, near = warnings_month(state, 1, loaded.balance)
-    return [*near, *_m77_request_items(loaded)]
+    return [*near, *_m77_request_items(loaded), *_m77_clause_items()]
+
+
+def _m77_clause_items() -> list[LogItem]:
+    """M77 (71.4): a release fee met and refused, a non-compete, a loyalty bonus."""
+    from tests.unit import test_m77_clauses as m77
+    from tst.sim.people import clauses as cl
+    from tst.sim.rivals.poaching import answer_approaches
+    from tst.sim.rng import RngFactory
+
+    state, pid = m77._staffed()
+    state = m77.approached(m77._in_berlin(state, pid), pid, offer=m77.SALARY * 3)
+    state = m77.signed(state, pid, release_cents=m77.SALARY, noncompete_months=6)
+    out: list[LogItem] = []
+    for seed in range(60):
+        after, logs = answer_approaches(state, RngFactory(seed), m77.B, m77.D, lambda _: 10**14)
+        out += [*logs, *cl.departure_payments(after, m77.B, m77.D)[1]]
+    out += cl.bonuses_month(m77.signed(state, pid, bonus_cents=5, until_turn=state.turn))[2]
+    # one of each
+    return list({x.template: x for x in out if x.template not in ("poach_declined",)}.values())
 
 
 def _m77_request_items(loaded: LoadedData) -> list[LogItem]:

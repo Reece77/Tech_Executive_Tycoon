@@ -12,6 +12,7 @@ rival's products in their category 2 quality over the next 6 months (15.2).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 
 import numpy as np
@@ -39,13 +40,15 @@ POACH_CHANNEL = "poach"
 
 TARGET_KEY = 1  # tunable-exempt: tag of the target draw (M10d), apart from the answer's
 ANSWER_KEY = 0  # tunable-exempt: tag of the employee's answer
+RELEASE_KEY = 2  # tunable-exempt: tag of whether the rival meets a release fee (M77, 71.4)
 
 
 def poach_draw(rng: RngFactory, turn: int, *key: int) -> float:
     """The `poach` stream's one call site (ADR-0013, amended in M12a): keyed by the rival's
     stable identity, never an approach id that more rivals would shift. Whom a new approach
     targets: (*rival key, TARGET_KEY), at most one approach a rival a month; an employee's
-    answer: (*rival key, ANSWER_KEY, month the approach was made)."""
+    answer: (*rival key, ANSWER_KEY, month the approach was made); whether the rival meets a
+    release fee (M77, 71.4): (*rival key, RELEASE_KEY, month the approach was made)."""
     return float(rng.stream(turn, "poach", *key).random())
 
 
@@ -98,15 +101,45 @@ def approach_probability(
         from tst.sim.people.approaches import ambition_pull
 
         score += ambition_pull(state, approach, balance, data)
+    from tst.sim.people.clauses import poach_hold
+
+    score -= poach_hold(state, person.id, balance, data)  # M77 (71.4): agreed and known
     return f.poach_probability(score, pb)
 
 
+def meets_release(
+    state: GameState,
+    approach: PoachApproach,
+    rng: RngFactory,
+    balance: Balance,
+    cash_cents: Callable[[int], int] | None,
+) -> bool:
+    """M77 (71.4): the rival has the cash for a release fee in force and decides to pay it.
+    Without a fee, true and nothing is drawn."""
+    from tst.sim.people.clauses import meet_chance
+
+    clause = state.careers.clause_of(approach.person_id)
+    if clause is None or not clause.release_cents:
+        return True
+    rival = state.company(approach.rival_id)
+    key = (*stream_key(rival.id, rival.rival_key), RELEASE_KEY, approach.made_turn)
+    met = poach_draw(rng, state.turn, *key) < meet_chance(state, approach, balance)
+    need = times(clause.release_cents, balance.careers.clauses.meet_cash)
+    return met and (cash_cents is None or cash_cents(rival.id) >= need)
+
+
 def answer_approaches(
-    state: GameState, rng: RngFactory, balance: Balance, data: GameData | None = None
+    state: GameState,
+    rng: RngFactory,
+    balance: Balance,
+    data: GameData | None = None,
+    cash_cents: Callable[[int], int] | None = None,
 ) -> tuple[GameState, tuple[LogItem, ...]]:
     """Phase 1: each approach made before this turn is answered, by approach id. M63 (68.7):
-    an approach the person did not tell of is declined without an inbox item."""
+    an approach the person did not tell of is declined without an inbox item. M77 (71.4): a
+    release fee is met first, or the approach lapses; `cash_cents` gives a rival's cash."""
     from tst.sim.people.approaches import known
+    from tst.sim.people.clauses import notice_end
 
     logs: list[LogItem] = []
     for approach in sorted(state.approaches, key=lambda a: a.id):
@@ -126,6 +159,25 @@ def answer_approaches(
                 state, replace(approach, status="lapsed", resolved_turn=state.turn)
             )
             continue
+        if not meets_release(state, approach, rng, balance, cash_cents):
+            state = with_approach(
+                state, replace(approach, status="lapsed", resolved_turn=state.turn)
+            )
+            if known(state, approach.id):
+                clause = state.careers.clause_of(person.id)
+                logs.append(
+                    inbox_item(
+                        state.turn,
+                        state.player.id,
+                        "release_fee_refused",
+                        link_kind="person",
+                        link_id=person.id,
+                        name=name,
+                        rival=rival.name,
+                        fee_cents=clause.release_cents if clause is not None else 0,
+                    )
+                )
+            continue
         p = approach_probability(state, approach, balance, data=data)
         draw = poach_draw(rng, state.turn, *answer_key(state, approach))
         accepted = draw < p
@@ -144,7 +196,12 @@ def answer_approaches(
         if accepted:
             state = with_employment(
                 state,
-                replace(employment, status="notice", end_turn=state.turn + 1, end_reason="poached"),
+                replace(
+                    employment,
+                    status="notice",
+                    end_turn=notice_end(state, person.id),
+                    end_reason="poached",
+                ),
             )
         logs.append(
             inbox_item(
@@ -160,9 +217,11 @@ def answer_approaches(
     return state, tuple(logs)
 
 
-def join_rivals(state: GameState) -> GameState:
+def join_rivals(
+    state: GameState, balance: Balance | None = None, data: GameData | None = None
+) -> GameState:
     """Phase 1, after notices end: people who accepted an approach join the rival as key
-    people at the offered salary (15.6)."""
+    people at the offered salary (15.6), once a non-compete has run (M77, 71.4)."""
     for approach in state.approaches:
         if approach.status != "accepted":
             continue
@@ -177,6 +236,14 @@ def join_rivals(state: GameState) -> GameState:
         if not ended:
             continue
         last = max(ended, key=lambda e: e.id)
+        clause = state.careers.clause_of(approach.person_id)
+        if clause is not None and clause.noncompete_months and balance is not None and data:
+            from tst.sim.people.clauses import law_months, rule_of, work_place
+
+            left = last.end_turn if last.end_turn is not None else state.turn
+            law = law_months(rule_of(work_place(state, last, balance, data), data), left)
+            if state.turn < left + min(clause.noncompete_months, law):
+                continue
         emp_id, ids = state.next_ids.take("rival_employment")
         state = with_employment(
             state.evolve(next_ids=ids),

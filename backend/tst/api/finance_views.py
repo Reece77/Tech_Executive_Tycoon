@@ -91,7 +91,7 @@ from tst.sim.finance.models import (
     Safe,
     TermSheet,
 )
-from tst.sim.finance.options import at_cliff, next_vesting, pool_left_bp
+from tst.sim.finance.options import at_cliff, next_vesting, pool_left_bp, schedule_of
 from tst.sim.group.models import GroupMember
 from tst.sim.group.statements import member_input
 from tst.sim.hiring.formulas import energy_cost
@@ -345,7 +345,8 @@ def _grant_out(
     state: GameState,
     fb: FinanceBalance,
 ) -> GrantOut:
-    nxt = next_vesting(g, state.turn, fb)
+    schedule = schedule_of(state, g, fb)
+    nxt = next_vesting(g, state.turn, schedule)
     return GrantOut(
         person_id=g.person_id,
         name=names.get(g.person_id, f"Person {g.person_id}"),
@@ -360,7 +361,7 @@ def _grant_out(
         next_vest_turn=nxt[0] if nxt else None,
         next_vest_label=format_turn(nxt[0]) if nxt else None,
         next_vest_shares=nxt[1] if nxt else 0,
-        next_vest_is_cliff=nxt is not None and at_cliff(g, nxt[0], fb),
+        next_vest_is_cliff=nxt is not None and at_cliff(g, nxt[0], schedule),
     )
 
 

@@ -4279,7 +4279,7 @@ careers: # 68: people depth (M63, v7 lane A2): ambitions, stated wishes, progres
     release_ask: 0.015 # +R / V a full year's salary of release fee: the dearer it is, the harder to leave (A)
     release_ask_max: 0.04 # +R / V at most for a release clause (A)
     bonus_worth: 0.8 # -R / V x (the bonus / salary) / the term's years: money later is worth less than money now (A)
-    noncompete_ask: 0.06 # +R / V a year of enforceable non-compete; an unenforceable one costs nothing and does nothing (A)
+    noncompete_ask: 0.06 # +R / V a year of enforceable non-compete; one the law of the place does not allow is refused at the table (A)
     notice_ask: 0.005 # +R / V a month of notice beyond the first (A)
     vest_ask: 0.01 # +R / V a year of cliff or schedule beyond 14.2's, with options in the package (A)
     taste: 0.5 # an ask x (1 - this x (loyalty - 10.5) / 9.5): a loyal person minds a tie less (A)

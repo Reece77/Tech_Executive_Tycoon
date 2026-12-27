@@ -87,6 +87,7 @@ from tst.sim.org.rules import manager_terms, org_view
 from tst.sim.org.upkeep import detach_departed
 from tst.sim.people.approaches import decide_told, visible_moves
 from tst.sim.people.career_phase import careers_month
+from tst.sim.people.clauses import bonuses_month, departure_payments
 from tst.sim.people.growth import grow_person
 from tst.sim.people.mentoring import lapse_pairs, mentee_factor
 from tst.sim.pharma import month as pharma_month
@@ -337,17 +338,27 @@ def p1_first_choices(ctx: TurnContext) -> TurnContext:
 def p1_notices_offers_rounds(ctx: TurnContext) -> TurnContext:
     state, ended = phases.end_notices(ctx.state)
     joining = state
-    state = join_rivals(state)  # people who took a rival's offer join it (M5, 15.6)
+    state = join_rivals(
+        state, ctx.balance, ctx.data
+    )  # people who took a rival's offer join it (M5, 15.6)
     state, leaked = leaks(joining, state, ctx.balance, ctx.data)  # researchers' know-how (21.5)
-    state, answered = answer_approaches(state, ctx.rng, ctx.balance, ctx.data)  # M5 (15.6)
+    state, answered = answer_approaches(  # M5 (15.6)
+        state,
+        ctx.rng,
+        ctx.balance,
+        ctx.data,
+        lambda company_id: account_balance(ctx.balances, company_id, CASH),
+    )
+    # M77 (71.4): release fees met, and pay under a non-compete
+    fees, fee_logs = departure_payments(state, ctx.balance, ctx.data)
     state = settle_leavers(state)  # leavers' unvested options return to the pool (14.2)
     state, detached = detach_departed(state, ctx.data)
     state, vacated = vacate_departed(state)  # a departed nominee's seat empties (14.6, M4c)
     state, entries, resolved = phases.resolve_offers(state, ctx.rng, ctx.balance, ctx.data)
     state, closing, closed = fundraising.close_rounds(state, ctx.rng, ctx.balance, ctx.data)
     state = settle_home_cities(state, state.player.id, ctx.balance, ctx.data)  # M9 (19.2)
-    ctx = replace(ctx, state=state).post(*entries, *closing)
-    return ctx.log(*ended, *leaked, *answered, *detached, *vacated, *resolved, *closed)
+    ctx = replace(ctx, state=state).post(*fees, *entries, *closing)
+    return ctx.log(*ended, *leaked, *answered, *fee_logs, *detached, *vacated, *resolved, *closed)
 
 
 def rival_decisions(ctx: TurnContext) -> TurnContext:
@@ -943,11 +954,12 @@ def p8_people(ctx: TurnContext) -> TurnContext:
     )
     state, reveals = phases.monthly_tag_reveals(state, ctx.rng, ctx.balance, ctx.data)
     state = phases.employed_month(state, ctx.balance, ctx.data)
+    state, bonuses, bonus_logs = bonuses_month(state)  # M77 (71.4): loyalty bonuses
     # M70 (69): scouts, the pool, universities, interns, reputation and training; nothing runs
     # (and nothing is drawn) before the pipeline's first record (69.8)
     state, talent_entries, talent_logs = talent_month(state, ctx.rng, ctx.balance, ctx.data)
-    ctx = replace(ctx, state=state).post(*talent_entries)
-    return ctx.log(*careers, *departures, *reveals, *talent_logs)
+    ctx = replace(ctx, state=state).post(*bonuses, *talent_entries)
+    return ctx.log(*careers, *departures, *reveals, *bonus_logs, *talent_logs)
 
 
 def market_and_macro_update(ctx: TurnContext) -> TurnContext:

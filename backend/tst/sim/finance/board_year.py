@@ -12,6 +12,7 @@ from fractions import Fraction
 from typing import Final, Literal
 
 import numpy as np
+from simcore.kernel.money import exact, times
 
 from tst.sim.calendar import MONTHS_PER_YEAR, turn_to_ym
 from tst.sim.data_models import Balance, GameData
@@ -220,7 +221,7 @@ def _eligible(state: GameState, company_id: int, balance: Balance) -> list[str]:
     if any(p.company_id in group and p.status == "live" for p in state.products):
         out.append("region")
     arr = (company.mrr_history[-1] if company.mrr_history else 0) * MONTHS_PER_YEAR
-    floor = min_arr_cents(balance) * balance.board_room.expect.ipo_ready_share
+    floor = times(min_arr_cents(balance), exact(balance.board_room.expect.ipo_ready_share))
     if (
         public_of(state, company_id) is None
         and company.stage >= balance.ipo.min_stage

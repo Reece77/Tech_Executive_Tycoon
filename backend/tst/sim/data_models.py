@@ -2325,6 +2325,10 @@ INBOX_TEMPLATE_KEYS = (
     "board_warning",
     "board_year_set",  # M77 (71.1)
     "board_line_near",  # M77 (71.2)
+    "release_fee_met",  # M77 (71.4)
+    "release_fee_refused",  # M77 (71.4)
+    "loyalty_bonus_paid",  # M77 (71.4)
+    "noncompete_starts",  # M77 (71.4)
     "board_request_made",  # M77 (71.3)
     "board_request_accepted",  # M77 (71.3)
     "board_request_softened",  # M77 (71.3)

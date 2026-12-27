@@ -4977,18 +4977,18 @@ The answer gives its reason: the expectation that carried or sank it, and any re
 
 ### 71.4 Contract clauses
 
-A contract talk with an employee (68.6's `renewal`, `raise`, `counter`) can carry clauses, set with the package before talks open. Asks and gifts move the reservation ratio `R / V` as 68.6's package does; an ask is x `1 - taste x (loyalty - 10.5) / 9.5`, with the true loyalty in the acceptance check (HIDDEN) and the shown range's middle in the opening, ranges and Skip. A contract without clauses is exactly 68.6's. A new contract replaces the old one's clauses.
+A contract talk with an employee (68.6's `renewal`, `raise`, `counter`) can carry clauses, set with the package before talks open. Asks and gifts move the reservation ratio `R / V` as 68.6's package does; an ask is x `1 - taste x (loyalty - 10.5) / 9.5`, with the true loyalty in the acceptance check (HIDDEN) and the shown range's middle in the opening, ranges and Skip. A contract without clauses is exactly 68.6's. A new contract replaces the old one's clauses; a loyalty bonus still to come carries over unless the new contract has its own, and so does the schedule of options already held.
 
 | Clause | Choices | `R / V` | Effect |
 | --- | --- | --- | --- |
 | Release fee | 1, 1.5, 2 or 3 years' agreed salary | + `release_ask` x the multiple, at most `release_ask_max` | a rival must pay it to take them |
-| Loyalty bonus | 10, 20, 30% of salary | - `bonus_worth` x share / the term's years | paid at the term's end if they are still here; while due, poach score - `bonus_hold` x its share of salary, resignation chance x `bonus_leave` |
+| Loyalty bonus | 10, 20, 30% of salary | - `bonus_worth` x share / the term's years | paid in the term's last month if they are still here and not on notice; while due, poach score - `bonus_hold` x its share of salary, resignation chance x `bonus_leave` |
 | Non-compete | 3, 6, 12, 24 months, as the law allows | + `noncompete_ask` a year | the rival gets them that much later; poach score - `noncompete_pull` a year |
 | Vesting | cliff 12 or 24, schedule 48 or 60 months, with options | + `vest_ask` a year beyond 14.2's | the options' own cliff and schedule; before the cliff, poach score - `cliff_hold`, resignation chance x `cliff_leave` |
 | Notice | 1, 2 or 3 months | + `notice_ask` a month beyond the first | they leave that many months after they resign or accept |
 
-- **The release fee.** When an approach is answered (15.6), the rival first meets the fee or not: with cash of at least `meet_cash` (4) x the fee, and with chance `min(meet_max, meet_scale / (fee / salary))` (40% at 1.5x). Stream `poach`, the rival's key with tag 2 and the approach's month, drawn only with a release fee in force. Not met: the approach lapses, and the player is told if the person told them of it. Met: the person answers as in 15.6, and if they accept, the rival pays the fee (the player's other income, the rival's general cost). Until then the player can match the offer by a `counter` talk, which ends the approach.
-- **The non-compete's law** is the place they work (`noncompete.yaml`, sourced there): a contract holds the lower of the months agreed and the law's limit in the month they leave; void in California, India and Israel. Where the law makes the employer pay during the restraint (Germany, China), it does, at the month they accept.
+- **The release fee.** When an approach is answered (15.6), the rival first meets the fee or not: with cash of at least `meet_cash` (4) x the fee, and with chance `min(meet_max, meet_scale / (fee / salary))` (40% at 1.5x). Stream `poach`, the rival's key with tag 2 and the approach's month, drawn only with a release fee in force. Not met: the approach lapses, and the player is told if the person told them of it. Met: the person answers as in 15.6, and if they accept, the rival pays the fee (the player's other income, the rival's general cost). Until then the player can match the offer by a `counter` talk, which ends the approach; a retention talk that fails leaves the approach to be answered next month, fee first.
+- **The non-compete's law** is the place they work (`noncompete.yaml`, sourced there): a term longer than it allows is refused at the table, and a contract holds the lower of the months agreed and the law's limit in the month they leave; void in California, India and Israel. Where the law makes the employer pay during the restraint (Germany, China), it does, at the month they accept.
 
 ### 71.5 Chemistry you can read
 

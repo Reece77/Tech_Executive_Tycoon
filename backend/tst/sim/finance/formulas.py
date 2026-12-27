@@ -34,9 +34,14 @@ def shares_for_bp(bp: int, fd_shares: int) -> int:
 
 def vested_shares(granted: int, months: int, fb: FinanceBalance) -> int:
     """0 before the cliff, then floor(granted x min(vesting, months) / vesting)."""
-    if months < fb.cliff_months:
+    return vested_on(granted, months, fb.cliff_months, fb.vesting_months)
+
+
+def vested_on(granted: int, months: int, cliff: int, schedule: int) -> int:
+    """`vested_shares` on a contract's own cliff and schedule (M77, 71.4)."""
+    if months < cliff:
         return 0
-    return granted * min(fb.vesting_months, months) // fb.vesting_months
+    return granted * min(schedule, months) // schedule
 
 
 def retention_factor(

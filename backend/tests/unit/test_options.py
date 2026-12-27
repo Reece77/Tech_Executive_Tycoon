@@ -26,6 +26,7 @@ from tst.sim.finance.options import (
     grant_on_hire,
     next_vesting,
     retention,
+    schedule_of,
     settle_leavers,
     vest,
 )
@@ -110,10 +111,10 @@ def test_retention_needs_a_share_price(loaded: LoadedData) -> None:
 
 def test_next_vesting_is_the_cliff_then_each_month(loaded: LoadedData) -> None:
     """M4b: the profile and cap table show the next vesting date and amount."""
-    fb = loaded.balance.finance
     state = with_employee(loaded, fresh_game(loaded), make_person(loaded, 2), 9_000_000, 48)
     state = grant_on_hire(state, last_hire(state))
     (grant,) = state.grants
+    fb = schedule_of(state, grant, loaded.balance.finance)  # M77: 14.2's without a clause
     assert next_vesting(grant, 0, fb) == (11, 12_000)  # 48 bp: 48,000; the cliff vests 1/4
     assert at_cliff(grant, 11, fb)
     later = replace(grant, vested=12_000)

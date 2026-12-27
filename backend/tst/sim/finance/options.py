@@ -84,32 +84,45 @@ def months_served(grant: OptionGrant, turn: int) -> int:
     return turn - grant.start_turn + 1
 
 
+def schedule_of(state: GameState, grant: OptionGrant, fb: FinanceBalance) -> tuple[int, int]:
+    """(cliff, schedule) months: the contract's own (M77, 71.4), else 14.2's."""
+    clause = state.careers.clause_of(grant.person_id)
+    if clause is not None and clause.vesting_months and grant.status == "active":
+        return clause.cliff_months, clause.vesting_months
+    return fb.cliff_months, fb.vesting_months
+
+
 def vest(state: GameState, balance: Balance) -> GameState:
     """Phase 7: each active grant's vested count for the month just ending (14.2)."""
     for grant in state.grants:
         if grant.status != "active":
             continue
-        vested = f.vested_shares(grant.granted, months_served(grant, state.turn), balance.finance)
+        cliff, schedule = schedule_of(state, grant, balance.finance)
+        vested = f.vested_on(grant.granted, months_served(grant, state.turn), cliff, schedule)
         if vested != grant.vested:
             state = with_grant(state, replace(grant, vested=vested))
     return state
 
 
-def next_vesting(grant: OptionGrant, turn: int, fb: FinanceBalance) -> tuple[int, int] | None:
-    """The first turn from `turn` whose month end vests more of an active grant, and how
-    many options vest then (M4b: the profile and cap table show it); None once fully vested."""
+def next_vesting(
+    grant: OptionGrant, turn: int, schedule: tuple[int, int]
+) -> tuple[int, int] | None:
+    """The first turn from `turn` whose month end vests more of an active grant on `schedule`
+    (`schedule_of`), and how many options vest then (M4b: the profile and cap table show it);
+    None once fully vested."""
     if grant.status != "active":
         return None
-    for t in range(max(turn, grant.start_turn), grant.start_turn + fb.vesting_months):
-        vested = f.vested_shares(grant.granted, months_served(grant, t), fb)
+    cliff, months = schedule
+    for t in range(max(turn, grant.start_turn), grant.start_turn + months):
+        vested = f.vested_on(grant.granted, months_served(grant, t), cliff, months)
         if vested > grant.vested:
             return t, vested - grant.vested
     return None
 
 
-def at_cliff(grant: OptionGrant, turn: int, fb: FinanceBalance) -> bool:
+def at_cliff(grant: OptionGrant, turn: int, schedule: tuple[int, int]) -> bool:
     """`turn`'s month end is the grant's cliff (the first options vest)."""
-    return months_served(grant, turn) == fb.cliff_months
+    return months_served(grant, turn) == schedule[0]
 
 
 def retention(state: GameState, employment: Employment, balance: Balance) -> float:
