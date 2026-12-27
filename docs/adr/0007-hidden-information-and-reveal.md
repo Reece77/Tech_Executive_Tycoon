@@ -1,6 +1,6 @@
 # ADR-0007: Hidden true values and per-observer revealed ranges
 
-- Status: Accepted. Clarified 2026-10-21 (M1 sweep): tag reveals are per observer; the field-name check is exact. Amended 2026-10-21 (M1a): `person_reveal` stores `hw` and `center_offset`; ranges are derived on read.
+- Status: Accepted. Clarified 2026-10-21 (M1 sweep): tag reveals are per observer; the field-name check is exact. Amended 2026-10-21 (M1a): `person_reveal` stores `hw` and `center_offset`; ranges are derived on read. Clarified 2026-12-28 (M75): scouts' reports never reach `min == max`.
 - Date: 2026-10-20
 - Spec sections: §1 (pillars), §5, §11
 
@@ -16,6 +16,7 @@ Football Manager's tension comes from uncertainty about people's true quality. T
 - **Narrowing:** each knowledge action (interview, reference check, scouting assignment, working together, time on the job) narrows the range around the true value. The narrowed range always contains the true value. Width shrinks by a factor from `balance.yaml` that depends on the scout's `judgment_of_talent` and the action type. Exact formula: `docs/formulas.md` (M1).
 - **Range center noise:** ranges are not centered on the true value; a seeded offset keeps players from inferring the truth as the midpoint.
 - **API rule:** response schemas for people never include true values. They carry `{min, max}` per attribute for the viewing company. Own employees with long tenure converge to `min == max`.
+- **Scouts' reports never do** (M75; Reece, 2026-12-26: "Never exact"): a report (`docs/formulas.md` §69.3) is read with a smallest half-width for potential and for skills, applied on read, so however long the watch it stays a range and its confidence stays below 100%. A scout with no bias would otherwise show a prospect's true value.
 - **Hidden-only attributes** (consistency, burnout risk, big-moments performance, poachability) have no reveal record and are never shown. **Potential (PA)** has a reveal record like any attribute, but only a qualitative phrase derived from its range is ever shown (`docs/formulas.md` §4). **Current ability (CA)** is never shown either, because it would summarize hidden true skill values.
 - **Behavior tags** are revealed per observer: `person_tag` holds the true tags; `person_tag_reveal(person_id, observer_company_id, tag, revealed_turn)` records what each company has learned.
 - **LLM rule:** prompts get revealed ranges and revealed tags only (ADR-0005).
