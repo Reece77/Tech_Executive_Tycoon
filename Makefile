@@ -289,3 +289,7 @@ playtest:
 # Quick-start saves for playtests (M7c): steady at turn 36 and blitzscale at its first month of stage 3.
 quickstart-saves:
 	uv run --project backend python tools/quickstart_saves.py
+
+# scratch, never merged: M73 I1 bisect
+scratch-i1:
+	cd backend && TST_LLM_ADAPTER=mock TST_OV="$(OV)" PYTHONPATH=. uv run python ../tools/scratch_i1.py
