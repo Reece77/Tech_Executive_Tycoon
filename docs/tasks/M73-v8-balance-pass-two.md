@@ -48,8 +48,47 @@
 
 ## Decisions made
 
-(filled in by the session)
+### 1. Every row's reading (sub-task 1, and after the tuning)
 
-## Follow-ups
+"Before" is the row's reading on `main` (936db96e). "After" is M73's code. Seeds 1–10 judge a target; seeds 11–40 tell seed luck from a real miss (CLAUDE.md §9 rule 4). "—" is not read.
 
-(filled in by the session)
+| Row | Band | Before, 1–10 | After, 1–10 | After, 11–40 | What it was | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| M50.T2.rounds | ≥ 40% fewer | 52% more | 40.6% fewer | 87.3% fewer | real: the climate alone barely reached the target | closed, thin |
+| M70.T2 | ≥ 30% of months | 23% | 36.2% | 24.1% | real | closed; misses on 11–40 |
+| M26.T2 | ≥ 1.3x | 0.93x | 1.83x | 1.49x | real: the key did nothing | closed |
+| M10.T2 | ≥ 5 points | +0.97 | +6.30 | +7.94 | real: late rounds sat behind the IPO | closed |
+| M10d.blitzscale | 0.5–1.5 a year | 0.42 | 0.57 | 0.68 | the same cause | closed |
+| M51.T1.ev_maker | 3–8 of 10 | 9 | 5 | — | real | closed |
+| E2.morale | ≤ 3 points | 4.05 | 1.31 | seeds 32 and 38 out (3.67, 4.03) | a script gap, and seed luck | closed; 2 of 30 out on 11–40 |
+| M50b.T2.goal | 3–8 of 10 | 10 | 7 | 4 (11–20) | real: too generous a start | closed |
+| M8.support | ≥ 1.08x | 1.0765x | 1.084x | 1.096x | real, small | closed |
+| M27.T1 | 0.85–1.2x | 1.471x | 1.12x | 0.87x | real | closed |
+| M13b.T5 | ≥ 7 of 10 | 6 | 7 | 19 of 28 | near the edge | closed, thin |
+| M11.T2 | ≥ 1.10x | 1.098x | 1.123x | 1.129x | real, small | closed |
+| M54.T5 | ≥ 15% | 12.8% | 15.1% | 21.1% | real: a key against its own note | closed, thin on 1–10 |
+@@CARRIED@@
+
+### 2. What changed in the game, and why
+
+1. **A funding slump** (`rivals.startup.slump_climate` 0.75, `slump_chance` 0.35; `startup_funding`). In a venture climate below 0.75, a rival startup's round closes at 0.35 of its usual odds: investors keep their reserves for companies they already hold. It acts in 2002–04, 2008–09 and any later slump. The 2010–2025 climate never falls that low, so a 2010 game's history holds (M28 matches on seeds 1–10).
+   - **Asked and answered:** the rule changes the 1995 and 2000 worlds after 2001, against "history holds". I stopped and asked; Reece chose to keep the rule and re-record both worlds (2026-12-26). With the rule off, all twenty worlds match the old files, so nothing else moved them.
+2. **Private rounds before the IPO** (`finance.round.gate_arr_cents`: C $25M → $12M, D $60M → $18M). Since M43 the IPO floor is $20.5M of ARR, and since M71 a listed company raises no private round, so C and D could never be raised.
+3. **A strong founder brings money** (`angel.skill_mid`, new, 6.0; `skill_runway` 0 → 0.5). The old midpoint of 10 is above any generated person's mean skill, so the key did nothing. A backed founder's extra cash depends on their true mean skill, which the player sees only as a range. The company's cash is shown only as one of three words (deep pockets, comfortable, tight; `investing.py`), and the inbox and round record state the cheque alone. I judged it no new leak of a hidden value; the hidden-value tests pass.
+4. **Weak scouts misjudge more** (`talent.bias.pa_sd` 40 → 70, `free_from` 18 → 16).
+5. **Missing support staff cost more** (`org.support_shortfall` 0.15 → 0.21).
+6. **Delegated firms** market at 8% of revenue (from 10%) and open a region every 60 months (from 48). Both act only when the player delegates.
+7. **First movers** gain 4 brand points (from 6). **Research** progresses at 0.27 (from 0.3), which also brings `V2.wins` back to 4 of 10.
+8. **Startups:** an empty category draws founders 5x faster (from 3x), and startup names no longer run out: a used name returns with a suffix. Running out of names was why some categories stayed empty (`V5.cats`).
+9. **Survive the bust** starts at $95 and $950 a month, not $150 and $1,500. Its and EV maker's `sensible_wins` labels follow their readings (7 and 5).
+10. **Platforms:** an own OS's thin catalogue costs its phones 5 feature points, from 25 (`platforms.catalogue_points`). At 25, `platform_owner`'s phones lost 16–19 points in January 2026 alone. Tipping stays hard: §44.9's targets all hold.
+11. **Currency jumps** come at 1% a month (from 0.4%). The key's own note says "one or two a decade"; 0.4% gives one in twenty years.
+12. **One script change** (rule 2): the earn-and-burn founder renews contracts, as any player prompted by an overdue contract would.
+
+### 3. Tried and dropped
+
+- `geopolitics.variant.keep` 0.85 met M22.T2.variant but moved rivals' books from 2022, against M28's history. The row is carried.
+- `space.constellation.subs_per_gbps` 30 changed nothing. The satellite line earns about $60M of a $25B group, so it cannot lift `space_and_defence`. The weak seeds (27, 28, 30) lose ground when rivals start a price war in consumer apps.
+- `litho_bet` against `V4.T2`: it is `full_integrator` plus a programme, the two finish close together, and no key of the programme moves its wins.
+
+@@FINAL@@
