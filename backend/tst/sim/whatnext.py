@@ -36,6 +36,7 @@ from tst.sim.offers import open_offers
 from tst.sim.state import GameState
 from tst.sim.unlocks import System
 
+KEPT: frozenset[str] = frozenset({"no_owner", "automation_stalled"})  # M76 (70.2): always shown
 MAX_ITEMS = 5  # tunable-exempt: the panel's length, fixed by the spec (42.3)
 
 
@@ -370,6 +371,14 @@ def system_items(state: GameState, balance: Balance, data: GameData) -> list[Ite
     return [i for i in found if i is not None]
 
 
+def _first(items: list[Item]) -> tuple[Item, ...]:
+    """The first MAX_ITEMS, but never without a KEPT item: it takes the last one's place
+    (M76: five rivals' offers in a month hid three areas left without an owner)."""
+    kept = [n for n, i in enumerate(items) if i.key in KEPT]
+    others = [n for n, i in enumerate(items) if i.key not in KEPT][: MAX_ITEMS - len(kept)]
+    return tuple(items[n] for n in sorted([*kept, *others]))
+
+
 def what_next(
     state: GameState,
     cash: Cents,
@@ -439,4 +448,4 @@ def what_next(
                 link_key=system.key,
             )
         )
-    return tuple(items[:MAX_ITEMS])
+    return _first(items)

@@ -87,3 +87,19 @@ def test_proposed_deputies_wait_in_one_line() -> None:
     state = succession.set_deputy(company(), Deputy(1, "hiring", 2, "proposed", 0), B)
     (item,) = _items(state, "deputies_proposed")
     assert item.text == "A deputy is proposed for Hiring: agree, or name your own."
+
+
+def test_rivals_offers_never_push_an_area_without_an_owner_off_the_list() -> None:
+    """Found by 70.6's run: five approaches in a month filled What next's five lines."""
+    from tst.sim.whatnext import MAX_ITEMS
+
+    state = company(staff=8, level="senior")
+    offers = tuple(
+        PoachApproach(id=i, person_id=20 + i, rival_id=2, offer_cents=10**7, made_turn=0)
+        for i in range(1, 8)
+    )
+    state = replace(resign(state, 2), approaches=offers)
+    items = what_next(state, RICH, B, DATA)
+    assert len(items) == MAX_ITEMS
+    assert [i.key for i in items].count("no_owner") == 1
+    assert [i.key for i in items].count("offer") == MAX_ITEMS - 1

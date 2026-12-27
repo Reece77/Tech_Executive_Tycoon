@@ -17,7 +17,9 @@ owners have proposed at the start and at each stop.
   nothing: the lone resignation that stopped playtest 8. `strict` leaves approvals out of the
   count, as they are the easiest stops to earn.
 - T3 succession works: the longest any area went without an owner, in month ends, when the
-  leaver had an agreed deputy (`deputies` arm).
+  leaver had an agreed deputy who was still there at the month's end (`deputies` arm). A deputy
+  poached in the same month as the owner (once in the ten campaigns) has nobody to step up:
+  those are counted apart, and target 1 holds them to Needs you.
 - T4 turn time is `make check-timing`.
 """
 
@@ -38,6 +40,7 @@ from tst.holiday import ALERT_FIRST, StopReason, _alerts, _reason, _vitals_of
 from tst.sim.actions import ChooseEvent
 from tst.sim.alerts import Watch, observe, start_watch
 from tst.sim.automation.actions import AcceptDeputies
+from tst.sim.automation.owners import owner_kind
 from tst.sim.automation.succession import label
 from tst.sim.calendar import format_turn
 from tst.sim.decisions import Decisions
@@ -74,6 +77,7 @@ class Run:
     lost: int  # area-months: an owner at the start of the month, none at the end
     silent: tuple[str, ...]  # of those, the ones nobody was told about
     stepped_up: int  # areas a deputy took over
+    both_gone: int  # areas whose owner and agreed deputy left in the same month
     longest: int  # month ends in a row an area with an agreed deputy had no owner
     longest_any: int  # the same for any area
     staff: tuple[int, int, int]  # at the start, the lowest, at the end
@@ -149,7 +153,7 @@ def _arm(base: Game, seed: int, arm: str) -> Run:
     silent: list[str] = []
     empty: dict[tuple[int, str], int] = {}  # vacant areas: month ends so far
     covered: set[tuple[int, str]] = set()  # vacant areas whose leaver had an agreed deputy
-    lost = stepped_up = longest = longest_any = 0
+    lost = stepped_up = both_gone = longest = longest_any = 0
     staff = [len(game.state.staff(PLAYER))]
     watch: Watch | None = None
     warned, away, months = False, 0, 0
@@ -170,8 +174,9 @@ def _arm(base: Game, seed: int, arm: str) -> Run:
         now = _owned(game.state)
         for key in sorted(_owned(before) - now):
             lost += 1
-            if key in named:
+            if key in named and owner_kind(game.state, *key, named[key], loaded.balance):
                 covered.add(key)
+            both_gone += key in named and key not in covered
             if not _told(game, key):
                 silent.append(f"{key[1]} in {format_turn(before.turn)}")
         empty = {k: n for k, n in empty.items() if k not in now}
@@ -213,6 +218,7 @@ def _arm(base: Game, seed: int, arm: str) -> Run:
         lost=lost,
         silent=tuple(silent),
         stepped_up=stepped_up,
+        both_gone=both_gone,
         longest=longest,
         longest_any=longest_any,
         staff=(staff[0], min(staff), staff[-1]),
@@ -281,7 +287,8 @@ def report(runs: Sequence[Run]) -> str:
         f"{T2_SHARE:.0%}): {ok['t2']}",
         f"70.6 target 3, succession works: {sum(r.stepped_up for r in named)} areas went to a "
         f"deputy; the longest one with an agreed deputy had no owner "
-        f"{max((r.longest for r in named), default=0)} months (at most {T3_MONTHS}): {ok['t3']}",
+        f"{max((r.longest for r in named), default=0)} months (at most {T3_MONTHS}); owner and "
+        f"deputy left together {sum(r.both_gone for r in named)} times: {ok['t3']}",
         "70.6 target 4, turn time under 1,000 ms: make check-timing",
     ]
     return "\n".join(lines)

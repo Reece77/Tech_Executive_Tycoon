@@ -4928,7 +4928,7 @@ Playtest 8 played 15 years in which all five delegates resigned, automation stop
 - **No deputy: the area falls vacant** and goes back to the player (or a hired CEO, §25.6). One inbox item a leaver a month names their areas. The vacancy keeps the owner's terms, which the next owner inherits, and lasts until the area is given to someone, or **switched off on purpose** (free, on the Automation screen). An owner who withdraws their notice gets a still-vacant area back.
 - **Taking an area back, or withdrawing a seat's authority, is on purpose:** no vacancy.
 - **An owned area that does nothing has stalled:** an area that can only spend from its yearly budget (exploration, corporate development) with a budget of 0, or any area its owner had no time for `stalled_months` (2) months in a row. One inbox item a month names those that start.
-- **Both stay in Needs you and in What next** while they last. A vacancy's or stall's inbox item is never archived by itself.
+- **Both stay in Needs you and in What next** while they last. What next has five lines (§42.3); these two are always among them, in place of the last ones. A vacancy's or stall's inbox item is never archived by itself.
 - **The digest opens with a line for each area with no owner,** and goes on every month while there is one, even when no area has an owner.
 - **Moving an area to another person keeps its terms** (budget, guardrails, settings, and the money limit unless a new one is given).
 

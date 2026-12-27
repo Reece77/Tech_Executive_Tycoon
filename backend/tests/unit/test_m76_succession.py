@@ -178,6 +178,20 @@ def test_an_owner_who_withdraws_their_notice_gets_the_vacant_area_back() -> None
     assert templates(logs) == ["area_kept"] and back.succession.vacancies == ()
 
 
+def test_a_vacancy_outlasts_the_leaver_in_the_state() -> None:
+    """Found replaying card 13: a person gone for years is no longer loaded, and What next, the
+    Automation screen and the month all looked them up."""
+    vacant, _ = succession.hand_over(resign(crew(), RECRUITER), B, DATA)
+    gone = vacant.evolve(
+        people=tuple(p for p in vacant.people if p.id != RECRUITER),
+        employments=tuple(e for e in vacant.employments if e.person_id != RECRUITER),
+    )
+    (vacancy,) = succession.vacancies(gone, B)
+    assert vacancy.name in succession.unowned_text(gone, [vacancy], B)
+    after, logs = succession.hand_over(gone, B, DATA)
+    assert after.succession.vacancies == gone.succession.vacancies and logs == []
+
+
 def test_moving_an_area_keeps_its_terms() -> None:
     moved = act(crew(), SetAreaOwner(FOUNDER, "hiring", 20)).area_owner(1, "hiring")
     assert moved is not None
