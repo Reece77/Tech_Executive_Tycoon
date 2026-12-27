@@ -23,18 +23,21 @@ from tst.api.schemas.automation import (
     AutomatePlanOut,
     AutomationActionOut,
     AutomationOut,
+    DeputyIn,
     DigestOut,
     HeadcountTargetIn,
     RecordOut,
 )
 from tst.config import Settings
 from tst.db import inbox, repository
-from tst.db.models import InboxItemRow
+from tst.db.models import InboxItemRow, PersonMoraleLogRow
 from tst.loader import LoadedData
 from tst.sim.actions import Action
 from tst.sim.automation.actions import (
+    AcceptDeputies,
     SetAreaOwner,
     SetAreaSettings,
+    SetDeputy,
     SetHeadcountTarget,
     TakeBackArea,
 )
@@ -51,6 +54,21 @@ def _cash(path: Path, state: GameState, company_id: int | None = None) -> int:
         return company_cash(repository.current_balances(session, state.turn), company)
 
 
+def _morale_before(path: Path, state: GameState) -> dict[int, float]:
+    """M76 (70.4): each area owner's morale automation_views.TREND_MONTHS months ago."""
+    ids = automation_views.owner_ids(state)
+    if not ids:
+        return {}
+    month = state.turn - 1 - automation_views.TREND_MONTHS
+    with repository.read_session(path) as session:
+        rows = session.execute(
+            select(PersonMoraleLogRow.person_id, PersonMoraleLogRow.morale).where(
+                PersonMoraleLogRow.turn == month, PersonMoraleLogRow.person_id.in_(ids)
+            )
+        ).all()
+    return {int(pid): float(morale) for pid, morale in rows}
+
+
 def _out(
     path: Path,
     state: GameState,
@@ -60,7 +78,8 @@ def _out(
 ) -> AutomationOut:
     stop = interruptions.stop_for_approvals(settings.resolved_save_dir())
     cash = _cash(path, state, company_id)
-    return automation_views.automation_out(state, cash, data, stop, company_id)
+    before = _morale_before(path, state)
+    return automation_views.automation_out(state, cash, data, stop, company_id, before)
 
 
 def _act(
@@ -161,6 +180,40 @@ def set_area_settings(
         rails,
     )
     return _act(path, data, settings, [action], body.company_id)
+
+
+@router.post(
+    "/automation/deputy",
+    response_model=AutomationActionOut,
+    responses=ERRORS,
+    operation_id="setDeputy",
+)
+def set_deputy(
+    save_id: str, body: DeputyIn, settings: SettingsDep, data: DataDep
+) -> AutomationActionOut:
+    """M76 (70.1): name an area's deputy, agree to the owner's proposal, or clear it. Free."""
+    path = _path(settings, save_id)
+    founder = _founder_id(_state(path))
+    action = SetDeputy(founder, body.area, body.person_id, body.company_id)
+    return _act(path, data, settings, [action], body.company_id)
+
+
+@router.post(
+    "/automation/deputies/accept",
+    response_model=AutomationActionOut,
+    responses=ERRORS,
+    operation_id="acceptDeputies",
+)
+def accept_deputies(
+    save_id: str,
+    settings: SettingsDep,
+    data: DataDep,
+    company_id: Annotated[int | None, Query(description="The company to show after")] = None,
+) -> AutomationActionOut:
+    """M76 (70.1): agree to every deputy the owners have proposed. Free."""
+    path = _path(settings, save_id)
+    founder = _founder_id(_state(path))
+    return _act(path, data, settings, [AcceptDeputies(founder)], company_id)
 
 
 @router.post(

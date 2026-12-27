@@ -51,7 +51,7 @@ class Alert:
     key: str
     kind: AlertKind
     text: str
-    link_kind: str  # a What next link kind: "product", "screen", "finance", "automation"
+    link_kind: str  # a What next link kind: "product", "screen", "finance", "automation", "person"
     link_id: int | None = None
     link_key: str | None = None  # a systems key for "screen"
     idle_months: int | None = None  # idle alerts: consecutive idle months, when known
@@ -237,7 +237,7 @@ def _health(state: GameState, balance: Balance) -> list[Alert]:
                     f"headcount_fall:{n.turn}",
                     "headcount_fall",
                     f"Headcount has fallen from {n.was} to {now}: hire, or find out why.",
-                    "people",
+                    "person",
                 )
             )
         else:
@@ -248,7 +248,7 @@ def _health(state: GameState, balance: Balance) -> list[Alert]:
                     "key_exits",
                     f"{n.ref_id} key people have given notice within {months} months: "
                     "find out why before more follow.",
-                    "people",
+                    "person",
                 )
             )
     return out
