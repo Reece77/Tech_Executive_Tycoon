@@ -120,7 +120,10 @@ test('(a) chapter 1 from the new-game screen to its verdict', async ({ page }) =
     if ((await status.textContent())?.startsWith('In development')) {
       if (await page.getByTestId('launch').isEnabled()) {
         await page.getByTestId('launch').click();
-        await expect(status).toHaveText(/^Live/);
+        // The launch opens the Platforms card. expect(status) would run closeCards' handler inside
+        // its own 5 s, so on a slow runner the status was never read again (M73, nightly
+        // 52080282174): poll the text, which no handler interrupts.
+        await expect.poll(() => status.textContent()).toMatch(/^Live/);
       }
     }
     if ((await status.textContent())?.startsWith('Live')) {
