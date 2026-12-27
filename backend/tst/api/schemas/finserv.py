@@ -15,6 +15,11 @@ class FinRegionOptionOut(BaseModel):
     regulator: str
     months: int = Field(description="Months to a charter or licence there")
     strict: bool = Field(description="A strict regulator (adds months to a charter)")
+    charter_deposits_cents: int | None = Field(
+        default=None,
+        description="Banks: deposits at which a charter earns more than a partner bank (72.5); "
+        "none: never at today's margin",
+    )
 
 
 class BankLoanOut(BaseModel):

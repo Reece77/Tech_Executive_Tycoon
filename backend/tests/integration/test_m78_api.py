@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -11,7 +12,10 @@ from tests.integration.test_api_hiring import Client
 from tests.integration.test_m53_telecom_api import _save
 from tst.api.app import create_app
 from tst.config import Settings, get_settings
+from tst.db.repository import open_session
+from tst.db.state_io import load_state, sync_state
 from tst.loader import LoadedData
+from tst.sim.finserv.models import Bank
 
 NA = "north_america"
 
@@ -74,3 +78,48 @@ def test_the_scale_preview_through_the_api(tmp_path: Path, loaded: LoadedData) -
         api.post(f"{base}/scale-preview", {"kind": "charter"}, 400)
         api.post(f"{base}/scale-preview", {"kind": "mine"}, 422)
         assert path.read_bytes() == before  # a preview changes nothing
+
+
+def test_a_parents_options_through_the_api(tmp_path: Path, loaded: LoadedData) -> None:
+    """72.5: the runway beside a bank, and a dividend, a stake sale, a loan and the sale."""
+    saves = tmp_path / "saves"
+    path, _ = _save(saves, loaded)
+    with open_session(path) as session:
+        state = load_state(session)
+        bank = Bank(
+            id=1,
+            company_id=state.player.id,
+            region=NA,
+            status="chartered",
+            applied_turn=0,
+            reserves_cents=30_000_000_000,
+            capital_in_cents=30_000_000_000,
+        )
+        banks = (*state.finserv.banks, bank)
+        after = state.evolve(finserv=replace(state.finserv, banks=banks))
+        sync_state(session, state, after)
+        session.commit()
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(save_dir=saves)
+    with TestClient(app) as c:
+        api = Client(c)
+        base = f"/api/saves/{path.name.removesuffix('.tst.sqlite')}"
+        answer_events(path, loaded)
+        region = next(r for r in api.get(f"{base}/finserv")["bank"]["regions"] if r["region"] == NA)
+        assert region["charter_deposits_cents"] is None or region["charter_deposits_cents"] > 0
+        got = api.get(f"{base}/runway")
+        (unit,) = got["units"]
+        assert unit["kind"] == "bank" and unit["share"] == 1.0 and unit["dividend_cents"] > 0
+        assert got["loan_max_cents"] > 0 and got["warned_months"] == []
+        ask = {"kind": "bank", "id": 1, "amount_cents": 1_000_000_000}
+        cash = api.post(f"{base}/runway/dividend", ask)["runway"]["cash_cents"]
+        assert cash == got["cash_cents"] + 1_000_000_000
+        sold = api.post(f"{base}/runway/bank-stake", {"bank_id": 1, "stake": 0.25})
+        assert sold["runway"]["units"][0]["share"] == 0.75
+        offer = next(
+            o for o in api.get(f"{base}/finance/loans")["offers"] if o["instrument"] == "unit_loan"
+        )
+        assert offer["eligible"] and offer["max_cents"] == sold["runway"]["loan_max_cents"]
+        api.post(f"{base}/runway/sell", {"kind": "insurer", "id": 5}, 400)
+        out = api.post(f"{base}/runway/sell", {"kind": "bank", "id": 1})
+        assert out["runway"]["units"] == [] and out["runway"]["cash_cents"] > cash

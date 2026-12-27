@@ -384,6 +384,21 @@ templates:
   founder_removed:
     title: "The board has removed you as CEO"
     body: "{votes} of {seats} directors voted to remove you. The game is over; your save stays open to look back on."
+  runway_warning: # M78 (72.5)
+    title: "Under {months} months of cash, beside a profitable business"
+    body: "You have {left}, while {unit} makes {profit} a month. Its profit does not pay your bills by itself. In Finance you can bring up a dividend, sell a stake in it, borrow against it or sell it; or cut your own costs."
+  runway_last: # M78 (72.5)
+    title: "Last warning: under {months} month of cash"
+    body: "You have {left}. Three month ends below zero mean bankruptcy, although {unit} makes {profit} a month. Act this month in Finance: a dividend, a stake sale, a loan against it or its sale."
+  unit_dividend: # M78 (72.5)
+    title: "{amount_cents} came up to you"
+    body: "{unit} paid you a dividend of {amount_cents}.{approval}"
+  bank_stake_sold: # M78 (72.5)
+    title: "Sold {pct} of a bank for {price_cents}"
+    body: "Outside holders now own {pct} more of it. {unit} stays under your control, and they take their share of every dividend."
+  unit_sold: # M78 (72.5)
+    title: "Sold for {price_cents}"
+    body: "{unit} is sold, with its books, customers and people. The price is in your account, after any loan secured on it."
   insolvent:
     title: "Insolvent: {needed_cents} needed"
     body: "Cash is {cash_cents} after this month's costs. You need {needed_cents} to get back to zero. Three months in a row below zero means bankruptcy; this is month {month}."

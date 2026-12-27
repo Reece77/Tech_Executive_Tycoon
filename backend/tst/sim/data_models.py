@@ -2076,8 +2076,8 @@ class InvestorFirm(_Frozen):
         return ym_to_turn(*self.founded) <= turn
 
 
-type Instrument = Literal["venture_debt", "bank_loan"]
-INSTRUMENTS: tuple[Instrument, ...] = ("venture_debt", "bank_loan")
+type Instrument = Literal["venture_debt", "bank_loan", "unit_loan"]  # M78: unit_loan (72.5)
+INSTRUMENTS: tuple[Instrument, ...] = ("venture_debt", "bank_loan", "unit_loan")
 
 
 class Lender(_Frozen):
@@ -2331,6 +2331,11 @@ INBOX_TEMPLATE_KEYS = (
     "poach_accepted",  # M5: the employee took the rival's offer (15.6)
     "poach_declined",  # M5: the employee stayed (15.6)
     "insolvent",
+    "runway_warning",  # M78 (72.5): short of cash beside a profitable unit
+    "runway_last",
+    "unit_dividend",
+    "bank_stake_sold",
+    "unit_sold",
     "bridge_offered",
     "bridge_lapsed",
     "bridge_funded",

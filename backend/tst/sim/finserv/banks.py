@@ -60,7 +60,14 @@ from tst.sim.finserv.data import FIRST_YEAR, LAST_YEAR, MONTHS, PCT, file, year_
 from tst.sim.finserv.models import Bank, BankMonth, RunRecord, SecurityLot, StressResult
 from tst.sim.fx.rates import policy_rate
 from tst.sim.geo.models import RegionalSegment
-from tst.sim.ledger import CASH, DISPOSAL, LedgerEntry, ledger_line
+from tst.sim.ledger import (
+    CASH,
+    COMMON_EQUITY,
+    DISPOSAL,
+    LedgerEntry,
+    LedgerLine,
+    ledger_line,
+)
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.products.models import SELLING, ProductSegment
 from tst.sim.rivals.models import stream_key
@@ -425,7 +432,8 @@ def chartered_month(
     if turn_to_ym(turn)[1] == MONTHS:
         bank, div = december_dividend(state, bank, balance, data)
         if div:
-            post("Dividend from the bank", (CASH, div), (RESERVES, -div))
+            lines = dividend_lines(bank, div)
+            post("Dividend from the bank", *((x.account, x.amount) for x in lines))
         bank = replace(bank, year_profit_cents=0)
     record = BankMonth(
         turn=turn,
@@ -452,6 +460,18 @@ def _inbox(state: GameState, bank: Bank, template: str, data: GameData, **params
     return inbox_item(
         state.turn, bank.company_id, template, region=data.region(bank.region).label, **params
     )
+
+
+def dividend_lines(bank: Bank, amount: int) -> tuple[LedgerLine, ...]:
+    """What a bank pays its owners: its company's part in cash; outside holders' part (M78, 72.5)
+    leaves the group as a distribution."""
+    mine = times(amount, Fraction(BP_DENOMINATOR - bank.minority_bp, BP_DENOMINATOR))
+    lines = (
+        ledger_line(CASH, mine),
+        ledger_line(COMMON_EQUITY, amount - mine),
+        ledger_line(RESERVES, -amount),
+    )
+    return tuple(x for x in lines if x.amount)
 
 
 def december_dividend(
@@ -671,6 +691,19 @@ def _failed(
     return bank, [*entries, *fail_entries], [*logs, *fail_logs], None
 
 
+def emptied(bank: Bank, status: str) -> Bank:
+    """A bank its company no longer runs (`failed` or `sold`), its books gone."""
+    return replace(
+        bank,
+        status=status,
+        consumer_deposits_cents=0,
+        business_deposits_cents=0,
+        loans=(),
+        securities=(),
+        reserves_cents=0,
+    )
+
+
 def fail(
     state: GameState, bank: Bank, data: GameData
 ) -> tuple[Bank, list[LedgerEntry], list[LogItem]]:
@@ -683,15 +716,7 @@ def fail(
         (DISPOSAL, bank.assets_cents - bank.deposits_cents),
     ]
     e = _entry(state, bank, "Bank failed: taken by its regulator", *lines)
-    gone = replace(
-        bank,
-        status="failed",
-        consumer_deposits_cents=0,
-        business_deposits_cents=0,
-        loans=(),
-        securities=(),
-        reserves_cents=0,
-    )
+    gone = emptied(bank, "failed")
     return gone, [e] if e else [], [_inbox(state, bank, "bank_failed", data)]
 
 

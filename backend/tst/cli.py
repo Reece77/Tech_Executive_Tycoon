@@ -2327,7 +2327,9 @@ def macro_command(save: SaveOpt) -> None:
 @app.command()
 def loan(
     save: SaveOpt,
-    type: Annotated[str, typer.Option("--type", help="venture_debt|bank_loan")] = "venture_debt",
+    type: Annotated[
+        str, typer.Option("--type", help="venture_debt|bank_loan|unit_loan")
+    ] = "venture_debt",
     amount: Annotated[str | None, typer.Option(help="Dollars; omit to see the terms")] = None,
 ) -> None:
     """Show loans and what lenders offer, or sign one: `--type venture_debt --amount 2000000`
@@ -2341,8 +2343,8 @@ def loan(
         with repository.open_session(path) as session:
             state = repository.load_state(session)
     with repository.open_session(path) as session:
-        cash = company_cash(repository.ledger_balances(session), state.player.id)
-    out = capital_views.loans_out(state, cash, data)
+        balances = repository.ledger_balances(session)
+    out = capital_views.loans_out(state, balances, data)
     for x in out.loans:
         typer.echo(
             f"  loan {x.id}: {x.instrument_label} from {x.lender}, "

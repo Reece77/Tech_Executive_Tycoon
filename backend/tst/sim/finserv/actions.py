@@ -337,7 +337,9 @@ def bank_capital(
         turn=state.turn,
         entity_id=company,
         memo="Capital into the bank" if amount > 0 else "Capital from the bank",
-        lines=(ledger_line(banks.RESERVES, amount), ledger_line(CASH, -amount)),
+        lines=(ledger_line(banks.RESERVES, amount), ledger_line(CASH, -amount))
+        if amount > 0
+        else banks.dividend_lines(bank, -amount),
     )
     return Outcome(with_bank(state, new), (e,))
 

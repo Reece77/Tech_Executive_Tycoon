@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Final
 
-from simcore.kernel.money import BP_DENOMINATOR, Cents, format_money
+from simcore.kernel.money import BP_DENOMINATOR, Cents, format_money, times
 
 from tst.sim.calendar import turn_to_ym
 from tst.sim.data_models import Balance, GameData, Instrument, Lender
@@ -47,6 +47,7 @@ CALLED_TEMPLATE: Final = "lender_loan_called"
 INSTRUMENT_LABELS: Final[dict[Instrument, str]] = {
     "venture_debt": "Venture debt",
     "bank_loan": "Bank loan",
+    "unit_loan": "Loan against your businesses",  # M78 (72.5)
 }
 
 
@@ -123,10 +124,16 @@ def arr_now(state: GameState, company_id: int) -> Cents:
 
 
 def capacity_cents(
-    state: GameState, company_id: int, instrument: Instrument, balance: Balance
+    state: GameState,
+    company_id: int,
+    instrument: Instrument,
+    balance: Balance,
+    units_cents: Cents = 0,
 ) -> Cents:
     """How much more the instrument can lend now: venture debt up to 30% of the round it
-    follows (less what was borrowed against it); a bank up to 1 x ARR (less what is owed)."""
+    follows (less what was borrowed against it); a bank up to 1 x ARR (less what is owed); a unit
+    loan (M78, 72.5) up to `scaleview.runway.loan.advance` x `units_cents`, the value of the banks
+    and subsidiaries it is secured on (`scaleview.units.loan_base_cents`), less what is owed."""
     loans = [x for x in state.company_loans(company_id) if x.instrument == instrument]
     if instrument == "venture_debt":
         rnd = venture_round(state, company_id, balance)
@@ -135,18 +142,29 @@ def capacity_cents(
         limit = rnd.amount_cents * balance.debt.venture.max_of_round_bp // BP_DENOMINATOR
         used = sum(x.principal_cents for x in loans if x.round_id == rnd.id)
         return max(0, limit - used)
+    if instrument == "unit_loan":
+        most = times(units_cents, balance.scaleview.runway.loan.advance)
+        return max(0, most - sum(x.balance_cents for x in loans if x.active))
     limit = arr_now(state, company_id) * balance.debt.bank.max_of_arr_bp // BP_DENOMINATOR
     return max(0, limit - sum(x.balance_cents for x in loans if x.active))
 
 
 def gate_problem(
-    state: GameState, company_id: int, instrument: Instrument, balance: Balance, data: GameData
+    state: GameState,
+    company_id: int,
+    instrument: Instrument,
+    balance: Balance,
+    data: GameData,
+    units_cents: Cents = 0,
 ) -> str | None:
     """Why the instrument is not offered now (20.3), or None."""
     if instrument == "venture_debt":
         if venture_round(state, company_id, balance) is None:
             months = balance.debt.venture.window_turns
             return f"venture debt follows a priced round, within {months} months of it closing"
+    elif instrument == "unit_loan":
+        if units_cents <= 0:
+            return "you own no bank or subsidiary to borrow against"
     else:
         bb = balance.debt.bank
         company = state.company(company_id)
@@ -157,7 +175,7 @@ def gate_problem(
             return f"a bank wants an operating profit in each of the last {bb.profit_months} months"
     if lender_for(instrument, turn_to_ym(state.turn)[0], data) is None:
         return "no lender offers it this year"
-    if capacity_cents(state, company_id, instrument, balance) < balance.debt.min_cents:
+    if capacity_cents(state, company_id, instrument, balance, units_cents) < balance.debt.min_cents:
         return "the limit is already borrowed"
     return None
 
@@ -169,11 +187,12 @@ def amount_problem(
     amount_cents: Cents,
     balance: Balance,
     data: GameData,
+    units_cents: Cents = 0,
 ) -> str | None:
-    problem = gate_problem(state, company_id, instrument, balance, data)
+    problem = gate_problem(state, company_id, instrument, balance, data, units_cents)
     if problem is not None:
         return problem
-    most = capacity_cents(state, company_id, instrument, balance)
+    most = capacity_cents(state, company_id, instrument, balance, units_cents)
     if not balance.debt.min_cents <= amount_cents <= most:
         return f"the amount must be {format_money(balance.debt.min_cents)} to {format_money(most)}"
     return None
@@ -194,20 +213,27 @@ class LoanTerms:
 
 
 def terms(
-    state: GameState, company_id: int, instrument: Instrument, balance: Balance, data: GameData
+    state: GameState,
+    company_id: int,
+    instrument: Instrument,
+    balance: Balance,
+    data: GameData,
+    units_cents: Cents = 0,
 ) -> LoanTerms:
     venture = instrument == "venture_debt"
-    vb, bb = balance.debt.venture, balance.debt.bank
-    spread = vb.spread_bp if venture else bb.spread_bp
+    vb, bb, ub = balance.debt.venture, balance.debt.bank, balance.scaleview.runway.loan
+    unit = instrument == "unit_loan"
+    spread = vb.spread_bp if venture else ub.spread_bp if unit else bb.spread_bp
+    grace = vb.interest_only_months if venture else ub.interest_only_months if unit else 0
     return LoanTerms(
         instrument=instrument,
         lender=lender_for(instrument, turn_to_ym(state.turn)[0], data),
         rate_bp=rate_bp(base_rate(state, data), spread),
-        term_months=vb.term_months if venture else bb.term_months,
-        interest_only_months=vb.interest_only_months if venture else 0,
-        max_cents=capacity_cents(state, company_id, instrument, balance),
+        term_months=vb.term_months if venture else ub.term_months if unit else bb.term_months,
+        interest_only_months=grace,
+        max_cents=capacity_cents(state, company_id, instrument, balance, units_cents),
         warrant_bp=vb.warrant_bp if venture else 0,
-        problem=gate_problem(state, company_id, instrument, balance, data),
+        problem=gate_problem(state, company_id, instrument, balance, data, units_cents),
     )
 
 
@@ -322,10 +348,22 @@ class Covenant:
         return self.headroom_cents >= 0
 
 
-def covenants(state: GameState, loan: Loan, cash_cents: Cents, balance: Balance) -> list[Covenant]:
+def covenants(
+    state: GameState, loan: Loan, cash_cents: Cents, balance: Balance, units_cents: Cents = 0
+) -> list[Covenant]:
     """Venture debt: cash at least 3 months of last month's burn. Bank loan: the operating
-    result over the last 3 months above zero, and cash at least 10% of the balance (20.3)."""
+    result over the last 3 months above zero, and cash at least 10% of the balance (20.3). Unit
+    loan (M78, 72.5): the loan within `loan.covenant` of its businesses' value."""
     company = state.company(loan.company_id)
+    if loan.instrument == "unit_loan":
+        share = balance.scaleview.runway.loan.covenant
+        return [
+            Covenant(
+                f"{share:.0%} of your businesses' value covers the loan",
+                times(units_cents, share),
+                loan.balance_cents,
+            )
+        ]
     if loan.instrument == "venture_debt":
         vb = balance.debt.venture
         burn = company.burn_history[-1] if company.burn_history else 0
@@ -417,11 +455,19 @@ def debt_month(
                     )
                 )
     bb = balance.debt.breach
+    base: dict[int, Cents] = {}
     for loan in state.loans:
         if not loan.active or not tested(loan, state.turn, balance):
             continue
         cash = account_balance(balances, loan.company_id, CASH) - paid.get(loan.company_id, 0)
-        broken = [c for c in covenants(state, loan, cash, balance) if not c.holds]
+        if loan.instrument == "unit_loan" and loan.company_id not in base:
+            from tst.sim.scaleview.units import loan_base_cents, units
+
+            base[loan.company_id] = loan_base_cents(
+                units(state, loan.company_id, balances, balance, data)
+            )
+        worth = base.get(loan.company_id, 0)
+        broken = [c for c in covenants(state, loan, cash, balance, worth) if not c.holds]
         if not broken:
             continue
         name = lender_name(loan, data)

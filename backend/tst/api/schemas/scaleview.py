@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from tst.api.schemas.people import EnergyOut
+
 
 class ScalePreviewIn(BaseModel):
     """A capital-heavy order as its screen has it; each kind reads its own fields."""
@@ -95,3 +97,62 @@ class ScalePreviewOut(BaseModel):
     credit_cents: int = Field(description="What lenders would add now")
     assumptions: list[str]
     smaller: list[SmallerWayOut]
+
+
+class UnitOut(BaseModel):
+    """A bank, insurer or subsidiary the company owns, and what it can do for its owner now
+    (72.5)."""
+
+    kind: Literal["bank", "insurer", "subsidiary"]
+    id: int
+    name: str
+    profitable: bool
+    month_profit_cents: int = Field(description="Average of its last months")
+    public_value_cents: int = Field(
+        description="What the whole of it is worth from public numbers: a bank's books and profit, "
+        "a subsidiary's displayed value range (28.1)"
+    )
+    share: float = Field(description="The part you hold, 0-1")
+    dividend_cents: int = Field(description="The most that comes to you now")
+    dividend_paid_cents: int = Field(description="What it pays all its owners for that")
+    dividend_approval: str | None = Field(description="The regulator's approval it takes, if any")
+    dividend_problem: str | None
+    stake_max: float = Field(description="The most more of it you can sell and keep control, 0-1")
+    stake_price_cents: int = Field(description="What that would bring")
+    stake_problem: str | None
+    sale_cents: int = Field(description="What selling all you hold brings, before a unit loan")
+    sale_problem: str | None
+
+
+class RunwayOut(BaseModel):
+    """The company's runway beside the businesses it owns, and its options."""
+
+    cash_cents: int
+    months: float | None = Field(description="Months of cash at today's burn; none: not burning")
+    warned_months: list[int] = Field(description="Warnings standing, by their months")
+    units: list[UnitOut]
+    loan_max_cents: int = Field(description="What a loan against them would add now")
+    loan_problem: str | None
+    energy: int = Field(description="Founder energy each option takes")
+
+
+class UnitDividendIn(BaseModel):
+    kind: Literal["bank", "insurer", "subsidiary"]
+    id: int
+    amount_cents: int = Field(gt=0, description="What the unit pays all its owners")
+
+
+class BankStakeIn(BaseModel):
+    bank_id: int
+    stake: float = Field(gt=0, lt=1)
+
+
+class SellUnitIn(BaseModel):
+    kind: Literal["bank", "insurer", "subsidiary"]
+    id: int
+
+
+class RunwayActionOut(BaseModel):
+    runway: RunwayOut
+    energy: EnergyOut
+    unread_inbox: int

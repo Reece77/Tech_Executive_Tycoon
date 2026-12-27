@@ -10,7 +10,8 @@ with nothing flagged. Each alert here is a fact the player can see, keyed so the
 - `idle_facility:<facility>`: a data centre, fab or plant, live, that ran nothing last month;
 - `capital_breach:<bank>`: a bank's capital ratio under the regulatory minimum;
 - `capital_near:<bank>`: within `holiday.capital_margin` of it (the warning before a breach);
-- `cash_low`: cash under `holiday.cash_months` of this month's projected costs.
+- `cash_low`: cash under `holiday.cash_months` of this month's projected costs;
+- `runway:<months>` (M78, 72.5): warned at that runway beside a profitable bank or subsidiary.
 
 `idle_months` says how long an idle asset has been idle when the state can tell (a network's
 monthly history); a facility's idle run is counted by the stop rules month by month. Pure and
@@ -28,7 +29,13 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.state import GameState
 
 type AlertKind = Literal[
-    "unstaffed", "idle_network", "idle_facility", "capital_breach", "capital_near", "cash_low"
+    "unstaffed",
+    "idle_network",
+    "idle_facility",
+    "capital_breach",
+    "capital_near",
+    "cash_low",
+    "runway",  # M78 (72.5)
 ]
 IDLE_KINDS: frozenset[str] = frozenset({"idle_network", "idle_facility"})
 SUBSCRIBER_EPS = 0.5  # tunable-exempt: fewer than half a subscriber is none
@@ -194,12 +201,27 @@ def _cash(state: GameState, cid: int, cash: Cents, balance: Balance, data: GameD
     ]
 
 
+def _runway(state: GameState, cid: int) -> list[Alert]:
+    """M78 (72.5): the runway warnings given and still standing."""
+    return [
+        Alert(
+            f"runway:{w.months}",
+            "runway",
+            f"Warned at {w.months} month{'s' if w.months != 1 else ''} of cash beside a profitable "
+            "business: bring up a dividend, sell a stake, borrow against it or sell it.",
+            "finance",
+        )
+        for w in state.scale.warned(cid)
+    ]
+
+
 def alerts(state: GameState, cash: Cents, balance: Balance, data: GameData) -> tuple[Alert, ...]:
     """Every current alert of the player's, in a fixed order (capital and cash first)."""
     cid = state.player.id
     return (
         *_banks(state, cid, balance, data),
         *_cash(state, cid, cash, balance, data),
+        *_runway(state, cid),
         *_unstaffed(state, cid),
         *_idle_networks(state, cid, data),
         *_idle_facilities(state, cid, balance, data),

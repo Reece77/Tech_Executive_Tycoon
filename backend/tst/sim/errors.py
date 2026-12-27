@@ -434,6 +434,13 @@ class ScalePreviewError(SimError):
     code = "scale_preview"
 
 
+class ScaleRuleError(SimError):
+    """A dividend, stake or sale of a bank or subsidiary the rules do not allow (M78, formulas.md
+    72.5)."""
+
+    code = "scale_rule"
+
+
 class NegotiationRuleError(SimError):
     """A negotiation step the rules do not allow (M47, formulas.md 58). The message never names
     a reservation, aspiration, patience, priority or draw (58.6)."""

@@ -39,6 +39,7 @@ from tst.sim.fx import hedges, rates
 from tst.sim.fx.cfo import foreign_share
 from tst.sim.fx.config import INDEX_SCALE
 from tst.sim.products.models import SELLING
+from tst.sim.scaleview.bank import charter_deposits_cents
 from tst.sim.state import GameState
 
 FINTECH = "fintech"
@@ -162,6 +163,9 @@ def _regions(state: GameState, kind: str, b: Balance, d: GameData) -> list[FinRe
                 regulator=name,
                 months=months,
                 strict=regulation.strict(state, r, kind, b, d),
+                charter_deposits_cents=charter_deposits_cents(state, r, b, d)
+                if kind == "bank"
+                else None,
             )
         )
     return out
