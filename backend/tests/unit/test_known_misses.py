@@ -13,6 +13,30 @@ from pathlib import Path
 from tst.balance.known_misses import KNOWN_MISSES, known_miss, verdict
 from tst.balance.report import Row, table
 
+# M73 (sub-task 5): closed, each with a score it was known at before (now a failure)
+M73_CLOSED = {
+    "M50.T2.rounds": 0.7333,  # 40.6% fewer rounds an attempt (>= 40%)
+    "M70.T2": 0.066,  # 36% of months (>= 30%)
+    "M26.T2": 0.371,  # 1.83x (>= 1.3x)
+    "M10.T2": 4.035,  # +6.3 founder points (>= 5)
+    "M10d.blitzscale": 0.0765,  # 0.57 staff a year (0.5-1.5)
+    "M51.T1.ev_maker": 1.0,  # 5 of 10 wins (3-8)
+    "E2.morale": 4.05,  # 1.31 points (within 3)
+    "M50b.T2.goal": 2.0,  # 7 of 10 (3-8)
+    "M8.support": 0.0035,  # 1.084x (>= 1.08x)
+    "M27.T1": 0.2711,  # 1.12x (0.85-1.2x)
+    "M13b.T5": -6.0,  # 7 of 10 seeds (>= 7)
+    "M11.T2": 0.0021,  # 1.123x net (>= 1.10x)
+    "M54.T5": 0.02215,  # a 15.1% cut (>= 15%)
+}
+
+
+def test_m73_closed_rows_fail_again() -> None:
+    from tst.balance.known_misses import Reading
+
+    for target, score in M73_CLOSED.items():
+        assert verdict(Reading(target, False, score)) == "fail", target
+
 
 def _ai(gap: float) -> Row:
     """30.7 V3's AI arm: integrator_ai's margin gap over ai_regions, +3 to +10 points."""
@@ -45,7 +69,7 @@ def test_the_list_after_m46() -> None:
         # M67 (sub-task 6): met on branch nightly 48716107256 and weekly 48716110469
         "M13b.T1",  # 8/10 seeds
         "M13b.stage3",  # 10/10 seeds reach stage 3
-        # M13b.T5: 7/10 seeds; reopened by M71r-A at 6 (test_m71r_a_rows)
+        # M13b.T5: 7/10 seeds; reopened by M71r-A at 6, closed by M73 (M73_CLOSED)
         "V4.T1.3",  # 0.99-1.03x
         "V3.margin",  # in its band
         "M31.T3",  # 6.7% of revenue
@@ -65,6 +89,8 @@ def test_the_list_after_m46() -> None:
         "M21.T3",  # 12.4% at 80% use on seed 3
         # M24.T3: closed by M68 (blitzscale 6 of 10), reopened by M71 (test_m71_rows)
         "M46.listed_capital",  # a 7.0% lift
+        # M73 (sub-task 5): met on seeds 1-10 (docs/tasks/M73-v8-balance-pass-two.md)
+        *M73_CLOSED,
     ):
         assert known_miss(closed) is None
 
@@ -163,12 +189,10 @@ def test_m43a_misses_are_known_to_m57_within_their_bounds() -> None:
 
 
 def test_m57_rows() -> None:
-    """M57: M54.T5 known while the median cut is at least 14% (24-month forwards; M67r-A: at
-    its 12.785% reading), M52's economy while 2100 revenue is at least about 333x below int64."""
+    """M57: M52's economy while 2100 revenue is at least about 333x below int64 (closed by M67);
+    M54.T5 carried from M57 to M73, which closed it (M73_CLOSED)."""
     from tst.balance.known_misses import Reading
 
-    assert verdict(Reading("M54.T5", False, 0.02215)) == "known"  # M67r-A's reading
-    assert verdict(Reading("M54.T5", False, 0.0222)) == "fail"
     # M67: closed by the beyond-2070 goods rule (scores 0.60-0.67, weekly 48716110469)
     assert verdict(Reading("M52.economy_2100", True, 0.67)) == "ok"
     assert verdict(Reading("M52.economy_2100", False, 1.1)) == "fail"
@@ -218,7 +242,6 @@ def test_m61_carried_rows() -> None:
         "V5.T1.ev_integrator": (0.355, "v8"),  # M71r-A (R12-45): M68's 0.80x (M61: 0.705x)
         # M67 (Reece, 2026-12-11): main's worst printed shard, 0.88x (M61: 0.896x)
         "V5.T1.space_and_defence": (0.275, "v8"),
-        "M50.T2.rounds": (0.7334, "v8"),  # M67r-A: a 33.3% rise (M61: 7.4%, 0.474)
     }
     for target, (bound, owner) in bounds.items():
         assert known_miss(target).owner == owner  # type: ignore[union-attr]
@@ -335,7 +358,7 @@ def test_m67r_b_rows() -> None:
     from tst.balance.known_misses import Reading
 
     for target, bound in (
-        ("M50.T2.failures", 2.0),  # M67r-A: 0x (M57: 0.276x, 1.724) against >= 2x
+        ("M50.T2.failures", 1.707),  # M73: 0.294x (M67r-A: 0x, 2.0) against >= 2x
     ):
         assert known_miss(target).owner == "v8"  # type: ignore[union-attr]
         assert verdict(Reading(target, False, bound)) == "known"
@@ -352,14 +375,12 @@ def test_m67r_a_rows() -> None:
     from tst.balance.known_misses import Reading
 
     for target, reading, bound in (
-        ("M54.T5", 0.022150003242795285, 0.02216),  # a 12.785% median cut
-        ("M50.T2.rounds", 0.7333333333333333, 0.7334),  # 4/21 against 11/77
-        ("M50.T2.failures", 2.0, 2.0),  # 0/14 against 2/5
+        ("M50.T2.failures", 1.706, 1.707),  # M73's reading, 0.294x (M67r-A's: 0/14 against 2/5)
     ):
         row = known_miss(target)
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
         assert verdict(Reading(target, False, reading)) == "known", target
-        assert reading <= bound < reading + 0.0001, target
+        assert reading <= bound < reading + 0.0011, target
     assert verdict(Reading("M13b.stage3", False, -6.0)) == "fail"  # M67: closed (10 of 10)
     # M68: closed by its keys (germanium 6 of 10; 10.9% median IRR; 12.4% at 80% use)
     assert verdict(Reading("M17.T5", False, 1.0)) == "fail"
@@ -375,7 +396,6 @@ def test_m67_rows() -> None:
 
     for target, reading, bound in (
         ("V4.T2", 5.0, 5.0),  # M71r-A (R12-45): litho_bet 5 of 10, M68's reading (M67: 6)
-        ("M51.T1.ev_maker", 1.0, 1.0),  # the sensible script 9 of 10 (main 9)
     ):
         row = known_miss(target)
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
@@ -403,40 +423,15 @@ def test_m72_rows() -> None:
     from tst.balance.known_misses import Reading
 
     for target, bound in (
-        ("M50b.T2.goal", 2.0),  # Survive the bust won 10 of 10 (3-8)
         ("M50c.T1.rivals_2000", 1.471),  # 2.771x (0.7-1.3x)
         ("M50c.T1.rivals_2008", 0.113),  # 1.413x (0.7-1.3x)
         ("M50c.T3", 6.0),  # 0 of 10 listers fail (>= 6), as main
-        ("M70.T2", 0.066),  # 23% of 47 months (>= 30%)
-        ("M26.T2", 0.371),  # known founders' survival 0.93x blind (>= 1.3x)
-        ("M8.support", 0.0035),  # support seats 1.0765x (>= 1.08x)
-        ("M11.T2", 0.0021),  # research / steady net ARR 1.0979x (>= 1.10x)
-        ("M27.T1", 0.2711),  # M71r-A's row at M72's 1.4710x (0.85-1.2x; Reece, 2026-12-21)
     ):
         row = known_miss(target)
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
         assert verdict(Reading(target, False, bound)) == "known", target
         assert verdict(Reading(target, False, bound + 0.001)) == "fail", target
         assert verdict(Reading(target, False, inf)) == "fail", target
-
-
-def test_m71r_a_rows() -> None:
-    """Review 12 ruling 1: M13b.T5, red on main since M68 with no row, bounded at its reading
-    (6 of 10 on the branch and on main); E2's event morale at the branch's worst seed (seed
-    variance: 1 of 30 seeds out on main and on the branch); M27 40.10 T1 at its reading (1.228x,
-    inside main's 1.356x; M72 moved its bound to 1.471x, test_m72_rows); M10 T2 is read as a
-    row and was met on M71r-A's branch, with no known miss (M71's P20 fix then gave it one:
-    test_m71_rows)."""
-    from tst.balance.known_misses import Reading
-
-    assert known_miss("M13b.T5").owner == "v8"  # type: ignore[union-attr]
-    assert verdict(Reading("M13b.T5", False, -6.0)) == "known"
-    assert verdict(Reading("M13b.T5", False, -5.0)) == "fail"
-    assert verdict(Reading("E2.morale", False, 4.05)) == "known"  # seed variance, rule 4
-    assert verdict(Reading("E2.morale", False, 4.06)) == "fail"
-    assert known_miss("M27.T1").owner == "v8"  # type: ignore[union-attr]
-    assert verdict(Reading("M27.T1", False, 0.0277)) == "known"  # M72 moved the bound: below
-    # M71 (P20, Reece 2026-12-20) gave M10 T2 a row at its reading once merged: test_m71_rows
 
 
 def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:
@@ -454,14 +449,12 @@ def test_every_ci_job_running_the_check_tests_fetches_the_tags() -> None:
 
 def test_m71_rows() -> None:
     """M71 (Reece, 2026-12-20): P20's fix (no private round or SAFE once listed) took away the
-    scripts' post-IPO down rounds; M24.T3 reopened, M10.T2 and M10d.blitzscale new, owned by v8
-    and bounded at M71's readings."""
+    scripts' post-IPO down rounds; M24.T3 reopened, owned by v8 and bounded at M71's
+    reading; M10.T2 and M10d.blitzscale, new then, closed by M73 (M73_CLOSED)."""
     from tst.balance.known_misses import Reading
 
     for target, reading, bound in (
         ("M24.T3", 5.0, 5.0),  # blitzscale 1 of 10 (main 6)
-        ("M10.T2", 4.035, 4.035),  # debt saves +0.965 points with M71r-A (main +5.4)
-        ("M10d.blitzscale", 0.5 - 0.4235294117647059, 0.0765),  # 0.42 a year (main 0.55)
     ):
         row = known_miss(target)
         assert row is not None and row.owner == "v8" and row.worse_than == bound, target
