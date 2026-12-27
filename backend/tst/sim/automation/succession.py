@@ -182,6 +182,18 @@ def vacancies(state: GameState, b: Balance) -> tuple[Vacancy, ...]:
     return tuple(sorted(out, key=lambda v: _order(b, v.company_id, v.area)))
 
 
+def unowned_text(state: GameState, open_now: Iterable[Vacancy], b: Balance) -> str:
+    """One line for every area without an owner: what they are and who left."""
+    rows = list(open_now)
+    areas = joined(label(state, v.company_id, v.area, b) for v in rows)
+    names = joined(dict.fromkeys(v.name for v in rows))
+    one = len(rows) == 1
+    return (
+        f"{areas} {'has' if one else 'have'} no owner since {names} left: "
+        f"give {'it' if one else 'them'} to someone, or switch {'it' if one else 'them'} off."
+    )
+
+
 # --- Handing over (70.1, 70.2) ------------------------------------------------------------------
 
 
@@ -271,6 +283,7 @@ def hand_over(state: GameState, b: Balance, data: GameData) -> tuple[GameState, 
                 player,
                 "area_returned",
                 link_kind="automation",
+                link_id=left,  # Needs you keeps the item while an area of theirs is vacant
                 name=full_name(state, left),
                 areas=joined(areas),
                 have="has" if len(areas) == 1 else "have",

@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from simcore.kernel.money import Cents
 
 from tst.sim.alerts import alerts
+from tst.sim.automation.succession import WHY, label, unowned_text, vacancies
 from tst.sim.calendar import MONTHS_PER_YEAR as MONTHS
 from tst.sim.coo import Issue, briefing
 from tst.sim.data_models import Balance, GameData
@@ -62,6 +63,19 @@ def _from_issue(issue: Issue) -> Item:
     return Item(issue.key, issue.text, issue.link_kind, issue.link_id)
 
 
+def stalled_items(state: GameState, balance: Balance) -> list[Item]:
+    """M76 (70.2): owned areas that do nothing, in one line."""
+    stalls = [
+        x for x in state.succession.stalls if state.area_owner(x.company_id, x.area) is not None
+    ]
+    if not stalls:
+        return []
+    why = "; ".join(
+        f"{label(state, x.company_id, x.area, balance)} has {WHY[x.reason]}" for x in stalls
+    )
+    return [Item("automation_stalled", f"Nothing is happening: {why}.", "automation")]
+
+
 def automation_items(state: GameState, balance: Balance) -> list[Item]:
     """Areas whose owner ran out of time or budget last month, else areas the team could run
     (40.3, 40.8): at most one line each."""
@@ -89,7 +103,9 @@ def automation_items(state: GameState, balance: Balance) -> list[Item]:
     open_areas = [
         a
         for a in owners.area_keys(balance)
-        if state.area_owner(cid, a) is None and owners.eligible_people(state, cid, a, balance)
+        if state.area_owner(cid, a) is None
+        and state.succession.vacancy(cid, a) is None  # M76: said by "no_owner"
+        and owners.eligible_people(state, cid, a, balance)
     ]
     if not open_areas:
         return []
@@ -311,10 +327,16 @@ def what_next(
         for a in alerts(state, cash, balance, data)
         if a.kind != "idle_network" or (a.idle_months or 0) >= balance.holiday.idle_months
     ]
+    vacant = vacancies(state, balance)  # M76 (70.2): one line for them all, at the first's place
     for a in found:
+        if a.kind == "no_owner":
+            if all(i.key != "no_owner" for i in items):
+                items.append(Item(a.kind, unowned_text(state, vacant, balance), a.link_kind))
+            continue
         items.append(Item(a.kind, a.text, a.link_kind, a.link_id, a.link_key))
     rotting = {a.link_id for a in found if a.kind == "unstaffed"}
     capital = any(a.kind in ("capital_breach", "capital_near") for a in found)
+    items += stalled_items(state, balance)  # M76 (70.2)
     for p in state.pending_proposals(cid):
         items.append(Item("proposal", f"A proposal waits for your answer: {p.text}", "org"))
     for pitch in state.pending_pitches(cid):

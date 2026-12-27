@@ -1,7 +1,8 @@
 """The monthly digest (docs/formulas.md 40.4).
 
-At month end each company with at least one automated area gets one inbox item of kind
-`digest`: for each area, the owner, what they did (a count and up to three lines), money
+At month end each company with at least one automated area (M76, 70.2: or one left without an
+owner) gets one inbox item of kind `digest`: first a line for each area that ran with no
+owner, then for each area, the owner, what they did (a count and up to three lines), money
 committed against the limit, visible mistakes, proposals waiting, the area's KPIs against last
 month and any target, and "no time" or "over budget" notes; then up to three "worth your
 attention" lines across areas. The opening paragraph is a template the LLM may reword from
@@ -14,7 +15,7 @@ from dataclasses import dataclass, replace
 
 from simcore.kernel.money import format_money
 
-from tst.sim.automation import owners
+from tst.sim.automation import owners, succession
 from tst.sim.automation.kpis import LABELS, MONEY, kpi_target
 from tst.sim.automation.models import AreaDecision, AreaOwner
 from tst.sim.calendar import format_turn
@@ -63,6 +64,7 @@ class Digest:
     areas: tuple[AreaLine, ...]
     attention: tuple[str, ...]
     quarter_reports: bool
+    unowned: tuple[str, ...] = ()  # M76 (70.2): the areas that ran with no owner, said first
 
 
 def owner_name(state: GameState, person_id: int, data: GameData) -> str:
@@ -108,7 +110,8 @@ def build(state: GameState, turn: int, b: Balance, data: GameData) -> Digest | N
 
     company = state.player.id
     groups = [c for c in scope.companies(state) if state.owners_of(c)]
-    if not groups:
+    unowned = _unowned(state, turn, b)
+    if not groups and not unowned:
         return None
     pending = {p.id for p in state.pending_proposals(company)} | {
         p.id for p in state.pending_pitches(company)
@@ -129,6 +132,8 @@ def build(state: GameState, turn: int, b: Balance, data: GameData) -> Digest | N
         f"Your team ran {len(areas)} area{'s' if len(areas) != 1 else ''} this month and "
         f"made {did} decision{'s' if did != 1 else ''}"
         + (f"; {asks} proposal{'s' if asks != 1 else ''} wait for you." if asks else ".")
+        if areas
+        else "Nobody ran anything for you this month."
     )
     return Digest(
         turn=turn,
@@ -137,7 +142,22 @@ def build(state: GameState, turn: int, b: Balance, data: GameData) -> Digest | N
         areas=tuple(areas),
         attention=tuple(text for _, text in attention[:n]),
         quarter_reports=turn % QUARTER == QUARTER - 1,
+        unowned=unowned,
     )
+
+
+def _unowned(state: GameState, turn: int, b: Balance) -> tuple[str, ...]:
+    """A line for each area without an owner in month `turn` (70.2)."""
+    out = []
+    for v in state.succession.vacancies:
+        if v.since_turn > turn:
+            continue
+        name = succession.label(state, v.company_id, v.area, b)
+        if v.since_turn == turn:
+            out.append(f"{name} has no owner: {v.name} left this month with no deputy.")
+        else:
+            out.append(f"{name} ran with no owner: {v.name} left in {format_turn(v.since_turn)}.")
+    return tuple(out)
 
 
 def _area(
@@ -220,7 +240,8 @@ def _kpis(
 
 def body_text(d: Digest) -> str:
     """The digest's text: the opening paragraph, then each area and the attention lines."""
-    parts = [d.opening]
+    parts = ["\n".join(d.unowned)] if d.unowned else []
+    parts.append(d.opening)
     if d.attention:
         parts.append("Worth your attention:\n" + "\n".join(f"- {a}" for a in d.attention))
     for a in d.areas:
@@ -240,7 +261,7 @@ def body_text(d: Digest) -> str:
 
 def facts(d: Digest) -> list[str]:
     """The engine facts the LLM may write the opening from (16.8; never a hidden value)."""
-    out = [d.opening, *d.attention]
+    out = [d.opening, *d.unowned, *d.attention]
     for a in d.areas:
         out.append(f"{a.label}: {a.owner} made {a.did} decisions")
         out += list(a.lines) + [f"Misstep: {m}" for m in a.mistakes]

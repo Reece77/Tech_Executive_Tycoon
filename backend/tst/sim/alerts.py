@@ -10,6 +10,7 @@ with nothing flagged. Each alert here is a fact the player can see, keyed so the
 - `idle_facility:<facility>`: a data centre, fab or plant, live, that ran nothing last month;
 - `capital_breach:<bank>`: a bank's capital ratio under the regulatory minimum;
 - `capital_near:<bank>`: within `holiday.capital_margin` of it (the warning before a breach);
+- `no_owner:<person>:<month>` (M76, 70.2): areas left without an owner when that person left;
 - `cash_low`: cash under `holiday.cash_months` of this month's projected costs.
 
 `idle_months` says how long an idle asset has been idle when the state can tell (a network's
@@ -24,11 +25,18 @@ from typing import Literal
 
 from simcore.kernel.money import Cents, times
 
+from tst.sim.automation.models import Vacancy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.state import GameState
 
 type AlertKind = Literal[
-    "unstaffed", "idle_network", "idle_facility", "capital_breach", "capital_near", "cash_low"
+    "unstaffed",
+    "idle_network",
+    "idle_facility",
+    "capital_breach",
+    "capital_near",
+    "cash_low",
+    "no_owner",  # M76 (70.2)
 ]
 IDLE_KINDS: frozenset[str] = frozenset({"idle_network", "idle_facility"})
 SUBSCRIBER_EPS = 0.5  # tunable-exempt: fewer than half a subscriber is none
@@ -39,7 +47,7 @@ class Alert:
     key: str
     kind: AlertKind
     text: str
-    link_kind: str  # a What next link kind: "product", "screen", "finance"
+    link_kind: str  # a What next link kind: "product", "screen", "finance", "automation"
     link_id: int | None = None
     link_key: str | None = None  # a systems key for "screen"
     idle_months: int | None = None  # idle alerts: consecutive idle months, when known
@@ -194,12 +202,31 @@ def _cash(state: GameState, cid: int, cash: Cents, balance: Balance, data: GameD
     ]
 
 
+def _no_owner(state: GameState, balance: Balance) -> list[Alert]:
+    """M76 (70.2): one a leaver a month, for every area of theirs still without an owner."""
+    from tst.sim.automation import succession
+
+    left: dict[tuple[int, int], list[Vacancy]] = {}
+    for v in succession.vacancies(state, balance):
+        left.setdefault((v.since_turn, v.person_id), []).append(v)
+    return [
+        Alert(
+            f"no_owner:{person}:{turn}",
+            "no_owner",
+            succession.unowned_text(state, rows, balance),
+            "automation",
+        )
+        for (turn, person), rows in sorted(left.items())
+    ]
+
+
 def alerts(state: GameState, cash: Cents, balance: Balance, data: GameData) -> tuple[Alert, ...]:
     """Every current alert of the player's, in a fixed order (capital and cash first)."""
     cid = state.player.id
     return (
         *_banks(state, cid, balance, data),
         *_cash(state, cid, cash, balance, data),
+        *_no_owner(state, balance),
         *_unstaffed(state, cid),
         *_idle_networks(state, cid, data),
         *_idle_facilities(state, cid, balance, data),

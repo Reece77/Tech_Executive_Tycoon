@@ -71,7 +71,6 @@ def month(state: GameState) -> TurnResult:
     )
 
 
-@pytest.mark.xfail(strict=True, reason="fixed by M76 sub-task 3")
 def test_an_area_whose_delegate_left_is_said_until_it_has_an_owner() -> None:
     """Symptom 1: What next never covered an area whose delegate had left."""
     out = month(resign(company(), *DELEGATES)).new_state
@@ -83,7 +82,6 @@ def test_an_area_whose_delegate_left_is_said_until_it_has_an_owner() -> None:
             assert label in text, (state.turn, said)
 
 
-@pytest.mark.xfail(strict=True, reason="fixed by M76 sub-task 3")
 def test_the_digest_goes_on_after_the_last_delegate_leaves() -> None:
     """Symptom 2: "Your month" stayed at the last delegated month for years."""
     state = month(resign(company(), *DELEGATES)).new_state
@@ -94,7 +92,6 @@ def test_the_digest_goes_on_after_the_last_delegate_leaves() -> None:
     assert body.startswith("Hiring ran with no owner")
 
 
-@pytest.mark.xfail(strict=True, reason="fixed by M76 sub-task 4")
 def test_a_run_stops_when_an_area_is_left_without_an_owner() -> None:
     """Symptom 3: Holiday and Until needed ran on through automation that had stopped."""
     state = company()
