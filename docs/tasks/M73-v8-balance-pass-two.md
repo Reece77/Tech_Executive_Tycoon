@@ -78,7 +78,7 @@
 4. **Weak scouts misjudge more** (`talent.bias.pa_sd` 40 → 70, `free_from` 18 → 16).
 5. **Missing support staff cost more** (`org.support_shortfall` 0.15 → 0.21).
 6. **Delegated firms** market at 8% of revenue (from 10%) and open a region every 60 months (from 48). Both act only when the player delegates.
-7. **First movers** gain 4 brand points (from 6). **Research** progresses at 0.27 (from 0.3), which also brings `V2.wins` back to 4 of 10.
+7. **First movers** gain 5 brand points (from 6). I first set 4, which read 7 of 10; lowering the research rate then took it to 6, and the branch nightly caught it (52043149729). **Research** progresses at 0.27 (from 0.3), which also brings `V2.wins` back to 4 of 10.
 8. **Startups:** an empty category draws founders 5x faster (from 3x), and startup names no longer run out: a used name returns with a suffix. Running out of names was why some categories stayed empty (`V5.cats`).
 9. **Survive the bust** starts at $95 and $950 a month, not $150 and $1,500. Its and EV maker's `sensible_wins` labels follow their readings (7 and 5).
 10. **Platforms:** an own OS's thin catalogue costs its phones 5 feature points, from 25 (`platforms.catalogue_points`). At 25, `platform_owner`'s phones lost 16–19 points in January 2026 alone. Tipping stays hard: §44.9's targets all hold.
