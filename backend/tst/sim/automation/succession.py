@@ -579,7 +579,7 @@ def launches(state: GameState, b: Balance, data: GameData) -> tuple[GameState, l
 def ready_detail(r: Ready) -> str:
     if r.prices == 0:
         return "nothing stands in its way: launch it when you like"
-    return f"it only needs {'a price' if r.prices == 1 else f'{r.prices} prices'} to launch"
+    return f"it only needs {'a price' if r.prices == 1 else f'{r.prices} prices'}"
 
 
 # --- Owners at risk (70.4) ----------------------------------------------------------------------
