@@ -13,6 +13,7 @@ from typing import Any
 
 from simcore.kernel.money import Cents
 
+from tst.api import board_views
 from tst.api.schemas.finance import (
     BalanceSheetOut,
     BoardMeetingOut,
@@ -740,6 +741,12 @@ def board_out(
             warning_body=warning.body if warning else None,
         )
     return BoardOut(
+        year=board_views.year_out(state, company, data) if seats else None,
+        lines=board_views.lines_out(state, company, data),
+        request=board_views.request_out(state, company, data),
+        past_requests=board_views.past_out(state, company, data),
+        asks=board_views.asks_out(state, company, data) if avg is not None else [],
+        ask_energy=data.balance.board_room.ask.energy,
         directors=[
             DirectorOut(
                 seat_id=s.id,

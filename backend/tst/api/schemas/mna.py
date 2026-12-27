@@ -107,6 +107,10 @@ class MnaOut(BaseModel):
     acquisitions: list[AcquisitionOut]
     subsidiaries: list[SubsidiaryOut]
     listed: bool = Field(description="Whether you can pay in shares")
+    board_votes_over_cents: int | None = Field(
+        description="An offer above this price needs the board's yes (71.2); null: no vote"
+    )
+    board_caution: str | None = Field(description="What the board would say to one today")
 
 
 class MessageOut(BaseModel):

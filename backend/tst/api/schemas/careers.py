@@ -32,7 +32,39 @@ class ReasonOut(BaseModel):
     points: float = Field(description="Morale points, signed, to one decimal")
 
 
+class ClausesOut(BaseModel):
+    """A contract's agreed clauses (71.4), known to both sides."""
+
+    release_cents: int
+    bonus_cents: int
+    bonus_paid: bool
+    bonus_label: str | None = Field(description="When the loyalty bonus is paid")
+    noncompete_months: int
+    noncompete_holds: int = Field(description="Months the law would enforce today")
+    notice_months: int
+    cliff_months: int
+    vesting_months: int
+
+
+class VestingChoiceOut(BaseModel):
+    cliff_months: int
+    vesting_months: int
+
+
+class ClauseChoicesOut(BaseModel):
+    """What a package may ask for (balance careers.clauses), the law's limit applied."""
+
+    release_pct: list[int]
+    bonus_pct: list[int]
+    noncompete_months: list[int]
+    noncompete_allowed: int = Field(description="The law's longest where they work; 0: void")
+    notice_months: list[int]
+    vesting: list[VestingChoiceOut]
+
+
 class CareerOut(BaseModel):
+    clauses: ClausesOut | None
+    clause_choices: ClauseChoicesOut
     person_id: int
     stated: list[str] = Field(description="The wishes they have stated, in words")
     stated_turn: int | None

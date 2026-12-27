@@ -3,6 +3,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { BoardRoom } from '../../components/BoardRoom';
 import { BoardMemberCard } from '../../components/BoardMemberCard';
 import { DataTable } from '../../components/DataTable';
 import { Sparkline } from '../../components/Sparkline';
@@ -291,13 +292,14 @@ export function BoardTab({ saveId, companyId }: { saveId: string; companyId?: nu
     <>
       <Tiles board={board} />
       <CredibilityTile saveId={saveId} />
+      <BoardRoom saveId={saveId} board={board} />
       <section aria-label="Directors" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>Directors</h2>
         <Directors saveId={saveId} board={board} />
         <p className="tst-muted" style={{ margin: 0, fontSize: 12 }}>
-          Confidence follows your growth against what the board expects and how much runway you
-          have. A director below {formatWhole(board.removal_below)} for {board.removal_months}{' '}
-          months votes to remove you, and a majority of all seats removes you.{' '}
+          Confidence follows your growth, your runway and the year&rsquo;s expectations. A director
+          below {formatWhole(board.removal_below)} for {board.removal_months} months votes to remove
+          you, and a majority of all seats removes you.{' '}
           {board.removal_possible
             ? 'Investors and the independent director now outnumber the common seats, so removal is possible.'
             : 'That is possible only once investors and an independent director outnumber the common seats, after a Series B.'}{' '}

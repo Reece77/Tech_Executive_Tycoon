@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from fractions import Fraction
 from typing import Final, Literal
 
 import numpy as np
@@ -140,7 +139,7 @@ def _milestone(y: BoardYear, turn: int, balance: Balance) -> Expectation:
     if y.milestone_turn is not None:
         return Expectation("milestone", "met", 1.0, label, "done", fix)
     late = year > y.year or month >= balance.board_room.expect.late_month
-    return Expectation("milestone", "behind" if late else "open", 0.0, label, "not yet", fix)
+    return Expectation("milestone", "behind" if late else "open", 0.0, label, "none yet", fix)
 
 
 def expectations(y: BoardYear, turn: int, balance: Balance) -> tuple[Expectation, ...]:
@@ -462,11 +461,14 @@ def own_value_cents(state: GameState, company_id: int) -> int:
     return (latest.pre_money_cents or 0) + (latest.amount_cents or 0)
 
 
+def large_over_cents(state: GameState, company_id: int, balance: Balance) -> int:
+    """The price over which the board votes on an acquisition; 0: the company has no value."""
+    return times(own_value_cents(state, company_id), exact(balance.board_room.decide.deal_share))
+
+
 def large_deal(state: GameState, company_id: int, price_cents: int, balance: Balance) -> bool:
     """An acquisition the board votes on: priced over deal_share of the company's value."""
-    value = own_value_cents(state, company_id)
-    share = Fraction(str(balance.board_room.decide.deal_share))
-    return value > 0 and price_cents > value * share
+    return price_cents > large_over_cents(state, company_id, balance) > 0
 
 
 def deal_vote(state: GameState, acquirer_id: int, price_cents: int, balance: Balance) -> str | None:

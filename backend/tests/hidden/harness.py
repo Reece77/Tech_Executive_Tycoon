@@ -458,6 +458,8 @@ SELECT: dict[str, dict[str, Callable[[Any, Planted], bool]]] = {
         "untold": lambda x, pl: x.id == pl.untold,
     },
     "RivalStrategy": {"": lambda x, pl: x.company_id == pl.dell},
+    # M77 (71): the request the board waits on
+    "BoardRequest": {"": lambda r, _pl: r.status == "open"},
     # M71r-A: Dell's file (listed: the board bar) and a private company's (its counter)
     "TargetFile": {
         "": lambda x, pl: x.target_id == pl.dell,
@@ -826,6 +828,7 @@ REQUIRED_QUERIES: dict[str, list[str]] = {
     "search": ["q={a}", "q=Dell", "q={product}"],
     "refineries/quote": ["recipe=silicon_smelter&region=north_america&size=10000"],
     "fabs/quote": ["node=n28&region=north_america&size=10000"],
+    "org/chemistry/move": ["person_id={a_id}", "person_id={hire}"],  # M77 (71.5)
     "power/siting": ["kind=data_centre_general&capacity=2000"],
     "power/quote/plant": ["plant_type=gas&mw=100&region=north_america"],
     "power/quote/ppa": ["region=north_america&producer=nextera&mwh_month=1000&years=10"],
@@ -920,6 +923,7 @@ def route_urls(client: TestClient, state: GameState, planted: Planted) -> list[s
     fill = {
         "a": state.person(planted.a).last_name,
         "a_id": str(planted.a),
+        "hire": str(planted.hire),
         "player": str(state.player.id),
         "turn": str(state.turn - 1),
         "year": str(turn_to_ym(state.turn)[0]),

@@ -79,4 +79,16 @@
 
 ## Decisions made
 
+1. **Stream name.** The brief says stream `board`; sim-core already owns `board` (id 17, draws of the quarterly board), so the year's draws use a new stream `board_year` (id 83, ADR-0013). Rival release-fee answers use `poach` with a new tag (`RELEASE_KEY` 2), drawn only when a fee exists, so a contract without clauses plays as before.
+2. **A published line and a true one.** The IPO line stays `ipo.board_min_confidence` (50). Each January draws a hidden `leniency` (0 to 4 points): the board may say yes a little under its line, never no at or above it. Screens show the published line and warn; they never forbid (the IPO button stays usable under the line, and the board's answer is the refusal with its reason).
+3. **New votes.** An acquisition priced over 25% of the company's own value needs 40 confidence, and a secondary offering 40 (`board_room.decide`). Private funding rounds are not put to a vote: spec and §14 give them to the founder.
+4. **Confidence judges growth against the lower** of the last round's expectation (§14.6) and the year's target, and moves with the year's expectations (4, 3 and 3 points for growth, money and the milestone).
+5. **Silence costs more than an honest no** (lapsed 4, refused 3), so ignoring the board is never the best answer.
+6. **Clauses are for people already on staff** (renewal, raise, counter): a hire's and a poach's package stays salary and options, as §68.6. A non-compete longer than the law of the workplace is refused at the table; the law is read again in the month the person leaves (Washington from June 2027, Ontario from October 2021).
+7. **Settling a retention talk badly** leaves the rival's approach open when a release fee is in force: the rival has to meet the fee first.
+8. **Chemistry was not zero:** the true effect of typical teams was +0.2% to +2.1%, but the screen read every `neutral` pair as nothing and rounded to whole percents. `chemistry.span` 50 -> 30 and `chemistry.label_points.neutral` 0 -> 8; the ±10% bound is unchanged.
+9. **Scripts** (`tst/balance/sensible.py`, rule 2): a sensible player answers the board: it seats the independent director, argues any other request once and otherwise refuses.
+10. **Target 3's reading.** "A poached key person leaves on at most half as many seeds" is measured on one person per seed: the best-paid key person, approached at month 42. My first script counted a seed when any of its 8 to 21 approaches succeeded, which tests how many people were approached, not the clause (on seeds 5-8 it read 4 against 4 while 54 and 19 of 61 approaches succeeded). As ten seeds are few, the pooled share over every key person at four months must be at most half too.
+11. **The scripted player and the milestone.** `m77.py`'s player launches in a new region in the years the board expects one, as someone reading the Board screen would; the shared scripts don't.
+
 ## Follow-ups

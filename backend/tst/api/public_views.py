@@ -26,6 +26,7 @@ from tst.api.schemas.public import (
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn, turn_to_ym
 from tst.sim.finance import macro
+from tst.sim.finance.board_year import board_of, published_problem
 from tst.sim.finance.captable import fd_shares, person_shares
 from tst.sim.ledger import LedgerBalances
 from tst.sim.markets_public import capital, ipo
@@ -461,11 +462,14 @@ def public_out(
 ) -> PublicOut:
     company_id = state.player.id
     b = data.balance
-    problem = ipo.eligibility_problem(state, company_id, b, data.game_data)
+    problem = ipo.readiness_problem(state, company_id, b, data.game_data)
+    # M77 (71.2): the published line's warning; the board itself answers when asked to file
+    caution = published_problem(state, board_of(state, company_id), "ipo", b)
     return PublicOut(
         stage=state.player.stage,
         eligible=problem is None,
         problem=problem,
+        board_caution=caution,
         banks=[
             BankOut(
                 key=bank.key,

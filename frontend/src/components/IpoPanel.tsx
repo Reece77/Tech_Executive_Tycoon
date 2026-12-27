@@ -99,6 +99,11 @@ function HireBanks({ saveId, p }: { saveId: string; p: PublicCompany }) {
           Eligible: banks will take you on now.
         </span>
       )}
+      {!p.problem && p.board_caution && (
+        <Alert color="warn" data-testid="ipo-board-caution">
+          The board may say no: {p.board_caution}.
+        </Alert>
+      )}
       <div
         role="radiogroup"
         aria-label="Lead bank"

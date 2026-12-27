@@ -171,6 +171,37 @@ def test_a_planted_talent_leak_fails_the_harness(
     assert h.differences(before, after) == ["GET /api/saves/h/planted-leak"]
 
 
+@pytest.mark.parametrize("leak", ["BoardYear.leniency", "BoardRequest.firmness"])
+def test_a_planted_board_leak_fails_the_harness(
+    leak: str, base: Base, loaded: LoadedData, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M77 (71.6): a route that shows how far under its line a board would still say yes, or
+    how good an answer a request takes, is caught by the new field's arm."""
+    real = h.create_app
+
+    def leaky() -> Any:
+        app = real()
+
+        @app.get("/api/saves/{save_id}/planted-leak")
+        def planted_leak(save_id: str) -> dict[str, object]:
+            state, _ = h.read_state(tmp_path / "arm")
+            room = state.board_room
+            return {
+                "leniency": [y.leniency for y in room.years],
+                "firmness": [r.firmness for r in room.requests],
+            }
+
+        return app
+
+    monkeypatch.setattr(h, "create_app", leaky)
+    arm = next(a for a in h.arms() if a.id == leak)
+    with h.copy_of(base.folder, tmp_path / "arm") as folder:
+        before = h.crawl_only(folder, base.planted)
+        assert h.varied(folder, arm, loaded=loaded, planted=base.planted)
+        after = h.crawl_only(folder, base.planted)
+    assert h.differences(before, after) == ["GET /api/saves/h/planted-leak"]
+
+
 # --- One planted leak per surface (review 12 ruling 2) -----------------------------------------
 # Each patches the game's code behind one surface to say whether the planted person's potential
 # moved (words, so the month's number mask keeps them), varies Person.potential_ability, and

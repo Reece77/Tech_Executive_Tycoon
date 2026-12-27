@@ -5,7 +5,7 @@
 import { Alert, Button, Checkbox, NumberInput, SegmentedControl } from '@mantine/core';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { useMna, useMnaAction, type MnaActionResult, type MnaTarget } from '../hooks/api';
+import { useMna, useMnaAction, type MnaActionResult, type Mna, type MnaTarget } from '../hooks/api';
 import { formatMoneyWhole, humanize } from '../lib/format';
 import { OpenNegotiation } from './NegotiationPanel';
 import { Panel } from './ScreenState';
@@ -26,7 +26,7 @@ export function RivalDealPanel({ saveId, companyId }: { saveId: string; companyI
       </Panel>
     ) : null;
   }
-  return <DealBody saveId={saveId} t={target} listed={mna.data.listed} dealStatus={deal?.status} />;
+  return <DealBody saveId={saveId} t={target} board={mna.data} dealStatus={deal?.status} />;
 }
 
 function valueText(t: MnaTarget): string {
@@ -40,12 +40,12 @@ function valueText(t: MnaTarget): string {
 function DealBody({
   saveId,
   t,
-  listed,
+  board,
   dealStatus,
 }: {
   saveId: string;
   t: MnaTarget;
-  listed: boolean;
+  board: Pick<Mna, 'listed' | 'board_votes_over_cents' | 'board_caution'>;
   dealStatus: string | undefined;
 }) {
   const act = useMnaAction(saveId);
@@ -136,7 +136,7 @@ function DealBody({
             thousandSeparator=","
             style={{ width: 180 }}
           />
-          {listed && (
+          {board.listed && (
             <NumberInput
               label="Cash (%)"
               data-testid="offer-cash"
@@ -168,6 +168,12 @@ function DealBody({
               checked={hostile}
               onChange={(e) => setHostile(e.currentTarget.checked)}
             />
+          )}
+          {board.board_votes_over_cents !== null && (
+            <span className="tst-muted" style={{ fontSize: 12 }} data-testid="deal-board">
+              An offer over {formatMoneyWhole(board.board_votes_over_cents)} needs your
+              board&rsquo;s yes.{board.board_caution ? ` Today ${board.board_caution}.` : ''}
+            </span>
           )}
           <Button
             size="xs"

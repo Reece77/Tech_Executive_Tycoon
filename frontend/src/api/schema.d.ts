@@ -1518,6 +1518,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/finance/board/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Board Request
+         * @description Accept, refuse or negotiate the board's open request (71.3).
+         */
+        post: operations["answerBoardRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/finance/board/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Board
+         * @description Ask the board for a budget, an acquisition mandate or an IPO window (71.3).
+         */
+        post: operations["askBoard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/finance/macro": {
         parameters: {
             query?: never;
@@ -5776,6 +5816,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/org/chemistry/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chemistry Move
+         * @description What hiring or moving a person into a unit does to chemistry, from labels (71.5).
+         */
+        get: operations["getChemistryMove"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/people/{person_id}/mentor": {
         parameters: {
             query?: never;
@@ -8718,6 +8778,20 @@ export interface components {
              */
             how: "sell" | "spin_off";
         };
+        /** AnswerRequestIn */
+        AnswerRequestIn: {
+            /**
+             * Answer
+             * @description accept | refuse | negotiate
+             */
+            answer: string;
+            /**
+             * Move
+             * @description negotiate: explain | commit | push_back
+             * @default
+             */
+            move?: string;
+        };
         /** ApiKeyIn */
         ApiKeyIn: {
             /**
@@ -8984,6 +9058,14 @@ export interface components {
             budget_cents?: number | null;
             /** Guardrails */
             guardrails?: components["schemas"]["GuardrailIn"][] | null;
+        };
+        /** AskBoardIn */
+        AskBoardIn: {
+            /**
+             * Ask
+             * @description budget | deal | ipo
+             */
+            ask: string;
         };
         /**
          * AssemblyQuoteOut
@@ -9526,6 +9608,73 @@ export interface components {
             date_label: string;
         };
         /**
+         * BoardAskOut
+         * @description Something you can ask the board, and its last answer (71.3).
+         */
+        BoardAskOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Problem
+             * @description Why it cannot be asked now
+             */
+            problem: string | null;
+            /** Granted */
+            granted: boolean | null;
+            /** Reason */
+            reason: string | null;
+            /** Asked Label */
+            asked_label: string | null;
+            /** Until Label */
+            until_label: string | null;
+        };
+        /**
+         * BoardExpectationOut
+         * @description One thing the board expects of the year (71.1).
+         */
+        BoardExpectationOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Now */
+            now: string;
+            /**
+             * Status
+             * @description met | close | open | behind
+             */
+            status: string;
+            /**
+             * Fix
+             * @description What would change the board's mind
+             */
+            fix: string;
+        };
+        /**
+         * BoardLineOut
+         * @description A decision and the published confidence it needs (71.2).
+         */
+        BoardLineOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Needs */
+            needs: number;
+            /**
+             * Status
+             * @description clear | near | under
+             */
+            status: string;
+            /**
+             * Reason
+             * @description Under the line: what the board would say
+             */
+            reason: string | null;
+        };
+        /**
          * BoardMeetingOut
          * @description The last quarterly board meeting, from the inbox (14.6).
          */
@@ -9554,8 +9703,27 @@ export interface components {
              */
             minutes?: string | null;
         };
+        /** BoardMoveOut */
+        BoardMoveOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** BoardOut */
         BoardOut: {
+            /** @description What the board expects this year (M77) */
+            year: components["schemas"]["BoardYearOut"] | null;
+            /** Lines */
+            lines: components["schemas"]["BoardLineOut"][];
+            /** @description The request waiting for an answer */
+            request: components["schemas"]["BoardRequestOut"] | null;
+            /** Past Requests */
+            past_requests: components["schemas"]["BoardRequestOut"][];
+            /** Asks */
+            asks: components["schemas"]["BoardAskOut"][];
+            /** Ask Energy */
+            ask_energy: number;
             /** Directors */
             directors: components["schemas"]["DirectorOut"][];
             /** Average Confidence */
@@ -9619,6 +9787,51 @@ export interface components {
              * @description Employees who could take a common seat, most senior first (M4c)
              */
             nominee_choices: components["schemas"]["NomineeChoiceOut"][];
+        };
+        /**
+         * BoardRequestOut
+         * @description Something the board asks of you (71.3).
+         */
+        BoardRequestOut: {
+            /** Kind */
+            kind: string;
+            /** Words */
+            words: string;
+            /** Status */
+            status: string;
+            /** Made Label */
+            made_label: string;
+            /**
+             * Answer By
+             * @description Open: silence after this month costs confidence
+             */
+            answer_by: string | null;
+            /**
+             * Due
+             * @description Accepted: when it must be done
+             */
+            due: string | null;
+            /**
+             * Moves
+             * @description Ways to negotiate, once per request
+             */
+            moves: components["schemas"]["BoardMoveOut"][];
+        };
+        /** BoardYearOut */
+        BoardYearOut: {
+            /** Year */
+            year: number;
+            /** Set Label */
+            set_label: string;
+            /** Expectations */
+            expectations: components["schemas"]["BoardExpectationOut"][];
+            /**
+             * Met Last Year
+             * @description Of last year's expectations, when judged
+             */
+            met_last_year: number | null;
+            /** Count Last Year */
+            count_last_year: number | null;
         };
         /** BomLineOut */
         BomLineOut: {
@@ -10274,6 +10487,8 @@ export interface components {
         };
         /** CareerOut */
         CareerOut: {
+            clauses: components["schemas"]["ClausesOut"] | null;
+            clause_choices: components["schemas"]["ClauseChoicesOut"];
             /** Person Id */
             person_id: number;
             /**
@@ -11016,6 +11231,38 @@ export interface components {
             pitch_record?: components["schemas"]["PitchRecordOut"] | null;
             learned: components["schemas"]["LearnedOut"];
         };
+        /** ChemistryChangeOut */
+        ChemistryChangeOut: {
+            /** Unit Id */
+            unit_id: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Effect Pct
+             * @description Its output effect in a year without the move
+             */
+            effect_pct: number;
+            /**
+             * Effect Pct After
+             * @description The same with the move
+             */
+            effect_pct_after: number;
+        };
+        /**
+         * ChemistryMoveOut
+         * @description 71.5: a hire or a move, estimated from labels; strangers count as neutral.
+         */
+        ChemistryMoveOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** On Staff */
+            on_staff: boolean;
+            joins: components["schemas"]["ChemistryChangeOut"];
+            /** @description The unit they leave, on a move */
+            leaves: components["schemas"]["ChemistryChangeOut"] | null;
+        };
         /** ChemistryOut */
         ChemistryOut: {
             /** Key */
@@ -11028,6 +11275,27 @@ export interface components {
             cost_mult: number;
             /** Range Mult */
             range_mult: number;
+        };
+        /** ChemistryPairOut */
+        ChemistryPairOut: {
+            /** A Id */
+            a_id: number;
+            /** A Name */
+            a_name: string;
+            /** B Id */
+            b_id: number;
+            /** B Name */
+            b_name: string;
+            /**
+             * Label
+             * @description Their relationship's label as you see it
+             */
+            label: string;
+            /**
+             * Effect Pct
+             * @description The pair's part of the unit's output effect, percent
+             */
+            effect_pct: number;
         };
         /** ChipOut */
         ChipOut: {
@@ -11153,6 +11421,57 @@ export interface components {
              * @description A senior software engineer's market rate there
              */
             example_rate_cents: number;
+        };
+        /**
+         * ClauseChoicesOut
+         * @description What a package may ask for (balance careers.clauses), the law's limit applied.
+         */
+        ClauseChoicesOut: {
+            /** Release Pct */
+            release_pct: number[];
+            /** Bonus Pct */
+            bonus_pct: number[];
+            /** Noncompete Months */
+            noncompete_months: number[];
+            /**
+             * Noncompete Allowed
+             * @description The law's longest where they work; 0: void
+             */
+            noncompete_allowed: number;
+            /** Notice Months */
+            notice_months: number[];
+            /** Vesting */
+            vesting: components["schemas"]["VestingChoiceOut"][];
+        };
+        /**
+         * ClausesOut
+         * @description A contract's agreed clauses (71.4), known to both sides.
+         */
+        ClausesOut: {
+            /** Release Cents */
+            release_cents: number;
+            /** Bonus Cents */
+            bonus_cents: number;
+            /** Bonus Paid */
+            bonus_paid: boolean;
+            /**
+             * Bonus Label
+             * @description When the loyalty bonus is paid
+             */
+            bonus_label: string | null;
+            /** Noncompete Months */
+            noncompete_months: number;
+            /**
+             * Noncompete Holds
+             * @description Months the law would enforce today
+             */
+            noncompete_holds: number;
+            /** Notice Months */
+            notice_months: number;
+            /** Cliff Months */
+            cliff_months: number;
+            /** Vesting Months */
+            vesting_months: number;
         };
         /** ClearanceIn */
         ClearanceIn: {
@@ -19847,6 +20166,16 @@ export interface components {
              * @description Whether you can pay in shares
              */
             listed: boolean;
+            /**
+             * Board Votes Over Cents
+             * @description An offer above this price needs the board's yes (71.2); null: no vote
+             */
+            board_votes_over_cents: number | null;
+            /**
+             * Board Caution
+             * @description What the board would say to one today
+             */
+            board_caution: string | null;
         };
         /** MobilityActionOut */
         MobilityActionOut: {
@@ -24450,6 +24779,11 @@ export interface components {
              * @description Why the company cannot hire banks now
              */
             problem: string | null;
+            /**
+             * Board Caution
+             * @description Under the board's published line: the expectation missed and what it needs
+             */
+            board_caution: string | null;
             /** Banks */
             banks: components["schemas"]["BankOut"][];
             /** Hire Energy */
@@ -30741,11 +31075,21 @@ export interface components {
             band_next_year: string;
             /**
              * Effect Pct
-             * @description Estimated output change, percent, from labels
+             * @description Estimated output change, percent to a tenth
              */
             effect_pct: number;
             /** Effect Pct Next Year */
             effect_pct_next_year: number;
+            /**
+             * Helps
+             * @description Up to three pairs that help it most
+             */
+            helps: components["schemas"]["ChemistryPairOut"][];
+            /**
+             * Hurts
+             * @description Up to three pairs that hurt it most
+             */
+            hurts: components["schemas"]["ChemistryPairOut"][];
         };
         /** UnitCostOut */
         UnitCostOut: {
@@ -31241,6 +31585,13 @@ export interface components {
              * @description The company score at its sale, or the latest (30.1)
              */
             score: number | null;
+        };
+        /** VestingChoiceOut */
+        VestingChoiceOut: {
+            /** Cliff Months */
+            cliff_months: number;
+            /** Vesting Months */
+            vesting_months: number;
         };
         /** WaferContractIn */
         WaferContractIn: {
@@ -37138,6 +37489,130 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NomineeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    answerBoardRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    askBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskBoardIn"];
             };
         };
         responses: {
@@ -50748,6 +51223,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UnitChemistryOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getChemistryMove: {
+        parameters: {
+            query: {
+                person_id: number;
+                unit_id?: number | null;
+            };
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChemistryMoveOut"];
                 };
             };
             /** @description Bad Request */

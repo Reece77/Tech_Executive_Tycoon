@@ -4,7 +4,7 @@ import { usePeople } from '../hooks/api';
 import { useAssignMentor, useCareer, useEndMentoring, type Career } from '../hooks/careers';
 import { OpenNegotiation } from './NegotiationPanel';
 import { Panel } from './ScreenState';
-import { formatPercentValue, formatSigned } from '../lib/format';
+import { formatMoney, formatPercentValue, formatSigned } from '../lib/format';
 
 // People depth on a person's profile (M63, formulas.md 68): what they have said they want,
 // promises with their deadlines, their mentor and mentees, why their morale moved, and their
@@ -123,11 +123,136 @@ function CareerBody({ saveId, c }: { saveId: string; c: Career }) {
   );
 }
 
+interface Clauses {
+  release_pct: number;
+  bonus_pct: number;
+  noncompete: number;
+  notice: number;
+  vesting: number;
+}
+
+const NO_CLAUSES: Clauses = {
+  release_pct: 0,
+  bonus_pct: 0,
+  noncompete: 0,
+  notice: 1,
+  vesting: 0,
+};
+
+/** The clauses in force (M77, formulas.md 71.4): agreed, so known to both sides. */
+function AgreedClauses({ k }: { k: NonNullable<Career['clauses']> }) {
+  const parts = [
+    k.release_cents > 0 && `a rival must pay ${formatMoney(k.release_cents)} to release them`,
+    k.bonus_cents > 0 &&
+      `a loyalty bonus of ${formatMoney(k.bonus_cents)} ${k.bonus_paid ? 'was paid' : `is due in ${k.bonus_label}`}`,
+    k.noncompete_months > 0 &&
+      (k.noncompete_holds > 0
+        ? `a ${k.noncompete_holds}-month non-compete`
+        : 'a non-compete the law does not enforce where they work'),
+    k.notice_months > 1 && `${k.notice_months} months’ notice`,
+    k.vesting_months > 0 &&
+      `options vest over ${k.vesting_months} months, from month ${k.cliff_months}`,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return (
+    <div data-testid="agreed-clauses" style={{ fontSize: 13 }}>
+      Clauses: {parts.join('; ')}.
+    </div>
+  );
+}
+
+function ClauseChoices({
+  choices,
+  value,
+  onChange,
+  withOptions,
+}: {
+  choices: Career['clause_choices'];
+  value: Clauses;
+  onChange: (v: Clauses) => void;
+  withOptions: boolean;
+}) {
+  const none = (n: number, text: string) => (n === 0 ? 'None' : text);
+  const pick = (
+    key: keyof Clauses,
+    label: string,
+    data: { value: string; label: string }[],
+    disabled = false,
+  ) => (
+    <Select
+      size="xs"
+      label={label}
+      data={data}
+      value={String(value[key])}
+      onChange={(v) => onChange({ ...value, [key]: Number(v ?? 0) })}
+      allowDeselect={false}
+      disabled={disabled}
+      w={150}
+      data-testid={`clause-${key}`}
+    />
+  );
+  return (
+    <div data-testid="clause-choices">
+      <Group gap={8} mt={6} align="end">
+        {pick(
+          'release_pct',
+          'Release fee',
+          choices.release_pct.map((n) => ({
+            value: String(n),
+            label: none(n, `${formatPercentValue(n, 0)} of salary`),
+          })),
+        )}
+        {pick(
+          'bonus_pct',
+          'Loyalty bonus',
+          choices.bonus_pct.map((n) => ({
+            value: String(n),
+            label: none(n, `${formatPercentValue(n, 0)} of salary`),
+          })),
+        )}
+        {pick(
+          'noncompete',
+          'Non-compete',
+          choices.noncompete_months.map((n) => ({
+            value: String(n),
+            label: none(n, `${n} months`),
+          })),
+          choices.noncompete_allowed === 0,
+        )}
+        {pick(
+          'notice',
+          'Notice',
+          choices.notice_months.map((n) => ({
+            value: String(n),
+            label: n === 1 ? '1 month' : `${n} months`,
+          })),
+        )}
+        {pick(
+          'vesting',
+          'Vesting',
+          choices.vesting.map((v, i) => ({
+            value: String(i),
+            label: `${v.vesting_months} months, cliff ${v.cliff_months}`,
+          })),
+          !withOptions,
+        )}
+      </Group>
+      <div className="tst-muted" style={{ fontSize: 12, marginTop: 4 }}>
+        Ties make them ask for more pay; a loyalty bonus makes them ask for less.{' '}
+        {choices.noncompete_allowed === 0
+          ? 'A non-compete is void where they work.'
+          : `The law where they work allows a non-compete of up to ${choices.noncompete_allowed} months.`}
+      </div>
+    </div>
+  );
+}
+
 function ContractTalks({ saveId, c }: { saveId: string; c: Career }) {
   // M66 (review 11 #33): the steps and terms come from the API (balance careers.contract)
   const [equity, setEquity] = useState<string>(String(c.equity_options_bp[0] ?? 0));
   const [title, setTitle] = useState(false);
   const [term, setTerm] = useState<string>(String(c.default_term));
+  const [clauses, setClauses] = useState<Clauses>(NO_CLAUSES);
   return (
     <div style={{ marginTop: 10 }} data-testid="career-contract">
       <div className="tst-muted" style={{ fontSize: 12 }}>
@@ -146,6 +271,7 @@ function ContractTalks({ saveId, c }: { saveId: string; c: Career }) {
           </Badge>
         )}
       </div>
+      {c.clauses && <AgreedClauses k={c.clauses} />}
       {c.occasions.length > 0 && (
         <>
           <Group gap={8} mt={6} align="end">
@@ -177,6 +303,12 @@ function ContractTalks({ saveId, c }: { saveId: string; c: Career }) {
               data-testid="contract-term"
             />
           </Group>
+          <ClauseChoices
+            choices={c.clause_choices}
+            value={clauses}
+            onChange={setClauses}
+            withOptions={Number(equity) > 0}
+          />
           <Group gap={8} mt={6}>
             {c.occasions.map((o) => (
               <OpenNegotiation
@@ -193,6 +325,8 @@ function ContractTalks({ saveId, c }: { saveId: string; c: Career }) {
                   equity_bp: Number(equity),
                   title,
                   term: Number(term),
+                  ...clauses,
+                  vesting: Number(equity) > 0 ? clauses.vesting : 0,
                 }}
               />
             ))}

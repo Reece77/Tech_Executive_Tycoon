@@ -39,6 +39,23 @@ export function useChemistry(saveId: string) {
   });
 }
 
+/** M77 (71.5): what hiring or moving a person into a unit does to chemistry. */
+export function useChemistryMove(saveId: string, personId: number | null, unitId: number | null) {
+  return useQuery({
+    queryKey: [...careerKeys.chemistry(saveId), 'move', personId, unitId],
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{save_id}/org/chemistry/move', {
+          params: {
+            path: { save_id: saveId },
+            query: { person_id: personId ?? 0, ...(unitId === null ? {} : { unit_id: unitId }) },
+          },
+        }),
+      ),
+    enabled: saveId !== '' && personId !== null,
+  });
+}
+
 export function useAssignMentor(saveId: string, menteeId: number) {
   const invalidate = useInvalidateSave(saveId);
   return useMutation({

@@ -1128,9 +1128,11 @@ terms:
   media.ad_tier: "A cheaper plan with ads (from November 2022): about 40% of subscribers take it at 55% of the price and watch ads sold in the ad market."
   media.cash: "A service's cumulative cash since launch: revenue and ad revenue less its own titles' production, licences, hosting, royalties, moderation and marketing."
 
+  board.line: "The average confidence of your directors that a decision needs. Under it the board will very likely say no, and it tells you which expectation you have missed."
   careers.members: "How many people the unit has, its leader included."
   careers.chemistry: "How well the unit's people work together, estimated from the relationship labels you see and how long they have worked side by side: poor, weak, neutral, good or strong."
   careers.output: "About how much the unit's chemistry moves its output, at most 10% either way. An estimate from the labels you see."
+  careers.pairs: "Up to three pairs that move the unit's chemistry most, with each pair's label and its part of the output effect. Pairs grow to full weight over their first year together."
   # M70 (69): the Talent screens
   talent.scout: "A talent scout: someone in the talent scout role. Assigned to a region, they find people there each month; set to watch someone, they narrow what you know of them. Judgement and experience make their reports sharper."
   talent.assignment: "Where a scout looks for people: a region, and optionally one skill family. Recall them to end it."

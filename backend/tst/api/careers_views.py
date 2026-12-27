@@ -16,16 +16,20 @@ from tst.api.schemas.careers import (
     ChemistryChangeOut,
     ChemistryMoveOut,
     ChemistryPairOut,
+    ClauseChoicesOut,
+    ClausesOut,
     MentorOut,
     PersonPromiseOut,
     ReasonOut,
     UnitChemistryOut,
+    VestingChoiceOut,
 )
 from tst.api.views import person_name
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
 from tst.sim.people.approaches import known
 from tst.sim.people.careers_config import PERSON_PROMISES
+from tst.sim.people.clauses import allowed_months
 from tst.sim.people.contracts import contract_until, renewal_due
 from tst.sim.people.person_offers import WISH_WORDS
 from tst.sim.people.promises import person_of, promise_words
@@ -114,7 +118,31 @@ def career_out(state: GameState, person_id: int, data: LoadedData) -> CareerOut:
         )
         if ok
     ]
+    clause = state.careers.clause_of(person_id)
+    cc = b.careers.clauses
+    allowed = allowed_months(state, person_id, b, data.game_data)
     return CareerOut(
+        clauses=None
+        if clause is None
+        else ClausesOut(
+            release_cents=clause.release_cents,
+            bonus_cents=clause.bonus_cents,
+            bonus_paid=clause.bonus_paid,
+            bonus_label=format_turn(clause.until_turn - 1) if clause.bonus_cents else None,
+            noncompete_months=clause.noncompete_months,
+            noncompete_holds=min(clause.noncompete_months, allowed),
+            notice_months=clause.notice_months,
+            cliff_months=clause.cliff_months,
+            vesting_months=clause.vesting_months,
+        ),
+        clause_choices=ClauseChoicesOut(
+            release_pct=list(cc.release_pct),
+            bonus_pct=list(cc.bonus_pct),
+            noncompete_months=[m for m in cc.noncompete_months if m <= allowed],
+            noncompete_allowed=allowed,
+            notice_months=list(cc.notice_months),
+            vesting=[VestingChoiceOut(cliff_months=v[0], vesting_months=v[1]) for v in cc.vesting],
+        ),
         person_id=person_id,
         stated=[WISH_WORDS.get(k, k) for k in record.stated] if record is not None else [],
         stated_turn=record.stated_turn if record is not None else None,
