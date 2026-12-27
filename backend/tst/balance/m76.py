@@ -170,7 +170,11 @@ def _arm(base: Game, seed: int, arm: str) -> Run:
         if game.state.ended:
             stops["game_over"] += 1
             break
-        named = {(d.company_id, d.area) for d in before.succession.deputies if d.status == "named"}
+        named = {
+            (d.company_id, d.area): d.person_id
+            for d in before.succession.deputies
+            if d.status == "named"
+        }
         now = _owned(game.state)
         for key in sorted(_owned(before) - now):
             lost += 1
