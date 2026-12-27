@@ -55,14 +55,42 @@ class CareerOut(BaseModel):
     default_term: int = Field(description="The term offered unless chosen, months")
 
 
+class ChemistryPairOut(BaseModel):
+    a_id: int
+    a_name: str
+    b_id: int
+    b_name: str
+    label: str = Field(description="Their relationship's label as you see it")
+    effect_pct: float = Field(description="The pair's part of the unit's output effect, percent")
+
+
 class UnitChemistryOut(BaseModel):
     unit_id: int | None = Field(description="None: people reporting to the company's root")
     name: str
     members: int
     band: str = Field(description="poor | weak | neutral | good | strong, from labels")
     band_next_year: str = Field(description="The same in a year if nobody joins or leaves")
-    effect_pct: int = Field(description="Estimated output change, percent, from labels")
-    effect_pct_next_year: int
+    effect_pct: float = Field(description="Estimated output change, percent to a tenth")
+    effect_pct_next_year: float
+    helps: list[ChemistryPairOut] = Field(description="Up to three pairs that help it most")
+    hurts: list[ChemistryPairOut] = Field(description="Up to three pairs that hurt it most")
+
+
+class ChemistryChangeOut(BaseModel):
+    unit_id: int | None
+    name: str
+    effect_pct: float = Field(description="Its output effect in a year without the move")
+    effect_pct_after: float = Field(description="The same with the move")
+
+
+class ChemistryMoveOut(BaseModel):
+    """71.5: a hire or a move, estimated from labels; strangers count as neutral."""
+
+    person_id: int
+    name: str
+    on_staff: bool
+    joins: ChemistryChangeOut
+    leaves: ChemistryChangeOut | None = Field(description="The unit they leave, on a move")
 
 
 class AssignMentorIn(BaseModel):

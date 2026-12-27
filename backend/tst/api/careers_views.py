@@ -9,8 +9,13 @@ ambitions, a reservation, loyalty, a relationship's value or chemistry's value."
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from tst.api.schemas.careers import (
     CareerOut,
+    ChemistryChangeOut,
+    ChemistryMoveOut,
+    ChemistryPairOut,
     MentorOut,
     PersonPromiseOut,
     ReasonOut,
@@ -140,12 +145,41 @@ def _band(c: float, data: LoadedData) -> str:
     return CHEMISTRY_WORDS[sum(1 for edge in bands if c >= edge)]
 
 
+def _effect(points: float, months: int, data: LoadedData) -> float:
+    """A pair's share of full chemistry from its label's points and its months together."""
+    cfg = data.balance.chemistry
+    return max(-1.0, min(1.0, points / cfg.span)) * min(1.0, months / cfg.settle_months)
+
+
+def _pairs(
+    state: GameState, ids: Sequence[int], data: LoadedData
+) -> list[tuple[int, int, str, int]]:
+    """(a, b, the label shown, months together) for each pair of `ids` that has a label."""
+    members = set(ids)
+    return [
+        (
+            r.a,
+            r.b,
+            relationship_label(r.value, data.balance.relationships),
+            max(0, state.turn - r.since_turn),
+        )
+        for r in state.relationships
+        if r.a in members and r.b in members
+    ]
+
+
+def _tenths(c: float, data: LoadedData) -> float:
+    """Chemistry `c` as a % of output, to a tenth."""
+    return round(100 * data.balance.chemistry.max_effect * c, 1)
+
+
 def chemistry_out(state: GameState, data: LoadedData) -> list[UnitChemistryOut]:
-    """Each unit's chemistry estimated from the labels the player sees (68.10): now, and in a
-    year if nobody joins or leaves (pairs settle; labels as today)."""
+    """Each unit's chemistry estimated from the labels the player sees (68.10, 71.5): now, in a
+    year if nobody joins or leaves (pairs settle; labels as today), and the pairs that help and
+    hurt it most."""
     from tst.sim.org.rules import org_view
 
-    cfg = data.balance.chemistry
+    points = data.balance.chemistry.label_points
     view = org_view(state, state.player.id)
     names = {u.id: u.name for u in state.active_units(state.player.id)}
     out = []
@@ -154,19 +188,29 @@ def chemistry_out(state: GameState, data: LoadedData) -> list[UnitChemistryOut]:
     ):
         ids = sorted(members)
         n = len(ids) * (len(ids) - 1) // 2
-        now = later = 0.0
-        for i, x in enumerate(ids):
-            for y in ids[i + 1 :]:
-                key = pair_key(x, y)
-                rel = next((r for r in state.relationships_of(x) if r.key == key), None)
-                if rel is None:
-                    continue
-                points = cfg.label_points[relationship_label(rel.value, data.balance.relationships)]
-                months = max(0, state.turn - rel.since_turn)
-                w = max(-1.0, min(1.0, points / cfg.span))
-                now += w * min(1.0, months / cfg.settle_months)
-                later += w * min(1.0, (months + YEAR) / cfg.settle_months)
+        pairs = _pairs(state, ids, data)
+        parts = [
+            (_effect(points[label], months, data), a, b, label) for a, b, label, months in pairs
+        ]
+        now = sum(x[0] for x in parts)
+        later = sum(_effect(points[label], months + YEAR, data) for _, _, label, months in pairs)
         c_now, c_later = (now / n, later / n) if n else (0.0, 0.0)
+
+        def shown(chosen: list[tuple[float, int, int, str]], n: int = n) -> list[ChemistryPairOut]:
+            return [
+                ChemistryPairOut(
+                    a_id=a,
+                    a_name=person_name(state.person(a)),
+                    b_id=b,
+                    b_name=person_name(state.person(b)),
+                    label=label,
+                    effect_pct=_tenths(w / n, data),
+                )
+                for w, a, b, label in chosen
+            ]
+
+        best = sorted((x for x in parts if x[0] > 0), key=lambda x: (-x[0], x[1], x[2]))
+        worst = sorted((x for x in parts if x[0] < 0), key=lambda x: (x[0], x[1], x[2]))
         out.append(
             UnitChemistryOut(
                 unit_id=unit,
@@ -174,8 +218,60 @@ def chemistry_out(state: GameState, data: LoadedData) -> list[UnitChemistryOut]:
                 members=len(ids),
                 band=_band(c_now, data),
                 band_next_year=_band(c_later, data),
-                effect_pct=round(100 * cfg.max_effect * c_now),
-                effect_pct_next_year=round(100 * cfg.max_effect * c_later),
+                effect_pct=_tenths(c_now, data),
+                effect_pct_next_year=_tenths(c_later, data),
+                helps=shown(best[:TOP]),
+                hurts=shown(worst[:TOP]),
             )
         )
     return out
+
+
+def chemistry_move_out(
+    state: GameState, person_id: int, unit_id: int | None, data: LoadedData
+) -> ChemistryMoveOut:
+    """71.5: what hiring or moving someone into a unit does to its chemistry, and to the unit
+    they leave, in a year against the same year without the move. Pairs already on staff keep
+    today's label; anyone they have not worked with counts as `neutral`."""
+    from tst.sim.org.rules import org_view
+
+    points = data.balance.chemistry.label_points
+    view = org_view(state, state.player.id)
+
+    def in_a_year(ids: Sequence[int]) -> float:
+        n = len(ids) * (len(ids) - 1) // 2
+        if not n:
+            return 0.0
+        labels = {pair_key(a, b): label for a, b, label, _ in _pairs(state, ids, data)}
+        new = [x for x in ids if x != person_id] if person_id in ids else []
+        total = sum(_effect(points[label], YEAR, data) for label in labels.values())
+        total += sum(
+            _effect(points["neutral"], YEAR, data)
+            for x in new
+            if pair_key(person_id, x) not in labels
+        )
+        return total / n
+
+    def row(unit: int | None, after: Sequence[int]) -> ChemistryChangeOut:
+        before = sorted(view.members.get(unit, ()))
+        found = state.unit(unit) if unit is not None else None
+        return ChemistryChangeOut(
+            unit_id=unit,
+            name=found.name if found is not None else "Company",
+            effect_pct=_tenths(in_a_year(before), data),
+            effect_pct_after=_tenths(in_a_year(after), data),
+        )
+
+    target = sorted({*view.members.get(unit_id, ()), person_id})
+    on_staff = person_id in view.unit_of
+    source = view.unit_of.get(person_id)
+    moves = on_staff and source != unit_id
+    return ChemistryMoveOut(
+        person_id=person_id,
+        name=person_name(state.person(person_id)),
+        on_staff=on_staff,
+        joins=row(unit_id, target),
+        leaves=row(source, [x for x in sorted(view.members[source]) if x != person_id])
+        if moves
+        else None,
+    )
