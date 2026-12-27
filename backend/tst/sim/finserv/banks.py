@@ -423,7 +423,7 @@ def chartered_month(
     if bank.status == "failed":
         return bank, entries, logs, None
     if turn_to_ym(turn)[1] == MONTHS:
-        bank, div = _dividend(state, bank, balance, data)
+        bank, div = december_dividend(state, bank, balance, data)
         if div:
             post("Dividend from the bank", (CASH, div), (RESERVES, -div))
         bank = replace(bank, year_profit_cents=0)
@@ -454,7 +454,10 @@ def _inbox(state: GameState, bank: Bank, template: str, data: GameData, **params
     )
 
 
-def _dividend(state: GameState, bank: Bank, balance: Balance, data: GameData) -> tuple[Bank, int]:
+def december_dividend(
+    state: GameState, bank: Bank, balance: Balance, data: GameData
+) -> tuple[Bank, int]:
+    """December's dividend to the parent (module docstring): (the bank after it, the amount)."""
     bb = balance.finserv.bank
     if bank.frozen_until is not None and state.turn <= bank.frozen_until:
         return bank, 0
