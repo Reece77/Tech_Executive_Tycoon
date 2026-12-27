@@ -43,7 +43,7 @@
 ## Acceptance criteria
 
 - [ ] `main`'s nightly green after the merge, with no band or bound widened.
-- [ ] At least half of the 26 rows closed; every remaining row with a current reading.
+- [x] At least half of the 26 rows closed (14); every remaining row with a current reading.
 - [ ] `make check`, `make check-timing`, `determinism` and CI `e2e` green on the first attempt; merged with `Milestone-Tag: m73-done`.
 
 ## Decisions made
@@ -67,7 +67,21 @@
 | M13b.T5 | ≥ 7 of 10 | 6 | 7 | 19 of 28 | near the edge | closed, thin |
 | M11.T2 | ≥ 1.10x | 1.098x | 1.123x | 1.129x | real, small | closed |
 | M54.T5 | ≥ 15% | 12.8% | 15.1% | 21.1% | real: a key against its own note | closed, thin on 1–10 |
-@@CARRIED@@
+| V5.T1.space_and_defence | 0.90–1.40x | 0.94–1.02x by shard | 0.94–1.05x by shard | 0.990x (1–30) | seed noise: five-seed shards swing by ±0.1x | closed |
+| V3.ai | +3 to +10 points | 0.0 | 0.0 | — | own GPU capacity costs about spot, so none is built | carried |
+| I1 | +3 to +10 points | +0.1 | −0.3 | +0.55 (11–20) | cost of goods is a small share of a 2039 group's revenue | carried |
+| M22.T2.variant | 5–15%, every seed | 10.6–21.0% (M68) | 10.7–21.1% | — | one seed out; the fix breaks M28's history | carried |
+| V4.T2 | ≤ 4 of 10 | 5 (worst shard) | 5 (3, 4, 5 by shard) | in the shards | `litho_bet` is `full_integrator` plus one programme | carried |
+| V5.T1.ev_integrator | 0.90–1.40x | 0.83x (worst shard) | 0.84x (worst shard; five of six met) | 1.014x (1–30) | seed noise at five seeds | carried |
+| M50.T2.failures | ≥ 2x | 0x (M68) | 0.294x | 0.571x | too few failures in either window to measure | carried |
+| M50c.T1.rivals_2000 | 0.7–1.3x | 2.771x | 2.771x | — | five years of rival entry abroad from 1995 | carried |
+| M50c.T1.rivals_2008 | 0.7–1.3x | 1.413x | 1.413x | — | the same | carried |
+| M50c.T3 | ≥ 6 of 10 | 0 | 0 | — | the bust closes capital, not customers | carried |
+| M51.T2.no_acquisitions | ≥ 10% drop | 0.0% | 0.0% | — | the acquirer's few buys don't show in its score | carried |
+| M51.T2.no_automation | ≥ 10% drop | 0.0% | 0.0% | — | the CEO script's score doesn't show its automation | carried |
+| M24.T3 | ≥ 6 of 10 | 1 | 1 | — | P20's fix refuses the down rounds that made it reckless | carried |
+
+**14 of 26 closed, 12 carried, none new.** "By shard" rows are judged in the weekly on shards of five or ten seeds; "1–30" pools them. Where no fresh `main` reading exists, the milestone that took the old one is named.
 
 ### 2. What changed in the game, and why
 
@@ -92,4 +106,28 @@
 - `space.constellation.subs_per_gbps` 30 changed nothing. The satellite line earns about $60M of a $25B group, so it cannot lift `space_and_defence`. The weak seeds (27, 28, 30) lose ground when rivals start a price war in consumer apps.
 - `litho_bet` against `V4.T2`: it is `full_integrator` plus a programme, the two finish close together, and no key of the programme moves its wins.
 
-@@FINAL@@
+### 4. The last full runs, on the final code (a34417a5)
+
+- **Nightly 52115152499:** green, 21 of 21 jobs on the first attempt, with M50's targets 2 and 3.
+- **Weekly 52115154585:** 47 of 50 jobs passed on the first attempt; three failed, below. `main`'s last (51868156763) has four red jobs, of which `weekly-v5` (V5.cats) and `weekly-v1to4` now pass. No red below has a new known-miss row (§9 rule 3).
+
+| Red in the weekly | Band | Branch | `main` | Ruling |
+| --- | --- | --- | --- | --- |
+| M34 target 4: settling and influence cut EU fines | 30–60% | seeds 1–10 4%; 11–40 32.1% | 1–10 35%; 11–40 34.3% | seed luck: 11–40 meets on both, seeds 1–10 miss on the branch only |
+| V4.T1.1 `platform_owner` / `devices_regions` | 0.90–1.40x | 0.92x, 0.91x, 0.90x (just under); 1–30 0.903x | worst shard 0.89x; 1–30 0.919x | red on `main` too (rule 3) |
+| V4.T1.2 `power_hyperscaler` / `cloud_steady` | 0.90–1.40x | 0.98x, 0.90x (just under), 0.93x; 1–30 0.946x | worst shard 0.85x; 1–30 0.994x | red on `main` too (rule 3) |
+
+- **M34 target 4** averages ten seeds of EU fines that run from $0 to $640M a seed, so one or two cases decide it. Rule 4's wording asks for the miss on both sides; `main` meets on seeds 1–10, so this is a judgement: the 30 wider seeds agree within 2 points.
+- **V4.T1.1 and V4.T1.2** sit near the floor on both sides. The pooled 90% ranges overlap (0.86–0.96x against 0.88–0.97x; 0.88–1.01x against 0.88–1.08x). Both pooled readings are a little below `main`'s, so a small real cost can't be ruled out.
+- **I3** (at most 4 wins of 10): met, 3 wins (`main` 4). It read 5 on the 0.21 code, one more reason to keep `org.support_shortfall` at 0.18.
+- **The nightly's one earlier flake:** `frontend/e2e/m65.spec.ts` gave the launch message five seconds while the card closer was using them. It now waits on the message's state (§9 rule 5).
+
+## Follow-ups
+
+1. **Thin closes.** These are met with little room, so any change may reopen them: M50.T2.rounds (40.6% against 40%), M54.T5 (15.1% against 15%), M8.support (1.0804x against 1.08x) and M13b.T5 (7 against 7). M70.T2 misses on seeds 11–40 (24.1% against 30%) and E2.morale on 2 of those 30 seeds.
+2. **Weekly shards too small.** V4.T1, V5.T1, I3 and M34 target 4 are judged on five or ten seeds and swing by more than their margins. Judging them on the 30 seeds the weekly already plays would be steadier; it changes how a target is measured, so it is Reece's decision.
+3. **M72 ran no full weekly,** so round 2's effect on the 30-year rows was first seen here.
+4. **V4.T2:** `litho_bet` and `full_integrator` are nearly one strategy; a win count between them measures luck.
+5. **M50.T2.failures and M50c.T3** need a design answer, not a key: a bust that also takes customers.
+6. **M28's world performance limit** isn't adjusted for the runner's speed, unlike `check-timing`.
+7. **Difficulty labels:** Survive the bust and EV maker were relabelled from the script's wins; a playtest should confirm them.

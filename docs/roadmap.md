@@ -157,6 +157,7 @@ All of v7 is built and merged: the first balance pass (M61), the interface audit
 | M72, a believable world | B | 2 |
 | M71r-A, review 12's engine, hidden-value and people fixes | C | 2 |
 | M71r-B, review 12's guards and CI | D | 2 |
+| M73, v8 balance pass two (`m73-done`): 14 of 26 known misses closed, 12 carried in v8 | A | 3 |
 | v8, the balance pass that owns M67's carried known misses | — | later |
 
 **v8 round 4 (2026-12-26):** from Claude's playtest 8 of v7.2.0 (20 of 27 bugs fixed; silence still the biggest problem): M76 (the game speaks up), M77 (the board and contracts), M78 (honest scale), and M75 (scouts' reports never exact), after M73.

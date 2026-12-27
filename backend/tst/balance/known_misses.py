@@ -57,8 +57,9 @@ class KnownMiss:
 # at its reading, inside main's.
 # M73 (v8 balance pass two): every row re-read on M73's code; the closed ones are met on seeds 1-10
 # and any miss of them fails again. Closed: M8.support, M10.T2, M10d.blitzscale, M11.T2, M13b.T5,
-# M26.T2, M27.T1, M50.T2.rounds, M50b.T2.goal, M51.T1.ev_maker, M54.T5, M70.T2 and E2.morale
-# (docs/tasks/M73-v8-balance-pass-two.md, Decisions made). No bound widened.
+# M26.T2, M27.T1, M50.T2.rounds, M50b.T2.goal, M51.T1.ev_maker, M54.T5, M70.T2, E2.morale
+# and V5.T1.space_and_defence (docs/tasks/M73-v8-balance-pass-two.md, Decisions made). No bound
+# widened.
 BALANCE: Final = "v8"
 KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
@@ -67,9 +68,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: minus the margin gap (larger is worse); known while the AI integrator is no
         # more than 2 points below ai_regions (product manager, 2026-11-07)
         worse_than=0.02,
-        reason="M68: -0.1 pts (score 0.001, a local run of weekly-v1to4's ten-year table on "
-        "1b47e56; M67 -0.1): own GPU capacity costs about spot at full use, so integrator_ai "
-        "builds none, and compute is about 10% of its year-10 revenue",
+        reason="M73: 0.0 pts (score 0.000, weekly 52115154585; M68 -0.1): own GPU capacity costs"
+        " about spot at full use, so integrator_ai builds none, and compute is about 10% "
+        "of its year-10 revenue",
     ),
     KnownMiss(
         target="I1",  # docs/formulas.md 43 I1: full_integrator margin - devices_regions, +3 to +10
@@ -77,8 +78,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: minus the margin gap at year 30; known while the gap is at least -1.0 points
         # (M46: was -2.0; M57: -1.5 -> -1.0)
         worse_than=0.01,
-        reason="M68: -0.3 pts at year 30 (weekly 49140909165; M67 -0.1): cost of goods is a small "
-        "share of a 2039 group's revenue, so an own fab cannot move the margin",
+        reason="M73: -0.3 pts at year 30 (weekly 52115154585; main +0.1, weekly 51868156763): "
+        "cost of goods is a small share of a 2039 group's revenue, so an own fab cannot "
+        "move the margin",
     ),
     KnownMiss(
         target="M22.T2.variant",  # formulas 39.4 T2: revenue lost with a variant 5-15%, every seed
@@ -86,9 +88,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: the largest seed's loss; known while at most 21.5% (M46: was 22%, then 21%;
         # M54: 21.5%, PM ruling 2026-11-26)
         worse_than=0.215,
-        reason="M68: 10.6-21.0% (nightly 49140906719, unchanged since M57): one seed out; the "
-        "chip markets the variant sells into follow cloud and servers. M54 currencies: East Asia's "
-        "2022-23 exchange rates lift every seed by 0.16-0.17 points (PM ruling 2026-11-26)",
+        reason="M73: 10.7-21.1% (nightly 52115152499; M68 10.6-21.0%): one seed out; the chip "
+        "markets the variant sells into follow cloud and servers, and a variant that "
+        "keeps more moves rivals' books from 2022, against M28's history",
     ),
     KnownMiss(
         target="V4.T2",  # formulas 51 T2: no v4 strategy wins more than 4 of 10
@@ -96,9 +98,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: the most wins of one v4 strategy out of 10; known at the reading (M71r-A,
         # review 12 R12-45: 6 -> 5, M68's reading)
         worse_than=5.0,
-        reason="M68: litho_bet 5 of 10 on seeds 1-10 and 21-30, 4 on 11-20 (weekly 49140909165); "
-        "M67 6, 3 and 6; main litho_bet 6 on seeds 21-30, 3 on the others (weekly 48479223395): "
-        "red on main too (rule 3)",
+        reason="M73: litho_bet 3, 4 and 5 of 10 on seeds 1-10, 11-20 and 21-30 (weekly "
+        "52115154585); main 1, 2 and 5 over its three shards (weekly 51868156763): it is "
+        "full_integrator plus one programme, so the two finish close together",
     ),
     KnownMiss(
         target="V5.T1.ev_integrator",  # formulas 49 T1: ev_integrator / full_integrator 0.9-1.4x
@@ -106,20 +108,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: 1.15 - ratio below 1.15, an overshoot never known (M71r-A, R12-45: signed);
         # known at M68's reading, 0.80x as printed (0.795x: 0.355; M61's 0.705x before)
         worse_than=0.355,
-        reason="M68: 0.80-0.93x over the six shards (weekly 49140909165; M67 0.77-0.93x; main "
-        "0.78-0.87x, weekly 48479223395): the car line adds about $1B of 2039 revenue while its "
-        "spend slows the group's other lines",
-    ),
-    KnownMiss(
-        target="V5.T1.space_and_defence",  # formulas 56-57 T1: / devices_regions, 0.9-1.4x
-        owner=BALANCE,  # M68: carried in v8 (M61: red on main too, carried by Reece's decision)
-        # score: 1.15 - ratio below 1.15, an overshoot never known (M71r-A, R12-45: signed);
-        # known down to 0.875x, main's worst shard as printed (0.88x; M61's bound 0.255 was
-        # tighter than main's reading)
-        worse_than=0.275,
-        reason="M68: 0.88x on one shard (c2, seeds 26-30), 0.97-1.15x on the others (weekly "
-        "49140909165); main 0.88x on one shard, 0.95-1.07x on the others (weekly 48479223395): "
-        "seed variance at the band's floor, red on main too (rule 3)",
+        reason="M73: 0.84x on one shard (a1, seeds 1-5), 1.03-1.20x on the other five, 1.01x "
+        "over seeds 1-30 (weekly 52115154585); main 0.83-1.02x, 0.96x over seeds 1-30 "
+        "(weekly 51868156763): five-seed shards vary more than the band's margin",
     ),
     KnownMiss(
         target="M50.T2.failures",  # formulas 60.3 T2: short-runway startups fail >= 2x as often
@@ -127,8 +118,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         # score: 2x less the ratio; known at M73's reading on seeds 1-10 (0.294x: 1.706; M67r-A
         # 0x: 2.0). Unmeasurable (no failure in the calm window) fails: ruling 7
         worse_than=1.707,
-        reason="M73: 0.294x on seeds 1-10 and 0.571x on seeds 11-40 (local runs; M68 0x): too "
-        "few short-runway startups fail in either window to measure, as before",
+        reason="M73: 0.294x on seeds 1-10 (nightly 52115152499) and 0.571x on seeds 11-40 (local"
+        " runs; M68 0x): too few short-runway startups fail in either window to measure, "
+        "as before",
     ),
     # M51 decision 9 (Reece, 2026-11-25): two of 63.4 target 2's rules carried; their readings
     # bound them. score: 10% less the rule's drop of the median score
@@ -136,15 +128,15 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         target="M51.T2.no_acquisitions",
         owner=BALANCE,  # M68: carried in v8
         worse_than=0.10,  # M71r-A (R12-45): at M68's reading, no drop (M51: 0.13, a 3% rise)
-        reason="M68: a 0.0% drop (569.0 both, acquirer; nightly 49140906719): the acquirer, which "
-        "buys only startups with revenue for at most 10% of its cash, scores no lower without "
+        reason="M73: a 0.0% drop (nightly 52115152499; M68 the same): the acquirer, which buys "
+        "only startups with revenue for at most 10% of its cash, scores no lower without "
         "acquisitions (M51 decision 9)",
     ),
     KnownMiss(
         target="M51.T2.no_automation",
         owner=BALANCE,  # M68: carried in v8
         worse_than=0.10,  # no drop (569.5 both on M51; 567.5 both on M67, ceo)
-        reason="M68: a 0.0% drop (569.0 both, ceo; nightly 49140906719): the CEO script's score "
+        reason="M73: a 0.0% drop (nightly 52115152499; M68 the same): the CEO script's score "
         "does not show its automation (M51 decision 9)",
     ),
     # M72 (sub-task 5): M50b's and M50c's targets were printed with no test until M72's
@@ -155,31 +147,31 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         target="M50c.T1.rivals_2000",  # formulas 60.11 T1: named rivals, 1995 over 2000, 0.7-1.3x
         owner=BALANCE,  # M72: new (M50c decision 12 carried it with no row)
         worse_than=1.471,  # score: distance outside the band; the reading, 2.771x
-        reason="M72: 2.771x (local m50c.report on m72-world); main 2.824x (M50c decision 12: "
-        "five years of rival entry abroad from 1995 positions)",
+        reason="M73: 2.771x (nightly 52115152499; M72 the same): five years of rival entry "
+        "abroad from 1995 positions (M50c decision 12)",
     ),
     KnownMiss(
         target="M50c.T1.rivals_2008",  # formulas 60.11 T1: named rivals, 1995 over 2008, 0.7-1.3x
         owner=BALANCE,  # M72: new (M50c decision 12 carried it with no row)
         worse_than=0.113,  # score: distance outside the band; the reading, 1.413x
-        reason="M72: 1.413x (local m50c.report on m72-world); main 1.453x",
+        reason="M73: 1.413x (nightly 52115152499; M72 the same): the same early entry abroad, "
+        "smaller by 2008",
     ),
     KnownMiss(
         target="M50c.T3",  # formulas 60.11 T3: the loss-making 1999 lister fails on >= 6/10
         owner=BALANCE,  # M72: new (M50c decision 13 carried it with no row)
         worse_than=6.0,  # score: failures short of 6; the reading, 0 of 10
-        reason="M72: 0 of 10 listers fail by 2002 (branch nightly 50757073177, M71r-A and M71 "
-        "merged in; 1 of 10 before them); main 0 of 10 too: the bust closes capital, not "
-        "customers (M50c decision 13)",
+        reason="M73: 0 of 10 listers fail by 2002 (nightly 52115152499; M72 the same): the bust "
+        "closes capital, not customers (M50c decision 13)",
     ),
     KnownMiss(
         target="M24.T3",  # formulas 32.7 T3: blitzscale's top trait reckless or ruthless, >= 6/10
         owner=BALANCE,  # M71: reopened in v8 (M68 closed it at 6 of 10)
         # score: 6 less the count; known at M71's reading (1 of 10: 5.0)
         worse_than=5.0,
-        reason="M71: blitzscale 1 of 10 (nightly 50582728617; main 6 of 10, nightly 50470449949): "
-        "the script's Reckless came from private down rounds raised after its IPO, which P20's fix "
-        "refuses; with only fundraising.listed_problem switched off the branch reads 6 of 10",
+        reason="M73: blitzscale 1 of 10 (nightly 52115152499; M71 the same): the script's "
+        "Reckless came from private down rounds raised after its IPO, which P20's fix "
+        "refuses; with only fundraising.listed_problem switched off M71 read 6 of 10",
     ),
 )
 

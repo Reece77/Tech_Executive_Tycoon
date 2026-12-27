@@ -51,7 +51,9 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
-- M73 v8 balance pass two (v8, lane A; `docs/tasks/M73-v8-balance-pass-two.md`; no migration; formulas §11, §15, §17.9, §21, §29, §44, §60.3, §63.4, §64.6 notes). Tuning only: no band or bound widened.
+- M73 v8 balance pass two (v8, lane A; `docs/tasks/M73-v8-balance-pass-two.md`; no migration; formulas §15.4, §18.4, §18.10, §20.2, §21.3, §37.2, §44.3, §44.11, §64.6, §69.3). Tuning only: no band or bound widened.
+  - **Tuned:** private rounds C and D open at $12M and $18M of ARR, before the IPO floor; rival startups raise less in a funding slump; a strong angel-backed founder brings more cash; weak scouts misjudge more; missing support staff cost 18% of output (15%); research runs at 0.27 (0.3); an own OS's thin catalogue costs phones 5 points (25); currency jumps come at 1% a month (0.4%); empty categories draw founders faster and startup names no longer run out; delegated firms market at 8% and expand every 60 months; Survive the bust starts leaner.
+  - **Known misses:** 14 of 26 closed, 12 carried at current readings.
   - **Fixtures re-recorded (intentional result change):**
     - M50b's 2000 world and M50c's 1995 world (`write_history`): only the funding slump rule moves them (Reece, 2026-12-26). In a funding slump (climate below `rivals.startup.slump_climate`) a rival startup's round closes at `slump_chance` of its usual odds, so fewer startups live through 2001-03 and 2008-09. With the rule switched off (`slump_chance` 1.0), all twenty worlds match the old files.
     - M30's state cache, M32's history, M37's pre-2040 reference and M45's dynasty digests on seeds 1, 2 and 4 (weekly 52109621086, `record-fixture`, on 056a8c9c), and M50b's and M50c's identity digests (`identity_write`, `--write-identity`): scripted companies hire, research and sell under the new keys, so their own books differ from their first months. M32's builds move in a few games (refineries 2020-25, fabs 2024-25, data centres 2019-25) because the scripts' cash does.
