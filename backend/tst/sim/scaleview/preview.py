@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from math import isfinite
 from typing import Final, Literal
 
 from tst.sim.calendar import MONTHS_PER_YEAR, turn_to_ym
@@ -73,7 +74,7 @@ class ScalePreview:
     unit: str
     scale: float | None  # None: no scale breaks even at these prices
     scale_share: float | None  # of `limit`; above 1 it cannot be reached
-    limit: float
+    limit: float | None  # None: nothing limits it
     limit_label: str
     expected: float | None
     months: int | None  # from the order until it pays its own way
@@ -104,13 +105,20 @@ def deepest(flows: Sequence[tuple[float, float, float]]) -> float:
 
 
 def pays_its_way(flows: Sequence[tuple[float, float, float]]) -> int | None:
-    """Months from the order until a month's money in covers that month's running costs, with
-    the capital spent."""
+    """Months from the order until the business pays its running costs for good: the capital is
+    spent, and from there on what comes in covers what goes out, counted from that month to any
+    later one. None when it is still losing money in the horizon's last year."""
     last_capital = max((i for i, (capital, _, _) in enumerate(flows) if capital > 0), default=-1)
+    total = low = 0.0
+    after = 0  # the month after the running total's last low
     for i, (_, running, came) in enumerate(flows):
-        if i > last_capital and came > 0 and came >= running:
-            return i + 1
-    return None
+        total += came - running
+        if total <= low:
+            low, after = total, i + 1
+    after = max(after, last_capital + 1)
+    if after > len(flows) - MONTHS_PER_YEAR:
+        return None
+    return after + 1
 
 
 def _span(months: int) -> str:
@@ -134,18 +142,16 @@ def _verdict(
     if scale > p.limit:
         return (
             "never",
-            f"This cannot break even: it needs {_units(scale, p.unit)}, and {p.limit_label} is "
-            f"{_units(p.limit, p.unit)}.",
+            f"This cannot break even: it needs {units(scale, p.unit)}, and {p.limit_label} is "
+            f"{units(p.limit, p.unit)}.",
         )
     if months is None:
         years = pb.horizon_months // MONTHS_PER_YEAR
-        won = (
-            f" You would win about {_units(p.expected, p.unit)}." if p.expected is not None else ""
-        )
+        won = f" You would win about {units(p.expected, p.unit)}." if p.expected is not None else ""
         return (
             "never",
             f"This does not pay its own way within {years} years: it needs "
-            f"{_units(scale, p.unit)}.{won}",
+            f"{units(scale, p.unit)}.{won}",
         )
     money = short_money(round(need))
     if need <= pb.comfort * cash:
@@ -162,10 +168,11 @@ def _verdict(
     return "beyond", f"This is beyond the company today: it needs {money}, {times}."
 
 
-def _units(n: float, unit: str) -> str:
-    if unit.startswith("%"):
-        return f"{n:.0%} {unit[1:].strip()}"
-    return f"{n:,.1f} {unit}" if n < 10 else f"{n:,.0f} {unit}"
+def units(n: float, unit: str) -> str:
+    if unit.startswith("$"):
+        return f"{short_money(n * 100)}{unit[1:]}"
+    whole = n >= 10 or n == 0
+    return f"{n:,.0f} {unit}" if whole else f"{n:,.1f} {unit}"
 
 
 def preview(
@@ -183,8 +190,10 @@ def preview(
         title=p.title,
         unit=p.unit,
         scale=scale,
-        scale_share=scale / p.limit if scale is not None and p.limit > 0 else None,
-        limit=p.limit,
+        scale_share=scale / p.limit
+        if scale is not None and p.limit > 0 and isfinite(p.limit)
+        else None,
+        limit=p.limit if isfinite(p.limit) else None,
         limit_label=p.limit_label,
         expected=p.expected,
         months=months,

@@ -69,6 +69,7 @@ from tst.api.routers import (
     save_starts,
     saves,
     scaleup,
+    scaleview,
     scenarios,
     search,
     space,
@@ -190,6 +191,7 @@ def create_app() -> FastAPI:
     app.include_router(robotics.router)  # M39
     app.include_router(space.router)  # M40
     app.include_router(telecom.router)  # M53
+    app.include_router(scaleview.router)  # M78
     app.include_router(finserv.router)  # M54
     app.include_router(media.router)  # M55
     app.include_router(government.router)  # M44

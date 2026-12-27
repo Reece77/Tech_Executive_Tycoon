@@ -427,6 +427,13 @@ class EquipmentRuleError(SimError):
     code = "equipment_rule"
 
 
+class ScalePreviewError(SimError):
+    """A scale preview asked for with an order that isn't complete or known (M78, formulas.md
+    72.2)."""
+
+    code = "scale_preview"
+
+
 class NegotiationRuleError(SimError):
     """A negotiation step the rules do not allow (M47, formulas.md 58). The message never names
     a reservation, aspiration, patience, priority or draw (58.6)."""

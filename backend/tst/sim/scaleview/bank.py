@@ -36,6 +36,7 @@ from tst.sim.state import GameState
 
 if TYPE_CHECKING:
     from tst.sim.platforms.phase import Effects
+    from tst.sim.products.phases import MarketOutcome
 
 FEE_MONTHS = 120  # tunable-exempt: 72.5: a charter's fee is spread over ten years
 SPECIAL = (6, 12)  # tunable-exempt: the months a bank's stress test and dividend fall in
@@ -112,7 +113,7 @@ def _play(
     def effects(s: GameState) -> Effects | None:
         return gates.effects(None, s, balance, data)
 
-    def settle(s: GameState) -> GameState:
+    def settle(s: GameState, _month: MarketOutcome) -> GameState:
         bank = s.finserv.bank_in(company, region)
         fees = _fees(s, company, data)
         if bank is None or bank.status not in banks.LIVE:

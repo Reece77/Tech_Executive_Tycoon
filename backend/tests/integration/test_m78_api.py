@@ -54,3 +54,23 @@ def test_an_mvno_and_a_city_network_through_the_api(tmp_path: Path, loaded: Load
         assert (
             next(m for m in ended.json()["telecom"]["mvnos"] if m["region"] == NA)["host"] is None
         )
+
+
+def test_the_scale_preview_through_the_api(tmp_path: Path, loaded: LoadedData) -> None:
+    saves = tmp_path / "saves"
+    path, _ = _save(saves, loaded)
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(save_dir=saves)
+    with TestClient(app) as c:
+        api = Client(c)
+        base = f"/api/saves/{path.name.removesuffix('.tst.sqlite')}"
+        before = path.read_bytes()
+        city = api.post(f"{base}/scale-preview", {"kind": "city", "city": "austin", "band": "low"})
+        assert city["scale_text"].endswith("customers") and city["text"]
+        assert city["need_cents"] >= city["capex_cents"] > 0 and city["cash_cents"] > 0
+        assert city["assumptions"] and city["smaller"]
+        plant = api.post(f"{base}/scale-preview", {"kind": "drug_plant", "what": "api"})
+        assert plant["limit_text"] is None  # nothing limits it, and JSON has no infinity
+        api.post(f"{base}/scale-preview", {"kind": "charter"}, 400)
+        api.post(f"{base}/scale-preview", {"kind": "mine"}, 422)
+        assert path.read_bytes() == before  # a preview changes nothing

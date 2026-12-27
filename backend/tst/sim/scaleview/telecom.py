@@ -32,6 +32,7 @@ from tst.sim.telecom.models import SpectrumLicence
 
 PLENTY = 10**18  # tunable-exempt: cents on the copy's books, so the order is never short
 RESTED = 10**6  # tunable-exempt: energy on the copy, likewise
+SALES_LEAD = 2.0  # tunable-exempt: 72.2: a sales team twice the size that only keeps its customers
 PROBE = 1000.0  # tunable-exempt: customers a unit's margin is measured on
 
 
@@ -178,7 +179,7 @@ def _project(
             balance,
             data,
             lambda x: services.effects(None, x, balance, data),
-            lambda x: services.trim_to_capacity(x, balance, data),
+            lambda x, _: services.trim_to_capacity(x, balance, data),
             rate,
         )
         money = [
@@ -191,6 +192,7 @@ def _project(
     selling = not line.new and _reached(old, region, home, balance, data) > 0
     before = play(old.state)[0] if selling else [0.0] * len(after)
     running = plan.opex_cents
+    assumed: tuple[str, ...]
     if line.new:
         running += pb.new_line_marketing_cents
         assumed = (
@@ -200,6 +202,27 @@ def _project(
     else:
         assumed = (f"{line.product.name} as it is today, at its price there.",)
     margin = _margin(line, company, region, balance, data)
+    if market.sales_led(category, data):
+        # a team that wins twice what its customers' churn takes; it, not demand, sets the pace
+        churn = max(data.segment(m.segment).base_churn for m in data.category(category).markets)
+        people, pay = market.sellers(
+            category, SALES_LEAD * churn * max(won, default=0.0), balance, data
+        )
+        wins = people * market.seller_rate(category, balance, data)
+        reached: list[float] = []
+        for full in won:
+            last = reached[-1] if reached else 0.0
+            reached.append(min(full, last * (1.0 - churn) + wins))
+        after = [
+            b + (a - b) * (r / full if full > 0 else 0.0)
+            for a, b, r, full in zip(after, before, reached, won, strict=True)
+        ]
+        won = reached
+        running += pay
+        assumed = (
+            *assumed,
+            f"It takes about {people} salespeople to sell it, {short_money(pay)} a month.",
+        )
     return Project(
         kind=kind,
         title=title,
