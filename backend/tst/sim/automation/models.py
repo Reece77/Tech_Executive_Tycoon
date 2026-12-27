@@ -64,3 +64,92 @@ class HeadcountTarget:
     role: str
     target: int
     set_turn: int
+
+
+# --- M76: succession (formulas.md 70) ----------------------------------------------------------
+
+# A deputy's standing: the player named them; the area's delegate proposed them (not in force
+# until the player agrees); or the player turned the proposal down (kept so the delegate does
+# not ask again at once).
+type DeputyStatus = Literal["named", "proposed", "declined"]
+# Why an owned area does nothing: no yearly budget, or its owner never has time for it.
+type StallReason = Literal["budget", "time"]
+
+
+@dataclass(frozen=True, slots=True)
+class Deputy:
+    """Who takes an area over the day its owner leaves (70.1)."""
+
+    company_id: int
+    area: str
+    person_id: int
+    status: DeputyStatus
+    since_turn: int
+
+
+@dataclass(frozen=True, slots=True)
+class Vacancy:
+    """An area whose owner left with no deputy (70.2), with the owner's terms, which the next
+    owner inherits. It lasts until the area is given to someone or switched off on purpose."""
+
+    company_id: int
+    area: str
+    person_id: int  # who ran it
+    name: str  # their name: they may have left the save's live people
+    since_turn: int
+    limit_cents: int
+    answer_events: bool = True
+    allow_bold: bool = False
+    budget_cents: int = 0
+    guardrails: tuple[tuple[str, float], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Stall:
+    """An owned area that does nothing (70.2): what it lacks, and since when."""
+
+    company_id: int
+    area: str
+    reason: StallReason
+    since_turn: int
+
+
+@dataclass(frozen=True, slots=True)
+class StaffMonth:
+    """The player's company at one month end (70.3): people on staff, and the key people who
+    gave notice that month."""
+
+    turn: int
+    headcount: int
+    key_exits: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Notice:
+    """Something said once (70.3, 70.4): `kind` and what it is about."""
+
+    kind: Literal["launch_ready", "headcount_fall", "key_exits"]
+    turn: int
+    ref_id: int = 0  # launch_ready: the product; headcount_fall: staff then; key_exits: how many
+    was: int = 0  # headcount_fall: the staff it fell from
+
+
+@dataclass(frozen=True, slots=True)
+class SuccessionState:
+    """GameState's `succession` sub-state (M76, formulas.md 70)."""
+
+    deputies: tuple[Deputy, ...] = ()
+    vacancies: tuple[Vacancy, ...] = ()
+    stalls: tuple[Stall, ...] = ()
+    staff: tuple[StaffMonth, ...] = ()  # the last succession.keep_months
+    notices: tuple[Notice, ...] = ()
+
+    def deputy(self, company_id: int, area: str) -> Deputy | None:
+        return next(
+            (d for d in self.deputies if (d.company_id, d.area) == (company_id, area)), None
+        )
+
+    def vacancy(self, company_id: int, area: str) -> Vacancy | None:
+        return next(
+            (v for v in self.vacancies if (v.company_id, v.area) == (company_id, area)), None
+        )

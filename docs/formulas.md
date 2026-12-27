@@ -4910,3 +4910,49 @@ Reports' ranges (biased as they are), confidence, months watched, recommendation
 4. **Training is a real alternative:** a sensible training budget closes at least half the skill gap that hiring a senior would, at lower cost, for a department of 10.
 5. **No strategy breaks:** V1-V5's bands and every earlier guard hold.
 6. **Turn time** stays under 1,000 ms a month to 2100.
+
+## 70. The game speaks up (M76; v8)
+
+Playtest 8 played 15 years in which all five delegates resigned, automation stopped, staff fell from 41 to 18 and nothing was said, while Holiday stopped six times for a single resignation. This section changes what the player is told and what stops a run. State: `GameState.succession` (`succession_record`, migration `0077_m76`). Code: `tst/sim/automation/succession.py`, `tst/sim/alerts.py`, `tst/sim/whatnext.py`. Every key is `succession.*` unless named otherwise. Nothing here uses or shows a hidden value: choices of a deputy use displayed scores (§40.3).
+
+### 70.1 Deputies
+
+- **Each area with an owner can have one deputy:** someone who could own the area (§40.1), other than its owner. A person may be deputy for several areas, and an owner may be another area's deputy.
+- **The player names one, changes them or clears them at any time** on the Automation screen: free, no energy.
+- **The owner proposes one** at month end when the area has none: among the eligible people whose automation energy left (§40.3) covers the area's cost, the highest `displayed area score + proposal_sd x N(0, 1)` (1.5), one normal per candidate in person-id order. Stream `succession` (82), key `(0, company id, area index, month)`, the area index as in §40.3. A proposal is **not in force until the player agrees** (one at a time, or all at once). It stands until it is answered or the person can no longer do it. A proposal turned down is remembered: the owner proposes again after `automation.repropose_months` (6), and never the same person.
+- **When the owner leaves** (gives notice, is fired, or loses the seat, role or level the area needs), a named deputy who is still eligible takes the area over at once with the same money limit, budget, guardrails and settings, after their own areas in priority. One inbox line says so: "Priya Shah, Marcus Lee's deputy, now runs Hiring". Their own deputy is then proposed or named afresh.
+- **When it happens:** at month end, after the event director (so a key person's exit is still judged on what they ran) and before the digest; and again before the owners act in phase 2, for what the player did in between.
+
+### 70.2 Automation never stops silently
+
+- **No deputy: the area falls vacant** and goes back to the player (or a hired CEO, §25.6). One inbox item a leaver a month names their areas. The vacancy keeps the owner's terms, which the next owner inherits, and lasts until the area is given to someone, or **switched off on purpose** (free, on the Automation screen). An owner who withdraws their notice gets a still-vacant area back.
+- **Taking an area back, or withdrawing a seat's authority, is on purpose:** no vacancy.
+- **An owned area that does nothing has stalled:** a budgeted area (exploration, government affairs, corporate development) with a yearly budget of 0, or any area its owner had no time for `stalled_months` (2) months in a row. One inbox item a month names those that start.
+- **Both stay in Needs you and in What next** while they last. A vacancy's or stall's inbox item is never archived by itself.
+- **The digest opens with a line for each area with no owner,** and goes on every month while there is one, even when no area has an owner.
+- **Moving an area to another person keeps its terms** (budget, guardrails, settings, and the money limit unless a new one is given).
+
+### 70.3 What stops Until needed and Holiday
+
+Each is said once in the inbox, and What next shows it while it lasts:
+
+- **An area without an owner,** so also a delegate leaving with no deputy (70.2).
+- **Key people leaving:** at least `max(key_exits, round up(key_exit_share x key people on staff))` (2, 0.10) people at `key_min_level` (senior) or above who gave notice within `key_exit_months` (3), were not fired and did not withdraw it. Up to 20 key people that is two. People counted for one stop are not counted for the next.
+- **Headcount falling:** staff at month end at least `headcount_fall` (0.15) under the highest of the last `headcount_months` (6) month ends, and at least `headcount_min_loss` (2) people fewer. Month ends before the last such notice are not looked at again, so a fall that goes on is said again after another 15%.
+- **M71's rules (§42.7)** as before: unstaffed products, idle assets, bank capital, low cash, and `holiday.headcount_fall` (0.25) since leaving.
+
+**One person leaving:** the critical event "X is leaving" (§23.3) is only for seat holders, division presidents, the owners of areas, and people of the top `events.crisis.key_exit_top_fraction` who are `key_min_level` or above. Anyone else's resignation is filed with the digest while any area is automated, and never stops a run.
+
+**Event filler:** `events.template_cooldown_turns` is 24 (was 12): no template drawn by the director repeats within 24 months in a save. Follow-ups, storyline steps and crises, which something in the game causes, are not drawn and keep their own spacing.
+
+### 70.4 Notices
+
+- **Ready to launch:** a product in development with nothing left between it and its launch (§11.2) except, at most, prices to set is a What next item until it launches. The first time, one inbox line says so. An area owner who launches products (§40.6) launches it as before.
+- **A delegate at risk:** an area's owner whose displayed morale is under `at_risk_morale` (40), or whom a rival has approached as far as the player knows (§68.7), is a What next item, naming the areas and the deputy if there is one. The Automation screen shows each owner's morale, and whether it is falling, as the People screen does.
+
+### 70.6 Targets (M76; `tst/balance/m76.py`)
+
+1. **Nothing dies silently:** in 15-year Holiday campaigns on seeds 1-10, every area left without an owner reaches Needs you within a month.
+2. **Stops matter:** in the same runs at least 80% of stops are for a health rule or a decision, not one routine resignation.
+3. **Succession works:** with deputies named, no area runs without an owner for more than a month.
+4. **Turn time** stays under 1,000 ms a month.

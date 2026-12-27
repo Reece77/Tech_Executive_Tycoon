@@ -194,6 +194,9 @@ OWN_ROWS: Final = MappingProxyType(
         # class; (3, company id, person id, month) a graduate place's answer; (4, *rival key,
         # month) a rival's scouting. The brief named 80, which M62's `strategy_guess` holds
         "talent": 81,
+        # M76 (formulas.md 70.1): (0, company id, area index, month) a delegate's proposal of a
+        # deputy for its area, drawn only when the area has none
+        "succession": 82,
     }
 )
 
