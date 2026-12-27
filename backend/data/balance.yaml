@@ -3646,7 +3646,7 @@ fx: # 64.4 and ADR-0025: currencies (M54, v6 lane A). History (2008-2025) is fx_
     latin_america: -0.03
     africa: -0.03
     oceania: 0.0
-  jump_chance: 0.004 # a month's chance of a jump in a region (A: one or two a decade, as 2015's franc and renminbi and 2016's pound)
+  jump_chance: 0.010 # a month's chance of a jump in a region (A: one or two a decade, as 2015's franc and renminbi and 2016's pound; M73: from 0.004, which made one in twenty years, 64.6 target 5)
   jump_size: 0.10 # a jump moves the index by +/- this share (A: the franc's 2015 and the pound's 2016 moves, 8-20%)
   spread_bp: # a forward's spread against the buyer (R: about 5-20 bp for majors, more for emerging currencies, the dossier)
     north_america: 0
