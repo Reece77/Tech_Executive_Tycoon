@@ -2890,7 +2890,7 @@ platforms: # 44: platforms and ecosystems (M31, v4 lane C). Shares, fees and rul
   multihome_share: 0.35 # the largest developers' share of attention, on every platform with enough users (44.2)
   multihome_min_users: 0.05 # ... at least this share of a region's users (44.2)
   catalogue_decay: 0.01 # the catalogue loses this share a month (44.2)
-  catalogue_points: 25 # feature points x (C / C_leader - 1) on a device (44.3)
+  catalogue_points: 5 # feature points x (C / C_leader - 1) on a device (44.3; M73: 25 -> 5, V4.T1.1: from 2026 a maker's own OS cost its phones 16-19 points at once, sales 0.85x devices_regions'; 44.9's targets hold)
   catalogue_floor: 25 # ... never below -this (44.3)
   stay: 0.85 # a replacing customer stays on the platform at catalogue parity (44.3)
   stay_drop: 0.10 # ... less this per stay_step index points behind the leader (44.3)

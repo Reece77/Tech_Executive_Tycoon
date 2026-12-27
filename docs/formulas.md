@@ -3460,7 +3460,7 @@ Reece (2026-11-13): the player can run **its own app store and developer ecosyst
 
 ### 44.3 Network effects and lock-in
 
-- **Devices.** A device's feature score gains `platforms.catalogue_points × (C_p / C_leader − 1)`, capped between −`platforms.catalogue_floor` (−25 points) and 0. A platform with a thin catalogue makes its devices less attractive, so users go to the leader, which draws more developers: the loop tips.
+- **Devices.** A device's feature score gains `platforms.catalogue_points × (C_p / C_leader − 1)`, 5 points (25 before M73), capped between −`platforms.catalogue_floor` (−25 points) and 0. A platform with a thin catalogue makes its devices less attractive, so users go to the leader, which draws more developers: the loop tips.
 - **Lock-in.** A customer of a device on platform `p` who replaces their device stays on `p` with probability `platforms.stay` (0.85 at catalogue parity, falling 0.1 per 25 index points behind the leader). Otherwise they choose afresh. Lock-in also lowers churn for developer-platform products by `platforms.dev_churn_cut` (up to 30% at full catalogue).
 - **The tipping guard (§44.9 target 2):** a challenger needs a large, sustained advantage (lower fee, better tools, better devices) for years to tip developers. Windows Phone's fate in 2010–2017 is the reference case.
 
@@ -3538,6 +3538,7 @@ Platforms' public facts: owners, users and developer shares as published (exact 
 - **Effective fee** (§44.4): (1 − subscription share) × base + subscription share × the subscription rate (after a year: on `renewal_share` of subscriptions), base = the small-business rate for sellers whose trailing 12 months of revenue are under its threshold; then each regulated path (a country's share of the region × `alternative_share`, at its rate) and each rival store (the side-loading share × `alternative_share`). A steering seller sends `steer_share` through the outside paths.
 - **Gatekeeping** (§44.5): a rejected update costs a month of the category's features; a fee dispute charges a month's fees on that platform again; a regulator's answer takes 6 months. The appeal odds shown are `review.appeal_odds`; the chance is drawn inside them on the answer month and never stored.
 - **Tuning for §44.9 target 2:** `reach_exp` 1.0 → 0.5 and `fee_exp` 1.0 → 3.0.
+- **`catalogue_points` 25 → 5 (M73):** at 25, a maker's own OS lost its phones 16–19 feature points in January 2026 alone, and `platform_owner`'s December 2039 ARR fell to 0.85× `devices_regions`' on seeds 11–30 (§51 T1's band starts at 0.90×); at 5 it reads 0.91×. §44.9's targets all hold on seeds 1–10 (a challenger 10 points cheaper reaches 15% of developers on 0 of 10 seeds, 20 points cheaper on 10 of 10; the own store earns 6.2% of revenue): lock-in (`stay_drop`) and the rest of the market's `rest_tilt` still tip the loop.
 
 ## 45. Family and succession (M36; v5, lane D)
 
