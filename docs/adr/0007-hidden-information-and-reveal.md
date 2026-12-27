@@ -1,6 +1,6 @@
 # ADR-0007: Hidden true values and per-observer revealed ranges
 
-- Status: Accepted. Clarified 2026-10-21 (M1 sweep): tag reveals are per observer; the field-name check is exact. Amended 2026-10-21 (M1a): `person_reveal` stores `hw` and `center_offset`; ranges are derived on read. Clarified 2026-12-28 (M75): scouts' reports never reach `min == max`.
+- Status: Accepted. Clarified 2026-10-21 (M1 sweep): tag reveals are per observer; the field-name check is exact. Amended 2026-10-21 (M1a): `person_reveal` stores `hw` and `center_offset`; ranges are derived on read. Clarified 2026-12-27 (M75): scouts' reports never reach `min == max`.
 - Date: 2026-10-20
 - Spec sections: §1 (pillars), §5, §11
 

@@ -14,10 +14,10 @@ from tst.sim.negotiation import deals, engine
 from tst.sim.negotiation.models import DealRef
 from tst.sim.people import contracts as pc
 from tst.sim.people.career_phase import careers_month
-from tst.sim.people.formulas import EXACT_HALF_WIDTH
 from tst.sim.people.models import current_ability, growth_role, role_ability
 from tst.sim.people.reveal import revealed_range
 from tst.sim.rng import RngFactory
+from tst.sim.scale import EXACT_HALF_WIDTH
 from tst.sim.state import GameState, with_person, with_reveal
 
 LOADED = load_all(Path(__file__).resolve().parents[2] / "data")

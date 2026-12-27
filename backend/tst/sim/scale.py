@@ -14,6 +14,9 @@ SECONDARY_WEIGHT: Final = 1  # secondary skills weigh 1 in CA
 PROFESSIONALISM_DIVISOR: Final = 10  # tunable-exempt: growth term professionalism / 10 (3)
 SALARY_LEVEL_DIVISOR: Final = 100  # salary term (CA - level mean) / 100 (formulas.md 2.8)
 
+# Below half an attribute point a revealed range collapses to the rounded true value (section 4).
+EXACT_HALF_WIDTH: Final = 0.5  # tunable-exempt: rounding threshold in the reveal rule
+
 
 def clamp_attr(value: float) -> float:
     """Clamp a skill, personality or hidden trait to [1.0, 20.0]."""
