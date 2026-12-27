@@ -62,7 +62,7 @@
 | M51.T1.ev_maker | 3–8 of 10 | 9 | 5 | — | real | closed |
 | E2.morale | ≤ 3 points | 4.05 | 1.31 | seeds 32 and 38 out (3.67, 4.03) | a script gap, and seed luck | closed; 2 of 30 out on 11–40 |
 | M50b.T2.goal | 3–8 of 10 | 10 | 7 | 4 (11–20) | real: too generous a start | closed |
-| M8.support | ≥ 1.08x | 1.0765x | 1.084x | 1.096x | real, small | closed |
+| M8.support | ≥ 1.08x | 1.0765x | 1.0804x | 1.094x | real, small | closed |
 | M27.T1 | 0.85–1.2x | 1.471x | 1.12x | 0.87x | real | closed |
 | M13b.T5 | ≥ 7 of 10 | 6 | 7 | 19 of 28 | near the edge | closed, thin |
 | M11.T2 | ≥ 1.10x | 1.098x | 1.123x | 1.129x | real, small | closed |
@@ -76,7 +76,7 @@
 2. **Private rounds before the IPO** (`finance.round.gate_arr_cents`: C $25M → $12M, D $60M → $18M). Since M43 the IPO floor is $20.5M of ARR, and since M71 a listed company raises no private round, so C and D could never be raised.
 3. **A strong founder brings money** (`angel.skill_mid`, new, 6.0; `skill_runway` 0 → 0.5). The old midpoint of 10 is above any generated person's mean skill, so the key did nothing. A backed founder's extra cash depends on their true mean skill, which the player sees only as a range. The company's cash is shown only as one of three words (deep pockets, comfortable, tight; `investing.py`), and the inbox and round record state the cheque alone. I judged it no new leak of a hidden value; the hidden-value tests pass.
 4. **Weak scouts misjudge more** (`talent.bias.pa_sd` 40 → 70, `free_from` 18 → 16).
-5. **Missing support staff cost more** (`org.support_shortfall` 0.15 → 0.21).
+5. **Missing support staff cost more** (`org.support_shortfall` 0.15 → 0.18). I first set 0.21, which cost I1 1.8 points of margin gap over seeds 1–20 (−1.3 against +0.5 at 0.15).
 6. **Delegated firms** market at 8% of revenue (from 10%) and open a region every 60 months (from 48). Both act only when the player delegates.
 7. **Research** progresses at 0.27 (from 0.3), which brings `V2.wins` back to 4 of 10, `M11.T2` to 1.12x and `M13b.T5` to 7 of 10.
 8. **Startups:** an empty category draws founders 5x faster (from 3x), and startup names no longer run out: a used name returns with a suffix. Running out of names was why some categories stayed empty (`V5.cats`).
