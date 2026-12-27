@@ -128,6 +128,7 @@ def test_stream_ids_are_unique_and_append_only() -> None:
         "strategy_review": 79,  # M62 (78 is M63's careers)
         "strategy_guess": 80,  # M62
         "talent": 81,  # M70 (80 is M62's strategy_guess)
+        "board_year": 83,  # M77 (82 is left for M76)
         "misc": 99,
     }
 

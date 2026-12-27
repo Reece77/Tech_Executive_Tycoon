@@ -80,6 +80,7 @@ from tst.sim.mining.config import NationalizationHistory
 from tst.sim.modes.config import HistoricalScenario
 from tst.sim.modes.tutorial_config import TUTORIAL_PREFIX, TutorialFile
 from tst.sim.org.voice_data import VoicesFile
+from tst.sim.people.careers_config import NoncompeteFile
 from tst.sim.pharma.config import PharmaFile
 from tst.sim.platforms.config import PlatformsFile
 from tst.sim.power.config import PowerFile
@@ -160,6 +161,7 @@ MEDIA_FILE = "media.yaml"  # M55 (formulas.md 65)
 RIVALS_FILE = "rivals.yaml"  # M62 (formulas.md 67)
 TUTORIAL_FILE = "tutorial.yaml"  # M65: the tutorial campaign's chapters
 UNIVERSITIES_FILE = "universities.yaml"  # M70 (formulas.md 69.5)
+NONCOMPETE_FILE = "noncompete.yaml"  # M77 (formulas.md 71.4)
 EVENTS_DIR = "events"  # M6: event templates, one file per category (formulas.md 16.4)
 DATA_FILES = (
     ACCOUNTS_FILE,
@@ -214,6 +216,7 @@ DATA_FILES = (
     TECH_FILE,
     TUTORIAL_FILE,
     UNIVERSITIES_FILE,
+    NONCOMPETE_FILE,
 )
 
 
@@ -1244,6 +1247,7 @@ def load_all(
     media = _validate(MediaFile, parsed[MEDIA_FILE], MEDIA_FILE)
     rivals = _validate(RivalsFile, parsed[RIVALS_FILE], RIVALS_FILE)
     universities = _validate(UniversitiesFile, parsed[UNIVERSITIES_FILE], UNIVERSITIES_FILE)
+    noncompete = _validate(NoncompeteFile, parsed[NONCOMPETE_FILE], NONCOMPETE_FILE)
     tariffs = with_vehicle_tariffs(tariffs, vehicles)  # M38 (49.5): cars join 39.3's schedules
     medical = _validate(MedicalFile, parsed[MEDICAL_FILE], MEDICAL_FILE)
     tutorial = _tutorial(_validate(TutorialFile, parsed[TUTORIAL_FILE], TUTORIAL_FILE))
@@ -1316,6 +1320,7 @@ def load_all(
             "media": media,
             "rivals": rivals,
             "universities": universities,
+            "noncompete": noncompete,
         },
         "seed data cross-check",
     )
@@ -1357,6 +1362,8 @@ def load_all(
         raise DataLoadError(f"{SPACE_FILE}, {BALANCE_FILE} space: " + "; ".join(problems))
     if problems := talent_problems(balance, game_data):
         raise DataLoadError(f"{UNIVERSITIES_FILE}, {BALANCE_FILE} talent: " + "; ".join(problems))
+    if problems := noncompete_problems(game_data):
+        raise DataLoadError(f"{NONCOMPETE_FILE}: " + "; ".join(problems))
     if problems := telecom_problems(balance, game_data):
         raise DataLoadError(f"{TELECOM_FILE}, {BALANCE_FILE} telecom: " + "; ".join(problems))
     if problems := finserv_problems(balance, game_data):
@@ -1920,6 +1927,23 @@ def talent_problems(balance: Balance, data: GameData) -> list[str]:
         out.append(f"skills.yaml's groups {sorted(groups)} are not the families {list(FAMILIES)}")
     if t.training.centre_kind not in balance.facility.kinds:
         out.append(f"talent.training.centre_kind {t.training.centre_kind!r} is not a facility kind")
+    return out
+
+
+def noncompete_problems(data: GameData) -> list[str]:
+    """M77 (71.4): every row names a city or a country, and every city has a rule (its own or
+    its country's)."""
+    if data.noncompete is None:
+        return []
+    places = {r.place for r in data.noncompete.noncompete}
+    countries = data.countries.countries if data.countries is not None else ()
+    known = {c.key for c in data.cities} | {c.key for c in countries}
+    out = [f"unknown place {p!r}" for p in sorted(places - known)]
+    out += [
+        f"city {c.key!r} has no rule"
+        for c in data.cities
+        if c.key not in places and c.country not in places
+    ]
     return out
 
 

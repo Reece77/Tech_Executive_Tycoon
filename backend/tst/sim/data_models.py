@@ -50,6 +50,7 @@ from tst.sim.facilities.config import (
     SupplyBalance,
 )
 from tst.sim.family.config import EstateRegion, FamilyBalance
+from tst.sim.finance.board_config import BoardRoomBalance
 from tst.sim.finserv.config import FinservBalance, FinservFile
 from tst.sim.founder.config import (
     AngelBalance,
@@ -99,6 +100,7 @@ from tst.sim.people.careers_config import (
     CareersBalance,
     ChemistryBalance,
     MentoringBalance,
+    NoncompeteFile,
     PromisesBalance,
 )
 from tst.sim.pharma.config import PharmaBalance, PharmaFile
@@ -1508,6 +1510,7 @@ class Balance(_Frozen):
     mentoring: MentoringBalance  # M63 (68.4): mentor pairs
     chemistry: ChemistryBalance  # M63 (68.4): a unit's chemistry
     talent: TalentBalance  # M70 (formulas.md 69): the talent pipeline
+    board_room: BoardRoomBalance  # M77 (formulas.md 71): expectations, decisions, requests
 
     @model_validator(mode="after")
     def _check_difficulties(self) -> Balance:
@@ -2453,6 +2456,7 @@ class GameData(_Frozen):
     rivals: RivalsFile | None = None  # M62 (67); None = every rival by its personality's default
     government: GovernmentFile | None = None  # M44 (57); None = governments buy nothing
     universities: UniversitiesFile | None = None  # M70 (69.5); None = no universities
+    noncompete: NoncompeteFile | None = None  # M77 (71.4); None = none is enforceable
 
     def bank(self, key: str) -> Bank:
         for bank in self.banks:

@@ -55,7 +55,9 @@ def test_own_rows_are_the_recorded_ones_plus_media() -> None:
     # appended `careers` (78), drawn only by M63 (tests/unit/test_m63_careers.py pins it)
     m62 = {"strategy": 77, "strategy_review": 79, "strategy_guess": 80}
     # M70 appended `talent` (81), drawn only by M70 (tests/unit/test_m70_scouts.py pins it)
-    assert dict(OWN_ROWS) == {**SPEC["streams"], "media": 76, "careers": 78, **m62, "talent": 81}
+    # M77 appended `board_year` (83), drawn only by M77 (tests/unit/test_m77_board.py pins it)
+    later = {**m62, "talent": 81, "board_year": 83}
+    assert dict(OWN_ROWS) == {**SPEC["streams"], "media": 76, "careers": 78, **later}
     assert SPEC["aliases"] == {"board": "governance"} and SPEC["legacy_reserved"] is True
 
 

@@ -1,0 +1,29 @@
+# Non-compete law by country and city (docs/formulas.md 71.4, M77). Each row is the longest
+# post-employment restraint, in months, a contract signed or enforced there can carry; 0 = void.
+# A city's row wins over its country's; `changes` are later [month, months] rules ("" = none),
+# read in the month the person leaves. `pay_share`: the share of salary the former employer must
+# pay for each month of the restraint.
+#
+# Sources. R = read for M77 (2026-12); S = the statute or case named, from general knowledge,
+# not re-read for M77; A = an assumption for gameplay where the law is a reasonableness test
+# (6 to 12 months "considered standard" where allowed: DLA Piper, "Non-competes around the
+# world", 2023-10-02, https://www.dlapiper.com/en-us/insights/publications/2023/09/non-competes-around-the-world, R).
+noncompete:
+  - { place: us, max_months: 12, source: "state common law, a reasonableness test (A; New York has no statute, R: SHRM; the FTC's 2024 federal ban never took effect, S)" }
+  - { place: san_francisco, max_months: 0, source: "void: California Business and Professions Code s.16600 (S; 'essentially bans noncompete agreements', SHRM, R)" }
+  - { place: seattle, max_months: 18, changes: [["2027-06", 0]], source: "over 18 months presumed unreasonable; void from June 30, 2027: RCW 49.62.020 (R: app.leg.wa.gov). Before 2020 a common-law test (A: the same 18)" }
+  - { place: canada, max_months: 12, changes: [["2021-10", 0]], source: "Ontario's Working for Workers Act, 2021 bans most from October 25, 2021 (R: ibanet.org); a common-law test before (A)" }
+  - { place: uk, max_months: 12, source: "restraint of trade, a reasonableness test (A); a 3-month cap announced in 2023, not enacted (R: search of 2026-12)" }
+  - { place: ireland, max_months: 12, source: "restraint of trade, a reasonableness test (A)" }
+  - { place: germany, max_months: 24, pay_share: 0.5, source: "Commercial Code s.74 and s.74a: two years, at least half of pay (S; the pay rule R: DLA Piper handbook)" }
+  - { place: israel, max_months: 0, source: "rarely enforced since Checkpoint v. Radguard, 1999 (S)" }
+  - { place: india, max_months: 0, source: "void after employment: Indian Contract Act 1872 s.27 (S; 'largely prohibited', R)" }
+  - { place: singapore, max_months: 6, source: "enforceable only for a legitimate interest, generally difficult (R: Bird & Bird); the length is A" }
+  - { place: china, max_months: 24, pay_share: 0.3, source: "Labour Contract Law art. 24: two years, paid monthly (R: law.asia); 30% of pay by default, Supreme People's Court interpretation (S)" }
+  - { place: japan, max_months: 12, source: "case law; compensation weighs in it (R: Baker McKenzie 2017); the length is A" }
+  - { place: brazil, max_months: 12, source: "up to two years where reasonable (R: DLA Piper); the length is A" }
+  - { place: chile, max_months: 12, source: "up to two years where reasonable (R: DLA Piper); the length is A" }
+  - { place: australia, max_months: 6, source: "courts reluctant to enforce (R: Bird & Bird); the length is A" }
+  - { place: nigeria, max_months: 12, source: "a reasonableness test (R: ibanet.org); the length is A" }
+  - { place: kenya, max_months: 12, source: "Contracts in Restraint of Trade Act; six months to a year may be reasonable (R: Clyde & Co, 2024)" }
+  - { place: south_africa, max_months: 24, source: "valid unless unreasonable; two years generally the maximum (R: Cliffe Dekker Hofmeyr, 2024)" }

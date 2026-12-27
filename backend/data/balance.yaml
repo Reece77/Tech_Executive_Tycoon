@@ -4270,6 +4270,27 @@ careers: # 68: people depth (M63, v7 lane A2): ambitions, stated wishes, progres
     overdue_morale: 1.0 # M67r-B ruling 6: morale target points an expired contract costs each month it runs on (A)
     overdue_morale_max: 6.0 # ...at most this many points (ruling 6: "to -6")
     overdue_leave: 0.1 # ...and its resignation chance x (1 + this x overdue months), months capped as the morale (A)
+  clauses: # 71.4 (M77): the clauses a contract talk with an employee can carry. A clause is asked for by the player, so a contract without one is 68.6's
+    release_pct: [0, 100, 150, 200, 300] # release fee choices, % of a year's agreed salary (0 none)
+    bonus_pct: [0, 10, 20, 30] # loyalty bonus choices, % of a year's agreed salary, paid once at the term's end
+    noncompete_months: [0, 3, 6, 12, 24] # non-compete choices, months (the law of the place caps them: noncompete.yaml)
+    notice_months: [1, 2, 3] # notice choices, months; the first is every contract's default
+    vesting: [[12, 48], [12, 60], [24, 48]] # [cliff, schedule] choices of the package's options, months; the first is 14.2's
+    release_ask: 0.015 # +R / V a full year's salary of release fee: the dearer it is, the harder to leave (A)
+    release_ask_max: 0.04 # +R / V at most for a release clause (A)
+    bonus_worth: 0.8 # -R / V x (the bonus / salary) / the term's years: money later is worth less than money now (A)
+    noncompete_ask: 0.06 # +R / V a year of enforceable non-compete; an unenforceable one costs nothing and does nothing (A)
+    notice_ask: 0.005 # +R / V a month of notice beyond the first (A)
+    vest_ask: 0.01 # +R / V a year of cliff or schedule beyond 14.2's, with options in the package (A)
+    taste: 0.5 # an ask x (1 - this x (loyalty - 10.5) / 9.5): a loyal person minds a tie less (A)
+    meet_scale: 0.6 # a rival meets a release fee with chance this / (fee / salary): 40% at 1.5x pay (A; 71.7 target 3)
+    meet_max: 0.8 # ...at most (A)
+    meet_cash: 4.0 # ...and only with at least this x the fee in cash (A)
+    noncompete_pull: 0.4 # -poach score a year of enforceable non-compete: the rival waits for them (A)
+    bonus_hold: 1.0 # -poach score x (the loyalty bonus still to come / salary) (A)
+    cliff_hold: 0.25 # -poach score before the options' cliff (A)
+    bonus_leave: 0.8 # resignation chance x this while a loyalty bonus is still to come (A)
+    cliff_leave: 0.8 # ...and x this before the options' cliff (A; on top of 14.2's retention factor)
   poach: # 68.7: a rival's approach, the person's side
     money_weight: 1.0 # +score x (offer / salary - 1) with money among the ambitions (A; 2.0 -> 1.0: M8's support guard, rule 2)
     title_pull: 0.25 # +score with title and title_months or more at their level (A; 0.5 -> 0.25)
@@ -4312,12 +4333,67 @@ mentoring: # 68.4: mentor pairs. A = an assumption, tuned only for 68.9 target 3
   mentor_levels: [senior, staff, principal]
   mentee_levels: [junior, mid]
 chemistry: # 68.4: a unit's chemistry from its pairs. A = an assumption, tuned only for 68.9 target 4
-  span: 50 # relationship that counts as full chemistry (16.7)
+  span: 30 # relationship that counts as full chemistry (16.7; M77, 71.5: 50 -> 30, as teammates settle around 10 to 15 and most teams read as 0)
   settle_months: 12 # months together for a pair's full weight
   max_effect: 0.10 # output moves within +/- this (68.9 target 4)
-  label_points: { hostile: -60, strained: -35, neutral: 0, good: 40, close: 75 } # 68.10: the value a shown label stands for in the player's estimate (relationship points; 16.7's bands' middles)
+  label_points: { hostile: -60, strained: -35, neutral: 8, good: 40, close: 75 } # 68.10: the value a shown label stands for in the player's estimate (relationship points; 16.7's bands' middles); M77 (71.5): neutral 0 -> 8, what a neutral pair of teammates typically holds
   bands: [-0.4, -0.1, 0.1, 0.4] # 68.10: the estimate's c shown as poor, weak (below the first two), neutral, good, strong (from the last)
   mentor_bands: { hostile: hurts, strained: little, neutral: some, good: good, close: strong } # 68.10: a mentor pair's shown effect by their relationship's label
+board_room: # 71 (M77): what the board expects of a year, the decisions it votes on, its requests and what it can be asked. The seats and the confidence formula stay in `board`. A = an assumption for gameplay, tuned only for 71.7
+  expect: # 71.1: set each January
+    growth_fade: 0.8 # the year's growth target is the last 6 months' annualized growth x this (A: growth slows as a company grows)
+    growth_floor: 0.10 # ...at least this a year; at most the last round's expectation (board.expected_growth) (A)
+    growth_noise: 0.10 # x (1 +/- this), drawn (A)
+    margin_fade: 0.8 # a profitable company's operating margin target: last year's x this (A)
+    margin_cap: 0.25 # ...at most this (A)
+    runway_months: [6, 12] # months of runway asked of a company that burns cash: today's, kept within these (A; 14.6's terms turn at 6 and 12)
+    ipo_ready_share: 0.5 # IPO readiness is a milestone once ARR is over this share of 25.1's floor (A)
+    weights: { launch: 1.0, region: 1.0, ipo_ready: 2.0 } # milestone -> weight among the eligible (A)
+    behind: 0.75 # progress under this share of a target is "behind", below the target "close" (share)
+    points: { growth: 4.0, money: 3.0, milestone: 3.0 } # confidence target points an expectation adds met, or takes off behind (A)
+    late_month: 10 # calendar month from which an unreached milestone counts against (A)
+    verdict_points: 2.0 # confidence points once in December: every expectation met +, none met - (A)
+  decide: # 71.2: the decisions the board votes on; the IPO's line is ipo.board_min_confidence
+    deal_line: 40 # average confidence for a large acquisition (A; at 14.7's bridge line)
+    deal_share: 0.25 # large: the price is over this share of the company's own value (A; a quarter of the company)
+    raise_line: 40 # average confidence for a secondary offering (A)
+    leniency: 4.0 # points; each year's true lines sit up to this far under the published ones, drawn, never shown (A)
+    warn_margin: 6.0 # points above a line where the board warns (A)
+    clear_margin: 10.0 # points above it where the warning clears, so a later fall warns again (A)
+  request: # 71.3: what the board asks of the CEO, one at a time
+    chance: 0.06 # a month, at `calm` confidence or above (A)
+    uneasy_chance: 0.15 # a month, below it (A)
+    calm: 60 # average confidence (A)
+    spacing: 6 # months from one request to the next at the earliest (A)
+    lapse: 3 # months an unanswered request waits before it lapses (A)
+    cut: [0.15, 0.30] # share of the monthly net burn to cut, drawn (A)
+    cut_months: 6 # months to do it in (A)
+    cut_runway: 18 # months of runway below which it is asked (A)
+    cfo_months: 6 # months to fill the CFO's seat (A)
+    independents: 2 # the board asks for an independent director while it has fewer (A)
+    independent_months: 1 # the seat is filled at once when accepted
+    delay_months: 6 # months without a launch in a new region (A)
+    accepted: 1.5 # confidence points to every voting director when accepted (A)
+    kept: 3.0 # ...when done in time (A)
+    missed: 6.0 # ...lost when an accepted one is not done: double, as 59.1's commitments (A)
+    refused: 4.0 # ...lost when refused (A)
+    dropped: 1.0 # ...lost when pushed back and won (A)
+    lapsed: 3.0 # ...lost when never answered (A)
+    failed_talk: 1.0 # ...lost when a negotiation moves nobody (A)
+    memory_months: 12 # months a refusal, a lapse or a broken yes is remembered (A)
+    memory_points: 3.0 # points off the CEO's next asks for each one remembered (A)
+    moves: { explain: 0.55, commit: 0.65, push_back: 0.40 } # M48's meeting move -> a negotiation's base score (A)
+    skill_weight: 0.5 # x (the founder's meeting factor - 1) (59.1) (A)
+    trust_weight: 0.5 # x (confidence - 50) / 100 (A)
+    firmness: [0.3, 0.8] # the score a negotiation needs, drawn, never shown (A)
+    ease: 0.5 # a softened cut asks for this share of the first (A)
+    extra_months: 3 # an explained request adds this many months (a delay takes them off) (A)
+  ask: # 71.3: what the CEO can ask of the board
+    energy: 2 # founder energy an ask costs, whatever the answer (A)
+    needs: { budget: 45, deal: 42, ipo: 47 } # score needed: confidence + the year's expectation points - memory (A)
+    months: { budget: 12, deal: 12, ipo: 9 } # months a yes runs (A)
+    cooldown: 6 # months before the same question again after a no (A)
+    ipo_ease: 5.0 # points an agreed window takes off the IPO's line (A)
 talent: # 69: the talent pipeline (M70, v8 lane A): scouts, the pool, reports, universities, interns, graduates, employer reputation and training. The player's companies only; A = an assumption for gameplay, tuned only for 69.10
   energy: { assign: 2, partnership: 3, approach: 2 } # founder energy to assign a scout, sign a partnership, approach a prospect (A)
   scout:
