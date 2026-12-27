@@ -2391,6 +2391,13 @@ INBOX_TEMPLATE_KEYS = (
     "person_promise_kept",  # M63 (68.5)
     "person_promise_broken",
     "promise_broken_reaction",
+    "area_returned",  # M76 (70)
+    "deputy_stepped_up",
+    "area_kept",
+    "area_stalled",
+    "key_people_leaving",
+    "headcount_falling",
+    "launch_ready",
 )
 
 

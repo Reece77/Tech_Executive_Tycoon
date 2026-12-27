@@ -34,7 +34,7 @@ from tst.balance.game import PLAYER, Game
 from tst.balance.m8 import steady_at_stage_3
 from tst.balance.m27 import GOOD, _answer, _automate, _hire
 from tst.balance.sensible import contract_talks
-from tst.holiday import StopReason, _alerts, _reason, _vitals_of
+from tst.holiday import ALERT_FIRST, StopReason, _alerts, _reason, _vitals_of
 from tst.sim.actions import ChooseEvent
 from tst.sim.alerts import Watch, observe, start_watch
 from tst.sim.automation.actions import AcceptDeputies
@@ -47,7 +47,6 @@ from tst.sim.whatnext import what_next
 
 SEEDS: Final = tuple(range(1, 11))
 MONTHS: Final = 180
-HOLIDAY: Final = 60  # the longest holiday the dialog offers
 ARMS: Final = ("alone", "deputies")
 STOP_AT: Final = "critical"
 T2_SHARE: Final = 0.8
@@ -145,6 +144,7 @@ def _arm(base: Game, seed: int, arm: str) -> Run:
     _hire(game, GOOD)
     _automate(game, setup=True)
     loaded, limit = game.loaded, game.loaded.balance.holiday.stop_runway_months
+    longest_holiday = loaded.balance.holiday.max_months  # the dialog's limit: then off again
     stops: Counter[str] = Counter()
     silent: list[str] = []
     empty: dict[tuple[int, str], int] = {}  # vacant areas: month ends so far
@@ -187,9 +187,17 @@ def _arm(base: Game, seed: int, arm: str) -> Run:
         watch, alert = observe(watch, found, v.headcount, loaded.balance)
         assert game.last_result is not None
         reason = _reason(
-            game.last_result, v, STOP_AT, limit, warned, away, HOLIDAY, False, loaded.balance
+            game.last_result,
+            v,
+            STOP_AT,
+            limit,
+            warned,
+            away,
+            longest_holiday,
+            False,
+            loaded.balance,
         )
-        if alert is not None and reason in (None, "months", "stopped"):
+        if alert is not None and reason in ALERT_FIRST:
             reason = "warning"
         warned = warned or (v.runway_months is not None and v.runway_months < limit)
         if reason is None:

@@ -322,6 +322,7 @@ def test_every_emitted_template_renders(loaded: LoadedData) -> None:
     items += _m14b_items(loaded)
     items += _m50b_items(loaded)
     items += _m63_items()
+    items += _m76_items()
     for item in items:
         if item.template is None:
             continue
@@ -655,3 +656,32 @@ def _m63_items() -> list[LogItem]:
     key = m63.B.model_copy(update={"promises": m63.B.promises.model_copy(update={"key_ca": 0.0})})
     _, broken = promises.check(due, RngFactory(1), key, m63.D)
     return [*kept, *broken]
+
+
+def _m76_items() -> list[LogItem]:
+    """M76 (70): an area returned, taken over, kept and stalled; senior people leaving; a product
+    ready to launch (a falling headcount comes from the scripted games' own months)."""
+    from tests.unit import test_m76_notices as notices
+    from tests.unit.test_m76_silence import LOADED, B, company, resign
+    from tst.sim.automation import succession
+    from tst.sim.automation.models import Deputy
+
+    data = LOADED.game_data
+    state = company(staff=4, level="senior")
+    recruiter = make_person(LOADED, 30, "recruiter", "senior")
+    state = with_employee(LOADED, state, recruiter, 12_000_000)
+    named = succession.set_deputy(state, Deputy(1, "hiring", 30, "named", 0), B)
+    gone, items = succession.hand_over(resign(named, 2, 3), B, data)
+    for pid in (2, 3):
+        e = gone.employment_of(pid)
+        assert e is not None
+        back = replace(e, status="active", end_turn=None, end_reason=None)
+        gone = with_employment(gone, back)
+    _, kept = succession.hand_over(gone, B, data)
+    idle = company()
+    owner = replace(idle.area_owners[0], area="exploration", budget_cents=0)
+    _, stalled = succession.stalled(idle.evolve(area_owners=(owner,)), B)
+    leaving = succession.staff_month(resign(state, 20, 21), B)
+    _, health = succession.health(leaving, B)
+    _, ready = succession.launches(notices._building(80.0), B, data)
+    return [*items, *kept, *stalled, *health, *ready]

@@ -4941,6 +4941,8 @@ Each is said once in the inbox, and What next shows it while it lasts:
 - **Headcount falling:** staff at month end at least `headcount_fall` (0.15) under the highest of the last `headcount_months` (6) month ends, and at least `headcount_min_loss` (2) people fewer. Month ends before the last such notice are not looked at again, so a fall that goes on is said again after another 15%.
 - **M71's rules (§42.7)** as before: unstaffed products, idle assets, bank capital, low cash, and `holiday.headcount_fall` (0.25) since leaving.
 
+When a warning and an event stop a Holiday in the same month, the Holiday names the warning (as Until needed does); the event opens as its own dialog. A cash, investor or approval stop is still named first.
+
 **One person leaving:** the critical event "X is leaving" (§23.3) is only for seat holders, division presidents, the owners of areas, and people of the top `events.crisis.key_exit_top_fraction` who are `key_min_level` or above. Anyone else's resignation is filed with the digest while any area is automated, and never stops a run.
 
 **Event filler:** `events.template_cooldown_turns` is 24 (was 12): no template drawn by the director repeats within 24 months in a save. Follow-ups, storyline steps and crises, which something in the game causes, are not drawn and keep their own spacing.
