@@ -116,6 +116,9 @@ Each brief is a self-contained prompt for a coding agent. Hand one brief to Clau
 | [M71r-B-review-12-guards-and-ci.md](M71r-B-review-12-guards-and-ci.md) | Review 12's guards and CI (lane D): no skipped nightlies, re-runs or skipped timing; guards that can fail; docs drift | M70 |
 | [M73-v8-balance-pass-two.md](M73-v8-balance-pass-two.md) | v8 balance pass two: retune what round 2 moved, M50's red targets first, at least half the 26 known misses closed | M72 |
 | [M74-claude-playtest-v7-2.md](M74-claude-playtest-v7-2.md) | Claude's playtest of v7.2.0: playtest 7's 27 bugs re-checked, the talent pipeline played, a 15-year campaign, a ranked recommendation (no game changes) | v7.2.0 |
+| [M76-the-game-speaks-up.md](M76-the-game-speaks-up.md) | The game speaks up (v8 round 4, lane A): deputies and succession, automation never silent, stop rules weighted to health, launch-ready and at-risk notices (formulas §70) | M73 |
+| [M77-the-board-and-contracts.md](M77-the-board-and-contracts.md) | The board and contracts (lane B): yearly expectations, warnings and requests, refusals with reasons; release clauses, loyalty bonuses, non-competes, vesting; chemistry made visible (formulas §71) | M73 |
+| [M78-honest-scale.md](M78-honest-scale.md) | Honest scale (lane C): scale, time and cash shown before capital-heavy orders; MVNOs, single-city builds and partner banks first; no silent failure beside a profitable unit (formulas §72) | M73 |
 | [M60c-turn-time.md](M60c-turn-time.md) | Turn time (engineering, urgent): a runner adjustment from pooled samples and a workload that tracks a month across CPU types; January, June and December made proportional with identical results, every month's worst under 900 ms adjusted; the 2100 timing save builds again | M67r-A |
 
 Briefs for M2 onward are written after the previous milestone's retrospective, so they reflect what was actually built.
