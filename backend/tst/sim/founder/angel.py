@@ -369,7 +369,7 @@ def back_startup(
     ):
         raise InvalidActionError(f"a new startup cannot start in {category.label}")
     taken = {c.name for c in state.companies}
-    names = [n for n in data.startup_names if n not in taken]
+    names = su.free_names(data.startup_names, taken)
     if not names:
         raise InvalidActionError("no startup names are left")
     known = known_well(state, founder_id, data, balance)
@@ -380,7 +380,7 @@ def back_startup(
     count = min(len(segments_all), 1 + int(gen.integers(0, 2)))
     picks = sorted(int(i) for i in gen.choice(len(segments_all), size=count, replace=False))
     founder = state.person(founder_id)
-    skill = max(0.0, mean_true_skill(founder, data) - SKILL_MID)
+    skill = max(0.0, mean_true_skill(founder, data) - ab.skill_mid)
     extra = round(cents * exact(ab.skill_runway) * exact(skill))
     index = keys.index(category_key)
     state, company, entry = su.found_company(

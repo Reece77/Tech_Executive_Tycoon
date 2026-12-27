@@ -327,7 +327,7 @@ org:
   layer_free_depth: 2 # depth (root 0, division 1, department 2, team 3) with no layer tax (18.2)
   cross_division_factor: 0.90 # multiplier on a product's output when its units sit in two or more divisions (18.2)
   support_ratio: 15 # staff per support employee needed for full coverage (rho, 18.4)
-  support_shortfall: 0.15 # fraction of output lost at zero coverage (18.4)
+  support_shortfall: 0.18 # fraction of output lost at zero coverage (18.4; M73: 0.15 -> 0.18 for 18.9 target 3, support seats lifted ARR 1.077x of the 1.08x needed, now 1.0804x; seeds 11-40 1.094x; 0.21 took 43 I1's margin gap from +0.5 to -1.3 points, seeds 1-20)
   support_morale: -6 # morale points at zero coverage, scaled by (1 - c) ("Admin and support", 18.4)
   embedded_bonus: 1.05 # multiplier on builder output and seller capacity in an embedded division (18.4)
   support_churn: 0.4 # base churn of a pool's products x (1 + support_churn (1 - c) k_COO); delegate energy x c (18.4)
@@ -452,8 +452,8 @@ finance:
     gate_arr_cents: # cents of ARR a series needs, besides the previous round (14.5; c and d from M10, 20.2)
       a: 100000000 # $1M
       b: 500000000 # $5M
-      c: 2500000000 # $25M (M10, 20.2)
-      d: 6000000000 # $60M (M10, 20.2)
+      c: 1200000000 # $12M (M10, 20.2: $25M; M73: below the IPO floor, $20.5M in the game's economy since M43 (ipo.min_arr_cents), so the private rounds come before the listing: a listed company raises none since M71)
+      d: 1800000000 # $18M (M10, 20.2: $60M; M73, as c)
     fee_min_cents: 1500000 # cents; smallest legal fee on a priced round, $15,000 (14.5)
     fee_bp: 50 # bp of the amount raised; legal fee on a priced round (14.5)
     typical_cents: # cents [min, max]; the typical raise per series, shown as guidance only (14.5)
@@ -600,6 +600,8 @@ rivals:
     cash_cents: [100000000, 300000000] # cents [min, max] of starting cash (15.4)
     raise_months: 12 # months of costs raised when funding comes (15.4; M7a: 18 -> 12, T7)
     raise_chance: 0.18 # probability per quarter before climate (15.4; M7a: 0.6 -> 0.25 so 20-60% of startups survive five years, T7; M8: 0.25 -> 0.18, six categories spread the startup cap thinner)
+    slump_climate: 0.75 # multiplier; M73 (60.3 target 2): a venture climate below this is a funding slump (October 2008 to September 2009, January 2002 to February 2004, and a downturn after 2025); the 2010-2025 table never is, so a 2010 game is unchanged to then
+    slump_chance: 0.35 # multiplier on raise_chance x climate in a slump (A: investors keep their reserves for the companies they already hold). The climate alone cut the expected chance 43% in Q4 2008-Q2 2009 against 2010, at 60.3 target 2's 40% edge, so ten seeds missed or passed by luck
     low_cash_months: 6 # months of costs in cash below which a startup tries to raise (15.4)
     salary_mult: 1.0 # multiplier on market rate for startup salaries (15.4)
     personalities: [aggressive, fast_follower, cost_leader] # 15.4: any but premium
@@ -671,7 +673,7 @@ strategy: # 67: rivals with strategies (M62, v7 lane A). The archetypes' lever w
     cooldown: 12 # months
   founding: # 67.7: startups founded by the strategies of those active in a category
     empty_months: 36 # months without a rival launch: an empty category, which draws premium innovators
-    empty_mult: 3.0 # x the category's founding chance (V5.cells, V5.cats)
+    empty_mult: 5.0 # x the category's founding chance (V5.cells, V5.cats; M73: 3 -> 5, with startup names that never run out: at 3, fintech had no new rival in 2 of 9 research_heavy runs of the 2020s)
     hot_mult: 1.5 # x the founding chance of a hot category (a breakout in it, 67.4), which draws fast followers
     crowded_mult: 0.5 # x the chance where a startup is already alive in the category
     empty_extra: 2 # startup places beyond rivals.startup.max_alive that only empty categories may use
@@ -821,7 +823,7 @@ exec_authority: # executives with authority (formulas.md 24, M10c)
   defaults: # guardrails a seat starts with when given authority (24.1); the player changes them
     cto: { headcount_cap: 30, max_salary_ratio_bp: 11000, protected_units: [] } # builders; offer x ask in bp
     cro: { headcount_cap: 20, price_band_pct: 10, max_salary_ratio_bp: 11000 } # sellers; +- % of the player's last price
-    cmo: { marketing_pct_of_revenue: 10 } # % of last month's revenue spent on marketing in total (M61: 15 -> 10 for 30.7 V4: a CMO at 15% on top of the founder's own split carried most of ceo / steady_regions 1.53x; 1.30x at 10% on seeds 1-10)
+    cmo: { marketing_pct_of_revenue: 8 } # % of last month's revenue spent on marketing in total (M73: 10 -> 8 for 40.10 target 1, with automation.regions_every_months; M61: 15 -> 10 for 30.7 V4: a CMO at 15% on top of the founder's own split carried most of ceo / steady_regions 1.53x; 1.30x at 10% on seeds 1-10)
     coo: { coverage_target: 1.0, lease_approval_rent_cents: 0, max_salary_ratio_bp: 11000 } # support coverage; rent above which a lease is only proposed
     cfo: { runway_months: 9, repay_above_months: 24, hedge_pct: 0 } # months of burn: propose a round or loan below the first; repay debt early with cash above the second. M54 (64.4): hedge_pct, % of each month's net foreign revenue the CFO hedges 12 months ahead (0 = none; at most fx.cfo_limit_share)
     cpo: { headcount_cap: 12, categories: [], protected_products: [] } # M13b (27.1): builders a new product's team may total; category keys it may enter ([] = any); product ids it may not sunset
@@ -1489,7 +1491,7 @@ rnd:
   cap_points: 50 # points; the most category lead that lifts Q_cap, so at most x1.20 (21.2)
   feature_per_point: 0.005 # (21.2 says 0.002; M11 tuning for 21.8 target 2) feature points gained x (1 + this x lead) (21.2)
   feature_points: 50 # points; the most category lead that lifts features (21.2)
-  rate: 0.3 # lead points per point of research output a month at zero lead (21.3 says 0.25; M11 tuning for 21.8 target 2: 0.4; M15a: 0.4 -> 0.3 for 30.7 V2, research_heavy won 5 of 10 seeds, now 4, ARR 1.25x -> 1.15x)
+  rate: 0.27 # lead points per point of research output a month at zero lead (21.3 says 0.25; M11 tuning for 21.8 target 2: 0.4; M15a: 0.4 -> 0.3 for 30.7 V2, research_heavy won 5 of 10 seeds, now 4, ARR 1.25x -> 1.15x; M73: 0.3 -> 0.27 for V2.wins, 5 of 10 again after M72, now 4; 21.8 target 2 1.10x -> 1.12x)
   half: 30 # points of lead at which progress is half as fast (21.3)
   start_energy: 6 # founder energy to start a research project (21.3)
   stop_energy: 2 # founder energy to stop one (21.3)
@@ -1964,7 +1966,8 @@ angel: # 37.2: the founder's own angel and venture investing (M26)
   seed_stake: [0.2, 0.4] # backing a new startup: the founder's stake, from the smallest cheque to seed_full_cents
   seed_full_cents: 300000000 # cents ($3M, the top of 15.4's founding cash): a cheque this large takes the top of seed_stake
   known_hw: 2.5 # attribute points: a person whose skills' mean revealed half-width is at most this counts as known
-  skill_runway: 0.0 # a backed founder's true mean skill above 10: share of extra founding cash per point (0: none; M26 tuning key)
+  skill_runway: 0.5 # a backed founder's true mean skill above skill_mid: share of extra founding cash per point (0: none; M26 tuning key; M73, 37.6 target 2: 0 -> 0.5, known 1.83x blind on seeds 1-10, was 0.93x)
+  skill_mid: 6.0 # attribute points: the mean over every skill of a typical senior colleague (5.9 on seeds 1-40), who brings no extra cash (M73: it was a fixed 10, which no generated person reaches, so skill_runway did nothing)
   team: [3, 8] # a backed startup's team besides its founder (15.4's 3 to 8)
   network_size: 40 # people: the most recent leavers of your companies kept in your network (M26 decision; saves keep their records loaded)
 
@@ -2523,7 +2526,7 @@ geopolitics:
   variant: # 39.3: a compliant variant under the threshold (NVIDIA's A800, H20)
     energy: 5 # 39.3
     quality_penalty: 10 # 39.3: its quality cap is the parent's less this, in the restricted market
-    keep: 0.7 # A (M22 decision): the share of a restricted destination's buyers who will take a cut-down chip; the rest wind down as if blocked (39.4 target 2)
+    keep: 0.7 # A (M22 decision; M73 tried 0.85, which met 39.4 target 2 but moved rivals' books from 2022 and events in 2024, against 41.8's history): the share of a restricted destination's buyers who will take a cut-down chip; the rest wind down as if blocked
   equipment_node: n16 # 39.2: chip_equipment controls cover fabs at this nodes.yaml node and below (October 2022's 16/14 nm line; M21 merge)
   exit_rate: 0.25 # A: the share of a blocked destination's remaining customers who leave each month
   buy: # 39.3: buying controlled inputs from a restricting actor
@@ -2611,7 +2614,7 @@ automation: # 40: automation everywhere (M27a, v3.5). Only companies with an are
   research_stop_months: 24 # research: stop a project whose displayed months to finish exceed this when no live product draws on its domain (40.6)
   cloud_band: [0.60, 0.90] # cloud: projected data-centre use kept between these shares (40.6 guardrail default)
   cloud_step: 0.10 # cloud: a month's spot purchase or sale moves projected use by at most this share of capacity
-  regions_every_months: 48 # regions: months between an owner's region launches or pitches (40.10 target 1: 24 -> 48)
+  regions_every_months: 60 # regions: months between an owner's region launches or pitches (40.10 target 1: 24 -> 48; M73: 48 -> 60 with the CMO's 8%, spread / steady + regions 1.471x -> 1.134x, band 0.85-1.2)
   research_every_months: 36 # research: months between an owner's new research teams or pitches (40.10 target 1: 12 -> 36)
   digest_lines: 3 # digest: at most this many "what they did" lines per area and attention lines in all (40.4)
   # Areas, in a fixed order (an area's index keys its draws in stream `automation`; append only).
@@ -2887,7 +2890,7 @@ platforms: # 44: platforms and ecosystems (M31, v4 lane C). Shares, fees and rul
   multihome_share: 0.35 # the largest developers' share of attention, on every platform with enough users (44.2)
   multihome_min_users: 0.05 # ... at least this share of a region's users (44.2)
   catalogue_decay: 0.01 # the catalogue loses this share a month (44.2)
-  catalogue_points: 25 # feature points x (C / C_leader - 1) on a device (44.3)
+  catalogue_points: 5 # feature points x (C / C_leader - 1) on a device (44.3; M73: 25 -> 5, V4.T1.1: from 2026 a maker's own OS cost its phones 16-19 points at once, sales 0.85x devices_regions'; 44.9's targets hold)
   catalogue_floor: 25 # ... never below -this (44.3)
   stay: 0.85 # a replacing customer stays on the platform at catalogue parity (44.3)
   stay_drop: 0.10 # ... less this per stay_step index points behind the leader (44.3)
@@ -3643,7 +3646,7 @@ fx: # 64.4 and ADR-0025: currencies (M54, v6 lane A). History (2008-2025) is fx_
     latin_america: -0.03
     africa: -0.03
     oceania: 0.0
-  jump_chance: 0.004 # a month's chance of a jump in a region (A: one or two a decade, as 2015's franc and renminbi and 2016's pound)
+  jump_chance: 0.010 # a month's chance of a jump in a region (A: one or two a decade, as 2015's franc and renminbi and 2016's pound; M73: from 0.004, which made one in twenty years, 64.6 target 5)
   jump_size: 0.10 # a jump moves the index by +/- this share (A: the franc's 2015 and the pound's 2016 moves, 8-20%)
   spread_bp: # a forward's spread against the buyer (R: about 5-20 bp for majors, more for emerging currencies, the dossier)
     north_america: 0
@@ -4336,8 +4339,8 @@ talent: # 69: the talent pipeline (M70, v8 lane A): scouts, the pool, reports, u
     other: 1.0 # m for other skills (A)
     potential: 0.8 # m for potential (slowest for a good scout) (A; 0.6 before 69.10's tuning)
   bias: # 69.3: a report's hidden bias, x w(j) = clamp((free_from - j) / (free_from - 1), 0, 1)
-    free_from: 18 # judgement from which a scout has no bias (A)
-    pa_sd: 40 # potential points (10-200 scale) at w = 1 (A; tuned for 69.10 targets 1-2; 30 before)
+    free_from: 16 # judgement from which a scout has no bias (A; M73: 18 before, so a wider bias falls on weak scouts and leaves 69.10 target 1's good scout alone)
+    pa_sd: 70 # potential points (10-200 scale) at w = 1 (A; tuned for 69.10 targets 1-2; 30, then 40 before. M73: 70 once M72's wages and rivals moved the pool: a weak scout's top pick below the median 23% -> 36% of months, a good scout's lift +15.0% -> +16.6%, seeds 1-10; 11-40 16% -> 24%, +12.7% -> +14.2%)
     skill_sd: 2.0 # skill points at w = 1 (A)
   report: # 69.3: the recommendation from the report's potential midpoint
     star: 150 # "a future star" from this potential midpoint (§4's "excellent")

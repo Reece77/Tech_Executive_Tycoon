@@ -145,8 +145,8 @@ def test_catalogue_points_are_capped(loaded: LoadedData) -> None:
     pb = loaded.balance.platforms
     assert pf.catalogue_points(100, 100, pb) == 0.0
     assert pf.catalogue_points(150, 100, pb) == 0.0
-    assert pf.catalogue_points(60, 100, pb) == pytest.approx(-10.0)
-    assert pf.catalogue_points(0, 100, pb) == -25.0
+    assert pf.catalogue_points(60, 100, pb) == pytest.approx(-2.0)  # M73: 5 points, from 25
+    assert pf.catalogue_points(0, 100, pb) == -5.0
 
 
 def test_stay_probability(loaded: LoadedData) -> None:

@@ -50,6 +50,19 @@ FOUNDER_LEVEL = "exec"  # tunable-exempt: the startup's founder is its top perso
 TEAM_LEVEL = "mid"  # tunable-exempt: a startup's first employees (15.4 does not say)
 ENTRANT_LEVEL = "senior"  # tunable-exempt: every entrant's people (18.7)
 ENTRANT_REGION = "north_america"  # tunable-exempt: entrants start in North America (19.6)
+# added to a used-up name list's names, in this order (M45; startups too from M73)
+NAME_SUFFIXES = ("Labs", "Systems", "Works", "Group", "Dynamics", "Industries", "Technologies")
+
+
+def free_names(pool: tuple[str, ...], taken: set[str]) -> list[str]:
+    """Startup names not in use; once the pool is used up (it has a few dozen), the pool's names
+    with a suffix, the first suffix that frees any."""
+    free = [n for n in pool if n not in taken]
+    for suffix in NAME_SUFFIXES:
+        if free:
+            break
+        free = [f"{n} {suffix}" for n in pool if f"{n} {suffix}" not in taken]
+    return free
 
 
 def alive_startups(state: GameState, data: GameData | None = None) -> list[CompanyState]:
@@ -131,7 +144,7 @@ def found_startups(
         if float(gen.random()) >= chance:
             continue
         taken = {c.name for c in state.companies}
-        names = [n for n in data.startup_names if n not in taken]
+        names = free_names(data.startup_names, taken)  # M73: suffixes once the list is used up
         if not names:
             continue
         name = names[int(gen.integers(0, len(names)))]
@@ -279,7 +292,8 @@ def startup_funding(
 ) -> tuple[GameState, tuple[LedgerEntry, ...], RivalMove | None, bool]:
     """15.4: with cash for fewer than 6 months, a startup tries once a quarter to raise 18
     months of costs (chance 0.6 x climate). Returns (state, entries, move, failed): a failed
-    attempt means it cuts costs instead."""
+    attempt means it cuts costs instead. M73 (60.3 target 2): in a funding slump (the climate
+    below `slump_climate`) the chance is also x `slump_chance`."""
     sb = balance.rivals.startup
     quarter = 3  # tunable-exempt: "once a quarter"
     if months >= sb.low_cash_months:
@@ -288,7 +302,9 @@ def startup_funding(
         return state, (), None, False
     company = replace(company, last_raise_turn=state.turn)
     state = with_company(state, company)
-    if draw >= sb.raise_chance * climate(state, data):
+    mood = climate(state, data)
+    slump = sb.slump_chance if mood < sb.slump_climate else 1.0  # M73: investors' follow-ons stop
+    if draw >= sb.raise_chance * mood * slump:
         return state, (), None, True
     amount = times(monthly_cost, sb.raise_months)
     entry = LedgerEntry.transfer(

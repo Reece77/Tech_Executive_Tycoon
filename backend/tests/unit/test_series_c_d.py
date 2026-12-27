@@ -11,6 +11,7 @@ from tst.sim.calendar import ym_to_turn
 from tst.sim.finance.board import seat_board
 from tst.sim.finance.fundraising import deliver_term_sheets, next_series, series_problem
 from tst.sim.finance.models import FundingRound
+from tst.sim.markets_public.ipo import min_arr_cents
 from tst.sim.rng import RngFactory
 from tst.sim.state import with_company, with_round
 
@@ -39,15 +40,18 @@ def test_gates_and_order(loaded: LoadedData) -> None:
     for i, series in enumerate(("a", "b"), start=50):
         state = with_round(state, _closed(i, series, i))
     assert next_series(state, PLAYER) == "c"
-    state = with_company(state, replace(state.company(PLAYER), mrr_history=(2_000_000_00,)))
-    assert "Series C needs ARR of at least $25,000,000" in (
+    state = with_company(state, replace(state.company(PLAYER), mrr_history=(990_000_00,)))
+    assert "Series C needs ARR of at least $12,000,000" in (
         series_problem(state, PLAYER, "c", b) or ""
     )
-    state = with_company(state, replace(state.company(PLAYER), mrr_history=(2_100_000_00,)))
+    state = with_company(state, replace(state.company(PLAYER), mrr_history=(1_000_000_00,)))
     assert series_problem(state, PLAYER, "c", b) is None
     state = with_round(state, _closed(60, "c", 60))
     assert next_series(state, PLAYER) == "d"
-    assert series_problem(state, PLAYER, "d", b) is not None  # $25.2M < $60M
+    assert series_problem(state, PLAYER, "d", b) is not None  # $12M < $18M
+    # M73: both gates sit below the IPO floor, so the private rounds can come before a listing
+    gates = b.finance.round.gate_arr_cents
+    assert gates["a"] < gates["b"] < gates["c"] < gates["d"] < min_arr_cents(b)
     state = with_round(state, _closed(61, "d", 61))
     assert next_series(state, PLAYER) is None
     assert "Series D" in (series_problem(state, PLAYER, "d", b) or "")

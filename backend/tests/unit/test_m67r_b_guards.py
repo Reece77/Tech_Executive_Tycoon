@@ -41,6 +41,6 @@ def test_each_target_tool_returns_its_exit_code(name: str) -> None:
 
 def test_the_xfail_message_carries_each_reading() -> None:
     # M68: I1 in place of V4.T4, closed (+68 months)
-    text = known_text([Reading("I1", False, 0.005), Reading("M50.T2.rounds", False, 0.474)])
-    assert "I1 score 0.005 (bound 0.01)" in text and "M50.T2.rounds score 0.474" in text
+    text = known_text([Reading("I1", False, 0.005), Reading("M50.T2.failures", False, 1.5)])
+    assert "I1 score 0.005 (bound 0.01)" in text and "M50.T2.failures score 1.500" in text
     assert known_text([Reading("I1", True, -0.04)]) == ""

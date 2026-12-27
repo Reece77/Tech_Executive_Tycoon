@@ -1115,8 +1115,8 @@ U(a) = need(a) \times w_{personality}(a) + N(0,\, 0.1)
 ### 15.4 Rival startups (phase 9, stream `rival_spawn`, key `(category_index,)`)
 
 - Each month, each category founds a startup with probability `0.01 × climate × (1 + g)` (`g` = the category's annual growth), while fewer than 8 rival startups are alive.
-- A startup: a generated name (`names.yaml` company pool), a founder and 3 to 8 individual employees (stream `people_gen`), $1M to $3M cash, one product in development in that category for one or two segments, and a random personality other than premium. It develops, launches and prices like the player's products (§11, using its individuals' output) and decides with §15.3.
-- **Funding:** when its cash covers fewer than 6 months, it raises 18 months of costs with probability `0.6 × climate` once a quarter; otherwise it cuts costs. Bankruptcy follows §14.7. A dead startup's people become candidates in the player's next searches for their roles.
+- A startup: a generated name (`names.yaml` company pool; once every name has been used, the names with a suffix such as "Labs" (M73: the 40 names ran out between 2032 and 2036, and no startup could be founded after that)), a founder and 3 to 8 individual employees (stream `people_gen`), $1M to $3M cash, one product in development in that category for one or two segments, and a random personality other than premium. It develops, launches and prices like the player's products (§11, using its individuals' output) and decides with §15.3.
+- **Funding:** when its cash covers fewer than 6 months, it raises 18 months of costs with probability `0.6 × climate` once a quarter; otherwise it cuts costs. In a funding slump (M73, §60.3 target 2: the climate below `rivals.startup.slump_climate`, 0.75) the probability is also × `slump_chance` (0.35): investors keep their reserves for companies they already hold. Bankruptcy follows §14.7. A dead startup's people become candidates in the player's next searches for their roles.
 
 ### 15.5 What the player sees
 
@@ -1378,7 +1378,7 @@ c = \min\left(1,\; \frac{n}{h / \rho}\right)
 ```
 
   with `ρ = org.support_ratio` (15).
-- **Shortfall.** For everyone in a pool with `c < 1`, builder output, seller capacity and marketing points are multiplied by `1 − 0.15 (1 − c) k_COO`. A morale term `W_support = −6 (1 − c)` joins §9; it shows in the morale breakdown as "Admin and support".
+- **Shortfall.** For everyone in a pool with `c < 1`, builder output, seller capacity and marketing points are multiplied by `1 − 0.18 (1 − c) k_COO` (`org.support_shortfall`; M73: from 0.15, for §18.9 target 3). A morale term `W_support = −6 (1 − c)` joins §9; it shows in the morale breakdown as "Admin and support".
 - **Churn and delegates (2026-10-31).** The base churn of the pool's products (a product's pool is its division's if embedded, else central) is × `1 + 0.4 (1 − c) k_COO` (`org.support_churn`), and each delegate's monthly energy is × `c` of their pool, rounded down.
 - **Shared services** per division: `central` (default) or `embedded` (immediate action, energy 2).
   - **Central pool:** corporate and every central division share one pool, which uses the central support staff.
@@ -1460,7 +1460,7 @@ Named rival startups founded in their real month. Each is a §15.4 startup with 
 
 **Seat effect.** A CTO with `s = 14` has `e = 0.5`, so builder output × 1.05. The seat vacant at stage 3 gives × 0.95.
 
-**Support shortfall.** 120 staff with 5 support staff: need 8, `c = 0.625`. Output × (1 − 0.15 × 0.375) = × 0.944, and morale −2.25. With a COO at `e = 0.5`, `k_COO = 0.75`, so output × 0.958.
+**Support shortfall.** 120 staff with 5 support staff: need 8, `c = 0.625`. Output × (1 − 0.18 × 0.375) = × 0.9325, and morale −2.25. With a COO at `e = 0.5`, `k_COO = 0.75`, so output × 0.949.
 
 **Layer tax.** A team under a department under a division is at depth 3: `λ = 1 − 0.03 × 1 = 0.97`. With the COO above, 0.9775.
 
@@ -1629,8 +1629,8 @@ Four indicators, set each month in phase 1:
 
 | Series | Allowed when | Typical raise |
 | --- | --- | --- |
-| Series C | after a Series B and ARR ≥ $25M | $30M–$80M |
-| Series D | after a Series C and ARR ≥ $60M | $60M–$200M |
+| Series C | after a Series B and ARR ≥ $12M (M73; $25M before) | $30M–$80M |
+| Series D | after a Series C and ARR ≥ $18M (M73; $60M before: above the IPO floor, §25.1) | $60M–$200M |
 
 - §14.5's mechanics apply unchanged. Heat is `clamp(ARR / gate, 1, 3)`. The round's lead takes a board seat, but no more than 2 seats per round series after B, and the board has at most 7 seats (the founder's included).
 - **Growth investors** (appended to `investors.yaml`):
@@ -1766,7 +1766,7 @@ Reece's decisions (2026-10-31): domain levels and research projects underneath, 
 \Delta R_d = \frac{rnd.rate \cdot o}{1 + R_d / rnd.half}
 ```
 
-  with `rnd.rate` 0.25 (tuned in M11 to 0.4; §21.10) and `rnd.half` 30. Returns diminish: the first 15 points come about twice as fast as the next 15. Decay (§21.1) applies after progress.
+  with `rnd.rate` 0.25 (tuned in M11 to 0.4, §21.10; in M15a to 0.3; in M73 to 0.27) and `rnd.half` 30. Returns diminish: the first 15 points come about twice as fast as the next 15. Decay (§21.1) applies after progress.
 - **Breakthroughs and dead ends** (phase 3, stream `research`, id 23, key `(project_id,)`): each active project each month draws:
   - **breakthrough** with probability `0.02 × q`, where `q = clamp(mean research skill / 12, 0.5, 1.5)`: +5 lead at once;
   - **dead end** with probability `0.015 / q`: −50% of the last 3 months' progress.
@@ -3018,7 +3018,7 @@ New personal accounts: `9110 angel investments`, `9120 public shares`, `9130 fam
 ### 37.2 Angel and venture investing
 
 - **Invest in a rival startup's round** (§15.4; energy 3): when a startup raises, the founder may take part, for a stake of `cents / post-money value` (post-money = 18 months of costs ÷ `angel.round_dilution` 0.2, unless M16's corporate venture has set a price). The startup's cash rises by the cents invested.
-- **Back a new startup** (energy 8, `angel.min_cheque_cents` $250k): choose a category and a founder from the founder's **network** (people who left the player's companies, former colleagues in the Hall of Fame and revealed candidates); a new rival startup appears with that founder, the founder's cheque as its seed (for `angel.seed_stake` 20–40% by cheque size) and the usual §15.4 rules. Founders the player knows well (revealed skill ranges) give better odds, from their true skills.
+- **Back a new startup** (energy 8, `angel.min_cheque_cents` $250k): choose a category and a founder from the founder's **network** (people who left the player's companies, former colleagues in the Hall of Fame and revealed candidates); a new rival startup appears with that founder, the founder's cheque as its seed (for `angel.seed_stake` 20–40% by cheque size) and the usual §15.4 rules. Founders the player knows well (revealed skill ranges) give better odds, from their true skills. A strong founder's network brings more money: `angel.skill_runway` (0.5) of the cheque, as extra founding cash, per point of their true mean skill above `angel.skill_mid` (6, a typical senior colleague; M73). The amount is never shown: a rival's cash reads only as a band (§15.5).
 - **Information rights:** the founder sees the startup's key people and product as ranges (scouting rules), its cash band and its funding history.
 - **Outcomes:** if the startup is acquired (M14's rival purchases, or the player's own group, which is a related-party deal that M26 flags), the founder receives stake × price; at a listing, the stake becomes public shares; at failure, it is written off to 9420. Follow-on rounds dilute the stake unless the founder invests pro rata.
 - **Conflict of interest:** the player's company buying a startup the founder holds (or an angel-backed startup competing with the player's company) raises a governance event: disclose and recuse (no effect), or not (credibility −10 and a board confidence hit if found later; stream `personal`).
@@ -3460,7 +3460,7 @@ Reece (2026-11-13): the player can run **its own app store and developer ecosyst
 
 ### 44.3 Network effects and lock-in
 
-- **Devices.** A device's feature score gains `platforms.catalogue_points × (C_p / C_leader − 1)`, capped between −`platforms.catalogue_floor` (−25 points) and 0. A platform with a thin catalogue makes its devices less attractive, so users go to the leader, which draws more developers: the loop tips.
+- **Devices.** A device's feature score gains `platforms.catalogue_points × (C_p / C_leader − 1)`, 5 points (25 before M73), capped between −`platforms.catalogue_floor` (−25 points) and 0. A platform with a thin catalogue makes its devices less attractive, so users go to the leader, which draws more developers: the loop tips.
 - **Lock-in.** A customer of a device on platform `p` who replaces their device stays on `p` with probability `platforms.stay` (0.85 at catalogue parity, falling 0.1 per 25 index points behind the leader). Otherwise they choose afresh. Lock-in also lowers churn for developer-platform products by `platforms.dev_churn_cut` (up to 30% at full catalogue).
 - **The tipping guard (§44.9 target 2):** a challenger needs a large, sustained advantage (lower fee, better tools, better devices) for years to tip developers. Windows Phone's fate in 2010–2017 is the reference case.
 
@@ -3538,6 +3538,7 @@ Platforms' public facts: owners, users and developer shares as published (exact 
 - **Effective fee** (§44.4): (1 − subscription share) × base + subscription share × the subscription rate (after a year: on `renewal_share` of subscriptions), base = the small-business rate for sellers whose trailing 12 months of revenue are under its threshold; then each regulated path (a country's share of the region × `alternative_share`, at its rate) and each rival store (the side-loading share × `alternative_share`). A steering seller sends `steer_share` through the outside paths.
 - **Gatekeeping** (§44.5): a rejected update costs a month of the category's features; a fee dispute charges a month's fees on that platform again; a regulator's answer takes 6 months. The appeal odds shown are `review.appeal_odds`; the chance is drawn inside them on the answer month and never stored.
 - **Tuning for §44.9 target 2:** `reach_exp` 1.0 → 0.5 and `fee_exp` 1.0 → 3.0.
+- **`catalogue_points` 25 → 5 (M73):** at 25, a maker's own OS lost its phones 16–19 feature points in January 2026 alone, and `platform_owner`'s December 2039 ARR fell to 0.85× `devices_regions`' on seeds 11–30 (§51 T1's band starts at 0.90×); at 5 it reads 0.91×. §44.9's targets all hold on seeds 1–10 (a challenger 10 points cheaper reaches 15% of developers on 0 of 10 seeds, 20 points cheaper on 10 of 10; the own store earns 6.2% of revenue): lock-in (`stay_drop`) and the rest of the market's `rest_tilt` still tip the loop.
 
 ## 45. Family and succession (M36; v5, lane D)
 
@@ -4530,7 +4531,7 @@ Reece (2026-11-21): **financial services at scale** in v6's third direction (ban
 2. **Banks are rate businesses:** a sensible player's bank's net interest margin is within 2.5–4.0% on seeds 1–10 in 2015–2025, and its profit rises with the policy rate when its deposit beta is below 0.5.
 3. **Runs are rare and real:** a bank that holds long securities through 2022's rate rise with more than 50% uninsured deposits has a run on at least 3 of 10 seeds; one with under 20% uninsured deposits on none.
 4. **Networks compound:** a payments network that reaches 10% of a region's volume keeps or grows its share for 5 years on at least 7 of 10 seeds.
-5. **Currency risk matters, hedging works:** for a player with at least 40% of revenue outside North America, the standard deviation of yearly operating profit in 2026–2035 is at least 15% lower with an 80% rolling hedge than with none (median of seeds 1–10). M57: forwards run to 24 months (ADR-0025 amendment) and the target's script layers its hedge 24 months ahead.
+5. **Currency risk matters, hedging works:** for a player with at least 40% of revenue outside North America, the standard deviation of yearly operating profit in 2026–2035 is at least 15% lower with an 80% rolling hedge than with none (median of seeds 1–10). M57: forwards run to 24 months (ADR-0025 amendment) and the target's script layers its hedge 24 months ahead. M73: `fx.jump_chance` 0.004 → 0.010 a month, the one or two jumps a decade its own note asks for (0.004 made one in twenty years): 15.1% on seeds 1–10, 21.1% on seeds 11–40 (12.8% and 18.2% before).
 6. **Turn time** within the guards.
 
 ## 65. Media and entertainment (M55; v6)
@@ -4861,7 +4862,7 @@ v8's lane A (Reece, 2026-12-18: "that is what makes FM fun"): finding and growin
 ### 69.3 Watching and reports
 
 - **Watching** (action `watch`, `stop_watching`): a scout watches up to `talent.scout.capacity` (6) shortlisted people. Each month in phase 8 each watched person's **report** (one per scout and person, created at the first watched month) narrows every range: `hw <- hw x (1 - talent.watch.strength x m_f x s_f)` with `talent.watch.strength` 0.4, `s_f` §4's scout factor (`0.5 + j / 40` for skills; `clamp(j / reveal.pa_scout_divisor, 0.1, 1)` for potential), and `m_f` `talent.watch.specialism` (1.5) for skills of the scout's specialism, `talent.watch.other` (1.0) for other skills and `talent.watch.potential` (0.8) for potential: **for a good scout potential narrows slowest, the specialism fastest.** A report starts at a stranger's half-widths (`reveal.initial_hw`: skills 5, potential 66) and centre offsets drawn with the bias.
-- **Bias** (stream `talent`, key `(0, scout id, person id)`, drawn once when the report is made): `b_pa = z_1 x talent.bias.pa_sd x w(j)` and `b_s = z_2 x talent.bias.skill_sd x w(j)` with `z ~ N(0, 1)`, `w(j) = clamp((talent.bias.free_from - j) / (talent.bias.free_from - 1), 0, 1)` (free from 18; sd 40 potential points, 2 skill points), then one centre offset per range as §4 (uniform -0.5 to 0.5, skills in skills.yaml order, then potential). A report's range is §4's with the true value replaced by `t + b`: `min = floor(clamp(t + b - hw (1 + o)))`, `max = ceil(clamp(t + b + hw (1 - o)))`. **The true value need not be inside a biased report's range:** a weak scout can be confidently wrong, and two scouts' reports can disagree. The bias is hidden.
+- **Bias** (stream `talent`, key `(0, scout id, person id)`, drawn once when the report is made): `b_pa = z_1 x talent.bias.pa_sd x w(j)` and `b_s = z_2 x talent.bias.skill_sd x w(j)` with `z ~ N(0, 1)`, `w(j) = clamp((talent.bias.free_from - j) / (talent.bias.free_from - 1), 0, 1)` (free from 16; sd 70 potential points, 2 skill points; M73: 18 and 40 before), then one centre offset per range as §4 (uniform -0.5 to 0.5, skills in skills.yaml order, then potential). A report's range is §4's with the true value replaced by `t + b`: `min = floor(clamp(t + b - hw (1 + o)))`, `max = ceil(clamp(t + b + hw (1 - o)))`. **The true value need not be inside a biased report's range:** a weak scout can be confidently wrong, and two scouts' reports can disagree. The bias is hidden.
 - **What a report says:** each skill's and potential's range; the scout's **confidence** `1 - hw_pa / reveal.initial_hw.pa` in whole percent (what the scout believes; it never reads the bias); months watched; and a one-line **recommendation** from the report's potential midpoint `p` (templated, never the LLM): "a future star" (`p >= talent.report.star`, 150), "worth an approach" (125), "a solid hire" (100), else "not one for us"; "an early look" is added below `talent.report.early` (0.3) confidence. A rival's employee's report adds "happy where they are" or nothing, from their displayed loyalty (never the true value).
 - **Approach** (action `approach_prospect`): the prospect becomes a candidate of the acting company on a one-person search (closed at once, so no batch is generated): channel `network`, or `poach` for a rival's employee (§15.6: they ask more and leaving costs them). The ordinary hiring flow follows (interview, reference check, offer or contract talk, §68.6).
 
