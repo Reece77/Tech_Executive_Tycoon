@@ -3630,7 +3630,10 @@ scaleview: # 72: honest scale (M78, v8 lane C): scale previews, MVNOs, single-ci
   preview: # 72.2
     horizon_months: 180 # months a market preview looks ahead: 15 years, a spectrum licence's shortest term
     comfort: 0.6 # "you can afford this" when the cash needed is at most this share of cash; above it, credit or a raise (A: keeps a reserve)
+    new_line_brand: 40 # brand a preview gives a line the company does not have yet (A: a launch campaign's; shown as an assumption)
+    new_line_marketing_cents: 30000000 # $300K a month: the marketing that line is given, counted in its running costs (A)
     ramp_months: 1 # months a finished plant takes to fill (22.2: a live facility runs at once)
+  roaming: 0.15 # 72.1: a mobile line loses this share of its appeal where it reaches nobody, in proportion (A: buyers who travel past a partial network's edge; tuned to keep M53's payback at 60 months or more)
   mvno: # 72.3
     setup_cents: 200000000 # $2M once: integration with the host's core, SIM cards and billing (A: MVNE launches of $1M-5M, R)
     monthly_cents: 5000000 # $50K a month: the host's platform fee whatever is sold (A)

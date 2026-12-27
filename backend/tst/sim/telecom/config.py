@@ -31,6 +31,7 @@ YEAR_CHARS: Final = 4  # tunable-exempt: "YYYY-MM"'s year
 MOBILE_SEGMENTS: Final = ("telecom_consumer", "telecom_business")
 FIXED_SEGMENTS: Final = ("telecom_consumer", "telecom_business")
 CARRIER_SEGMENTS: Final = ("carriers",)
+CITY_AREA: Final = "city:"  # tunable-exempt: a city licence area's key prefix (72.4)
 OWN_SUPPLIER: Final = "own"  # tunable-exempt: the player's own network_equipment line
 
 
@@ -95,6 +96,9 @@ class RegionDef(_Frozen):
 
     def fibre_at(self, year: float) -> float:
         return interp(self.fibre_share, year)
+
+    def nr_coverage_at(self, year: float) -> float:
+        return interp(self.nr_coverage, year)
 
     def area(self, key: str) -> AreaDef | None:
         return next((a for a in self.areas if a.key == key), None)
@@ -346,6 +350,13 @@ class TelecomFile(_Frozen):
             if r.key == key:
                 return r
         raise KeyError(key)
+
+    def licence_area(self, region: str, key: str, label: str = "") -> AreaDef | None:
+        """A licence's area: one of the region's, or a city's (72.4: `city:<key>`)."""
+        if key.startswith(CITY_AREA):
+            c = self.city(key[len(CITY_AREA) :])
+            return AreaDef(key=key, label=label or c.key, share=c.share) if c else None
+        return self.region(region).area(key)
 
     def city(self, key: str) -> CityAreaDef | None:
         return next((c for c in self.cities if c.key == key), None)

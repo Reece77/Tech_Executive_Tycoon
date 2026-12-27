@@ -1134,6 +1134,18 @@ templates:
   telecom_ordered:
     title: "{facility} ordered"
     body: "You ordered {units} in {region} ({what}). Capex of {capex_cents} is paid in equal parts over {months} months; it goes live in {ready}."
+  mvno_started: # M78 (72.3)
+    title: "You sell mobile on {host}'s network in {region}"
+    body: "Your mobile lines there reach {host}'s customers' coverage without spectrum or towers. Set-up cost {setup_cents}; from now {host} charges {monthly_cents} a month and {rate} of the region's usual price for each customer it carries. Build your own network there and that bill shrinks."
+  mvno_host_changed: # M78 (72.3)
+    title: "{new} now carries your mobile lines in {region}"
+    body: "{host} no longer sells network access there. {new} took over your agreement on the same terms."
+  mvno_ended: # M78 (72.3)
+    title: "Your mobile lines in {region} have lost their host"
+    body: "{host} no longer sells network access there and no other operator does. Your lines there now reach only the people your own network covers."
+  city_spectrum_leased: # M78 (72.4)
+    title: "You lease {mhz} MHz in {city}"
+    body: "{band}-band spectrum for a network in {city} alone, for {years} years, at {price_cents}. Build towers there to use it."
   bank_charter_applied: # M54 (64.1)
     title: "Charter application filed in {region}"
     body: "{regulator} expects to decide in about {months} months. The bank's opening capital of {capital_cents} is held in its reserves; its lines take deposits there from the charter."

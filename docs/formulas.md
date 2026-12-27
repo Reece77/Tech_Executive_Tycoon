@@ -4919,12 +4919,11 @@ Reece (playtest 8, 2026-12): capital-heavy industries must tell the player the s
 
 - **Before M78** a line's coverage multiplied its **appeal**. Choice shares go with appeal cubed, so a network that covered all of South Korea (3.2% of East Asia) had 0.032 of its appeal and about 0.00003 of the choice weight: $553M bought about 70 customers. That was a fault, not honest scale.
 - **Reach** `r` in [0, 1] is the share of a region's buyers a line can serve: a mobile line's coverage (its own, a satellite partner's, an MVNO host's), a fixed line's homes passed over households. It is an effect of its own beside appeal (`Effects.reach_share`; 1 for every other line, whose months are unchanged). Congestion, zero-rating, generations' feature points and an MVNO's priority stay on appeal.
-- **In the choice (11.6-11.7):** the segment's in-play customers and shares are as before, then
-  - a line wins `r` x what it would have won with full reach (before awareness and sellers);
-  - the buyers it cannot serve, `(1 - r) x in_play x share`, choose again among the other options: each other line j gets `share_j / (1 - share)` of them (x its own reach), and the outside option keeps the rest;
-  - a line's churn compares its appeal with the best rival's; for the others, a line with reach raises that best only on the share it covers: `churn = r x churn(best with it) + (1 - r) x churn(best without it)`.
+- **In the choice (11.6-11.7)** a region's buyers split into **bands** by which limited lines can serve them. Networks cover the densest places first, so a smaller reach lies inside a larger one: reaches 0.7 and 0.2 make bands of 30% (neither), 50% (the first) and 20% (both). In each band the choice is 11.7's among the options that serve it, so buyers a network cannot reach choose among the others; a line's new customers are the bands' sums, and awareness and sellers count as before. A line's churn compares its appeal with the best rival's band by band, over the buyers each band holds. With no limited line in a market the months are exactly as before.
+- **Roaming:** a mobile line's appeal is x `1 - scaleview.roaming x (1 - r)`: buyers who travel past a partial network's edge notice.
 - **At most its people:** in phase 9 a mobile line's customers in a segment are at most `r x addressable` (coverage can fall: dark sites, a licence lost, a host gone).
 - **Coverage counts the licensed area** (replaces 62.6's form). On band b with licensed share L_b of the region, n sites cover `L_b x min(1, (n / (sites_full x scale x density_b x L_b)) ** coverage.exponent)`: a national grid's sites for a licence area are its share of the region's. With the whole region licensed it is 62.6's formula. A licence's **coverage obligation** is met by its own area's coverage: `min(1, (n / (sites_full x scale x density_b x L_b)) ** exponent)`.
+- **Capacity counts the MHz where the sites stand** (62.1's took MHz x the licence's share of the region, so a one-city network had a fiftieth of its real capacity): a site carries `sum of MHz x area share / the largest licensed share` on each band.
 
 ### 72.2 The scale preview
 
@@ -4938,7 +4937,7 @@ Reece (playtest 8, 2026-12): capital-heavy industries must tell the player the s
   - **assumptions**: the numbers it used, in words; and **smaller ways in** for that business.
 - **Public inputs only:** today's prices, the company's own product as displayed, rivals' published quality, brand and prices, the market's size and its growth over the last year, and data anyone can read. No seeded future (growth draws, auctions to come, a drug trial's true odds) and no true attribute.
 - **Break-even scale** `N* = fixed / margin`: fixed = the order's monthly running costs (sites, homes, staff, platform fee); margin a unit = price - variable cost (hosting, wholesale, inputs, energy).
-- **Market businesses** (telecom, banking) are projected month by month over `preview.horizon_months` with 11.6-11.7's own formulas, no demand noise, rivals as they are now; the market grows at last year's rate, brand moves toward its target (11.10) at today's marketing. The first month with revenue >= running costs is "time".
+- **Market businesses** (telecom, banking) are projected month by month over `preview.horizon_months` with 11.6-11.7's own formulas, no demand noise, rivals as they are now; the market grows at last year's rate, brand moves toward its target (11.10) at today's marketing. It is the engine's own month (`scaleview/market.py`) on a copy with one category, played with and without the order; the difference is the order's. A company with no such line yet is given one as good as the average on sale, with brand `preview.new_line_brand` and `preview.new_line_marketing_cents` a month, and the preview says so. "Time" is the first month from which the business pays its running costs for good. A **bank** is judged on what it earns (fees less hosting plus the bank's profit), while its cash is the parent's: the fee, the capital its growth asks for and the hosting, less December's dividends.
 - **Capacity businesses** (plants) break even at the use `u* = fixed / (capacity x margin a unit)`, sell at today's price, and are full `preview.ramp_months` after they go live: time = build months + that. A plant above 100% loses money at today's prices.
 
 ### 72.3 MVNOs: renting a network
@@ -4964,7 +4963,7 @@ Reece (playtest 8, 2026-12): capital-heavy industries must tell the player the s
   - **Borrow against it** (instrument `unit_loan`, 20.3): up to `loan.advance` x the units' value less what is owed; breached above `loan.covenant` x that value.
   - **Sell it** (`sell_unit`): a bank for its value, its books and accounts leaving with it; a wholly controlled subsidiary for 28.1's value less `group.private_discount` if unlisted. A unit loan is repaid from the price first, down to what the units left can carry.
 - **A bank's value** = `clamp(sale.earnings_multiple x last 12 months' profit, sale.book_floor x equity, sale.book_cap x equity)`.
-- **Partner bank first:** the banking screen offers a partner bank before a charter, and says at what deposits a charter earns more than the partner's share: `D* = charter's fixed cost a year / (margin x (1 - bank.partner_share))` with the charter fee spread over ten years and capital at the base rate.
+- **Partner bank first:** the banking screen offers a partner bank before a charter, and says at what deposits a charter earns more than the partner's share: `D* = (charter fee / 10 + opening capital x r) / (nim x (1 - bank.partner_share) - capital a dollar of deposits x r)`, r the region's policy rate.
 
 ### 72.6 Balance targets (printed; `tst/balance/m78.py`)
 

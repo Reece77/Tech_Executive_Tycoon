@@ -477,8 +477,11 @@ from tst.sim.telecom.actions import (
     BuildCable,
     BuildFibre,
     BuildTowers,
+    EndMvno,
+    LeaseCitySpectrum,
     ReplaceRadios,
     SetTelecomLine,
+    StartMvno,
     TelecomAction,
     apply_telecom,
 )
@@ -1159,6 +1162,9 @@ def apply_action(
             | BidSpectrum()
             | ReplaceRadios()
             | SetTelecomLine()
+            | StartMvno()
+            | EndMvno()
+            | LeaseCitySpectrum()
         ):
             out = apply_telecom(state, action, ledger_balances, balance, data)  # M53 (62)
         case BuyForward() | SetHedgeProgramme():

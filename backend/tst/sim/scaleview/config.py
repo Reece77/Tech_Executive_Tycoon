@@ -15,6 +15,8 @@ class PreviewBalance(_Frozen):
 
     horizon_months: int = Field(ge=12)  # months a market preview is projected over
     comfort: float = Field(gt=0, le=1)  # "you can afford this": the need is at most this x cash
+    new_line_brand: float = Field(ge=0, le=100)  # brand of a line the company does not have yet
+    new_line_marketing_cents: int = Field(ge=0)  # and its marketing a month, a running cost
     ramp_months: int = Field(ge=1)  # months a plant takes to fill once live
 
 
@@ -90,6 +92,7 @@ class RunwayBalance(_Frozen):
 class ScaleviewBalance(_Frozen):
     """balance.yaml scaleview.* (formulas.md 72)."""
 
+    roaming: float = Field(ge=0, le=1)
     preview: PreviewBalance
     mvno: MvnoBalance
     city: CityBalance
