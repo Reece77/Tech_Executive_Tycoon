@@ -751,7 +751,7 @@ With D = 400,000, Salesforce holding 15% and Zoho 10%: churn 3.41% (Salesforce) 
 | `rivals.poach.bands` / `rivals.money_bands_months` | [0.20, 0.50] / [12, 36] | probability / months | §15.5, §15.6 |
 | Incumbent personalities, skills, margins and cash | see §15.1 | — | data: `incumbents.yaml` |
 
-| `events.count_weights` / `.category_repeat_factor` / `.template_cooldown_turns` / `.person_cooldown_turns` / `.critical_gap_turns` | [0.08, 0.40, 0.38, 0.14] / 0.5 / 12 / 4 / 6 (tuned in M6.9; were [0.15, 0.50, 0.28, 0.07] / 0.5 / 24 / 6 / 6) | probabilities / multiplier / turns | §16.1 |
+| `events.count_weights` / `.category_repeat_factor` / `.template_cooldown_turns` / `.person_cooldown_turns` / `.critical_gap_turns` | [0.08, 0.40, 0.38, 0.14] / 0.5 / 24 / 4 / 6 (tuned in M6.9; were [0.15, 0.50, 0.28, 0.07] / 0.5 / 24 / 6 / 6) | probabilities / multiplier / turns | §16.1 |
 | `events.major_from` | 0.5 | trigger strength | §16.1 |
 | `events.trigger.<trigger>` | see §16.2; tuned in M6.9: `underpaid.below` 0.95, `star_performer.top_fraction` 0.30, `team_clash.at_most` −25, `team_bond.at_least` 30, `board_unhappy.below` 50 (§16.1) | thresholds and strengths | §16.2 |
 | `events.caps.<effect>.<severity>` | see §16.3; tuned in M6.9: `morale_delta` minor 3 | per effect | §16.3 |
@@ -1980,7 +1980,7 @@ New critical templates and triggers, so a growing company meets a crisis now and
 
 | Trigger | Holds when | Critical template |
 | --- | --- | --- |
-| `key_exit` | a seat holder, president or top-10% employee resigns or is poached | the exit: counter-offer (a big raise), let go with a handover (an output modifier), or emergency hire |
+| `key_exit` | a seat holder, president, area owner (M76) or top-20% employee who is senior or above (M76, §70.3) resigns or is poached | the exit: counter-offer (a big raise), let go with a handover (an output modifier), or emergency hire |
 | `security_breach` | monthly chance `0.004 × (1 − security coverage)` for a live product with 1,000+ customers, where coverage is the product team's mean security skill / 15, capped at 1 | breach: disclose, pay, or patch quietly (churn and brand modifiers, cash) |
 | `outage` | monthly chance `0.003` for a live product with quality < 45 and 5,000+ customers | outage: credits (cash) against churn and brand |
 | `pr_crisis` | an event chain or a storyline step marked critical | press crisis: brand modifier choices |

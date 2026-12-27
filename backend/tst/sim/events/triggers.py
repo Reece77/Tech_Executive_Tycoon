@@ -294,21 +294,27 @@ EXIT_REASONS = ("resigned", "poached")
 
 
 def key_people(state: GameState, data: GameData, balance: Balance) -> set[int]:
-    """Seat holders, division presidents and the top share of staff by current ability."""
+    """Whose leaving is a crisis on its own: seat holders, division presidents, the owners of
+    areas, and the top share of staff by current ability who are senior or above (M76, 70.3:
+    playtest 8's "X is leaving" stopped a Critical-only Holiday for an ordinary employee)."""
+    from tst.sim.automation.succession import is_key
+
     cid = state.player.id
     staff = [e for e in state.staff(cid) if not state.person(e.person_id).is_founder]
     ranked = sorted(
         staff, key=lambda e: (-current_ability(state.person(e.person_id), data), e.person_id)
     )
     share = balance.events.crisis.key_exit_top_fraction
-    top = {e.person_id for e in ranked[: math.ceil(len(ranked) * share)]} if ranked else set()
+    first = ranked[: math.ceil(len(ranked) * share)]
+    top = {e.person_id for e in first if is_key(e.level, balance)}
     seats = {s.person_id for s in state.exec_seats if s.company_id == cid and s.person_id}
     presidents = {
         u.leader_id
         for u in state.active_units(cid)
         if u.kind == "division" and u.leader_id is not None
     }
-    return top | seats | presidents
+    owners = {o.person_id for o in state.owners_of(cid)}
+    return top | seats | presidents | owners
 
 
 def security_coverage(state: GameState, product_id: int, balance: Balance, data: GameData) -> float:

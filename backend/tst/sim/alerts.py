@@ -11,6 +11,8 @@ with nothing flagged. Each alert here is a fact the player can see, keyed so the
 - `capital_breach:<bank>`: a bank's capital ratio under the regulatory minimum;
 - `capital_near:<bank>`: within `holiday.capital_margin` of it (the warning before a breach);
 - `no_owner:<person>:<month>` (M76, 70.2): areas left without an owner when that person left;
+- `key_exits:<month>` and `headcount_fall:<month>` (M76, 70.3): enough senior people gave notice
+  within a quarter, or staff fell 15% within six months, as `succession.health` found;
 - `cash_low`: cash under `holiday.cash_months` of this month's projected costs.
 
 `idle_months` says how long an idle asset has been idle when the state can tell (a network's
@@ -37,6 +39,8 @@ type AlertKind = Literal[
     "capital_near",
     "cash_low",
     "no_owner",  # M76 (70.2)
+    "key_exits",  # M76 (70.3)
+    "headcount_fall",
 ]
 IDLE_KINDS: frozenset[str] = frozenset({"idle_network", "idle_facility"})
 SUBSCRIBER_EPS = 0.5  # tunable-exempt: fewer than half a subscriber is none
@@ -220,6 +224,36 @@ def _no_owner(state: GameState, balance: Balance) -> list[Alert]:
     ]
 
 
+def _health(state: GameState, balance: Balance) -> list[Alert]:
+    """M76 (70.3): each of the engine's own notices, while What next still shows it."""
+    from tst.sim.automation import succession
+
+    out: list[Alert] = []
+    now = len(state.staff(state.player.id))
+    for n in succession.active_notices(state, balance):
+        if n.kind == "headcount_fall":
+            out.append(
+                Alert(
+                    f"headcount_fall:{n.turn}",
+                    "headcount_fall",
+                    f"Headcount has fallen from {n.was} to {now}: hire, or find out why.",
+                    "people",
+                )
+            )
+        else:
+            months = balance.succession.key_exit_months
+            out.append(
+                Alert(
+                    f"key_exits:{n.turn}",
+                    "key_exits",
+                    f"{n.ref_id} key people have given notice within {months} months: "
+                    "find out why before more follow.",
+                    "people",
+                )
+            )
+    return out
+
+
 def alerts(state: GameState, cash: Cents, balance: Balance, data: GameData) -> tuple[Alert, ...]:
     """Every current alert of the player's, in a fixed order (capital and cash first)."""
     cid = state.player.id
@@ -227,6 +261,7 @@ def alerts(state: GameState, cash: Cents, balance: Balance, data: GameData) -> t
         *_banks(state, cid, balance, data),
         *_cash(state, cid, cash, balance, data),
         *_no_owner(state, balance),
+        *_health(state, balance),
         *_unstaffed(state, cid),
         *_idle_networks(state, cid, data),
         *_idle_facilities(state, cid, balance, data),

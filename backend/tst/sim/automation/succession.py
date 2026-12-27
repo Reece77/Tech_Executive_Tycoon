@@ -447,7 +447,11 @@ def _gone(state: GameState, person_id: int) -> bool:
 
 def key_exits_needed(state: GameState, b: Balance) -> int:
     """70.3: at least `key_exits`, and `key_exit_share` of the key people still on staff."""
-    keys = sum(1 for e in state.staff(state.player.id) if is_key(e.level, b))
+    keys = sum(
+        1
+        for e in state.staff(state.player.id)
+        if is_key(e.level, b) and not state.person(e.person_id).is_founder
+    )
     share = math.ceil(round(b.succession.key_exit_share * keys, SHARE_PLACES))
     return max(b.succession.key_exits, share)
 
@@ -514,7 +518,7 @@ def active_notices(state: GameState, b: Balance) -> tuple[Notice, ...]:
     """The health notices What next still shows: for `headcount_months` (key exits:
     `key_exit_months`) after each was said, unless the staff came back."""
     sb = b.succession
-    out = []
+    out: list[Notice] = []
     for n in state.succession.notices:
         age = state.turn - n.turn
         if n.kind == "key_exits" and age <= sb.key_exit_months:

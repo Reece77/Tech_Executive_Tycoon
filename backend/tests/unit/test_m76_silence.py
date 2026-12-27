@@ -7,8 +7,6 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-import pytest
-
 import tst.sim.actions  # noqa: F401  (the action registry first)
 from tests.conftest import DATA_DIR
 from tests.helpers import fresh_game, make_person, with_employee
@@ -101,7 +99,6 @@ def test_a_run_stops_when_an_area_is_left_without_an_owner() -> None:
     assert stop is not None and "Hiring" in stop.text
 
 
-@pytest.mark.xfail(strict=True, reason="fixed by M76 sub-task 4")
 def test_a_slow_fall_in_headcount_is_an_alert_even_across_short_runs() -> None:
     """Symptom 4: 41 to 18 in small steps. Every run began anew from the headcount it found,
     so no single one saw a quarter of the staff go."""
@@ -113,7 +110,6 @@ def test_a_slow_fall_in_headcount_is_an_alert_even_across_short_runs() -> None:
     assert any(k.startswith("headcount_fall") for k in keys), keys
 
 
-@pytest.mark.xfail(strict=True, reason="fixed by M76 sub-task 4")
 def test_a_single_junior_resignation_is_no_critical_event() -> None:
     """Symptom 5: six Critical-only stops, all for one person resigning."""
     state = company(staff=1)

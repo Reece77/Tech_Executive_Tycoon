@@ -1409,7 +1409,7 @@ def advance_turn(
     return TurnResult(
         new_state=close_at_final(replace(final, turn=state.turn + 1), balance),  # M37 (52.1)
         ledger_entries=ctx.entries,
-        log_items=file_with_digest(ctx.state, ctx.log_items),  # M27a (40.4)
+        log_items=file_with_digest(ctx.state, ctx.log_items, ctx.balance),  # M27a (40.4)
         snapshot=ctx.snapshot,
         event_requests=ctx.event_requests,
         delegate_actions=ctx.delegate_actions,

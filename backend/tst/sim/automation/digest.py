@@ -65,6 +65,7 @@ class Digest:
     attention: tuple[str, ...]
     quarter_reports: bool
     unowned: tuple[str, ...] = ()  # M76 (70.2): the areas that ran with no owner, said first
+    leaving: tuple[str, ...] = ()  # M76 (70.3): who gave notice this month, "Name (Role)"
 
 
 def owner_name(state: GameState, person_id: int, data: GameData) -> str:
@@ -143,6 +144,11 @@ def build(state: GameState, turn: int, b: Balance, data: GameData) -> Digest | N
         attention=tuple(text for _, text in attention[:n]),
         quarter_reports=turn % QUARTER == QUARTER - 1,
         unowned=unowned,
+        leaving=tuple(
+            owner_name(state, e.person_id, data)
+            for e in sorted(state.staff(company), key=lambda e: e.person_id)
+            if e.status == "notice" and e.end_turn == turn + 1 and e.end_reason != "fired"
+        ),
     )
 
 
@@ -254,6 +260,8 @@ def body_text(d: Digest) -> str:
         rows += [f"- {kpi_text(k)}" for k in a.kpis]
         rows += [f"- {note.capitalize()}" for note in a.notes]
         parts.append("\n".join([head, *rows]))
+    if d.leaving:
+        parts.append("Gave notice this month: " + ", ".join(d.leaving) + ".")
     if d.quarter_reports:
         parts.append("Your executives' quarterly reports are in the inbox.")
     return "\n\n".join(parts)
@@ -285,8 +293,14 @@ AREA_TEMPLATES: dict[str, str] = {
 }
 
 
-def file_with_digest(state: GameState, items: tuple[LogItem, ...]) -> tuple[LogItem, ...]:
-    """Flag the month's items that automated areas produced (40.4). No owners: unchanged."""
+ORDINARY_EXITS = frozenset({"resigned", "retired"})
+
+
+def file_with_digest(
+    state: GameState, items: tuple[LogItem, ...], b: Balance
+) -> tuple[LogItem, ...]:
+    """Flag the month's items that automated areas produced (40.4), and (M76, 70.3) the
+    resignations of people who are not key: the digest names them. No owners: unchanged."""
     company = state.player.id
     owned = {o.area for o in state.owners_of(company)}
     if not owned:
@@ -294,6 +308,10 @@ def file_with_digest(state: GameState, items: tuple[LogItem, ...]) -> tuple[LogI
     out = []
     for i in items:
         area = AREA_TEMPLATES.get(i.template or "-") if i.company_id == company else None
+        if i.template in ORDINARY_EXITS and i.company_id == company and i.link_id is not None:
+            e = state.employment_of(i.link_id)
+            if e is not None and not succession.is_key(e.level, b):
+                area = ""
         if area is not None and not i.in_digest and (area in owned or area == ""):
             i = replace(i, in_digest=True)
         out.append(i)

@@ -154,4 +154,4 @@ def test_trigger_table_and_caps_are_data(loaded: LoadedData) -> None:
     assert SEVERITIES == ("minor", "major", "critical")
     assert events.count_weights == [0.08, 0.40, 0.38, 0.14]  # tuned from [0.15, 0.50, 0.28, 0.07]
     assert sum(n * w for n, w in enumerate(events.count_weights)) == pytest.approx(1.58)
-    assert (events.template_cooldown_turns, events.person_cooldown_turns) == (12, 4)
+    assert (events.template_cooldown_turns, events.person_cooldown_turns) == (24, 4)  # M76 (70.3)
