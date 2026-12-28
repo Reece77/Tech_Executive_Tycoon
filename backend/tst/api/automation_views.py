@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 
 from simcore.kernel.money import Cents
 
@@ -26,6 +27,7 @@ from tst.api.schemas.automation import (
 )
 from tst.loader import LoadedData
 from tst.sim.automation import chain, digest, owners, succession
+from tst.sim.automation.models import AreaOwner
 from tst.sim.automation.plan import automate_everything, energy_left
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance
@@ -87,11 +89,24 @@ def _deputy(state: GameState, company: int, area: str, data: LoadedData) -> Depu
     d = state.succession.deputy(company, area)
     if d is None or d.status == "declined":
         return None
+    o = _running(state, company, area, data.balance)
+    if o is not None and o.person_id == d.person_id:
+        return None  # already stepping up
     kind = owners.owner_kind(state, company, area, d.person_id, data.balance)
     if kind is None:  # they can no longer do it: the owner proposes someone at month end
         return None
     c = _candidate(state, area, d.person_id, kind, data, company)
     return DeputyOut(person_id=c.person_id, name=c.name, role=c.role, fit=c.fit, status=d.status)
+
+
+def _running(state: GameState, company: int, area: str, b: Balance) -> AreaOwner | None:
+    """Who runs the area: its owner, or if they left since month end (fired, say; they may no
+    longer be loaded) the deputy who steps up, or nobody."""
+    o = state.area_owner(company, area)
+    if o is None or owners.valid_owner(state, o, b):
+        return o
+    deputy = succession.ready_deputy(state, o, b)
+    return None if deputy is None else replace(o, person_id=deputy.person_id)
 
 
 def owner_ids(state: GameState) -> list[int]:
@@ -129,7 +144,7 @@ def automation_out(
         a = owners.area_def(b, key)
         if not owners.automatable_in(state, company, key, b):
             continue
-        o = state.area_owner(company, key)
+        o = _running(state, company, key, b)
         people = owners.eligible_people(state, company, key, b)
         mine = [d for d in month if d.area == key]
         owner = None

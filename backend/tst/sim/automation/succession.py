@@ -50,7 +50,13 @@ def proposal_draws(
 
 
 def full_name(state: GameState, person_id: int) -> str:
-    person = state.person(person_id)
+    """A person's name. Someone who left may no longer be loaded: `departures` keeps a leaver's
+    name for `recruit.replace_window` months, and anyone else is a former employee."""
+    try:
+        person = state.person(person_id)
+    except KeyError:
+        gone = next((d.name for d in state.departures if d.person_id == person_id), "")
+        return gone or "a former employee"
     return f"{person.first_name} {person.last_name}"
 
 
