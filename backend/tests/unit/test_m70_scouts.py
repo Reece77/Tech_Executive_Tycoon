@@ -184,13 +184,13 @@ def test_a_biased_reports_centre_is_off_by_the_bias() -> None:
     person = state.person(pid)
     assert report is not None
     assert report.bias_pa != 0.0
-    lo, hi = sc.report_range(person, report, PA_KEY)
+    lo, hi = sc.report_range(person, report, PA_KEY, B)
     rec = report.record(PA_KEY)
     centre = person.potential_ability + report.bias_pa
     assert (lo + hi) / 2 == pytest.approx(centre - rec.hw * rec.offset, abs=1.0)
     # the same report from an unbiased scout is centred on the truth
     fair = replace(report, bias_pa=0.0)
-    flo, fhi = sc.report_range(person, fair, PA_KEY)
+    flo, fhi = sc.report_range(person, fair, PA_KEY, B)
     assert flo <= person.potential_ability <= fhi
     assert ((lo + hi) - (flo + fhi)) / 2 == pytest.approx(report.bias_pa, abs=1.0)
 
@@ -244,10 +244,10 @@ def test_a_report_range_is_ordered_and_on_scale(
     assert a is not None
     for _ in range(months):
         report = sc.watch_month(report, judgement, a.specialism, state.turn, B, D)
-    lo, hi = sc.report_range(person, report, PA_KEY)
+    lo, hi = sc.report_range(person, report, PA_KEY, B)
     assert 10 <= lo <= hi <= 200
     for key in D.skill_keys:
-        slo, shi = sc.report_range(person, report, key)
+        slo, shi = sc.report_range(person, report, key, B)
         assert 1 <= slo <= shi <= 20
 
 
