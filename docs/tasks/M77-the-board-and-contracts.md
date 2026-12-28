@@ -107,14 +107,15 @@
 17. **Migration 0079.** M76 merged first with 0077 and M78 with 0078, so this milestone's migration was renumbered before it was ever applied outside this branch.
 18. **Two practice saves (rule 2, a script fix).** `pt-world` (M28) and `pt-boardroom` (M48) play one and seven years with nobody running a company that shrinks by 25% to 35% a year. Under §71 their boards ask for a CFO, get no answer and remove the founder (`pt-world` on `main` was already two of three months into removal). The tools keep directors at 40 or more in those months (`fixtures.calm_board`); the game's rule is unchanged. A scripted CFO was tried first and only just held (24.8 at the hand-over).
 19. **M13's guidance runs (rule 2, a script fix).** 25.9 target 3 plays a listed company that promises too much every quarter for three years, to read its misses and its share price. On `main` all ten such games fall to 20 to 22 confidence, under the removal line of 25, and recover before the third month; under §71 they run 2 to 5 points lower and seed 5's founder was removed (nightly 52240668527). The script now keeps that board from voting (`fixtures.no_removal`; confidence itself is untouched). The other 19 games read exactly the same, and the target and its bands are unchanged.
+20. **A board asks for at least 40% growth a year (rule 2).** `board_room.expect.growth_floor` 0.10 -> 0.40. A maturing company's target followed its own growth down to 10% a year, so its board stayed content for years (seed 1 of M6's script held 60 to 73 confidence where `main` falls to 46). That script's games then drew 14 "unhappy board" events in 40 games, not 273, and 16.10's event rate read 0.98 a month (at least 1.0; `main` 1.03). At 0.40, seeds 1-10 read 1.01 with 42 such events (`main` 66); 0.30 read 0.996, and changing `growth_fade` as well made no difference. The target still never asks more than the last round's expectation. "The dynasty" is won on 5 of 10 seeds (6 before).
 
 ### Readings (`python -m tst.balance.m77`, seeds 1-10, steady, 72 months)
 
 | Target (§71.7) | Reading | Bound | |
 | --- | --- | --- | --- |
-| 1. No unexplained no | 0 of 713 refusals without a reason | 0 | met |
-| 2. Meeting the year keeps the IPO open | 10 of 10 seeds (lowest confidence per seed 60 to 87) | >= 8 above 50 | met |
-| 3. A release clause holds people | the key person leaves on 9 seeds without, 2 with; 145 and 42 of 162 approaches | at most half | met |
+| 1. No unexplained no | 0 of 710 refusals without a reason | 0 | met |
+| 2. Meeting the year keeps the IPO open | 10 of 10 seeds (lowest confidence per seed 61 to 80) | >= 8 above 50 | met |
+| 3. A release clause holds people | the key person leaves on 9 seeds without, 2 with; 153 and 41 of 171 approaches | at most half | met |
 | 4. Chemistry shows | median team +1.6% at month 36 | not 0.0% | met |
 
 **Playtest 8's refusal:** at 46 confidence (`e2e/m77.spec.ts` (b)) the refusal reads "the board will not approve an IPO below 50 confidence, and it is at 46: it expects growth of at least 120% a year, and it sees ... What would change its mind: ...".
