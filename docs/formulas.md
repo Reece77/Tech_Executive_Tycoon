@@ -4968,7 +4968,7 @@ Section 14.6 gives the board its seats and its confidence. This section gives it
 
 Each January, in phase 10, a board with voting directors sets three expectations for the calendar year (a board first seated later in the year, or a save from before M77, sets them in its first month). Stream key `(0, company id, year)`, three uniforms: the growth noise, the milestone, the leniency (71.2).
 
-- **Growth:** annualized MRR growth over the last 6 months (14.6's `g6`) x `expect.growth_fade` (0.8) x `(1 ± growth_noise)`, at least `growth_floor` (10%), at most the last round's expectation (`board.expected_growth`). None while there are fewer than 6 months of revenue.
+- **Growth:** annualized MRR growth over the last 6 months (14.6's `g6`) x `expect.growth_fade` (0.8) x `(1 ± growth_noise)`, at least `growth_floor` (40%), at most the last round's expectation (`board.expected_growth`). None while there are fewer than 6 months of revenue.
 - **Money:** a profitable company (no runway limit) is asked for an operating margin: last year's x `margin_fade`, between 0 and `margin_cap`. One that burns cash is asked for months of runway: today's, kept within `runway_months` (6 to 12).
 - **A milestone,** drawn by weight among the eligible: `launch` (a product goes live; always eligible), `region` (a product goes on sale in a new region; needs a live product), `ipo_ready` (25.1's size and record, the board aside; needs stage 3, a private company and ARR over `ipo_ready_share` of 25.1's floor).
 

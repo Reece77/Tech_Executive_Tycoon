@@ -4342,7 +4342,7 @@ chemistry: # 68.4: a unit's chemistry from its pairs. A = an assumption, tuned o
 board_room: # 71 (M77): what the board expects of a year, the decisions it votes on, its requests and what it can be asked. The seats and the confidence formula stay in `board`. A = an assumption for gameplay, tuned only for 71.7
   expect: # 71.1: set each January
     growth_fade: 0.8 # the year's growth target is the last 6 months' annualized growth x this (A: growth slows as a company grows)
-    growth_floor: 0.10 # ...at least this a year; at most the last round's expectation (board.expected_growth) (A)
+    growth_floor: 0.40 # ...at least this a year; at most the last round's expectation (board.expected_growth) (A; M77 close-out, rule 2: 0.10 -> 0.40, as a maturing company's board was content for years and 16.10's events fell under 1 a month)
     growth_noise: 0.10 # x (1 +/- this), drawn (A)
     margin_fade: 0.8 # a profitable company's operating margin target: last year's x this (A)
     margin_cap: 0.25 # ...at most this (A)
