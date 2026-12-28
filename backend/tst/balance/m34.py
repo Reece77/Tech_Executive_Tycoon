@@ -16,7 +16,9 @@ M31's target 3), and answer the player's regulation events by strategy:
 4. Compliance and influence help: `careful` (self-preferencing strong until it settles with an
    EU commitment, which it then keeps; settles at the charges; $500k a month of lobbying in
    Europe) pays 30-60% less in EU fines over 2026-2039 than
-   `defiant`, on the mean over seeds.
+   `defiant`, on the mean over seeds 1-30 (Reece, 2026-12-28: EU fines run from nothing to
+   hundreds of millions a seed, so one or two cases decided ten seeds). Seeds past the other
+   targets' ten play these two strategies only (`fines`).
 5. Rivals are regulated too: a rival platform owner (Apple, Microsoft) faces a duty or fine the
    model made (a designation, a remedy, a commitment or a fine) from 2026 on at least 8 of 10
    seeds (read from the `default` runs to 2034 and `defiant` to 2039)."""
@@ -32,7 +34,7 @@ from typing import Final
 from tst.balance.game import Game
 from tst.balance.m28 import SEEDS
 from tst.balance.m31 import CONTRACT_UNITS, LINE, _copy, _static, played
-from tst.balance.report import Row, table
+from tst.balance.report import POOLED_SEEDS, Row, table
 from tst.sim.actions import ChooseEvent
 from tst.sim.actions.founder import SetLobbying
 from tst.sim.calendar import ym_to_turn
@@ -257,15 +259,59 @@ def run(seeds: Sequence[int] = SEEDS, workers: int = 1) -> list[SeedResult]:
         return list(pool.map(one, seeds))
 
 
-def report(results: Sequence[SeedResult]) -> str:
+@dataclass(frozen=True, slots=True)
+class Fines:
+    """Target 4's reading of one seed: the EU fines `defiant` and `careful` paid, cents."""
+
+    seed: int
+    defiant: int
+    careful: int
+
+
+def fines(seed: int) -> Fines:
+    return Fines(
+        seed=seed,
+        defiant=play(seed, "defiant", END_2039).fines_eu,
+        careful=play(seed, "careful", END_2039).fines_eu,
+    )
+
+
+def run_fines(
+    results: Sequence[SeedResult], seeds: Sequence[int] = POOLED_SEEDS, workers: int = 1
+) -> list[Fines]:
+    """Target 4 on `seeds`: read from `results` where a seed was played in full."""
+    have = {r.seed: Fines(r.seed, r.defiant.fines_eu, r.careful.fines_eu) for r in results}
+    rest = [s for s in seeds if s not in have]
+    if workers <= 1:
+        played_ = [fines(s) for s in rest]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            played_ = list(pool.map(fines, rest))
+    have |= {f.seed: f for f in played_}
+    return [have[s] for s in seeds]
+
+
+def fines_row(pairs: Sequence[Fines]) -> Row:
+    """Target 4, judged once `pairs` cover POOLED_SEEDS."""
+    base = statistics.mean(f.defiant for f in pairs)
+    care = statistics.mean(f.careful for f in pairs)
+    cut = 1 - care / base if base > 0 else 0.0
+    judged = {f.seed for f in pairs} >= set(POOLED_SEEDS)
+    return Row(
+        "4",
+        f"settling and influence cut EU fines, {len(pairs)} seeds",
+        f"{cut:.0%} (mean ${base / 100 / 1e9:.2f}B to ${care / 100 / 1e9:.2f}B)",
+        "30-60% on seeds 1-30",
+        0.30 <= cut <= 0.60 if judged else None,
+    )
+
+
+def report(results: Sequence[SeedResult], pairs: Sequence[Fines]) -> str:
     n = len(results)
     met = sum(r.default.duties > 0 or r.default.fines > 0 for r in results)
     broken = sum(r.defiant.orders > 0 for r in results)
     leads = [r.defiant.order_lead for r in results if r.defiant.order_lead is not None]
     calm = sum(r.compliant.orders > 0 for r in results)
-    base = statistics.mean(r.defiant.fines_eu for r in results)
-    care = statistics.mean(r.careful.fines_eu for r in results)
-    cut = 1 - care / base if base > 0 else 0.0
     rivals = sum(r.default.rival_model or r.defiant.rival_model for r in results)
     rivals_any = sum(r.default.rival_any or r.defiant.rival_any for r in results)
     rows = [
@@ -279,13 +325,7 @@ def report(results: Sequence[SeedResult]) -> str:
             broken <= 2 and all(x >= 36 for x in leads),
         ),
         Row("3", "compliant: structural orders", f"{calm}/{n}", "none", calm == 0),
-        Row(
-            "4",
-            "settling and influence cut EU fines",
-            f"{cut:.0%} (mean ${base / 100 / 1e9:.2f}B to ${care / 100 / 1e9:.2f}B)",
-            "30-60%",
-            0.30 <= cut <= 0.60,
-        ),
+        fines_row(pairs),
         Row(
             "5",
             "rivals regulated after 2026",

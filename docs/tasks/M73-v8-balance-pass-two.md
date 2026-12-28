@@ -125,7 +125,7 @@
 ## Follow-ups
 
 1. **Thin closes.** These are met with little room, so any change may reopen them: M50.T2.rounds (40.6% against 40%), M54.T5 (15.1% against 15%), M8.support (1.0804x against 1.08x) and M13b.T5 (7 against 7). M70.T2 misses on seeds 11–40 (24.1% against 30%) and E2.morale on 2 of those 30 seeds.
-2. **Weekly shards too small.** V4.T1, V5.T1, I3 and M34 target 4 are judged on five or ten seeds and swing by more than their margins. Judging them on the 30 seeds the weekly already plays would be steadier; it changes how a target is measured, so it is Reece's decision.
+2. **Weekly shards too small.** V4.T1, V5.T1, I3 and M34 target 4 are judged on five or ten seeds and swing by more than their margins. Judging them on the 30 seeds the weekly already plays would be steadier; it changes how a target is measured, so it is Reece's decision. **Decided 2026-12-28: yes.** All four are judged on seeds 1–30 together, bands unchanged (`make weekly-pooled`; `docs/ci.md`).
 3. **M72 ran no full weekly,** so round 2's effect on the 30-year rows was first seen here.
 4. **V4.T2:** `litho_bet` and `full_integrator` are nearly one strategy; a win count between them measures luck.
 5. **M50.T2.failures and M50c.T3** need a design answer, not a key: a bust that also takes customers.

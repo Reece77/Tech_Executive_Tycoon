@@ -8,6 +8,8 @@ seeds as M23b's and M35b's, and the v5 strategies with a family to December 2069
 - **T1, viable, not dominant:** each v5 strategy's median year-30 ARR (12 x the group's last
   month, as M23b and M35b) is 0.9-1.4x its natural comparison's (`PAIRS`, named before
   measuring: the brief's Decisions made). The trailing year's revenue ratio prints beside it.
+  Judged on seeds 1-30 together (Reece, 2026-12-28; tests/balance/test_pooled_balance.py); a
+  five-seed shard prints it without a verdict.
 - **T2, no strategy always wins:** no strategy has the highest founder value at December 2039 on
   more than 4 of 10 seeds among all the founder-played strategies (M35b's field and v5's).
 - **The dynasty runs** print each v5 strategy's 2069 ARR and family value beside its 2039
@@ -30,7 +32,7 @@ from pathlib import Path
 from typing import Final
 
 from tst.balance.game import Game, start_game
-from tst.balance.report import SCENARIO, Row
+from tst.balance.report import POOLED_SEEDS, SCENARIO, Row
 from tst.balance.strategies_v5 import V5, V5_ARMS
 from tst.balance.v3 import LONG_TURNS, loaded
 from tst.balance.v4 import ALL as V4_ALL
@@ -187,6 +189,7 @@ def t1_score(r: float) -> float:
 
 def t1_rows(runs: Sequence[V5Run]) -> list[Row]:
     rows = []
+    judged = {r.seed for r in runs if not r.dynasty} >= set(POOLED_SEEDS)
     for top, base in PAIRS:
         r = ratio(runs, top, base)
         y = ratio(runs, top, base, year=True)
@@ -196,8 +199,10 @@ def t1_rows(runs: Sequence[V5Run]) -> list[Row]:
                 f"V5.T1.{top}",
                 f"{top} ARR / {base}, December 2039 (median; trailing year)",
                 "-" if r is None else f"{r:.2f}x ({'-' if y is None else f'{y:.2f}x'})",
-                "0.90-1.40x",
-                None if not present else (r is not None and ARR_RATIO[0] <= r <= ARR_RATIO[1]),
+                "0.90-1.40x on seeds 1-30",
+                None
+                if not present or not judged
+                else (r is not None and ARR_RATIO[0] <= r <= ARR_RATIO[1]),
                 score=None if r is None else t1_score(r),
             )
         )

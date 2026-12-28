@@ -184,3 +184,43 @@ jobs:
           name: ${{ matrix.part }}
           path: /tmp/tst-v5/v5-*.json
           if-no-files-found: ignore
+
+  # V4.T1, V5.T1 and I3 on seeds 1-30 together (Reece, 2026-12-28), on every played run.
+  pooled:
+    needs: play
+    if: ${{ always() && !inputs.parts }}
+    name: weekly (weekly-pooled)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360 # GitHub-hosted maximum
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"  # pinned: "latest" asks GitHub in every job (docs/ci.md)
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install backend dependencies
+        run: uv sync --project backend --locked
+
+      - name: Download the played v4 runs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: play-weekly-v4-*
+          path: /tmp/tst-v4
+          merge-multiple: true
+
+      - name: Download the played v5 runs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: play-weekly-m43-*
+          path: /tmp/tst-v5
+          merge-multiple: true
+
+      - name: make weekly-pooled
+        run: make weekly-pooled

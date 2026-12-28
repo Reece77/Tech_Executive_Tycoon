@@ -129,6 +129,12 @@ run played in another job is the run the test would have played. Locally, with n
 `make weekly-v4-a` plays its runs itself as before; so does a shard named in a dispatch's `parts`
 input (the play and judge jobs run only on a full weekly).
 
+**Judged on 30 seeds** (Reece, 2026-12-28): V4.T1, V5.T1 and I3 are judged once, on seeds 1-30
+together, by `weekly (weekly-pooled)` (`make weekly-pooled`, `tests/balance/test_pooled_balance.py`)
+on every `play` job's saved runs; the shards and `weekly-v3-integration` print them without a
+verdict. It plays nothing, and fails if a run is missing. I3 reads v4's runs, which play the same
+games as v3's. M34's target 4 is judged on seeds 1-30 inside `weekly-v4-systems`.
+
 ## The guard
 
 `backend/tests/unit/test_ci_shards.py` predicts each shard's job minutes from the durations files

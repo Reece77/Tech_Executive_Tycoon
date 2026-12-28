@@ -3414,7 +3414,7 @@ Measured by `tst/balance/v3.py` (printed by `tools/v3_targets.py`, checked weekl
 
 - **I1. Vertical integration pays modestly (margin).** full_integrator's group operating margin over year 30 (the trailing 12 months to December 2039) is 3–10 points above devices_regions' (steady_regions plus the same phone and SoC on contracts, no owned chain; PM rulings, 2026-11-11 and 2026-11-12).
 - **I2. Vertical integration pays modestly (ARR).** full_integrator's ARR at December 2039 is 0.9–1.4 × devices_regions'.
-- **I3. It doesn't dominate.** full_integrator has the highest founder value at December 2039 on at most 4 of 10 seeds, among steady_regions, research_heavy, acquirer, integrator, full_integrator, mineral_baron and foundry.
+- **I3. It doesn't dominate.** full_integrator has the highest founder value at December 2039 on at most 4 of 10 seeds, among steady_regions, research_heavy, acquirer, integrator, full_integrator, mineral_baron and foundry. Judged on seeds 1–30 together, so at most 12 of 30 (Reece, 2026-12-28), from §51's runs of the same games (`tests/balance/test_pooled_balance.py`).
 - **Year-20 readings (printed only).** I1 and I2 at year 20 (2029) against devices_regions, and against steady_regions, print for information: at year 20 a group fab built in the mid-2020s is still inside its 5-year depreciation (38.2), costing more a start than the market wafer price, so integration cannot yet pay.
 - **S1. Chains feel the lithium spike.** An unhedged phone's peak unit cost in 2021–2022 is at least 3% above 2020's (M17's reference phone).
 - **S2. The gallium ban limits output.** An unhedged chip maker's output allocation falls at least 5% after December 2024 (median of 10 seeds), not only its price.
@@ -3774,7 +3774,7 @@ Reece (2026-11-13): regulators **can force a break-up or unbundling** (for examp
 1. **History holds:** every dated rule, designation, fine and ruling to 2025 follows the data; every earlier guard unchanged.
 2. **Most big platforms meet a remedy:** a player platform with 40%+ of users in the EU and US by 2028 faces at least one duty or fine by 2034 on at least 7 of 10 seeds.
 3. **Break-ups are rare and warned:** a dominant player who ignores warnings and keeps self-preferencing receives a structural order by 2039 on at most 2 of 10 seeds, never with less than 3 years of warning; a compliant one on none.
-4. **Compliance and influence help:** settling early and $500k a month of influence in a region cut the expected fines there by 30–60%.
+4. **Compliance and influence help:** settling early and $500k a month of influence in a region cut the expected fines there by 30–60%, on the mean of seeds 1–30 (Reece, 2026-12-28; seeds 1–10 before).
 5. **Rivals are regulated too:** at least one rival platform owner faces a new duty or fine after 2026 on 8 of 10 seeds.
 
 ### 48.6 What the API may show
@@ -3929,7 +3929,7 @@ Devices, their classes and routes, submissions and their stages, review ranges, 
 
 The v4 scripts (`tst/balance/strategies_v4.py`) and their comparisons are played January 2010 to December 2039 on seeds 1–10 (the weekly also 11–30). ARR is 12 × the group's last month (§43).
 
-- **T1 viable, not dominant:** median ARR 0.9–1.4 × the comparison: `platform_owner` / `devices_regions`, `power_hyperscaler` / `cloud_steady` (steady_regions with integrator's data centres selling spare capacity, no plants), `litho_bet` / `full_integrator`.
+- **T1 viable, not dominant:** median ARR 0.9–1.4 × the comparison: `platform_owner` / `devices_regions`, `power_hyperscaler` / `cloud_steady` (steady_regions with integrator's data centres selling spare capacity, no plants), `litho_bet` / `full_integrator`. Judged on seeds 1–30 together, as is v5's T1 (`tst/balance/v5.py`, `PAIRS`), not shard by shard (Reece, 2026-12-28; `make weekly-pooled`).
 - **T2 no strategy always wins:** no v4 strategy has the top founder value in December 2039 on more than 4 of 10 seeds among §43's seven and the four v4 strategies.
 - **T3 regulation bites platforms:** `platform_owner` has a duty or a fine by December 2034 on at least 7 of 10 seeds; `compliant_platform`'s median fines to 2039 are at least 30% below it.
 - **T4 power binds:** the capacity each cloud company ordered by December 2032 (all of it serving its home market, North America, the most congested region) is all live at least 12 months earlier for `power_hyperscaler` (median of the seeds' paired gaps; not live by 2039 counts as 2040).

@@ -34,10 +34,10 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
-from typing import Final
+from typing import Final, Protocol
 
 from tst.balance.game import PLAYER, Game, start_game
-from tst.balance.report import SCENARIO, Row
+from tst.balance.report import POOLED_SEEDS, SCENARIO, Row
 from tst.balance.strategies_v2 import DELEGATED, PLAYABLE
 from tst.balance.strategies_v3 import V3, V3_ARMS
 from tst.loader import LoadedData, load_all
@@ -68,7 +68,7 @@ PLAYED: Final = (*COMPARED, DEVICES)  # I1-I3: played for 30 years (PM ruling 20
 LONG_STRATEGIES: Final = tuple(V3)
 MARGIN_GAP: Final = (0.03, 0.10)  # I1: full_integrator's margin over devices_regions'
 ARR_RATIO: Final = (0.9, 1.4)  # I2
-MAX_WINS: Final = 4  # I3
+MAX_WINS: Final = 4  # I3: of 10 seeds, judged as a share of POOLED_SEEDS (12 of 30)
 FAB_USE: Final = 0.70  # F1: use within FAB_MONTHS of going live
 FAB_MONTHS: Final = 36
 FAB_SEEDS: Final = 7  # F1: of 10
@@ -415,7 +415,19 @@ def _gap_rows(runs: Sequence[V3Run], base_name: str, suffix: str, year: int) -> 
     ]
 
 
-def _wins_row(runs: Sequence[V3Run], target: str, year: int) -> Row:
+class Valued(Protocol):
+    """A 30-year run I3 can read: a V3Run, or v4's run of the same script and seed."""
+
+    @property
+    def strategy(self) -> str: ...
+    @property
+    def seed(self) -> int: ...
+    @property
+    def value(self) -> int: ...
+
+
+def wins_row(runs: Sequence[Valued], target: str, year: int) -> Row:
+    """full_integrator's wins among COMPARED, judged once the runs cover POOLED_SEEDS."""
     wins: dict[str, int] = {}
     for seed in sorted({r.seed for r in runs}):
         field_ = [r for r in runs if r.seed == seed and r.strategy in COMPARED]
@@ -424,12 +436,13 @@ def _wins_row(runs: Sequence[V3Run], target: str, year: int) -> Row:
             wins[best.strategy] = wins.get(best.strategy, 0) + 1
     n = len({r.seed for r in runs})
     won = wins.get(INTEGRATOR, 0)
+    judged = {r.seed for r in runs} >= set(POOLED_SEEDS)
     return Row(
         target,
         f"full_integrator wins of {n} (year {year} founder value)",
         f"{won} ({', '.join(f'{k} {v}' for k, v in sorted(wins.items()))})",
-        f"<= {MAX_WINS}",
-        won <= MAX_WINS,
+        f"<= {MAX_WINS} of 10, on seeds 1-30",
+        won * 10 <= MAX_WINS * n if judged else None,
     )
 
 
@@ -439,17 +452,18 @@ def integration_rows(runs: Sequence[V3Run]) -> list[Row]:
     same devices without an owned chain (PM ruling, 2026-11-11); I1s and I2s print the gap and
     ratio against steady_regions. The year-20 readings (I1y20 ...) print for information: at
     year 20 a group fab built in the mid-2020s is still inside its 5-year depreciation (38.2),
-    dearer a start than the market's wafers."""
+    dearer a start than the market's wafers. I3 has no verdict on the weekly's ten seeds here: it
+    is judged on seeds 1-30 from v4's runs of the same games (test_pooled_balance.py)."""
     early = [r.early for r in runs if r.early is not None]
     info = [
         *_gap_rows(runs, BASE, "s", 30),
         *_gap_rows(early, DEVICES, "y20", 20),
         *_gap_rows(early, BASE, "sy20", 20),
-        _wins_row(early, "I3y20", 20),
+        wins_row(early, "I3y20", 20),
     ]
     return [
         *_gap_rows(runs, DEVICES, "", 30),
-        _wins_row(runs, "I3", 30),
+        wins_row(runs, "I3", 30),
         *[replace(r, ok=None) for r in info],
     ]
 

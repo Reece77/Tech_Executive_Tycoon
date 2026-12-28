@@ -10,6 +10,7 @@ import pytest
 
 from tst.balance import m18, m21, strategies_v3
 from tst.balance.game import PLAYER, Game, start_game
+from tst.balance.report import POOLED_SEEDS
 from tst.sim.exploration import pipeline as xp
 from tst.sim.exploration.models import Hole, Project
 from tst.sim.ledger import CASH, COMMON_EQUITY, INTERCOMPANY_PURCHASES, INTERCOMPANY_SALES, USD
@@ -158,5 +159,7 @@ def test_a_long_run_keeps_its_year_20_reading(monkeypatch: pytest.MonkeyPatch) -
     run = v3.play(("steady_regions", 1, 3))
     assert run.early is not None
     assert (run.early.turns, run.turns) == (2, 3)
-    rows = {r.target: r for r in v3.integration_rows([run])}
+    # I3 is judged on seeds 1-30 together (Reece, 2026-12-28); year 20 only prints
+    runs = [replace(run, seed=s) for s in POOLED_SEEDS]
+    rows = {r.target: r for r in v3.integration_rows(runs)}
     assert rows["I3"].ok is not None and rows["I3y20"].ok is None
