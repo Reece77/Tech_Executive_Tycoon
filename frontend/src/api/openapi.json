@@ -40017,9 +40017,9 @@
             "type": "string",
             "title": "Label"
           },
-          "needs": {
+          "confidence_needed": {
             "type": "number",
-            "title": "Needs"
+            "title": "Confidence Needed"
           },
           "status": {
             "type": "string",
@@ -40043,7 +40043,7 @@
         "required": [
           "key",
           "label",
-          "needs",
+          "confidence_needed",
           "status",
           "reason"
         ],
@@ -40280,7 +40280,7 @@
               }
             ],
             "title": "Expected Growth",
-            "description": "Annual MRR growth the board expects after the last round"
+            "description": "Annual MRR growth the board judges by: the round's, or the year's if lower"
           },
           "actual_growth": {
             "anyOf": [

@@ -54,7 +54,7 @@ function Year({ year }: { year: NonNullable<Board['year']> }) {
             </Group>
             {e.status !== 'met' && (
               <div className="tst-muted" style={{ fontSize: 12 }}>
-                What would change its mind: {e.fix}
+                {e.status === 'behind' ? 'What would change its mind' : 'To meet it'}: {e.fix}
               </div>
             )}
           </li>
@@ -79,7 +79,7 @@ function Lines({ lines }: { lines: Board['lines'] }) {
               <StatusBadge status={l.status} />
               <span>
                 {sentence(l.label)}: needs{' '}
-                <Term term="board.line">{formatWhole(l.needs)} confidence</Term>
+                <Term term="board.line">{formatWhole(l.confidence_needed)} confidence</Term>
               </span>
             </Group>
             {l.reason && (

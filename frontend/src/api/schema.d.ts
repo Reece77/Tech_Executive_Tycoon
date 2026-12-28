@@ -9661,8 +9661,8 @@ export interface components {
             key: string;
             /** Label */
             label: string;
-            /** Needs */
-            needs: number;
+            /** Confidence Needed */
+            confidence_needed: number;
             /**
              * Status
              * @description clear | near | under
@@ -9764,7 +9764,7 @@ export interface components {
             trend_from: number | null;
             /**
              * Expected Growth
-             * @description Annual MRR growth the board expects after the last round
+             * @description Annual MRR growth the board judges by: the round's, or the year's if lower
              */
             expected_growth: number | null;
             /**

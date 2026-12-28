@@ -91,4 +91,19 @@
 10. **Target 3's reading.** "A poached key person leaves on at most half as many seeds" is measured on one person per seed: the best-paid key person, approached at month 42. My first script counted a seed when any of its 8 to 21 approaches succeeded, which tests how many people were approached, not the clause (on seeds 5-8 it read 4 against 4 while 54 and 19 of 61 approaches succeeded). As ten seeds are few, the pooled share over every key person at four months must be at most half too.
 11. **The scripted player and the milestone.** `m77.py`'s player launches in a new region in the years the board expects one, as someone reading the Board screen would; the shared scripts don't.
 
+### Readings (`python -m tst.balance.m77`, seeds 1-10, steady, 72 months)
+
+| Target (§71.7) | Reading | Bound | |
+| --- | --- | --- | --- |
+| 1. No unexplained no | 0 of 695 refusals without a reason | 0 | met |
+| 2. Meeting the year keeps the IPO open | 10 of 10 seeds (lowest confidence per seed 64 to 90) | >= 8 above 50 | met |
+| 3. A release clause holds people | the key person leaves on 9 seeds without, 2 with; 145 and 42 of 162 approaches | at most half | met |
+| 4. Chemistry shows | median team +1.6% at month 36 | not 0.0% | met |
+
+**Playtest 8's refusal:** at 46 confidence (`e2e/m77.spec.ts` (b)) the refusal reads "the board will not approve an IPO below 50 confidence, and it is at 46: it expects growth of at least 120% a year, and it sees ... What would change its mind: ...".
+
 ## Follow-ups
+
+- Playtest 8, card 11: "Commit to the figure" in a board meeting still records nothing. A commitment could become a request the board holds the player to (71.3).
+- Clauses in a hire's or a poach's package, and a rival's own staff having release fees when the player poaches.
+- A second product is the only way a one-product company meets a "launch" year; a major release could count.

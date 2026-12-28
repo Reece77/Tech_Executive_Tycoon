@@ -16,7 +16,7 @@ from tst.sim.finance import board_requests
 from tst.sim.finance import board_year as year
 from tst.sim.finance import formulas as f
 from tst.sim.finance.captable import last_round, mrr_now_and_then
-from tst.sim.finance.models import BoardSeat, SeatKind
+from tst.sim.finance.models import BoardSeat, FundingRound, SeatKind
 from tst.sim.finance.statements import projected_net_burn, projected_runway
 from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.describe import founder_protected, public_patience
@@ -213,11 +213,19 @@ def growth_term(state: GameState, company_id: int, balance: Balance) -> float:
         )
         return bb.no_product_penalty if waited and not live else 0.0
     g6 = f.growth_6(now, then, balance.finance)
+    return f.growth_points(g6, growth_expected(state, company_id, latest, bb), bb)
+
+
+def growth_expected(
+    state: GameState, company_id: int, latest: FundingRound, bb: BoardBalance
+) -> float:
+    """The growth confidence is judged against: the last round's expectation, or the year's
+    target when that is lower (M77, 71.1)."""
     expected = bb.expected_growth[latest.series]
     this_year = state.board_room.latest(company_id)
-    if this_year is not None and this_year.growth_target is not None:
-        expected = min(expected, this_year.growth_target)  # M77 (71.1)
-    return f.growth_points(g6, expected, bb)
+    if this_year is None or this_year.growth_target is None:
+        return expected
+    return min(expected, this_year.growth_target)
 
 
 def actual_growth(state: GameState, company_id: int, balance: Balance) -> float | None:

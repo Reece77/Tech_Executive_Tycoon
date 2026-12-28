@@ -59,6 +59,7 @@ from tst.sim.finance.board import (
     adds_common_seat,
     average_confidence,
     default_nominee,
+    growth_expected,
     next_meeting_turn,
     nominee_problem,
 )
@@ -777,7 +778,7 @@ def board_out(
         removal_possible=2 * (kinds["investor"] + kinds["independent"]) > len(seats),
         trend=trend,
         trend_from=trend_from,
-        expected_growth=bb.expected_growth[latest.series] if latest else None,
+        expected_growth=growth_expected(state, company, latest, bb) if latest else None,
         actual_growth=actual_growth(state, company, data.balance) if latest else None,
         last_round_label=SERIES_LABELS[latest.series] if latest else None,
         next_meeting_label=format_turn(next_meeting_turn(state.turn, bb)) if seats else None,

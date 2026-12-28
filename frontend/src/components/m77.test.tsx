@@ -62,7 +62,7 @@ const BOARD: Board = {
     met_last_year: 1,
     count_last_year: 3,
   },
-  lines: [{ key: 'ipo', label: 'an IPO', needs: 50, status: 'under', reason: REASON }],
+  lines: [{ key: 'ipo', label: 'an IPO', confidence_needed: 50, status: 'under', reason: REASON }],
   request: REQUEST,
   past_requests: [],
   asks: [

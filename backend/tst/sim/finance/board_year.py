@@ -50,7 +50,8 @@ LINE_WORDS: Final[dict[str, str]] = {**DECISION_WORDS, JOB: "keeping you as CEO"
 def board_draw(rng: RngFactory, turn: int, company_id: int, tag: int, when: int) -> np.ndarray:
     """The `board_year` stream's one call site (ADR-0013): four uniforms, keyed by the
     company and the year (tag 0) or the month (tag 1)."""
-    return rng.stream(turn, "board_year", tag, company_id, when).random(4)
+    gen = rng.stream(turn, "board_year", tag, company_id, when)
+    return gen.random(4)  # tunable-exempt: how many uniforms the year uses
 
 
 # --- 71.1: expectations ---------------------------------------------------------------------
@@ -166,8 +167,8 @@ def furthest_behind(state: GameState, company_id: int, balance: Balance) -> Expe
     if y is None:
         return None
     unmet = [e for e in expectations(y, state.turn, balance) if e.status != "met"]
-    order = {"behind": 0, "close": 1, "open": 2, "met": 3}
-    return min(unmet, key=lambda e: (order[e.status], e.share), default=None)
+    order = ("behind", "close", "open")
+    return min(unmet, key=lambda e: (order.index(e.status), e.share), default=None)
 
 
 def _group(state: GameState, company_id: int) -> set[int]:

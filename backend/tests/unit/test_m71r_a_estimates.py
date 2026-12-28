@@ -127,7 +127,7 @@ def test_shown_chemistry_reads_the_relationship_label() -> None:
     chemistry (the API's team estimate used the true one before the fix)."""
     lg = m22.loaded()
     rb = lg.balance.relationships
-    values = (31.0, 47.0)
+    values = (21.0, 28.0)  # both "good", and both under `chemistry.span` (30 from M77)
     assert relationship_label(values[0], rb) == relationship_label(values[1], rb)
     shown, true = [], []
     for v in values:

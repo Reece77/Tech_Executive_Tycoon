@@ -375,7 +375,7 @@ class BoardLineOut(BaseModel):
 
     key: str
     label: str
-    needs: float
+    confidence_needed: float
     status: str = Field(description="clear | near | under")
     reason: str | None = Field(description="Under the line: what the board would say")
 
@@ -433,7 +433,7 @@ class BoardOut(BaseModel):
     )
     trend_from: float | None = Field(description="The average confidence the trend starts at")
     expected_growth: float | None = Field(
-        description="Annual MRR growth the board expects after the last round"
+        description="Annual MRR growth the board judges by: the round's, or the year's if lower"
     )
     actual_growth: float | None = Field(
         description="Annualized 6-month MRR growth; null with under 6 months of revenue"

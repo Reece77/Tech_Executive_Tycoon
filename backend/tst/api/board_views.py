@@ -38,6 +38,7 @@ MOVE_WORDS = {
     "commit": "Commit to part of it",
     "push_back": "Push back, to drop it",
 }
+SCREEN_WORDS = {"deal": "a large acquisition"}  # the Board screen has no deal in view
 PAST = 6  # tunable-exempt: how many settled requests the screen lists
 
 
@@ -83,8 +84,8 @@ def lines_out(state: GameState, company_id: int, data: LoadedData) -> list[Board
         out.append(
             BoardLineOut(
                 key=key,
-                label=LINE_WORDS[key],
-                needs=line,
+                label=SCREEN_WORDS.get(key, LINE_WORDS[key]),
+                confidence_needed=line,
                 status="under" if under else "near" if near else "clear",
                 reason=reason,
             )

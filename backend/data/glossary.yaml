@@ -1112,6 +1112,7 @@ terms:
   field.committed_cents: "Capex still to pay on builds under way."
   field.limits_cents: "Subsidiaries' yearly capex limits."
   field.amount_cents: "What it would cost."
+  field.board_votes_over_cents: "Your board votes on an acquisition priced over this: a quarter of your own company's value."
   # --- M55 (formulas.md 65): media and entertainment -------------------------------------
   media.content_asset: "A series, film or game is a capital asset: what it costs to make is carried on the balance sheet (content assets) and spread over the years it earns, not expensed as spent."
   media.amortisation: "A released title's cost charged to profit on an accelerated schedule: series and films about 90% in four years (as Netflix's), games by expected sales. A flop is written down at release."

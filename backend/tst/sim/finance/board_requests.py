@@ -338,13 +338,20 @@ def _answer(
     return state, template, now
 
 
+def _settled(r: BoardRequest) -> int:
+    """The month a request ended: its deadline, else its answer, else when it was made."""
+    if r.deadline_turn is not None:
+        return r.deadline_turn
+    return r.answered_turn if r.answered_turn is not None else r.made_turn
+
+
 def remembered(state: GameState, company_id: int, balance: Balance) -> int:
     """Refusals, lapses and broken yeses the board still remembers (71.3)."""
     since = state.turn - balance.board_room.request.memory_months
     return sum(
         1
         for r in state.board_room.requests_of(company_id)
-        if r.status in REMEMBERED and (r.deadline_turn or r.answered_turn or r.made_turn) > since
+        if r.status in REMEMBERED and _settled(r) > since
     )
 
 
