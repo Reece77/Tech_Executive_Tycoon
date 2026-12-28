@@ -87,7 +87,7 @@
     | M14b target 4, bold runs with a rivalry | 5–9 of 10 | 10 | 29 of 30 | 29 of 30 | over the band on `main` too (rule 3) |
 
     `main` meets all three on seeds 1–10, so this is a judgement, as M73's on M34 target 4 was: over 30 seeds the branch is no worse on any of them. No band, bound or known-miss row changed. The nightly will stay red on these three until the next balance milestone takes them.
-16. **One end-to-end test fixed (rule 5):** `m14.spec.ts` (d) left the page right after answering the takeover offer, which cancelled the request on a slow runner. It now waits for the answer to be saved.
+16. **One end-to-end test fixed (rule 5):** `m14.spec.ts` (d) left the page right after answering the takeover offer, which cancelled the request on a slow runner. It now waits for the answer to be saved. After the merge `main`'s e2e run 52234206015 failed the same way on `m12b.spec.ts` (c), the launch of a chip. Every e2e flow was then read for a click followed at once by leaving the page: `m36.spec.ts` (c) was the only other one, and both now wait for the save.
 
 ## Targets (§70.6), printed
 
