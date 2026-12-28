@@ -91,6 +91,9 @@
 10. **Target 3's reading.** "A poached key person leaves on at most half as many seeds" is measured on one person per seed: the best-paid key person, approached at month 42. My first script counted a seed when any of its 8 to 21 approaches succeeded, which tests how many people were approached, not the clause (on seeds 5-8 it read 4 against 4 while 54 and 19 of 61 approaches succeeded). As ten seeds are few, the pooled share over every key person at four months must be at most half too.
 11. **The scripted player and the milestone.** `m77.py`'s player launches in a new region in the years the board expects one, as someone reading the Board screen would; the shared scripts don't.
 
+12. **Tests of earlier milestones changed, with their reasons:** `test_fundraising` expects 68.6 instead of 68 after a seed closes (the year's runway expectation is met, +3 on the target); `test_shown_chemistry_reads_the_relationship_label` uses two "good" values under the new span; `m12b.spec.ts` (c) waits for the launch request, as it also fails on a clean `main` on a slow machine (rule 5).
+13. **What the Board screen shows:** "They expect" is the growth confidence is judged by (the lower of the round's and the year's), so it never contradicts the year's target.
+
 ### Readings (`python -m tst.balance.m77`, seeds 1-10, steady, 72 months)
 
 | Target (§71.7) | Reading | Bound | |
