@@ -81,7 +81,14 @@ test('(c) succession to an heir; the adviser comments on the next proposal', asy
   expect(heir).not.toBe('');
   await page.getByTestId('succession-hand-over').click();
   await expect(page.getByTestId('succession-confirm-text')).toContainText(heir);
-  await page.getByTestId('succession-confirm').click();
+  // Wait for the hand-over itself: leaving the page at once cancels it on a slow machine.
+  const [handedOver] = await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().endsWith('/family/succession') && r.request().method() === 'POST',
+    ),
+    page.getByTestId('succession-confirm').click(),
+  ]);
+  expect(handedOver.ok()).toBeTruthy();
 
   await page.goto(`/game/${save}/people/family`);
   await expect(page.getByTestId('family-head')).toContainText(heir);
