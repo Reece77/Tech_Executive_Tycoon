@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { answerCritical } from './helpers.js';
 
 // M48 flows (formulas.md 59): (a) a board meeting where a commitment is made and later kept;
 // (b) an earnings call after a miss; (c) an investor day for a new industry; (d) skip. The saves
@@ -81,6 +82,8 @@ test('(a) a board meeting where a commitment is made and later kept', async ({ p
   await expect(page.getByTestId('meeting-commitment-row')).toContainText('open');
   tool('keepable', reported);
   for (let i = 0; i < 3; i += 1) {
+    // an open major or critical event stops the month until it is answered
+    await answerCritical(page.request, `/saves/${reported}`);
     const res = await page.request.post(`/api/saves/${reported}/advance`);
     expect(res.ok(), await res.text()).toBeTruthy();
   }
