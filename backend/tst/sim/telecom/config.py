@@ -31,6 +31,7 @@ YEAR_CHARS: Final = 4  # tunable-exempt: "YYYY-MM"'s year
 MOBILE_SEGMENTS: Final = ("telecom_consumer", "telecom_business")
 FIXED_SEGMENTS: Final = ("telecom_consumer", "telecom_business")
 CARRIER_SEGMENTS: Final = ("carriers",)
+CITY_AREA: Final = "city:"  # tunable-exempt: a city licence area's key prefix (72.4)
 OWN_SUPPLIER: Final = "own"  # tunable-exempt: the player's own network_equipment line
 
 
@@ -54,6 +55,15 @@ class AreaDef(_Frozen):
     label: str
     share: float = Field(gt=0, le=1)
     method: AreaMethod = "auction"
+
+
+class CityAreaDef(_Frozen):
+    """A city a network can start in (72.4, M78): its metropolitan share of the region's people and
+    the licence area it lies in. `key` is a cities.yaml city."""
+
+    key: str
+    area: str
+    share: float = Field(gt=0, le=1)
 
 
 class RegionDef(_Frozen):
@@ -86,6 +96,9 @@ class RegionDef(_Frozen):
 
     def fibre_at(self, year: float) -> float:
         return interp(self.fibre_share, year)
+
+    def nr_coverage_at(self, year: float) -> float:
+        return interp(self.nr_coverage, year)
 
     def area(self, key: str) -> AreaDef | None:
         return next((a for a in self.areas if a.key == key), None)
@@ -320,6 +333,9 @@ class TelecomFile(_Frozen):
     site_civil_cents: dict[int, float]  # a macro site's mast, power and backhaul (2010 cents)
     fibre_home_cents: dict[int, float]  # fibre a home passed (2010 cents)
     cable_km_cents: dict[int, float]  # a subsea cable a km (2010 cents)
+    # M78 (72.3): region -> an MVNO's wholesale rate, a share of the region's reference price
+    wholesale_share: dict[str, dict[int, float]] = Field(default_factory=dict)
+    cities: tuple[CityAreaDef, ...] = ()  # M78 (72.4): cities a network can start in
 
     @model_validator(mode="before")
     @classmethod
@@ -334,6 +350,19 @@ class TelecomFile(_Frozen):
             if r.key == key:
                 return r
         raise KeyError(key)
+
+    def licence_area(self, region: str, key: str, label: str = "") -> AreaDef | None:
+        """A licence's area: one of the region's, or a city's (72.4: `city:<key>`)."""
+        if key.startswith(CITY_AREA):
+            c = self.city(key[len(CITY_AREA) :])
+            return AreaDef(key=key, label=label or c.key, share=c.share) if c else None
+        return self.region(region).area(key)
+
+    def city(self, key: str) -> CityAreaDef | None:
+        return next((c for c in self.cities if c.key == key), None)
+
+    def wholesale_share_at(self, region: str, year: float) -> float:
+        return interp(self.wholesale_share[region], year)
 
     def generation(self, key: str) -> GenerationDef:
         for g in self.generations:

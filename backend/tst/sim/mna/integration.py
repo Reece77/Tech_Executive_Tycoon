@@ -601,30 +601,35 @@ def _sweeps(
         if sweep <= 0:
             continue
         stake = stake_of(state, company.id)
-        if stake < 1:  # with minorities cash moves up only as dividends, pro rata (31.4)
-            out += _dividend(state, company.id, company.parent_id, sweep, stake)
-            continue
-        out.append(
-            LedgerEntry.transfer(
-                turn=state.turn,
-                entity_id=company.id,
-                memo=f"Cash swept to {state.company(company.parent_id).name}",
-                debit=COMMON_EQUITY,
-                credit=CASH,
-                amount=sweep,
-            )
-        )
-        out.append(
-            LedgerEntry.transfer(
-                turn=state.turn,
-                entity_id=company.parent_id,
-                memo=f"Cash swept from {company.name}",
-                debit=CASH,
-                credit=INVESTMENT_SUBSIDIARIES,
-                amount=sweep,
-            )
-        )
+        out += dividend_entries(state, company.id, company.parent_id, sweep, stake)
     return out
+
+
+def dividend_entries(
+    state: GameState, company_id: int, parent_id: int, amount: int, stake: Fraction
+) -> list[LedgerEntry]:
+    """Cash moved up from a company to its parent: a sweep when wholly owned; with minorities only
+    as a dividend, pro rata (31.4)."""
+    if stake < 1:
+        return _dividend(state, company_id, parent_id, amount, stake)
+    return [
+        LedgerEntry.transfer(
+            turn=state.turn,
+            entity_id=company_id,
+            memo=f"Cash swept to {state.company(parent_id).name}",
+            debit=COMMON_EQUITY,
+            credit=CASH,
+            amount=amount,
+        ),
+        LedgerEntry.transfer(
+            turn=state.turn,
+            entity_id=parent_id,
+            memo=f"Cash swept from {state.company(company_id).name}",
+            debit=CASH,
+            credit=INVESTMENT_SUBSIDIARIES,
+            amount=amount,
+        ),
+    ]
 
 
 def _dividend(

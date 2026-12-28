@@ -43,7 +43,8 @@ def _state(turn: int = 3) -> GameState:
 
 
 # Sub-states added after M56, in the order they were added (Reece, 2026-12-03: append-only)
-ADDED = ["careers", "rival_strategy", "talent", "succession", "board_room"]  # M63, 62, 70, 76, 77
+# M63, M62, M70, M76, M78, M77
+ADDED = ["careers", "rival_strategy", "talent", "succession", "scale", "board_room"]
 
 
 def test_the_recorded_field_order_is_kept() -> None:

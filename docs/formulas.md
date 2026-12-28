@@ -5059,3 +5059,75 @@ The year's expectations, targets, progress and verdict; the published lines, war
 3. **A release clause holds people:** with a release fee of 1.5x pay, a key person a rival approaches leaves on at most half as many seeds as without one.
 4. **Chemistry shows:** the median team of two or more shows a chemistry effect other than 0.0% by year 3.
 5. **No strategy breaks:** every earlier guard holds.
+
+## 72. Honest scale (M78; v8)
+
+Reece (playtest 8, 2026-12): capital-heavy industries must tell the player the scale they need **before the first dollar**, offer **smaller ways in**, and never let a company **fail silently beside a profitable unit**. Balance keys `scaleview.*`; no RNG stream (nothing here is drawn).
+
+### 72.1 Reach: a network sells to the people it covers
+
+- **Before M78** a line's coverage multiplied its **appeal**. Choice shares go with appeal cubed, so a network that covered all of South Korea (3.2% of East Asia) had 0.032 of its appeal and about 0.00003 of the choice weight: $553M bought about 70 customers. That was a fault, not honest scale.
+- **Reach** `r` in [0, 1] is the share of a region's buyers a line can serve: a mobile line's coverage (its own, a satellite partner's, an MVNO host's), a fixed line's homes passed over households. It is an effect of its own beside appeal (`Effects.reach_share`; 1 for every other line, whose months are unchanged). Congestion, zero-rating, generations' feature points and an MVNO's priority stay on appeal.
+- **In the choice (11.6-11.7)** a region's buyers split into **bands** by which limited lines can serve them. Networks cover the densest places first, so a smaller reach lies inside a larger one: reaches 0.7 and 0.2 make bands of 30% (neither), 50% (the first) and 20% (both). In each band the choice is 11.7's among the options that serve it, so buyers a network cannot reach choose among the others; a line's new customers are the bands' sums, and awareness and sellers count as before. A line's churn compares its appeal with the best rival's band by band, over the buyers each band holds. With no limited line in a market the months are exactly as before.
+- **Roaming:** a mobile line's appeal is x `1 - scaleview.roaming x (1 - r)`: buyers who travel past a partial network's edge notice.
+- **At most its people:** in phase 9 a mobile line's customers in a segment are at most `r x addressable` (coverage can fall: dark sites, a licence lost, a host gone).
+- **Coverage counts the licensed area** (replaces 62.6's form). On band b with licensed share L_b of the region, n sites cover `L_b x min(1, (n / (sites_full x scale x density_b x L_b)) ** coverage.exponent)`: a national grid's sites for a licence area are its share of the region's. With the whole region licensed it is 62.6's formula. A licence's **coverage obligation** is met by its own area's coverage: `min(1, (n / (sites_full x scale x density_b x L_b)) ** exponent)`.
+- **Capacity counts the MHz where the sites stand** (62.1's took MHz x the licence's share of the region, so a one-city network had a fiftieth of its real capacity): a site carries `sum of MHz x area share / the largest licensed share` on each band.
+
+### 72.2 The scale preview
+
+- **Where:** before each capital-heavy commitment the order form shows a **preview**: a spectrum bid, towers and radios, fibre, a subsea cable, an MVNO, a bank charter, a partner bank, a fab, an assembly, refining, cell or power plant, a data centre, a drug plant, a launch vehicle, a constellation and a drug programme.
+- **What it says** (`ScalePreview`):
+  - **scale**: what breaks even each month, in the business's unit (customers, a plant's use, launches a year, peak sales), and that as a share of its market or capacity;
+  - **time**: months from the order until the business pays its own way, or "not within 15 years";
+  - **cash**: the capital, the operating losses until then, and the **cash needed**, the deepest the project's running total goes: `max over t of (paid out to t - taken in to t)`;
+  - **the comparison**: cash now, and what lenders would add now (20.3's `max_cents` of the loans offered);
+  - **a verdict**: "you can afford this" (need <= `preview.comfort` x cash), "this needs borrowing" (need <= cash + credit), "this needs a raise" (need <= 4 x cash) or "this would need N x your cash"; and, first, "this loses money at any scale at these prices" when a unit's margin is not positive, or "never breaks even at the share you would win" when the projected customers never reach the scale;
+  - **assumptions**: the numbers it used, in words; and **smaller ways in** for that business.
+- **Public inputs only:** today's prices, the company's own product as displayed, rivals' published quality, brand and prices, the market's size and its growth over the last year, and data anyone can read. No seeded future (growth draws, auctions to come, a drug trial's true odds) and no true attribute.
+- **Break-even scale** `N* = fixed / margin`: fixed = the order's monthly running costs (sites, homes, staff, platform fee); margin a unit = price - variable cost (hosting, wholesale, inputs, energy).
+- **Market businesses** (telecom, banking) are projected month by month over `preview.horizon_months` with 11.6-11.7's own formulas, no demand noise, rivals as they are now; the market grows at last year's rate, brand moves toward its target (11.10) at today's marketing. It is the engine's own month (`scaleview/market.py`) on a copy with one category, played with and without the order; the difference is the order's. A company with no such line yet is given one as good as the average on sale, with brand `preview.new_line_brand` and `preview.new_line_marketing_cents` a month, and the preview says so. "Time" is the first month from which the business pays its running costs for good. A **bank** is judged on what it earns (fees less hosting plus the bank's profit), while its cash is the parent's: the fee, the capital its growth asks for and the hosting, less December's dividends.
+  - **A charter** is decided in 64.1's months. Until then the line ages as it does today, with a brand nobody markets fading, and only then does the bank open. Its fee is spread over ten years in the scale.
+  - **A spectrum bid** pays nothing until its auction's month, and counts the towers that cover the area it wins.
+- **Capacity businesses** (plants) break even at the use `u* = fixed / (capacity x margin a unit)` and are full `preview.ramp_months` after they go live: time = build months + that. A plant above 100% loses money at any use.
+  - **Fixed costs** count the people the site needs, at the market's pay (22.2).
+  - **Prices** are read two years after the plant opens. Material prices drift from today's toward their public ten-year medians (§33.1), and battery cells toward their learning curve (§49.2: the middle of the learning range, as a game's own rate is hidden, and this year's world output of cells). Each is then multiplied by what shocks usually add, from the public rules (`commodity.shocks`, `gap_months`): `exp` of the mean `ln(1 + premium)` over a cycle of waiting, shock and fade. That is the expected log price, near what half of games see. The plain average is higher (lithium's by a tenth), but rare spikes make it. A chip's price follows its node's public yearly change, with the nodes to come. Everything else keeps today's price.
+  - **Overruns:** a build costs and takes its published range's average more than quoted; what this one will do is not known, and the preview says so.
+  - **The grid:** a plant, fab or data centre big enough to queue (46.3) waits its region's queue, and the preview names the months. Power on the company's own site skips it.
+- **Space:** a launch vehicle is sold by salespeople, counted in its fixed costs. A constellation's satellites are replaced at the end of their lives: that is a cost a month in the scale and paid when due in the cash.
+- **Drug programmes:** the cash is every stage of a programme that succeeds, the scale the peak sales that repay it over `pharma.demand.horizon_years`. No trial's odds are read beyond the published success rates.
+
+### 72.3 MVNOs: renting a network
+
+- **`start_mvno`** (region, host): a company with a mobile line, no spectrum or towers needed, signs with a network owner that sells mobile in the region (any living operator not the player's). It pays `mvno.setup_cents` once (6900) and `mvno.monthly_cents` a month (5000). **`end_mvno`** ends it at once.
+- **Reach** there is `mvno.coverage` where the company's own network does not cover: `r = own + max(0, mvno.coverage - own)`; appeal x `mvno.appeal` on the hosted share, `1 - h + h x mvno.appeal` with h = the hosted share of r; feature points are at least the best generation commercial in the region (the host sells what it has).
+- **The wholesale bill:** each month `h x customers x wholesale_share(region, year) x the region's reference price` for its segment (5000 to cash). `wholesale_share` is telecom.yaml's by region and year (Korea's published series; other regions are assumptions set from it).
+- **The way up:** as the company builds its own coverage, h falls and so does the bill. If the host is gone, the region's largest living operator takes the agreement over; with none, it ends.
+
+### 72.4 A network in one city
+
+- **`lease_city_spectrum`** (city, band): `city.mhz` in a city from its licence holder, at `seeded_reserve_cents_mhz_pop[band] x MHz x the city's people x telecom.scale x city.price_mult`, for `city.term_years`, renewed as any licence (62.6), with no coverage obligation; refused where the state assigns spectrum, in a generation-less band, or where the company already holds that area or city on the band. Its licensed share is the city's share of the region's people (telecom.yaml `cities`), counted only where the area around it is not licensed on that band.
+- With 72.1's coverage, a city needs its own share of a national grid: about 27 sites (low band) for Austin, 240 for New York, so the smallest tower order (100 sites) covers a mid-sized city.
+- **Fibre** already comes in 10,000 homes, about one district: the preview shows that size first.
+
+### 72.5 A parent beside a profitable unit
+
+- **Units:** a company's chartered banks, its insurer and the subsidiaries it controls. A unit is **profitable** when its last `runway.profit_months` months together made money.
+- **Warnings:** each month (phase 7, before insolvency), a player company with a profitable unit whose runway (14.1: cash over the larger of this month's projected net burn and the last three months' average burn) is at or below 6, 3 or 1 month (`runway.months`) gets that warning in its inbox, critical at the last. **At most one threshold a month, longest first**, and cash below zero counts as zero months, so a parent that falls at once is still warned three times before 14.7's third insolvent month ends it. Warnings clear when runway is back above the longest threshold. The same fact is an alert (42.7), so Until needed and Holiday stop for it.
+- **What the player can do** (each `runway.energy`; shown with amounts and why not):
+  - **Dividend** (`unit_dividend`): a bank's capital above its requirement comes up freely, as before (64.1). Inside the buffer its regulator must approve: with `b = (ratio - minimum) / (requirement - minimum)`, the bank may pay `dividend.steps[quarter of b]` x its last 12 months' profit, less what it paid in those months, never under the minimum, its charter capital or while frozen. A subsidiary pays its cash above `dividend.keep_months` of its own costs. An insurer pays its own funds above the solvency requirement (64.x), at most its investments.
+  - **Sell a stake**: a subsidiary as 31.5; a bank up to `sale.max_minority`, at its value x the share x (1 - `sale.minority_discount`); an insurer has no stake to sell. Outside holders then take their share of every dividend.
+  - **Borrow against it** (instrument `unit_loan`, 20.3): up to `loan.advance` x the units' value less what is owed; breached above `loan.covenant` x that value.
+  - **Sell it** (`sell_unit`): a bank for its value, its books and accounts leaving with it; a wholly controlled subsidiary for 28.1's value less `group.private_discount` if unlisted. A unit loan is repaid from the price first, down to what the units left can carry.
+- **A bank's value** = `clamp(sale.earnings_multiple x last 12 months' profit, sale.book_floor x equity, sale.book_cap x equity)`.
+- **Partner bank first:** the banking screen offers a partner bank before a charter, and says at what deposits a charter earns more than the partner's share: `D* = (charter fee / 10 + opening capital x r) / (nim x (1 - bank.partner_share) - capital a dollar of deposits x r)`, r the region's policy rate.
+
+### 72.6 Balance targets (printed; `tst/balance/m78.py`)
+
+1. **Previews are honest:** for each capital-heavy order on seeds 1-10, the preview's break-even scale and its cash needed are within 25% of what a sensible script needed.
+   - The script places the order in the engine from January 2026, when the seeds' worlds begin to differ, and the same company is played beside it without the order. The difference between their books, before interest, tax and inbox events, is the order's.
+   - **Cash needed** is the deepest that difference goes; **scale needed** is the last year's fixed costs over what each unit then left.
+   - An order is judged on the **median of the ten seeds**, and every seed is printed: input prices are drawn, so one seed's price of lithium can't be foreseen from public numbers. Where both say it can never pay at the size ordered, they agree.
+2. **Small ways in work:** an MVNO started in 2015 with $30M is cash-positive by 2020 on at least 6 of 10 seeds.
+3. **No silent failure:** in the scripted runs no parent fails while a unit it owns is profitable without three runway warnings.
+4. **Every earlier guard holds.**

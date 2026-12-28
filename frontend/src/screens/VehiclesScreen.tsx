@@ -11,6 +11,7 @@ import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { MoneyCell, NumberCell, PercentCell, RatioCell } from '../components/Cells';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
@@ -468,6 +469,7 @@ function BuildCell({ saveId, v }: { saveId: string; v: Vehicles }) {
           Needs stage {v.options.cell_plant_stage}. Your group&apos;s lithium supplies it first.
         </span>
       </div>
+      <ScalePreviewPanel saveId={saveId} order={{ kind: 'cell_plant', what: chem, region, size }} />
       {build.error && <Alert color="red">{String(build.error.message ?? build.error)}</Alert>}
     </div>
   );

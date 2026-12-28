@@ -14,6 +14,8 @@ export type Vendor = Schemas['VendorOut'];
 export type Ban = Schemas['BanOut'];
 export type Payback = Schemas['NetworkPaybackOut'];
 export type Operator = Schemas['OperatorOut'];
+export type Mvno = Schemas['MvnoOut'];
+export type CityNetwork = Schemas['CityNetworkOut'];
 
 const path = (saveId: string) => ({ params: { path: { save_id: saveId } } });
 
@@ -82,6 +84,40 @@ export function useSetTelecomLine(saveId: string) {
       await api.POST('/api/saves/{save_id}/telecom/lines/{product_id}', {
         params: { path: { save_id: saveId, product_id: args.productId } },
         body: args.body,
+      }),
+    ),
+  );
+}
+
+// M78 (72.3, 72.4): the smaller ways in
+
+export function useStartMvno(saveId: string) {
+  return useAct(saveId, async (args: { region: string; hostId: number }) =>
+    unwrap(
+      await api.POST('/api/saves/{save_id}/telecom/mvno/{region}', {
+        params: { path: { save_id: saveId, region: args.region } },
+        body: { host_id: args.hostId },
+      }),
+    ),
+  );
+}
+
+export function useEndMvno(saveId: string) {
+  return useAct(saveId, async (region: string) =>
+    unwrap(
+      await api.DELETE('/api/saves/{save_id}/telecom/mvno/{region}', {
+        params: { path: { save_id: saveId, region } },
+      }),
+    ),
+  );
+}
+
+export function useLeaseCitySpectrum(saveId: string) {
+  return useAct(saveId, async (args: { city: string; band: string }) =>
+    unwrap(
+      await api.POST('/api/saves/{save_id}/telecom/cities/{city}/spectrum', {
+        params: { path: { save_id: saveId, city: args.city } },
+        body: { band: args.band },
       }),
     ),
   );

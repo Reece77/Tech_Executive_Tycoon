@@ -375,8 +375,8 @@ def list_loans(save_id: str, settings: SettingsDep, data: DataDep) -> LoansOut:
     """Every loan with its schedule and covenant headroom, and what each lender offers now."""
     with repository.read_session(_path(settings, save_id)) as session:
         state = repository.read_state(session)
-        cash = company_cash(repository.ledger_balances(session), state.player.id)
-    return capital_views.loans_out(state, cash, data)
+        balances = repository.ledger_balances(session)
+    return capital_views.loans_out(state, balances, data)
 
 
 @router.post(
@@ -389,8 +389,10 @@ def preview_loan(
     save_id: str, body: LoanIn, settings: SettingsDep, data: DataDep
 ) -> LoanPreviewOut:
     """The first month's payment and the warrants for this amount. Nothing is saved."""
-    state = _state(_path(settings, save_id))
-    return capital_views.loan_preview_out(state, body.instrument, body.amount_cents, data)
+    with repository.read_session(_path(settings, save_id)) as session:
+        state = repository.read_state(session)
+        balances = repository.ledger_balances(session)
+    return capital_views.loan_preview_out(state, balances, body.instrument, body.amount_cents, data)
 
 
 @router.post(
@@ -401,7 +403,7 @@ def preview_loan(
     operation_id="takeLoan",
 )
 def take_loan(save_id: str, body: LoanIn, settings: SettingsDep, data: DataDep) -> FinanceActionOut:
-    """Sign venture debt or a bank loan at once (energy 10); the money is in the bank now."""
+    """Sign venture debt, a bank loan or a unit loan (energy 10); the money is in the bank now."""
     path = _path(settings, save_id)
     action = TakeLoan(_founder_id(_state(path)), body.instrument, body.amount_cents)
     _, out = _act(path, data, action)

@@ -76,7 +76,7 @@ class TakeLoan:
     """Sign venture debt or a bank loan (M10, 20.3): energy 10; the lender answers at once."""
 
     actor_id: int
-    instrument: str  # venture_debt or bank_loan
+    instrument: str  # venture_debt, bank_loan or unit_loan (M78, 72.5)
     amount_cents: int
     kind: Literal["take_loan"] = "take_loan"
 
@@ -237,7 +237,13 @@ def accept_bridge(
     return Outcome(with_safe(state, replace(safe, status="accepted", amount_cents=amount)))
 
 
-def take_loan(state: GameState, action: TakeLoan, balance: Balance, data: GameData) -> Outcome:
+def take_loan(
+    state: GameState,
+    action: TakeLoan,
+    balance: Balance,
+    data: GameData,
+    ledger_balances: LedgerBalances,
+) -> Outcome:
     company = _founder_company(state, action.actor_id)
     if action.instrument not in INSTRUMENTS:
         raise FinanceRuleError(
@@ -245,7 +251,14 @@ def take_loan(state: GameState, action: TakeLoan, balance: Balance, data: GameDa
         )
     instrument: Instrument = action.instrument
     _cents(action.amount_cents, "a loan amount")
-    problem = debt.amount_problem(state, company, instrument, action.amount_cents, balance, data)
+    worth = 0
+    if instrument == "unit_loan":
+        from tst.sim.scaleview.units import loan_base_cents, units
+
+        worth = loan_base_cents(units(state, company, ledger_balances, balance, data))
+    problem = debt.amount_problem(
+        state, company, instrument, action.amount_cents, balance, data, worth
+    )
     if problem is not None:
         raise FinanceRuleError(problem)
     state = spend_energy(
@@ -326,6 +339,6 @@ def apply_finance(
         case NameNominee():
             return name_nominee(state, action, balance)
         case TakeLoan():
-            return take_loan(state, action, balance, data)
+            return take_loan(state, action, balance, data, ledger_balances)
         case RepayLoan():
             return repay_loan(state, action, balance, data, ledger_balances)

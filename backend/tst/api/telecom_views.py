@@ -6,6 +6,7 @@ only once announced (or come); subscription growth after 2025 is never shown."""
 from __future__ import annotations
 
 from collections.abc import Iterable
+from math import ceil
 from typing import Final
 
 from tst.api.labels import region_label, region_labels
@@ -14,8 +15,12 @@ from tst.api.schemas.telecom import (
     AwardOut,
     BanOut,
     CableOut,
+    CityNetworkOut,
+    CitySpectrumOut,
     FibreOut,
     LineOut,
+    MvnoHostOut,
+    MvnoOut,
     NetworkGenerationOut,
     NetworkPaybackOut,
     OperatorOut,
@@ -34,11 +39,11 @@ from tst.sim.geopolitics import world
 from tst.sim.products.models import SELLING
 from tst.sim.state import GameState
 from tst.sim.telecom import equipment as eq
+from tst.sim.telecom import mvno, services
 from tst.sim.telecom import networks as nw
-from tst.sim.telecom import services
-from tst.sim.telecom.actions import generation_open
-from tst.sim.telecom.config import BanDef
-from tst.sim.telecom.data import TINY, end_year_at, file, in_history, is_service
+from tst.sim.telecom.actions import city_lease_cents, generation_open, lease_problem
+from tst.sim.telecom.config import BANDS, CITY_AREA, MOBILE_SEGMENTS, BanDef
+from tst.sim.telecom.data import MILLION, TINY, end_year_at, file, in_history, is_service
 from tst.sim.telecom.models import SeededBan
 
 YEAR_MONTHS: Final = 12  # tunable-exempt: calendar
@@ -125,6 +130,13 @@ def _regions(
                 wholesale_contracts=whole,
                 sites=sum(n.sites for n in nets),
                 coverage=best.coverage if best else 0.0,
+                hosted_coverage=max(
+                    (
+                        mvno.hosted(state, c, region, n.coverage, balance)
+                        for c, n in zip(sorted(ids), nets, strict=True)
+                    ),
+                    default=0.0,
+                ),
                 coverage_by_generation=dict(best.generation_cov) if best else {},
                 best_generation=(best.best or None) if best else None,
                 capacity_gb=capacity,
@@ -137,6 +149,76 @@ def _regions(
                 mhz_held=_held(state, ids, region),
                 neutrality=services.neutrality_in_force(state, region, data),
                 rivals=_rivals(state, region, home, balance, ids),
+            )
+        )
+    return out
+
+
+def _mvnos(state: GameState, ids: set[int], balance: Balance, data: GameData) -> list[MvnoOut]:
+    """M78 (72.3): each region's network owners and what selling on one costs now."""
+    home = home_region_of(state, balance, data)
+    mb = balance.scaleview.mvno
+    company = state.player.id
+    has_line = any(
+        p.category == balance.telecom.mobile and p.status != "retired"
+        for p in state.company_products(company)
+    )
+    agreements = [m for m in state.scale.mvnos if m.company_id in ids]
+    out = []
+    for region in data.region_keys:
+        mine = next((m for m in agreements if m.region == region), None)
+        there = mvno.hosts(state, region, home, balance, data)
+        if not there and mine is None:
+            continue
+        out.append(
+            MvnoOut(
+                region=region,
+                label=region_label(data, region),
+                host=state.company(mine.host_id).name if mine else None,
+                since=format_turn(mine.turn) if mine else None,
+                hosts=[
+                    MvnoHostOut(company_id=c, name=state.company(c).name, subscribers=n)
+                    for c, n in there
+                ],
+                wholesale_share=file(data).wholesale_share_at(region, end_year_at(state.turn)),
+                wholesale_cents=round(
+                    mvno.wholesale_cents(state, region, home, MOBILE_SEGMENTS[0], balance, data)
+                ),
+                coverage=mb.coverage,
+                setup_cents=mb.setup_cents,
+                monthly_cents=mb.monthly_cents,
+                has_line=has_line,
+            )
+        )
+    return out
+
+
+def _cities(state: GameState, balance: Balance, data: GameData) -> list[CityNetworkOut]:
+    """M78 (72.4): what a network in one city needs on each band."""
+    f = file(data)
+    company = state.player.id
+    out = []
+    for town in f.cities:
+        city = data.city(town.key)
+        subs = f.region(city.region).mobile_at(end_year_at(state.turn)) * MILLION
+        out.append(
+            CityNetworkOut(
+                city=town.key,
+                label=city.label,
+                region=city.region,
+                region_label=region_label(data, city.region),
+                people=subs * town.share * balance.telecom.scale,
+                mhz=balance.scaleview.city.mhz,
+                years=balance.scaleview.city.term_years,
+                bands=[
+                    CitySpectrumOut(
+                        band=band,
+                        price_cents=city_lease_cents(state, town.key, band, balance, data),
+                        sites=ceil(nw.sites_needed(band, city.region, balance, data, town.share)),
+                        problem=lease_problem(state, company, town.key, band, balance, data),
+                    )
+                    for band in BANDS
+                ],
             )
         )
     return out
@@ -241,6 +323,8 @@ def _held(state: GameState, ids: Iterable[int], region: str) -> dict[str, float]
 
 def _area_label(region: str, key: str, data: GameData) -> str:
     """M71 (review 12 A51): a ban's area in words ("Germany", not `germany`)."""
+    if key.startswith(CITY_AREA):  # M78 (72.4)
+        return data.city(key[len(CITY_AREA) :]).label
     area = file(data).region(region).area(key)
     return area.label if area else region_label(data, key)
 
@@ -393,7 +477,7 @@ def telecom_out(state: GameState, loaded: LoadedData) -> TelecomScreenOut:
                 id=x.id,
                 region=x.region,
                 area=x.area,
-                area_label=(a.label if (a := f.region(x.region).area(x.area)) else x.area),
+                area_label=_area_label(x.region, x.area, d),
                 band=x.band,
                 mhz=x.mhz,
                 paid_cents=x.paid_cents,
@@ -415,6 +499,8 @@ def telecom_out(state: GameState, loaded: LoadedData) -> TelecomScreenOut:
         bans=_bans(state, d),
         lines=lines,
         payback=payback,
+        mvnos=_mvnos(state, ids, b, d),
+        cities=_cities(state, b, d),
         operators=[
             OperatorOut(
                 name=o.company,

@@ -95,6 +95,39 @@ a {
   color: var(--tst-muted);
 }
 
+/* The scale preview on every capital-heavy order (M78). */
+.tst-scale {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--tst-border);
+  border-radius: 4px;
+  font-size: 13px;
+}
+.tst-scale-verdict {
+  margin: 2px 0 6px;
+}
+.tst-scale dl,
+.tst-scale ul {
+  margin: 0 0 6px;
+}
+.tst-scale-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 8px;
+}
+.tst-scale-row dd {
+  margin: 0;
+}
+.tst-scale-good {
+  color: var(--tst-good);
+}
+.tst-scale-warn {
+  color: var(--tst-warn);
+}
+.tst-scale-bad {
+  color: var(--tst-bad, var(--tst-warn));
+}
+
 .tst-tier-1 {
   color: var(--tst-tier-1);
 }

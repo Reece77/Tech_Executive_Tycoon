@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { KpiTile } from '../components/KpiTile';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
@@ -175,7 +176,9 @@ function Body({ saveId, hw }: { saveId: string; hw: Hardware }) {
       )}
       {dialog === 'plant' && (
         <PlantDialog
+          saveId={saveId}
           hw={hw}
+          lines={devices}
           busy={act.isPending}
           onClose={() => setDialog(null)}
           onBuild={(a) => run(a, () => setDialog(null))}
@@ -579,12 +582,16 @@ function CmDialog({
 }
 
 function PlantDialog({
+  saveId,
   hw,
+  lines,
   busy,
   onClose,
   onBuild,
 }: {
+  saveId: string;
   hw: Hardware;
+  lines: Manufacturing[];
   busy: boolean;
   onClose: () => void;
   onBuild: (a: HardwareAction) => void;
@@ -593,6 +600,8 @@ function PlantDialog({
   const [city, setCity] = useState(hw.cheap_city);
   const [units, setUnits] = useState(params.get('plant') || String(hw.plant_sizes[0] ?? ''));
   const size = Number(units);
+  const making = [...new Map(lines.map((p) => [p.category, p.category_label]))];
+  const [what, setWhat] = useState(making[0]?.[0] ?? 'devices');
   const quote = hw.plant_quotes.find((q) => q.units === size); // M71 (review 12 A55)
   return (
     <Modal opened onClose={onClose} title="Build an assembly plant">
@@ -615,6 +624,20 @@ function PlantDialog({
         Capex {formatMoneyWhole(quote?.capex_cents ?? 0)}, paid over {hw.plant_build_months} months;
         needs {quote?.engineers ?? 0} manufacturing engineers. Energy {hw.build_energy}.
       </p>
+      {making.length > 1 && (
+        <Select
+          label="Scale shown for"
+          data={making.map(([value, label]) => ({ value, label }))}
+          value={what}
+          onChange={(v) => v && setWhat(v)}
+          allowDeselect={false}
+          data-testid="plant-making"
+        />
+      )}
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={city && size ? { kind: 'assembly', what, city, size } : null}
+      />
       <Button
         loading={busy}
         data-testid="plant-build"

@@ -415,12 +415,18 @@ class Effects:
     # M54 (64.4, ADR-0025): a segment's translated price, (product id, region, segment): revenue
     # books at it; customers weigh the local price as set (the stored price), so appeal is unchanged
     fx_price: Mapping[tuple[int, str, str], int] = field(default_factory=dict)
+    # M78 (72.1): the share of a region's buyers the product can serve (a network's coverage, a
+    # fibre's homes passed), (product id, region); absent = everyone
+    reach_share: Mapping[tuple[int, str], float] = field(default_factory=dict)
 
     def bonus(self, product_id: int, region: str | None) -> float:
         return self.feature_bonus.get((product_id, region or ""), 0.0)
 
     def appeal(self, product_id: int, region: str | None) -> float:
         return self.appeal_mult.get((product_id, region or ""), 1.0)
+
+    def reach(self, product_id: int, region: str | None) -> float:
+        return self.reach_share.get((product_id, region or ""), 1.0)
 
     def cut(self, product_id: int, region: str | None) -> float:
         return self.price_cut.get((product_id, region or ""), 0.0)

@@ -2,10 +2,10 @@
 (regulation.yaml `telecom_regulators`):
 
 - **Licence conditions:** a licence's coverage obligation is checked each year from its date: the
-  band's site coverage in the region (tst.sim.telecom.networks) must reach the obligation, or the
-  region's telecom regulator fines `regulation.obligation_fine_share` of the licence's price (6970)
-  that year x its strictness; missed more than `obligation_grace_years` times, the licence is
-  revoked and its book value written off (6760).
+  band's site coverage of the area licensed (tst.sim.telecom.networks) must reach the obligation,
+  or the region's telecom regulator fines `regulation.obligation_fine_share` of the licence's
+  price (6970) that year x its strictness; missed more than `obligation_grace_years` times, the
+  licence is revoked and its book value written off (6760).
 - **Merger review:** in a telecom market M14's block chance is x `regulation.merger_mult` x the
   region's telecom regulator's strictness (`merger_factor`), and a deal is reviewed from a combined
   share of `regulation.merger_share` (operator consolidation, telecom.yaml's precedents).
@@ -79,7 +79,9 @@ def obligations_month(
             for r in nw.radios_in(state, lic.company_id, lic.region)
             if not r.overlay
         )
-        cov = nw.site_coverage(sites, lic.band, lic.region, balance, data)
+        # M78 (72.1): the obligation is of the licence's own area, met by the coverage there
+        licensed, _ = nw.spectrum(state, lic.company_id, lic.region, data)
+        cov = nw.site_coverage(sites, lic.band, lic.region, balance, data, licensed[lic.band])
         if cov + 1e-9 >= lic.obligation:  # tunable-exempt: float tolerance
             continue
         name = regulator_name(lic.region, data)

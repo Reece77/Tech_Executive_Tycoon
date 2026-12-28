@@ -51,6 +51,14 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M78 honest scale (v8 round 4, lane C; `docs/tasks/M78-honest-scale.md`; migration `0078_m78`; formulas §72, §62.1 and §62.6 replaced where §72.1 says).
+  - **The scale before the first dollar:** every capital-heavy order screen shows what breaks even, how long it takes, the cash it needs with its losses, how that compares with the company's cash and credit, and a plain verdict. It covers spectrum, towers, fibre, cables, charters, fabs, plants, data centres, launch vehicles, constellations and drug programmes, from public numbers only.
+  - **Smaller ways in:** sell mobile on another operator's network (an MVNO), build a network in one city, or start with a partner bank, which the Bank screen now shows before a charter.
+  - **No silent failure:** a company running out of cash beside a bank, insurer or subsidiary that makes money is warned at 6, 3 and 1 months. It can bring up a dividend, sell a stake, borrow against the unit or sell it, with the regulator's approval shown.
+  - **Fixed: a partial network won almost nobody.** Coverage multiplied a line's appeal, which is cubed, so $553M of network won 70 customers. Coverage is now the share of buyers a line can serve, and capacity counts the spectrum where the sites stand.
+  - **In M76's file:** `tst/sim/alerts.py` gains one alert kind, `runway`, and its reader `_runway`.
+  - **Tests changed:** three assertions in `test_m53_telecom.py` read §62's old form. Capacity no longer takes the licensed share, and a line with no spectrum has a reach of 0 where it had an appeal of 0.
+  - **Fixtures re-recorded (intentional, no result change without a telecom line):** the state gains a recorded `scale` field (MVNO hosts, warnings given, stakes sold), so every state digest changes from its first month. With `scale` left out, M50b's and M50c's digests equal the old fixtures in every month, and so do M30's on seeds 1 and 2. M30's state cache, M37's pre-2040 reference and M45's dynasty digests (weekly 52238059080, `record-fixture`, on 81c1eef7, after M76), M50b's and M50c's identity digests (`identity_write`, `--write-identity`). Golden snapshots unchanged.
 - M76 the game speaks up (v8, lane A; `docs/tasks/M76-the-game-speaks-up.md`; migration `0077_m76`; stream `succession` (82); formulas §70):
   - **Deputies:** each automated area can have a deputy, named by the player or proposed by its owner. When the owner leaves, the deputy takes over at once on the same limit and rules.
   - **Automation is never silent:** an area left without an owner, a budget or its owner's time is in Needs you and What next until it is reassigned or switched off, and the digest opens with it.
@@ -59,7 +67,7 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
   - **Event filler:** no template the director draws repeats within 24 months (was 12).
   - **Fixtures re-recorded (intentional result change: the 24-month cooldown and the new key-exit rule change events from the first year, and the save has a new sub-state):** golden seeds 2, 3 and 5-10; M28's history, and the 2000 and 1995 worlds' (only events and their bookings changed, no market or price); the M30, M32, M37, M45, M50b and M50c records.
   - **e2e flows:** `m12b.spec.ts` (c), `m14.spec.ts` (d) and `m36.spec.ts` (c) wait for an action to be saved before they leave the page, which cancelled the request on a slow runner (`main`'s e2e run 52234206015). Tests only.
-- M77 the board and contracts (v8, lane B; `docs/tasks/M77-the-board-and-contracts.md`; migration `0078_m77`; stream `board_year`; formulas §71):
+- M77 the board and contracts (v8, lane B; `docs/tasks/M77-the-board-and-contracts.md`; migration `0079_m77`; stream `board_year`; formulas §71):
   - **A board you can read:** each January the board says what it expects of the year (growth, margin or runway, and a launch, a new region or IPO readiness), and the Board screen shows how far along you are. Meeting it lifts confidence, falling behind costs it.
   - **No unexplained no:** the Board screen lists the confidence an IPO, a large acquisition, a share offering and your own job need, and the board warns before you fall under a line. Every refusal names the expectation missed, the confidence needed and what would change its mind. Playtest 8's IPO refusal at 46 confidence now reads as one.
   - **New board votes:** an acquisition over a quarter of the company's value and a secondary offering need 40 confidence.

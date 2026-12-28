@@ -102,17 +102,17 @@ def test_coverage_follows_sites_and_is_capped_by_licensed_areas(loaded: LoadedDa
     state = replace(state, telecom=replace(state.telecom, licences=(_licence(1),)))
     net = nw.network(state, PLAYER, NA, b, d)
     assert net.coverage == pytest.approx(0.66)  # the US area's share of North America
-    assert net.capacity_gb == pytest.approx(round(full) * nw.site_gb(20.0 * 0.66, 1.6, "low", b))
+    assert net.capacity_gb == pytest.approx(round(full) * nw.site_gb(20.0, 1.6, "low", b))  # M78
 
 
 def test_without_spectrum_a_mobile_line_cannot_sell(loaded: LoadedData) -> None:
     b, d = loaded.balance, loaded.game_data
     state = _mobile(_network(_at(loaded, 2016), 2500))
     fx = services.effects(None, state, b, d)
-    assert fx is not None and fx.appeal(9001, NA) == 0.0
+    assert fx is not None and fx.reach(9001, NA) == 0.0  # M78 (72.1): it reaches nobody
     state = replace(state, telecom=replace(state.telecom, licences=(_licence(1),)))
     fx = services.effects(None, state, b, d)
-    assert fx is not None and 0.0 < fx.appeal(9001, NA) < 1.0
+    assert fx is not None and 0.0 < fx.reach(9001, NA) < 1.0
     assert fx.bonus(9001, NA) > 0  # 4G's feature points
 
 

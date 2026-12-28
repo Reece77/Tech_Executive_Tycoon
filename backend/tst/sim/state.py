@@ -223,6 +223,7 @@ from tst.sim.robotics.models import (
     Zone,
     ZoneMonth,
 )
+from tst.sim.scaleview.models import ScaleState
 from tst.sim.space.models import SpaceState
 from tst.sim.talent.models import TalentState
 from tst.sim.telecom.models import TelecomState
@@ -872,6 +873,14 @@ class SuccessionSub:
 
 
 @dataclass(frozen=True, slots=True)
+class ScaleSub:
+    """GameState's `scale` sub-state (M78, formulas.md 72): MVNO agreements and the runway
+    warnings a parent beside a profitable unit has had."""
+
+    scale: ScaleState = field(default_factory=ScaleState)
+
+
+@dataclass(frozen=True, slots=True)
 class BoardRoomSub:
     """GameState's `board_room` sub-state (M77, formulas.md 71): the board's yearly
     expectations, its requests and its answers."""
@@ -1118,6 +1127,7 @@ class StateChanges(TypedDict, total=False):
     rival_strategy: StrategyState  # M62
     talent: TalentState  # M70
     succession: SuccessionState  # M76
+    scale: ScaleState  # M78
     board_room: BoardState  # M77
 
 
@@ -1177,6 +1187,7 @@ class GameState(CoreState):
     _g_strategy: StrategySub = field(init=False, repr=False, compare=False)  # M62
     _g_talent: TalentSub = field(init=False, repr=False, compare=False)  # M70
     _g_succession: SuccessionSub = field(init=False, repr=False, compare=False)  # M76
+    _g_scale: ScaleSub = field(init=False, repr=False, compare=False)  # M78
     _g_board_room: BoardRoomSub = field(init=False, repr=False, compare=False)  # M77
     # M30: values derived from this state (indexes, groups), computed once each. Not part of
     # the state: never compared, saved or passed on by `replace` (a new state starts empty).
@@ -1417,6 +1428,7 @@ class GameState(CoreState):
         rival_strategy: StrategyState = ...,
         talent: TalentState = ...,
         succession: SuccessionState = ...,
+        scale: ScaleState = ...,
         board_room: BoardState = ...,
     ) -> None: ...
     @overload
@@ -2333,6 +2345,10 @@ class GameState(CoreState):
         return self._g_succession.succession
 
     @property
+    def scale(self) -> ScaleState:
+        return self._g_scale.scale
+
+    @property
     def board_room(self) -> BoardState:
         return self._g_board_room.board_room
 
@@ -3174,6 +3190,7 @@ STATE_FIELDS: Final = (
     "rival_strategy",
     "talent",  # M70
     "succession",  # M76
+    "scale",  # M78
     "board_room",  # M77
 )
 GROUPS: Final = (
@@ -3226,6 +3243,7 @@ GROUPS: Final = (
     "strategy",
     "talent",  # M70
     "succession",  # M76
+    "scale",  # M78
     "board_room",  # M77
 )
 GROUP_TYPES: Final[tuple[type, ...]] = (
@@ -3278,6 +3296,7 @@ GROUP_TYPES: Final[tuple[type, ...]] = (
     StrategySub,
     TalentSub,
     SuccessionSub,
+    ScaleSub,
     BoardRoomSub,
 )
 _GROUP_SLOT: Final = {key: "_g_" + key for key in GROUPS}
@@ -3514,6 +3533,7 @@ GROUP_FIELDS: Final = tuple(
             "rival_strategy": "strategy",
             "talent": "talent",
             "succession": "succession",
+            "scale": "scale",
             "board_room": "board_room",
         }.get(name)
         == key
@@ -3755,6 +3775,7 @@ FIELD_GROUP: Final[Mapping[str, int]] = MappingProxyType(
             "rival_strategy": "strategy",
             "talent": "talent",
             "succession": "succession",
+            "scale": "scale",
             "board_room": "board_room",
         }.items()
     }

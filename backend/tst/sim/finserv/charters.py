@@ -18,7 +18,7 @@ from dataclasses import replace
 from tst.sim.data_models import Balance, GameData
 from tst.sim.facilities.compute import home_region_of
 from tst.sim.finserv import banks, insurance
-from tst.sim.finserv.models import Bank, Insurer, Licence
+from tst.sim.finserv.models import GONE, Bank, Insurer, Licence
 from tst.sim.ledger import DISPOSAL, LedgerEntry, ledger_line
 from tst.sim.products.models import SELLING, Product
 from tst.sim.state import GameState
@@ -85,7 +85,7 @@ def on_sale(
     if fb.banking_category in kinds and not _left(state, seller, fb.banking_category):
         kept = []
         for b in fs.banks:
-            if b.company_id != seller or b.status == "failed":
+            if b.company_id != seller or b.status in GONE:
                 kept.append(b)
                 continue
             if b.status == "chartered" or b.assets_cents or b.deposits_cents:

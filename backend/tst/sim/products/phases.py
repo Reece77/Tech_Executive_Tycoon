@@ -412,6 +412,24 @@ def _times(appeal: float | None, factor: float) -> float | None:
     return None if appeal is None else appeal * factor
 
 
+def reach_bands(reach: Mapping[int, float]) -> tuple[tuple[float, frozenset[int]], ...]:
+    """72.1 (M78): a region's buyers split by which of the lines with a limited reach can serve
+    them, as (share of the buyers, those lines). Networks cover the densest places first, so a
+    smaller reach lies inside a larger one."""
+    order = sorted(((r, pid) for pid, r in reach.items()), reverse=True)
+    bands: list[tuple[float, frozenset[int]]] = []
+    served: set[int] = set()
+    above = 1.0
+    for r, pid in order:
+        if above > r:
+            bands.append((above - r, frozenset(served)))
+        served.add(pid)
+        above = r
+    if above > 0:
+        bands.append((above, frozenset(served)))
+    return tuple(bands)
+
+
 def _run_segment[S: (ProductSegment, RegionalSegment)](
     state: GameState,
     rng: RngFactory,
@@ -501,21 +519,69 @@ def _run_segment[S: (ProductSegment, RegionalSegment)](
         for s in entries
     }
     live = [s for s in entries if products[s.product_id].status == "live"]
-    best = max((appeals[s.product_id] or 0.0 for s in live), default=0.0)
+    # M78 (72.1): lines that reach only part of the region's buyers (telecom networks)
+    reach = (
+        {s.product_id: r for s in entries if (r := effects.reach(s.product_id, here)) < 1.0}
+        if effects and effects.reach_share
+        else {}
+    )
+    bands = reach_bands(reach)
+
+    def offered(product_id: int, there: frozenset[int]) -> bool:
+        return product_id not in reach or product_id in there
+
+    def best_in(there: frozenset[int]) -> float:
+        return max(
+            (appeals[s.product_id] or 0.0 for s in live if offered(s.product_id, there)),
+            default=0.0,
+        )
+
+    best_by = {there: best_in(there) for _, there in bands}
+    everywhere: frozenset[int] = frozenset()
+
+    def churn(s: S) -> float:
+        """The month's churn: at the best offer where the line's customers are."""
+        p = products[s.product_id]
+
+        def at(there: frozenset[int]) -> float:
+            return f.churn_rate(
+                base_churn * churn_mult(p),  # 18.3, 18.4; 26.1
+                best_by[there],
+                appeals[p.id] or 0.0,
+                p.quality,
+                p.status == "sunset",
+                mb,
+            )
+
+        if not reach:
+            return at(everywhere)
+        rates = [(share, at(there)) for share, there in bands if offered(p.id, there)]
+        if not rates:  # a line that reaches nobody keeps nobody
+            return 1.0
+        return sum(share * rate for share, rate in rates) / sum(share for share, _ in rates)
+
+    def choice(appeal: Mapping[int, float | None]) -> list[float]:
+        """Each live line's share of the buyers in play, over the reach bands (72.1)."""
+        if not reach:
+            return f.choice_shares(
+                [appeal[s.product_id] or 0.0 for s in live], seg_def.outside_option, mb
+            )[0]
+        out = [0.0] * len(live)
+        for share, there in bands:
+            here_shares, _ = f.choice_shares(
+                [
+                    (appeal[s.product_id] or 0.0) if offered(s.product_id, there) else 0.0
+                    for s in live
+                ],
+                seg_def.outside_option,
+                mb,
+            )
+            out = [a + share * b for a, b in zip(out, here_shares, strict=True)]
+        return out
+
     total = sum(s.customers for s in entries)
     unserved = max(0.0, addressable - total)
-    churned = {
-        s.product_id: s.customers
-        * f.churn_rate(
-            base_churn * churn_mult(products[s.product_id]),  # 18.3, 18.4; 26.1
-            best,
-            appeals[s.product_id] or 0.0,
-            products[s.product_id].quality,
-            products[s.product_id].status == "sunset",
-            mb,
-        )
-        for s in entries
-    }
+    churned = {s.product_id: s.customers * churn(s) for s in entries}
     gen = rng.stream(turn, "market", *key)
     noise = max(0.0, 1 + float(gen.normal(0, mb.demand_noise_sd)))
     adoption = seg_def.adoption * macro.adoption_factor(state, seg_def.key, balance)  # 20.1
@@ -524,9 +590,7 @@ def _run_segment[S: (ProductSegment, RegionalSegment)](
     pool = sum(churned.values()) + adoption * unserved
     # In-play customers come from those who churned and the unserved, never more.
     in_play = min(pool * noise, sum(churned.values()) + unserved)
-    shares, _ = f.choice_shares(
-        [appeals[s.product_id] or 0.0 for s in live], seg_def.outside_option, mb
-    )
+    shares = choice(appeals)
     if any(a.variant > 0 for a in limits.values()):  # M22 (39.3): the variant's share
         penalty = balance.geopolitics.variant.quality_penalty
         lowered = dict(appeals)
@@ -543,9 +607,7 @@ def _run_segment[S: (ProductSegment, RegionalSegment)](
                     first_mover_appeal(state, data, balance, p.company_id, category_def.key)
                     * platform_appeal(p.id),
                 )
-        low_shares, _ = f.choice_shares(
-            [lowered[s.product_id] or 0.0 for s in live], seg_def.outside_option, mb
-        )
+        low_shares = choice(lowered)
         shares = [
             sh * (1 - v) + lo * v
             for s, sh, lo in zip(live, shares, low_shares, strict=True)

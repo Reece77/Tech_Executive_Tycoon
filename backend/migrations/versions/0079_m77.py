@@ -4,8 +4,8 @@ record's fields (data-dictionary.md). Contract clauses need no table: they are `
 of `career_record`. Existing saves have none: the board sets its expectations in the first
 month played after loading.
 
-Revision ID: 0078_m77
-Revises: 0077_m76
+Revision ID: 0079_m77
+Revises: 0078_m78
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0078_m77"
-down_revision: str | None = "0077_m76"
+revision: str = "0079_m77"
+down_revision: str | None = "0078_m78"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -28,10 +28,10 @@ def upgrade() -> None:
         sa.Column("kind", sa.String(), nullable=False),
         sa.Column("data", sa.JSON(), nullable=False),
     )
-    op.execute("UPDATE save_meta SET schema_version = 78")
+    op.execute("UPDATE save_meta SET schema_version = 79")
 
 
 def downgrade() -> None:
     op.drop_table("board_record")
     op.execute("DELETE FROM career_record WHERE kind = 'clauses'")
-    op.execute("UPDATE save_meta SET schema_version = 77")
+    op.execute("UPDATE save_meta SET schema_version = 78")

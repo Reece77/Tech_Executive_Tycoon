@@ -7,6 +7,7 @@ import { DataTable } from '../components/DataTable';
 import { KpiTile } from '../components/KpiTile';
 import { SitingPanel } from '../components/SitingPanel';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import {
   useBuildPreview,
@@ -559,6 +560,10 @@ function BuildDialog({
             )}
           </div>
         )}
+        <ScalePreviewPanel
+          saveId={saveId}
+          order={kind ? { kind: 'data_centre', what: kind, region, size: units } : null}
+        />
         <SitingPanel saveId={saveId} kind={kind} size={units} region={region} />
         <p className="tst-muted" style={{ margin: 0 }}>
           Energy {infra.build_energy}

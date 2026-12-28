@@ -41,9 +41,10 @@ firms:
 
 # Lenders (M10, docs/formulas.md 20.3). A lender answers at once, with no draw: the first
 # lender in this list that offers the instrument in the current calendar year signs.
-# - instrument: venture_debt or bank_loan.
+# - instrument: venture_debt, bank_loan or unit_loan (M78, 72.5: secured on banks and subsidiaries).
 # - from_year / until_year: calendar years the lender offers it (inclusive; none = open).
 lenders:
   - { key: svb, name: Silicon Valley Bank, instrument: venture_debt, until_year: 2022 }
   - { key: hercules, name: Hercules Capital, instrument: venture_debt, from_year: 2023 }
   - { key: jpmorgan, name: JPMorgan Chase, instrument: bank_loan }
+  - { key: goldman, name: Goldman Sachs, instrument: unit_loan }

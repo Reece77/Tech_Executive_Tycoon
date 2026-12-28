@@ -121,6 +121,7 @@ from tst.sim.rivals.stories import STORY, month_stories
 from tst.sim.rivals.strategy.phase import strategy_month_start
 from tst.sim.rng import RngFactory
 from tst.sim.robotics import phase as robotics_phase
+from tst.sim.scaleview.runway import runway_month
 from tst.sim.score import snapshot_scores
 from tst.sim.snapshot import CompanySnapshot, DivisionMonth, TurnSnapshot
 from tst.sim.space import phase as space_phase
@@ -905,6 +906,11 @@ def p7_group(ctx: TurnContext) -> TurnContext:
 
 @_step("financing")
 def p7_insolvency(ctx: TurnContext) -> TurnContext:
+    # M78 (72.5): first, a parent short of cash beside a profitable bank or subsidiary is warned
+    # (inside this step: M56's registered order is frozen)
+    state, warned = runway_month(ctx.state, ctx.balances, ctx.balance, ctx.data)
+    if warned or state is not ctx.state:
+        ctx = replace(ctx, state=state).log(*warned)
     answered, sheets, lapsed, bridges = cast(_P7Logs, ctx.get("p7_logs"))
     state, insolvent = insolvency.insolvency(ctx.state, ctx.balances, ctx.balance, ctx.data)
     state, failed = record_failures(state, insolvent)  # rivals that closed (M5, 15.1)
