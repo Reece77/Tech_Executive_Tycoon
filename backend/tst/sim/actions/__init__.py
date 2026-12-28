@@ -229,9 +229,11 @@ from tst.sim.actions.scaleup import (
 )
 from tst.sim.automation.actions import ACTION_TYPES as AUTOMATION_ACTION_TYPES
 from tst.sim.automation.actions import (
+    AcceptDeputies,
     AutomationAction,
     SetAreaOwner,
     SetAreaSettings,
+    SetDeputy,
     SetHeadcountTarget,
     TakeBackArea,
     apply_automation,
@@ -1289,8 +1291,13 @@ def apply_action(
                 company = acting_company(state, action.actor_id)
                 out = replace(out, state=drop_seat_rows(out.state, company, action.seat))
         case (
-            SetAreaOwner() | TakeBackArea() | SetAreaSettings() | SetHeadcountTarget()
-        ):  # M27a (40.1-40.2); M27b's headcount targets
+            SetAreaOwner()
+            | TakeBackArea()
+            | SetAreaSettings()
+            | SetHeadcountTarget()
+            | SetDeputy()
+            | AcceptDeputies()
+        ):  # M27a (40.1-40.2); M27b's headcount targets; M76's deputies (70.1)
             out = apply_automation(state, action, balance, data, ledger_balances)
         case SetPitchPolicy():  # M13b (27.1)
             out = set_pitch_policy(state, action)

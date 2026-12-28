@@ -991,7 +991,13 @@ def _tidy_inbox(session: Session, before: GameState, after: GameState, data: Loa
     answered = [e.id for e in before.open_events(player) if e.id not in still_open]
     inbox.archive_events(session, player, answered)
     if after.turn > before.turn:
-        inbox.auto_archive(session, player, after.turn, data.balance.inbox.auto_archive_months)
+        inbox.auto_archive(
+            session,
+            player,
+            after.turn,
+            data.balance.inbox.auto_archive_months,
+            keep=inbox.needs_you(after, data.balance),
+        )
 
 
 def run_turn(

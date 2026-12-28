@@ -51,7 +51,7 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
-- M78 honest scale (v8 round 4, lane C; `docs/tasks/M78-honest-scale.md`; migration `0077_m78`; formulas §72, §62.1 and §62.6 replaced where §72.1 says).
+- M78 honest scale (v8 round 4, lane C; `docs/tasks/M78-honest-scale.md`; migration `0078_m78`; formulas §72, §62.1 and §62.6 replaced where §72.1 says).
   - **The scale before the first dollar:** every capital-heavy order screen shows what breaks even, how long it takes, the cash it needs with its losses, how that compares with the company's cash and credit, and a plain verdict. It covers spectrum, towers, fibre, cables, charters, fabs, plants, data centres, launch vehicles, constellations and drug programmes, from public numbers only.
   - **Smaller ways in:** sell mobile on another operator's network (an MVNO), build a network in one city, or start with a partner bank, which the Bank screen now shows before a charter.
   - **No silent failure:** a company running out of cash beside a bank, insurer or subsidiary that makes money is warned at 6, 3 and 1 months. It can bring up a dividend, sell a stake, borrow against the unit or sell it, with the regulator's approval shown.
@@ -59,6 +59,13 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
   - **For M76's merge:** `tst/sim/alerts.py` gains one alert kind, `runway`, and its reader `_runway`; nothing else in that file changed.
   - **Tests changed:** three assertions in `test_m53_telecom.py` read §62's old form. Capacity no longer takes the licensed share, and a line with no spectrum has a reach of 0 where it had an appeal of 0.
   - **Fixtures re-recorded (intentional, no result change without a telecom line):** the state gains a recorded `scale` field (MVNO hosts, warnings given, stakes sold), so every state digest changes from its first month. With `scale` left out, M50b's and M50c's digests equal the old fixtures in every month, and so do M30's on seeds 1 and 2. M30's state cache, M37's pre-2040 reference and M45's dynasty digests (weekly 52205566595, `record-fixture`, on 78009b83), M50b's and M50c's identity digests (`identity_write`, `--write-identity`). Golden snapshots unchanged.
+- M76 the game speaks up (v8, lane A; `docs/tasks/M76-the-game-speaks-up.md`; migration `0077_m76`; stream `succession` (82); formulas §70):
+  - **Deputies:** each automated area can have a deputy, named by the player or proposed by its owner. When the owner leaves, the deputy takes over at once on the same limit and rules.
+  - **Automation is never silent:** an area left without an owner, a budget or its owner's time is in Needs you and What next until it is reassigned or switched off, and the digest opens with it.
+  - **Stops weigh health:** Until needed and Holiday stop for an area without an owner, key people leaving together and a 15% fall in headcount over six months. A junior or mid-level resignation goes in the digest. Holiday names a warning before an event of the same month.
+  - **Notices:** a product ready to launch and an area owner at risk are What next items. The Automation screen shows each owner's morale and its three-month change.
+  - **Event filler:** no template the director draws repeats within 24 months (was 12).
+  - **Fixtures re-recorded (intentional result change: the 24-month cooldown and the new key-exit rule change events from the first year, and the save has a new sub-state):** golden seeds 2, 3 and 5-10; M28's history, and the 2000 and 1995 worlds' (only events and their bookings changed, no market or price); the M30, M32, M37, M45, M50b and M50c records.
 - M75 scouts' reports never become exact (v8; `docs/tasks/M75-scout-reports-never-exact.md`; no migration; formulas §69.3, §69.9; ADR-0007 clarified):
   - **Never exact (Reece, 2026-12-26):** however long a scout watches someone, their report shows a range: about 16 potential points and 2 or 3 skill points at its narrowest (`talent.report.min_hw_pa` 8, `min_hw_skill` 1), and its confidence stops at 88%. Before, a long watch by a scout with no bias ended in the prospect's true value at 100%.
   - **Old saves:** the minimum is applied when a report is read, so a report already exact reads as a range at once. Stored half-widths, narrowing speed, bias and your own staff's ranges are unchanged.

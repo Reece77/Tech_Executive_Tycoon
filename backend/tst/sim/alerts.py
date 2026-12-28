@@ -10,6 +10,9 @@ with nothing flagged. Each alert here is a fact the player can see, keyed so the
 - `idle_facility:<facility>`: a data centre, fab or plant, live, that ran nothing last month;
 - `capital_breach:<bank>`: a bank's capital ratio under the regulatory minimum;
 - `capital_near:<bank>`: within `holiday.capital_margin` of it (the warning before a breach);
+- `no_owner:<person>:<month>` (M76, 70.2): areas left without an owner when that person left;
+- `key_exits:<month>` and `headcount_fall:<month>` (M76, 70.3): enough senior people gave notice
+  within a quarter, or staff fell 15% within six months, as `succession.health` found;
 - `cash_low`: cash under `holiday.cash_months` of this month's projected costs;
 - `runway:<months>` (M78, 72.5): warned at that runway beside a profitable bank or subsidiary.
 
@@ -25,6 +28,7 @@ from typing import Literal
 
 from simcore.kernel.money import Cents, times
 
+from tst.sim.automation.models import Vacancy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.state import GameState
 
@@ -35,6 +39,9 @@ type AlertKind = Literal[
     "capital_breach",
     "capital_near",
     "cash_low",
+    "no_owner",  # M76 (70.2)
+    "key_exits",  # M76 (70.3)
+    "headcount_fall",
     "runway",  # M78 (72.5)
 ]
 IDLE_KINDS: frozenset[str] = frozenset({"idle_network", "idle_facility"})
@@ -46,7 +53,7 @@ class Alert:
     key: str
     kind: AlertKind
     text: str
-    link_kind: str  # a What next link kind: "product", "screen", "finance"
+    link_kind: str  # a What next link kind: "product", "screen", "finance", "automation", "person"
     link_id: int | None = None
     link_key: str | None = None  # a systems key for "screen"
     idle_months: int | None = None  # idle alerts: consecutive idle months, when known
@@ -201,6 +208,54 @@ def _cash(state: GameState, cid: int, cash: Cents, balance: Balance, data: GameD
     ]
 
 
+def _no_owner(state: GameState, balance: Balance) -> list[Alert]:
+    """M76 (70.2): one a leaver a month, for every area of theirs still without an owner."""
+    from tst.sim.automation import succession
+
+    left: dict[tuple[int, int], list[Vacancy]] = {}
+    for v in succession.vacancies(state, balance):
+        left.setdefault((v.since_turn, v.person_id), []).append(v)
+    return [
+        Alert(
+            f"no_owner:{person}:{turn}",
+            "no_owner",
+            succession.unowned_text(state, rows, balance),
+            "automation",
+        )
+        for (turn, person), rows in sorted(left.items())
+    ]
+
+
+def _health(state: GameState, balance: Balance) -> list[Alert]:
+    """M76 (70.3): each of the engine's own notices, while What next still shows it."""
+    from tst.sim.automation import succession
+
+    out: list[Alert] = []
+    now = len(state.staff(state.player.id))
+    for n in succession.active_notices(state, balance):
+        if n.kind == "headcount_fall":
+            out.append(
+                Alert(
+                    f"headcount_fall:{n.turn}",
+                    "headcount_fall",
+                    f"Headcount has fallen from {n.was} to {now}: hire, or find out why.",
+                    "person",
+                )
+            )
+        else:
+            months = balance.succession.key_exit_months
+            out.append(
+                Alert(
+                    f"key_exits:{n.turn}",
+                    "key_exits",
+                    f"{n.ref_id} key people have given notice within {months} months: "
+                    "find out why before more follow.",
+                    "person",
+                )
+            )
+    return out
+
+
 def _runway(state: GameState, cid: int) -> list[Alert]:
     """M78 (72.5): the runway warnings given and still standing."""
     return [
@@ -221,6 +276,8 @@ def alerts(state: GameState, cash: Cents, balance: Balance, data: GameData) -> t
     return (
         *_banks(state, cid, balance, data),
         *_cash(state, cid, cash, balance, data),
+        *_no_owner(state, balance),
+        *_health(state, balance),
         *_runway(state, cid),
         *_unstaffed(state, cid),
         *_idle_networks(state, cid, data),

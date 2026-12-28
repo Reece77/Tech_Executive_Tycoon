@@ -1,4 +1,4 @@
-"""Loading and syncing M78's records (formulas.md 72; migration 0077_m78). Every collection of
+"""Loading and syncing M78's records (formulas.md 72; migration 0078_m78). Every collection of
 `GameState.scale` lives in `scale_record`, one row a record (`kind` = the ScaleState field), its
 fields in `data`; a changed collection is rewritten whole."""
 
@@ -22,7 +22,7 @@ STRIDE: Final = 1_000_000  # tunable-exempt: row numbers kind_index x STRIDE + p
 def load_scale(
     session: Session, state: GameState, has_table: Callable[[Session, Any], bool]
 ) -> GameState:
-    """Every M78 record (0077_m78); a save from before M78 has none."""
+    """Every M78 record (0078_m78); a save from before M78 has none."""
     if not has_table(session, ScaleRecordRow):
         return state
     found: dict[str, list[Any]] = {k: [] for k in COLLECTIONS}

@@ -6,13 +6,16 @@ import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading, Panel } from '../components/ScreenState';
 import { MoneyCell } from '../components/Cells';
+import { MoraleBar } from '../components/MoraleBar';
 import { ScreenPage } from '../components/ScreenPage';
 import {
+  useAcceptDeputies,
   useAreaSettings,
   useAutomateEverything,
   useAutomatePlan,
   useAutomation,
   useDigest,
+  useSetDeputy,
   useSetAreaOwner,
   useHeadcountTarget,
   useTakeBackArea,
@@ -72,7 +75,10 @@ function Body({
   const company = a.subsidiary ? a.company_id : null;
   const setOwner = useSetAreaOwner(saveId);
   const takeBack = useTakeBackArea(saveId, company);
-  const error = setOwner.error ?? takeBack.error;
+  const setDeputy = useSetDeputy(saveId);
+  const accept = useAcceptDeputies(saveId);
+  const error = setOwner.error ?? takeBack.error ?? setDeputy.error ?? accept.error;
+  const proposed = a.deputies_proposed ?? 0;
   const open = a.areas.filter((x) => x.status === 'manage').length;
   const companies = a.companies ?? [];
   return (
@@ -105,6 +111,17 @@ function Body({
               comboboxProps={{ withinPortal: true }}
             />
           )}
+          {proposed > 0 && (
+            <Button
+              variant="default"
+              loading={accept.isPending}
+              onClick={() => accept.mutate()}
+              data-testid="accept-deputies"
+            >
+              Agree to{' '}
+              {proposed === 1 ? 'the proposed deputy' : `all ${proposed} proposed deputies`}
+            </Button>
+          )}
           <Button
             disabled={open === 0}
             onClick={() => setConfirming(true)}
@@ -123,7 +140,10 @@ function Body({
       <Panel title="Areas" testId="automation-panel">
         <AreasTable
           areas={a.areas}
-          busy={setOwner.isPending || takeBack.isPending}
+          busy={setOwner.isPending || takeBack.isPending || setDeputy.isPending}
+          onDeputy={(area, personId) =>
+            setDeputy.mutate({ area, person_id: personId, company_id: company })
+          }
           onOwner={(area, personId) =>
             setOwner.mutate({ area, person_id: personId, company_id: company })
           }
@@ -134,7 +154,8 @@ function Body({
           An owner acts under their money limit; at or above it, and for every one-off (buying,
           selling, rounds, loans, facilities, sunsets, big layoffs, appointments), they propose and
           you decide. Each person has a month&apos;s energy: areas past it get no time. Fit comes
-          from what you know of them.
+          from what you know of them. A deputy takes the area over, on the same terms, the month its
+          owner leaves; without one the area waits for you.
           {a.subsidiary
             ? ' Inside a subsidiary its CEO comes first, its mandate is the guardrail, and the decisions are in its own books.'
             : ''}
@@ -161,12 +182,14 @@ function AreasTable({
   areas,
   busy,
   onOwner,
+  onDeputy,
   onTakeBack,
   onEdit,
 }: {
   areas: Area[];
   busy: boolean;
   onOwner: (area: string, personId: number) => void;
+  onDeputy: (area: string, personId: number | null) => void;
   onTakeBack: (area: string) => void;
   onEdit: (a: Area) => void;
 }) {
@@ -207,6 +230,13 @@ function AreasTable({
           meta: { term: 'automation.status' },
           cell: ({ row }) => {
             const x = row.original;
+            if (x.vacant)
+              return (
+                <span data-testid={`vacant-${x.area}`} style={{ color: 'var(--tst-warn)' }}>
+                  No owner: {x.vacant}
+                  {x.reason ? `. To fill it, ${x.reason}` : ''}
+                </span>
+              );
             if (x.status === 'cant')
               return (
                 <span data-testid={`cant-${x.area}`} style={{ color: 'var(--tst-warn)' }}>
@@ -218,9 +248,21 @@ function AreasTable({
               x.owner ? x.owner.fit : '',
               x.no_time ? 'no time last month' : '',
               x.over_budget ? 'over budget last month' : '',
+              x.stalled ? `at a standstill: ${x.stalled}` : '',
             ].filter(Boolean);
             return `Automated${notes.length ? ` (${notes.join(', ')})` : ''}`;
           },
+        }),
+        helper.display({
+          id: 'deputy',
+          header: 'Deputy',
+          meta: { term: 'automation.deputy' },
+          cell: ({ row }) => <DeputyCell area={row.original} busy={busy} onDeputy={onDeputy} />,
+        }),
+        helper.accessor('owner_morale', {
+          header: 'Morale',
+          meta: { term: 'automation.morale' },
+          cell: ({ row }) => <OwnerMorale area={row.original} />,
         }),
         helper.accessor('limit_cents', {
           header: 'Limit',
@@ -283,10 +325,20 @@ function AreasTable({
                   Take back
                 </Button>
               </span>
+            ) : row.original.vacant ? (
+              <Button
+                size="xs"
+                variant="subtle"
+                data-testid={`switch-off-${row.original.area}`}
+                disabled={busy}
+                onClick={() => onTakeBack(row.original.area)}
+              >
+                Switch off
+              </Button>
             ) : null,
         }),
       ]),
-    [busy, onOwner, onTakeBack, onEdit],
+    [busy, onOwner, onDeputy, onTakeBack, onEdit],
   );
   const table = useGameTable('automation.areas-table', {
     columns,
@@ -294,6 +346,92 @@ function AreasTable({
     getRowId: (x) => x.area,
   });
   return <DataTable table={table} label="Areas" rowTestId="area-row" />;
+}
+
+/** M76 (70.1): the area's deputy, or the owner's proposal waiting for an answer. */
+function DeputyCell({
+  area,
+  busy,
+  onDeputy,
+}: {
+  area: Area;
+  busy: boolean;
+  onDeputy: (area: string, personId: number | null) => void;
+}) {
+  if (area.status !== 'automated') return <span className="tst-muted">—</span>;
+  const others = area.candidates.filter((c) => c.person_id !== area.owner?.person_id);
+  const deputy = area.deputy ?? null;
+  if (deputy?.status === 'proposed')
+    return (
+      <span
+        data-testid={`deputy-proposed-${area.area}`}
+        style={{ display: 'flex', gap: 4, alignItems: 'center' }}
+      >
+        <span>
+          {deputy.name}? <span className="tst-muted">{deputy.fit}</span>
+        </span>
+        <Button
+          size="xs"
+          variant="subtle"
+          disabled={busy}
+          data-testid={`deputy-agree-${area.area}`}
+          onClick={() => onDeputy(area.area, deputy.person_id)}
+        >
+          Agree
+        </Button>
+        <Button
+          size="xs"
+          variant="subtle"
+          disabled={busy}
+          data-testid={`deputy-decline-${area.area}`}
+          onClick={() => onDeputy(area.area, null)}
+        >
+          Decline
+        </Button>
+      </span>
+    );
+  if (others.length === 0) return <span className="tst-muted">Nobody else can</span>;
+  return (
+    <Select
+      size="xs"
+      aria-label={`Deputy for ${area.label}`}
+      data-testid={`deputy-${area.area}`}
+      placeholder="No deputy"
+      data={others.map((c) => ({
+        value: String(c.person_id),
+        label: `${c.name}${c.role ? ` (${c.role})` : ''}: ${c.fit}`,
+      }))}
+      value={deputy ? String(deputy.person_id) : null}
+      disabled={busy}
+      clearable
+      onChange={(v) => onDeputy(area.area, v ? Number(v) : null)}
+      comboboxProps={{ withinPortal: true }}
+    />
+  );
+}
+
+/** M76 (70.4): the owner's morale, as on People, and where it has gone in three months. */
+function OwnerMorale({ area }: { area: Area }) {
+  if (!area.owner) return <span className="tst-muted">—</span>;
+  const change = area.owner_morale_change ?? 0;
+  return (
+    <span data-testid={`owner-morale-${area.area}`}>
+      <MoraleBar morale={area.owner_morale ?? null} width={60} />
+      {change !== 0 && (
+        <span
+          style={{ fontSize: 12, color: change < 0 ? 'var(--tst-warn)' : undefined }}
+          className={change < 0 ? undefined : 'tst-muted'}
+        >
+          {change < 0 ? `down ${-change}` : `up ${change}`} in 3 months
+        </span>
+      )}
+      {area.at_risk && (
+        <span style={{ fontSize: 12, color: 'var(--tst-warn)' }}>
+          {change !== 0 ? ' · ' : ''}may leave
+        </span>
+      )}
+    </span>
+  );
 }
 
 function ConfirmAll({
@@ -536,6 +674,13 @@ export function DigestPanel({ saveId, compact = false }: { saveId: string; compa
   const items = d.items ?? [];
   return (
     <Panel title={`Your month: ${d.month}`} testId="digest-panel">
+      {(d.unowned ?? []).length > 0 && (
+        <div data-testid="digest-unowned" style={{ color: 'var(--tst-warn)', marginBottom: 8 }}>
+          {(d.unowned ?? []).map((line) => (
+            <div key={line}>{line}</div>
+          ))}
+        </div>
+      )}
       <p style={{ marginTop: 0 }}>{d.opening}</p>
       {d.attention.length > 0 && (
         <>
@@ -576,6 +721,9 @@ export function DigestPanel({ saveId, compact = false }: { saveId: string; compa
             </ul>
           </div>
         ))}
+      {(d.leaving ?? []).length > 0 && (
+        <p data-testid="digest-leaving">Gave notice this month: {(d.leaving ?? []).join(', ')}.</p>
+      )}
       <div style={{ fontSize: 12 }}>
         {d.inbox_item_id !== null && d.inbox_item_id !== undefined && (
           <Link to={`/game/${saveId}/inbox/${d.inbox_item_id}`} data-testid="digest-open">

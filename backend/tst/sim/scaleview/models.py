@@ -1,6 +1,6 @@
 """Frozen M78 records (docs/formulas.md 72). GameState holds one `ScaleState`: the player's MVNO
 agreements and the runway warnings given to a parent beside a profitable unit. Persisted in
-`scale_record` (migration 0077_m78), one row a record. Nothing here is hidden."""
+`scale_record` (migration 0078_m78), one row a record. Nothing here is hidden."""
 
 from __future__ import annotations
 

@@ -116,7 +116,10 @@ test('(d) accept a takeover bid: the exit ending', async ({ page }) => {
   for (let i = 0; i < 6; i += 1) {
     await expect(modal).toBeVisible();
     const title = (await modal.textContent()) ?? '';
+    // wait for the answer to be saved: leaving the page first cancels the request
+    const saved = page.waitForResponse((r) => /\/events\/\d+\/choose$/.test(r.url()));
     await modal.locator('[data-choice="A"]').click(); // "Accept and sell" for the offer
+    expect((await saved).ok()).toBe(true);
     if (title.includes('names a price')) break;
     await expect(modal).toBeHidden();
     await page.reload();

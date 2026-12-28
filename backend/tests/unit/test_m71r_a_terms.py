@@ -367,7 +367,7 @@ def test_the_emergency_recruiter_costs_a_share_of_the_leavers_pay_not_of_cash() 
     from tst.sim.events.director import direct
     from tst.sim.events.triggers import key_people
 
-    state = crisis_staff(LOADED)
+    state = crisis_staff(LOADED, level="senior")
     star = min(key_people(state, LOADED.game_data, B))
     state = _resign(state, star)
     job = state.employment_of(star)

@@ -27,6 +27,7 @@ from tst.sim.actions import Action, action_payload, apply_action
 from tst.sim.automation import limits, owners, scope
 from tst.sim.automation.config import AREA_SEAT_RULE, FOUNDER_ACTIONS, NEVER_ACTIONS
 from tst.sim.automation.models import AreaDecision, AreaOwner, DecisionKind
+from tst.sim.automation.succession import hand_over
 from tst.sim.data_models import AUTHORITY_SEATS, Balance, GameData
 from tst.sim.errors import SimError
 from tst.sim.ledger import AccountCode, CurrencyCode, LedgerEntry, apply_entries
@@ -40,7 +41,6 @@ from tst.sim.state import (
     with_area_decisions,
     with_person_state,
     with_proposal,
-    without_area_owner,
 )
 
 ACTION_KEY: Final = 1_000  # tunable-exempt: stream-key offset for an owner's actions' own draws
@@ -303,26 +303,6 @@ def run_area(run: AutoRun, owner: AreaOwner, data: GameData) -> None:
 # --- Phase 2 -----------------------------------------------------------------------------------
 
 
-def _gone(state: GameState, b: Balance) -> tuple[GameState, list[LogItem]]:
-    """Owners who left or lost their seat or role: the area returns to the player (40.1)."""
-    logs: list[LogItem] = []
-    for o in state.area_owners:
-        if owners.valid_owner(state, o, b) and scope.in_scope(state, o.company_id):
-            continue
-        state = without_area_owner(state, o.company_id, o.area)
-        person = state.person(o.person_id)
-        logs.append(
-            inbox_item(
-                state.turn,
-                state.player.id,
-                "area_returned",
-                name=f"{person.first_name} {person.last_name}",
-                area=owners.area_def(b, o.area).label,
-            )
-        )
-    return state, logs
-
-
 def automation_month(
     state: GameState,
     rng: RngFactory,
@@ -332,11 +312,12 @@ def automation_month(
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:
     """Phase 2 for every owned area of the player's company and then of each subsidiary of
     its group (M27b), owner by owner (40.3). Each company's decisions act in its own books."""
-    if not state.area_owners:
+    if not state.area_owners and not state.succession.vacancies:
         return state, (), (), ()
     from tst.sim.automation.kpis import kpi_values
 
-    state, gone_logs = _gone(state, balance)
+    # M76 (70.1): owners who can no longer run their areas hand over before anyone acts
+    state, gone_logs = hand_over(state, balance, data)
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = list(gone_logs)
     taken: list[DelegateAction] = []

@@ -15,6 +15,19 @@ from dataclasses import dataclass
 from simcore.kernel.money import Cents
 
 from tst.sim.alerts import alerts
+from tst.sim.automation.succession import (
+    WHY,
+    at_risk,
+    full_name,
+    joined,
+    label,
+    proposals,
+    ready_deputy,
+    ready_detail,
+    ready_products,
+    unowned_text,
+    vacancies,
+)
 from tst.sim.calendar import MONTHS_PER_YEAR as MONTHS
 from tst.sim.coo import Issue, briefing
 from tst.sim.data_models import Balance, GameData
@@ -23,6 +36,7 @@ from tst.sim.offers import open_offers
 from tst.sim.state import GameState
 from tst.sim.unlocks import System
 
+KEPT: frozenset[str] = frozenset({"no_owner", "automation_stalled"})  # M76 (70.2): always shown
 MAX_ITEMS = 5  # tunable-exempt: the panel's length, fixed by the spec (42.3)
 
 
@@ -62,6 +76,80 @@ def _from_issue(issue: Issue) -> Item:
     return Item(issue.key, issue.text, issue.link_kind, issue.link_id)
 
 
+def stalled_items(state: GameState, balance: Balance) -> list[Item]:
+    """M76 (70.2): owned areas that do nothing, in one line."""
+    stalls = [
+        x for x in state.succession.stalls if state.area_owner(x.company_id, x.area) is not None
+    ]
+    if not stalls:
+        return []
+    why = "; ".join(
+        f"{label(state, x.company_id, x.area, balance)} has {WHY[x.reason]}" for x in stalls
+    )
+    return [Item("automation_stalled", f"Nothing is happening: {why}.", "automation")]
+
+
+def risk_items(state: GameState, balance: Balance) -> list[Item]:
+    """M76 (70.4): each area owner likely to leave, their areas, and who would take over."""
+    out = []
+    for r in at_risk(state, balance):
+        theirs = [label(state, c, a, balance) for c, a in r.areas]
+        covered = [
+            o
+            for o in state.area_owners
+            if o.person_id == r.person_id and ready_deputy(state, o, balance) is not None
+        ]
+        why = " and ".join(
+            w
+            for w, holds in (
+                ("is unhappy", r.low_morale),
+                ("has a rival's offer", r.approached),
+            )
+            if holds
+        )
+        after = (
+            "their deputy would take over"
+            if len(covered) == len(theirs)
+            else f"name a deputy for {'it' if len(theirs) == 1 else 'them'}"
+        )
+        out.append(
+            Item(
+                "delegate_at_risk",
+                f"{full_name(state, r.person_id)}, who runs {joined(theirs)}, {why}: {after}.",
+                "person",
+                r.person_id,
+            )
+        )
+    return out
+
+
+def launch_items(state: GameState, balance: Balance, data: GameData) -> list[Item]:
+    """M76 (70.4): products with nothing left before their launch but, at most, prices."""
+    return [
+        Item(
+            "launch_ready",
+            f"{r.product.name} is ready to launch: {ready_detail(r)}.",
+            "product",
+            r.product.id,
+        )
+        for r in ready_products(state, balance, data)
+    ]
+
+
+def deputy_items(state: GameState, balance: Balance) -> list[Item]:
+    """M76 (70.1): deputies the owners proposed, waiting for the player's answer."""
+    waiting = proposals(state, balance)
+    if not waiting:
+        return []
+    areas = joined(label(state, d.company_id, d.area, balance) for d in waiting)
+    text = (
+        f"A deputy is proposed for {areas}: agree, or name your own."
+        if len(waiting) == 1
+        else f"Deputies are proposed for {areas}: agree, or name your own."
+    )
+    return [Item("deputies_proposed", text, "automation")]
+
+
 def automation_items(state: GameState, balance: Balance) -> list[Item]:
     """Areas whose owner ran out of time or budget last month, else areas the team could run
     (40.3, 40.8): at most one line each."""
@@ -89,7 +177,9 @@ def automation_items(state: GameState, balance: Balance) -> list[Item]:
     open_areas = [
         a
         for a in owners.area_keys(balance)
-        if state.area_owner(cid, a) is None and owners.eligible_people(state, cid, a, balance)
+        if state.area_owner(cid, a) is None
+        and state.succession.vacancy(cid, a) is None  # M76: said by "no_owner"
+        and owners.eligible_people(state, cid, a, balance)
     ]
     if not open_areas:
         return []
@@ -281,6 +371,14 @@ def system_items(state: GameState, balance: Balance, data: GameData) -> list[Ite
     return [i for i in found if i is not None]
 
 
+def _first(items: list[Item]) -> tuple[Item, ...]:
+    """The first MAX_ITEMS, but never without a KEPT item: it takes the last one's place
+    (M76: five rivals' offers in a month hid three areas left without an owner)."""
+    kept = [n for n, i in enumerate(items) if i.key in KEPT]
+    others = [n for n, i in enumerate(items) if i.key not in KEPT][: MAX_ITEMS - len(kept)]
+    return tuple(items[n] for n in sorted([*kept, *others]))
+
+
 def what_next(
     state: GameState,
     cash: Cents,
@@ -311,20 +409,32 @@ def what_next(
         for a in alerts(state, cash, balance, data)
         if a.kind != "idle_network" or (a.idle_months or 0) >= balance.holiday.idle_months
     ]
+    vacant = vacancies(state, balance)  # M76 (70.2): one line for them all, at the first's place
     for a in found:
+        if a.kind == "no_owner":
+            if all(i.key != "no_owner" for i in items):
+                items.append(Item(a.kind, unowned_text(state, vacant, balance), a.link_kind))
+            continue
         items.append(Item(a.kind, a.text, a.link_kind, a.link_id, a.link_key))
     rotting = {a.link_id for a in found if a.kind == "unstaffed"}
     capital = any(a.kind in ("capital_breach", "capital_near") for a in found)
+    items += risk_items(state, balance)  # M76 (70.4)
+    items += stalled_items(state, balance)  # M76 (70.2)
+    items += launch_items(state, balance, data)  # M76 (70.4)
     for p in state.pending_proposals(cid):
         items.append(Item("proposal", f"A proposal waits for your answer: {p.text}", "org"))
     for pitch in state.pending_pitches(cid):
         items.append(Item("pitch", f"A pitch waits for your answer: {pitch.title}.", "org"))
+    unhappy = {r.person_id for r in at_risk(state, balance) if r.low_morale}
     for issue in briefing(state, cash, balance, data):
         if risk is not None and risk.link_kind == "event" and issue.link_id == risk.link_id:
             continue  # the same event, already first
         if issue.key == "rotting" and issue.link_id in rotting:
             continue  # the same product, already an alert
+        if issue.key == "morale" and issue.link_id in unhappy:
+            continue  # M76: the same person, already an owner at risk
         items.append(_from_issue(issue))
+    items += deputy_items(state, balance)  # M76 (70.1)
     items += automation_items(state, balance)  # M27a (40.8; M29 follow-up 4)
     items += [  # M65; a bank's capital once only
         i for i in system_items(state, balance, data) if not (capital and i.key == "bank_capital")
@@ -338,4 +448,4 @@ def what_next(
                 link_key=system.key,
             )
         )
-    return tuple(items[:MAX_ITEMS])
+    return _first(items)
