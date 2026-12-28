@@ -87,6 +87,8 @@
 
 ### Readings (weekly 52211241066, `weekly-m78`, seeds 1-10, 65 minutes)
 
+These were measured before M76 merged. Weekly run 52240223780 measures them again on the merged engine (81c1eef7); its readings are in pull request 165.
+
 | Target | Band | Reading | Met |
 | --- | --- | --- | --- |
 | 1 fab: preview over what it needed | 0.75-1.25 (median) | scale 1.00, cash 1.10 | yes |
