@@ -65,4 +65,26 @@
 
 ## Decisions made
 
+1. **Telecom's 70 customers was an engine fault, not honest scale; fixed (§72.1).** Playtest 8's Korean network was replayed on seed 1 at $1.5B before anything changed: 466 customers and $911M lost. Coverage multiplied a line's appeal, and choice shares go with appeal cubed. South Korea is 3.2% of East Asia, so a network covering all of it kept about 0.00003 of its choice weight.
+   - Coverage is now a **reach**: the share of buyers a line can serve, each band of buyers choosing among the lines that reach it. The same game wins @@TEL@@.
+   - Two smaller faults went with it. Coverage and obligations now count the licensed area's sites, not the region's. Capacity counts the spectrum where the sites stand: a one-city network had a fiftieth of its real capacity.
+   - It still loses money at that size, and the preview now says so before the bid.
+2. **`scaleview.roaming` is 0.15** (M53's guard, §9 rule 2). With no penalty for a partial network M53's payback median fell under its 60-month floor; at 0.15 all of M53's targets hold on seeds 1-10 (payback median 65 months). No band or M53 key changed.
+3. **The bank's parent (playtest 8) was reproduced too:** on seed 1 it went bankrupt beside a bank making money, with no warning. It is now warned at 6, 3 and 1 months before it fails.
+4. **Warnings come at most one a month,** so a parent whose cash falls off a cliff still gets three. They start from cash below the longest threshold and clear when it recovers.
+5. **How target 1 is judged.** The script places the order in the engine from January 2026, beside the same company without it; the difference in their books is what the order needed. Each order is judged on the **median of ten seeds**, with every seed printed. The brief says "on seeds 1-10"; commodity prices, chip prices and the grid's connection date are drawn, so a preview from public numbers can't be within 25% on every one of them. Single seeds that miss are in the table below.
+   - 2026 is where the seeds' worlds start to differ. The company is given $10B so that every order can be seen through.
+   - Interest, tax and inbox events are left out of both sides, as the preview says.
+   - A programme is measured with trials that succeed, which is what its cash is for; most real programmes fail, and the preview says the odds.
+   - An order that waits for the grid is played until it has run a year, for at most 14 years.
+6. **What the previews learned from the measurements** (all public numbers): the staff a site needs; a build's usual overrun; the grid queue; material prices drifting to their ten-year medians; chip prices following their node's yearly change; the auction's month; the regulator's months, in which a line's brand fades.
+7. **`tst/sim/alerts.py` is M76's file.** Until needed and Holiday must stop for the warning, and that file is where they look, so it gains one alert kind and one small reader. M76's merge should keep `_runway` and the `runway` kind.
+8. **Three assertions in `test_m53_telecom.py` changed** because §72.1 replaces §62's form: one read capacity times the licensed share, two read a line without spectrum as an appeal of 0 (it is now a reach of 0). They still check the same facts.
+9. **An insurer can pay a dividend but not sell a stake.** It pays up its own funds above M54's solvency requirement. M54 has no outside holders for one, and it is sold with its line in a product deal; the panel says so.
+10. **`saturation.value_per_customer` keeps its table between months** on the same rules. It reads the rules alone. A preview plays 180 months, and this halves its time (about one second each); results are identical.
+
 ## Follow-ups
+
+- **An MVNO may pay too well.** From $30M in 2015 it earns about $280M in 2019 with 3.5M customers. The target only asks for positive cash. `scaleview.mvno.appeal` (0.95) and the wholesale share are the dials.
+- **No screen orders a vehicle plant or a launch site.** The Vehicles screen sends the player to Hardware, which only orders assembly plants. The API and the previews already support both.
+- **Previews hold today's rivals and tastes still.** A new entrant's price war is not foreseen, and the panel says so.

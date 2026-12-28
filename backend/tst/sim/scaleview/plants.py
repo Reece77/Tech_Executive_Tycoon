@@ -2,10 +2,10 @@
 power, assembly and vehicle plants, data centres, drug plants and robotaxi depots.
 
 A plant's capacity is the most it can sell, so its scale is the use at which it breaks even:
-running costs a month / what a unit leaves at today's price. Prices, inputs and energy stay at
-this month's; a fab's or cell plant's yield is learnt at the reference skill; the hidden overrun
-of a build is not known and is said so. Depreciation is not counted: the capital is, when it is
-paid.
+running costs a month / what a unit leaves. Commodities are at their expected prices once it
+runs (`eased`), other prices and energy at this month's; a fab's or cell plant's yield is learnt
+at the reference skill; the hidden overrun of a build is not known and is said so. Depreciation
+is not counted: the capital is, when it is paid.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from simcore.kernel import dmath
 
 from tst.sim.actions.hardware import manufacturing_fee_cents
 from tst.sim.automation.limits import salary_month
+from tst.sim.commodities import commodity
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import ScalePreviewError
 from tst.sim.fabs import actions as fab_actions
@@ -47,7 +48,12 @@ from tst.sim.vehicles.data import file as vehicles_file
 MONTHS: Final = 12
 CENTS: Final = 100  # tunable-exempt: dollars to cents
 PERCENT: Final = 100
-EASED: Final = "Metals and chemicals drift back toward their ten-year median prices."
+EASED: Final = (
+    "Metals and chemicals drift back toward their ten-year median prices, and usual swings and "
+    "shortages are counted in."
+)
+BASIS_POINTS: Final = 10_000
+FADES: Final = 1.5  # tunable-exempt: 33.1: a shock in full, then fading over as many months
 CHIPS: Final = "foundry_wafer"  # tunable-exempt: components_history.yaml: the wafer index
 SETTLED: Final = 24  # tunable-exempt: 72.2: the months a plant has run when its scale is read
 CADENCE: Final = 60  # tunable-exempt: 72.2: the months whose prices set a yearly trend
@@ -58,7 +64,8 @@ def staff_cents(kind_key: str, capacity: float, balance: Balance, data: GameData
     kind = balance.facility.kinds[kind_key]
     need = ff.staff_needed(round(capacity), kind.staff_per)
     roles = kind.staff_roles
-    return need * round(sum(salary_month(r, balance, data) for r in roles) / len(roles))
+    pay = sum(salary_month(r, balance, data) for r in roles) / len(roles)
+    return need * round(pay * (1 + balance.payroll.benefits_bp / BASIS_POINTS))
 
 
 def _typical(lo: float, hi: float, skew: float = 1.0) -> float:
@@ -139,20 +146,82 @@ def _each(unit: str, price: float, cost: float, fixed: float) -> str:
     )
 
 
+def swings(good: str, months: int, balance: Balance, data: GameData) -> float:
+    """A good's average price over its trend's middle, `months` from now: a price that can treble
+    but only fall to nothing averages above its median, and shocks only raise it (33.1)."""
+    cb = balance.commodity
+    vol = cb.vol.get(good, 0.0)
+    gone = 1.0 - float(dmath.pow(cb.phi, 2 * months / MONTHS))
+    drift = (vol * vol / MONTHS) / (1.0 - commodity.monthly_phi(cb.phi) ** 2) * gone
+    top = data.commodities.good(good).top_share if data.commodities is not None else 0.0
+    monthly = raised = 0.0
+    long = 0.0
+    for kind, chance in commodity.shock_chances(cb, top):
+        s = cb.shocks[kind]
+        lasts, rise = (s.months.lo + s.months.hi) / 2, (s.rise.lo + s.rise.hi) / 2
+        monthly += chance
+        long += chance * lasts
+        raised += chance * rise * lasts * FADES
+    cycle = 1.0 + long + monthly * cb.gap_months  # x 1/monthly: months from start to start
+    return float(dmath.exp(drift / 2)) * (1.0 + raised / cycle)
+
+
+def _cell_level(
+    state: GameState, metals: float, months: int, balance: Balance, data: GameData
+) -> float | None:
+    """Where the learning curve (49.2) puts a kWh in `months`, over its history's mean: at the
+    middle of the learning range (a game's own rate is hidden) and this year's output of cells.
+    `metals`: the metals' cost then over today's."""
+    vb, world = balance.vehicles, state.vehicle_world
+    if state.turn < vb.start_turn or world.base_cumulative_gwh <= 0:
+        return None
+    last = vb.start_turn - 1
+    made = max(world.cumulative_gwh, world.base_cumulative_gwh)
+    made += cells.year_gwh(state, balance, data) * months / MONTHS
+    rate = (vb.learning.rate.lo + vb.learning.rate.hi) / 2
+    learnt = dmath.pow(made / world.base_cumulative_gwh, dmath.log2(1 - rate))
+    m = vb.learning.metals_share
+    now = cells.metals_cents(state, balance, data) / cells.metals_cents(state, balance, data, last)
+    level = cells.history_cell_cents(last, data) * ((1 - m) * learnt + m * now * metals)
+    return float(max(vb.learning.floor_cents, level))
+
+
 def eased(state: GameState, months: int, balance: Balance, data: GameData) -> GameState:
-    """The month with commodity prices drifted `months` toward their public ten-year medians
-    (33.1's long run and yearly persistence), as they do from 2026; before then, today's."""
+    """The month with commodity prices drifted `months` toward their public long run (33.1), as
+    they do from 2026, with their usual swings: metals toward their ten-year medians, battery
+    cells down their learning curve. Before then, today's."""
     if data.commodity_history is None:
         return state
     keep = float(dmath.pow(balance.commodity.phi, months / MONTHS))
     known = {h.key: h for h in data.commodity_history.goods}
+
+    def moved(good: str, index: float, level: float) -> float:
+        to = level * float(dmath.pow(index / level, keep))
+        return to * swings(good, months, balance, data)
+
     rows = []
     for g in state.supply:
         h = known.get(g.good)
         if h is not None and state.turn > h.last_turn and h.key != balance.vehicles.cell_good:
             level = h.long_run / h.mean_2010_2019
-            g = replace(g, index=level * dmath.pow(g.index / level, keep), allocation=1.0)
+            g = replace(g, index=moved(g.good, g.index, level), allocation=1.0)
         rows.append(g)
+    later = state.evolve(supply=tuple(rows))
+    cell = known.get(balance.vehicles.cell_good)
+    if cell is None or state.turn <= cell.last_turn:
+        return later
+    today = cells.metals_cents(state, balance, data)
+    metals = cells.metals_cents(later, balance, data) / today if today > 0 else 1.0
+    to = _cell_level(state, metals, months, balance, data)
+    if to is None:
+        return later
+    mean = cell.mean_2010_2019 * CENTS
+    rows = [
+        replace(g, index=moved(g.good, g.index, to / mean), allocation=1.0)
+        if g.good == cell.key
+        else g
+        for g in rows
+    ]
     return state.evolve(supply=tuple(rows))
 
 
@@ -394,7 +463,8 @@ def cell_plant(
         raise ScalePreviewError(f"unknown chemistry {chemistry!r}")
     q = lifecycle.quote(state, company, cb.kind, region, capacity, balance, data)
     later = eased(state, q.build_months + SETTLED, balance, data)
-    price = cells.market_cents(state, balance, data)
+    today = cells.market_cents(state, balance, data)
+    price = cells.market_cents(later, balance, data)
     inputs = sum(
         v * rg.price_cents(later, g, balance, data) for g, v in sorted(chem.inputs.items())
     )
@@ -414,7 +484,7 @@ def cell_plant(
         Smaller(
             "buy_cells",
             "Buy cells",
-            f"No capital: cells sell at {short_money(price)} a kWh today.",
+            f"No capital: cells sell at {short_money(today)} a kWh today.",
         )
     ]
     if capacity > smallest:
@@ -436,7 +506,8 @@ def cell_plant(
         (
             _each("kWh", price, cost, fixed),
             "It sells every cell it makes, to your own cars or on the market.",
-            "Cells and energy stay at this month's price; cells have got cheaper most years.",
+            f"Cells sell for {short_money(today)} today. They get cheaper as the world makes "
+            "more of them, and dearer with their metals. Energy stays at this month's price.",
             EASED,
             _overrun(over),
         ),

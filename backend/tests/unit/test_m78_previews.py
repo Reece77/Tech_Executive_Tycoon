@@ -14,7 +14,7 @@ from tests.helpers import fresh_game
 from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
 from tst.sim.errors import SimError
-from tst.sim.scaleview.orders import ORDER_KINDS, Order, scale_preview
+from tst.sim.scaleview.orders import ORDER_KINDS, Order, project, scale_preview
 from tst.sim.scaleview.preview import (
     Project,
     deepest,
@@ -25,6 +25,7 @@ from tst.sim.scaleview.preview import (
 )
 from tst.sim.state import GameState
 from tst.sim.telecom import demand, history
+from tst.sim.telecom.models import Auction
 
 PLAYER = 1
 NA = "north_america"
@@ -132,6 +133,57 @@ def test_no_hidden_value_moves_a_preview(loaded: LoadedData, world: GameState) -
         assert scale_preview(world, PLAYER, order, CASH, b, d) == scale_preview(
             other, PLAYER, order, CASH, b, d
         ), order.kind
+
+
+def test_nothing_is_paid_before_an_auction_runs(loaded: LoadedData, world: GameState) -> None:
+    b, d = loaded.balance, loaded.game_data
+    sale = Auction(
+        id=900,
+        key="test",
+        label="Test auction",
+        region=NA,
+        area="united_states",
+        band="low",
+        mhz=70.0,
+        blocks=7,
+        reserve_cents=1_000_000_000,
+        turn=world.turn + 5,
+        term_years=15,
+        obligation=0.0,
+        obligation_years=0,
+        history=False,
+    )
+    state = replace(world, telecom=replace(world.telecom, auctions=(sale,)))
+    bid = Order("spectrum", auction_id=900, blocks=2, limit_cents=3_000_000_000)
+    p = project(state, PLAYER, bid, b, d)
+    assert [sum(f) for f in p.flows[:5]] == [0.0] * 5
+    assert p.flows[5][0] == 6_000_000_000  # two blocks at the limit
+
+
+def test_a_charter_pays_its_way_in_only_once_granted(loaded: LoadedData, world: GameState) -> None:
+    from tst.sim.finserv.actions import charter_months
+
+    b, d = loaded.balance, loaded.game_data
+    wait = charter_months(world, NA, b, d)
+    p = project(world, PLAYER, Order("charter", NA), b, d)
+    bank = b.finserv.bank
+    assert p.flows[0][0] == bank.charter_fee_cents + bank.charter_capital_cents
+    assert all(capital == came == 0.0 for capital, _, came in p.flows[1:wait])
+    assert p.flows[wait][0] > 0  # the bank opens and its deposits ask for capital
+
+
+def test_a_plant_that_queues_for_the_grid_says_so(loaded: LoadedData, world: GameState) -> None:
+    b, d = loaded.balance, loaded.game_data
+    order = Order("power_plant", NA, what="solar_storage", size=100)
+    grid = project(world, PLAYER, order, b, d)
+    site = project(world, PLAYER, replace(order, on_site=True), b, d)
+    assert any("The grid takes about" in a for a in grid.assumptions)
+    assert not any("The grid takes about" in a for a in site.assumptions)
+
+    def first(p: Project) -> int:
+        return next(i for i, f in enumerate(p.flows) if f[2] != 0)
+
+    assert first(grid) > first(site)
 
 
 def _project(**kw: Any) -> Project:

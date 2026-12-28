@@ -54,7 +54,7 @@ from tst.sim.vehicles.actions import BuildCellPlant
 
 SEEDS: Final = tuple(range(1, 11))
 MONTHS: Final = 12
-LATEST: Final = 168  # months: the longest an order is played while it waits for the grid
+LATEST: Final = 166  # months: played while an order waits for the grid, to the campaign's end
 BAND: Final = 0.25  # target 1: within 25%
 START: Final = ym_to_turn(2026, 1)  # where the seeds' worlds begin to differ
 FUNDS: Final = 300_000_000_000  # cents: the idle company's cash until an order
