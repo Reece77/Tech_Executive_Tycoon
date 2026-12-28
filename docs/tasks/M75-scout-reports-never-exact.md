@@ -75,7 +75,14 @@ Open `pt-talent`, have a good scout watch someone for two years, and confirm tha
 5. **M73 lowered `talent.bias.free_from` from 18 to 16** after this brief was written, so more scouts have no bias, and the leak this closes was wider than the brief says.
 6. **Help text:** no text said a report becomes exact. The confidence and report glossary entries now say it never reaches 100% and stays a range.
 7. **Manual check** (`pt-talent`, the judgement-16 scout, 29 months, seen on both screens): Kayla Thomas reads potential 136-153 at 88%, skills 2 or 3 wide.
-
+8. **`main`'s first `e2e` run after the merge failed** (run 52206870446, shard 1, `m65.spec.ts` (a)), so
+   `91633c5f` cannot be tagged and a second pull request carries `m75-done`. The cause is in the tests'
+   helper, from M71, not in M75 (which touched no front-end file): `clickContinue` left a wait for the
+   lapse question running for up to 30 s after each month. When a first-unlock card opened meanwhile,
+   that wait and the flow's next action each ran `closeCards`' handler on the one card, and the second
+   click never landed. `clickContinue` now looks for the question instead of leaving a wait behind. On
+   a mock page that opens 25 cards after 40 months, 9 of 20 runs failed before and 0 of 20 after. No
+   retry, longer limit or looser check (rule 5). M77 changes `closeCards` in the same file, not this.
 
 ## Follow-ups
 
