@@ -18,6 +18,7 @@ from tst.sim.exploration.models import Project
 from tst.sim.facilities.models import Facility
 from tst.sim.family.transfers import give_shares
 from tst.sim.finance.board import _add_seat
+from tst.sim.finance.board_models import BoardAsk, BoardRequest, BoardState, BoardYear
 from tst.sim.finance.captable import fd_shares
 from tst.sim.finance.models import FundingRound, TermSheet
 from tst.sim.markets_public.ipo import PUBLIC_HOLDERS, quarter_start
@@ -355,6 +356,22 @@ def plant_carriers(
         appeal_until=late + 7, asked_turn=late - 5,
     )  # fmt: skip
     state = state.evolve(reg_cases=(*state.reg_cases, case), reg_orders=(*state.reg_orders, order))
+
+    # M77 (71): the listed company's board year (its leniency), a request it has open (its
+    # firmness), one settled, and an answer it gave.
+    this_year = 2010 + late // 12
+    state = state.evolve(
+        board_room=BoardState(
+            years=(BoardYear(player, this_year, late - 11, "margin", 0.2, "launch", 1.37, 0.4),),
+            requests=(
+                BoardRequest(
+                    player, late - 14, "cut_burn", 0.71, 0.2, 10**8, 6, "refused", "", late - 13
+                ),
+                BoardRequest(player, late, "independent", 0.83, months=3),
+            ),
+            asks=(BoardAsk(player, late - 5, "deal", False, late + 1, "confidence is 41"),),
+        )
+    )
 
     return state, Carried(
         product=product,

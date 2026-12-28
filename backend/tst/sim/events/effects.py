@@ -30,6 +30,7 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.markets_public.ipo import apply_ipo_step
 from tst.sim.markets_public.public import apply_public_step
 from tst.sim.org.rules import org_view
+from tst.sim.people.clauses import notice_end
 from tst.sim.people.relationships import clamp_relationship, pair_key
 from tst.sim.press.moments import apply_tone
 from tst.sim.state import (
@@ -295,7 +296,10 @@ def apply_choice(
                 state = with_employment(
                     state,
                     replace(
-                        employment, status="notice", end_turn=state.turn + 1, end_reason="resigned"
+                        employment,
+                        status="notice",
+                        end_turn=notice_end(state, person.id),
+                        end_reason="resigned",
                     ),
                 )
                 logs.append(

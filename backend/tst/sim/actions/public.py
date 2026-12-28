@@ -10,6 +10,7 @@ from typing import Literal
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import FinanceRuleError, InvalidActionError, OrgRuleError
+from tst.sim.finance.board_year import vote
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.log import inbox_item
 from tst.sim.markets_public import capital, ipo
@@ -123,7 +124,9 @@ def apply_public(
     turn = state.turn
     match action:
         case HireBanks():
-            problem = ipo.eligibility_problem(state, company, balance, data)
+            problem = ipo.readiness_problem(state, company, balance, data) or vote(
+                state, company, "ipo", balance
+            )
             if problem:
                 raise FinanceRuleError(problem)
             try:
@@ -178,6 +181,8 @@ def apply_public(
             )
             return Outcome(state, (), (log,))
         case SecondaryOffering():
+            if problem := vote(state, company, "raise", balance):  # M77 (71.2)
+                raise FinanceRuleError(problem)
             cb = balance.public.capital
             state, entry, net = capital.secondary(state, company, action.shares, balance)
             state = _spend(state, action, cb.secondary_energy, balance)

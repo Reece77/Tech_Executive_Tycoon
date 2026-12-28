@@ -50,6 +50,7 @@ from tst.sim.facilities.config import (
     SupplyBalance,
 )
 from tst.sim.family.config import EstateRegion, FamilyBalance
+from tst.sim.finance.board_config import BoardRoomBalance
 from tst.sim.finserv.config import FinservBalance, FinservFile
 from tst.sim.founder.config import (
     AngelBalance,
@@ -99,6 +100,7 @@ from tst.sim.people.careers_config import (
     CareersBalance,
     ChemistryBalance,
     MentoringBalance,
+    NoncompeteFile,
     PromisesBalance,
 )
 from tst.sim.pharma.config import PharmaBalance, PharmaFile
@@ -1532,6 +1534,7 @@ class Balance(_Frozen):
     chemistry: ChemistryBalance  # M63 (68.4): a unit's chemistry
     talent: TalentBalance  # M70 (formulas.md 69): the talent pipeline
     succession: SuccessionBalance  # M76 (formulas.md 70)
+    board_room: BoardRoomBalance  # M77 (formulas.md 71): expectations, decisions, requests
 
     @model_validator(mode="after")
     def _check_difficulties(self) -> Balance:
@@ -2344,6 +2347,23 @@ INBOX_TEMPLATE_KEYS = (
     "round_closed",
     "board_meeting",
     "board_warning",
+    "board_year_set",  # M77 (71.1)
+    "board_line_near",  # M77 (71.2)
+    "release_fee_met",  # M77 (71.4)
+    "release_fee_refused",  # M77 (71.4)
+    "loyalty_bonus_paid",  # M77 (71.4)
+    "noncompete_starts",  # M77 (71.4)
+    "board_request_made",  # M77 (71.3)
+    "board_request_accepted",  # M77 (71.3)
+    "board_request_softened",  # M77 (71.3)
+    "board_request_stands",  # M77 (71.3)
+    "board_request_dropped",  # M77 (71.3)
+    "board_request_refused",  # M77 (71.3)
+    "board_request_kept",  # M77 (71.3)
+    "board_request_missed",  # M77 (71.3)
+    "board_request_lapsed",  # M77 (71.3)
+    "board_ask_yes",  # M77 (71.3)
+    "board_ask_no",  # M77 (71.3)
     "founder_removed",
     "board_seat_empty",  # M4c: name a nominee to the empty common seat
     "nominee_left",  # M4c: the nominee left the company
@@ -2489,6 +2509,7 @@ class GameData(_Frozen):
     rivals: RivalsFile | None = None  # M62 (67); None = every rival by its personality's default
     government: GovernmentFile | None = None  # M44 (57); None = governments buy nothing
     universities: UniversitiesFile | None = None  # M70 (69.5); None = no universities
+    noncompete: NoncompeteFile | None = None  # M77 (71.4); None = none is enforceable
 
     def bank(self, key: str) -> Bank:
         for bank in self.banks:

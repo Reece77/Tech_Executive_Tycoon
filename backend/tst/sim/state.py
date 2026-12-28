@@ -43,6 +43,7 @@ from tst.sim.exploration.models import DeskStudy, GeoBlock, Hole, Project, Suppl
 from tst.sim.fabs.models import Fab
 from tst.sim.facilities.models import Facility, GoodMonth, Outage, SupplyContract
 from tst.sim.family.models import PARTNER, Family, FamilyMember
+from tst.sim.finance.board_models import BoardState
 from tst.sim.finance.macro import MacroMonth
 from tst.sim.finance.models import (
     BoardSeat,
@@ -880,6 +881,14 @@ class ScaleSub:
 
 
 @dataclass(frozen=True, slots=True)
+class BoardRoomSub:
+    """GameState's `board_room` sub-state (M77, formulas.md 71): the board's yearly
+    expectations, its requests and its answers."""
+
+    board_room: BoardState = field(default_factory=BoardState)
+
+
+@dataclass(frozen=True, slots=True)
 class IdsSub:
     """GameState's `ids` sub-state (M56)."""
 
@@ -1119,6 +1128,7 @@ class StateChanges(TypedDict, total=False):
     talent: TalentState  # M70
     succession: SuccessionState  # M76
     scale: ScaleState  # M78
+    board_room: BoardState  # M77
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -1178,6 +1188,7 @@ class GameState(CoreState):
     _g_talent: TalentSub = field(init=False, repr=False, compare=False)  # M70
     _g_succession: SuccessionSub = field(init=False, repr=False, compare=False)  # M76
     _g_scale: ScaleSub = field(init=False, repr=False, compare=False)  # M78
+    _g_board_room: BoardRoomSub = field(init=False, repr=False, compare=False)  # M77
     # M30: values derived from this state (indexes, groups), computed once each. Not part of
     # the state: never compared, saved or passed on by `replace` (a new state starts empty).
     _memo: dict[object, Any] = field(
@@ -1418,6 +1429,7 @@ class GameState(CoreState):
         talent: TalentState = ...,
         succession: SuccessionState = ...,
         scale: ScaleState = ...,
+        board_room: BoardState = ...,
     ) -> None: ...
     @overload
     def __init__(
@@ -2337,6 +2349,10 @@ class GameState(CoreState):
         return self._g_scale.scale
 
     @property
+    def board_room(self) -> BoardState:
+        return self._g_board_room.board_room
+
+    @property
     def tenders(self) -> tuple[Tender, ...]:
         return self._g_government.tenders
 
@@ -3175,6 +3191,7 @@ STATE_FIELDS: Final = (
     "talent",  # M70
     "succession",  # M76
     "scale",  # M78
+    "board_room",  # M77
 )
 GROUPS: Final = (
     "save",
@@ -3227,6 +3244,7 @@ GROUPS: Final = (
     "talent",  # M70
     "succession",  # M76
     "scale",  # M78
+    "board_room",  # M77
 )
 GROUP_TYPES: Final[tuple[type, ...]] = (
     SaveSub,
@@ -3279,6 +3297,7 @@ GROUP_TYPES: Final[tuple[type, ...]] = (
     TalentSub,
     SuccessionSub,
     ScaleSub,
+    BoardRoomSub,
 )
 _GROUP_SLOT: Final = {key: "_g_" + key for key in GROUPS}
 GROUP_FIELDS: Final = tuple(
@@ -3515,6 +3534,7 @@ GROUP_FIELDS: Final = tuple(
             "talent": "talent",
             "succession": "succession",
             "scale": "scale",
+            "board_room": "board_room",
         }.get(name)
         == key
     )
@@ -3756,6 +3776,7 @@ FIELD_GROUP: Final[Mapping[str, int]] = MappingProxyType(
             "talent": "talent",
             "succession": "succession",
             "scale": "scale",
+            "board_room": "board_room",
         }.items()
     }
 )

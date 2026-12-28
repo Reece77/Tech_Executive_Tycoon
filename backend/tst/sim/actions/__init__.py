@@ -278,6 +278,8 @@ from tst.sim.fabs.actions import BuildFab, FabAction, UpgradeFab, apply_fab
 from tst.sim.fabs.foundry import ACTION_TYPES as FOUNDRY_ACTION_TYPES
 from tst.sim.fabs.foundry import SignFoundryContract
 from tst.sim.fabs.foundry import sign as sign_foundry_contract
+from tst.sim.finance.board_requests import ACTION_TYPES as BOARD_ACTION_TYPES
+from tst.sim.finance.board_requests import AnswerBoardRequest, AskBoard, apply_board
 from tst.sim.finserv.actions import ACTION_TYPES as FINSERV_ACTION_TYPES
 from tst.sim.finserv.actions import (
     ApplyCharter,
@@ -563,6 +565,8 @@ type Action = (
     | EndMentoring  # M63
     | AgreeContract  # M63 (68.6)
     | TalentAction  # M70 (69)
+    | AnswerBoardRequest  # M77 (71.3)
+    | AskBoard  # M77 (71.3)
 )
 
 ACTION_TYPES: dict[str, type[Any]] = {
@@ -597,6 +601,7 @@ ACTION_TYPES: dict[str, type[Any]] = {
     **TALK_ACTION_TYPES,  # M49 (61)
     **MENTORING_ACTION_TYPES,  # M63 (68.4)
     **CAREER_CONTRACT_TYPES,  # M63 (68.6)
+    **BOARD_ACTION_TYPES,  # M77 (71.3)
     **TALENT_SCOUT_TYPES,  # M70 (69.1-69.3)
     "form_holding": FormHolding,  # M16 (31.2-31.7)
     "set_mandate": SetMandate,
@@ -1220,6 +1225,8 @@ def apply_action(
             out = apply_mentoring(state, action, balance, data)
         case AgreeContract():  # M63 (68.6)
             out = apply_contract(state, action, balance, data)
+        case AnswerBoardRequest() | AskBoard():  # M77 (71.3)
+            out = apply_board(state, action, rng, balance, data)
         case (
             AssignScout()
             | EndScout()

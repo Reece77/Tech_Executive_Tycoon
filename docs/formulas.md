@@ -4960,6 +4960,106 @@ When a warning and an event stop a Holiday in the same month, the Holiday names 
 3. **Succession works:** with deputies named, no area runs without an owner for more than a month.
 4. **Turn time** stays under 1,000 ms a month.
 
+## 71. The board's year and contract clauses (M77, v8)
+
+Section 14.6 gives the board its seats and its confidence. This section gives it a year: what it expects, what it asks, what it decides and why. It also adds clauses to section 68.6's contract talks and makes section 68.4's chemistry readable. Keys: `board_room.*`, `careers.clauses.*`, `chemistry.*`; data: `noncompete.yaml`. Stream `board_year` (83; the name `board` is core id 17, the directors').
+
+### 71.1 What the board expects
+
+Each January, in phase 10, a board with voting directors sets three expectations for the calendar year (a board first seated later in the year, or a save from before M77, sets them in its first month). Stream key `(0, company id, year)`, three uniforms: the growth noise, the milestone, the leniency (71.2).
+
+- **Growth:** annualized MRR growth over the last 6 months (14.6's `g6`) x `expect.growth_fade` (0.8) x `(1 ± growth_noise)`, at least `growth_floor` (40%), at most the last round's expectation (`board.expected_growth`). None while there are fewer than 6 months of revenue.
+- **Money:** a profitable company (no runway limit) is asked for an operating margin: last year's x `margin_fade`, between 0 and `margin_cap`. One that burns cash is asked for months of runway: today's, kept within `runway_months` (6 to 12).
+- **A milestone,** drawn by weight among the eligible: `launch` (a product goes live; always eligible), `region` (a product goes on sale in a new region; needs a live product), `ipo_ready` (25.1's size and record, the board aside; needs stage 3, a private company and ARR over `ipo_ready_share` of 25.1's floor).
+
+**Progress.** Growth is `g6 / target`; the margin is the last 12 months' over its target; the runway is today's over its target; each is `met` at 1 or more, `close` from `behind` (0.75), else `behind`. The milestone is `met` once reached (a launch that was live before a board first sat does not count), `open` before `late_month` (October), then `behind`.
+
+**Confidence.** 14.6's target becomes `50 + growth + runway + patience + E`:
+
+- the growth term judges `g6` against the lower of the last round's expectation and the year's growth target, so a company that grows as its board asked is not marked down for being larger than at its last round;
+- `E` is the sum over the three expectations of `expect.points` (growth 3, money 1, milestone 2) x (+1 met, 0 close or open, -1 behind); runway behind takes nothing off here, as 14.6's runway term already does;
+- in December every voting director moves once by `verdict_points` (2): up if every expectation was met, down if none was.
+
+### 71.2 Decisions, lines and warnings
+
+The board votes on three decisions, each with a **published line**, the average confidence it needs:
+
+| Decision | Line | When |
+| --- | --- | --- |
+| An IPO (25.1) | `ipo.board_min_confidence` (50) | hiring banks |
+| A large acquisition (28.3) | `decide.deal_line` (40) | an offer priced over `deal_share` (25%) of the company's own value: its market cap, else its last post-money valuation |
+| A capital raise (25.5) | `decide.raise_line` (40) | a secondary offering |
+
+The CEO's job is 14.6's removal vote (25 for 3 months).
+
+- **The true line** sits up to `decide.leniency` (4) points under the published one, drawn once a year. HIDDEN: a screen shows the published line, and says a company under it may still be refused; the action asks the board. The board never refuses at or above a published line.
+- **A refusal** always gives the confidence it needed, today's, the expectation furthest behind with its target and today's figure, and what would change its mind.
+- **A warning** is sent when average confidence is within `warn_margin` (6) points above a line that matters now, or already under it: the IPO line while the company is private and 25.1's stage is reached; the deal line always; the raise line once listed; the job's line always. One warning a month, the lowest line first. It names the line, the expectation furthest behind and what would change the board's mind. A line warns again only after confidence has risen `clear_margin` (10) points above it, or in a new year.
+
+### 71.3 Requests and asks
+
+**A request.** With none open and `request.spacing` (6) months since the last, a board makes one with chance `chance` (6%) a month, `uneasy_chance` (15%) below `calm` (60) confidence. Stream key `(1, company id, month)`, four uniforms: whether, which, the size and the firmness. Uniformly among the eligible:
+
+| Kind | Eligible | Kept when, by the deadline |
+| --- | --- | --- |
+| `cut_burn` | burning cash with under `cut_runway` (18) months | the projected net burn is down by the share asked (15% to 30%) |
+| `hire_cfo` | seats in play (18.3), no CFO | the CFO's seat is filled |
+| `independent` | fewer than `independents` (2) and a seat free | at once: accepting seats one |
+| `delay_region` | a live product, and a burn or a region opened in the last 12 months | no launch in a new region for `delay_months` (6) |
+
+The CEO answers from the Board screen (action `answer_board_request`):
+
+- **accept:** +1.5 confidence with every voting director; kept +3, missed -6;
+- **refuse:** -3;
+- **negotiate,** once, with one of M48's moves (59.1): score = the move's base + `skill_weight` x (the founder's meeting factor - 1) + `trust_weight` x (confidence - 50) / 100, against the request's `firmness` (HIDDEN). Won: `commit` halves what is asked and accepts it, `explain` adds 3 months (a delay loses 3) and accepts it, `push_back` drops the request for 1 point. Lost: 1 point, and the request stands;
+- **unanswered** for `lapse` (3) months: -4 (worse than an honest no).
+
+A refusal, a lapse or a broken yes is remembered for `memory_months` (12).
+
+**An ask** (action `ask_board`, 2 energy). Score = average confidence + `E` - `memory_points` (3) x what the board remembers, against `ask.needs` less the year's leniency:
+
+- **a budget:** for 12 months a short runway takes nothing off the confidence target (14.6's negative runway terms are waived);
+- **an acquisition mandate:** for 12 months a large acquisition needs no vote;
+- **an IPO window:** for 9 months the IPO's line is 5 points lower.
+
+The answer gives its reason: the expectation that carried or sank it, and any refusal remembered. After a no the same question waits `cooldown` (6) months.
+
+### 71.4 Contract clauses
+
+A contract talk with an employee (68.6's `renewal`, `raise`, `counter`) can carry clauses, set with the package before talks open. Asks and gifts move the reservation ratio `R / V` as 68.6's package does; an ask is x `1 - taste x (loyalty - 10.5) / 9.5`, with the true loyalty in the acceptance check (HIDDEN) and the shown range's middle in the opening, ranges and Skip. A contract without clauses is exactly 68.6's. A new contract replaces the old one's clauses; a loyalty bonus still to come carries over unless the new contract has its own, and so does the schedule of options already held.
+
+| Clause | Choices | `R / V` | Effect |
+| --- | --- | --- | --- |
+| Release fee | 1, 1.5, 2 or 3 years' agreed salary | + `release_ask` x the multiple, at most `release_ask_max` | a rival must pay it to take them |
+| Loyalty bonus | 10, 20, 30% of salary | - `bonus_worth` x share / the term's years | paid in the term's last month if they are still here and not on notice; while due, poach score - `bonus_hold` x its share of salary, resignation chance x `bonus_leave` |
+| Non-compete | 3, 6, 12, 24 months, as the law allows | + `noncompete_ask` a year | the rival gets them that much later; poach score - `noncompete_pull` a year |
+| Vesting | cliff 12 or 24, schedule 48 or 60 months, with options | + `vest_ask` a year beyond 14.2's | the options' own cliff and schedule; before the cliff, poach score - `cliff_hold`, resignation chance x `cliff_leave` |
+| Notice | 1, 2 or 3 months | + `notice_ask` a month beyond the first | they leave that many months after they resign or accept |
+
+- **The release fee.** When an approach is answered (15.6), the rival first meets the fee or not: with cash of at least `meet_cash` (4) x the fee, and with chance `min(meet_max, meet_scale / (fee / salary))` (40% at 1.5x). Stream `poach`, the rival's key with tag 2 and the approach's month, drawn only with a release fee in force. Not met: the approach lapses, and the player is told if the person told them of it. Met: the person answers as in 15.6, and if they accept, the rival pays the fee (the player's other income, the rival's general cost). Until then the player can match the offer by a `counter` talk, which ends the approach; a retention talk that fails leaves the approach to be answered next month, fee first.
+- **The non-compete's law** is the place they work (`noncompete.yaml`, sourced there): a term longer than it allows is refused at the table, and a contract holds the lower of the months agreed and the law's limit in the month they leave; void in California, India and Israel. Where the law makes the employer pay during the restraint (Germany, China), it does, at the month they accept.
+
+### 71.5 Chemistry you can read
+
+M77 measured 68.4's chemistry: a unit's true effect was +0.2% to +2.1% of output, but the estimate shown read each `neutral` pair as 0, so most teams showed 0%. Two keys change:
+
+- `chemistry.span` 50 -> 30: the relationship that counts as full chemistry (people who work together settle around 10 to 15 points, 16.7), so a typical team's true effect is about +1% to +4%; the bound stays ±10%;
+- `chemistry.label_points.neutral` 0 -> 8: the middle of what a `neutral` pair in the same team truly holds, not the middle of the label's range.
+
+The Organisation screen's team panel shows each team's output effect to a tenth of a percent, up to three pairs that help it most and three that hurt it most (by label), and, for a person and a team the player picks, the effect after the move: their known pairs at today's labels, unknown pairs at `neutral`, new pairs at full weight in a year. Everything shown comes from labels, never from a relationship's value.
+
+### 71.6 What the API may show
+
+The year's expectations, targets, progress and verdict; the published lines, warnings and refusals; requests, their terms and status; asks and answers; a contract's agreed clauses, the law's limit and the person's stated wishes; chemistry from labels. Never a true line or `leniency`, a request's `firmness`, a person's reservation or true loyalty, or a relationship's value.
+
+### 71.7 Balance targets (printed; `tst/balance/m77.py`)
+
+1. **No unexplained no:** every board refusal over the runs names the expectation it missed and the confidence it needed.
+2. **Meeting the year keeps the IPO open:** a sensible player who has met the year's expectations (every one met or close in December) holds average confidence above the IPO's line on at least 8 of 10 seeds.
+3. **A release clause holds people:** with a release fee of 1.5x pay, a key person a rival approaches leaves on at most half as many seeds as without one.
+4. **Chemistry shows:** the median team of two or more shows a chemistry effect other than 0.0% by year 3.
+5. **No strategy breaks:** every earlier guard holds.
+
 ## 72. Honest scale (M78; v8)
 
 Reece (playtest 8, 2026-12): capital-heavy industries must tell the player the scale they need **before the first dollar**, offer **smaller ways in**, and never let a company **fail silently beside a profitable unit**. Balance keys `scaleview.*`; no RNG stream (nothing here is drawn).

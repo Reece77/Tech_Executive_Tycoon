@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 
+from tst.api.board_views import deal_board
 from tst.api.schemas.mna import (
     AcquisitionOut,
     DealOut,
@@ -16,6 +17,7 @@ from tst.api.schemas.mna import (
     TargetProductOut,
 )
 from tst.loader import LoadedData
+from tst.sim.finance.board_year import board_of
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
 from tst.sim.mna import deals, valuation
 from tst.sim.mna import formulas as mf
@@ -203,7 +205,10 @@ def mna_out(state: GameState, balances: LedgerBalances, data: LoadedData) -> Mna
                 staff=len(state.staff(c.id)),
             )
         )
+    over, caution = deal_board(state, board_of(state, player), data)  # M77 (71.2)
     return MnaOut(
+        board_votes_over_cents=over,
+        board_caution=caution,
         targets=[target_out(state, cid, balances, data, player) for cid in targets(state)],
         deals=[_deal_out(state, d) for d in state.deals if d.acquirer_id == player],
         acquisitions=[

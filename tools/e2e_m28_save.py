@@ -78,6 +78,7 @@ def _into_the_world(game: Game) -> None:
     game.balances = dict(apply_entries(game.balances, opening))
     for _ in range(12):
         game.turn()
+        game.state = fixtures.calm_board(game.state)
 
 
 def _integrator(game: Game) -> None:

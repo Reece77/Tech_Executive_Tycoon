@@ -69,6 +69,24 @@ class ApproachNote:
 
 
 @dataclass(frozen=True, slots=True)
+class ContractClauses:
+    """The clauses of a person's current contract (71.4, M77), as agreed: both sides know them.
+    A new contract replaces them; they end when the person leaves."""
+
+    person_id: int
+    company_id: int
+    signed_turn: int
+    until_turn: int  # the contract's term end, when a loyalty bonus falls due
+    release_cents: int = 0  # a rival that pays this may take them; 0 none
+    bonus_cents: int = 0  # paid at until_turn if they are still here
+    bonus_paid: bool = False
+    noncompete_months: int = 0
+    notice_months: int = 1
+    cliff_months: int = 0  # the options' own cliff and schedule; 0 for 14.2's
+    vesting_months: int = 0
+
+
+@dataclass(frozen=True, slots=True)
 class CareersState:
     """Every collection sorted by its id (person, mentee, approach)."""
 
@@ -76,6 +94,7 @@ class CareersState:
     reasons: tuple[ReasonLog, ...] = ()
     mentors: tuple[MentorPair, ...] = ()
     notes: tuple[ApproachNote, ...] = ()
+    clauses: tuple[ContractClauses, ...] = ()  # M77 (71.4)
     _index: dict[str, dict[int, object]] = field(
         default_factory=dict, init=False, repr=False, compare=False, hash=False
     )
@@ -105,3 +124,7 @@ class CareersState:
     def note(self, approach_id: int) -> ApproachNote | None:
         x = self._by("notes", "approach_id").get(approach_id)
         return x if isinstance(x, ApproachNote) else None
+
+    def clause_of(self, person_id: int) -> ContractClauses | None:
+        x = self._by("clauses", "person_id").get(person_id)
+        return x if isinstance(x, ContractClauses) else None

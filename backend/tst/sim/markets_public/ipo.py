@@ -17,7 +17,8 @@ from simcore.kernel.money import exact, times
 from tst.sim.calendar import format_turn, turn_to_ym
 from tst.sim.data_models import Balance, GameData
 from tst.sim.events.models import QueuedEvent
-from tst.sim.finance.board import _add_seat, average_confidence
+from tst.sim.finance.board import _add_seat
+from tst.sim.finance.board_year import published_problem
 from tst.sim.finance.captable import fd_shares, person_shares
 from tst.sim.finance.models import CapEntry
 from tst.sim.ledger import CASH, COMMON_EQUITY, GENERAL_ADMIN, PREFERRED_EQUITY, LedgerEntry
@@ -68,7 +69,18 @@ def min_arr_cents(balance: Balance) -> int:
 def eligibility_problem(
     state: GameState, company_id: int, balance: Balance, data: GameData | None = None
 ) -> str | None:
-    """Why the company cannot hire banks now, or None (25.1)."""
+    """Why the company cannot hire banks now, or None (25.1): the company's own record, then
+    the board at its published line (71.2; the action asks the board itself, `vote`)."""
+    problem = readiness_problem(state, company_id, balance, data)
+    if problem is not None:
+        return problem
+    return published_problem(state, company_id, "ipo", balance)
+
+
+def readiness_problem(
+    state: GameState, company_id: int, balance: Balance, data: GameData | None = None
+) -> str | None:
+    """25.1 without the board: listing, stage, window, ARR and record."""
     ib = balance.ipo
     company = state.company(company_id)
     if public_of(state, company_id) is not None:
@@ -102,9 +114,6 @@ def eligibility_problem(
             "an IPO needs the last 4 quarters profitable at the operating line, or revenue "
             f"growing {ib.min_growth:.0%} a year"
         )
-    confidence = average_confidence(state, company_id)
-    if confidence is not None and confidence < ib.board_min_confidence:
-        return f"the board will not approve an IPO below {ib.board_min_confidence:.0f} confidence"
     return None
 
 

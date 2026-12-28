@@ -52,7 +52,7 @@ from tst.sim.log import LogItem, inbox_item
 from tst.sim.state import GameState, reach_stage, with_company, with_employment, with_event
 
 # Market news (M5) and events (M6) arrive alongside; these tests are about other messages.
-NOT_PRODUCT_NOTES = ("market_news", "event", "critical_event")
+NOT_PRODUCT_NOTES = ("board_year_set", "market_news", "event", "critical_event")
 
 
 def test_render_formats_money(loaded: LoadedData) -> None:
@@ -324,6 +324,7 @@ def test_every_emitted_template_renders(loaded: LoadedData) -> None:
     items += _m63_items()
     items += _m76_items()
     items += _m78_items(loaded)
+    items += _m77_items(loaded)
     for item in items:
         if item.template is None:
             continue
@@ -694,3 +695,81 @@ def _m78_items(loaded: LoadedData) -> list[LogItem]:
     from tests.unit import test_m78_runway as m78
 
     return m78.every_letter(loaded)
+
+
+def _m77_items(loaded: LoadedData) -> list[LogItem]:
+    """M77 (71.2): the board warns before a decision's line."""
+    from tests.unit import test_m77_board as m77
+    from tst.sim.finance.board_year import warnings_month
+
+    state = m77.at(m77.with_year(m77.grown(loaded), m77.year_of(growth_now=0.1)), 42.0)
+    _, near = warnings_month(state, 1, loaded.balance)
+    return [*near, *_m77_request_items(loaded), *_m77_clause_items()]
+
+
+def _m77_clause_items() -> list[LogItem]:
+    """M77 (71.4): a release fee met and refused, a non-compete, a loyalty bonus."""
+    from tests.unit import test_m77_clauses as m77
+    from tst.sim.people import clauses as cl
+    from tst.sim.rivals.poaching import answer_approaches
+    from tst.sim.rng import RngFactory
+
+    state, pid = m77._staffed()
+    state = m77.approached(m77._in_berlin(state, pid), pid, offer=m77.SALARY * 3)
+    state = m77.signed(state, pid, release_cents=m77.SALARY, noncompete_months=6)
+    out: list[LogItem] = []
+    for seed in range(60):
+        after, logs = answer_approaches(state, RngFactory(seed), m77.B, m77.D, lambda _: 10**14)
+        out += [*logs, *cl.departure_payments(after, m77.B, m77.D)[1]]
+    out += cl.bonuses_month(m77.signed(state, pid, bonus_cents=5, until_turn=state.turn))[2]
+    # one of each
+    return list({x.template: x for x in out if x.template not in ("poach_declined",)}.values())
+
+
+def _m77_request_items(loaded: LoadedData) -> list[LogItem]:
+    """M77 (71.3): every answer to a request, its outcomes, and a yes and a no to an ask."""
+    from tests.unit import test_m77_board as m77
+    from tests.unit import test_m77_requests as req
+    from tst.sim.actions import apply_action
+    from tst.sim.finance.board_requests import AnswerBoardRequest, AskBoard, requests_month
+
+    out: list[LogItem] = []
+
+    def act(state: GameState, action: object) -> GameState:
+        result = apply_action(
+            state,
+            action,  # type: ignore[arg-type]
+            req.RNG,
+            loaded.balance,
+            loaded.game_data,
+            {},
+            seq=1,
+        )
+        out.extend(result.log_items)
+        return result.new_state
+
+    def month(state: GameState, burn: int, turn: int) -> None:
+        _, logs = requests_month(
+            replace(state, turn=turn), 1, 9, 60.0, lambda: burn, req.RNG, loaded.balance
+        )
+        out.extend(logs)
+
+    asked = req.asked(loaded, req.request(firmness=0.0))
+    accepted = act(asked, AnswerBoardRequest(1, "accept"))
+    month(accepted, 1, 3)
+    month(accepted, 10**9, 6)
+    month(asked, 1, 3)
+    act(asked, AnswerBoardRequest(1, "refuse"))
+    for move in ("commit", "push_back"):
+        act(asked, AnswerBoardRequest(1, "negotiate", move))
+    act(req.asked(loaded, req.request(firmness=2.0)), AnswerBoardRequest(1, "negotiate", "commit"))
+    act(m77.at(asked, 80.0), AskBoard(1, "budget"))
+    act(m77.at(asked, 20.0), AskBoard(1, "budget"))
+    bare = m77.at(m77.grown(loaded), 40.0)
+    for turn in range(120):  # until the seeded board asks for something
+        _, logs = requests_month(
+            replace(bare, turn=turn), 1, 9, 40.0, lambda: 10**6, req.RNG, loaded.balance
+        )
+        if logs:
+            return [*out, *logs]
+    raise AssertionError("the board never asked")

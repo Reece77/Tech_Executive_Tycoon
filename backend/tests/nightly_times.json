@@ -279,6 +279,10 @@
   "s": 240.0,
   "cpu": 900.0
  },
+ "tests/balance/test_m77_balance.py::test_71_7_targets_1_to_4": {
+  "s": 240.0,
+  "cpu": 900.0
+ },
  "tests/balance/test_m8_balance.py::test_m8_target[blitz]": {
   "s": 677.74,
   "cpu": 2182.3

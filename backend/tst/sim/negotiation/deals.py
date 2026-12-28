@@ -38,6 +38,7 @@ from tst.sim.negotiation.actions import (
 )
 from tst.sim.negotiation.config import DealKind
 from tst.sim.negotiation.models import BP, Counterpart, DealRef, TermSpec
+from tst.sim.people.clauses import PARAMS as CLAUSE_PARAMS
 from tst.sim.people.contracts import AgreeContract
 from tst.sim.pharma.actions import LicenseAsset, OutLicense
 from tst.sim.power.actions import SignPpa
@@ -836,6 +837,7 @@ def agreement(deal: Deal, terms: tuple[int, ...], actor_id: int, base: float) ->
                 bool(p.get("title", False)),
                 int(p.get("term", 0) or 0),
                 int(p.get("approach_id", 0) or 0),
+                **{k: int(p.get(k, 0) or 0) for k in CLAUSE_PARAMS},  # type: ignore[arg-type]  # M77
             )
     raise NegotiationRuleError(f"unknown deal kind {deal.kind!r}")
 

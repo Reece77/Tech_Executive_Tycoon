@@ -53,6 +53,7 @@ const CEO: Ceo = {
 const ELIGIBLE: PublicCompany = {
   stage: 3,
   eligible: true,
+  board_caution: null,
   problem: null,
   banks: [
     {

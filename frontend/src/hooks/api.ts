@@ -1180,6 +1180,36 @@ export function useNameNominee(saveId: string) {
   });
 }
 
+/** M77 (71.3): answer the board's open request. */
+export function useAnswerBoardRequest(saveId: string) {
+  const invalidate = useInvalidateSave(saveId);
+  return useMutation({
+    mutationFn: async (body: { answer: string; move?: string }) =>
+      unwrap(
+        await api.POST('/api/saves/{save_id}/finance/board/request', {
+          params: { path: { save_id: saveId } },
+          body: { answer: body.answer, move: body.move ?? '' },
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
+/** M77 (71.3): ask the board for a budget, an acquisition mandate or an IPO window. */
+export function useAskBoard(saveId: string) {
+  const invalidate = useInvalidateSave(saveId);
+  return useMutation({
+    mutationFn: async (ask: string) =>
+      unwrap(
+        await api.POST('/api/saves/{save_id}/finance/board/ask', {
+          params: { path: { save_id: saveId } },
+          body: { ask },
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
 export function useRounds(saveId: string) {
   return useQuery({
     queryKey: keys.rounds(saveId),

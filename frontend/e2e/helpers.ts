@@ -37,12 +37,19 @@ export async function closeCards(page: Page): Promise<void> {
   await page.addLocatorHandler(
     page.getByRole('dialog').filter({ has: page.getByTestId('card-close') }),
     async (card) => {
-      await Promise.all([
-        page.waitForResponse(
-          (r) => r.request().method() === 'POST' && r.url().endsWith('/cards/seen'),
-        ),
-        card.getByTestId('card-close').first().click(),
-      ]);
+      // An expect waits 5 s for this handler, then checks once and lets the flow go on, so on a
+      // slow machine the flow can leave the page while a card is still closing. This card is then
+      // gone for good: stop, rather than wait for it until the test ends (M77).
+      const [close] = await card.getByTestId('card-close').elementHandles();
+      if (close === undefined) return;
+      const left = new Promise<void>((done) => page.once('framenavigated', () => done()));
+      const seen = page.waitForResponse(
+        (r) => r.request().method() === 'POST' && r.url().endsWith('/cards/seen'),
+      );
+      const closed = Promise.all([seen, close.click()]).catch(async (error: unknown) => {
+        if (await close.isVisible().catch(() => false)) throw error; // still there: a real failure
+      });
+      await Promise.race([closed, left]);
     },
     { noWaitAfter: true },
   );

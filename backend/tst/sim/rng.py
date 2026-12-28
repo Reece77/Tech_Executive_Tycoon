@@ -197,6 +197,10 @@ OWN_ROWS: Final = MappingProxyType(
         # M76 (formulas.md 70.1): (0, company id, area index, month) a delegate's proposal of a
         # deputy for its area, drawn only when the area has none
         "succession": 82,
+        # M77 (formulas.md 71): the board's year. (0, company id, year) January's expectations;
+        # (1, company id, month) a request. The brief named the stream `board`, which is core
+        # id 17 (directors), so it is `board_year`
+        "board_year": 83,
     }
 )
 

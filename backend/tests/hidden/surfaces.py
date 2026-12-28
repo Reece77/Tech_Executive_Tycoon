@@ -86,6 +86,17 @@ def _talks(state: GameState, planted: Planted) -> list[tuple[str, str, dict[str,
         (neg, "contract", {"occasion": "renewal", "person_id": planted.b}),
         (neg, "contract", {"occasion": "renewal", "person_id": planted.c}),  # open in the base
         (neg, "contract", {"occasion": "raise", "person_id": planted.a}),
+        (  # M77 (71.4): the clauses' part of the reservation reads loyalty
+            neg,
+            "contract",
+            {
+                "occasion": "renewal",
+                "person_id": planted.a,
+                "release_pct": 150,
+                "bonus_pct": 20,
+                "notice": 3,
+            },
+        ),
         (neg, "contract", {"occasion": "counter", "approach_id": planted.told}),
         (neg, "contract", {"occasion": "counter", "approach_id": planted.untold}),
         (neg, "contract", {"occasion": "hire", "person_id": planted.hire}),

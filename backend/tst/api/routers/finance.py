@@ -21,6 +21,8 @@ from tst.api.routers.saves import ERRORS
 from tst.api.schemas.capital import LoanIn, LoanPreviewOut, LoansOut, MacroOut, RepayIn
 from tst.api.schemas.finance import (
     AcceptSheetIn,
+    AnswerRequestIn,
+    AskBoardIn,
     BoardOut,
     CapTableOut,
     FinanceActionOut,
@@ -49,6 +51,7 @@ from tst.sim.actions import (
     TakeLoan,
 )
 from tst.sim.errors import UnknownCompanyError, UnknownTermSheetError
+from tst.sim.finance.board_requests import AnswerBoardRequest, AskBoard
 from tst.sim.state import GameState, company_cash, group_companies, group_members, listed_id
 
 router = APIRouter(prefix="/api/saves/{save_id}", tags=["finance"])
@@ -318,6 +321,36 @@ def name_nominee(
     """Name an employee to an empty common seat (14.6, M4c; energy 2)."""
     path = _path(settings, save_id)
     _, out = _act(path, data, NameNominee(_founder_id(_state(path)), seat_id, body.person_id))
+    return FinanceActionOut(energy=out.energy, unread_inbox=out.unread_inbox)
+
+
+@router.post(
+    "/finance/board/request",
+    response_model=FinanceActionOut,
+    responses=ERRORS,
+    operation_id="answerBoardRequest",
+)
+def answer_board_request(
+    save_id: str, body: AnswerRequestIn, settings: SettingsDep, data: DataDep
+) -> FinanceActionOut:
+    """Accept, refuse or negotiate the board's open request (71.3)."""
+    path = _path(settings, save_id)
+    _, out = _act(path, data, AnswerBoardRequest(_founder_id(_state(path)), body.answer, body.move))
+    return FinanceActionOut(energy=out.energy, unread_inbox=out.unread_inbox)
+
+
+@router.post(
+    "/finance/board/ask",
+    response_model=FinanceActionOut,
+    responses=ERRORS,
+    operation_id="askBoard",
+)
+def ask_board(
+    save_id: str, body: AskBoardIn, settings: SettingsDep, data: DataDep
+) -> FinanceActionOut:
+    """Ask the board for a budget, an acquisition mandate or an IPO window (71.3)."""
+    path = _path(settings, save_id)
+    _, out = _act(path, data, AskBoard(_founder_id(_state(path)), body.ask))
     return FinanceActionOut(energy=out.energy, unread_inbox=out.unread_inbox)
 
 

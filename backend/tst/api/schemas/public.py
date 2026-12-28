@@ -186,6 +186,9 @@ class PublicOut(BaseModel):
     stage: int
     eligible: bool
     problem: str | None = Field(description="Why the company cannot hire banks now")
+    board_caution: str | None = Field(
+        description="Under the board's published line: the expectation missed and what it needs"
+    )
     banks: list[BankOut]
     hire_energy: int
     ipo: IpoOut | None

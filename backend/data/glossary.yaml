@@ -1119,6 +1119,7 @@ terms:
   field.committed_cents: "Capex still to pay on builds under way."
   field.limits_cents: "Subsidiaries' yearly capex limits."
   field.amount_cents: "What it would cost."
+  field.board_votes_over_cents: "Your board votes on an acquisition priced over this: a quarter of your own company's value."
   # --- M55 (formulas.md 65): media and entertainment -------------------------------------
   media.content_asset: "A series, film or game is a capital asset: what it costs to make is carried on the balance sheet (content assets) and spread over the years it earns, not expensed as spent."
   media.amortisation: "A released title's cost charged to profit on an accelerated schedule: series and films about 90% in four years (as Netflix's), games by expected sales. A flop is written down at release."
@@ -1135,9 +1136,11 @@ terms:
   media.ad_tier: "A cheaper plan with ads (from November 2022): about 40% of subscribers take it at 55% of the price and watch ads sold in the ad market."
   media.cash: "A service's cumulative cash since launch: revenue and ad revenue less its own titles' production, licences, hosting, royalties, moderation and marketing."
 
+  board.line: "The average confidence of your directors that a decision needs. Under it the board will very likely say no, and it tells you which expectation you have missed."
   careers.members: "How many people the unit has, its leader included."
   careers.chemistry: "How well the unit's people work together, estimated from the relationship labels you see and how long they have worked side by side: poor, weak, neutral, good or strong."
   careers.output: "About how much the unit's chemistry moves its output, at most 10% either way. An estimate from the labels you see."
+  careers.pairs: "Up to three pairs that move the unit's chemistry most, with each pair's label and its part of the output effect. Pairs grow to full weight over their first year together."
   # M70 (69): the Talent screens
   talent.scout: "A talent scout: someone in the talent scout role. Assigned to a region, they find people there each month; set to watch someone, they narrow what you know of them. Judgement and experience make their reports sharper."
   talent.assignment: "Where a scout looks for people: a region, and optionally one skill family. Recall them to end it."

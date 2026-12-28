@@ -7158,6 +7158,172 @@
         }
       }
     },
+    "/api/saves/{save_id}/finance/board/request": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Answer Board Request",
+        "description": "Accept, refuse or negotiate the board's open request (71.3).",
+        "operationId": "answerBoardRequest",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerRequestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/finance/board/ask": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Ask Board",
+        "description": "Ask the board for a budget, an acquisition mandate or an IPO window (71.3).",
+        "operationId": "askBoard",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskBoardIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/finance/macro": {
       "get": {
         "tags": [
@@ -25974,6 +26140,104 @@
         }
       }
     },
+    "/api/saves/{save_id}/org/chemistry/move": {
+      "get": {
+        "tags": [
+          "careers"
+        ],
+        "summary": "Get Chemistry Move",
+        "description": "What hiring or moving a person into a unit does to chemistry, from labels (71.5).",
+        "operationId": "getChemistryMove",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChemistryMoveOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/people/{person_id}/mentor": {
       "post": {
         "tags": [
@@ -38545,6 +38809,26 @@
         ],
         "title": "AnswerOrderIn"
       },
+      "AnswerRequestIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer",
+            "description": "accept | refuse | negotiate"
+          },
+          "move": {
+            "type": "string",
+            "title": "Move",
+            "description": "negotiate: explain | commit | push_back",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "AnswerRequestIn"
+      },
       "ApiKeyIn": {
         "properties": {
           "key": {
@@ -39259,6 +39543,20 @@
           "area"
         ],
         "title": "AreaSettingsIn"
+      },
+      "AskBoardIn": {
+        "properties": {
+          "ask": {
+            "type": "string",
+            "title": "Ask",
+            "description": "budget | deal | ipo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ask"
+        ],
+        "title": "AskBoardIn"
       },
       "AssemblyQuoteOut": {
         "properties": {
@@ -40525,6 +40823,165 @@
         ],
         "title": "BiggestRoundOut"
       },
+      "BoardAskOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem",
+            "description": "Why it cannot be asked now"
+          },
+          "granted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granted"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "asked_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked Label"
+          },
+          "until_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "problem",
+          "granted",
+          "reason",
+          "asked_label",
+          "until_label"
+        ],
+        "title": "BoardAskOut",
+        "description": "Something you can ask the board, and its last answer (71.3)."
+      },
+      "BoardExpectationOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "now": {
+            "type": "string",
+            "title": "Now"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "met | close | open | behind"
+          },
+          "fix": {
+            "type": "string",
+            "title": "Fix",
+            "description": "What would change the board's mind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "now",
+          "status",
+          "fix"
+        ],
+        "title": "BoardExpectationOut",
+        "description": "One thing the board expects of the year (71.1)."
+      },
+      "BoardLineOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "confidence_needed": {
+            "type": "number",
+            "title": "Confidence Needed"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "clear | near | under"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Under the line: what the board would say"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "confidence_needed",
+          "status",
+          "reason"
+        ],
+        "title": "BoardLineOut",
+        "description": "A decision and the published confidence it needs (71.2)."
+      },
       "BoardMeetingOut": {
         "properties": {
           "turn": {
@@ -40592,8 +41049,73 @@
         "title": "BoardMeetingOut",
         "description": "The last quarterly board meeting, from the inbox (14.6)."
       },
+      "BoardMoveOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "BoardMoveOut"
+      },
       "BoardOut": {
         "properties": {
+          "year": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardYearOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the board expects this year (M77)"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BoardLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardRequestOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The request waiting for an answer"
+          },
+          "past_requests": {
+            "items": {
+              "$ref": "#/components/schemas/BoardRequestOut"
+            },
+            "type": "array",
+            "title": "Past Requests"
+          },
+          "asks": {
+            "items": {
+              "$ref": "#/components/schemas/BoardAskOut"
+            },
+            "type": "array",
+            "title": "Asks"
+          },
+          "ask_energy": {
+            "type": "integer",
+            "title": "Ask Energy"
+          },
           "directors": {
             "items": {
               "$ref": "#/components/schemas/DirectorOut"
@@ -40690,7 +41212,7 @@
               }
             ],
             "title": "Expected Growth",
-            "description": "Annual MRR growth the board expects after the last round"
+            "description": "Annual MRR growth the board judges by: the round's, or the year's if lower"
           },
           "actual_growth": {
             "anyOf": [
@@ -40752,6 +41274,12 @@
         },
         "type": "object",
         "required": [
+          "year",
+          "lines",
+          "request",
+          "past_requests",
+          "asks",
+          "ask_energy",
           "directors",
           "average_confidence",
           "label",
@@ -40773,6 +41301,121 @@
           "nominee_choices"
         ],
         "title": "BoardOut"
+      },
+      "BoardRequestOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "words": {
+            "type": "string",
+            "title": "Words"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "made_label": {
+            "type": "string",
+            "title": "Made Label"
+          },
+          "answer_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer By",
+            "description": "Open: silence after this month costs confidence"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due",
+            "description": "Accepted: when it must be done"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/BoardMoveOut"
+            },
+            "type": "array",
+            "title": "Moves",
+            "description": "Ways to negotiate, once per request"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "words",
+          "status",
+          "made_label",
+          "answer_by",
+          "due",
+          "moves"
+        ],
+        "title": "BoardRequestOut",
+        "description": "Something the board asks of you (71.3)."
+      },
+      "BoardYearOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "set_label": {
+            "type": "string",
+            "title": "Set Label"
+          },
+          "expectations": {
+            "items": {
+              "$ref": "#/components/schemas/BoardExpectationOut"
+            },
+            "type": "array",
+            "title": "Expectations"
+          },
+          "met_last_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Met Last Year",
+            "description": "Of last year's expectations, when judged"
+          },
+          "count_last_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count Last Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "set_label",
+          "expectations",
+          "met_last_year",
+          "count_last_year"
+        ],
+        "title": "BoardYearOut"
       },
       "BomLineOut": {
         "properties": {
@@ -42275,6 +42918,19 @@
       },
       "CareerOut": {
         "properties": {
+          "clauses": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClausesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clause_choices": {
+            "$ref": "#/components/schemas/ClauseChoicesOut"
+          },
           "person_id": {
             "type": "integer",
             "title": "Person Id"
@@ -42420,6 +43076,8 @@
         },
         "type": "object",
         "required": [
+          "clauses",
+          "clause_choices",
           "person_id",
           "stated",
           "stated_turn",
@@ -44041,6 +44699,83 @@
         "title": "CheckOut",
         "description": "An interview or reference check: the candidate's profile now, and what it taught."
       },
+      "ChemistryChangeOut": {
+        "properties": {
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "effect_pct": {
+            "type": "number",
+            "title": "Effect Pct",
+            "description": "Its output effect in a year without the move"
+          },
+          "effect_pct_after": {
+            "type": "number",
+            "title": "Effect Pct After",
+            "description": "The same with the move"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "name",
+          "effect_pct",
+          "effect_pct_after"
+        ],
+        "title": "ChemistryChangeOut"
+      },
+      "ChemistryMoveOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "on_staff": {
+            "type": "boolean",
+            "title": "On Staff"
+          },
+          "joins": {
+            "$ref": "#/components/schemas/ChemistryChangeOut"
+          },
+          "leaves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChemistryChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unit they leave, on a move"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "on_staff",
+          "joins",
+          "leaves"
+        ],
+        "title": "ChemistryMoveOut",
+        "description": "71.5: a hire or a move, estimated from labels; strangers count as neutral."
+      },
       "ChemistryOut": {
         "properties": {
           "key": {
@@ -44073,6 +44808,46 @@
           "range_mult"
         ],
         "title": "ChemistryOut"
+      },
+      "ChemistryPairOut": {
+        "properties": {
+          "a_id": {
+            "type": "integer",
+            "title": "A Id"
+          },
+          "a_name": {
+            "type": "string",
+            "title": "A Name"
+          },
+          "b_id": {
+            "type": "integer",
+            "title": "B Id"
+          },
+          "b_name": {
+            "type": "string",
+            "title": "B Name"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Their relationship's label as you see it"
+          },
+          "effect_pct": {
+            "type": "number",
+            "title": "Effect Pct",
+            "description": "The pair's part of the unit's output effect, percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a_id",
+          "a_name",
+          "b_id",
+          "b_name",
+          "label",
+          "effect_pct"
+        ],
+        "title": "ChemistryPairOut"
       },
       "ChipOut": {
         "properties": {
@@ -44402,6 +45177,124 @@
           "problem"
         ],
         "title": "CitySpectrumOut"
+      },
+      "ClauseChoicesOut": {
+        "properties": {
+          "release_pct": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Release Pct"
+          },
+          "bonus_pct": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Bonus Pct"
+          },
+          "noncompete_months": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Noncompete Months"
+          },
+          "noncompete_allowed": {
+            "type": "integer",
+            "title": "Noncompete Allowed",
+            "description": "The law's longest where they work; 0: void"
+          },
+          "notice_months": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Notice Months"
+          },
+          "vesting": {
+            "items": {
+              "$ref": "#/components/schemas/VestingChoiceOut"
+            },
+            "type": "array",
+            "title": "Vesting"
+          }
+        },
+        "type": "object",
+        "required": [
+          "release_pct",
+          "bonus_pct",
+          "noncompete_months",
+          "noncompete_allowed",
+          "notice_months",
+          "vesting"
+        ],
+        "title": "ClauseChoicesOut",
+        "description": "What a package may ask for (balance careers.clauses), the law's limit applied."
+      },
+      "ClausesOut": {
+        "properties": {
+          "release_cents": {
+            "type": "integer",
+            "title": "Release Cents"
+          },
+          "bonus_cents": {
+            "type": "integer",
+            "title": "Bonus Cents"
+          },
+          "bonus_paid": {
+            "type": "boolean",
+            "title": "Bonus Paid"
+          },
+          "bonus_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus Label",
+            "description": "When the loyalty bonus is paid"
+          },
+          "noncompete_months": {
+            "type": "integer",
+            "title": "Noncompete Months"
+          },
+          "noncompete_holds": {
+            "type": "integer",
+            "title": "Noncompete Holds",
+            "description": "Months the law would enforce today"
+          },
+          "notice_months": {
+            "type": "integer",
+            "title": "Notice Months"
+          },
+          "cliff_months": {
+            "type": "integer",
+            "title": "Cliff Months"
+          },
+          "vesting_months": {
+            "type": "integer",
+            "title": "Vesting Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "release_cents",
+          "bonus_cents",
+          "bonus_paid",
+          "bonus_label",
+          "noncompete_months",
+          "noncompete_holds",
+          "notice_months",
+          "cliff_months",
+          "vesting_months"
+        ],
+        "title": "ClausesOut",
+        "description": "A contract's agreed clauses (71.4), known to both sides."
       },
       "ClearanceIn": {
         "properties": {
@@ -65714,6 +66607,30 @@
             "type": "boolean",
             "title": "Listed",
             "description": "Whether you can pay in shares"
+          },
+          "board_votes_over_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Votes Over Cents",
+            "description": "An offer above this price needs the board's yes (71.2); null: no vote"
+          },
+          "board_caution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Caution",
+            "description": "What the board would say to one today"
           }
         },
         "type": "object",
@@ -65722,7 +66639,9 @@
           "deals",
           "acquisitions",
           "subsidiaries",
-          "listed"
+          "listed",
+          "board_votes_over_cents",
+          "board_caution"
         ],
         "title": "MnaOut"
       },
@@ -76786,6 +77705,18 @@
             "title": "Problem",
             "description": "Why the company cannot hire banks now"
           },
+          "board_caution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Caution",
+            "description": "Under the board's published line: the expectation missed and what it needs"
+          },
           "banks": {
             "items": {
               "$ref": "#/components/schemas/BankOut"
@@ -76826,6 +77757,7 @@
           "stage",
           "eligible",
           "problem",
+          "board_caution",
           "banks",
           "hire_energy",
           "ipo",
@@ -92526,13 +93458,29 @@
             "description": "The same in a year if nobody joins or leaves"
           },
           "effect_pct": {
-            "type": "integer",
+            "type": "number",
             "title": "Effect Pct",
-            "description": "Estimated output change, percent, from labels"
+            "description": "Estimated output change, percent to a tenth"
           },
           "effect_pct_next_year": {
-            "type": "integer",
+            "type": "number",
             "title": "Effect Pct Next Year"
+          },
+          "helps": {
+            "items": {
+              "$ref": "#/components/schemas/ChemistryPairOut"
+            },
+            "type": "array",
+            "title": "Helps",
+            "description": "Up to three pairs that help it most"
+          },
+          "hurts": {
+            "items": {
+              "$ref": "#/components/schemas/ChemistryPairOut"
+            },
+            "type": "array",
+            "title": "Hurts",
+            "description": "Up to three pairs that hurt it most"
           }
         },
         "type": "object",
@@ -92543,7 +93491,9 @@
           "band",
           "band_next_year",
           "effect_pct",
-          "effect_pct_next_year"
+          "effect_pct_next_year",
+          "helps",
+          "hurts"
         ],
         "title": "UnitChemistryOut"
       },
@@ -93790,6 +94740,24 @@
         ],
         "title": "VentureOut",
         "description": "A company the player ran (M15b addendum 10): the current one, or one they sold."
+      },
+      "VestingChoiceOut": {
+        "properties": {
+          "cliff_months": {
+            "type": "integer",
+            "title": "Cliff Months"
+          },
+          "vesting_months": {
+            "type": "integer",
+            "title": "Vesting Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliff_months",
+          "vesting_months"
+        ],
+        "title": "VestingChoiceOut"
       },
       "WaferContractIn": {
         "properties": {

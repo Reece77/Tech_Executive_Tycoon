@@ -2363,7 +2363,7 @@ Every media record, one row each, rewritten by collection when it changes.
 
 ## People depth (M63)
 
-People depth (formulas.md 68, M63) lives in `career_record`, one row a record (`tst/db/careers_io.py`): every collection of `GameState.careers` (`tst.sim.people.careers.CareersState`). RNG stream `careers` (78). Balance keys `careers.*` (`ambitions`, `reveal`, `progress`, `morale`, `passed_over`, `raise_request`, `contract`, `poach`, `reasons`, `reactions`, `hot_below`, `cold_above`), `promises.*` (a person's promises: `months`, `raise_share`, `team_size`, kept and broken amounts, the memory, `key_ca`), `mentoring.*` and `chemistry.*`. Negotiation deal kind `contract` (index 11). `save_meta.schema_version` is 72. Existing saves have no records: their people's ambitions are drawn and stored in the first month played after loading. Never shown: `ambitions`, `ca_mark`, a contract talk's reservation, a person's loyalty, the true relationship values behind chemistry.
+People depth (formulas.md 68, M63) lives in `career_record`, one row a record (`tst/db/careers_io.py`): every collection of `GameState.careers` (`tst.sim.people.careers.CareersState`; `clauses` from M77, formulas.md 71.4). RNG stream `careers` (78). Balance keys `careers.*` (`ambitions`, `reveal`, `progress`, `morale`, `passed_over`, `raise_request`, `contract`, `poach`, `reasons`, `reactions`, `hot_below`, `cold_above`), `promises.*` (a person's promises: `months`, `raise_share`, `team_size`, kept and broken amounts, the memory, `key_ca`), `mentoring.*` and `chemistry.*`. Negotiation deal kind `contract` (index 11). `save_meta.schema_version` is 72. Existing saves have no records: their people's ambitions are drawn and stored in the first month played after loading. Never shown: `ambitions`, `ca_mark`, a contract talk's reservation, a person's loyalty, the true relationship values behind chemistry.
 
 ### career_record
 
@@ -2426,4 +2426,18 @@ Every honest-scale record, one row each, rewritten by collection when it changes
 | --- | --- | --- | --- |
 | `n` | INTEGER | no | Primary key: the collection's index x 1,000,000 + the record's position (keeps each collection's order). |
 | `kind` | VARCHAR | no | The collection: `mvnos` (`company_id`, `region`, `host_id`, `turn` signed) or `warnings` (`company_id`, `months` threshold, `turn` warned). |
+| `data` | JSON | no | The record's fields, as listed under `kind`. |
+
+## The board's year (M77)
+
+The board's year (formulas.md 71, M77) lives in `board_record`, one row a record (`tst/db/board_io.py`): every collection of `GameState.board_room` (`tst.sim.finance.board_models.BoardState`). RNG stream `board_year` (83). Balance keys `board_room.*` (`expect`, `decide`, `request`, `ask`) and `careers.clauses.*`; data `noncompete.yaml` (the longest non-compete each country and two cities allow, with sources). Contract clauses are `career_record` rows of kind `clauses` (`key` the person's id; `company_id`, `signed_turn`, `until_turn`, `release_cents`, `bonus_cents`, `bonus_paid`, `noncompete_months`, `notice_months`, `cliff_months`, `vesting_months`). `save_meta.schema_version` is 77. Existing saves have no records: a board sets its expectations in the first month played after loading, and contracts have no clauses. Never shown: `leniency` and `firmness`.
+
+### board_record
+
+Every record of the board's year, one row each, rewritten by collection when it changes.
+
+| Column | Type | Null | Meaning |
+| --- | --- | --- | --- |
+| `n` | INTEGER | no | Primary key: the collection's index x 1,000,000 + the record's position (keeps each collection's order). |
+| `kind` | VARCHAR | no | The collection: `years` (`company_id`, `year`, `set_turn`, `growth_target`, `money_kind` `margin`/`runway`, `money_target`, `growth_now`, `money_now`, `milestone` `launch`/`region`/`ipo_ready`, `milestone_turn`, `warned` lines, `verdict`, `leniency` hidden), `requests` (`company_id`, `made_turn`, `kind` `cut_burn`/`hire_cfo`/`independent`/`delay_region`, `share`, `baseline_cents`, `months`, `status`, `negotiated`, `answered_turn`, `deadline_turn`, `firmness` hidden), `asks` (`company_id`, `turn`, `kind` `budget`/`deal`/`ipo`, `granted`, `until_turn`, `reason`). |
 | `data` | JSON | no | The record's fields, as listed under `kind`. |

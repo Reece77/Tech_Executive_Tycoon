@@ -21,6 +21,10 @@ a step the rules refuse (no energy, no cash) is simply not taken that month.
   Platforms screen the month it shows as removed: the answer `Game.turn` already gives the
   removal's critical event, without waiting for the event, which can queue behind other
   critical events for many months (M46's slot) while the app stays off the store.
+- **The board's requests (71.3, M77):** an independent director is welcomed, and so is waiting
+  to open a region by a script that never opens one (it sets `HOME_ONLY`); any other request
+  is argued once (`push_back`) and, if it stands, refused, as a script does not plan its year
+  around it, so none is ever accepted and then missed.
 - **Allies (67.5):** no script makes a hostile bid or a poach search (the moves 67.5 scores as
   hostile), so none needs a rule against allies (M67 decision: recorded, no change).
 
@@ -55,6 +59,7 @@ NO_COMPLYING: Final = "no_complying"  # a `Game.notes` key: the step leaves stor
 # a `Game.notes` key: the step only renews contracts that fall due (M71r-A, review 12 R12-31:
 # 40.10's automated founder does nothing but approve proposals, so nobody's contract lapses)
 RENEWALS_ONLY: Final = "renewals_only"
+HOME_ONLY: Final = "home_only"  # a script that never opens a region: it can promise not to
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
 LABEL_RANK: Final = ("close", "good", "neutral", "strained")
@@ -72,6 +77,7 @@ def step(game: Game) -> None:
     mentoring(game)
     one_to_ones(game)
     price_wars(game)
+    board_requests(game)
 
 
 # --- Store removals (44.5) ------------------------------------------------------------------
@@ -391,3 +397,27 @@ def price_wars(game: Game) -> None:
                 SetPrice(game.founder_id, product.id, w.segment, price)
             ):
                 game.notes["war_answers"] = game.notes.get("war_answers", 0) + 1
+
+
+# --- The board's requests (71.3) ------------------------------------------------------------
+
+
+def board_requests(game: Game) -> None:
+    """Answer the board the month it asks (the module's docstring)."""
+    from tst.sim.finance.board_requests import AnswerBoardRequest
+    from tst.sim.finance.board_year import board_of
+
+    def open_now() -> str | None:
+        r = game.state.board_room.open_request(board_of(game.state, PLAYER))
+        return r.kind if r is not None else None
+
+    kind = open_now()
+    if kind is None:
+        return
+    me = game.founder_id
+    if kind == "independent" or (kind == "delay_region" and game.notes.get(HOME_ONLY)):
+        game.act(AnswerBoardRequest(me, "accept"))
+        return
+    game.act(AnswerBoardRequest(me, "negotiate", "push_back"))
+    if open_now() is not None:
+        game.act(AnswerBoardRequest(me, "refuse"))

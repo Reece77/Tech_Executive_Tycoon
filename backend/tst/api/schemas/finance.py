@@ -352,7 +352,70 @@ class BoardMeetingOut(BaseModel):
     )
 
 
+class BoardExpectationOut(BaseModel):
+    """One thing the board expects of the year (71.1)."""
+
+    key: str
+    label: str
+    now: str
+    status: str = Field(description="met | close | open | behind")
+    fix: str = Field(description="What would change the board's mind")
+
+
+class BoardYearOut(BaseModel):
+    year: int
+    set_label: str
+    expectations: list[BoardExpectationOut]
+    met_last_year: int | None = Field(description="Of last year's expectations, when judged")
+    count_last_year: int | None
+
+
+class BoardLineOut(BaseModel):
+    """A decision and the published confidence it needs (71.2)."""
+
+    key: str
+    label: str
+    confidence_needed: float
+    status: str = Field(description="clear | near | under")
+    reason: str | None = Field(description="Under the line: what the board would say")
+
+
+class BoardMoveOut(BaseModel):
+    key: str
+    label: str
+
+
+class BoardRequestOut(BaseModel):
+    """Something the board asks of you (71.3)."""
+
+    kind: str
+    words: str
+    status: str
+    made_label: str
+    answer_by: str | None = Field(description="Open: silence after this month costs confidence")
+    due: str | None = Field(description="Accepted: when it must be done")
+    moves: list[BoardMoveOut] = Field(description="Ways to negotiate, once per request")
+
+
+class BoardAskOut(BaseModel):
+    """Something you can ask the board, and its last answer (71.3)."""
+
+    key: str
+    label: str
+    problem: str | None = Field(description="Why it cannot be asked now")
+    granted: bool | None
+    reason: str | None
+    asked_label: str | None
+    until_label: str | None
+
+
 class BoardOut(BaseModel):
+    year: BoardYearOut | None = Field(description="What the board expects this year (M77)")
+    lines: list[BoardLineOut]
+    request: BoardRequestOut | None = Field(description="The request waiting for an answer")
+    past_requests: list[BoardRequestOut]
+    asks: list[BoardAskOut]
+    ask_energy: int
     directors: list[DirectorOut]
     average_confidence: float | None
     label: str | None
@@ -370,7 +433,7 @@ class BoardOut(BaseModel):
     )
     trend_from: float | None = Field(description="The average confidence the trend starts at")
     expected_growth: float | None = Field(
-        description="Annual MRR growth the board expects after the last round"
+        description="Annual MRR growth the board judges by: the round's, or the year's if lower"
     )
     actual_growth: float | None = Field(
         description="Annualized 6-month MRR growth; null with under 6 months of revenue"
@@ -496,3 +559,12 @@ class RoundIn(BaseModel):
 class FinanceActionOut(BaseModel):
     energy: EnergyOut
     unread_inbox: int
+
+
+class AnswerRequestIn(BaseModel):
+    answer: str = Field(description="accept | refuse | negotiate")
+    move: str = Field(default="", description="negotiate: explain | commit | push_back")
+
+
+class AskBoardIn(BaseModel):
+    ask: str = Field(description="budget | deal | ipo")

@@ -32,7 +32,39 @@ class ReasonOut(BaseModel):
     points: float = Field(description="Morale points, signed, to one decimal")
 
 
+class ClausesOut(BaseModel):
+    """A contract's agreed clauses (71.4), known to both sides."""
+
+    release_cents: int
+    bonus_cents: int
+    bonus_paid: bool
+    bonus_label: str | None = Field(description="When the loyalty bonus is paid")
+    noncompete_months: int
+    noncompete_holds: int = Field(description="Months the law would enforce today")
+    notice_months: int
+    cliff_months: int
+    vesting_months: int
+
+
+class VestingChoiceOut(BaseModel):
+    cliff_months: int
+    vesting_months: int
+
+
+class ClauseChoicesOut(BaseModel):
+    """What a package may ask for (balance careers.clauses), the law's limit applied."""
+
+    release_pct: list[int]
+    bonus_pct: list[int]
+    noncompete_months: list[int]
+    noncompete_allowed: int = Field(description="The law's longest where they work; 0: void")
+    notice_months: list[int]
+    vesting: list[VestingChoiceOut]
+
+
 class CareerOut(BaseModel):
+    clauses: ClausesOut | None
+    clause_choices: ClauseChoicesOut
     person_id: int
     stated: list[str] = Field(description="The wishes they have stated, in words")
     stated_turn: int | None
@@ -55,14 +87,42 @@ class CareerOut(BaseModel):
     default_term: int = Field(description="The term offered unless chosen, months")
 
 
+class ChemistryPairOut(BaseModel):
+    a_id: int
+    a_name: str
+    b_id: int
+    b_name: str
+    label: str = Field(description="Their relationship's label as you see it")
+    effect_pct: float = Field(description="The pair's part of the unit's output effect, percent")
+
+
 class UnitChemistryOut(BaseModel):
     unit_id: int | None = Field(description="None: people reporting to the company's root")
     name: str
     members: int
     band: str = Field(description="poor | weak | neutral | good | strong, from labels")
     band_next_year: str = Field(description="The same in a year if nobody joins or leaves")
-    effect_pct: int = Field(description="Estimated output change, percent, from labels")
-    effect_pct_next_year: int
+    effect_pct: float = Field(description="Estimated output change, percent to a tenth")
+    effect_pct_next_year: float
+    helps: list[ChemistryPairOut] = Field(description="Up to three pairs that help it most")
+    hurts: list[ChemistryPairOut] = Field(description="Up to three pairs that hurt it most")
+
+
+class ChemistryChangeOut(BaseModel):
+    unit_id: int | None
+    name: str
+    effect_pct: float = Field(description="Its output effect in a year without the move")
+    effect_pct_after: float = Field(description="The same with the move")
+
+
+class ChemistryMoveOut(BaseModel):
+    """71.5: a hire or a move, estimated from labels; strangers count as neutral."""
+
+    person_id: int
+    name: str
+    on_staff: bool
+    joins: ChemistryChangeOut
+    leaves: ChemistryChangeOut | None = Field(description="The unit they leave, on a move")
 
 
 class AssignMentorIn(BaseModel):

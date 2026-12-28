@@ -17,6 +17,7 @@ from tst.sim.people.careers import (
     ApproachNote,
     CareerRecord,
     CareersState,
+    ContractClauses,
     MentorPair,
     ReasonEntry,
     ReasonLog,
@@ -28,11 +29,13 @@ KEYS: Final[dict[str, str]] = {
     "reasons": "person_id",
     "mentors": "mentee_id",
     "notes": "approach_id",
+    "clauses": "person_id",  # M77 (71.4)
 }
 TYPES: Final[dict[str, type]] = {
     "records": CareerRecord,
     "mentors": MentorPair,
     "notes": ApproachNote,
+    "clauses": ContractClauses,
 }
 
 

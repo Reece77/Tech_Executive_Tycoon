@@ -28,6 +28,7 @@ from tst.sim.government.models import Contract
 from tst.sim.ledger import CASH, FINES, LedgerBalances, LedgerEntry
 from tst.sim.log import inbox_item
 from tst.sim.negotiation.config import DealKind
+from tst.sim.people.clauses import notice_end
 from tst.sim.rivals.models import PoachApproach
 from tst.sim.rng import RngFactory
 from tst.sim.state import (
@@ -227,10 +228,19 @@ def _walk(
         approach = pending_approach(state, action.deal_id)
         employment = state.employment_of(approach.person_id)
         assert employment is not None
+        clause = state.careers.clause_of(approach.person_id)
+        if clause is not None and clause.release_cents:
+            # M77 (71.4): the rival has a release fee to meet first, next month as any approach
+            return Outcome(state)
         state = with_approach(state, replace(approach, status="accepted", resolved_turn=turn))
         state = with_employment(
             state,
-            replace(employment, status="notice", end_turn=turn + 1, end_reason="poached"),
+            replace(
+                employment,
+                status="notice",
+                end_turn=notice_end(state, approach.person_id),
+                end_reason="poached",
+            ),
         )
     elif kind == "government":
         contracts = tuple(

@@ -146,6 +146,67 @@ class ContractBalance(_Frozen):
         return self
 
 
+class ClausesBalance(_Frozen):
+    """M77 (71.4): the clauses a contract talk with an employee can carry."""
+
+    release_pct: tuple[int, ...]  # the release fee choices, % of a year's salary (0 none)
+    bonus_pct: tuple[int, ...]  # the loyalty bonus choices, % of a year's salary (0 none)
+    noncompete_months: tuple[int, ...]  # the choices, months (0 none)
+    notice_months: tuple[int, ...]  # the choices, months (the first is the default)
+    vesting: tuple[tuple[int, int], ...]  # (cliff, schedule) months; the first is 14.2's
+    release_ask: float = Field(ge=0)  # +R / V a full year's salary of release fee
+    release_ask_max: float = Field(ge=0)  # ...at most
+    bonus_worth: float = Field(ge=0)  # -R / V x the bonus as a share of salary, over the years
+    noncompete_ask: float = Field(ge=0)  # +R / V a year of enforceable non-compete
+    notice_ask: float = Field(ge=0)  # +R / V a month of notice beyond the default
+    vest_ask: float = Field(ge=0)  # +R / V a year of schedule beyond 14.2's, with options
+    taste: float = Field(ge=0, lt=1)  # an ask x (1 - this x (loyalty - 10.5) / 9.5)
+    meet_scale: float = Field(gt=0)  # a rival meets the fee with chance this / (fee / salary)
+    meet_max: float = Field(ge=0, le=1)  # ...at most
+    meet_cash: float = Field(gt=0)  # ...and only with cash of this x the fee
+    noncompete_pull: float = Field(ge=0)  # -poach score a year of enforceable non-compete
+    bonus_hold: float = Field(ge=0)  # -poach score x the bonus still to come / salary
+    cliff_hold: float = Field(ge=0)  # -poach score before the options' cliff
+    bonus_leave: float = Field(ge=0, le=1)  # resignation chance x this while a bonus is due
+    cliff_leave: float = Field(ge=0, le=1)  # ...and x this before the options' cliff
+
+    @model_validator(mode="after")
+    def _check(self) -> ClausesBalance:
+        for name in ("release_pct", "bonus_pct", "noncompete_months"):
+            if not getattr(self, name) or getattr(self, name)[0] != 0:
+                raise ValueError(f"careers.clauses.{name} starts with 0 (none)")
+        if not self.notice_months or not self.vesting:
+            raise ValueError("careers.clauses needs notice and vesting choices")
+        if any(cliff > months for cliff, months in self.vesting):
+            raise ValueError("careers.clauses.vesting: a cliff is within its schedule")
+        return self
+
+
+class NoncompeteRule(_Frozen):
+    """The longest restraint a place allows (noncompete.yaml, 71.4)."""
+
+    place: str  # a cities.yaml key, or a countries.yaml key
+    max_months: int = Field(ge=0)  # 0: void
+    changes: tuple[tuple[str, int], ...] = ()  # (YYYY-MM it takes effect, months)
+    pay_share: float = Field(default=0.0, ge=0, le=1)  # of salary, paid during the restraint
+    source: str = Field(min_length=1)
+
+
+class NoncompeteFile(_Frozen):
+    noncompete: tuple[NoncompeteRule, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> NoncompeteFile:
+        places = [r.place for r in self.noncompete]
+        if len(set(places)) != len(places):
+            raise ValueError("noncompete.yaml: a place is listed twice")
+        for r in self.noncompete:
+            months = [m for m, _ in r.changes]
+            if months != sorted(months) or any(len(m) != len("2010-01") for m in months):
+                raise ValueError(f"noncompete.yaml {r.place}: changes are YYYY-MM, in order")
+        return self
+
+
 class PoachBalance(_Frozen):
     money_weight: float = Field(ge=0)  # x (offer / salary - 1) with money among ambitions
     title_pull: float = Field(ge=0)  # with title and title_months at the level
@@ -170,6 +231,7 @@ class CareersBalance(_Frozen):
     passed_over: float = Field(ge=0)  # morale a passed-over unit-mate with title loses
     raise_request: RaiseRequest
     contract: ContractBalance
+    clauses: ClausesBalance  # M77 (71.4)
     poach: PoachBalance
     reasons: ReasonsBalance
     reactions: dict[str, str]  # temper -> a key person's reaction to a broken promise

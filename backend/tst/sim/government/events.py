@@ -20,6 +20,7 @@ from tst.sim.events.models import GameEvent
 from tst.sim.government import draws
 from tst.sim.ledger import BIDS_CLEARANCES, CASH, LedgerEntry
 from tst.sim.log import LogItem, inbox_item
+from tst.sim.people.clauses import notice_end
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState, with_employment, with_product
 
@@ -47,7 +48,10 @@ def government_step(
             if job is None or job.status != "active":
                 continue
             state = with_employment(
-                state, replace(job, status="notice", end_turn=turn + 1, end_reason="resigned")
+                state,
+                replace(
+                    job, status="notice", end_turn=notice_end(state, pid), end_reason="resigned"
+                ),
             )
             person = state.person(pid)
             logs.append(
