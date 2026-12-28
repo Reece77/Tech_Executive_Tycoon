@@ -49,11 +49,10 @@ MONTHS: Final = 12
 CENTS: Final = 100  # tunable-exempt: dollars to cents
 PERCENT: Final = 100
 EASED: Final = (
-    "Metals and chemicals drift back toward their ten-year median prices, and usual swings and "
+    "Metals and chemicals drift back toward their ten-year median prices, and the usual "
     "shortages are counted in."
 )
 BASIS_POINTS: Final = 10_000
-FADES: Final = 1.5  # tunable-exempt: 33.1: a shock in full, then fading over as many months
 CHIPS: Final = "foundry_wafer"  # tunable-exempt: components_history.yaml: the wafer index
 SETTLED: Final = 24  # tunable-exempt: 72.2: the months a plant has run when its scale is read
 CADENCE: Final = 60  # tunable-exempt: 72.2: the months whose prices set a yearly trend
@@ -146,24 +145,23 @@ def _each(unit: str, price: float, cost: float, fixed: float) -> str:
     )
 
 
-def swings(good: str, months: int, balance: Balance, data: GameData) -> float:
-    """A good's average price over its trend's middle, `months` from now: a price that can treble
-    but only fall to nothing averages above its median, and shocks only raise it (33.1)."""
+def swings(good: str, balance: Balance, data: GameData) -> float:
+    """What shocks usually add to a good's price (33.1): the mean of the log price over its
+    trend's middle, as a factor. The mean of the price itself would be higher still, but rare
+    spikes make it: most games never see it."""
     cb = balance.commodity
-    vol = cb.vol.get(good, 0.0)
-    gone = 1.0 - float(dmath.pow(cb.phi, 2 * months / MONTHS))
-    drift = (vol * vol / MONTHS) / (1.0 - commodity.monthly_phi(cb.phi) ** 2) * gone
     top = data.commodities.good(good).top_share if data.commodities is not None else 0.0
-    monthly = raised = 0.0
-    long = 0.0
+    monthly = lasting = raised = 0.0
     for kind, chance in commodity.shock_chances(cb, top):
         s = cb.shocks[kind]
-        lasts, rise = (s.months.lo + s.months.hi) / 2, (s.rise.lo + s.rise.hi) / 2
+        months, rise = (s.months.lo + s.months.hi) / 2, (s.rise.lo + s.rise.hi) / 2
+        full = float(dmath.log(1.0 + rise))
+        fading = ((1.0 + rise) * full - rise) / rise  # the mean of ln(1 + p), p from rise to 0
         monthly += chance
-        long += chance * lasts
-        raised += chance * rise * lasts * FADES
-    cycle = 1.0 + long + monthly * cb.gap_months  # x 1/monthly: months from start to start
-    return float(dmath.exp(drift / 2)) * (1.0 + raised / cycle)
+        lasting += chance * months
+        raised += chance * months * (full + fading)
+    cycle = 1.0 + lasting + monthly * cb.gap_months  # x 1/monthly: months from start to start
+    return float(dmath.exp(raised / cycle))
 
 
 def _cell_level(
@@ -188,7 +186,7 @@ def _cell_level(
 
 def eased(state: GameState, months: int, balance: Balance, data: GameData) -> GameState:
     """The month with commodity prices drifted `months` toward their public long run (33.1), as
-    they do from 2026, with their usual swings: metals toward their ten-year medians, battery
+    they do from 2026, with their usual shocks: metals toward their ten-year medians, battery
     cells down their learning curve. Before then, today's."""
     if data.commodity_history is None:
         return state
@@ -197,7 +195,7 @@ def eased(state: GameState, months: int, balance: Balance, data: GameData) -> Ga
 
     def moved(good: str, index: float, level: float) -> float:
         to = level * float(dmath.pow(index / level, keep))
-        return to * swings(good, months, balance, data)
+        return to * swings(good, balance, data)
 
     rows = []
     for g in state.supply:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from typing import Any
 
@@ -13,8 +14,12 @@ import tst.sim.actions  # noqa: F401
 from tests.helpers import fresh_game
 from tst.loader import LoadedData
 from tst.sim.calendar import ym_to_turn
+from tst.sim.commodities.commodity import Draws, step_commodity
 from tst.sim.errors import SimError
+from tst.sim.facilities.models import GoodMonth
+from tst.sim.rng import RngFactory
 from tst.sim.scaleview.orders import ORDER_KINDS, Order, project, scale_preview
+from tst.sim.scaleview.plants import swings
 from tst.sim.scaleview.preview import (
     Project,
     deepest,
@@ -184,6 +189,23 @@ def test_a_plant_that_queues_for_the_grid_says_so(loaded: LoadedData, world: Gam
         return next(i for i, f in enumerate(p.flows) if f[2] != 0)
 
     assert first(grid) > first(site)
+
+
+@pytest.mark.parametrize("good", ["lithium_carbonate", "cobalt", "battery_cells"])
+def test_usual_shocks_are_what_the_price_walk_gives(loaded: LoadedData, good: str) -> None:
+    """The factor a preview uses is the mean log price of the engine's own walk (33.1)."""
+    b, d = loaded.balance, loaded.game_data
+    assert d.commodities is not None
+    top = d.commodities.good(good).top_share
+    gen = RngFactory(7).stream(0, "commodity")
+    logs = []
+    for _ in range(600):
+        month = GoodMonth(good, 0, index=1.0, base=1.0, change=0.0, allocation=1.0)
+        for turn in range(1, 61):
+            draw = Draws(float(gen.standard_normal()), *(float(u) for u in gen.random(5)))
+            month = step_commodity(month, turn, draw, 1.0, b.commodity.vol[good], top, b.commodity)
+        logs.append(math.log(month.index))
+    assert math.exp(sum(logs) / len(logs)) == pytest.approx(swings(good, b, d), rel=0.05)
 
 
 def _project(**kw: Any) -> Project:

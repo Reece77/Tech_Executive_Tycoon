@@ -1,5 +1,5 @@
-"""M78's targets (docs/formulas.md 72.6, tst.balance.m78, tools/m78_targets.py) on seeds 1-10, and
-in the regular suite the rules the targets are judged by."""
+"""M78's targets (docs/formulas.md 72.6, tst.balance.m78, tools/m78_targets.py) on seeds 1-10,
+weekly (`make weekly-m78`); in the regular suite, the rules the targets are judged by."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def test_a_silent_failure_is_one_without_three_warnings() -> None:
     assert m78.Parent(1, True, None, True, ()).met
 
 
-@pytest.mark.nightly
+@pytest.mark.weekly
 def test_72_6_targets_1_to_3() -> None:
     text = m78.report(m78.run(m78.SEEDS, os.cpu_count() or 1))
     print(text)
