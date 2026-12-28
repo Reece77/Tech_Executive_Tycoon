@@ -121,6 +121,7 @@
     - blitzscale, which never opens a region, now accepts `delay_region` instead of refusing it for 3 points (`sensible.HOME_ONLY`).
 
     Bankruptcies are 2 of 40, and the target reads 26.8 / 25.6 / 26.2 on seeds 1-10 / 11-40 / 1-40 (`main` 26.2 / 25.5 / 25.2). Switching off requests, and chemistry's old span, showed that chemistry had no part in it.
+22. **CI pins `uv` 0.14.0.** `check (shard 1/12)` failed on f714ad37 (job 161844851715) before any test: `setup-uv` had no version, asked GitHub for the latest, and the connection dropped. A failed check is never re-run, so the cause is fixed: every workflow names the version CI was already getting, and none asks.
 
 ### Readings (`python -m tst.balance.m77`, seeds 1-10, steady, 72 months)
 

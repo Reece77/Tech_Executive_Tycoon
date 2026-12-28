@@ -48,6 +48,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v6
         with:
+          version: "0.14.0"  # pinned: "latest" asks GitHub in every job (docs/ci.md)
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 
@@ -110,6 +111,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         if: steps.cached.outputs.cache-hit != 'true'
         with:
+          version: "0.14.0"  # pinned: "latest" asks GitHub in every job (docs/ci.md)
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 
@@ -151,6 +153,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v6
         with:
+          version: "0.14.0"  # pinned: "latest" asks GitHub in every job (docs/ci.md)
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 

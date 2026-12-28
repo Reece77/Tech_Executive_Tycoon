@@ -30,6 +30,10 @@ and `determinism` completes on `main`; the last to finish tags (review 12 ruling
 pull-request run, a fork's run or a run on another commit never counts, so a check made green by
 re-running can't produce a milestone or a release tag.
 
+**`uv` is pinned** (`version:` on every `setup-uv` step; M77). Without a version the action asks
+GitHub's API for the latest release in every job, and one dropped connection turns a required check
+red before a test has run. To upgrade, change the version in every workflow in one pull request.
+
 ## The shards
 
 - **Backend:** `tests/conftest.py`'s `--shard K/N` sorts the collected tests (after the `-m`
