@@ -190,6 +190,15 @@ def calm_board(state: GameState) -> GameState:
     return state
 
 
+def no_removal(state: GameState) -> GameState:
+    """The board keeps its confidence but never votes: no month below the removal line counts.
+    For a run that plays a bad CEO on purpose and measures something else."""
+    for seat in state.board(PLAYER):
+        if seat.months_below:
+            state = with_seat(state, replace(seat, months_below=0))
+    return state
+
+
 def finish(
     path: Path,
     data: LoadedData,

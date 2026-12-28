@@ -22,6 +22,7 @@ from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 
+from tst.balance import fixtures
 from tst.balance.game import PLAYER, Game, start_game
 from tst.balance.strategies import STRATEGIES, steady
 from tst.loader import LoadedData, load_all
@@ -245,6 +246,9 @@ def target_3_run(job: tuple[bool, int]) -> GuidanceRun:
             )
         steady(game)
         game.turn()
+        # three years of missed guidance on purpose: the target reads the misses and the price,
+        # so the board never gets to vote the founder out (M77, 71)
+        game.state = fixtures.no_removal(game.state)
     reported = [
         g
         for g in game.state.guidance
