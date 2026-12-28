@@ -77,6 +77,18 @@
 12. **Moving an area to another person keeps its terms**, including the money limit unless a new one is given.
 13. **Succession target:** a deputy who leaves in the same month as the owner has nobody to step up. The script counts those apart; target 1 still holds them to Needs you.
 
+14. **Someone who left may no longer be loaded.** Their name then comes from `departures`, or is "a former employee". The 2069 timing save found this: the key-people warning could not be written and the month did not play. An owner fired between months shows as the deputy who steps up, or as a vacant area, at once.
+15. **Three earlier targets miss on the branch's seeds 1–10** (nightly 52188893933; `main`'s nightly 52181302483 passes them). M76 changes which events come up, so ten-seed readings move. Both sides were read on seeds 11–40 (CLAUDE.md §9 rule 4), `main` at 91633c5f:
+
+    | Target | Band | M76, 1–10 | M76, 11–40 | `main`, 11–40 | Ruling |
+    |---|---|---|---|---|---|
+    | M11.T2, research pays | ≥ 1.10x | 1.046x | 1.148x | 1.129x | seed luck |
+    | M13b.T3, good executives pitch better | ≥ +10 points | +1.7 | +32.1 | +22.5 | seed luck |
+    | M14b target 4, bold runs with a rivalry | 5–9 of 10 | 10 | 29 of 30 | 29 of 30 | over the band on `main` too (rule 3) |
+
+    `main` meets all three on seeds 1–10, so this is a judgement, as M73's on M34 target 4 was: over 30 seeds the branch is no worse on any of them. No band, bound or known-miss row changed. The nightly will stay red on these three until the next balance milestone takes them.
+16. **One end-to-end test fixed (rule 5):** `m14.spec.ts` (d) left the page right after answering the takeover offer, which cancelled the request on a slow runner. It now waits for the answer to be saved.
+
 ## Targets (§70.6), printed
 
 `tst.balance.m76`: seeds 1–10, 15 years of Holidays from a practice save, Critical only, nobody touching the areas left without an owner; one arm with no deputies, one agreeing to every proposed deputy.
@@ -86,11 +98,14 @@
 | Nothing dies silently: areas without an owner that reached Needs you the same month | 318 of 341 | **341 of 341** | met (decision 7) |
 | Stops matter: share for a health rule or a decision (at least 80%) | 98% of 1,681 | **98%**; 95% leaving approvals out | met |
 | Succession works: longest an area with an agreed deputy had no owner (at most 1 month) | 133 months, one case | **0 months**, 51 areas handed over; owner and deputy left together twice | met (decision 13) |
-| Turn time under 1,000 ms | | `check (timing)` | see the pull request's `check` |
+| Turn time under 1,000 ms | | `check (timing)` | met: `check (timing)` passed on a9425aad, with both late saves |
 
 **Card 13 re-played** (`frontend/e2e/playtest/m76-replay.spec.ts`): 15 years through the interface, 40 stops from Feb 2010 to Apr 2025; staff 43 at the first stop, 34 at the last. At every stop What next named every area without an owner. The only server errors were the first follow-up's.
 
 ## Follow-ups
+
+- **Next balance milestone:** the three targets in decision 15. M14b target 4 reads 97% of bold runs on seeds 11–40 on both sides, over its 50–90% band.
+- **`m65.spec.ts` (a) failed on `main`** after M75's merge (e2e 52206870446): the system card's button was replaced while being clicked (`helpers.ts:44`). Not touched here.
 
 - **The Organisation screen fails in long games (also on `main`; not M76's, CLAUDE.md §9 rule 3).** `pitch_out` (`tst/api/scaleup_views.py:187`) looks up the executive who made a pitch. People who left are no longer loaded once nothing names them (`tst/db/state_io.py:451`), but their pitches are, so `GET /scaleup` and answering a pitch return 500. The save itself is unharmed. For the next fix milestone; `tst.db.repository.person_names` already reads such names.
 
