@@ -7,7 +7,7 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from tst.sim.scale import ATTR_MAX
+from tst.sim.scale import ATTR_MAX, EXACT_HALF_WIDTH
 
 # Skill families: skills.yaml's groups, as M63's mentoring reads them (68.4).
 FAMILIES: Final = ("technical", "business", "leadership")
@@ -77,6 +77,10 @@ class ReportBalance(_Frozen):
     solid: float  # for "a solid hire"
     early: float = Field(ge=0, le=1)  # below this confidence, "an early look"
     content_loyalty: float = Field(ge=1, le=ATTR_MAX)  # displayed loyalty: "happy where they are"
+    # M75: the smallest half-widths a report is read with; at least §4's exact threshold, so no
+    # setting can make a report exact
+    min_hw_pa: float = Field(ge=EXACT_HALF_WIDTH)  # potential points
+    min_hw_skill: float = Field(ge=EXACT_HALF_WIDTH)  # skill points
 
     @model_validator(mode="after")
     def _check(self) -> ReportBalance:

@@ -87,8 +87,8 @@ def _report_out(
         and sc.content_where_they_are(state, company_id, person, balance)
     ):
         line += HAPPY
-    ranges = {k: sc.report_range(person, report, k) for k in data.game_data.skill_keys}
-    lo, hi = sc.report_range(person, report, PA_KEY)
+    ranges = {k: sc.report_range(person, report, k, balance) for k in data.game_data.skill_keys}
+    lo, hi = sc.report_range(person, report, PA_KEY, balance)
     return ScoutReportOut(
         scout_id=scout.id,
         scout_name=person_name(scout),

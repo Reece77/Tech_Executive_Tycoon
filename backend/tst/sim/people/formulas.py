@@ -16,15 +16,12 @@ from simcore.kernel.money import BP_DENOMINATOR, Cents
 from tst.sim.data_models import GrowthBalance, PeopleBalance, RevealBalance, band_value
 from tst.sim.scale import (
     ABILITY_PER_ATTR,
+    EXACT_HALF_WIDTH,
     PRIMARY_WEIGHT,
     PROFESSIONALISM_DIVISOR,
     SALARY_LEVEL_DIVISOR,
     SECONDARY_WEIGHT,
 )
-
-# Below half an attribute point the range collapses to the rounded true value (section 4).
-EXACT_HALF_WIDTH: Final = 0.5  # tunable-exempt: rounding threshold in the reveal rule
-
 
 # --- Section 1: current ability -------------------------------------------------------------
 
