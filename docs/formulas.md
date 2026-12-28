@@ -4938,7 +4938,15 @@ Reece (playtest 8, 2026-12): capital-heavy industries must tell the player the s
 - **Public inputs only:** today's prices, the company's own product as displayed, rivals' published quality, brand and prices, the market's size and its growth over the last year, and data anyone can read. No seeded future (growth draws, auctions to come, a drug trial's true odds) and no true attribute.
 - **Break-even scale** `N* = fixed / margin`: fixed = the order's monthly running costs (sites, homes, staff, platform fee); margin a unit = price - variable cost (hosting, wholesale, inputs, energy).
 - **Market businesses** (telecom, banking) are projected month by month over `preview.horizon_months` with 11.6-11.7's own formulas, no demand noise, rivals as they are now; the market grows at last year's rate, brand moves toward its target (11.10) at today's marketing. It is the engine's own month (`scaleview/market.py`) on a copy with one category, played with and without the order; the difference is the order's. A company with no such line yet is given one as good as the average on sale, with brand `preview.new_line_brand` and `preview.new_line_marketing_cents` a month, and the preview says so. "Time" is the first month from which the business pays its running costs for good. A **bank** is judged on what it earns (fees less hosting plus the bank's profit), while its cash is the parent's: the fee, the capital its growth asks for and the hosting, less December's dividends.
-- **Capacity businesses** (plants) break even at the use `u* = fixed / (capacity x margin a unit)`, sell at today's price, and are full `preview.ramp_months` after they go live: time = build months + that. A plant above 100% loses money at today's prices.
+  - **A charter** is decided in 64.1's months. Until then the line ages as it does today, with a brand nobody markets fading, and only then does the bank open. Its fee is spread over ten years in the scale.
+  - **A spectrum bid** pays nothing until its auction's month, and counts the towers that cover the area it wins.
+- **Capacity businesses** (plants) break even at the use `u* = fixed / (capacity x margin a unit)` and are full `preview.ramp_months` after they go live: time = build months + that. A plant above 100% loses money at any use.
+  - **Fixed costs** count the people the site needs, at the market's pay (22.2).
+  - **Prices** are read two years after the plant opens. Material prices drift from today's to their public ten-year medians. A chip's price follows its node's public yearly change, with the nodes to come. Everything else keeps today's price.
+  - **Overruns:** a build costs and takes its published range's average more than quoted; what this one will do is not known, and the preview says so.
+  - **The grid:** a plant, fab or data centre big enough to queue (46.3) waits its region's queue, and the preview names the months. Power on the company's own site skips it.
+- **Space:** a launch vehicle is sold by salespeople, counted in its fixed costs. A constellation's satellites are replaced at the end of their lives: that is a cost a month in the scale and paid when due in the cash.
+- **Drug programmes:** the cash is every stage of a programme that succeeds, the scale the peak sales that repay it over `pharma.demand.horizon_years`. No trial's odds are read beyond the published success rates.
 
 ### 72.3 MVNOs: renting a network
 
@@ -4968,6 +4976,9 @@ Reece (playtest 8, 2026-12): capital-heavy industries must tell the player the s
 ### 72.6 Balance targets (printed; `tst/balance/m78.py`)
 
 1. **Previews are honest:** for each capital-heavy order on seeds 1-10, the preview's break-even scale and its cash needed are within 25% of what a sensible script needed.
+   - The script places the order in the engine from January 2026, when the seeds' worlds begin to differ, and the same company is played beside it without the order. The difference between their books, before interest, tax and inbox events, is the order's.
+   - **Cash needed** is the deepest that difference goes; **scale needed** is the last year's fixed costs over what each unit then left.
+   - An order is judged on the **median of the ten seeds**, and every seed is printed: input prices are drawn, so one seed's price of lithium can't be foreseen from public numbers. Where both say it can never pay at the size ordered, they agree.
 2. **Small ways in work:** an MVNO started in 2015 with $30M is cash-positive by 2020 on at least 6 of 10 seeds.
 3. **No silent failure:** in the scripted runs no parent fails while a unit it owns is profitable without three runway warnings.
 4. **Every earlier guard holds.**

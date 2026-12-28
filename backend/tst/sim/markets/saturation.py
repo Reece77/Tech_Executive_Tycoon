@@ -123,6 +123,25 @@ def segment_value(data: GameData, category: str, segment: str, region: str, home
     return monthly * index * MONTHS
 
 
+# home region -> the rules last worked out and their values: they read nothing else, and the rules
+# are held with them, so an id is never reused (M78: a preview plays 180 months on one set)
+_VALUES: dict[str, tuple[GameData, dict[tuple[str, str, str], float]]] = {}
+
+
+def _values(data: GameData, home: str) -> dict[tuple[str, str, str], float]:
+    kept = _VALUES.get(home)
+    if kept is not None and kept[0] is data:
+        return kept[1]
+    out = {
+        (cat.key, m.segment, r.key): segment_value(data, cat.key, m.segment, r.key, home)
+        for cat in data.categories
+        for m in cat.markets
+        for r in data.regions
+    }
+    _VALUES[home] = (data, out)
+    return out
+
+
 def value_per_customer(
     state: GameState, data: GameData, home: str
 ) -> dict[tuple[str, str, str], float]:
@@ -130,12 +149,7 @@ def value_per_customer(
     with the value and checked, M43r: a reused id never answers for other rules)."""
 
     def compute() -> dict[tuple[str, str, str], float]:
-        return {
-            (cat.key, m.segment, r.key): segment_value(data, cat.key, m.segment, r.key, home)
-            for cat in data.categories
-            for m in cat.markets
-            for r in data.regions
-        }
+        return _values(data, home)
 
     kept: tuple[GameData, dict[tuple[str, str, str], float]] = derived(
         state, ("market_value_per_customer", id(data), home), lambda: (data, compute())
