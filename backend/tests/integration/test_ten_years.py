@@ -51,6 +51,8 @@ QUERY_SAMPLES: dict[str, dict[str, str | int]] = {
         "region": "north_america",
         "years": 10,
     },
+    # M77: "{person_id}" is filled from the save's ids, as a path's is
+    "/api/saves/{save_id}/org/chemistry/move": {"person_id": "{person_id}"},
 }
 
 
@@ -140,7 +142,10 @@ def _route_urls(api: Api) -> list[str]:
             assert path in QUERY_SAMPLES, f"{path} needs a sample in QUERY_SAMPLES"
             sample = QUERY_SAMPLES[path]
             assert sorted(sample) == required, (path, required)
-            query = "?" + "&".join(f"{k}={v}" for k, v in sample.items())
+            filled = {k: ids[k] if v == f"{{{k}}}" else v for k, v in sample.items()}
+            if None in filled.values():
+                continue
+            query = "?" + "&".join(f"{k}={v}" for k, v in filled.items())
         names = re.findall(r"\{(\w+)\}", path)
         values = {**ids, "person_id": former} if path.endswith("/former") else ids
         if any(values.get(n) is None for n in names):
