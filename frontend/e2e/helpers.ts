@@ -119,15 +119,17 @@ export async function clickContinue(page: Page): Promise<Response> {
     return !(body.code === 'save_busy' && body.retryable === true);
   });
   await page.getByTestId('continue').click();
+  // Asked or played, whichever comes first. Look, never wait: a locator.waitFor that lost this race
+  // ran on for up to 30 s behind the flow, and when a card opened then, it and the flow's next
+  // action each ran closeCards' handler on that one card; the second click never landed (M75).
   const lapse = page.getByTestId('lapse-continue');
-  const first = await Promise.race([
-    played.then(() => 'played' as const),
-    lapse.waitFor({ state: 'visible' }).then(
-      () => 'asked' as const,
-      () => 'played' as const,
-    ),
-  ]);
-  if (first === 'asked') await lapse.click();
+  let settled = false;
+  const settle = () => {
+    settled = true;
+  };
+  played.then(settle, settle); // a failure is thrown by the caller's await of `played`
+  await expect.poll(async () => settled || (await lapse.isVisible()), { timeout: 0 }).toBe(true);
+  if (!settled) await lapse.click();
   return played;
 }
 
