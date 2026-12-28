@@ -85,9 +85,9 @@
 9. **An insurer can pay a dividend but not sell a stake.** It pays up its own funds above M54's solvency requirement. M54 has no outside holders for one, and it is sold with its line in a product deal; the panel says so.
 10. **`saturation.value_per_customer` keeps its table between months** on the same rules. It reads the rules alone. A preview plays 180 months, and this halves its time (about one second each); results are identical.
 
-### Readings (weekly 52211241066, `weekly-m78`, seeds 1-10, 65 minutes)
+### Readings (weekly 52240223780, `weekly-m78`, seeds 1-10, 110 minutes)
 
-These were measured before M76 merged. Weekly run 52240223780 measures them again on the merged engine (81c1eef7); its readings are in pull request 165.
+Measured on the engine with M76 merged (81c1eef7). Before M76 (weekly 52211241066) one median differed (the launch vehicle's scale, 0.81), and some single seeds moved slightly.
 
 | Target | Band | Reading | Met |
 | --- | --- | --- | --- |
@@ -102,10 +102,10 @@ These were measured before M76 merged. Weekly run 52240223780 measures them agai
 | 1 spectrum: preview over what it needed | 0.75-1.25 (median) | scale 0.98, cash 1.22 | yes |
 | 1 partner_bank: preview over what it needed | 0.75-1.25 (median) | scale 1.00, cash 1.15 | yes |
 | 1 charter: preview over what it needed | 0.75-1.25 (median) | scale 1.24, cash 0.98 | yes |
-| 1 launch_vehicle: preview over what it needed | 0.75-1.25 (median) | scale 0.81, cash 0.99 | yes |
+| 1 launch_vehicle: preview over what it needed | 0.75-1.25 (median) | scale 0.80, cash 0.99 | yes |
 | 1 constellation: preview over what it needed | 0.75-1.25 (median) | scale 0.87, cash 1.00 | yes |
 | 1 programme: preview over what it needed | 0.75-1.25 (median) | scale 1.00, cash 1.00 | yes |
-| 2 an MVNO from $30M in 2015 is cash-positive by 2020 | >= 6 of 10 | 10 (2019 added $280.9M to $296.1M; least cash $19.2M) | yes |
+| 2 an MVNO from $30M in 2015 is cash-positive by 2020 | >= 6 of 10 | 10 (2019 added $279.3M to $295.6M; least cash $22.1M) | yes |
 | 3 parents failing beside a profitable unit without three warnings | none | 0 (10 of 10 failed taking no option; 10 of those survived taking them) | yes |
 
 Target 1's single seeds (said / needed). The refinery, cell plant and charter miss the band on about half of the seeds, and the bank charter's median is close to its edge: metal prices and a young bank's growth are drawn, and no public number foresees them. "never/pays" means one of the two said it can't pay at the size ordered.
@@ -118,12 +118,12 @@ Target 1's single seeds (said / needed). The refinery, cell plant and charter mi
 | cell_plant | 0.73 1.07 0.44 1.69 never/pays 0.57 1.06 0.51 0.88 0.97 | 0.88 0.94 0.95 0.91 0.72 0.92 0.90 1.08 1.03 0.93 |
 | mvno | 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.98 | 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 |
 | city | 0.97 0.97 0.97 0.98 0.97 0.97 0.97 0.97 0.97 0.98 | 0.99 1.00 0.99 1.00 0.99 0.99 1.00 1.00 1.00 1.00 |
-| towers | 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.97 0.98 0.97 | 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 |
-| fibre | 0.88 0.92 0.88 0.93 0.88 0.88 0.88 0.88 0.88 0.92 | 0.99 0.99 0.99 0.99 0.99 0.99 0.99 1.00 0.99 0.99 |
-| spectrum | 0.98 0.98 0.97 0.98 0.98 0.98 0.98 0.98 0.98 0.97 | 1.06 1.17 1.07 1.04 1.38 1.30 1.28 1.47 1.07 1.31 |
-| partner_bank | 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 | 1.24 1.15 1.19 0.98 1.13 1.25 1.15 1.20 1.12 1.08 |
-| charter | 1.33 0.90 0.52 1.29 1.13 0.63 1.19 1.36 1.36 1.69 | 1.14 0.97 0.66 0.91 0.88 0.74 0.99 1.03 0.98 1.27 |
-| launch_vehicle | 0.85 0.81 0.72 0.90 1.02 0.74 0.78 0.88 0.76 0.81 | 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 |
+| towers | 0.97 0.98 0.98 0.98 0.98 0.98 0.98 0.97 0.98 0.97 | 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 |
+| fibre | 0.88 0.92 0.88 0.93 0.88 0.88 0.88 0.90 0.88 0.92 | 0.99 0.99 0.99 0.99 0.99 0.99 0.99 1.00 0.99 0.99 |
+| spectrum | 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.97 | 1.06 1.17 1.07 1.04 1.38 1.30 1.28 1.47 1.07 1.31 |
+| partner_bank | 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 | 1.24 1.15 1.19 0.97 1.13 1.25 1.15 1.20 1.12 1.08 |
+| charter | 1.33 0.91 0.52 1.29 1.14 0.63 1.19 1.36 1.36 1.69 | 1.14 0.97 0.66 0.91 0.88 0.74 1.00 1.04 0.99 1.28 |
+| launch_vehicle | 0.85 0.82 0.73 0.91 0.79 0.75 0.78 0.90 0.76 0.81 | 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 |
 | constellation | 0.80 0.85 0.87 0.86 0.95 0.78 0.79 0.87 0.89 0.89 | 1.03 1.00 1.00 1.00 1.01 0.97 0.99 1.00 1.01 1.00 |
 | programme | 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 | 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 |
 
