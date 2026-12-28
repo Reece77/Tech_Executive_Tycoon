@@ -185,6 +185,10 @@ function RegionTable({ t }: { t: Telecom }) {
               {Object.entries(c.row.original.coverage_by_generation)
                 .map(([g, v]) => ` · ${generationLabel(t, g)} ${formatPercent(v, 0)}`)
                 .join('')}
+              {t.mvnos
+                .filter((x) => x.host && x.region === c.row.original.region)
+                .map((x) => ` · ${formatPercent(x.coverage, 0)} on ${x.host}'s network`)
+                .join('')}
             </span>
           ),
         }),

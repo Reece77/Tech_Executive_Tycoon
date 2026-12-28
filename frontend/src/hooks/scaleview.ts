@@ -15,8 +15,9 @@ export type OwnedUnit = Schemas['OwnedUnitOut'];
 const path = (saveId: string) => ({ params: { path: { save_id: saveId } } });
 const PREVIEW_DEBOUNCE_MS = 250;
 
-/** The preview of the order as the form has it; `null` while the form is not complete. */
-export function useScalePreview(saveId: string, order: ScaleOrder | null) {
+/** The preview of the order as the form has it; `null` while the form is not complete. Asked for
+ * only once `seen`: a screen may hold several, and each plays years of a market. */
+export function useScalePreview(saveId: string, order: ScaleOrder | null, seen: boolean) {
   const [asked] = useDebouncedValue(order ? JSON.stringify(order) : null, PREVIEW_DEBOUNCE_MS);
   const query = useQuery({
     queryKey: ['saves', saveId, 'scale-preview', asked],
@@ -27,7 +28,7 @@ export function useScalePreview(saveId: string, order: ScaleOrder | null) {
           body: JSON.parse(asked ?? '{}') as Schemas['ScalePreviewIn'],
         }),
       ),
-    enabled: saveId !== '' && asked !== null,
+    enabled: saveId !== '' && asked !== null && seen,
     retry: false,
   });
   return { ...query, settled: asked === (order ? JSON.stringify(order) : null) };

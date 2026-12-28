@@ -51,6 +51,14 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M78 honest scale (v8 round 4, lane C; `docs/tasks/M78-honest-scale.md`; migration `0077_m78`; formulas §72, §62.1 and §62.6 replaced where §72.1 says).
+  - **The scale before the first dollar:** every capital-heavy order screen shows what breaks even, how long it takes, the cash it needs with its losses, how that compares with the company's cash and credit, and a plain verdict. It covers spectrum, towers, fibre, cables, charters, fabs, plants, data centres, launch vehicles, constellations and drug programmes, from public numbers only.
+  - **Smaller ways in:** sell mobile on another operator's network (an MVNO), build a network in one city, or start with a partner bank, which the Bank screen now shows before a charter.
+  - **No silent failure:** a company running out of cash beside a bank, insurer or subsidiary that makes money is warned at 6, 3 and 1 months. It can bring up a dividend, sell a stake, borrow against the unit or sell it, with the regulator's approval shown.
+  - **Fixed: a partial network won almost nobody.** Coverage multiplied a line's appeal, which is cubed, so $553M of network won 70 customers. Coverage is now the share of buyers a line can serve, and capacity counts the spectrum where the sites stand.
+  - **For M76's merge:** `tst/sim/alerts.py` gains one alert kind, `runway`, and its reader `_runway`; nothing else in that file changed.
+  - **Tests changed:** three assertions in `test_m53_telecom.py` read §62's old form. Capacity no longer takes the licensed share, and a line with no spectrum has a reach of 0 where it had an appeal of 0.
+  - Fixtures: see the close-out below.
 - M73 v8 balance pass two (v8, lane A; `docs/tasks/M73-v8-balance-pass-two.md`; no migration; formulas §15.4, §18.4, §18.10, §20.2, §21.3, §37.2, §44.3, §44.11, §64.6, §69.3). Tuning only: no band or bound widened.
   - **Tuned:** private rounds C and D open at $12M and $18M of ARR, before the IPO floor; rival startups raise less in a funding slump; a strong angel-backed founder brings more cash; weak scouts misjudge more; missing support staff cost 18% of output (15%); research runs at 0.27 (0.3); an own OS's thin catalogue costs phones 5 points (25); currency jumps come at 1% a month (0.4%); empty categories draw founders faster and startup names no longer run out; delegated firms market at 8% and expand every 60 months; Survive the bust starts leaner.
   - **Known misses:** 14 of 26 closed, 12 carried at current readings.

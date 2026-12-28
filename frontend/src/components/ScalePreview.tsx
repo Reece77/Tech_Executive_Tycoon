@@ -1,6 +1,8 @@
 // The scale preview (M78, formulas.md 72.2): before a capital-heavy order, what breaks even, how
 // long it takes, the cash it needs in all and how that compares with yours, with a plain verdict
 // and the smaller ways in. One panel for every order screen; the figures are the API's.
+import { useInViewport } from '@mantine/hooks';
+import { useState } from 'react';
 import { formatMoneyShort, formatMonths } from '../lib/format';
 import { useScalePreview, type ScaleOrder, type ScalePreview } from '../hooks/scaleview';
 import { Term } from './Term';
@@ -41,7 +43,10 @@ export function ScalePreviewPanel({
   order: ScaleOrder | null;
   testId?: string;
 }) {
-  const q = useScalePreview(saveId, order);
+  const { ref, inViewport } = useInViewport();
+  const [seen, setSeen] = useState(false);
+  if (inViewport && !seen) setSeen(true);
+  const q = useScalePreview(saveId, order, seen);
   if (order === null) return null;
   if (q.error)
     return (
@@ -52,7 +57,7 @@ export function ScalePreviewPanel({
   const v = q.data;
   if (!v)
     return (
-      <p className="tst-muted" aria-busy="true">
+      <p className="tst-muted" aria-busy="true" ref={ref} data-testid={`${testId}-wait`}>
         Working out the scale this needs…
       </p>
     );
