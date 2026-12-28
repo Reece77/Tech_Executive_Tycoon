@@ -52,8 +52,8 @@ def owner_kind(
     state: GameState, company_id: int, area: str, person_id: int, b: Balance
 ) -> OwnerKind | None:
     """How this person may own the area, or None (40.1). The founder never may."""
-    person = state.person(person_id)
-    if person.is_founder or not _active(state, person_id, company_id):
+    # employment first: a person who left long ago is no longer in the state (M76's vacancies)
+    if not _active(state, person_id, company_id) or state.person(person_id).is_founder:
         return None
     if not automatable_in(state, company_id, area, b):
         return None

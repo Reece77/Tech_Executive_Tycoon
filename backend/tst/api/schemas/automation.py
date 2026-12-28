@@ -58,6 +58,18 @@ class RoleChoiceOut(BaseModel):
     label: str
 
 
+class DeputyOut(BaseModel):
+    """M76 (70.1): who takes the area over when its owner leaves, once the player agrees."""
+
+    person_id: int
+    name: str
+    role: str
+    fit: str
+    status: Literal["named", "proposed"] = Field(
+        description="proposed: the owner's suggestion, not in force until you agree"
+    )
+
+
 class AreaOut(BaseModel):
     area: str
     label: str
@@ -81,6 +93,14 @@ class AreaOut(BaseModel):
     budget_cents: int = Field(0, description="M27b: the area's yearly budget (0: off)")
     budgeted: bool = Field(False, description="M27b: the area spends only within a budget")
     guardrails: list[GuardrailOut] = Field(default_factory=list)
+    deputy: DeputyOut | None = None
+    vacant: str | None = Field(None, description="M76: nobody runs it: who left, and when")
+    stalled: str | None = Field(None, description="M76: it has an owner but does nothing: why")
+    owner_morale: float | None = Field(None, description="M76: as on the People screen")
+    owner_morale_change: int | None = Field(
+        None, description="M76: points over the last three months"
+    )
+    at_risk: bool = Field(False, description="M76: the owner may leave (morale, a rival's offer)")
 
 
 class AutomationOut(BaseModel):
@@ -94,6 +114,7 @@ class AutomationOut(BaseModel):
     headcount_targets: list[HeadcountTargetOut] = Field(default_factory=list)
     units: list[UnitChoiceOut] = Field(default_factory=list)
     roles: list[RoleChoiceOut] = Field(default_factory=list, description="Roles a target may name")
+    deputies_proposed: int = Field(0, description="M76: proposals waiting, in the whole group")
 
 
 class AssignmentOut(BaseModel):
@@ -116,6 +137,12 @@ class AreaOwnerIn(BaseModel):
     limit_cents: int | None = Field(None, ge=0)
     priority: int | None = Field(None, ge=0)
     company_id: int | None = Field(None, description="M27b: a subsidiary; null: your company")
+
+
+class DeputyIn(BaseModel):
+    area: str
+    person_id: int | None = Field(description="null: clear the deputy, or decline the proposal")
+    company_id: int | None = None
 
 
 class AreaIn(BaseModel):
@@ -190,6 +217,10 @@ class DigestOut(BaseModel):
     areas: list[DigestAreaOut]
     attention: list[str]
     quarter_reports: bool
+    unowned: list[str] = Field(
+        default_factory=list, description="M76: a line for each area that ran with no owner"
+    )
+    leaving: list[str] = Field(default_factory=list, description="M76: who gave notice")
     inbox_item_id: int | None = None
     items: list[int] = Field(
         default_factory=list, description="Inbox items the automated areas produced this month"

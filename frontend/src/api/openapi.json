@@ -23876,6 +23876,180 @@
         }
       }
     },
+    "/api/saves/{save_id}/automation/deputy": {
+      "post": {
+        "tags": [
+          "automation"
+        ],
+        "summary": "Set Deputy",
+        "description": "M76 (70.1): name an area's deputy, agree to the owner's proposal, or clear it. Free.",
+        "operationId": "setDeputy",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeputyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/automation/deputies/accept": {
+      "post": {
+        "tags": [
+          "automation"
+        ],
+        "summary": "Accept Deputies",
+        "description": "M76 (70.1): agree to every deputy the owners have proposed. Free.",
+        "operationId": "acceptDeputies",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The company to show after",
+              "title": "Company Id"
+            },
+            "description": "The company to show after"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/automation/headcount": {
       "post": {
         "tags": [
@@ -38184,6 +38358,70 @@
             },
             "type": "array",
             "title": "Guardrails"
+          },
+          "deputy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeputyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vacant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vacant",
+            "description": "M76: nobody runs it: who left, and when"
+          },
+          "stalled": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stalled",
+            "description": "M76: it has an owner but does nothing: why"
+          },
+          "owner_morale": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Morale",
+            "description": "M76: as on the People screen"
+          },
+          "owner_morale_change": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Morale Change",
+            "description": "M76: points over the last three months"
+          },
+          "at_risk": {
+            "type": "boolean",
+            "title": "At Risk",
+            "description": "M76: the owner may leave (morale, a rival's offer)",
+            "default": false
           }
         },
         "type": "object",
@@ -38896,6 +39134,12 @@
             "type": "array",
             "title": "Roles",
             "description": "Roles a target may name"
+          },
+          "deputies_proposed": {
+            "type": "integer",
+            "title": "Deputies Proposed",
+            "description": "M76: proposals waiting, in the whole group",
+            "default": 0
           }
         },
         "type": "object",
@@ -46805,6 +47049,82 @@
         ],
         "title": "DepotOut"
       },
+      "DeputyIn": {
+        "properties": {
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Id",
+            "description": "null: clear the deputy, or decline the proposal"
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area",
+          "person_id"
+        ],
+        "title": "DeputyIn"
+      },
+      "DeputyOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "fit": {
+            "type": "string",
+            "title": "Fit"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "named",
+              "proposed"
+            ],
+            "title": "Status",
+            "description": "proposed: the owner's suggestion, not in force until you agree"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "role",
+          "fit",
+          "status"
+        ],
+        "title": "DeputyOut",
+        "description": "M76 (70.1): who takes the area over when its owner leaves, once the player agrees."
+      },
       "DesignIn": {
         "properties": {
           "product_id": {
@@ -47523,6 +47843,22 @@
           "quarter_reports": {
             "type": "boolean",
             "title": "Quarter Reports"
+          },
+          "unowned": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unowned",
+            "description": "M76: a line for each area that ran with no owner"
+          },
+          "leaving": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Leaving",
+            "description": "M76: who gave notice"
           },
           "inbox_item_id": {
             "anyOf": [

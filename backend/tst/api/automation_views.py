@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import replace
+
 from simcore.kernel.money import Cents
 
 from tst.api.schemas.automation import (
@@ -12,6 +15,7 @@ from tst.api.schemas.automation import (
     AutomationOut,
     CandidateOut,
     CompanyChoiceOut,
+    DeputyOut,
     DigestAreaOut,
     DigestOut,
     GuardrailOut,
@@ -22,7 +26,8 @@ from tst.api.schemas.automation import (
     UnitChoiceOut,
 )
 from tst.loader import LoadedData
-from tst.sim.automation import chain, digest, owners
+from tst.sim.automation import chain, digest, owners, succession
+from tst.sim.automation.models import AreaOwner
 from tst.sim.automation.plan import automate_everything, energy_left
 from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance
@@ -53,6 +58,7 @@ SCREEN: dict[str, str] = {
     "corp_dev": "competitors",
 }
 BUDGETED = frozenset({"exploration", "government", "corp_dev"})  # M27b: spend within a budget
+TREND_MONTHS = 3  # tunable-exempt: an owner's morale is compared with three months before
 RECENT = 5  # tunable-exempt: the record's latest lines
 
 
@@ -79,14 +85,44 @@ def _candidate(
     )
 
 
+def _deputy(state: GameState, company: int, area: str, data: LoadedData) -> DeputyOut | None:
+    d = state.succession.deputy(company, area)
+    if d is None or d.status == "declined":
+        return None
+    o = _running(state, company, area, data.balance)
+    if o is not None and o.person_id == d.person_id:
+        return None  # already stepping up
+    kind = owners.owner_kind(state, company, area, d.person_id, data.balance)
+    if kind is None:  # they can no longer do it: the owner proposes someone at month end
+        return None
+    c = _candidate(state, area, d.person_id, kind, data, company)
+    return DeputyOut(person_id=c.person_id, name=c.name, role=c.role, fit=c.fit, status=d.status)
+
+
+def _running(state: GameState, company: int, area: str, b: Balance) -> AreaOwner | None:
+    """Who runs the area: its owner, or if they left since month end (fired, say; they may no
+    longer be loaded) the deputy who steps up, or nobody."""
+    o = state.area_owner(company, area)
+    if o is None or owners.valid_owner(state, o, b):
+        return o
+    deputy = succession.ready_deputy(state, o, b)
+    return None if deputy is None else replace(o, person_id=deputy.person_id)
+
+
+def owner_ids(state: GameState) -> list[int]:
+    return sorted({o.person_id for o in state.area_owners})
+
+
 def automation_out(
     state: GameState,
     cash: Cents,
     data: LoadedData,
     stop_for_approvals: bool,
     company_id: int | None = None,
+    morale_before: Mapping[int, float] | None = None,
 ) -> AutomationOut:
-    """The Automation screen for the player's company or (M27b) one of its subsidiaries."""
+    """The Automation screen for the player's company or (M27b) one of its subsidiaries.
+    `morale_before` (M76, 70.4): each owner's morale TREND_MONTHS ago."""
     from tst.sim.automation import scope
 
     b = data.balance
@@ -100,12 +136,15 @@ def automation_out(
     pending = {p.id for p in state.pending_proposals(player)} | {
         p.id for p in state.pending_pitches(player)
     }
+    vacant = {v.area: v for v in succession.vacancies(state, b) if v.company_id == company}
+    stalls = {x.area: x for x in state.succession.stalls if x.company_id == company}
+    risky = {r.person_id for r in succession.at_risk(state, b)}
     areas = []
     for key in owners.area_keys(b):
         a = owners.area_def(b, key)
         if not owners.automatable_in(state, company, key, b):
             continue
-        o = state.area_owner(company, key)
+        o = _running(state, company, key, b)
         people = owners.eligible_people(state, company, key, b)
         mine = [d for d in month if d.area == key]
         owner = None
@@ -115,6 +154,9 @@ def automation_out(
         reason = (
             None if o is not None else owners.cant_automate(state, company, key, b, data.game_data)
         )
+        morale = state.person_state(o.person_id).morale if o is not None else None
+        was = (morale_before or {}).get(o.person_id) if o is not None else None
+        gone, stall = vacant.get(key), stalls.get(key)
         areas.append(
             AreaOut(
                 area=key,
@@ -150,6 +192,14 @@ def automation_out(
                     )
                     for g, v in a.guardrails.items()
                 ],
+                deputy=_deputy(state, company, key, data) if o is not None else None,
+                vacant=f"{gone.name} left in {format_turn(gone.since_turn)}" if gone else None,
+                stalled=succession.WHY[stall.reason] if stall and o is not None else None,
+                owner_morale=morale,
+                owner_morale_change=(
+                    round(morale) - round(was) if morale is not None and was is not None else None
+                ),
+                at_risk=o is not None and o.person_id in risky,
             )
         )
     return AutomationOut(
@@ -170,6 +220,7 @@ def automation_out(
             for r in data.game_data.roles
             if r.key != "founder" and r.founder_fit
         ],
+        deputies_proposed=len(succession.proposals(state, b)),
     )
 
 
@@ -273,6 +324,8 @@ def digest_out(
         ],
         attention=list(d.attention),
         quarter_reports=d.quarter_reports,
+        unowned=list(d.unowned),
+        leaving=list(d.leaving),
         inbox_item_id=item_id,
         items=items,
     )

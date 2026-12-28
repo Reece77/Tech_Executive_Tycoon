@@ -12,9 +12,9 @@ from dataclasses import dataclass, replace
 from typing import Final, Literal
 
 from tst.sim.actions.hiring import Outcome, acting_company, spend_energy
-from tst.sim.automation import owners, scope
+from tst.sim.automation import owners, scope, succession
 from tst.sim.automation.config import AREA_SEAT_RULE
-from tst.sim.automation.models import AreaOwner, HeadcountTarget
+from tst.sim.automation.models import AreaOwner, Deputy, HeadcountTarget
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InvalidActionError, OrgRuleError
 from tst.sim.ledger import CASH, LedgerBalances, account_balance
@@ -86,13 +86,37 @@ class SetHeadcountTarget:
     kind: Literal["set_headcount_target"] = "set_headcount_target"
 
 
-type AutomationAction = SetAreaOwner | TakeBackArea | SetAreaSettings | SetHeadcountTarget
+@dataclass(frozen=True, slots=True)
+class SetDeputy:
+    """Name an area's deputy, or agree to the one its owner proposed (70.1, M76); `person_id`
+    None: clear the deputy, or turn the proposal down. Free."""
+
+    actor_id: int
+    area: str
+    person_id: int | None
+    company_id: int | None = None  # a subsidiary of the group; None: the player's company
+    kind: Literal["set_deputy"] = "set_deputy"
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptDeputies:
+    """Agree to every deputy the owners have proposed, in every company of the group (70.1)."""
+
+    actor_id: int
+    kind: Literal["accept_deputies"] = "accept_deputies"
+
+
+type AutomationAction = (
+    SetAreaOwner | TakeBackArea | SetAreaSettings | SetHeadcountTarget | SetDeputy | AcceptDeputies
+)
 
 ACTION_TYPES: dict[str, type] = {
     "set_area_owner": SetAreaOwner,
     "take_back_area": TakeBackArea,
     "set_area_settings": SetAreaSettings,
     "set_headcount_target": SetHeadcountTarget,
+    "set_deputy": SetDeputy,
+    "accept_deputies": AcceptDeputies,
 }
 
 MAX_TARGET: Final = 1_000  # tunable-exempt: a sanity bound on one unit's target in one role
@@ -137,7 +161,7 @@ def _anchors(state: GameState, company: int) -> tuple[tuple[int, str, int], ...]
     return tuple(sorted(out))
 
 
-def _give_seat(
+def give_seat(
     state: GameState, company: int, area: str, person_id: int, b: Balance, data: GameData
 ) -> GameState:
     """Existing seat areas given to the seat holder: the seat's authority is the same setting
@@ -203,17 +227,29 @@ def set_area_owner(
     state = spend_energy(
         state, action.actor_id, ENERGY_KEY, balance, cost=balance.automation.change_energy
     )
-    cash = account_balance(balances, company, CASH)
-    limit = (
-        action.limit_cents
-        if action.limit_cents is not None
-        else owners.default_limit(cash, balance)
+    priority = (
+        action.priority
+        if action.priority is not None
+        else succession.next_priority(state, company, action.person_id)
     )
-    theirs = [o.priority for o in state.owners_of(company) if o.person_id == action.person_id]
-    priority = action.priority if action.priority is not None else max(theirs, default=-1) + 1
-    owner = AreaOwner(company, action.area, action.person_id, limit, priority, state.turn)
-    state = with_area_owner(state, owner)
-    state = _give_seat(state, company, action.area, action.person_id, balance, data)
+    # M76 (70.2): an area that moves, or a vacant one, keeps its terms
+    vacant = state.succession.vacancy(company, action.area)
+    if current is not None:
+        owner = replace(
+            current, person_id=action.person_id, priority=priority, since_turn=state.turn
+        )
+    elif vacant is not None:
+        owner = succession.owner_from(vacant, action.person_id, priority, state.turn)
+    else:
+        limit = owners.default_limit(account_balance(balances, company, CASH), balance)
+        owner = AreaOwner(company, action.area, action.person_id, limit, priority, state.turn)
+    if action.limit_cents is not None:
+        owner = replace(owner, limit_cents=action.limit_cents)
+    deputy = state.succession.deputy(company, action.area)
+    state = succession.forget_area(with_area_owner(state, owner), company, action.area)
+    if deputy is not None and deputy.status == "named" and deputy.person_id != owner.person_id:
+        state = succession.set_deputy(state, deputy, balance)  # still the player's choice
+    state = give_seat(state, company, action.area, action.person_id, balance, data)
     return Outcome(state)
 
 
@@ -222,10 +258,14 @@ def take_back_area(state: GameState, action: TakeBackArea, balance: Balance) -> 
     company = _founder_only(state, action.actor_id, action.company_id)
     current = state.area_owner(company, action.area)
     if current is None:
-        raise InvalidActionError("you already manage that area")
+        if state.succession.vacancy(company, action.area) is None:
+            raise InvalidActionError("you already manage that area")
+        # M76 (70.2): a vacant area switched off on purpose, free
+        return Outcome(succession.forget_area(state, company, action.area))
     ab = balance.automation
     state = spend_energy(state, action.actor_id, ENERGY_KEY, balance, cost=ab.change_energy)
     state = without_area_owner(state, company, action.area)
+    state = succession.forget_area(state, company, action.area)
     seat = AREA_SEAT_RULE.get(action.area)
     if seat is not None:  # the seat's authority goes with its area (40.1)
         a = state.authority(company, seat)
@@ -289,6 +329,44 @@ def set_area_settings(state: GameState, action: SetAreaSettings, balance: Balanc
     return Outcome(with_area_owner(state, new))
 
 
+def set_deputy(state: GameState, action: SetDeputy, balance: Balance) -> Outcome:
+    _check_area(action.area, balance)
+    company = _founder_only(state, action.actor_id, action.company_id)
+    owner = state.area_owner(company, action.area)
+    if owner is None:
+        raise InvalidActionError("give the area to someone first")
+    current = state.succession.deputy(company, action.area)
+    if action.person_id is None:
+        if current is None or current.status == "declined":
+            raise InvalidActionError("that area has no deputy")
+        if current.status == "proposed":
+            declined = replace(current, status="declined", since_turn=state.turn)
+            return Outcome(succession.set_deputy(state, declined, balance))
+        return Outcome(succession.drop_deputy(state, company, action.area))
+    if action.person_id == owner.person_id:
+        raise OrgRuleError("an area's owner cannot be its deputy too")
+    if owners.owner_kind(state, company, action.area, action.person_id, balance) is None:
+        raise OrgRuleError(
+            f"{state.person(action.person_id).first_name} could not run "
+            f"{owners.area_def(balance, action.area).label}, so cannot be its deputy"
+        )
+    if current is not None and current.person_id == action.person_id and current.status == "named":
+        raise InvalidActionError("nothing changes")
+    deputy = Deputy(company, action.area, action.person_id, "named", state.turn)
+    return Outcome(succession.set_deputy(state, deputy, balance))
+
+
+def accept_deputies(state: GameState, action: AcceptDeputies, balance: Balance) -> Outcome:
+    _founder_only(state, action.actor_id)
+    waiting = succession.proposals(state, balance)
+    if not waiting:
+        raise InvalidActionError("no deputies are waiting for your answer")
+    for d in waiting:
+        named = replace(d, status="named", since_turn=state.turn)
+        state = succession.set_deputy(state, named, balance)
+    return Outcome(state)
+
+
 def apply_automation(
     state: GameState,
     action: AutomationAction,
@@ -305,6 +383,10 @@ def apply_automation(
             return set_area_settings(state, action, balance)
         case SetHeadcountTarget():
             return set_headcount_target(state, action, data)
+        case SetDeputy():
+            return set_deputy(state, action, balance)
+        case AcceptDeputies():
+            return accept_deputies(state, action, balance)
 
 
 def drop_seat_rows(state: GameState, company: int, seat: str) -> GameState:
@@ -315,4 +397,4 @@ def drop_seat_rows(state: GameState, company: int, seat: str) -> GameState:
     owner = state.area_owner(company, area) if area is not None else None
     if area is None or owner is None or owner.person_id != state.seat_holder(company, seat):
         return state
-    return without_area_owner(state, company, area)
+    return succession.forget_area(without_area_owner(state, company, area), company, area)

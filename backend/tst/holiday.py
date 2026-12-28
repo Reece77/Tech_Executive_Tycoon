@@ -56,6 +56,10 @@ LAUNCH_TEMPLATES = frozenset({"product_launched"})
 ROUND_TEMPLATES = frozenset({"round_closed", "safe_filled", "bridge_funded"})
 MONEY_OFFERS = frozenset({"term_sheets", "bridge"})  # offers (tst.sim.offers) a holiday stops for
 
+# Stops an alert is named before (M76, 70.3): an event opens as its own dialog anyway, as in
+# Until needed (`repository.continue_until_detail`), so it never hides a health rule.
+ALERT_FIRST: frozenset[StopReason | None] = frozenset({None, "event", "months", "stopped"})
+
 REASON_TEXT: dict[StopReason, str] = {
     "game_over": "the game is over",
     "event": "an event needs your answer",
@@ -221,7 +225,7 @@ def run_holiday(
             data.balance,
             stop_for_approvals=stop_for_approvals,
         )
-        if alert is not None and reason in (None, "months", "stopped"):
+        if alert is not None and reason in ALERT_FIRST:
             reason, detail = "warning", alert.text
         if end.runway_months is not None and end.runway_months < limit:
             warned = True  # only the first fall below the limit stops a holiday

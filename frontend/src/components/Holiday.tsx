@@ -27,6 +27,9 @@ function alwaysStops(h: Holiday): string[] {
     'a critical event arrives',
     `runway falls below ${h.stop_runway_months} months (or below 3)`,
     'a term sheet, SAFE or bridge offer arrives',
+    'an area loses its owner',
+    'key people leave together, or headcount falls',
+    'a product is left unstaffed, an asset sits idle, or cash or bank capital runs low',
   ];
 }
 

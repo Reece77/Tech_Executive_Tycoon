@@ -1109,6 +1109,27 @@ class AutomationBalance(_Frozen):
         return self
 
 
+class SuccessionBalance(_Frozen):
+    """Succession, and what the game says while the player is away (formulas.md 70, M76)."""
+
+    proposal_sd: float = Field(ge=0)
+    stalled_months: int = Field(ge=1)
+    key_min_level: str
+    key_exits: int = Field(ge=2)  # tunable-exempt: one person leaving is never a health stop
+    key_exit_share: float = Field(ge=0, le=1)
+    key_exit_months: int = Field(ge=1)
+    headcount_fall: float = Field(gt=0, lt=1)
+    headcount_months: int = Field(ge=1)
+    headcount_min_loss: int = Field(ge=1)
+    at_risk_morale: float = Field(ge=0, le=100)  # tunable-exempt: the morale scale
+
+    @model_validator(mode="after")
+    def _check(self) -> SuccessionBalance:
+        if self.key_min_level not in LEVELS:
+            raise ValueError(f"succession.key_min_level must be one of {list(LEVELS)}")
+        return self
+
+
 class PitchSpread(_Frozen):
     at_zero: float = Field(ge=0)
     per_score: float = Field(ge=0)
@@ -1508,6 +1529,7 @@ class Balance(_Frozen):
     mentoring: MentoringBalance  # M63 (68.4): mentor pairs
     chemistry: ChemistryBalance  # M63 (68.4): a unit's chemistry
     talent: TalentBalance  # M70 (formulas.md 69): the talent pipeline
+    succession: SuccessionBalance  # M76 (formulas.md 70)
 
     @model_validator(mode="after")
     def _check_difficulties(self) -> Balance:
@@ -2369,6 +2391,13 @@ INBOX_TEMPLATE_KEYS = (
     "person_promise_kept",  # M63 (68.5)
     "person_promise_broken",
     "promise_broken_reaction",
+    "area_returned",  # M76 (70)
+    "deputy_stepped_up",
+    "area_kept",
+    "area_stalled",
+    "key_people_leaving",
+    "headcount_falling",
+    "launch_ready",
 )
 
 

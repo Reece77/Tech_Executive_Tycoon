@@ -261,6 +261,8 @@ terms:
   automation.priority: "The order an owner runs their areas in, lowest first; when their month's energy runs out, the rest get no time."
   automation.decisions: "Decisions the owner made in the area last month, and the missteps among them."
   automation.waiting: "Proposals and pitches from the area still waiting for your answer."
+  automation.deputy: "Who takes the area over, on the same terms, the month its owner leaves. The owner proposes someone; it counts once you agree."
+  automation.morale: "The owner's morale out of 100, and how it has moved in three months. An unhappy owner, or one with a rival's offer, may leave."
   automation.energy: "Energy an owner spends a month running the area, out of 100 times their support coverage."
   geo.office: "Flexible space in the HQ city, or a leased office."
   geo.office_people: "People working there, against the office's seats. Flexible space has no limit."

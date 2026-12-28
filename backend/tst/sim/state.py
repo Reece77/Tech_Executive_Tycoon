@@ -18,7 +18,12 @@ from simcore.kernel.money import Cents
 from simcore.state import CoreState, SubStateRegistry, SubStateSpec
 from simcore.state import SaveMeta as CoreMeta
 
-from tst.sim.automation.models import AreaDecision, AreaOwner, HeadcountTarget
+from tst.sim.automation.models import (
+    AreaDecision,
+    AreaOwner,
+    HeadcountTarget,
+    SuccessionState,
+)
 from tst.sim.calendar import HISTORY_START_TURN, turn_to_ym
 from tst.sim.commodities.models import CommodityDeal
 from tst.sim.contracts.models import FoundryContract, Relation
@@ -858,6 +863,14 @@ class TalentSub:
 
 
 @dataclass(frozen=True, slots=True)
+class SuccessionSub:
+    """GameState's `succession` sub-state (M76, formulas.md 70): deputies, areas left without
+    an owner or doing nothing, staff by month, and what has been said once."""
+
+    succession: SuccessionState = field(default_factory=SuccessionState)
+
+
+@dataclass(frozen=True, slots=True)
 class IdsSub:
     """GameState's `ids` sub-state (M56)."""
 
@@ -1095,6 +1108,7 @@ class StateChanges(TypedDict, total=False):
     next_ids: NextIds
     rival_strategy: StrategyState  # M62
     talent: TalentState  # M70
+    succession: SuccessionState  # M76
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -1152,6 +1166,7 @@ class GameState(CoreState):
     _g_ids: IdsSub = field(init=False, repr=False, compare=False)
     _g_strategy: StrategySub = field(init=False, repr=False, compare=False)  # M62
     _g_talent: TalentSub = field(init=False, repr=False, compare=False)  # M70
+    _g_succession: SuccessionSub = field(init=False, repr=False, compare=False)  # M76
     # M30: values derived from this state (indexes, groups), computed once each. Not part of
     # the state: never compared, saved or passed on by `replace` (a new state starts empty).
     _memo: dict[object, Any] = field(
@@ -1390,6 +1405,7 @@ class GameState(CoreState):
         next_ids: NextIds = ...,
         rival_strategy: StrategyState = ...,
         talent: TalentState = ...,
+        succession: SuccessionState = ...,
     ) -> None: ...
     @overload
     def __init__(
@@ -2301,6 +2317,10 @@ class GameState(CoreState):
         return self._g_talent.talent
 
     @property
+    def succession(self) -> SuccessionState:
+        return self._g_succession.succession
+
+    @property
     def tenders(self) -> tuple[Tender, ...]:
         return self._g_government.tenders
 
@@ -3137,6 +3157,7 @@ STATE_FIELDS: Final = (
     # M62: appended after M63's careers, in the order they merged
     "rival_strategy",
     "talent",  # M70
+    "succession",  # M76
 )
 GROUPS: Final = (
     "save",
@@ -3187,6 +3208,7 @@ GROUPS: Final = (
     "ids",
     "strategy",
     "talent",  # M70
+    "succession",  # M76
 )
 GROUP_TYPES: Final[tuple[type, ...]] = (
     SaveSub,
@@ -3237,6 +3259,7 @@ GROUP_TYPES: Final[tuple[type, ...]] = (
     IdsSub,
     StrategySub,
     TalentSub,
+    SuccessionSub,
 )
 _GROUP_SLOT: Final = {key: "_g_" + key for key in GROUPS}
 GROUP_FIELDS: Final = tuple(
@@ -3471,6 +3494,7 @@ GROUP_FIELDS: Final = tuple(
             "next_ids": "ids",
             "rival_strategy": "strategy",
             "talent": "talent",
+            "succession": "succession",
         }.get(name)
         == key
     )
@@ -3710,6 +3734,7 @@ FIELD_GROUP: Final[Mapping[str, int]] = MappingProxyType(
             "next_ids": "ids",
             "rival_strategy": "strategy",
             "talent": "talent",
+            "succession": "succession",
         }.items()
     }
 )

@@ -73,6 +73,7 @@ class Game:
     group_pnl: dict[int, tuple[int, int]] = field(default_factory=dict)
     group_lines: list[tuple[int, int, str, int]] = field(default_factory=list)  # this month
     _group: frozenset[int] = frozenset({PLAYER})
+    decisions: Decisions = field(default_factory=Decisions)  # M76: holiday=True on Holiday
     last_result: TurnResult | None = None  # M28: the last month's whole result (41.8 target 1)
     _writer: Writer = field(
         default_factory=lambda: Writer(MockLLMAdapter(), LLMSettings(), lambda: 1_000_000.0)
@@ -149,7 +150,7 @@ class Game:
         turn = self.state.turn
         result = advance_turn(
             self.state,
-            Decisions(),
+            self.decisions,
             RngFactory(self.state.save_meta.master_seed),
             self.loaded.balance,
             self.loaded.game_data,

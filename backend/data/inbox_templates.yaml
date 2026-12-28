@@ -763,9 +763,27 @@ templates:
   digest: # 40.4: one a month for a company with an automated area; minor, never blocks Continue
     title: "Your month: {month}"
     body: "{body}"
-  area_returned: # 40.1: an area owner left or lost the seat or role; the area is the player's again
-    title: "{area} is yours again"
-    body: "{name} can no longer run {area}, so it is back with you. Give it to someone else on the Automation screen."
+  area_returned: # 70.2 (M76; 40.1 before): an area owner left or lost the seat or role, with no deputy
+    title: "{areas} {have} no owner"
+    body: "{name} no longer runs {areas} and had no deputy, so {they} {have} come back to you. Give {them} to someone else on the Automation screen, or switch {them} off there and run {them} yourself."
+  deputy_stepped_up: # 70.1: a named deputy took over at once
+    title: "{deputy} now runs {areas}"
+    body: "{deputy}, {name}'s deputy, now runs {areas} with the same money limit and rules."
+  area_kept: # 70.2: an owner who had given notice stays, so their vacant areas go back to them
+    title: "{name} runs {areas} again"
+    body: "{name} is staying after all, and runs {areas} on the same terms as before."
+  area_stalled: # 70.2: an owned area that does nothing
+    title: "{areas} {verb} at a standstill"
+    body: "{why}. Change that on the Automation screen, or switch it off there."
+  key_people_leaving: # 70.3: said once when enough senior people have given notice
+    title: "{n} key people are leaving"
+    body: "{names} have all given notice within {months} months. Find out why before more follow."
+  headcount_falling: # 70.3: said once a fall
+    title: "Headcount is down from {was} to {now}"
+    body: "Staff went from {was} to {now} within the last {months}. Hire, or decide what the company can do without."
+  launch_ready: # 70.4: once a product
+    title: "{product} is ready to launch"
+    body: "{product} has everything it needs, and {detail}."
   area_taken_back: # 40.1: the player took an area back
     title: "You took back {area}"
     body: "You now run {area} yourself; {name} no longer does.{sting}"

@@ -19,6 +19,7 @@ from tst.sim.actions import Action
 from tst.sim.automation.digest import digest_item, file_with_digest
 from tst.sim.automation.events import answer_routine, answered_for_player
 from tst.sim.automation.run import automation_month
+from tst.sim.automation.succession import month_end as succession_month
 from tst.sim.calendar import MONTHS_PER_YEAR, format_turn
 from tst.sim.data_models import AccountType, Balance, GameData
 from tst.sim.decisions import Decisions
@@ -1278,6 +1279,10 @@ def p12_director(ctx: TurnContext) -> TurnContext:
         ctx.revenue.get(player, 0),
         ctx.rival_moves,
     )
+    # M76 (70): handovers, vacancies, stalls and the month's staff, after the director has
+    # judged the month's exits and before the digest says who runs what
+    state, succession_logs = succession_month(state, ctx.rng, ctx.balance, ctx.data)
+    ctx = ctx.log(*succession_logs)
     texts = text_requests(ctx.log_items, player, ctx.turn)
     # M27a (40.4): the month's digest, with an LLM-worded opening; older records leave the state.
     digest = digest_item(state, ctx.turn, ctx.balance, ctx.data)
@@ -1404,7 +1409,7 @@ def advance_turn(
     return TurnResult(
         new_state=close_at_final(replace(final, turn=state.turn + 1), balance),  # M37 (52.1)
         ledger_entries=ctx.entries,
-        log_items=file_with_digest(ctx.state, ctx.log_items),  # M27a (40.4)
+        log_items=file_with_digest(ctx.state, ctx.log_items, ctx.balance),  # M27a (40.4)
         snapshot=ctx.snapshot,
         event_requests=ctx.event_requests,
         delegate_actions=ctx.delegate_actions,
