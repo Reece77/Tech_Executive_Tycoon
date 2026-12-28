@@ -9,9 +9,9 @@ that would cover the area it buys (72.1).
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from math import ceil
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import TelecomRuleError
@@ -132,6 +132,7 @@ def _margin(
         if (rm := s.regional_market(line.product.category, x.segment, x.region)) is not None
     ]
     _, revenue = services.books(with_segments(s, home_rows, regional), balance, data)
+    # money-exact: estimate: a preview only shown, never posted
     return revenue.get((company, region), 0) / PROBE
 
 
@@ -143,12 +144,13 @@ def _flows(
         if months <= 0:  # paid at once, with the first month of what follows
             out.append((cents, 0.0, 0.0))
         else:
+            # money-exact: estimate: a preview only shown, never posted
             out += [(cents / months, 0.0, 0.0)] * months
     out += [(0.0, running, b - a) for a, b in zip(before, after, strict=True)]
     return tuple(out)
 
 
-def _reached(line: market.Line, region: str, home: str, balance: Balance, data: GameData) -> float:
+def _reach_of(line: market.Line, region: str, home: str, balance: Balance, data: GameData) -> float:
     fx = services.effects(None, line.state, balance, data)
     share = fx.reach(line.product.id, "" if region == home else region) if fx else 1.0
     return share * market.market_size(line.state)
@@ -192,7 +194,7 @@ def _project(
 
     after, won = play(line.state)
     old = market.with_line(state, company, category, region, home, balance, data)
-    selling = not line.new and _reached(old, region, home, balance, data) > 0
+    selling = not line.new and _reach_of(old, region, home, balance, data) > 0
     before = play(old.state)[0] if selling else [0.0] * len(after)
     running = plan.opex_cents
     assumed: tuple[str, ...]
@@ -209,7 +211,11 @@ def _project(
         # a team that wins twice what its customers' churn takes; it, not demand, sets the pace
         churn = max(data.segment(m.segment).base_churn for m in data.category(category).markets)
         people, pay = market.sellers(
-            category, SALES_LEAD * churn * max(won, default=0.0), balance, data
+            category,
+            # money-exact: estimate: customers to replace, not money
+            SALES_LEAD * churn * max(won, default=0.0),
+            balance,
+            data,
         )
         wins = people * market.seller_rate(category, balance, data)
         reached: list[float] = []
@@ -232,7 +238,7 @@ def _project(
         unit=unit,
         fixed_cents=running,
         margin_cents=margin,
-        limit=_reached(line, region, home, balance, data),
+        limit=_reach_of(line, region, home, balance, data),
         limit_label=limit_label,
         expected=max(won, default=0.0),
         capex_cents=round(sum(c for _, c in plan.capex)),
@@ -384,7 +390,7 @@ def _cover(
     that run on it, from the best supplier that may sell there."""
     f = file(data)
     have = nw.network(state, company, region, balance, data).sites
-    need = max(0, ceil(nw.sites_needed(band, region, balance, data, share)) - have)
+    need = max(0, math.ceil(nw.sites_needed(band, region, balance, data, share)) - have)
     if need == 0:
         return Plan(state, (), 0.0, ()), 0
     gens = [

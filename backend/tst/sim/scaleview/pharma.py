@@ -108,11 +108,13 @@ def programme(
     ramp = [1.0 - float(dmath.exp(-(i + 1) / db.ramp_months)) for i in range(sold)]
     flows: list[tuple[float, float, float]] = []
     for _, months, cost in stages:
+        # money-exact: estimate: a preview only shown, never posted
         flows += [(cost / months, 0.0, 0.0)] * months
     flows += [(0.0, 0.0, 0.0)] * review
     ready = len(flows)
     flows += [(0.0, support, peak / pd.MONTHS * r) for r in ramp]
     cost_all = sum(c for _, _, c in stages)
+    # money-exact: estimate: a preview only shown, never posted
     fixed = cost_all / sold + support
     margin = CENTS * sum(ramp) / sold / pd.MONTHS
     scale = fixed / margin
@@ -132,6 +134,7 @@ def programme(
         unit="$ of peak sales a year",
         fixed_cents=fixed,
         margin_cents=margin,
+        # money-exact: estimate: a preview only shown, never posted
         limit=v.peak_hi_cents / CENTS,
         limit_label="the best this market offers one drug",
         expected=peak / CENTS,

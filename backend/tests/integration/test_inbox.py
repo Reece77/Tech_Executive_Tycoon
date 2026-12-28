@@ -322,6 +322,7 @@ def test_every_emitted_template_renders(loaded: LoadedData) -> None:
     items += _m14b_items(loaded)
     items += _m50b_items(loaded)
     items += _m63_items()
+    items += _m78_items(loaded)
     for item in items:
         if item.template is None:
             continue
@@ -655,3 +656,11 @@ def _m63_items() -> list[LogItem]:
     key = m63.B.model_copy(update={"promises": m63.B.promises.model_copy(update={"key_ca": 0.0})})
     _, broken = promises.check(due, RngFactory(1), key, m63.D)
     return [*kept, *broken]
+
+
+def _m78_items(loaded: LoadedData) -> list[LogItem]:
+    """M78 (72.5): a parent's warnings beside a profitable bank, a dividend from it, a stake in it
+    and its sale."""
+    from tests.unit import test_m78_runway as m78
+
+    return m78.every_letter(loaded)

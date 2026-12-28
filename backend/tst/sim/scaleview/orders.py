@@ -192,7 +192,9 @@ def project(
             key = _one_of(order.what, "plant type", types)
             if order.size <= 0:
                 raise ScalePreviewError("choose a size first")
-            return plants.power(state, company, key, order.size, region(), b, d, order.on_site)
+            return plants.power_plant(
+                state, company, key, order.size, region(), b, d, order.on_site
+            )
         case "cell_plant":
             chemistry = _one_of(order.what, "chemistry", CHEMISTRIES)
             return plants.cell_plant(state, company, chemistry, region(), sized(), b, d)

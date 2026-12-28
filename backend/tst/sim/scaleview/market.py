@@ -33,7 +33,7 @@ SELLER = "account_executive"  # tunable-exempt: roles.yaml: who sells to busines
 NOBODY = -1  # tunable-exempt: the id of a hypothetical line, which no product has
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=4)  # tunable-exempt: rule sets kept, not a rule
 def _seed() -> RngFactory:
     return RngFactory(0)
 

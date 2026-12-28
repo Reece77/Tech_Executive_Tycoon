@@ -52,9 +52,10 @@ EASED: Final = (
     "Metals and chemicals drift back toward their ten-year median prices, and the usual "
     "shortages are counted in."
 )
-BASIS_POINTS: Final = 10_000
+BASIS_POINTS: Final = 10_000  # tunable-exempt: basis points in 1
 CHIPS: Final = "foundry_wafer"  # tunable-exempt: components_history.yaml: the wafer index
 SETTLED: Final = 24  # tunable-exempt: 72.2: the months a plant has run when its scale is read
+HALF: Final = 0.5  # tunable-exempt: 72.2: the least use a smaller order is sized for
 CADENCE: Final = 60  # tunable-exempt: 72.2: the months whose prices set a yearly trend
 
 
@@ -121,12 +122,14 @@ def works(
             continue
         units = capacity * use(i - opens) if i >= opens else 0.0
         running = fixed_cents if i >= opens else 0.0
+        # money-exact: estimate: a preview only shown, never posted
         flows.append((0.0, running + units * cost_cents, units * price_cents * price_at(i)))
     return Project(
         kind=kind,
         title=title,
         unit=unit,
         fixed_cents=fixed_cents,
+        # money-exact: estimate: a preview only shown, never posted
         margin_cents=price_cents * price_at(then) - cost_cents,
         limit=capacity,
         limit_label=limit_label,
@@ -179,7 +182,9 @@ def _cell_level(
     rate = (vb.learning.rate.lo + vb.learning.rate.hi) / 2
     learnt = dmath.pow(made / world.base_cumulative_gwh, dmath.log2(1 - rate))
     m = vb.learning.metals_share
+    # money-exact: ratio: a share, not an amount
     now = cells.metals_cents(state, balance, data) / cells.metals_cents(state, balance, data, last)
+    # money-exact: ratio: a share, not an amount
     level = cells.history_cell_cents(last, data) * ((1 - m) * learnt + m * now * metals)
     return float(max(vb.learning.floor_cents, level))
 
@@ -209,6 +214,7 @@ def eased(state: GameState, months: int, balance: Balance, data: GameData) -> Ga
     if cell is None or state.turn <= cell.last_turn:
         return later
     today = cells.metals_cents(state, balance, data)
+    # money-exact: ratio: a share, not an amount
     metals = cells.metals_cents(later, balance, data) / today if today > 0 else 1.0
     to = _cell_level(state, metals, months, balance, data)
     if to is None:
@@ -323,12 +329,15 @@ def fab(
         price = wafer * fm.price_factor(state, balance, data) * fb.slot.discount
     nf = fm.nodes_file(data).node_keys()
     mwh = fb.power_mwh.base + fb.power_mwh.per_generation * nf.index(node)
+    # money-exact: estimate: a preview only shown, never posted
     power = mwh * balance.refining.power_cents_per_mwh * power_index(state, region, balance, data)
     later = eased(state, max(1, q.ready_turn - state.turn) + SETTLED, balance, data)
     cost = fab_plants.materials_cents(later, probe, balance, data, public=True) + power
     kind = fab_plants.fab_kind(balance)
     over = _typical(fb.overrun.lo, fb.overrun.hi)
+    # money-exact: estimate: a preview only shown, never posted
     capex = round(q.capex_cents * (1 + over))
+    # money-exact: estimate: a preview only shown, never posted
     fixed = capex * fb.fixed_share / MONTHS + staff_cents(kind, capacity, balance, data)
     skill = (
         ff.reliability(
@@ -413,6 +422,7 @@ def refinery(
     out = capacity * r.per_capacity_unit * e.yield_ / r.yield_ / MONTHS
     cost = e.input_cents + e.power_cents + e.other_cents
     over = _typical(balance.refining.overrun.lo, balance.refining.overrun.hi)
+    # money-exact: estimate: a preview only shown, never posted
     fixed = capacity * r.fixed_cents / MONTHS + staff_cents(r.kind, capacity, balance, data)
     good = r.output_good.replace("_", " ")
     ramp = max(1, r.ramp_months)
@@ -422,6 +432,7 @@ def refinery(
         f"{kind.label}, {capacity:,} {kind.unit}",
         f"units of {good} a month",
         out,
+        # money-exact: estimate: a preview only shown, never posted
         round(q.capex_cents * (1 + over)),
         q.build_months,
         fixed,
@@ -464,16 +475,22 @@ def cell_plant(
     today = cells.market_cents(state, balance, data)
     price = cells.market_cents(later, balance, data)
     inputs = sum(
-        v * rg.price_cents(later, g, balance, data) for g, v in sorted(chem.inputs.items())
+        # money-exact: estimate: a preview only shown, never posted
+        v * rg.price_cents(later, g, balance, data)
+        for g, v in sorted(chem.inputs.items())
     )
     power = (
+        # money-exact: estimate: a preview only shown, never posted
         cb.mwh_per_kwh
         * balance.refining.power_cents_per_mwh
         * power_index(state, region, balance, data)
     )
+    # money-exact: estimate: a preview only shown, never posted
     cost = inputs / cb.yield_mature + power + price * cb.other_share
     over = _typical(cb.overrun.lo, cb.overrun.hi)
+    # money-exact: estimate: a preview only shown, never posted
     capex = round(q.capex_cents * (1 + over))
+    # money-exact: estimate: a preview only shown, never posted
     fixed = capex * cb.fixed_share / MONTHS + staff_cents(cb.kind, capacity, balance, data)
     learnt = _learning(cb.yield_start, cb.yield_mature, cb.learn)
     out = capacity * cells.KWH_PER_MWH * cb.yield_mature
@@ -514,7 +531,7 @@ def cell_plant(
     )
 
 
-def power(
+def power_plant(
     state: GameState,
     company: int,
     key: str,
@@ -528,6 +545,7 @@ def power(
     `on_site`: behind the meter, so it waits for no connection (46.4)."""
     q = power_plants.quote(state, key, mw, region, on_site, balance, data)
     t = power_plants.type_def(data, key)
+    # money-exact: estimate: a preview only shown, never posted
     price = grid.price_cents(state, region, balance, data) * (1 - balance.power.export_discount)
     cost = power_plants.marginal_usd_mwh(state, key, region, balance, data) * CENTS
     fixed = power_plants.fixed_usd_month(t, mw, grid.year_of(state.turn)) * CENTS
@@ -543,6 +561,7 @@ def power(
         f"{t.label} plant, {mw:,.0f} MW",
         "MWh a month",
         out,
+        # money-exact: estimate: a preview only shown, never posted
         round(q.capex_cents * (1 + over)),
         build,
         fixed,
@@ -595,6 +614,7 @@ def assembly(
     fee = manufacturing_fee_cents(balance, category, maker, hb.contract.cheap_city)
     good = _good_share(balance)
     slots = hb.bom[category].plant_slots
+    # money-exact: estimate: a preview only shown, never posted
     cost = kind.variable_cents * slots / good
     limit = capacity * good / slots
     fixed = kind.fixed_opex_cents + staff_cents(hb.plant_kind, capacity, balance, data)
@@ -678,6 +698,7 @@ def vehicle_plant(
         price = sum(m.reference_price_cents for m in markets) / len(markets)
         parts = sum(m.hosting_cents for m in markets) / len(markets)
         source = "an average car's price and parts: you have no car line yet"
+    # money-exact: estimate: a preview only shown, never posted
     cost = parts + kind.variable_cents / good
     fixed = kind.fixed_opex_cents + staff_cents(key, capacity, balance, data)
     limit = capacity * good
@@ -786,12 +807,14 @@ def drug_plant(
     months = [m for m in state.pharma_months if m.programme_id in mine]
     latest = max((m.turn for m in months), default=0)
     sales = sum(m.revenue_cents for m in months if m.turn == latest)
+    # money-exact: estimate: a preview only shown, never posted
     dollars = sales / CENTS
     flows = []
     for i in range(balance.scaleview.preview.horizon_months):
         if i < spec.build_months:
             flows.append((float(capex) if i == 0 else 0.0, 0.0, 0.0))
         else:
+            # money-exact: estimate: a preview only shown, never posted
             flows.append((0.0, fixed, sales * saved))
     return Project(
         kind="drug_plant",
@@ -836,13 +859,16 @@ def depot(
     cars = capacity * rb.depot_cars
     car = float(interp(robotics_file(data).robotaxi.vehicle_cents, year_at(state.turn)))
     km = town.km_per_trip * (1 + rb.deadhead)
+    # money-exact: estimate: a preview only shown, never posted
     cost = km * rb.kwh_per_km * rb.power_cents + rb.cleaning_cents
+    # money-exact: estimate: a preview only shown, never posted
     per_car = rb.insurance_cents + rb.operator_cents / rb.cars_per_operator
     opex = kind.opex_per_unit_cents * capacity
     fixed = per_car * cars + opex + staff_cents("depot", capacity, balance, data)
     limit = cars * rb.max_rides_per_day * rb.days_per_month
+    # money-exact: ratio: a share, not an amount
     even = fixed / (town.fare_cents - cost) if town.fare_cents > cost else limit
-    half = min(1.0, max(2 * even / limit, 0.5)) if limit > 0 else 0.0
+    half = min(1.0, max(2 * even / limit, HALF)) if limit > 0 else 0.0
     return works(
         "depot",
         f"A robotaxi depot in {town.label}, {capacity:,} cars",

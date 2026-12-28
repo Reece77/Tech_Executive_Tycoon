@@ -893,14 +893,12 @@ def p7_group(ctx: TurnContext) -> TurnContext:
 
 
 @_step("financing")
-def p7_runway(ctx: TurnContext) -> TurnContext:
-    # M78 (72.5): a parent short of cash beside a profitable bank or subsidiary is warned
-    state, warned = runway_month(ctx.state, ctx.balances, ctx.balance, ctx.data)
-    return replace(ctx, state=state).log(*warned) if warned or state is not ctx.state else ctx
-
-
-@_step("financing")
 def p7_insolvency(ctx: TurnContext) -> TurnContext:
+    # M78 (72.5): first, a parent short of cash beside a profitable bank or subsidiary is warned
+    # (inside this step: M56's registered order is frozen)
+    state, warned = runway_month(ctx.state, ctx.balances, ctx.balance, ctx.data)
+    if warned or state is not ctx.state:
+        ctx = replace(ctx, state=state).log(*warned)
     answered, sheets, lapsed, bridges = cast(_P7Logs, ctx.get("p7_logs"))
     state, insolvent = insolvency.insolvency(ctx.state, ctx.balances, ctx.balance, ctx.data)
     state, failed = record_failures(state, insolvent)  # rivals that closed (M5, 15.1)

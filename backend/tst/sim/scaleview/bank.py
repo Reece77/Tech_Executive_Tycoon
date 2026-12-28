@@ -13,7 +13,7 @@ Today's policy rate, loan losses and rules hold throughout; no run and no stress
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from simcore.kernel.money import times
 
@@ -41,6 +41,8 @@ if TYPE_CHECKING:
 FEE_MONTHS = 120  # tunable-exempt: 72.5: a charter's fee is spread over ten years
 SPECIAL = (6, 12)  # tunable-exempt: the months a bank's stress test and dividend fall in
 
+UNSTRESSED: Final = 10**18  # tunable-exempt: a size no bank has, so none is stress-tested
+
 
 @dataclass(slots=True)
 class _Path:
@@ -59,7 +61,7 @@ def _quiet(balance: Balance) -> Balance:
     bank = fb.bank.model_copy(
         update={
             "run": fb.bank.run.model_copy(update={"chance": 0.0}),
-            "stress": fb.bank.stress.model_copy(update={"size_cents": 10**18}),
+            "stress": fb.bank.stress.model_copy(update={"size_cents": UNSTRESSED}),
         }
     )
     return balance.model_copy(update={"finserv": fb.model_copy(update={"bank": bank})})
@@ -186,11 +188,15 @@ def average_account(
         size += n
         # money-exact: estimate: a preview's average account, only shown, never posted
         fees += n * prices.get(m.segment, 0)
+        # money-exact: estimate: a preview only shown, never posted
         hosting += n * m.hosting_cents * index
+        # money-exact: estimate: a preview only shown, never posted
         interest += n * deposits * nim * share / MONTHS
+        # money-exact: estimate: a preview only shown, never posted
         held += n * deposits
     if size <= 0:
         return Account(0.0, 0.0, 0.0, 0.0)
+    # money-exact: estimate: a preview only shown, never posted
     return Account(fees / size, hosting / size, interest / size, held / size)
 
 
@@ -264,6 +270,7 @@ def _raise_fees(each: Account) -> str:
     """The fees at which an account that loses money would not."""
     if each.margin > 0 or each.fee <= 0:
         return ""
+    # money-exact: ratio: a share, not an amount
     higher = (each.hosting - each.interest) / each.fee
     return f" At these fees each account loses money: they would have to be {higher:.1f}x."
 
@@ -348,6 +355,7 @@ def charter(
     capital = [*([0.0] * wait), *with_it.capital]
     opening = float(bb.charter_fee_cents + bb.charter_capital_cents)
     capital[0] += opening
+    # money-exact: estimate: a preview only shown, never posted
     fixed = marketing + bb.charter_fee_cents / FEE_MONTHS
     each = average_account(line, region, 1.0, balance, data)
     shared = average_account(line, region, bb.partner_share, balance, data)

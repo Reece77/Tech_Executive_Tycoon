@@ -24,6 +24,7 @@ from tst.sim.finance.statements import projected_net_burn
 from tst.sim.finserv import banks
 from tst.sim.finserv.models import Bank, BankMonth
 from tst.sim.ledger import CASH, DEBT, USD, LedgerEntry
+from tst.sim.log import LogItem
 from tst.sim.scaleview import runway
 from tst.sim.scaleview.units import (
     SellBankStake,
@@ -101,6 +102,26 @@ def _bank(state: GameState) -> Bank:
     bank = state.finserv.bank(1)
     assert bank is not None
     return bank
+
+
+def every_letter(loaded: LoadedData) -> list[LogItem]:
+    """The inbox's lines of 72.5: the warnings, a dividend, a stake and the sale."""
+    b, d = loaded.balance, loaded.game_data
+    state = _parent(loaded)
+    who, said = _founder(state), []
+    for _ in range(3):
+        state, logs = runway.runway_month(state, _books(-50 * M), b, d)
+        said += list(logs)
+        state = replace(state, turn=state.turn + 1)
+    state = _parent(loaded)
+    for act in (
+        UnitDividend(who, "bank", 1, 10 * M),
+        SellBankStake(who, 1, 2_000),
+        SellUnit(who, "bank", 1),
+    ):
+        out = apply_units(state, act, _books(0), b, d)
+        state, said = out.state, [*said, *out.log]
+    return said
 
 
 def test_playtest_8s_parent_is_warned_at_six_three_and_one_months(loaded: LoadedData) -> None:

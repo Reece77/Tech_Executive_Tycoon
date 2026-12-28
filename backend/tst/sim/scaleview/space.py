@@ -13,6 +13,7 @@ from dataclasses import replace
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
+from tst.sim.calendar import MONTHS_PER_YEAR
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import SpaceRuleError
 from tst.sim.facilities import lifecycle
@@ -137,13 +138,14 @@ def constellation(
     price, payload = launch.bought_price_cents(state, balance, data)
     room = max(1, int(payload // c.mass_kg))
     aboard = min(room, c.build_per_month)  # a flight goes as soon as satellites wait
+    # money-exact: estimate: a preview only shown, never posted
     each = con.satellite_cents(state, c, balance, data) * sb.satellite.bought_mult + price / aboard
     each *= 1 + (sb.failure.premium_rate if c.insured else 0.0)
     replacing = total * each / c.life_months
     grounds = cb.ground_station_cents * max(1, len(regions) if broadband else 1)
     fixed = grounds + replacing + product.marketing_budget_cents
     # what a subscriber leaves: its price less hosting and its terminal, as the played months had it
-    tail = slice(-12, None)
+    tail = slice(-MONTHS_PER_YEAR, None)
     served = sum(subs[tail])
     margin = sum(came[tail]) / served if served > 0 else 0.0
     unit = "subscribers" if broadband else "customers"
@@ -280,6 +282,7 @@ def launch_vehicle(
         share = min(1.0, limit / n) if n > 0 else 0.0
         cost = launch.flight_cost(payload_kg, probe.quality, round(flights), level, balance)
         fly = n * share
+        # money-exact: estimate: a preview only shown, never posted
         flows.append((0.0, fixed + fly * (cost.flight_cents + kind.variable_cents), cents * share))
         flights += fly
     settled = launch.flight_cost(payload_kg, probe.quality, round(flights), level, balance)
@@ -303,6 +306,7 @@ def launch_vehicle(
         title=f"A {payload_kg:,.0f} kg launch vehicle, {pads} pad{'s' if pads != 1 else ''}",
         unit="launches a year",
         fixed_cents=fixed,
+        # money-exact: estimate: a preview only shown, never posted
         margin_cents=(price - each) / 12,
         limit=limit * 12,
         limit_label="what its pads can fly",

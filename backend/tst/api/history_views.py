@@ -88,6 +88,8 @@ NOT_HISTORY: frozenset[str] = frozenset(
         "board_seat_empty",
         "nominee_left",
         "insolvent",  # bankruptcy itself ends the game
+        "runway_warning",  # M78 (72.5): a warning; what the player does is the History line
+        "runway_last",
         "bridge_offered",
         "bridge_lapsed",
         "replace_started",  # the hire is the History line
@@ -176,6 +178,9 @@ INBOX_CATEGORY: dict[str, str] = {
     "earnings_report": "finance",
     "earnings_report_consensus": "finance",  # M71 (P21)
     "dividend_paid": "finance",
+    "unit_dividend": "finance",  # M78 (72.5)
+    "bank_stake_sold": "finance",
+    "unit_sold": "finance",
     "buyback_done": "finance",
     "secondary_done": "finance",
     "ceo_appointed": "people",

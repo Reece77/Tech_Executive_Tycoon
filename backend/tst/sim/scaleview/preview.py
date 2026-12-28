@@ -11,9 +11,9 @@ Money inside a projection is a float estimate, only shown and never posted.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import isfinite
 from typing import Final, Literal
 
 from tst.sim.calendar import MONTHS_PER_YEAR, turn_to_ym
@@ -25,11 +25,16 @@ type Verdict = Literal["affordable", "borrow", "raise", "beyond", "loses", "neve
 RAISE_LIMIT: Final = 4.0  # tunable-exempt: 72.2: "this needs a raise" up to this x cash
 
 
+MARKS: Final = ((1e9, "B"), (1e6, "M"), (1e3, "K"))  # tunable-exempt: display
+WHOLE_FROM: Final = 10  # tunable-exempt: display: from here a scale shows no decimals
+
+
 def short_money(cents: float) -> str:
     """Money as a preview says it: three figures ("$90.6M", "$350K", "$6.99")."""
+    # money-exact: display: shown to the player
     dollars = cents / 100  # tunable-exempt: cents
     sign, size = ("-" if dollars < 0 else ""), abs(dollars)
-    for unit, mark in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+    for unit, mark in MARKS:
         if size >= unit:
             n = size / unit
             return f"{sign}${n:,.0f}{mark}" if n >= 100 else f"{sign}${n:.3g}{mark}"
@@ -154,6 +159,7 @@ def _verdict(
             f"{units(scale, p.unit)}.{won}",
         )
     money = short_money(round(need))
+    # money-exact: ratio: a share, not an amount
     if need <= pb.comfort * cash:
         return "affordable", f"You can afford this: it needs {money} of your {short_money(cash)}."
     if need <= cash + credit:
@@ -171,13 +177,14 @@ def _verdict(
 def units(n: float, unit: str) -> str:
     if unit.startswith("$"):
         return f"{short_money(n * 100)}{unit[1:]}"
-    whole = n >= 10 or n == 0
+    whole = n >= WHOLE_FROM or n == 0
     return f"{n:,.0f} {unit}" if whole else f"{n:,.1f} {unit}"
 
 
 def preview(
     p: Project, state: GameState, company: int, cash: int, balance: Balance, data: GameData
 ) -> ScalePreview:
+    # money-exact: ratio: a share, not an amount
     scale = max(0.0, p.fixed_cents) / p.margin_cents if p.margin_cents > 0 else None
     months = None
     if scale is not None and scale <= p.limit:
@@ -191,9 +198,9 @@ def preview(
         unit=p.unit,
         scale=scale,
         scale_share=scale / p.limit
-        if scale is not None and p.limit > 0 and isfinite(p.limit)
+        if scale is not None and p.limit > 0 and math.isfinite(p.limit)
         else None,
-        limit=p.limit if isfinite(p.limit) else None,
+        limit=p.limit if math.isfinite(p.limit) else None,
         limit_label=p.limit_label,
         expected=p.expected,
         months=months,
