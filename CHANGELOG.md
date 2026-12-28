@@ -51,6 +51,14 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M76 the game speaks up (v8, lane A; `docs/tasks/M76-the-game-speaks-up.md`; migration `0077_m76`; stream `succession` (82); formulas §70):
+  - **Deputies:** each automated area can have a deputy, named by the player or proposed by its owner. When the owner leaves, the deputy takes over at once on the same limit and rules.
+  - **Automation is never silent:** an area left without an owner, a budget or its owner's time is in Needs you and What next until it is reassigned or switched off, and the digest opens with it.
+  - **Stops weigh health:** Until needed and Holiday stop for an area without an owner, key people leaving together and a 15% fall in headcount over six months. A junior or mid-level resignation goes in the digest. Holiday names a warning before an event of the same month.
+  - **Notices:** a product ready to launch and an area owner at risk are What next items. The Automation screen shows each owner's morale and its three-month change.
+  - **Event filler:** no template the director draws repeats within 24 months (was 12).
+  - **Fixtures re-recorded (intentional result change: the 24-month cooldown and the new key-exit rule change events from the first year, and the save has a new sub-state):** golden seeds 2, 3 and 5-10; M28's history; the M30, M32, M37, M45, M50b and M50c records.
+
 - M73 v8 balance pass two (v8, lane A; `docs/tasks/M73-v8-balance-pass-two.md`; no migration; formulas §15.4, §18.4, §18.10, §20.2, §21.3, §37.2, §44.3, §44.11, §64.6, §69.3). Tuning only: no band or bound widened.
   - **Tuned:** private rounds C and D open at $12M and $18M of ARR, before the IPO floor; rival startups raise less in a funding slump; a strong angel-backed founder brings more cash; weak scouts misjudge more; missing support staff cost 18% of output (15%); research runs at 0.27 (0.3); an own OS's thin catalogue costs phones 5 points (25); currency jumps come at 1% a month (0.4%); empty categories draw founders faster and startup names no longer run out; delegated firms market at 8% and expand every 60 months; Survive the bust starts leaner.
   - **Known misses:** 14 of 26 closed, 12 carried at current readings.

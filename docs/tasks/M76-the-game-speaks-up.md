@@ -63,4 +63,44 @@
 
 ## Decisions made
 
+1. **A proposed deputy waits for the player.** The owner's proposal is not in force until the player agrees, one at a time or all at once. Naming, changing and clearing are free. A declined proposal is not repeated for six months (`automation.repropose_months`), and never names the same person again.
+2. **A deputy keeps the area** even if the leaver is then talked into staying. An area still vacant goes back to an owner who withdraws their notice.
+3. **"Loses its budget"** is an area that can only spend from its yearly budget (exploration, corporate development) with a budget of 0. Government is not one: it still handles licences. **"Loses its rules"** is an owner with no time for the area two months running. Both are Needs you and What next items; they do not stop a run, because the owner is still there.
+4. **Key people leaving:** the brief's two in a quarter, or 10% of key staff in companies with more than 20 of them, so a company of 300 is not stopped every quarter.
+5. **Headcount** is measured from the highest of the last six month ends, needs at least two people fewer, and starts again after each notice, so a fall that goes on is said again after another 15%.
+6. **"X is leaving"** stays a critical event for seat holders, division presidents, area owners and the most able people who are senior or above. Below senior it is digest news. A lone senior's exit still asks for a counter-offer, so the target script counts it as the routine kind.
+7. **What next keeps a place for silence.** Its list has five lines. The first 15-year runs found five rivals' offers in one month pushing out the areas without an owner (23 of 341), so that line and the stalled-areas line are now always among the five.
+8. **Holiday names a health warning before an event** when both fall in one month, as Until needed already did (M71). The event still opens as its own dialog.
+9. **A Holiday is at most 24 months** (`holiday.max_months`), so the "5-year Holiday" flow uses the longest one the dialog offers, and the targets chain them for 15 years.
+10. **Ready to launch** includes a product that lacks only its prices (playtest 8's case). It does not stop a run: the brief lists what does.
+11. **`events.template_cooldown_turns` is 24** (was 12). It covers what the director draws. Follow-ups, storyline steps and crises have a cause in the game and keep their own spacing.
+12. **Moving an area to another person keeps its terms**, including the money limit unless a new one is given.
+13. **Succession target:** a deputy who leaves in the same month as the owner has nobody to step up. The script counts those apart; target 1 still holds them to Needs you.
+
+## Targets (§70.6), printed
+
+`tst.balance.m76`: seeds 1–10, 15 years of Holidays from a practice save, Critical only, nobody touching the areas left without an owner; one arm with no deputies, one agreeing to every proposed deputy.
+
+| Target | First run | Final | |
+|---|---|---|---|
+| Nothing dies silently: areas without an owner that reached Needs you the same month | 318 of 341 | **341 of 341** | met (decision 7) |
+| Stops matter: share for a health rule or a decision (at least 80%) | 98% of 1,681 | **98%**; 95% leaving approvals out | met |
+| Succession works: longest an area with an agreed deputy had no owner (at most 1 month) | 133 months, one case | **0 months**, 51 areas handed over; owner and deputy left together twice | met (decision 13) |
+| Turn time under 1,000 ms | | `check (timing)` | see the pull request's `check` |
+
+**Card 13 re-played** (`frontend/e2e/playtest/m76-replay.spec.ts`): 15 years through the interface, 40 stops from Feb 2010 to Apr 2025; staff 43 at the first stop, 34 at the last. At every stop What next named every area without an owner. The only server errors were the first follow-up's.
+
 ## Follow-ups
+
+- **The Organisation screen fails in long games (also on `main`; not M76's, CLAUDE.md §9 rule 3).** `pitch_out` (`tst/api/scaleup_views.py:187`) looks up the executive who made a pitch. People who left are no longer loaded once nothing names them (`tst/db/state_io.py:451`), but their pitches are, so `GET /scaleup` and answering a pitch return 500. The save itself is unharmed. For the next fix milestone; `tst.db.repository.person_names` already reads such names.
+
+  | Where | Set-up | Result |
+  |---|---|---|
+  | M76, card 13 replay | executive 40 resigned in turn 17, one pitch from turn 3 | 500, `KeyError: 40`, from May 2021 |
+  | clean `main` at 66e80c00 | `e2e_m13b_save.py cpo` save, the CPO resigned, their network row removed and their hiring plan closed by hand | `KeyError: 3` in `pitch_out` |
+- A Holiday could stop for a product ready to launch (playtest 8 asked for it).
+- An owner of Pricing or Product launches could set a missing launch price.
+- Repeat pay talks and poach offers for the same person still stop runs (playtest 8, bug 4).
+- What next still lists searches that ended (playtest 8, bug 13).
+- In the replay the company still shrank, and areas stayed vacant for years because nobody on staff qualified. The game now says so each time, but does not offer to hire a successor.
+- A data centre outage can repeat every six months while nobody maintains it; it was the most common critical stop in the 15-year runs.
