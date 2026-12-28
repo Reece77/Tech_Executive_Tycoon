@@ -38,6 +38,7 @@ from tst.sim.state import (
     with_person,
     with_person_state,
     with_reveal,
+    with_seat,
     with_unit,
 )
 
@@ -45,6 +46,7 @@ PLAYER: Final = 1
 STREAM: Final = 9_000  # the misc stream's sub-keys for fixture hires (clear of the tools' own)
 ENERGY: Final = 100  # the founder's energy while the CTO is appointed; restored after
 MORALE: Final = 65.0
+CALM: Final = 40.0  # board confidence: no warning, still short of the IPO line
 REGION: Final = "north_america"
 # (role, level, count, unit, annual salary in cents): a stage-3 company's core
 CORE: Final = (
@@ -176,6 +178,16 @@ def add_team(game: Game, specialists: tuple[tuple[str, int, str], ...] = ()) -> 
         game.act(AppointExecutive(fid, "cto", engineers[0]))
         after = game.state.person_state(fid)
         game.state = with_person_state(game.state, replace(after, energy=energy))
+
+
+def calm_board(state: GameState) -> GameState:
+    """Directors no lower than `CALM`, with no month below the removal line. A tool that plays
+    years with nobody running the company (no launch, no answer to the board's requests, 71)
+    is setting a scene: its board waits for the player instead of removing the founder."""
+    for seat in state.board(PLAYER):
+        if seat.confidence is not None and seat.confidence < CALM:
+            state = with_seat(state, replace(seat, confidence=CALM, months_below=0))
+    return state
 
 
 def finish(

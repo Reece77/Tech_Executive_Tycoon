@@ -82,7 +82,7 @@
 1. **Stream name.** The brief says stream `board`; sim-core already owns `board` (id 17, draws of the quarterly board), so the year's draws use a new stream `board_year` (id 83, ADR-0013). Rival release-fee answers use `poach` with a new tag (`RELEASE_KEY` 2), drawn only when a fee exists, so a contract without clauses plays as before.
 2. **A published line and a true one.** The IPO line stays `ipo.board_min_confidence` (50). Each January draws a hidden `leniency` (0 to 4 points): the board may say yes a little under its line, never no at or above it. Screens show the published line and warn; they never forbid (the IPO button stays usable under the line, and the board's answer is the refusal with its reason).
 3. **New votes.** An acquisition priced over 25% of the company's own value needs 40 confidence, and a secondary offering 40 (`board_room.decide`). Private funding rounds are not put to a vote: spec and §14 give them to the founder.
-4. **Confidence judges growth against the lower** of the last round's expectation (§14.6) and the year's target, and moves with the year's expectations (4, 3 and 3 points for growth, money and the milestone).
+4. **Confidence judges growth against the lower** of the last round's expectation (§14.6) and the year's target, and moves with the year's expectations (3, 1 and 2 points for growth, money and the milestone; decision 14).
 5. **Silence costs more than an honest no** (lapsed 4, refused 3), so ignoring the board is never the best answer.
 6. **Clauses are for people already on staff** (renewal, raise, counter): a hire's and a poach's package stays salary and options, as §68.6. A non-compete longer than the law of the workplace is refused at the table; the law is read again in the month the person leaves (Washington from June 2027, Ontario from October 2021).
 7. **Settling a retention talk badly** leaves the rival's approach open when a release fee is in force: the rival has to meet the fee first.
@@ -93,6 +93,19 @@
 
 12. **Tests of earlier milestones changed, with their reasons:** `test_fundraising` expects 68.2 instead of 68 after a seed closes (the year's runway expectation is met, +1 on the target); `test_shown_chemistry_reads_the_relationship_label` uses two "good" values under the new span; `m12b.spec.ts` (c) waits for the launch request, as it also fails on a clean `main` on a slow machine (rule 5). `m65.spec.ts` (a) failed in nightly 52188707713 and on a clean `main` (66e80c00) here with the same error: `closeCards` waited until the test's end for a card on a page the flow had left; the helper now stops when the page changes.
 13. **What the Board screen shows:** "They expect" is the growth confidence is judged by (the lower of the round's and the year's), so it never contradicts the year's target.
+14. **The year's expectations are worth less than first set (rule 2).** `board_room.expect.points` 4 / 3 / 3 -> 3 / 1 / 2. At 4 / 3 / 3, M51's T1 failed in nightly 52188707713: "the dynasty" was won on 9 of 10 seeds (band 3-8), because an heir's readiness reads the board's confidence. The money point is the smallest as §14.6 already scores the runway.
+15. **A defect found on the way:** a board's first look counted what the company already had, so a scenario's starting product met "a product launch this year". Only what happens after the board first sits now counts (`board_year._reached`).
+16. **Three earlier guards read on both sides, seeds 1-40** (rules 2 to 4; `main` at 66e80c00, this branch at 7376488f):
+
+    | Guard | Band | `main` 1-10 | M77 1-10 | `main` 11-40 | M77 11-40 | Ruling |
+    |---|---|---|---|---|---|---|
+    | M51 T1, "the dynasty" won | 3-8 of 10 | 4 | 6 | 9 of 30 | 18 of 30 | met after decision 14 |
+    | M46, listed company's lift | >= +5% | +8.2% | +3.8% | +2.6% | +2.8% | `main` misses on 30 seeds too (rule 3) |
+    | M14 28.9 T4, savings | 0.15-0.35 | 0.337 | 0.404 | 0.416 | 0.402 | `main` misses on 30 seeds too (rule 3) |
+
+    The dynasty is a real change, not luck: 24 of 40 wins against 13 of 40. It is inside its band, but the scenario is easier than it was. `main` meets the other two on seeds 1-10 only, so carrying them is a judgement, as M76's decision 15 was: over 30 seeds the branch is no worse on either. No band, bound or known-miss row changed. The nightly stays red on those two until the next balance milestone takes them.
+17. **Migration 0078.** M76 merged first with 0077, so this milestone's migration was renumbered before it was ever applied outside this branch.
+18. **Two practice saves (rule 2, a script fix).** `pt-world` (M28) and `pt-boardroom` (M48) play one and seven years with nobody running a company that shrinks by 25% to 35% a year. Under §71 their boards ask for a CFO, get no answer and remove the founder (`pt-world` on `main` was already two of three months into removal). The tools keep directors at 40 or more in those months (`fixtures.calm_board`); the game's rule is unchanged. A scripted CFO was tried first and only just held (24.8 at the hand-over).
 
 ### Readings (`python -m tst.balance.m77`, seeds 1-10, steady, 72 months)
 
@@ -107,6 +120,7 @@
 
 ## Follow-ups
 
+- **Next balance milestone:** M46's listed lift and M14 T4 (decision 16), and whether "the dynasty" at about 60% wins is as hard as wanted.
 - Playtest 8, card 11: "Commit to the figure" in a board meeting still records nothing. A commitment could become a request the board holds the player to (71.3).
 - Clauses in a hire's or a poach's package, and a rival's own staff having release fees when the player poaches.
 - A second product is the only way a one-product company meets a "launch" year; a major release could count.

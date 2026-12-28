@@ -86,6 +86,7 @@ def boardroom(save_dir: Path, name: str, data: LoadedData) -> Path:
     target = ym_to_turn(BOARDROOM_YEAR, 1) - 3
     while m13._state(path).turn < target:
         run_turn(path, data)
+        m13._edit(path, fixtures.calm_board)
         _answer(path, data)
     _quarter(path, data, MISS)
     trigger = data.balance.public.activist_trigger
@@ -104,6 +105,7 @@ def boardroom(save_dir: Path, name: str, data: LoadedData) -> Path:
         )
 
     m13._edit(path, circling)
+    m13._edit(path, fixtures.calm_board)
     fixtures.finish(path, data, team=True, stage=STAGE)  # a believable team, a CTO in the seat
     return path
 

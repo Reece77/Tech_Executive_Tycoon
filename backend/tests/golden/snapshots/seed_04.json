@@ -123,7 +123,7 @@
     "mrr_cents": 158961,
     "arr_cents": 1907532,
     "founder_bp": 4668,
-    "board_confidence": 67.6
+    "board_confidence": 67.2
   },
   {
     "turn": 9,
@@ -137,7 +137,7 @@
     "mrr_cents": 331281,
     "arr_cents": 3975372,
     "founder_bp": 4668,
-    "board_confidence": 67.72
+    "board_confidence": 68.0
   },
   {
     "turn": 10,
@@ -151,7 +151,7 @@
     "mrr_cents": 517881,
     "arr_cents": 6214572,
     "founder_bp": 4668,
-    "board_confidence": 63.976
+    "board_confidence": 64.8
   },
   {
     "turn": 11,
@@ -165,7 +165,7 @@
     "mrr_cents": 699058,
     "arr_cents": 8388696,
     "founder_bp": 4668,
-    "board_confidence": 57.540800000000004
+    "board_confidence": 58.8
   },
   {
     "turn": 12,
@@ -179,7 +179,7 @@
     "mrr_cents": 899403,
     "arr_cents": 10792836,
     "founder_bp": 4668,
-    "board_confidence": 58.35264
+    "board_confidence": 58.959999999999994
   },
   {
     "turn": 13,
@@ -193,7 +193,7 @@
     "mrr_cents": 1094218,
     "arr_cents": 13130616,
     "founder_bp": 4668,
-    "board_confidence": 58.682112000000004
+    "board_confidence": 59.16799999999999
   },
   {
     "turn": 14,
@@ -207,7 +207,7 @@
     "mrr_cents": 1285196,
     "arr_cents": 15422352,
     "founder_bp": 4668,
-    "board_confidence": 59.30568960000001
+    "board_confidence": 60.09439999999999
   },
   {
     "turn": 15,
@@ -221,7 +221,7 @@
     "mrr_cents": 1473622,
     "arr_cents": 17683464,
     "founder_bp": 4668,
-    "board_confidence": 58.84455168000001
+    "board_confidence": 59.875519999999995
   },
   {
     "turn": 16,
@@ -235,7 +235,7 @@
     "mrr_cents": 1678168,
     "arr_cents": 20138016,
     "founder_bp": 4668,
-    "board_confidence": 58.47564134400001
+    "board_confidence": 59.700416
   },
   {
     "turn": 17,
@@ -249,7 +249,7 @@
     "mrr_cents": 1902107,
     "arr_cents": 22825284,
     "founder_bp": 4668,
-    "board_confidence": 55.18051307520001
+    "board_confidence": 56.5603328
   },
   {
     "turn": 18,
@@ -263,7 +263,7 @@
     "mrr_cents": 2022624,
     "arr_cents": 24271488,
     "founder_bp": 4668,
-    "board_confidence": 49.344410460160006
+    "board_confidence": 54.04826624
   },
   {
     "turn": 19,
@@ -277,7 +277,7 @@
     "mrr_cents": 2268960,
     "arr_cents": 27227520,
     "founder_bp": 4668,
-    "board_confidence": 50.755528368128005
+    "board_confidence": 54.918612992
   },
   {
     "turn": 20,
@@ -291,7 +291,7 @@
     "mrr_cents": 2534949,
     "arr_cents": 30419388,
     "founder_bp": 4668,
-    "board_confidence": 47.603977440928475
+    "board_confidence": 48.134445140026074
   },
   {
     "turn": 21,
@@ -305,7 +305,7 @@
     "mrr_cents": 2802869,
     "arr_cents": 33634428,
     "founder_bp": 4668,
-    "board_confidence": 44.62407987543013
+    "board_confidence": 45.64845403470821
   },
   {
     "turn": 22,
@@ -319,7 +319,7 @@
     "mrr_cents": 3096728,
     "arr_cents": 37160736,
     "founder_bp": 4668,
-    "board_confidence": 40.7346781862266
+    "board_confidence": 42.154177513649074
   },
   {
     "turn": 23,
@@ -333,6 +333,6 @@
     "mrr_cents": 3385351,
     "arr_cents": 40624212,
     "founder_bp": 4668,
-    "board_confidence": 35.19802691574484
+    "board_confidence": 36.93362637768281
   }
 ]
