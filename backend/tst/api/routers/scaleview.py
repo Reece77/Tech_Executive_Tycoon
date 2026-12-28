@@ -14,6 +14,7 @@ from tst.api.routers.game import _founder_id, _path, _state
 from tst.api.routers.saves import ERRORS
 from tst.api.schemas.scaleview import (
     BankStakeIn,
+    OwnedUnitOut,
     RunwayActionOut,
     RunwayOut,
     ScalePreviewIn,
@@ -21,7 +22,6 @@ from tst.api.schemas.scaleview import (
     SellUnitIn,
     SmallerWayOut,
     UnitDividendIn,
-    UnitOut,
 )
 from tst.db import inbox, repository
 from tst.loader import LoadedData
@@ -83,7 +83,9 @@ def preview_scale(
 # --- A parent beside a profitable unit (72.5) --------------------------------------------------
 
 
-def _unit_out(state: GameState, u: un.Unit, balances: LedgerBalances, data: LoadedData) -> UnitOut:
+def _unit_out(
+    state: GameState, u: un.Unit, balances: LedgerBalances, data: LoadedData
+) -> OwnedUnitOut:
     b, gd = data.balance, data.game_data
     pay = un.payable(state, u, balances, b, gd)
     stake_bp, stake_price, stake_problem = 0, 0, None
@@ -101,7 +103,7 @@ def _unit_out(state: GameState, u: un.Unit, balances: LedgerBalances, data: Load
             else "an insurer is sold with its line, in a product deal"
         )
     sale = un.sale_price_cents(state, u, b, gd) if u.kind != "insurer" else 0
-    return UnitOut(
+    return OwnedUnitOut(
         kind=u.kind,
         id=u.id,
         name=u.name,

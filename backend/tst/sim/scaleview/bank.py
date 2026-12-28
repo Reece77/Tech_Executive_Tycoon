@@ -70,7 +70,7 @@ def _ordinary(turn: int) -> int:
     return turn - 1 if turn_to_ym(turn)[1] in SPECIAL else turn
 
 
-def _weight(balance: Balance, data: GameData) -> float:
+def risk_weight(balance: Balance, data: GameData) -> float:
     """Risk-weighted assets a dollar of deposits once a bank has lent its share."""
     kinds = {k.key: k for k in file(data).banking.loan_kinds}
     bb = balance.finserv.bank
@@ -102,11 +102,11 @@ def _play(
     data: GameData,
     rate: float,
     months: int,
-) -> _Path:
+) -> tuple[_Path, GameState]:
     """The bank in `state` and its line, played on today's terms with a parent that keeps it at
     the capital its lending will need."""
     b = _quiet(balance)
-    weight = _weight(balance, data)
+    weight = risk_weight(balance, data)
     seed = RngFactory(0)
     path = _Path([], [], [], [], [])
 
@@ -149,8 +149,8 @@ def _play(
         path.deposits.append(bank.deposits_cents if bank is not None else 0)
         return fa.with_bank(s, bank) if bank is not None else s
 
-    market.play(state, months, balance, data, effects, settle, rate)
-    return path
+    states = market.play(state, months, balance, data, effects, settle, rate)
+    return path, states[-1] if states else state
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,7 +204,7 @@ def charter_deposits_cents(
     nim = series_at(file(data).banking.nim, year_at(state.turn)) / PCT
     r = max(0.0, banks.rate_fraction(state, region, balance, data))
     rule = file(data).banking.rule_at(state.turn)
-    tied = (rule.cet1_min + rule.buffer) / PCT * _weight(balance, data) * r
+    tied = (rule.cet1_min + rule.buffer) / PCT * risk_weight(balance, data) * r
     left = nim * (1.0 - bb.partner_share) - tied
     if left <= 0:
         return None
@@ -282,7 +282,7 @@ def partner(
     bank = _new_bank(state, company, region, "partner", balance)
     pb = balance.scaleview.preview
     rate = growth(state, region, balance, data)
-    path = _play(
+    path, _ = _play(
         _with(line.state, bank, company, region),
         company,
         region,
@@ -335,10 +335,12 @@ def charter(
     months = pb.horizon_months
     bank = _new_bank(state, company, region, "chartered", balance)
     args = (company, region, line.product.id, balance, data, rate)
-    with_it = _play(_with(line.state, bank, company, region), *args, months - wait)
     # what the partner bank it already has would do anyway is not the charter's
     old = here if here is not None and here.status == "partner" else None
-    base = _play(_with(line.state, old, company, region), *args, months) if old else None
+    base = _play(_with(line.state, old, company, region), *args, months)[0] if old else None
+    # while the regulator decides, the line ages as it does today (a brand nobody markets fades)
+    _, opened = _play(_with(line.state, old, company, region), *args, wait)
+    with_it, _ = _play(_with(opened, bank, company, region), *args, months - wait)
     before_cash = base.cash if base else [0.0] * months
     before_earned = base.earned if base else [0.0] * months
     cash = [*before_cash[:wait], *with_it.cash]
@@ -349,7 +351,7 @@ def charter(
     fixed = marketing + bb.charter_fee_cents / FEE_MONTHS
     each = average_account(line, region, 1.0, balance, data)
     shared = average_account(line, region, bb.partner_share, balance, data)
-    asked = banks.requirement(bank, state.turn, data, balance) * _weight(balance, data)
+    asked = banks.requirement(bank, state.turn, data, balance) * risk_weight(balance, data)
     label = data.region(region).label
     star = charter_deposits_cents(state, region, balance, data)
     better = (

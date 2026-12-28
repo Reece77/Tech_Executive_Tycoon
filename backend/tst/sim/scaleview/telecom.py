@@ -20,6 +20,7 @@ from tst.sim.facilities.compute import home_region_of
 from tst.sim.ledger import CASH, USD
 from tst.sim.scaleview import market
 from tst.sim.scaleview.models import Mvno
+from tst.sim.scaleview.plants import staff_cents
 from tst.sim.scaleview.preview import Project, Smaller, short_money
 from tst.sim.state import GameState, with_segments
 from tst.sim.telecom import actions as ta
@@ -78,17 +79,19 @@ def _live(before: GameState, after: GameState) -> GameState:
     )
 
 
-def _opex(state: GameState, company: int, balance: Balance) -> int:
+def _opex(state: GameState, company: int, balance: Balance, data: GameData) -> int:
+    """The networks' running costs and the people they need, a month."""
     kinds = balance.telecom.kinds
     return sum(
         lifecycle.operating_cents(f, state.turn, balance)
+        + staff_cents(f.kind, f.capacity, balance, data)
         for f in state.company_facilities(company)
         if f.kind in kinds
     )
 
 
 def _built(
-    before: GameState, after: GameState, company: int, balance: Balance, notes: tuple[str, ...] = ()
+    before: GameState, after: GameState, company: int, balance: Balance, data: GameData
 ) -> Plan:
     known = {f.id for f in before.facilities}
     new = [f for f in after.facilities if f.id not in known]
@@ -96,8 +99,8 @@ def _built(
     return Plan(
         live,
         tuple((f.ready_turn - before.turn, float(f.capex_cents)) for f in new),
-        _opex(live, company, balance) - _opex(before, company, balance),
-        notes,
+        _opex(live, company, balance, data) - _opex(before, company, balance, data),
+        (),
     )
 
 
@@ -325,7 +328,7 @@ def towers(
 ) -> Project:
     ready = _ready(state)
     after = ta.apply_telecom(ready, action, _rich(company), balance, data).state
-    plan = _built(ready, after, company, balance)
+    plan = _built(ready, after, company, balance, data)
     net = nw.network(plan.state, company, action.region, balance, data)
     label = data.region(action.region).label
     had = nw.network(state, company, action.region, balance, data).coverage
@@ -348,6 +351,24 @@ def towers(
         balance,
         data,
     )
+
+
+def orders_of(need: int, sizes: Sequence[int]) -> list[int]:
+    """The orders that reach `need` with the fewest units to spare: at each step the largest
+    that fits, or the one size that finishes it when that buys less."""
+    out: list[int] = []
+    left = need
+    best: list[int] | None = None
+    while left > 0:
+        over = [s for s in sizes if s >= left]
+        if over and (best is None or sum(out) + min(over) < sum(best)):
+            best = [*out, min(over)]
+        fits = [s for s in sizes if s <= left]
+        if not fits:
+            break
+        out.append(max(fits))
+        left -= out[-1]
+    return out if left <= 0 or best is None else best
 
 
 def _cover(
@@ -376,14 +397,11 @@ def _cover(
     ]
     vendor = max(vendors, key=lambda k: (f.vendor(k).share_at(end_year_at(state.turn)), k))  # type: ignore[union-attr]
     sizes = sorted(balance.facility.kinds[balance.telecom.tower_kind].sizes or (need,))
-    left = need
     after = state
-    while left > 0:  # the largest orders that fit, then the smallest that finishes it
-        size = max((s for s in sizes if s <= left), default=sizes[0])
+    for size in orders_of(need, sizes):
         order = ta.BuildTowers(_actor(state, company), region, size, gens[-1], vendor)
         after = ta.apply_telecom(_ready(after), order, _rich(company), balance, data).state
-        left -= size
-    built = _built(state, after, company, balance)
+    built = _built(state, after, company, balance, data)
     months = max((m for m, _ in built.capex), default=0)
     return replace(built, capex=((months, sum(c for _, c in built.capex)),)), need
 
@@ -436,7 +454,8 @@ def spectrum_bid(
         state, company, a.region, a.area, a.band, a.mhz * blocks / a.blocks, a.term_years
     )
     plan, sites = _cover(held, company, a.region, a.band, share, balance, data)
-    plan = replace(plan, capex=((0, float(price)), *plan.capex))
+    wait = max(0, a.turn - state.turn)  # nothing is paid until the auction runs
+    plan = replace(plan, capex=((wait, 0.0), (0, float(price)), *plan.capex))
     notes = (
         f"Spectrum sells nothing alone. This counts {short_money(price)} for the licence, if you "
         f"pay your limit, and the {sites:,} sites that cover {label} on this band.",
@@ -519,7 +538,7 @@ def fibre(
 ) -> Project:
     ready = _ready(state)
     after = ta.apply_telecom(ready, action, _rich(company), balance, data).state
-    plan = _built(ready, after, company, balance)
+    plan = _built(ready, after, company, balance, data)
     label = data.region(action.region).label
     homes = action.homes * THOUSAND
     sizes = balance.facility.kinds[balance.telecom.fibre_kind].sizes or ()
@@ -559,7 +578,7 @@ def cable(
     """A cable sells wholesale contracts at each landing; its preview sells in the first."""
     ready = _ready(state)
     after = ta.apply_telecom(ready, action, _rich(company), balance, data).state
-    plan = _built(ready, after, company, balance)
+    plan = _built(ready, after, company, balance, data)
     region = action.regions[0]
     ends = " and ".join(data.region(r).label for r in action.regions)
     return _project(

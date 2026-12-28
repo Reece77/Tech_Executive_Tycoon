@@ -11,6 +11,7 @@ paid.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Final
 
 from simcore.kernel import dmath
@@ -23,12 +24,13 @@ from tst.sim.fabs import actions as fab_actions
 from tst.sim.fabs import market as fm
 from tst.sim.fabs import plants as fab_plants
 from tst.sim.fabs.models import Fab
-from tst.sim.facilities import compute, lifecycle
+from tst.sim.facilities import compute, goods, lifecycle
 from tst.sim.facilities import formulas as ff
+from tst.sim.facilities.config import month_to_turn
 from tst.sim.hardware import formulas as hf
 from tst.sim.pharma import data as pd
 from tst.sim.pharma.demand import KINDS
-from tst.sim.power import grid
+from tst.sim.power import demand, grid, queues
 from tst.sim.power import plants as power_plants
 from tst.sim.refining import goods as rg
 from tst.sim.refining.plants import power_index
@@ -45,7 +47,10 @@ from tst.sim.vehicles.data import file as vehicles_file
 MONTHS: Final = 12
 CENTS: Final = 100  # tunable-exempt: dollars to cents
 PERCENT: Final = 100
-OVERRUN = "The build may cost more than quoted; nobody knows by how much yet."
+EASED: Final = "Metals and chemicals drift back toward their ten-year median prices."
+CHIPS: Final = "foundry_wafer"  # tunable-exempt: components_history.yaml: the wafer index
+SETTLED: Final = 24  # tunable-exempt: 72.2: the months a plant has run when its scale is read
+CADENCE: Final = 60  # tunable-exempt: 72.2: the months whose prices set a yearly trend
 
 
 def staff_cents(kind_key: str, capacity: float, balance: Balance, data: GameData) -> int:
@@ -54,6 +59,23 @@ def staff_cents(kind_key: str, capacity: float, balance: Balance, data: GameData
     need = ff.staff_needed(round(capacity), kind.staff_per)
     roles = kind.staff_roles
     return need * round(sum(salary_month(r, balance, data) for r in roles) / len(roles))
+
+
+def _typical(lo: float, hi: float, skew: float = 1.0) -> float:
+    """The usual overrun of builds like this: the average of the range they fall in. This one's
+    own is drawn at the order and shown only once it is known (38.2, 46.4)."""
+    return lo + (hi - lo) / (1.0 + skew)
+
+
+def _overrun(share: float) -> str:
+    return (
+        f"Builds like this usually cost about {share:.0%} more than quoted, which is counted "
+        "here; nobody knows yet what this one will."
+    )
+
+
+def _same(_: int) -> float:
+    return 1.0
 
 
 def works(
@@ -73,10 +95,17 @@ def works(
     *,
     limit_label: str = "all it can make",
     smaller: tuple[Smaller, ...] = (),
+    trend: Callable[[int], float] | None = None,
+    wait: int = 0,
 ) -> Project:
     """A plant's months: its capital in equal parts while it is built, then `use(months live)` of
-    its capacity sold at `price_cents` a unit costing `cost_cents`."""
+    its capacity sold at `price_cents` a unit costing `cost_cents`. `trend`: the price's part of
+    today's that many months from the order (its scale is read `SETTLED` months after it opens);
+    `wait`: months from the order until the grid connects it, unstaffed until then."""
     flows = []
+    opens = max(build_months, wait)
+    then = opens + SETTLED
+    price_at = trend if trend is not None else _same
     last = capex_cents
     for i in range(balance.scaleview.preview.horizon_months):
         if i < build_months:
@@ -84,14 +113,15 @@ def works(
             last -= part
             flows.append((float(part), 0.0, 0.0))
             continue
-        units = capacity * use(i - build_months)
-        flows.append((0.0, fixed_cents + units * cost_cents, units * price_cents))
+        units = capacity * use(i - opens) if i >= opens else 0.0
+        running = fixed_cents if i >= opens else 0.0
+        flows.append((0.0, running + units * cost_cents, units * price_cents * price_at(i)))
     return Project(
         kind=kind,
         title=title,
         unit=unit,
         fixed_cents=fixed_cents,
-        margin_cents=price_cents - cost_cents,
+        margin_cents=price_cents * price_at(then) - cost_cents,
         limit=capacity,
         limit_label=limit_label,
         expected=expected,
@@ -109,12 +139,82 @@ def _each(unit: str, price: float, cost: float, fixed: float) -> str:
     )
 
 
+def eased(state: GameState, months: int, balance: Balance, data: GameData) -> GameState:
+    """The month with commodity prices drifted `months` toward their public ten-year medians
+    (33.1's long run and yearly persistence), as they do from 2026; before then, today's."""
+    if data.commodity_history is None:
+        return state
+    keep = float(dmath.pow(balance.commodity.phi, months / MONTHS))
+    known = {h.key: h for h in data.commodity_history.goods}
+    rows = []
+    for g in state.supply:
+        h = known.get(g.good)
+        if h is not None and state.turn > h.last_turn and h.key != balance.vehicles.cell_good:
+            level = h.long_run / h.mean_2010_2019
+            g = replace(g, index=level * dmath.pow(g.index / level, keep), allocation=1.0)
+        rows.append(g)
+    return state.evolve(supply=tuple(rows))
+
+
+def grid_wait(state: GameState, region: str, data: GameData) -> int:
+    """The region's median wait for a grid connection today (46.3), months."""
+    return round(queues.median_months(state, region, data)) if data.power is not None else 0
+
+
+def load_wait(state: GameState, region: str, mwh: float, balance: Balance, data: GameData) -> int:
+    """The wait of a fab or data centre drawing `mwh` a month; 0 when it need not queue."""
+    if state.turn < month_to_turn(balance.power.start):
+        return 0
+    if demand.mw(mwh, balance) <= balance.power.queue.min_mw:
+        return 0
+    return grid_wait(state, region, data)
+
+
+def _queued(wait: int, build_months: int) -> tuple[str, ...]:
+    if wait <= build_months:
+        return ()
+    return (
+        f"The grid takes about {wait} months to connect it, {wait - build_months} more than it "
+        "takes to build; power of its own on the site would save the wait.",
+    )
+
+
 def _learning(start: float, mature: float, learn: float) -> Callable[[int], float]:
     """Yield over mature yield, `months` after a plant goes live, at the reference skill (38.2)."""
 
     def at(months: int) -> float:
         got = mature - (mature - start) * float(dmath.pow(1 - learn, months))
         return got / mature
+
+    return at
+
+
+def _chips_yearly(state: GameState, balance: Balance, data: GameData) -> float:
+    """What chip supplies cost next year for each dollar today: 22.4's mean change; before 2026,
+    the last five years'."""
+    if data.components is None or state.turn > data.components.good(CHIPS).last_turn:
+        return 1.0 + balance.supply.change.mean
+    index = goods.index_now(state, CHIPS, data)
+    ago = goods.index_now(state.evolve(turn=state.turn - CADENCE), CHIPS, data)
+    return float(dmath.pow(index / ago, MONTHS / CADENCE))
+
+
+def _wafer_trend(
+    state: GameState, node: str, yearly: float, balance: Balance, data: GameData
+) -> Callable[[int], float]:
+    """A node's wafer price as a part of today's, `months` on: a step down for each newer node
+    that arrives, at its public or planned month (38.1), and chips' `yearly` change."""
+    tl = fm.timeline(state, balance, data)
+    decay = 1.0 - balance.fab.price_decay
+    keys = [k for k in fm.nodes_file(data).node_keys() if fm.offered(state, k, balance, data)]
+    planned = [fm.planning_turn(state, k, balance, data) for k in keys]
+    rank, edge = keys.index(node), keys.index(tl.leading(state.turn))
+    behind = max(0, edge - rank)
+
+    def at(months: int) -> float:
+        newest = max((i for i, t in enumerate(planned) if t <= state.turn + months), default=edge)
+        steps = max(0, max(edge, newest) - rank) - behind
+        return float(dmath.pow(decay, steps) * dmath.pow(yearly, months / MONTHS))
 
     return at
 
@@ -157,9 +257,12 @@ def fab(
     nf = fm.nodes_file(data).node_keys()
     mwh = fb.power_mwh.base + fb.power_mwh.per_generation * nf.index(node)
     power = mwh * balance.refining.power_cents_per_mwh * power_index(state, region, balance, data)
-    cost = fab_plants.materials_cents(state, probe, balance, data, public=True) + power
+    later = eased(state, max(1, q.ready_turn - state.turn) + SETTLED, balance, data)
+    cost = fab_plants.materials_cents(later, probe, balance, data, public=True) + power
     kind = fab_plants.fab_kind(balance)
-    fixed = q.capex_cents * fb.fixed_share / MONTHS + staff_cents(kind, capacity, balance, data)
+    over = _typical(fb.overrun.lo, fb.overrun.hi)
+    capex = round(q.capex_cents * (1 + over))
+    fixed = capex * fb.fixed_share / MONTHS + staff_cents(kind, capacity, balance, data)
     skill = (
         ff.reliability(
             1.0,
@@ -175,6 +278,11 @@ def fab(
     learnt = _learning(start, fb.yield_.mature, fb.yield_.learn)
     label = fab_plants.node_label(data, node)
     months = max(1, q.ready_turn - state.turn)
+    wait = load_wait(state, region, mwh * capacity, balance, data)
+    yearly = _chips_yearly(state, balance, data)
+    trend = _wafer_trend(state, node, yearly, balance, data)
+    settled = max(months, wait) + SETTLED
+    left = trend(settled)
     smallest = min(balance.facility.kinds[kind].sizes or (capacity,))
     smaller = [
         Smaller(
@@ -193,7 +301,7 @@ def fab(
         f"A {label} fab, {capacity:,} wafer starts a month",
         "wafer starts a month",
         float(capacity),
-        q.capex_cents,
+        capex,
         months,
         fixed,
         price,
@@ -205,12 +313,16 @@ def fab(
             "Wafers are short, so foundry customers take every start it can make."
             if short
             else f"Foundry customers take about {take:.0%} of its starts once its yield is mature.",
-            "Prices, materials and energy stay at this month's. A node's wafers get cheaper as "
-            "newer ones arrive.",
-            OVERRUN,
+            f"By its third year its wafers sell for about {left:.0%} of today's price: chips get "
+            "cheaper, and older processes most of all.",
+            EASED,
+            *_queued(wait, months),
+            _overrun(over),
         ),
         balance,
         smaller=tuple(smaller),
+        trend=trend,
+        wait=wait,
     )
 
 
@@ -229,9 +341,11 @@ def refinery(
     r = balance.refining.recipes[recipe]
     kind = balance.facility.kinds[r.kind]
     q = lifecycle.quote(state, company, r.kind, region, capacity, balance, data)
-    e = estimate(state, company, recipe, region, balance, data, capacity)
+    later = eased(state, q.build_months + SETTLED, balance, data)
+    e = estimate(later, company, recipe, region, balance, data, capacity)
     out = capacity * r.per_capacity_unit * e.yield_ / r.yield_ / MONTHS
     cost = e.input_cents + e.power_cents + e.other_cents
+    over = _typical(balance.refining.overrun.lo, balance.refining.overrun.hi)
     fixed = capacity * r.fixed_cents / MONTHS + staff_cents(r.kind, capacity, balance, data)
     good = r.output_good.replace("_", " ")
     ramp = max(1, r.ramp_months)
@@ -241,7 +355,7 @@ def refinery(
         f"{kind.label}, {capacity:,} {kind.unit}",
         f"units of {good} a month",
         out,
-        q.capex_cents,
+        round(q.capex_cents * (1 + over)),
         q.build_months,
         fixed,
         e.market_cents,
@@ -251,7 +365,8 @@ def refinery(
         (
             _each(f"unit of {good}", e.market_cents, cost, fixed),
             f"It reaches full output {ramp} months after it opens and sells all of it.",
-            "Prices, inputs and energy stay at this month's.",
+            EASED,
+            _overrun(over),
         ),
         balance,
         smaller=(
@@ -278,9 +393,10 @@ def cell_plant(
     if chem is None:
         raise ScalePreviewError(f"unknown chemistry {chemistry!r}")
     q = lifecycle.quote(state, company, cb.kind, region, capacity, balance, data)
+    later = eased(state, q.build_months + SETTLED, balance, data)
     price = cells.market_cents(state, balance, data)
     inputs = sum(
-        v * rg.price_cents(state, g, balance, data) for g, v in sorted(chem.inputs.items())
+        v * rg.price_cents(later, g, balance, data) for g, v in sorted(chem.inputs.items())
     )
     power = (
         cb.mwh_per_kwh
@@ -288,7 +404,9 @@ def cell_plant(
         * power_index(state, region, balance, data)
     )
     cost = inputs / cb.yield_mature + power + price * cb.other_share
-    fixed = q.capex_cents * cb.fixed_share / MONTHS + staff_cents(cb.kind, capacity, balance, data)
+    over = _typical(cb.overrun.lo, cb.overrun.hi)
+    capex = round(q.capex_cents * (1 + over))
+    fixed = capex * cb.fixed_share / MONTHS + staff_cents(cb.kind, capacity, balance, data)
     learnt = _learning(cb.yield_start, cb.yield_mature, cb.learn)
     out = capacity * cells.KWH_PER_MWH * cb.yield_mature
     smallest = min(kind.sizes or (capacity,))
@@ -308,7 +426,7 @@ def cell_plant(
         f"{kind.label}, {capacity:,} {kind.unit}",
         "kWh of cells a month",
         out,
-        q.capex_cents,
+        capex,
         q.build_months,
         fixed,
         price,
@@ -318,8 +436,9 @@ def cell_plant(
         (
             _each("kWh", price, cost, fixed),
             "It sells every cell it makes, to your own cars or on the market.",
-            "Prices, metals and energy stay at this month's; cells have got cheaper every year.",
-            OVERRUN,
+            "Cells and energy stay at this month's price; cells have got cheaper most years.",
+            EASED,
+            _overrun(over),
         ),
         balance,
         smaller=tuple(smaller),
@@ -334,23 +453,29 @@ def power(
     region: str,
     balance: Balance,
     data: GameData,
+    on_site: bool = False,
 ) -> Project:
-    """A power plant selling to the grid (46.2), or at the price its owner's sites would pay."""
-    q = power_plants.quote(state, key, mw, region, False, balance, data)
+    """A power plant selling to the grid (46.2), or at the price its owner's sites would pay.
+    `on_site`: behind the meter, so it waits for no connection (46.4)."""
+    q = power_plants.quote(state, key, mw, region, on_site, balance, data)
     t = power_plants.type_def(data, key)
     price = grid.price_cents(state, region, balance, data) * (1 - balance.power.export_discount)
     cost = power_plants.marginal_usd_mwh(state, key, region, balance, data) * CENTS
     fixed = power_plants.fixed_usd_month(t, mw, grid.year_of(state.turn)) * CENTS
     kind = power_plants.PLANT_KIND
     fixed += staff_cents(kind, mw, balance, data)
+    span = balance.power.plants.overrun[key]
+    over = _typical(span.lo, span.hi, balance.power.plants.overrun_skew)
+    build = power_plants.true_months(key, q.build_months, over, balance)
     out = q.mwh_year / MONTHS
+    wait = 0 if on_site else grid_wait(state, region, data)
     return works(
         "power_plant",
         f"{t.label} plant, {mw:,.0f} MW",
         "MWh a month",
         out,
-        q.capex_cents,
-        q.build_months,
+        round(q.capex_cents * (1 + over)),
+        build,
         fixed,
         price,
         cost,
@@ -360,10 +485,12 @@ def power(
             _each("MWh", price, cost, fixed),
             f"It runs {q.capacity_factor:.0%} of the year and sells to the grid; what your own "
             f"sites use saves them {short_money(grid.price_cents(state, region, balance, data))}.",
+            *_queued(wait, build),
             "Fuel, carbon and power prices stay at this month's.",
-            OVERRUN,
+            _overrun(over),
         ),
         balance,
+        wait=wait,
         smaller=(
             Smaller(
                 "ppa",
@@ -541,6 +668,8 @@ def data_centre(
     served = sum(needs.used(f.id) for f in state.company_facilities(company) if f.kind == kind_key)
     left = max(0.0, wanted - served)
     expected = min(float(capacity), left)
+    draws = data.power.draws if data.power is not None else {}
+    wait = load_wait(state, region, capacity * draws.get(kind_key, 0.0), balance, data)
     return works(
         "data_centre",
         f"{kind.label}, {capacity:,} {kind.unit}",
@@ -558,8 +687,10 @@ def data_centre(
             f"{short_money(fixed)} a month in all, power and staff included.",
             f"Your products near there would fill {expected:,.0f} of its {capacity:,} units today; "
             "a cloud hosting line can sell the rest.",
+            *_queued(wait, q.build_months),
         ),
         balance,
+        wait=wait,
         smaller=(
             Smaller("cloud", "Keep renting", f"No capital: {short_money(price)} a unit a month."),
         ),

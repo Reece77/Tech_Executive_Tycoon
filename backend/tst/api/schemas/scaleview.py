@@ -56,6 +56,7 @@ class ScalePreviewIn(BaseModel):
     duv: bool = False
     own_tools: bool = False
     prepay: bool = False
+    on_site: bool = Field(default=False, description="A power plant behind a site's meter")
     modality: str = "small_molecule"
     ai: bool = False
     programme_id: int | None = None
@@ -99,7 +100,7 @@ class ScalePreviewOut(BaseModel):
     smaller: list[SmallerWayOut]
 
 
-class UnitOut(BaseModel):
+class OwnedUnitOut(BaseModel):
     """A bank, insurer or subsidiary the company owns, and what it can do for its owner now
     (72.5)."""
 
@@ -130,7 +131,7 @@ class RunwayOut(BaseModel):
     cash_cents: int
     months: float | None = Field(description="Months of cash at today's burn; none: not burning")
     warned_months: list[int] = Field(description="Warnings standing, by their months")
-    units: list[UnitOut]
+    units: list[OwnedUnitOut]
     loan_max_cents: int = Field(description="What a loan against them would add now")
     loan_problem: str | None
     energy: int = Field(description="Founder energy each option takes")
