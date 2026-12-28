@@ -34,7 +34,7 @@ from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import FinservRuleError, InsufficientCashError
 from tst.sim.finserv import banks, insurance
 from tst.sim.finserv.data import file
-from tst.sim.finserv.models import Bank, Insurer, Licence, Network
+from tst.sim.finserv.models import GONE, Bank, Insurer, Licence, Network
 from tst.sim.ledger import (
     CASH,
     LedgerBalances,
@@ -232,7 +232,7 @@ def partner_bank(
     here = [
         b
         for b in state.finserv.banks
-        if b.company_id == company and b.region == action.region and b.status != "failed"
+        if b.company_id == company and b.region == action.region and b.status not in GONE
     ]
     # M71 (playtest 7 bug 15): a partner runs while a charter is decided, as Bank says; it ends
     # when the charter comes (phase 9), as one taken before applying does
@@ -260,7 +260,7 @@ def partner_bank(
 
 def _own_bank(state: GameState, company: int, bank_id: int) -> Bank:
     bank = state.finserv.bank(bank_id)
-    if bank is None or bank.company_id != company or bank.status == "failed":
+    if bank is None or bank.company_id != company or bank.status in GONE:
         raise FinservRuleError("choose one of your banks")
     return bank
 
@@ -337,7 +337,9 @@ def bank_capital(
         turn=state.turn,
         entity_id=company,
         memo="Capital into the bank" if amount > 0 else "Capital from the bank",
-        lines=(ledger_line(banks.RESERVES, amount), ledger_line(CASH, -amount)),
+        lines=(ledger_line(banks.RESERVES, amount), ledger_line(CASH, -amount))
+        if amount > 0
+        else banks.dividend_lines(bank, -amount),
     )
     return Outcome(with_bank(state, new), (e,))
 

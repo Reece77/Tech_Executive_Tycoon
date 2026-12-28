@@ -27,7 +27,7 @@ from tst.sim.log import LogItem
 from tst.sim.platforms.phase import Effects
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
-from tst.sim.telecom import demand, draws, equipment, history, regulation, services, spectrum
+from tst.sim.telecom import demand, draws, equipment, history, mvno, regulation, services, spectrum
 from tst.sim.telecom import networks as nw
 from tst.sim.telecom.data import MONTHS, enabled, is_telecom_rival
 from tst.sim.telecom.models import NetworkMonth
@@ -115,7 +115,12 @@ def after_sales(
         state, more, more_logs = spectrum.licences_month(state, balance, data)
         entries += more
         logs += more_logs
-    if state.telecom.radios or state.telecom.settings:
+    if state.scale.mvnos:  # M78 (72.3): platform fees, a gone host replaced
+        home = home_region_of(state, balance, data)
+        state, more, more_logs = mvno.month(state, home, balance, data)
+        entries += more
+        logs += more_logs
+    if state.telecom.radios or state.telecom.settings or state.scale.mvnos:
         fees, _ = services.books(state, balance, data)
         entries += fees
     if state.telecom.radios:
@@ -151,6 +156,7 @@ def _network_months(state: GameState, balance: Balance, data: GameData) -> GameS
         {r.company_id for r in t.radios}
         | {x.company_id for x in t.fibres}
         | {x.company_id for x in t.cables}
+        | {m.company_id for m in state.scale.mvnos}  # M78 (72.3)
     )
     if not owners:
         return state
@@ -169,7 +175,8 @@ def _network_months(state: GameState, balance: Balance, data: GameData) -> GameS
                 for f in state.company_facilities(company_id)
                 if f.region == region and f.kind in tb.kinds
             ]
-            if not facilities:
+            hosting = state.scale.mvno(company_id, region)
+            if not facilities and hosting is None:
                 continue
             capex_total = sum(f.capex_paid_cents for f in facilities)
             before, before_capex = cash.get((company_id, region), (0, 0))
@@ -181,22 +188,29 @@ def _network_months(state: GameState, balance: Balance, data: GameData) -> GameS
             )
             rev = revenue.get((company_id, region), 0)
             spend = (capex_total - before_capex) + opex + spectrum_spent
+            if hosting is not None:
+                fees = balance.scaleview.mvno
+                spend += fees.monthly_cents + (
+                    fees.setup_cents if hosting.turn == state.turn else 0
+                )
             total = before + rev - spend
             out_cash.append((company_id, region, total, capex_total))
             if total >= 0 and before < 0 and (company_id, region) not in paid_back:
                 paid_back[(company_id, region)] = state.turn
             net = nw.network(state, company_id, region, balance, data)
             subs = services.company_customers(state, company_id, tb.mobile, home).get(region, 0.0)
+            on_host = mvno.hosted(state, company_id, region, net.coverage, balance)
+            carried = services.own_traffic_share(state, company_id, region, net, balance)
             months.append(
                 NetworkMonth(
                     turn=state.turn,
                     company_id=company_id,
                     region=region,
                     sites=net.sites,
-                    coverage=net.coverage,
+                    coverage=net.coverage + on_host,
                     generation=net.best,
                     capacity_gb=net.capacity_gb,
-                    demand_gb=subs * traffic,
+                    demand_gb=subs * carried * traffic,
                     homes_passed=net.homes_passed,
                     subscribers=subs,
                     revenue_cents=rev,

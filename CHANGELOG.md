@@ -51,6 +51,14 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- M78 honest scale (v8 round 4, lane C; `docs/tasks/M78-honest-scale.md`; migration `0078_m78`; formulas §72, §62.1 and §62.6 replaced where §72.1 says).
+  - **The scale before the first dollar:** every capital-heavy order screen shows what breaks even, how long it takes, the cash it needs with its losses, how that compares with the company's cash and credit, and a plain verdict. It covers spectrum, towers, fibre, cables, charters, fabs, plants, data centres, launch vehicles, constellations and drug programmes, from public numbers only.
+  - **Smaller ways in:** sell mobile on another operator's network (an MVNO), build a network in one city, or start with a partner bank, which the Bank screen now shows before a charter.
+  - **No silent failure:** a company running out of cash beside a bank, insurer or subsidiary that makes money is warned at 6, 3 and 1 months. It can bring up a dividend, sell a stake, borrow against the unit or sell it, with the regulator's approval shown.
+  - **Fixed: a partial network won almost nobody.** Coverage multiplied a line's appeal, which is cubed, so $553M of network won 70 customers. Coverage is now the share of buyers a line can serve, and capacity counts the spectrum where the sites stand.
+  - **In M76's file:** `tst/sim/alerts.py` gains one alert kind, `runway`, and its reader `_runway`.
+  - **Tests changed:** three assertions in `test_m53_telecom.py` read §62's old form. Capacity no longer takes the licensed share, and a line with no spectrum has a reach of 0 where it had an appeal of 0.
+  - **Fixtures re-recorded (intentional, no result change without a telecom line):** the state gains a recorded `scale` field (MVNO hosts, warnings given, stakes sold), so every state digest changes from its first month. With `scale` left out, M50b's and M50c's digests equal the old fixtures in every month, and so do M30's on seeds 1 and 2. M30's state cache, M37's pre-2040 reference and M45's dynasty digests (weekly 52238059080, `record-fixture`, on 81c1eef7, after M76), M50b's and M50c's identity digests (`identity_write`, `--write-identity`). Golden snapshots unchanged.
 - M76 the game speaks up (v8, lane A; `docs/tasks/M76-the-game-speaks-up.md`; migration `0077_m76`; stream `succession` (82); formulas §70):
   - **Deputies:** each automated area can have a deputy, named by the player or proposed by its owner. When the owner leaves, the deputy takes over at once on the same limit and rules.
   - **Automation is never silent:** an area left without an owner, a budget or its owner's time is in Needs you and What next until it is reassigned or switched off, and the digest opens with it.

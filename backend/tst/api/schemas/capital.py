@@ -56,7 +56,7 @@ class PaymentOut(BaseModel):
 
 class LoanOut(BaseModel):
     id: int
-    instrument: str = Field(description="venture_debt or bank_loan")
+    instrument: str = Field(description="venture_debt, bank_loan or unit_loan")
     instrument_label: str
     lender: str
     principal_cents: int

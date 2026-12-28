@@ -12,6 +12,8 @@ import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { RunwayPanel } from '../components/RunwayPanel';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
@@ -136,47 +138,74 @@ function BankBody({ saveId, f }: { saveId: string; f: Finserv }) {
             A charter needs a Fintech or Banking line (make one from Products).
           </EmptyState>
         ) : (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
+          <>
             <RegionPicker
               regions={b.regions}
               value={region}
               onChange={setRegion}
               testId="bank-region"
             />
-            <Button
-              size="compact-sm"
-              disabled={charter.isPending}
-              data-testid="bank-charter"
-              onClick={() => charter.mutate({ region })}
-            >
-              Apply for a charter
-            </Button>
-            <Button
-              size="compact-sm"
-              variant="default"
-              disabled={partner.isPending || !b.has_banking_line}
-              data-testid="bank-partner"
-              onClick={() => partner.mutate({ region })}
-            >
-              Use a partner bank
-            </Button>
-            <span className="tst-muted" style={{ fontSize: 13 }}>
-              {option
-                ? `${option.regulator}: about ${option.months} months${option.strict ? ' (strict)' : ''}`
-                : ''}{' '}
-              · opening capital {formatMoneyShort(b.charter_capital_cents)} and a fee of{' '}
-              {formatMoneyShort(b.charter_fee_cents)} · a partner keeps{' '}
-              {formatPercent(1 - b.partner_share, 0)} of the interest
-            </span>
-          </div>
+            <div data-testid="bank-step-partner" style={{ marginTop: 10 }}>
+              <strong>1. Start with a partner bank</strong>
+              <p className="tst-muted" style={{ margin: '2px 0 6px', fontSize: 13 }}>
+                Its charter, its capital: you bring the accounts and keep{' '}
+                {formatPercent(b.partner_share, 0)} of the interest. No capital of yours is needed.
+                {b.has_banking_line
+                  ? ''
+                  : ' You need a Banking line first (make one from Products).'}
+              </p>
+              <Button
+                size="compact-sm"
+                disabled={partner.isPending || !b.has_banking_line}
+                data-testid="bank-partner"
+                onClick={() => partner.mutate({ region })}
+              >
+                Use a partner bank
+              </Button>
+              <ScalePreviewPanel
+                saveId={saveId}
+                order={b.has_banking_line ? { kind: 'partner_bank', region } : null}
+                testId="partner-scale"
+              />
+            </div>
+            <div data-testid="bank-step-charter" style={{ marginTop: 14 }}>
+              <strong>2. Then your own charter</strong>
+              <p className="tst-muted" style={{ margin: '2px 0 6px', fontSize: 13 }}>
+                {option?.charter_deposits_cents
+                  ? `Worth it above about ${formatMoneyShort(option.charter_deposits_cents)} of deposits. `
+                  : ''}
+                {option
+                  ? `${option.regulator}: about ${option.months} months${option.strict ? ' (strict)' : ''}; `
+                  : ''}
+                opening capital {formatMoneyShort(b.charter_capital_cents)}, a fee of{' '}
+                {formatMoneyShort(b.charter_fee_cents)}, and the bank&apos;s capital can&apos;t come
+                back to you without its regulator&apos;s approval.
+              </p>
+              <Button
+                size="compact-sm"
+                variant="default"
+                disabled={charter.isPending}
+                data-testid="bank-charter"
+                onClick={() => charter.mutate({ region })}
+              >
+                Apply for a charter
+              </Button>
+              <ScalePreviewPanel
+                saveId={saveId}
+                order={{ kind: 'charter', region }}
+                testId="charter-scale"
+              />
+            </div>
+          </>
         )}
         {charter.error && <Alert color="red">{String(charter.error.message)}</Alert>}
         {partner.error && <Alert color="red">{String(partner.error.message)}</Alert>}
       </Panel>
+      <RunwayPanel saveId={saveId} />
       {b.banks.length === 0 ? (
         <Panel title="Your banks" testId="bank-none">
           <EmptyState title="No bank yet">
-            Apply for a charter above, or use a partner bank while one is decided.
+            Start with a partner bank above; a charter comes later, when deposits are large enough.
           </EmptyState>
         </Panel>
       ) : (

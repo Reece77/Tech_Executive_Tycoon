@@ -15,8 +15,10 @@ from tst.api.routers.game import _founder_id, _path, _state
 from tst.api.routers.saves import ERRORS
 from tst.api.schemas.telecom import (
     CableIn,
+    CityLeaseIn,
     FibreIn,
     LineSettingIn,
+    MvnoIn,
     RadiosIn,
     ReplaceRadiosIn,
     SpectrumBidIn,
@@ -33,8 +35,11 @@ from tst.sim.telecom.actions import (
     BuildCable,
     BuildFibre,
     BuildTowers,
+    EndMvno,
+    LeaseCitySpectrum,
     ReplaceRadios,
     SetTelecomLine,
+    StartMvno,
 )
 
 router = APIRouter(prefix="/api/saves/{save_id}", tags=["telecom"])
@@ -155,4 +160,44 @@ def set_line(
     action = SetTelecomLine(
         _founder_id(_state(path)), product_id, body.zero_rating, body.satellite_partner
     )
+    return _act(path, data, action)
+
+
+@router.post(
+    "/telecom/mvno/{region}",
+    response_model=TelecomActionOut,
+    responses=ERRORS,
+    operation_id="startMvno",
+)
+def start_mvno(
+    save_id: str, region: str, body: MvnoIn, settings: SettingsDep, data: DataDep
+) -> TelecomActionOut:
+    """M78 (72.3): sell your mobile lines on an operator's network in a region."""
+    path = _path(settings, save_id)
+    return _act(path, data, StartMvno(_founder_id(_state(path)), region, body.host_id))
+
+
+@router.delete(
+    "/telecom/mvno/{region}",
+    response_model=TelecomActionOut,
+    responses=ERRORS,
+    operation_id="endMvno",
+)
+def end_mvno(save_id: str, region: str, settings: SettingsDep, data: DataDep) -> TelecomActionOut:
+    path = _path(settings, save_id)
+    return _act(path, data, EndMvno(_founder_id(_state(path)), region))
+
+
+@router.post(
+    "/telecom/cities/{city}/spectrum",
+    response_model=TelecomActionOut,
+    responses=ERRORS,
+    operation_id="leaseCitySpectrum",
+)
+def lease_city_spectrum(
+    save_id: str, city: str, body: CityLeaseIn, settings: SettingsDep, data: DataDep
+) -> TelecomActionOut:
+    """M78 (72.4): lease a city's spectrum for a network there alone."""
+    path = _path(settings, save_id)
+    action = LeaseCitySpectrum(_founder_id(_state(path)), city, body.band)  # type: ignore[arg-type]
     return _act(path, data, action)

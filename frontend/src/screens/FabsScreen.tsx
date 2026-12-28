@@ -10,6 +10,7 @@ import { Explain } from '../components/Explain';
 import { NodeTimeline } from '../components/NodeTimeline';
 import { SitingPanel } from '../components/SitingPanel';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { useOrg } from '../hooks/api';
 import {
@@ -472,6 +473,23 @@ function BuildPanel({
           {q.how && <Fact label="How to unlock" value={q.how} testId="fab-quote-how" />}
         </dl>
       )}
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={
+          node && size
+            ? {
+                kind: 'fab',
+                what: node,
+                region,
+                size,
+                duv: useDuv,
+                country: where,
+                own_tools: ownTools,
+                prepay,
+              }
+            : null
+        }
+      />
       <SitingPanel saveId={saveId} kind="fab" size={size} region={region} />
     </Panel>
   );

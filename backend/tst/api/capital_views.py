@@ -24,8 +24,10 @@ from tst.sim.data_models import INSTRUMENTS, Instrument
 from tst.sim.finance import debt, macro
 from tst.sim.finance.captable import fd_shares
 from tst.sim.finance.models import Loan
+from tst.sim.ledger import LedgerBalances
 from tst.sim.modes.models import world_start_turn
-from tst.sim.state import GameState
+from tst.sim.scaleview.units import loan_base_cents, units
+from tst.sim.state import GameState, company_cash
 
 STATUS_LABELS = {"active": "Active", "repaid": "Repaid", "called": "Called by the lender"}
 
@@ -132,7 +134,9 @@ def _payment(p: debt.Payment) -> PaymentOut:
     )
 
 
-def loan_out(state: GameState, loan: Loan, cash: Cents, data: LoadedData) -> LoanOut:
+def loan_out(
+    state: GameState, loan: Loan, cash: Cents, data: LoadedData, units_cents: Cents = 0
+) -> LoanOut:
     b = data.balance
     plan = debt.schedule(loan, state.turn) if loan.active else ()
     tested = debt.tested(loan, state.turn, b)
@@ -168,7 +172,7 @@ def loan_out(state: GameState, loan: Loan, cash: Cents, data: LoadedData) -> Loa
                 headroom_cents=c.headroom_cents,
                 holds=c.holds,
             )
-            for c in (debt.covenants(state, loan, cash, b) if loan.active else [])
+            for c in (debt.covenants(state, loan, cash, b, units_cents) if loan.active else [])
         ],
         covenants_resting_until_label=resting,
         breaches=loan.breaches,
@@ -180,6 +184,9 @@ def _covenant_words(instrument: Instrument, data: LoadedData) -> str:
     d = data.balance.debt
     if instrument == "venture_debt":
         return f"Cash at least {d.venture.covenant_burn_months:g} months of last month's burn"
+    if instrument == "unit_loan":  # M78 (72.5)
+        share = data.balance.scaleview.runway.loan.covenant
+        return f"The loan stays within {share:.0%} of what your banks and subsidiaries are worth"
     return (
         f"An operating profit over the last {d.bank.covenant_profit_months} months, and cash "
         f"at least {d.bank.covenant_cash_bp / 100:g}% of the balance"
@@ -195,8 +202,10 @@ def _breach_words(data: LoadedData) -> str:
     )
 
 
-def terms_out(state: GameState, instrument: Instrument, data: LoadedData) -> LoanTermsOut:
-    t = debt.terms(state, state.player.id, instrument, data.balance, data.game_data)
+def terms_out(
+    state: GameState, instrument: Instrument, data: LoadedData, units_cents: Cents = 0
+) -> LoanTermsOut:
+    t = debt.terms(state, state.player.id, instrument, data.balance, data.game_data, units_cents)
     return LoanTermsOut(
         instrument=instrument,
         instrument_label=debt.INSTRUMENT_LABELS[instrument],
@@ -215,18 +224,30 @@ def terms_out(state: GameState, instrument: Instrument, data: LoadedData) -> Loa
     )
 
 
-def loans_out(state: GameState, cash: Cents, data: LoadedData) -> LoansOut:
+def units_cents(state: GameState, balances: LedgerBalances, data: LoadedData) -> Cents:
+    """What the player's banks and subsidiaries are worth to a lender (M78, 72.5)."""
+    found = units(state, state.player.id, balances, data.balance, data.game_data)
+    return loan_base_cents(found)
+
+
+def loans_out(state: GameState, balances: LedgerBalances, data: LoadedData) -> LoansOut:
+    cash = company_cash(balances, state.player.id)
+    worth = units_cents(state, balances, data)
     loans = sorted(state.company_loans(state.player.id), key=lambda x: (not x.active, -x.id))
     return LoansOut(
-        loans=[loan_out(state, x, cash, data) for x in loans],
-        offers=[terms_out(state, i, data) for i in INSTRUMENTS],
+        loans=[loan_out(state, x, cash, data, worth) for x in loans],
+        offers=[terms_out(state, i, data, worth) for i in INSTRUMENTS],
         debt_cents=sum(x.balance_cents for x in loans if x.active),
         repay_energy=data.balance.debt.repay_energy,
     )
 
 
 def loan_preview_out(
-    state: GameState, instrument: str, amount_cents: Cents, data: LoadedData
+    state: GameState,
+    balances: LedgerBalances,
+    instrument: str,
+    amount_cents: Cents,
+    data: LoadedData,
 ) -> LoanPreviewOut:
     """The first month's payment and the warrants if the loan were signed now. Nothing is
     saved."""
@@ -238,8 +259,9 @@ def loan_preview_out(
     kind: Instrument = instrument
     company = state.player.id
     b, gd = data.balance, data.game_data
-    t = debt.terms(state, company, kind, b, gd)
-    problem = debt.amount_problem(state, company, kind, amount_cents, b, gd)
+    worth = units_cents(state, balances, data)
+    t = debt.terms(state, company, kind, b, gd, worth)
+    problem = debt.amount_problem(state, company, kind, amount_cents, b, gd, worth)
     loan = Loan(
         id=0,
         company_id=company,

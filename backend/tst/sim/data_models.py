@@ -115,6 +115,7 @@ from tst.sim.regulation.config import RegulationBalance, RegulationFile
 from tst.sim.research.data import ErasFile, RndBalance, TechFrontierFile, latest_year
 from tst.sim.rivals.strategy.config import RelationsBalance, RivalsFile, StrategyBalance
 from tst.sim.robotics.config import RoboticsBalance, RoboticsFile
+from tst.sim.scaleview.config import ScaleviewBalance
 from tst.sim.space.config import SpaceBalance, SpaceFile
 from tst.sim.talent.config import TalentBalance, UniversitiesFile
 from tst.sim.talks.config import TalksBalance
@@ -1515,6 +1516,7 @@ class Balance(_Frozen):
     pharma: PharmaBalance  # M42 (formulas.md 55): pharmaceuticals
     space: SpaceBalance  # M40 (formulas.md 56): space and satellites
     telecom: TelecomBalance  # M53 (formulas.md 62): telecom
+    scaleview: ScaleviewBalance  # M78 (formulas.md 72): honest scale
     fx: FxBalance  # M54 (formulas.md 64.4, ADR-0025): currencies and hedging
     finserv: FinservBalance  # M54 (formulas.md 64.1-64.3, 64.5): banking, payments, insurance
     media: MediaBalance  # M55 (formulas.md 65): media and entertainment
@@ -2096,8 +2098,8 @@ class InvestorFirm(_Frozen):
         return ym_to_turn(*self.founded) <= turn
 
 
-type Instrument = Literal["venture_debt", "bank_loan"]
-INSTRUMENTS: tuple[Instrument, ...] = ("venture_debt", "bank_loan")
+type Instrument = Literal["venture_debt", "bank_loan", "unit_loan"]  # M78: unit_loan (72.5)
+INSTRUMENTS: tuple[Instrument, ...] = ("venture_debt", "bank_loan", "unit_loan")
 
 
 class Lender(_Frozen):
@@ -2351,6 +2353,11 @@ INBOX_TEMPLATE_KEYS = (
     "poach_accepted",  # M5: the employee took the rival's offer (15.6)
     "poach_declined",  # M5: the employee stayed (15.6)
     "insolvent",
+    "runway_warning",  # M78 (72.5): short of cash beside a profitable unit
+    "runway_last",
+    "unit_dividend",
+    "bank_stake_sold",
+    "unit_sold",
     "bridge_offered",
     "bridge_lapsed",
     "bridge_funded",

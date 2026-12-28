@@ -1933,6 +1933,14 @@ def telecom_problems(balance: Balance, data: GameData) -> list[str]:
         return ["telecom.yaml is required"]
     regions = set(data.region_keys)
     cats = {c.key: c for c in data.categories}
+    # M78 (72.3, 72.4): every region has a wholesale rate; cities are cities.yaml's, in an area
+    if set(f.wholesale_share) != regions:
+        out.append("wholesale_share must list every region")
+    for town in f.cities:
+        if not data.has_city(town.key):
+            out.append(f"cities: unknown city {town.key!r}")
+        elif f.region(data.city(town.key).region).area(town.area) is None:
+            out.append(f"cities: {town.key} lies in no area {town.area!r} of its region")
     want = {
         tb.mobile: MOBILE_SEGMENTS,
         tb.fixed: FIXED_SEGMENTS,

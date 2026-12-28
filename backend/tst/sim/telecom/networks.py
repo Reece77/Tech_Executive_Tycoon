@@ -6,16 +6,17 @@ networks give it in a region.
   already has, at most its sites), less sites switched off after a ban's deadline (`dark`).
 - **Spectrum:** a band's licensed share of the region is the sum of its licence areas' shares
   where the company holds that band; its MHz is the licences' MHz x their area's share.
-- **Coverage** on band b from n sites carrying a generation: `min(licensed share_b, (n /
-  (sites_full x scale x density_b)) ** exponent)`; a network's coverage is its best band's (none
-  without spectrum: a mobile line can't sell there, but a satellite partner adds
-  `satellite.partner_coverage` from direct-to-device's opening).
+- **Coverage** on band b with licensed share L from n sites carrying a generation (72.1, M78):
+  `L x min(1, (n / (sites_full x scale x density_b x L)) ** exponent)`, a licence area needing its
+  own share of a regional grid; a network's coverage is its best band's (none without spectrum: a
+  mobile line can't sell there, but a satellite partner adds `satellite.partner_coverage` from
+  direct-to-device's opening).
 - **Capacity** (GB a month): for each band held, each site carries it once, at the best
   efficiency its radios reach on it (a generation needing mid-band, 5G or 6G, reaches its own on
-  mid and high band and 4G's on low band): sites x MHz x efficiency (x `low_mult` on low band,
-  `high_mult` on high) x sectors x seconds a month x utilisation / 8,000. **Demand** is the
-  company's mobile subscribers there x the year's traffic a subscription (telecom.yaml). Over
-  capacity, appeal x (capacity / demand) ** congestion_k.
+  mid and high band and 4G's on low band): sites x the MHz held where they stand (72.1, M78) x
+  efficiency (x `low_mult` on low band, `high_mult` on high) x sectors x seconds a month x
+  utilisation / 8,000. **Demand** is the company's mobile subscribers there x the year's traffic
+  a subscription (telecom.yaml). Over capacity, appeal x (capacity / demand) ** congestion_k.
 - **Generations** give their feature points on the covered share they carry: a generation that
   needs mid-band (5G, 6G) gives its points in full only where mid-band coverage reaches, and the
   points of the best generation before it that needs none (4G's) elsewhere.
@@ -34,7 +35,7 @@ from simcore.kernel import dmath
 
 from tst.sim.data_models import Balance, GameData
 from tst.sim.state import GameState
-from tst.sim.telecom.config import BANDS
+from tst.sim.telecom.config import BANDS, CITY_AREA
 from tst.sim.telecom.data import LAST_YEAR, MILLION, THOUSAND, TINY, end_year_at, file
 from tst.sim.telecom.models import RadioNetwork
 
@@ -99,26 +100,52 @@ def spectrum(
     state: GameState, company_id: int, region: str, data: GameData
 ) -> tuple[dict[str, float], dict[str, float]]:
     """(licensed share, population-weighted MHz) by band."""
-    r = file(data).region(region)
+    f = file(data)
+    r = f.region(region)
     areas: dict[str, set[str]] = {b: set() for b in BANDS}
     mhz: dict[str, float] = {b: 0.0 for b in BANDS}
     for lic in state.telecom.licences_of(company_id, region):
-        a = r.area(lic.area)
+        a = f.licence_area(region, lic.area)
         share = a.share if a is not None else 0.0
         areas[lic.band].add(lic.area)
         mhz[lic.band] += lic.mhz * share
     licensed: dict[str, float] = {
         b: min(1.0, float(sum(a.share for a in r.areas if a.key in areas[b]))) for b in BANDS
     }
+    for b in BANDS:  # 72.4 (M78): cities leased where the area around them is not licensed
+        for key in sorted(areas[b]):
+            if key.startswith(CITY_AREA):
+                c = f.city(key[len(CITY_AREA) :])
+                if c is not None and c.area not in areas[b]:
+                    licensed[b] = min(1.0, licensed[b] + c.share)
     return licensed, dict(mhz)
 
 
-def site_coverage(sites: float, band: str, region: str, balance: Balance, data: GameData) -> float:
-    cb = balance.telecom.coverage
-    full = file(data).region(region).sites_full * balance.telecom.scale * cb.density[band]
+def sites_needed(
+    band: str, region: str, balance: Balance, data: GameData, share: float = 1.0
+) -> float:
+    """Sites that cover every one of a licensed `share` of the region's people on a band."""
+    tb = balance.telecom
+    return file(data).region(region).sites_full * tb.scale * tb.coverage.density[band] * share
+
+
+def site_coverage(
+    sites: float, band: str, region: str, balance: Balance, data: GameData, share: float = 1.0
+) -> float:
+    """The part of a licensed `share` of the region's people that `sites` cover on a band (72.1)."""
+    full = sites_needed(band, region, balance, data, share)
     if full <= 0 or sites <= 0:
         return 0.0
-    return min(1.0, float(dmath.pow(sites / full, cb.exponent)))
+    return min(1.0, float(dmath.pow(sites / full, balance.telecom.coverage.exponent)))
+
+
+def band_coverage(
+    sites: float, band: str, licensed: float, region: str, balance: Balance, data: GameData
+) -> float:
+    """The share of the region's people `sites` cover on a band licensed for `licensed` of them."""
+    if licensed <= 0:
+        return 0.0
+    return licensed * site_coverage(sites, band, region, balance, data, licensed)
 
 
 def _band_mult(band: str, balance: Balance) -> float:
@@ -178,14 +205,18 @@ def network(
         if n <= 0:
             continue
         cov = max(
-            (min(licensed[b], site_coverage(n, b, region, balance, data)) for b in BANDS),
+            (band_coverage(n, b, licensed[b], region, balance, data) for b in BANDS),
             default=0.0,
         )
         gen_cov[g] = cov
-        mid_cov[g] = min(licensed["mid"], site_coverage(n, "mid", region, balance, data))
+        mid_cov[g] = band_coverage(n, "mid", licensed["mid"], region, balance, data)
+    # M78 (72.1): sites stand where spectrum is licensed, so each carries the MHz held there,
+    # not the region's average of it
+    footprint = max(licensed.values(), default=0.0)
     for b in BANDS:
         if mhz[b] <= 0:
             continue
+        there = mhz[b] / footprint
         # a site carries a band once, at the best efficiency its radios reach on it
         left = sites
         for g, eff in sorted(
@@ -193,13 +224,13 @@ def network(
             key=lambda x: -x[1],
         ):
             n = min(radios[g], left)
-            capacity += n * site_gb(mhz[b], eff, b, balance)
+            capacity += n * site_gb(there, eff, b, balance)
             left -= n
             if left <= 0:
                 break
     total_working = sum(working(state, r) for r in records if not r.overlay)
     coverage = max(
-        (min(licensed[b], site_coverage(total_working, b, region, balance, data)) for b in BANDS),
+        (band_coverage(total_working, b, licensed[b], region, balance, data) for b in BANDS),
         default=0.0,
     )
     homes = (

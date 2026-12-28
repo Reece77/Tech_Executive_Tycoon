@@ -11,6 +11,7 @@ import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
@@ -458,6 +459,7 @@ function BuildDepot({ saveId, m }: { saveId: string; m: Mobility }) {
           cost.
         </span>
       </div>
+      <ScalePreviewPanel saveId={saveId} order={city ? { kind: 'depot', city, size } : null} />
       {build.error && <Alert color="red">{String(build.error.message ?? build.error)}</Alert>}
     </div>
   );

@@ -13,7 +13,8 @@ with nothing flagged. Each alert here is a fact the player can see, keyed so the
 - `no_owner:<person>:<month>` (M76, 70.2): areas left without an owner when that person left;
 - `key_exits:<month>` and `headcount_fall:<month>` (M76, 70.3): enough senior people gave notice
   within a quarter, or staff fell 15% within six months, as `succession.health` found;
-- `cash_low`: cash under `holiday.cash_months` of this month's projected costs.
+- `cash_low`: cash under `holiday.cash_months` of this month's projected costs;
+- `runway:<months>` (M78, 72.5): warned at that runway beside a profitable bank or subsidiary.
 
 `idle_months` says how long an idle asset has been idle when the state can tell (a network's
 monthly history); a facility's idle run is counted by the stop rules month by month. Pure and
@@ -41,6 +42,7 @@ type AlertKind = Literal[
     "no_owner",  # M76 (70.2)
     "key_exits",  # M76 (70.3)
     "headcount_fall",
+    "runway",  # M78 (72.5)
 ]
 IDLE_KINDS: frozenset[str] = frozenset({"idle_network", "idle_facility"})
 SUBSCRIBER_EPS = 0.5  # tunable-exempt: fewer than half a subscriber is none
@@ -254,6 +256,20 @@ def _health(state: GameState, balance: Balance) -> list[Alert]:
     return out
 
 
+def _runway(state: GameState, cid: int) -> list[Alert]:
+    """M78 (72.5): the runway warnings given and still standing."""
+    return [
+        Alert(
+            f"runway:{w.months}",
+            "runway",
+            f"Warned at {w.months} month{'s' if w.months != 1 else ''} of cash beside a profitable "
+            "business: bring up a dividend, sell a stake, borrow against it or sell it.",
+            "finance",
+        )
+        for w in state.scale.warned(cid)
+    ]
+
+
 def alerts(state: GameState, cash: Cents, balance: Balance, data: GameData) -> tuple[Alert, ...]:
     """Every current alert of the player's, in a fixed order (capital and cash first)."""
     cid = state.player.id
@@ -262,6 +278,7 @@ def alerts(state: GameState, cash: Cents, balance: Balance, data: GameData) -> t
         *_cash(state, cid, cash, balance, data),
         *_no_owner(state, balance),
         *_health(state, balance),
+        *_runway(state, cid),
         *_unstaffed(state, cid),
         *_idle_networks(state, cid, data),
         *_idle_facilities(state, cid, balance, data),

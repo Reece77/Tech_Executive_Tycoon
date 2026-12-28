@@ -439,6 +439,8 @@ from tst.sim.robotics.actions import (
     SetRidePrice,
     apply_robotics,
 )
+from tst.sim.scaleview.units import ACTION_TYPES as UNIT_ACTION_TYPES
+from tst.sim.scaleview.units import SellBankStake, SellUnit, UnitAction, UnitDividend, apply_units
 from tst.sim.space.actions import ACTION_TYPES as SPACE_ACTION_TYPES
 from tst.sim.space.actions import (
     ApplyLicence,
@@ -479,8 +481,11 @@ from tst.sim.telecom.actions import (
     BuildCable,
     BuildFibre,
     BuildTowers,
+    EndMvno,
+    LeaseCitySpectrum,
     ReplaceRadios,
     SetTelecomLine,
+    StartMvno,
     TelecomAction,
     apply_telecom,
 )
@@ -545,6 +550,7 @@ type Action = (
     | PharmaAction  # M42
     | SpaceAction  # M40
     | TelecomAction  # M53
+    | UnitAction  # M78 (72.5)
     | FxAction  # M54 (64.4)
     | FinservAction  # M54 (64.1-64.3)
     | MediaAction  # M55
@@ -581,6 +587,7 @@ ACTION_TYPES: dict[str, type[Any]] = {
     **PHARMA_ACTION_TYPES,  # M42 (55)
     **SPACE_ACTION_TYPES,  # M40 (56)
     **TELECOM_ACTION_TYPES,  # M53 (62)
+    **UNIT_ACTION_TYPES,  # M78 (72.5)
     **FX_ACTION_TYPES,  # M54 (64.4)
     **FINSERV_ACTION_TYPES,  # M54 (64.1-64.3)
     **MEDIA_ACTION_TYPES,  # M55 (65)
@@ -1161,8 +1168,13 @@ def apply_action(
             | BidSpectrum()
             | ReplaceRadios()
             | SetTelecomLine()
+            | StartMvno()
+            | EndMvno()
+            | LeaseCitySpectrum()
         ):
             out = apply_telecom(state, action, ledger_balances, balance, data)  # M53 (62)
+        case UnitDividend() | SellBankStake() | SellUnit():
+            out = apply_units(state, action, ledger_balances, balance, data)  # M78 (72.5)
         case BuyForward() | SetHedgeProgramme():
             out = apply_fx(state, action, balance, data)  # M54 (64.4)
         case (

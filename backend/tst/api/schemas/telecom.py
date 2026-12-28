@@ -30,6 +30,9 @@ class RegionNetworkOut(BaseModel):
     wholesale_contracts: float
     sites: int
     coverage: float = Field(description="Population your network covers (0-1)")
+    hosted_coverage: float = Field(
+        description="M78 (72.3): more people your lines reach on an MVNO host's network (0-1)"
+    )
     coverage_by_generation: dict[str, float]
     best_generation: str | None
     capacity_gb: float = Field(description="Your network's GB a month")
@@ -193,6 +196,48 @@ class OperatorOut(BaseModel):
     supplier: str | None
 
 
+class MvnoHostOut(BaseModel):
+    company_id: int
+    name: str
+    subscribers: float
+
+
+class MvnoOut(BaseModel):
+    """M78 (72.3): selling mobile on a network owner's capacity in a region."""
+
+    region: str
+    label: str
+    host: str | None = Field(description="Your host there, if you have an agreement")
+    since: str | None
+    hosts: list[MvnoHostOut] = Field(description="Operators that sell access, largest first")
+    wholesale_share: float = Field(description="Share of the usual price a host charges")
+    wholesale_cents: int = Field(description="A consumer line a month, wholly on the host")
+    coverage: float = Field(description="People the host's network carries your lines to")
+    setup_cents: int
+    monthly_cents: int
+    has_line: bool = Field(description="You have a mobile line to sell")
+
+
+class CitySpectrumOut(BaseModel):
+    band: str
+    price_cents: int
+    sites: int = Field(description="Sites that cover the whole city on this band")
+    problem: str | None = Field(description="Why it can't be leased, in words")
+
+
+class CityNetworkOut(BaseModel):
+    """M78 (72.4): a network in one city."""
+
+    city: str
+    label: str
+    region: str
+    region_label: str
+    people: float = Field(description="Mobile subscriptions in the city (game scale)")
+    mhz: float
+    years: int
+    bands: list[CitySpectrumOut]
+
+
 class TelecomScreenOut(BaseModel):
     month: str
     history: bool = Field(description="Rivals follow telecom.yaml before January 2026")
@@ -208,6 +253,8 @@ class TelecomScreenOut(BaseModel):
     lines: list[LineOut]
     payback: list[NetworkPaybackOut]
     operators: list[OperatorOut]
+    mvnos: list[MvnoOut] = Field(description="M78 (72.3): a region each, where there is a host")
+    cities: list[CityNetworkOut] = Field(description="M78 (72.4): cities a network can start in")
     site_civil_cents: float = Field(description="A new site's mast, power and backhaul now")
     fibre_home_cents: float = Field(description="Fibre a home passed now")
     cable_km_cents: float = Field(description="A subsea cable a km now")
@@ -257,6 +304,14 @@ class SpectrumBidIn(BaseModel):
 class ReplaceRadiosIn(BaseModel):
     vendor: str
     sites: int
+
+
+class MvnoIn(BaseModel):
+    host_id: int
+
+
+class CityLeaseIn(BaseModel):
+    band: str
 
 
 class LineSettingIn(BaseModel):

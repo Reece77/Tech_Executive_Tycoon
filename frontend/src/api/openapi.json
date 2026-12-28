@@ -7308,7 +7308,7 @@
           "finance"
         ],
         "summary": "Take Loan",
-        "description": "Sign venture debt or a bank loan at once (energy 10); the money is in the bank now.",
+        "description": "Sign venture debt, a bank loan or a unit loan (energy 10); the money is in the bank now.",
         "operationId": "takeLoan",
         "parameters": [
           {
@@ -31449,6 +31449,674 @@
         }
       }
     },
+    "/api/saves/{save_id}/telecom/mvno/{region}": {
+      "post": {
+        "tags": [
+          "telecom"
+        ],
+        "summary": "Start Mvno",
+        "description": "M78 (72.3): sell your mobile lines on an operator's network in a region.",
+        "operationId": "startMvno",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MvnoIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelecomActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "telecom"
+        ],
+        "summary": "End Mvno",
+        "operationId": "endMvno",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelecomActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/telecom/cities/{city}/spectrum": {
+      "post": {
+        "tags": [
+          "telecom"
+        ],
+        "summary": "Lease City Spectrum",
+        "description": "M78 (72.4): lease a city's spectrum for a network there alone.",
+        "operationId": "leaseCitySpectrum",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          },
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CityLeaseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelecomActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/scale-preview": {
+      "post": {
+        "tags": [
+          "scale preview"
+        ],
+        "summary": "Preview Scale",
+        "description": "The scale, time and cash an order needs, against what the company has.",
+        "operationId": "previewScale",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScalePreviewIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScalePreviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/runway": {
+      "get": {
+        "tags": [
+          "scale preview"
+        ],
+        "summary": "Get Runway",
+        "description": "The company's runway beside the banks and subsidiaries it owns, and what they can do.",
+        "operationId": "getRunway",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunwayOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/runway/dividend": {
+      "post": {
+        "tags": [
+          "scale preview"
+        ],
+        "summary": "Unit Dividend",
+        "description": "A dividend from a bank, insurer or subsidiary, within its regulator's limits.",
+        "operationId": "unitDividend",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitDividendIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunwayActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/runway/bank-stake": {
+      "post": {
+        "tags": [
+          "scale preview"
+        ],
+        "summary": "Sell Bank Stake",
+        "description": "Sell part of a bank to outside holders and keep control.",
+        "operationId": "sellBankStake",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankStakeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunwayActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/saves/{save_id}/runway/sell": {
+      "post": {
+        "tags": [
+          "scale preview"
+        ],
+        "summary": "Sell Unit",
+        "description": "Sell a bank or a subsidiary outright; a loan secured on it is repaid from the price.",
+        "operationId": "sellUnit",
+        "parameters": [
+          {
+            "name": "save_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Save Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellUnitIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunwayActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/saves/{save_id}/finserv": {
       "get": {
         "tags": [
@@ -39676,6 +40344,26 @@
         ],
         "title": "BankSettingsIn"
       },
+      "BankStakeIn": {
+        "properties": {
+          "bank_id": {
+            "type": "integer",
+            "title": "Bank Id"
+          },
+          "stake": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Stake"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bank_id",
+          "stake"
+        ],
+        "title": "BankStakeIn"
+      },
       "BankStressOut": {
         "properties": {
           "month": {
@@ -43541,6 +44229,72 @@
         ],
         "title": "ChooseEventOut"
       },
+      "CityLeaseIn": {
+        "properties": {
+          "band": {
+            "type": "string",
+            "title": "Band"
+          }
+        },
+        "type": "object",
+        "required": [
+          "band"
+        ],
+        "title": "CityLeaseIn"
+      },
+      "CityNetworkOut": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
+          "people": {
+            "type": "number",
+            "title": "People",
+            "description": "Mobile subscriptions in the city (game scale)"
+          },
+          "mhz": {
+            "type": "number",
+            "title": "Mhz"
+          },
+          "years": {
+            "type": "integer",
+            "title": "Years"
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/CitySpectrumOut"
+            },
+            "type": "array",
+            "title": "Bands"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "label",
+          "region",
+          "region_label",
+          "people",
+          "mhz",
+          "years",
+          "bands"
+        ],
+        "title": "CityNetworkOut",
+        "description": "M78 (72.4): a network in one city."
+      },
       "CityOut": {
         "properties": {
           "key": {
@@ -43611,6 +44365,43 @@
           "example_rate_cents"
         ],
         "title": "CityOut"
+      },
+      "CitySpectrumOut": {
+        "properties": {
+          "band": {
+            "type": "string",
+            "title": "Band"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "sites": {
+            "type": "integer",
+            "title": "Sites",
+            "description": "Sites that cover the whole city on this band"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem",
+            "description": "Why it can't be leased, in words"
+          }
+        },
+        "type": "object",
+        "required": [
+          "band",
+          "price_cents",
+          "sites",
+          "problem"
+        ],
+        "title": "CitySpectrumOut"
       },
       "ClearanceIn": {
         "properties": {
@@ -52931,6 +53722,18 @@
             "type": "boolean",
             "title": "Strict",
             "description": "A strict regulator (adds months to a charter)"
+          },
+          "charter_deposits_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charter Deposits Cents",
+            "description": "Banks: deposits at which a charter earns more than a partner bank (72.5); none: never at today's margin"
           }
         },
         "type": "object",
@@ -61601,7 +62404,7 @@
           "instrument": {
             "type": "string",
             "title": "Instrument",
-            "description": "venture_debt or bank_loan"
+            "description": "venture_debt, bank_loan or unit_loan"
           },
           "instrument_label": {
             "type": "string",
@@ -65472,6 +66275,129 @@
         ],
         "title": "MoveUnitIn"
       },
+      "MvnoHostOut": {
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "title": "Company Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "subscribers": {
+            "type": "number",
+            "title": "Subscribers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "name",
+          "subscribers"
+        ],
+        "title": "MvnoHostOut"
+      },
+      "MvnoIn": {
+        "properties": {
+          "host_id": {
+            "type": "integer",
+            "title": "Host Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host_id"
+        ],
+        "title": "MvnoIn"
+      },
+      "MvnoOut": {
+        "properties": {
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host",
+            "description": "Your host there, if you have an agreement"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/MvnoHostOut"
+            },
+            "type": "array",
+            "title": "Hosts",
+            "description": "Operators that sell access, largest first"
+          },
+          "wholesale_share": {
+            "type": "number",
+            "title": "Wholesale Share",
+            "description": "Share of the usual price a host charges"
+          },
+          "wholesale_cents": {
+            "type": "integer",
+            "title": "Wholesale Cents",
+            "description": "A consumer line a month, wholly on the host"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage",
+            "description": "People the host's network carries your lines to"
+          },
+          "setup_cents": {
+            "type": "integer",
+            "title": "Setup Cents"
+          },
+          "monthly_cents": {
+            "type": "integer",
+            "title": "Monthly Cents"
+          },
+          "has_line": {
+            "type": "boolean",
+            "title": "Has Line",
+            "description": "You have a mobile line to sell"
+          }
+        },
+        "type": "object",
+        "required": [
+          "region",
+          "label",
+          "host",
+          "since",
+          "hosts",
+          "wholesale_share",
+          "wholesale_cents",
+          "coverage",
+          "setup_cents",
+          "monthly_cents",
+          "has_line"
+        ],
+        "title": "MvnoOut",
+        "description": "M78 (72.3): selling mobile on a network owner's capacity in a region."
+      },
       "MyBidOut": {
         "properties": {
           "id": {
@@ -69270,6 +70196,137 @@
           "per_year"
         ],
         "title": "OwnToolsOut"
+      },
+      "OwnedUnitOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bank",
+              "insurer",
+              "subsidiary"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "profitable": {
+            "type": "boolean",
+            "title": "Profitable"
+          },
+          "month_profit_cents": {
+            "type": "integer",
+            "title": "Month Profit Cents",
+            "description": "Average of its last months"
+          },
+          "public_value_cents": {
+            "type": "integer",
+            "title": "Public Value Cents",
+            "description": "What the whole of it is worth from public numbers: a bank's books and profit, a subsidiary's displayed value range (28.1)"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share",
+            "description": "The part you hold, 0-1"
+          },
+          "dividend_cents": {
+            "type": "integer",
+            "title": "Dividend Cents",
+            "description": "The most that comes to you now"
+          },
+          "dividend_paid_cents": {
+            "type": "integer",
+            "title": "Dividend Paid Cents",
+            "description": "What it pays all its owners for that"
+          },
+          "dividend_approval": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dividend Approval",
+            "description": "The regulator's approval it takes, if any"
+          },
+          "dividend_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dividend Problem"
+          },
+          "stake_max": {
+            "type": "number",
+            "title": "Stake Max",
+            "description": "The most more of it you can sell and keep control, 0-1"
+          },
+          "stake_price_cents": {
+            "type": "integer",
+            "title": "Stake Price Cents",
+            "description": "What that would bring"
+          },
+          "stake_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stake Problem"
+          },
+          "sale_cents": {
+            "type": "integer",
+            "title": "Sale Cents",
+            "description": "What selling all you hold brings, before a unit loan"
+          },
+          "sale_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Problem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "profitable",
+          "month_profit_cents",
+          "public_value_cents",
+          "share",
+          "dividend_cents",
+          "dividend_paid_cents",
+          "dividend_approval",
+          "dividend_problem",
+          "stake_max",
+          "stake_price_cents",
+          "stake_problem",
+          "sale_cents",
+          "sale_problem"
+        ],
+        "title": "OwnedUnitOut",
+        "description": "A bank, insurer or subsidiary the company owns, and what it can do for its owner now\n(72.5)."
       },
       "OwnershipEventOut": {
         "properties": {
@@ -77605,6 +78662,11 @@
             "title": "Coverage",
             "description": "Population your network covers (0-1)"
           },
+          "hosted_coverage": {
+            "type": "number",
+            "title": "Hosted Coverage",
+            "description": "M78 (72.3): more people your lines reach on an MVNO host's network (0-1)"
+          },
           "coverage_by_generation": {
             "additionalProperties": {
               "type": "number"
@@ -77694,6 +78756,7 @@
           "wholesale_contracts",
           "sites",
           "coverage",
+          "hosted_coverage",
           "coverage_by_generation",
           "best_generation",
           "capacity_gb",
@@ -80893,6 +81956,95 @@
         "title": "RulesOverride",
         "description": "M51's challenge rules (63.2). The campaign length is the entry's own `length`."
       },
+      "RunwayActionOut": {
+        "properties": {
+          "runway": {
+            "$ref": "#/components/schemas/RunwayOut"
+          },
+          "energy": {
+            "$ref": "#/components/schemas/EnergyOut"
+          },
+          "unread_inbox": {
+            "type": "integer",
+            "title": "Unread Inbox"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runway",
+          "energy",
+          "unread_inbox"
+        ],
+        "title": "RunwayActionOut"
+      },
+      "RunwayOut": {
+        "properties": {
+          "cash_cents": {
+            "type": "integer",
+            "title": "Cash Cents"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months",
+            "description": "Months of cash at today's burn; none: not burning"
+          },
+          "warned_months": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Warned Months",
+            "description": "Warnings standing, by their months"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/OwnedUnitOut"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "loan_max_cents": {
+            "type": "integer",
+            "title": "Loan Max Cents",
+            "description": "What a loan against them would add now"
+          },
+          "loan_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loan Problem"
+          },
+          "energy": {
+            "type": "integer",
+            "title": "Energy",
+            "description": "Founder energy each option takes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cash_cents",
+          "months",
+          "warned_months",
+          "units",
+          "loan_max_cents",
+          "loan_problem",
+          "energy"
+        ],
+        "title": "RunwayOut",
+        "description": "The company's runway beside the businesses it owns, and its options."
+      },
       "RxAssetOut": {
         "properties": {
           "id": {
@@ -82765,6 +83917,426 @@
         "title": "SaveStartOut",
         "description": "M71 (playtest 7 bug 18): a new game begun as a job, for a start that plays the world's\nmonths first (a scenario, a Sandbox or a custom scenario), so the screen shows progress."
       },
+      "ScalePreviewIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "spectrum",
+              "towers",
+              "radios",
+              "city",
+              "mvno",
+              "fibre",
+              "cable",
+              "partner_bank",
+              "charter",
+              "fab",
+              "refinery",
+              "power_plant",
+              "cell_plant",
+              "vehicle_plant",
+              "assembly",
+              "data_centre",
+              "depot",
+              "drug_plant",
+              "programme",
+              "launch_vehicle",
+              "constellation"
+            ],
+            "title": "Kind"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "regions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Regions",
+            "default": []
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "size": {
+            "type": "number",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Size",
+            "description": "In the order's own unit",
+            "default": 0
+          },
+          "auction_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Id"
+          },
+          "blocks": {
+            "type": "integer",
+            "title": "Blocks",
+            "default": 0
+          },
+          "limit_cents": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Limit Cents",
+            "default": 0
+          },
+          "host_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host Id"
+          },
+          "band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          },
+          "km": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Km",
+            "default": 0
+          },
+          "what": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "What",
+            "description": "A node, recipe, plant type, chemistry, product category, plant kind or indication"
+          },
+          "duv": {
+            "type": "boolean",
+            "title": "Duv",
+            "default": false
+          },
+          "own_tools": {
+            "type": "boolean",
+            "title": "Own Tools",
+            "default": false
+          },
+          "prepay": {
+            "type": "boolean",
+            "title": "Prepay",
+            "default": false
+          },
+          "on_site": {
+            "type": "boolean",
+            "title": "On Site",
+            "description": "A power plant behind a site's meter",
+            "default": false
+          },
+          "modality": {
+            "type": "string",
+            "title": "Modality",
+            "default": "small_molecule"
+          },
+          "ai": {
+            "type": "boolean",
+            "title": "Ai",
+            "default": false
+          },
+          "programme_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Programme Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "payload_kg": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Payload Kg",
+            "default": 0
+          },
+          "reuse": {
+            "type": "string",
+            "title": "Reuse",
+            "default": "expendable"
+          },
+          "constellation_kind": {
+            "type": "string",
+            "title": "Constellation Kind",
+            "default": "broadband"
+          },
+          "shells": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Shells",
+            "default": 1
+          },
+          "mass_kg": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Mass Kg",
+            "default": 0
+          },
+          "life_months": {
+            "type": "integer",
+            "maximum": 1200.0,
+            "minimum": 0.0,
+            "title": "Life Months",
+            "default": 0
+          },
+          "build_per_month": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Build Per Month",
+            "default": 0
+          },
+          "launches_per_month": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Launches Per Month",
+            "default": 0
+          },
+          "vehicle_product_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Product Id"
+          },
+          "d2d": {
+            "type": "boolean",
+            "title": "D2D",
+            "default": false
+          },
+          "insured": {
+            "type": "boolean",
+            "title": "Insured",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ScalePreviewIn",
+        "description": "A capital-heavy order as its screen has it; each kind reads its own fields."
+      },
+      "ScalePreviewOut": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "affordable",
+              "borrow",
+              "raise",
+              "beyond",
+              "loses",
+              "never"
+            ],
+            "title": "Verdict"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "The verdict in plain words"
+          },
+          "scale_text": {
+            "type": "string",
+            "title": "Scale Text",
+            "description": "The scale that breaks even"
+          },
+          "limit_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Text",
+            "description": "The most there is of it; none: nothing limits it"
+          },
+          "expected_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Text",
+            "description": "What it would win at today's prices"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months",
+            "description": "Months until it pays its own way"
+          },
+          "capex_cents": {
+            "type": "integer",
+            "title": "Capex Cents"
+          },
+          "losses_cents": {
+            "type": "integer",
+            "title": "Losses Cents",
+            "description": "Operating losses before it does"
+          },
+          "need_cents": {
+            "type": "integer",
+            "title": "Need Cents",
+            "description": "Cash in all"
+          },
+          "cash_cents": {
+            "type": "integer",
+            "title": "Cash Cents"
+          },
+          "credit_cents": {
+            "type": "integer",
+            "title": "Credit Cents",
+            "description": "What lenders would add now"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "smaller": {
+            "items": {
+              "$ref": "#/components/schemas/SmallerWayOut"
+            },
+            "type": "array",
+            "title": "Smaller"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "verdict",
+          "text",
+          "scale_text",
+          "limit_text",
+          "expected_text",
+          "months",
+          "capex_cents",
+          "losses_cents",
+          "need_cents",
+          "cash_cents",
+          "credit_cents",
+          "assumptions",
+          "smaller"
+        ],
+        "title": "ScalePreviewOut",
+        "description": "What an order would take, from public numbers at this month's prices: the scale that breaks\neven, the months until it does, and the cash with its operating losses."
+      },
       "ScaleupActionOut": {
         "properties": {
           "scaleup": {
@@ -83824,6 +85396,29 @@
         ],
         "title": "SellSharesIn"
       },
+      "SellUnitIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bank",
+              "insurer",
+              "subsidiary"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "SellUnitIn"
+      },
       "SellerOut": {
         "properties": {
           "region": {
@@ -84446,6 +86041,29 @@
           "group"
         ],
         "title": "SkillMetaOut"
+      },
+      "SmallerWayOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "text"
+        ],
+        "title": "SmallerWayOut"
       },
       "SnapshotPointOut": {
         "properties": {
@@ -88906,6 +90524,22 @@
             "type": "array",
             "title": "Operators"
           },
+          "mvnos": {
+            "items": {
+              "$ref": "#/components/schemas/MvnoOut"
+            },
+            "type": "array",
+            "title": "Mvnos",
+            "description": "M78 (72.3): a region each, where there is a host"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/CityNetworkOut"
+            },
+            "type": "array",
+            "title": "Cities",
+            "description": "M78 (72.4): cities a network can start in"
+          },
           "site_civil_cents": {
             "type": "number",
             "title": "Site Civil Cents",
@@ -88953,6 +90587,8 @@
           "lines",
           "payback",
           "operators",
+          "mvnos",
+          "cities",
           "site_civil_cents",
           "fibre_home_cents",
           "cable_km_cents",
@@ -90943,6 +92579,36 @@
           "total_cents"
         ],
         "title": "UnitCostOut"
+      },
+      "UnitDividendIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bank",
+              "insurer",
+              "subsidiary"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents",
+            "description": "What the unit pays all its owners"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "amount_cents"
+        ],
+        "title": "UnitDividendIn"
       },
       "UnitOfficeIn": {
         "properties": {

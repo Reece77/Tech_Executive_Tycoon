@@ -19,6 +19,10 @@ where its company's networks and spectrum reach (tst.sim.telecom.services).
   the radios' price x `ban.swap_mult` (removing the old kit and re-integrating a live site); when
   they go live they count as replaced against its bans.
 - **SetTelecomLine** (`setting`): a line's zero-rating and satellite partner.
+- **StartMvno** and **EndMvno** (72.3, M78): sell a mobile line on a network owner's capacity in a
+  region: a set-up cost, then a platform fee and a wholesale rate a customer (tst.sim.telecom.mvno).
+- **LeaseCitySpectrum** (72.4, M78): a city's spectrum on a band from its licence holder, for a
+  network in one city.
 """
 
 from __future__ import annotations
@@ -35,14 +39,24 @@ from tst.sim.calendar import format_turn
 from tst.sim.data_models import Balance, GameData
 from tst.sim.errors import InsufficientCashError, TelecomRuleError
 from tst.sim.facilities import goods, lifecycle
+from tst.sim.facilities.compute import home_region_of
 from tst.sim.facilities.models import Facility
-from tst.sim.ledger import CASH, LedgerBalances, account_balance
+from tst.sim.ledger import CASH, SPECTRUM, LedgerBalances, LedgerEntry, account_balance
+from tst.sim.ledger import GENERAL_ADMIN as GENERAL
 from tst.sim.log import LogItem, inbox_item
+from tst.sim.scaleview.models import Mvno
 from tst.sim.state import GameState, with_facility
 from tst.sim.telecom import equipment as eq
-from tst.sim.telecom.config import OWN_SUPPLIER
-from tst.sim.telecom.data import THOUSAND, end_year_at, file, is_service
-from tst.sim.telecom.models import FibreNetwork, LineSetting, RadioNetwork, SubseaCable
+from tst.sim.telecom import mvno
+from tst.sim.telecom.config import BANDS, CITY_AREA, OWN_SUPPLIER, Band
+from tst.sim.telecom.data import MILLION, MONTHS, THOUSAND, end_year_at, file, is_service
+from tst.sim.telecom.models import (
+    FibreNetwork,
+    LineSetting,
+    RadioNetwork,
+    SpectrumLicence,
+    SubseaCable,
+)
 
 MAX_CABLE_REGIONS: Final = 3  # tunable-exempt: a cable lands in two or three regions
 
@@ -114,8 +128,40 @@ class SetTelecomLine:
     kind: Literal["set_telecom_line"] = "set_telecom_line"
 
 
+@dataclass(frozen=True, slots=True)
+class StartMvno:
+    actor_id: int
+    region: str
+    host_id: int
+    kind: Literal["start_mvno"] = "start_mvno"
+
+
+@dataclass(frozen=True, slots=True)
+class EndMvno:
+    actor_id: int
+    region: str
+    kind: Literal["end_mvno"] = "end_mvno"
+
+
+@dataclass(frozen=True, slots=True)
+class LeaseCitySpectrum:
+    actor_id: int
+    city: str
+    band: Band
+    kind: Literal["lease_city_spectrum"] = "lease_city_spectrum"
+
+
 type TelecomAction = (
-    BuildTowers | AddRadios | BuildFibre | BuildCable | BidSpectrum | ReplaceRadios | SetTelecomLine
+    BuildTowers
+    | AddRadios
+    | BuildFibre
+    | BuildCable
+    | BidSpectrum
+    | ReplaceRadios
+    | SetTelecomLine
+    | StartMvno
+    | EndMvno
+    | LeaseCitySpectrum
 )
 ACTION_TYPES: Final[dict[str, type]] = {
     "build_towers": BuildTowers,
@@ -125,6 +171,9 @@ ACTION_TYPES: Final[dict[str, type]] = {
     "bid_spectrum": BidSpectrum,
     "replace_radios": ReplaceRadios,
     "set_telecom_line": SetTelecomLine,
+    "start_mvno": StartMvno,
+    "end_mvno": EndMvno,
+    "lease_city_spectrum": LeaseCitySpectrum,
 }
 
 
@@ -555,6 +604,175 @@ def set_line(state: GameState, action: SetTelecomLine, balance: Balance, data: G
     return Outcome(state.evolve(telecom=replace(state.telecom, settings=settings)))
 
 
+def start_mvno(
+    state: GameState, action: StartMvno, balance: Balance, data: GameData, balances: LedgerBalances
+) -> Outcome:
+    company = acting_company(state, action.actor_id)
+    if action.region not in data.region_keys:
+        raise TelecomRuleError(f"unknown region {action.region!r}")
+    if not any(
+        p.category == balance.telecom.mobile and p.status != "retired"
+        for p in state.company_products(company)
+    ):
+        raise TelecomRuleError("an MVNO needs a mobile line of yours to sell: create one first")
+    if state.scale.mvno(company, action.region) is not None:
+        raise TelecomRuleError("you already sell on another operator's network there")
+    home = home_region_of(state, balance, data)
+    if action.host_id not in {c for c, _ in mvno.hosts(state, action.region, home, balance, data)}:
+        raise TelecomRuleError("choose an operator that sells mobile in that region")
+    mb = balance.scaleview.mvno
+    if account_balance(balances, company, CASH) < mb.setup_cents:
+        raise InsufficientCashError(f"an MVNO's set-up needs {mb.setup_cents} cents")
+    state = spend_energy(state, action.actor_id, "start_mvno", balance, cost=mb.energy)
+    agreement = Mvno(company, action.region, action.host_id, state.turn)
+    mvnos = tuple(sorted((*state.scale.mvnos, agreement), key=lambda m: (m.company_id, m.region)))
+    state = state.evolve(scale=replace(state.scale, mvnos=mvnos))
+    host = state.company(action.host_id).name
+    entries = (
+        (
+            LedgerEntry.transfer(
+                turn=state.turn,
+                entity_id=company,
+                memo=f"MVNO set-up with {host}",
+                debit=GENERAL,
+                credit=CASH,
+                amount=mb.setup_cents,
+            ),
+        )
+        if mb.setup_cents > 0
+        else ()
+    )
+    rate = file(data).wholesale_share_at(action.region, end_year_at(state.turn))
+    log = inbox_item(
+        state.turn,
+        company,
+        "mvno_started",
+        host=host,
+        region=data.region(action.region).label,
+        rate=f"{rate:.0%}",
+        setup_cents=mb.setup_cents,
+        monthly_cents=mb.monthly_cents,
+    )
+    return Outcome(state, entries, (log,))
+
+
+def end_mvno(state: GameState, action: EndMvno, balance: Balance, data: GameData) -> Outcome:
+    company = acting_company(state, action.actor_id)
+    gone = state.scale.mvno(company, action.region)
+    if gone is None:
+        raise TelecomRuleError("you have no MVNO agreement there")
+    state = spend_energy(
+        state, action.actor_id, "end_mvno", balance, cost=balance.scaleview.mvno.energy
+    )
+    mvnos = tuple(m for m in state.scale.mvnos if m != gone)
+    return Outcome(state.evolve(scale=replace(state.scale, mvnos=mvnos)))
+
+
+def city_lease_cents(
+    state: GameState, city: str, band: Band, balance: Balance, data: GameData
+) -> int:
+    """A city's spectrum lease (72.4): a seeded auction's reserve a MHz a person x `city.mhz` x the
+    city's people at the game's scale x `city.price_mult`."""
+    f = file(data)
+    town = f.city(city)
+    if town is None:
+        raise TelecomRuleError(f"no spectrum is leased in {city!r}")
+    cb = balance.scaleview.city
+    subscriptions = f.region(data.city(city).region).mobile_at(end_year_at(state.turn))
+    return max(
+        1,
+        round(
+            exact(balance.telecom.auction.seeded_reserve_cents_mhz_pop[band])
+            * exact(cb.mhz)
+            * exact(subscriptions)
+            * MILLION
+            * exact(town.share)
+            * exact(balance.telecom.scale)
+            * exact(cb.price_mult)
+        ),
+    )
+
+
+def lease_problem(
+    state: GameState, company: int, city: str, band: str, balance: Balance, data: GameData
+) -> str | None:
+    """Why a city's spectrum can't be leased on a band, or None."""
+    f = file(data)
+    town = f.city(city)
+    if town is None or not data.has_city(city):
+        return "no spectrum is leased in that city"
+    region = data.city(city).region
+    area = f.region(region).area(town.area)
+    if area is None or area.method != "auction":
+        return "that area assigns spectrum administratively"
+    held = {x.area for x in state.telecom.licences_of(company, region) if x.band == band}
+    if town.area in held:
+        return f"your {area.label} licence already covers the city on that band"
+    if CITY_AREA + city in held:
+        return "you already lease that band in the city"
+    return None
+
+
+def lease_city_spectrum(
+    state: GameState,
+    action: LeaseCitySpectrum,
+    balance: Balance,
+    data: GameData,
+    balances: LedgerBalances,
+) -> Outcome:
+    company = acting_company(state, action.actor_id)
+    if action.band not in BANDS:
+        raise TelecomRuleError(f"unknown band {action.band!r}")
+    problem = lease_problem(state, company, action.city, action.band, balance, data)
+    if problem is not None:
+        raise TelecomRuleError(problem)
+    price = city_lease_cents(state, action.city, action.band, balance, data)
+    if account_balance(balances, company, CASH) < price:
+        raise InsufficientCashError(f"that lease needs {price} cents")
+    state = spend_energy(
+        state,
+        action.actor_id,
+        "lease_city_spectrum",
+        balance,
+        cost=balance.telecom.energy["bid"],
+    )
+    cb = balance.scaleview.city
+    city = data.city(action.city)
+    lic = SpectrumLicence(
+        id=state.telecom.next_licence_id(),
+        company_id=company,
+        region=city.region,
+        area=CITY_AREA + action.city,
+        band=action.band,
+        mhz=cb.mhz,
+        auction_id=0,
+        paid_cents=price,
+        turn=state.turn,
+        expires_turn=state.turn + cb.term_years * MONTHS,
+    )
+    t = state.telecom
+    state = state.evolve(telecom=replace(t, licences=(*t.licences, lic)))
+    entry = LedgerEntry.transfer(
+        turn=state.turn,
+        entity_id=company,
+        memo=f"Spectrum lease: {city.label}",
+        debit=SPECTRUM,
+        credit=CASH,
+        amount=price,
+    )
+    log = inbox_item(
+        state.turn,
+        company,
+        "city_spectrum_leased",
+        city=city.label,
+        band=action.band,
+        mhz=f"{cb.mhz:g}",
+        price_cents=price,
+        years=str(cb.term_years),
+    )
+    return Outcome(state, (entry,), (log,))
+
+
 def apply_telecom(
     state: GameState,
     action: TelecomAction,
@@ -579,3 +797,9 @@ def apply_telecom(
             return replace_radios(state, action, balance, data, balances)
         case SetTelecomLine():
             return set_line(state, action, balance, data)
+        case StartMvno():
+            return start_mvno(state, action, balance, data, balances)
+        case EndMvno():
+            return end_mvno(state, action, balance, data)
+        case LeaseCitySpectrum():
+            return lease_city_spectrum(state, action, balance, data, balances)

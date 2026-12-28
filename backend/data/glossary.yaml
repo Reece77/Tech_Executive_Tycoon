@@ -1058,6 +1058,11 @@ terms:
   telecom.capacity: "What your sites carry a month: MHz held x the generation's efficiency x the sites. Mobile data a subscription grows every year (21 GB a month in 2025), so a network without spare capacity congests and loses appeal."
   telecom.wholesale: "Capacity sold to other operators and content providers by contract, from your networks' spare capacity and your subsea cables."
   telecom.net_neutrality: "Rules that forbid an operator to favour some traffic. While one is in force in a region, a line there cannot zero-rate (the US's from June 2015 to June 2018; the EU's from April 2016; India's from 2016)."
+  scale.break_even: "The sales that cover an order's running costs each month, at today's prices and public trends. Below it the business loses money every month."
+  scale.time: "Months from the order until what comes in covers what goes out each month, at the market's current growth and your likely share. The money you put in comes back later than that."
+  scale.cash: "The most the order would have cost you in all before it pays its own way: building it, and the losses until then."
+  scale.parent_runway: "The company's own cash. A bank's, an insurer's or a subsidiary's money is its own until it pays you a dividend, or you sell some or all of it."
+  telecom.mvno: "A mobile virtual network operator: you sell mobile lines carried on another operator's network and pay it for each one. No spectrum, no towers."
   telecom.scale: "Telecom markets, networks and auction prices are 8.5% of the real ones at real prices: the game's economy scale."
   # M44 (formulas.md 57): defence and government contracts
   government.tender: "A government's open competition for work: a programme area, a value over a term (a base and option years), a contract type and requirements. Bids close on a set month; the award follows the evaluation."

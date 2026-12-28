@@ -397,6 +397,29 @@ def carve_out(
     return Outcome(state, (entry,), (log,))
 
 
+def left_group(state: GameState, company_id: int) -> GameState:
+    """A subsidiary leaves the group: its mandate ends and its open requests lapse."""
+    return state.evolve(
+        mandates=tuple(m for m in state.mandates if m.company_id != company_id),
+        group_pitches=tuple(
+            replace(p, status="lapsed", resolved_turn=state.turn)
+            if p.company_id == company_id and p.status == "pending"
+            else p
+            for p in state.group_pitches
+        ),
+    )
+
+
+def hand_over(state: GameState, held: Ownership) -> GameState:
+    """M78 (72.5): a subsidiary sold outright: outside holders have what the owner had."""
+    state = left_group(state, held.company_id)
+    shares = round(Fraction(held.stake_at(), FULL_STAKE_BP) * BASE_SHARES)
+    if not state.company_cap(held.company_id):
+        return state
+    state = _owner_shares(state, held.company_id, state.company(held.owner_id).name, -shares)
+    return _add_holder(state, held.company_id, shares, "group", None, "Outside shareholders")
+
+
 def spin_off(
     state: GameState, action: SpinOff, balances: LedgerBalances, balance: Balance, data: GameData
 ) -> Outcome:
@@ -428,14 +451,7 @@ def spin_off(
     )
     state = with_ownership(state, replace(held, to_turn=state.turn, end_reason="spun_off"))
     state = with_company(state, replace(company, parent_id=None))
-    state = state.evolve(
-        mandates=tuple(m for m in state.mandates if m.company_id != cid),
-        group_pitches=tuple(
-            replace(p, status="lapsed", resolved_turn=state.turn)
-            if p.company_id == cid and p.status == "pending"
-            else p
-            for p in state.group_pitches
-        ),
+    state = left_group(state, cid).evolve(
         group_listings=(
             *tuple(x for x in state.group_listings if x.company_id != cid),
             GroupListing(cid, state.turn, "spin_off", BASE_SHARES),

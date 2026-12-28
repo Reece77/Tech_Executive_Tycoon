@@ -897,7 +897,7 @@ Venture debt and bank loans (formulas.md 20.3).
 | --- | --- | --- | --- |
 | `id` | INTEGER PK | no | Loan id (ids continue from the largest stored). |
 | `company_id` | INTEGER FK → company.id | no | The borrower (the player). |
-| `instrument` | VARCHAR(16) | no | `venture_debt` or `bank_loan`. |
+| `instrument` | VARCHAR(16) | no | `venture_debt`, `bank_loan` or `unit_loan` (M78, 72.5). |
 | `lender` | VARCHAR(32) | no | investors.yaml `lenders` key. |
 | `principal_cents` | BIGINT | no | Amount borrowed. |
 | `balance_cents` | BIGINT | no | Principal still owed. |
@@ -2414,4 +2414,16 @@ Every succession record, one row each, rewritten by collection when it changes.
 | --- | --- | --- | --- |
 | `n` | INTEGER | no | Primary key: the collection's index x 1,000,000 + the record's position (keeps each collection's order). |
 | `kind` | VARCHAR | no | The collection: `deputies` (`company_id`, `area`, `person_id`, `status` `named`/`proposed`/`declined`, `since_turn`), `vacancies` (an area whose owner left with no deputy: `company_id`, `area`, `person_id` who left, `name`, `since_turn`, and the owner's terms `limit_cents`, `answer_events`, `allow_bold`, `budget_cents`, `guardrails`), `stalls` (an owned area that does nothing: `company_id`, `area`, `reason` `budget`/`time`, `since_turn`), `staff` (the player's company by month end: `turn`, `headcount`, `key_exits` the key people who gave notice that month), `notices` (said once: `kind` `launch_ready`/`headcount_fall`/`key_exits`, `turn`, `ref_id` the product, the staff then or how many, `was` the staff it fell from). |
+| `data` | JSON | no | The record's fields, as listed under `kind`. |
+
+Honest scale (formulas.md 72, M78) lives in `scale_record`, one row a record (`tst/db/scale_io.py`): every collection of `GameState.scale` (`tst.sim.scaleview.models.ScaleState`). No RNG stream. Balance keys `scaleview.*` (`preview`, `mvno`, `city`, `runway`). Data: telecom.yaml `wholesale_share` (an MVNO's rate by region and year) and `cities` (a city's licence area and share of its region's people). A city's spectrum lease is a `licences` record in `telecom_record` whose `area` is `city:<cities.yaml key>` and `auction_id` 0. A bank's `finserv_record.data` gains `minority_bp` (the share sold to outside holders, basis points; absent = 0) and the status `sold`; `loan.instrument` gains `unit_loan`. `save_meta.schema_version` is 78. Existing saves have no agreement and no warning.
+
+### scale_record
+
+Every honest-scale record, one row each, rewritten by collection when it changes.
+
+| Column | Type | Null | Meaning |
+| --- | --- | --- | --- |
+| `n` | INTEGER | no | Primary key: the collection's index x 1,000,000 + the record's position (keeps each collection's order). |
+| `kind` | VARCHAR | no | The collection: `mvnos` (`company_id`, `region`, `host_id`, `turn` signed) or `warnings` (`company_id`, `months` threshold, `turn` warned). |
 | `data` | JSON | no | The record's fields, as listed under `kind`. |
