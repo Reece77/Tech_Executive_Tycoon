@@ -178,7 +178,11 @@ def _group(state: GameState, company_id: int) -> set[int]:
     return {c.id for c in state.companies if c.is_player}
 
 
-def _reached(state: GameState, y: BoardYear, balance: Balance, data: GameData) -> bool:
+def _reached(
+    state: GameState, y: BoardYear, balance: Balance, data: GameData, first: bool = False
+) -> bool:
+    """Whether the year's milestone is reached; `first`: a board's first look, when what is
+    already live (a scenario's own products) was not done for it."""
     if y.milestone == "ipo_ready":
         from tst.sim.markets_public.ipo import readiness_problem
 
@@ -186,16 +190,16 @@ def _reached(state: GameState, y: BoardYear, balance: Balance, data: GameData) -
             return True
         return readiness_problem(state, y.company_id, balance, data) is None
     group = _group(state, y.company_id)
+    # a later look skips the month the year was set in: the look of that month judged it
+    since = y.set_turn + (1 if first or state.turn > y.set_turn else 0)
     if y.milestone == "launch":
         return any(
-            p.launched_turn is not None and p.launched_turn >= y.set_turn
+            p.launched_turn is not None and p.launched_turn >= since
             for p in state.products
             if p.company_id in group
         )
     mine = {p.id for p in state.products if p.company_id in group}
-    return any(
-        r.product_id in mine and r.launched_turn >= y.set_turn for r in state.product_regions
-    )
+    return any(r.product_id in mine and r.launched_turn >= since for r in state.product_regions)
 
 
 def _margin(state: GameState, company_id: int) -> float:
@@ -279,10 +283,15 @@ def set_year(
 
 
 def _look(
-    state: GameState, y: BoardYear, runway: int | None, balance: Balance, data: GameData
+    state: GameState,
+    y: BoardYear,
+    runway: int | None,
+    balance: Balance,
+    data: GameData,
+    first: bool = False,
 ) -> BoardYear:
     """The month end's figures against the year (71.1's progress)."""
-    if y.milestone_turn is None and _reached(state, y, balance, data):
+    if y.milestone_turn is None and _reached(state, y, balance, data, first):
         y = replace(y, milestone_turn=state.turn)
     money = (
         _margin(state, y.company_id)
@@ -326,7 +335,8 @@ def expectations_month(
     logs: list[LogItem] = []
     if y is None:
         before = room.latest(company_id)
-        y = _look(state, set_year(state, company_id, runway, rng, balance), runway, balance, data)
+        y = set_year(state, company_id, runway, rng, balance)
+        y = _look(state, y, runway, balance, data, first=before is None)
         logs.append(_january(state, y, before, balance))
     else:
         y = _look(state, y, runway, balance, data)

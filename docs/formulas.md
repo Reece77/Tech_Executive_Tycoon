@@ -4923,12 +4923,12 @@ Each January, in phase 10, a board with voting directors sets three expectations
 - **Money:** a profitable company (no runway limit) is asked for an operating margin: last year's x `margin_fade`, between 0 and `margin_cap`. One that burns cash is asked for months of runway: today's, kept within `runway_months` (6 to 12).
 - **A milestone,** drawn by weight among the eligible: `launch` (a product goes live; always eligible), `region` (a product goes on sale in a new region; needs a live product), `ipo_ready` (25.1's size and record, the board aside; needs stage 3, a private company and ARR over `ipo_ready_share` of 25.1's floor).
 
-**Progress.** Growth is `g6 / target`; the margin is the last 12 months' over its target; the runway is today's over its target; each is `met` at 1 or more, `close` from `behind` (0.75), else `behind`. The milestone is `met` once reached, `open` before `late_month` (October), then `behind`.
+**Progress.** Growth is `g6 / target`; the margin is the last 12 months' over its target; the runway is today's over its target; each is `met` at 1 or more, `close` from `behind` (0.75), else `behind`. The milestone is `met` once reached (a launch that was live before a board first sat does not count), `open` before `late_month` (October), then `behind`.
 
 **Confidence.** 14.6's target becomes `50 + growth + runway + patience + E`:
 
 - the growth term judges `g6` against the lower of the last round's expectation and the year's growth target, so a company that grows as its board asked is not marked down for being larger than at its last round;
-- `E` is the sum over the three expectations of `expect.points` (growth 4, money 3, milestone 3) x (+1 met, 0 close or open, -1 behind);
+- `E` is the sum over the three expectations of `expect.points` (growth 3, money 1, milestone 2) x (+1 met, 0 close or open, -1 behind);
 - in December every voting director moves once by `verdict_points` (2): up if every expectation was met, down if none was.
 
 ### 71.2 Decisions, lines and warnings

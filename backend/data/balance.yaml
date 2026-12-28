@@ -4350,7 +4350,7 @@ board_room: # 71 (M77): what the board expects of a year, the decisions it votes
     ipo_ready_share: 0.5 # IPO readiness is a milestone once ARR is over this share of 25.1's floor (A)
     weights: { launch: 1.0, region: 1.0, ipo_ready: 2.0 } # milestone -> weight among the eligible (A)
     behind: 0.75 # progress under this share of a target is "behind", below the target "close" (share)
-    points: { growth: 4.0, money: 3.0, milestone: 3.0 } # confidence target points an expectation adds met, or takes off behind (A)
+    points: { growth: 3.0, money: 1.0, milestone: 2.0 } # confidence target points an expectation adds met, or takes off behind (A; M77 close-out, rule 2: 4 / 3 / 3 -> 3 / 1 / 2, as M51's dynasty won 9 of 10 on the extra confidence; money is least, as 14.6's runway term already pays for it)
     late_month: 10 # calendar month from which an unreached milestone counts against (A)
     verdict_points: 2.0 # confidence points once in December: every expectation met +, none met - (A)
   decide: # 71.2: the decisions the board votes on; the IPO's line is ipo.board_min_confidence

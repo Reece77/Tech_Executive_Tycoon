@@ -174,8 +174,8 @@ def test_asks_are_answered_from_expectations_and_confidence(loaded: LoadedData) 
 
 
 def test_a_refusal_is_remembered_when_asking(loaded: LoadedData) -> None:
-    state = at(with_year(grown(loaded), year_of(leniency=0.0, milestone_turn=None)), 41.0)
-    # 41 + 7 (growth and money met) = 48 against 47
+    state = at(with_year(grown(loaded), year_of(leniency=0.0, milestone_turn=None)), 44.0)
+    # 44 + 4 (growth and money met) = 48 against 47
     assert act(loaded, state, AskBoard(1, "ipo")).board_room.asks[0].granted
     refused = state.evolve(board_room=state.board_room.with_request(request(status="refused")))
     answer = act(loaded, refused, AskBoard(1, "ipo")).board_room.asks[0]

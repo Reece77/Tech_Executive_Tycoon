@@ -17,8 +17,9 @@ from tst.sim.data_models import Balance
 from tst.sim.finance import board_year as by
 from tst.sim.finance.board import average_confidence, board_month, growth_term
 from tst.sim.finance.board_models import BoardYear
+from tst.sim.products.models import Product
 from tst.sim.rng import RngFactory
-from tst.sim.state import GameState, with_company, with_seat
+from tst.sim.state import GameState, with_company, with_product, with_seat
 
 CASH = 10_000_000_000  # cents: a long runway
 RNG = RngFactory(7)
@@ -86,6 +87,24 @@ def test_the_year_is_set_once_and_seeded(loaded: LoadedData) -> None:
     assert 0 <= y.leniency <= loaded.balance.board_room.decide.leniency
     later = play(loaded, state, 10)
     assert [x.year for x in later.board_room.years] == [2010, 2011]
+
+
+def test_what_was_live_before_the_board_first_looked_does_not_count(loaded: LoadedData) -> None:
+    """A scenario starts with a product launched in the month its board first sits (M51's
+    dynasty): that is no launch the board asked for. One in a later month is, and so is one in
+    a later year's January, before that month's meeting."""
+    b, d = loaded.balance, loaded.game_data
+
+    def live(turn: int) -> GameState:
+        sold = Product(900, 1, "b2b_saas", "Ledger", "live", 50.0, 0.0, 30.0, 0, 0, turn)
+        return replace(with_product(grown(loaded), sold), turn=turn)
+
+    asked = year_of(milestone="launch", set_turn=12, year=2011)
+    here = live(12)
+    assert not by._reached(here, asked, b, d, first=True)
+    assert not by._reached(replace(here, turn=13), asked, b, d)
+    assert by._reached(here, asked, b, d)
+    assert by._reached(live(13), asked, b, d)
 
 
 def test_a_company_without_directors_has_no_year(loaded: LoadedData) -> None:
