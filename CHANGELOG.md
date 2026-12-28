@@ -51,7 +51,14 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
-- M77 the board and contracts (v8, lane B; `docs/tasks/M77-the-board-and-contracts.md`; migration `0077_m77`; stream `board_year`; formulas §71):
+- M76 the game speaks up (v8, lane A; `docs/tasks/M76-the-game-speaks-up.md`; migration `0077_m76`; stream `succession` (82); formulas §70):
+  - **Deputies:** each automated area can have a deputy, named by the player or proposed by its owner. When the owner leaves, the deputy takes over at once on the same limit and rules.
+  - **Automation is never silent:** an area left without an owner, a budget or its owner's time is in Needs you and What next until it is reassigned or switched off, and the digest opens with it.
+  - **Stops weigh health:** Until needed and Holiday stop for an area without an owner, key people leaving together and a 15% fall in headcount over six months. A junior or mid-level resignation goes in the digest. Holiday names a warning before an event of the same month.
+  - **Notices:** a product ready to launch and an area owner at risk are What next items. The Automation screen shows each owner's morale and its three-month change.
+  - **Event filler:** no template the director draws repeats within 24 months (was 12).
+  - **Fixtures re-recorded (intentional result change: the 24-month cooldown and the new key-exit rule change events from the first year, and the save has a new sub-state):** golden seeds 2, 3 and 5-10; M28's history, and the 2000 and 1995 worlds' (only events and their bookings changed, no market or price); the M30, M32, M37, M45, M50b and M50c records.
+- M77 the board and contracts (v8, lane B; `docs/tasks/M77-the-board-and-contracts.md`; migration `0078_m77`; stream `board_year`; formulas §71):
   - **A board you can read:** each January the board says what it expects of the year (growth, margin or runway, and a launch, a new region or IPO readiness), and the Board screen shows how far along you are. Meeting it lifts confidence, falling behind costs it.
   - **No unexplained no:** the Board screen lists the confidence an IPO, a large acquisition, a share offering and your own job need, and the board warns before you fall under a line. Every refusal names the expectation missed, the confidence needed and what would change its mind. Playtest 8's IPO refusal at 46 confidence now reads as one.
   - **New board votes:** an acquisition over a quarter of the company's value and a secondary offering need 40 confidence.

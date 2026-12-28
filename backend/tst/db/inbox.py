@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from simcore.kernel.money import format_money
-from sqlalchemy import ColumnElement, and_, func, or_, select, update
+from sqlalchemy import ColumnElement, and_, false, func, not_, or_, select, update
 from sqlalchemy.orm import Session
 
 from tst.db.models import InboxItemRow
@@ -265,8 +265,16 @@ def archive_events(session: Session, company_id: int, event_ids: Iterable[int]) 
     return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
 
-def auto_archive(session: Session, company_id: int, turn: int, months: int) -> int:
-    """At month end, archive read, unbookmarked items `months` or more old (23.1, M10b)."""
+def auto_archive(
+    session: Session,
+    company_id: int,
+    turn: int,
+    months: int,
+    keep: ColumnElement[bool] | None = None,
+) -> int:
+    """At month end, archive read, unbookmarked items `months` or more old (23.1, M10b), but
+    none in `keep`: M76 (70.2), what still waits for the player stays until it is dealt with."""
+    kept = false() if keep is None else func.coalesce(keep, false())  # a null link is no match
     result = session.execute(
         update(InboxItemRow)
         .where(
@@ -275,6 +283,7 @@ def auto_archive(session: Session, company_id: int, turn: int, months: int) -> i
             InboxItemRow.archived.is_(False),
             InboxItemRow.bookmarked.is_(False),
             InboxItemRow.turn <= turn - months,
+            not_(kept),
         )
         .values(archived=True)
     )
@@ -352,7 +361,8 @@ def needs_you(state: GameState, balance: Balance | None = None) -> ColumnElement
     """The Needs you tab (M29, 42.4): items of open major and critical events, and decision
     items from the month the oldest waiting proposal or pitch arrived on. M71 (P1): with
     `balance`, the item announcing each open offer (term sheets, a bridge, an approach, a
-    raise request, a blocked deal) stays until it is answered or lapses."""
+    raise request, a blocked deal) stays until it is answered or lapses. M76 (70.2): and so
+    does the item for each area still without an owner, or still at a standstill."""
     cid = state.player.id
     open_ids = [
         e.id
@@ -368,6 +378,21 @@ def needs_you(state: GameState, balance: Balance | None = None) -> ColumnElement
             and_(
                 InboxItemRow.template.in_(DECISION_TEMPLATES),
                 InboxItemRow.turn >= min(waiting),
+            )
+        )
+    for person, turn in sorted({(v.person_id, v.since_turn) for v in state.succession.vacancies}):
+        clauses.append(
+            and_(
+                InboxItemRow.template == "area_returned",
+                InboxItemRow.turn == turn,
+                InboxItemRow.link_id == person,
+            )
+        )
+    if state.succession.stalls:
+        clauses.append(
+            and_(
+                InboxItemRow.template == "area_stalled",
+                InboxItemRow.turn.in_(sorted({x.since_turn for x in state.succession.stalls})),
             )
         )
     if balance is not None:

@@ -1,4 +1,4 @@
-"""Loading and syncing the board's records (formulas.md 71, M77; migration 0077_m77). Every
+"""Loading and syncing the board's records (formulas.md 71, M77; migration 0078_m77). Every
 collection of `GameState.board_room` lives in `board_record`, one row a record (`kind` = the
 BoardState field), its fields in `data`; a changed collection is rewritten whole."""
 
@@ -27,7 +27,7 @@ STRIDE: Final = 1_000_000  # tunable-exempt: row numbers kind_index x STRIDE + p
 def load_board(
     session: Session, state: GameState, has_table: Callable[[Session, Any], bool]
 ) -> GameState:
-    """Every board record (0077_m77); a save from before M77 has none."""
+    """Every board record (0078_m77); a save from before M77 has none."""
     if not has_table(session, BoardRecordRow):
         return state
     found: dict[str, list[Any]] = {k: [] for k in COLLECTIONS}

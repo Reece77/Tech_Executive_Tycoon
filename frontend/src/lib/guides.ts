@@ -160,6 +160,7 @@ export const GUIDES: Record<string, Guide> = {
     what: 'Hand any area of the business to a person: they act under a money limit, one-offs come to you, and a monthly digest says what they did.',
     start: [
       'Give an area to someone with a strong fit and enough energy; a weak owner makes visibly worse calls.',
+      'Name a deputy for each area: they take over the month its owner leaves, and without one the area waits for you.',
     ],
   },
   equipment: {

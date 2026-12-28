@@ -91,6 +91,10 @@ NOT_HISTORY: frozenset[str] = frozenset(
         "bridge_offered",
         "bridge_lapsed",
         "replace_started",  # the hire is the History line
+        "area_stalled",  # M76 (70): warnings; the departures are the History lines
+        "key_people_leaving",
+        "headcount_falling",
+        "launch_ready",  # the launch is the History line
     }
 )
 INBOX_CATEGORY: dict[str, str] = {
@@ -198,6 +202,9 @@ INBOX_CATEGORY: dict[str, str] = {
     "ceo_appointed": "people",
     "ceo_left": "people",
     "ceo_replaced": "people",
+    "deputy_stepped_up": "people",  # M76 (70): who runs an area
+    "area_returned": "people",
+    "area_kept": "people",
 }
 PRODUCT_KINDS = frozenset(
     {

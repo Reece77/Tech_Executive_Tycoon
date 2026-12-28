@@ -5397,6 +5397,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/automation/deputy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Deputy
+         * @description M76 (70.1): name an area's deputy, agree to the owner's proposal, or clear it. Free.
+         */
+        post: operations["setDeputy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/automation/deputies/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Deputies
+         * @description M76 (70.1): agree to every deputy the owners have proposed. Free.
+         */
+        post: operations["acceptDeputies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/automation/headcount": {
         parameters: {
             query?: never;
@@ -9023,6 +9063,33 @@ export interface components {
             budgeted?: boolean;
             /** Guardrails */
             guardrails?: components["schemas"]["GuardrailOut"][];
+            deputy?: components["schemas"]["DeputyOut"] | null;
+            /**
+             * Vacant
+             * @description M76: nobody runs it: who left, and when
+             */
+            vacant?: string | null;
+            /**
+             * Stalled
+             * @description M76: it has an owner but does nothing: why
+             */
+            stalled?: string | null;
+            /**
+             * Owner Morale
+             * @description M76: as on the People screen
+             */
+            owner_morale?: number | null;
+            /**
+             * Owner Morale Change
+             * @description M76: points over the last three months
+             */
+            owner_morale_change?: number | null;
+            /**
+             * At Risk
+             * @description M76: the owner may leave (morale, a rival's offer)
+             * @default false
+             */
+            at_risk?: boolean;
         };
         /** AreaOwnerIn */
         AreaOwnerIn: {
@@ -9300,6 +9367,12 @@ export interface components {
              * @description Roles a target may name
              */
             roles?: components["schemas"]["RoleChoiceOut"][];
+            /**
+             * Deputies Proposed
+             * @description M76: proposals waiting, in the whole group
+             * @default 0
+             */
+            deputies_proposed?: number;
         };
         /** AwardOut */
         AwardOut: {
@@ -12988,6 +13061,38 @@ export interface components {
             /** Ready */
             ready: string;
         };
+        /** DeputyIn */
+        DeputyIn: {
+            /** Area */
+            area: string;
+            /**
+             * Person Id
+             * @description null: clear the deputy, or decline the proposal
+             */
+            person_id: number | null;
+            /** Company Id */
+            company_id?: number | null;
+        };
+        /**
+         * DeputyOut
+         * @description M76 (70.1): who takes the area over when its owner leaves, once the player agrees.
+         */
+        DeputyOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Fit */
+            fit: string;
+            /**
+             * Status
+             * @description proposed: the owner's suggestion, not in force until you agree
+             * @enum {string}
+             */
+            status: "named" | "proposed";
+        };
         /** DesignIn */
         DesignIn: {
             /** Product Id */
@@ -13259,6 +13364,16 @@ export interface components {
             attention: string[];
             /** Quarter Reports */
             quarter_reports: boolean;
+            /**
+             * Unowned
+             * @description M76: a line for each area that ran with no owner
+             */
+            unowned?: string[];
+            /**
+             * Leaving
+             * @description M76: who gave notice
+             */
+            leaving?: string[];
             /** Inbox Item Id */
             inbox_item_id?: number | null;
             /**
@@ -49830,6 +49945,129 @@ export interface operations {
                 "application/json": components["schemas"]["AreaSettingsIn"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    setDeputy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeputyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    acceptDeputies: {
+        parameters: {
+            query?: {
+                /** @description The company to show after */
+                company_id?: number | null;
+            };
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

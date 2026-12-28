@@ -32,10 +32,12 @@ def _queued(
     return [e for e in out.events if e.status == "pending"]
 
 
-def _staffed(loaded: LoadedData, n: int = 10) -> GameState:
+def _staffed(loaded: LoadedData, n: int = 10, level: str = "mid") -> GameState:
+    """`level` senior for a key exit: only a senior's (or a seat holder's) exit is a crisis on
+    its own (M76, 70.3)."""
     state = fresh_game(loaded)
     for pid in range(2, 2 + n):
-        state = with_employee(loaded, state, make_person(loaded, pid), 9_000_000)
+        state = with_employee(loaded, state, make_person(loaded, pid, level=level), 9_000_000)
     return state
 
 
@@ -50,7 +52,7 @@ def _resign(state: GameState, person_id: int) -> GameState:
 def test_a_key_exit_brings_a_critical_event_and_a_counter_offer_keeps_them(
     loaded: LoadedData,
 ) -> None:
-    state = _staffed(loaded)
+    state = _staffed(loaded, level="senior")
     star = min(key_people(state, loaded.game_data, loaded.balance))
     state = _resign(state, star)
     (event,) = [e for e in _queued(state, loaded.balance, loaded) if e.severity == "critical"]
@@ -72,7 +74,7 @@ def test_a_key_exit_brings_a_critical_event_and_a_counter_offer_keeps_them(
 
 
 def test_an_ordinary_resignation_is_no_crisis(loaded: LoadedData) -> None:
-    state = _staffed(loaded)
+    state = _staffed(loaded, level="senior")
     ordinary = max(
         e.person_id
         for e in state.staff(1)
@@ -174,7 +176,7 @@ def test_an_ipo_under_way_holds_the_critical_slot(loaded: LoadedData) -> None:
     from tst.sim.markets_public.models import Listing
     from tst.sim.state import with_listing
 
-    state = _staffed(loaded)
+    state = _staffed(loaded, level="senior")
     star = min(key_people(state, loaded.game_data, loaded.balance))
     state = _resign(state, star)
     for status in ("hired", "filing", "roadshow", "pricing"):

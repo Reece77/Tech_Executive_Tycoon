@@ -13,6 +13,7 @@ export type Digest = Schemas['DigestOut'];
 export type OwnerRecord = Schemas['RecordOut'];
 export type AreaOwnerIn = Schemas['AreaOwnerIn'];
 export type AreaSettingsIn = Schemas['AreaSettingsIn'];
+export type DeputyIn = Schemas['DeputyIn'];
 export type HeadcountTargetIn = Schemas['HeadcountTargetIn'];
 
 export const automationKeys = {
@@ -107,6 +108,26 @@ export function useTakeBackArea(saveId: string, companyId: number | null = null)
           body: { area, company_id: companyId },
         }),
       ),
+    onSuccess: () => void invalidate(),
+  });
+}
+
+/** M76 (70.1): name an area's deputy, agree to the owner's proposal, or clear it (null). */
+export function useSetDeputy(saveId: string) {
+  const invalidate = useInvalidateSave(saveId);
+  return useMutation({
+    mutationFn: async (body: DeputyIn) =>
+      unwrap(await api.POST('/api/saves/{save_id}/automation/deputy', { ...path(saveId), body })),
+    onSuccess: () => void invalidate(),
+  });
+}
+
+/** M76: agree to every deputy the owners have proposed. */
+export function useAcceptDeputies(saveId: string) {
+  const invalidate = useInvalidateSave(saveId);
+  return useMutation({
+    mutationFn: async () =>
+      unwrap(await api.POST('/api/saves/{save_id}/automation/deputies/accept', path(saveId))),
     onSuccess: () => void invalidate(),
   });
 }

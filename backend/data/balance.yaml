@@ -711,7 +711,7 @@ relations: # 67.5: a ledger of relations between companies, -100 to +100 (M62)
 events: # event director, effect caps, storylines (formulas.md 16; ADR-0005, ADR-0011)
   count_weights: [0.08, 0.40, 0.38, 0.14] # probability of 0, 1, 2, 3 events a month (16.1; tuned in M6.9 from [0.15, 0.50, 0.28, 0.07])
   category_repeat_factor: 0.5 # weight multiplier for a category used last month (16.1)
-  template_cooldown_turns: 12 # months before the same template may run again (16.1; tuned in M6.9 from 24)
+  template_cooldown_turns: 24 # months before the same template may run again (16.1, 70.3; M6.9 tuned it from 24 to 12, M76 put it back: playtest 8 met the same filler every year)
   person_cooldown_turns: 4 # months before an event may name the same person again (16.1; tuned in M6.9 from 6)
   critical_gap_turns: 6 # at most one critical event in any this many months (16.1)
   major_from: 0.5 # trigger strength from which an event is major, below it minor (16.1)
@@ -763,7 +763,7 @@ events: # event director, effect caps, storylines (formulas.md 16; ADR-0005, ADR
     modifier: [5, 10, 20] # percent change to a stat each month while it runs (23.2, M10b)
   modifier_months: [6, 12, 12] # months; the longest a modifier runs, by severity (23.2)
   crisis: # critical events from crises (23.3, M10b); draws on the events stream, own keys
-    key_exit_top_fraction: 0.20 # share of staff by current ability whose exit is a crisis
+    key_exit_top_fraction: 0.20 # share of staff by current ability whose exit is a crisis, if senior or above (M76, 70.3)
     breach_chance: 0.008 # a month, x (1 - security coverage), per qualifying live product
     breach_min_customers: 1000 # customers a product needs before a breach is news
     security_full_at: 15 # mean security skill of the product team that gives full coverage
@@ -4489,3 +4489,15 @@ talent: # 69: the talent pipeline (M70, v8 lane A): scouts, the pool, reports, u
     centre_kind: training_centre # facility.kinds key
     centre_cost_cut: 0.3 # a live training centre: courses cost this much less (A)
     centre_gain: 0.25 # ...and gain this much more (A)
+
+succession: # 70: deputies, areas nobody runs, and what stops a run (M76, v8 round 4 lane A); the player's group only
+  proposal_sd: 1.5 # area-score points: the noise in a delegate's choice of deputy, on displayed scores (70.1)
+  stalled_months: 2 # months in a row an owner had no time for an area before it is said to have stalled (70.2)
+  key_min_level: senior # level from which someone leaving counts as a key person (70.3)
+  key_exits: 2 # key people giving notice within key_exit_months that stop a run (70.3)
+  key_exit_share: 0.10 # share of the company's key people; a large company stops at this many instead when it is more (70.3)
+  key_exit_months: 3 # months the count of key people leaving looks back over (70.3)
+  headcount_fall: 0.15 # share; headcount this far under its highest in headcount_months stops a run (70.3)
+  headcount_months: 6 # months the fall is measured over (70.3)
+  headcount_min_loss: 2 # people; a fall of fewer is one person leaving, however small the company (70.3)
+  at_risk_morale: 40 # morale points; a delegate's shown morale under this puts them at risk of leaving (70.4; as coo.morale_below)

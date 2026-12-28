@@ -2402,6 +2402,21 @@ Every talent-pipeline record, one row each, rewritten by collection when it chan
 | `kind` | VARCHAR | no | The collection: `assignments` (`scout_id`, `company_id`, `region`, `family` or null, `specialism`, `since_turn`), `pool` (`company_id`, `person_id`, `found_turn`, `source` `rival`/`freelancer`/`graduate`/`student`, `scout_id`, `university`, `shortlisted`, `approached_turn`, `watcher_id`), `reports` (`scout_id`, `person_id`, `company_id`, `created_turn`, `months`, `attributes` as `[key, hw, offset, last_updated_turn]` lists, skills then `potential_ability`, `bias_pa` hidden, `bias_skill` hidden), `partnerships` (`company_id`, `university`, `kind` `research`/`careers`, `since_turn`, `due_turn` the next yearly fee), `goodwill` (`company_id`, `university`, `value` 0-100), `interns` (`company_id`, `person_id`, `university`, `start_turn`, `end_turn`), `places` (`company_id`, `person_id`, `university`, `offered_turn`, `join_turn`, `status` `pending`/`accepted`/`declined`, `intern`), `graduates` (`company_id`, `person_id`, `university`, `joined_turn`, `ca_mark` hidden, `mark_turn`), `reputation` (`company_id`, `region`, `value` 0-100), `courses` (`company_id`, `person_id`, `family`, `level`, `start_turn`, `end_turn`, `gain`, `cost_cents`), `budgets` (`company_id`, `unit_id`, `cents_year`, `year`, `spent_cents`), `shortlists` (`rival_id`, `person_id`, `turn`, all hidden). |
 | `data` | JSON | no | The record's fields, as listed under `kind`. |
 
+## Succession (M76)
+
+Succession (formulas.md 70, M76) lives in `succession_record`, one row a record (`tst/db/succession_io.py`): every collection of `GameState.succession` (`tst.sim.automation.models.SuccessionState`). RNG stream `succession` (82). Balance keys `succession.*` (`proposal_sd`, `stalled_months`, `key_min_level`, `key_exits`, `key_exit_share`, `key_exit_months`, `headcount_fall`, `headcount_months`, `headcount_min_loss`, `at_risk_morale`). `save_meta.schema_version` is 77. Existing saves have no records: an area that lost its owner before then is not known. Nothing here is hidden.
+
+### succession_record
+
+Every succession record, one row each, rewritten by collection when it changes.
+
+| Column | Type | Null | Meaning |
+| --- | --- | --- | --- |
+| `n` | INTEGER | no | Primary key: the collection's index x 1,000,000 + the record's position (keeps each collection's order). |
+| `kind` | VARCHAR | no | The collection: `deputies` (`company_id`, `area`, `person_id`, `status` `named`/`proposed`/`declined`, `since_turn`), `vacancies` (an area whose owner left with no deputy: `company_id`, `area`, `person_id` who left, `name`, `since_turn`, and the owner's terms `limit_cents`, `answer_events`, `allow_bold`, `budget_cents`, `guardrails`), `stalls` (an owned area that does nothing: `company_id`, `area`, `reason` `budget`/`time`, `since_turn`), `staff` (the player's company by month end: `turn`, `headcount`, `key_exits` the key people who gave notice that month), `notices` (said once: `kind` `launch_ready`/`headcount_fall`/`key_exits`, `turn`, `ref_id` the product, the staff then or how many, `was` the staff it fell from). |
+| `data` | JSON | no | The record's fields, as listed under `kind`. |
+
+## The board's year (M77)
 
 The board's year (formulas.md 71, M77) lives in `board_record`, one row a record (`tst/db/board_io.py`): every collection of `GameState.board_room` (`tst.sim.finance.board_models.BoardState`). RNG stream `board_year` (83). Balance keys `board_room.*` (`expect`, `decide`, `request`, `ask`) and `careers.clauses.*`; data `noncompete.yaml` (the longest non-compete each country and two cities allow, with sources). Contract clauses are `career_record` rows of kind `clauses` (`key` the person's id; `company_id`, `signed_turn`, `until_turn`, `release_cents`, `bonus_cents`, `bonus_paid`, `noncompete_months`, `notice_months`, `cliff_months`, `vesting_months`). `save_meta.schema_version` is 77. Existing saves have no records: a board sets its expectations in the first month played after loading, and contracts have no clauses. Never shown: `leniency` and `firmness`.
 

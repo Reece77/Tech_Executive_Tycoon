@@ -598,6 +598,16 @@ function MessageDetail({
             Open Training
           </Button>
         )}
+        {item.link_kind === 'automation' && (
+          <Button
+            component={Link}
+            to={`/game/${saveId}/automation`}
+            h={44}
+            data-testid="view-automation"
+          >
+            Open Automation
+          </Button>
+        )}
         {item.link_kind === 'platforms' && (
           <Button
             component={Link}
