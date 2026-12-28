@@ -83,7 +83,12 @@ test('(c) design an AI accelerator; a GPU data centre costs less', async ({ page
   await expect(page.getByTestId('chip-row')).toContainText('50 wafer starts a month'); // M23c wording
   await page.goto(`/game/${save}/products`);
   await page.getByText('Kestrel TPU').first().click();
-  await page.getByTestId('launch').click();
+  // Wait for the launch itself: leaving at once read the hardware page before it was saved.
+  const [launched] = await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith('/launch') && r.request().method() === 'POST'),
+    page.getByTestId('launch').click(),
+  ]);
+  expect(launched.ok()).toBeTruthy();
   await page.goto(`/game/${save}/products/hardware`);
   await expect(page.getByTestId('gpu-capex')).toContainText(/GPU data-centre capex 0\.\d\d×/);
   const after = await preview();
