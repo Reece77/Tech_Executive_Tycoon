@@ -5,6 +5,7 @@ import { useGameTable } from '../../hooks/useGameTable';
 import { useMemo, useState } from 'react';
 import { DataTable } from '../../components/DataTable';
 import { MacroStrip } from '../../components/MacroStrip';
+import { RunwayPanel } from '../../components/RunwayPanel';
 import { EmptyState, LoadError, Loading, Panel } from '../../components/ScreenState';
 import {
   useLoanPreview,
@@ -180,6 +181,7 @@ export function DebtTab({ saveId }: { saveId: string }) {
           <DataTable table={table} label="Loans" rowTestId="loan-row" />
         )}
       </Panel>
+      <RunwayPanel saveId={saveId} />
       {active.map((l) => (
         <BalanceChart key={l.id} loan={l} />
       ))}

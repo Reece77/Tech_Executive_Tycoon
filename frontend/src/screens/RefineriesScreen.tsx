@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from 'react-router';
 import { ExplainCell, MoneyCell, PercentCell } from '../components/Cells';
 import { DataTable } from '../components/DataTable';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import { useOrg } from '../hooks/api';
@@ -424,6 +425,10 @@ function BuildPanel({
           />
         </dl>
       )}
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={capacity ? { kind: 'refinery', what: recipe, region, size: capacity } : null}
+      />
     </Panel>
   );
 }

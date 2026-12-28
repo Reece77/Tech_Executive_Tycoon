@@ -21,6 +21,7 @@ import { OpenNegotiation } from '../components/NegotiationPanel';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { NumberCell } from '../components/Cells';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
@@ -232,6 +233,12 @@ function StartForm({ saveId, m }: { saveId: string; m: Pharma }) {
           Start discovery
         </Button>
       </Group>
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={
+          indication && modality ? { kind: 'programme', what: indication, modality, ai } : null
+        }
+      />
       {start.error && <Alert color="red">{start.error.message}</Alert>}
     </Panel>
   );
@@ -582,6 +589,7 @@ function Manufacturing({ saveId, m }: { saveId: string; m: Pharma }) {
           Build plant
         </Button>
       </Group>
+      <ScalePreviewPanel saveId={saveId} order={kind ? { kind: 'drug_plant', what: kind } : null} />
       {(build.error || cmo.error) && (
         <Alert color="red">{(build.error ?? cmo.error)?.message}</Alert>
       )}

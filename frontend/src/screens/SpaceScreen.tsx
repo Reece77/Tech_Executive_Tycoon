@@ -11,6 +11,7 @@ import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { NumberCell } from '../components/Cells';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
@@ -284,39 +285,57 @@ function NewDesign({ saveId, s }: { saveId: string; s: Space }) {
   const [payload, setPayload] = useState<number>(20000);
   const [reuse, setReuse] = useState('recovery');
   return (
-    <div data-testid="new-design" style={{ display: 'flex', gap: 6, margin: '8px 0' }}>
-      <Select
-        aria-label="Launch line"
-        size="xs"
-        data={s.undesigned.map((l) => ({ value: String(l.product_id), label: l.name }))}
-        value={line}
-        onChange={setLine}
-      />
-      <NumberInput
-        aria-label="New payload kg"
-        size="xs"
-        w={110}
-        value={payload}
-        onChange={(x) => setPayload(Number(x) || 0)}
-      />
-      <Select
-        aria-label="New reuse"
-        size="xs"
-        w={160}
-        data={Object.entries(LEVEL).map(([value, label]) => ({ value, label }))}
-        value={reuse}
-        onChange={(x) => setReuse(x ?? 'expendable')}
-      />
-      <Button
-        size="compact-sm"
-        data-testid="design-vehicle"
-        disabled={set.isPending || !line}
-        onClick={() =>
-          set.mutate({ productId: Number(line), body: { payload_kg: payload, reuse } })
+    <div data-testid="new-design">
+      <div style={{ display: 'flex', gap: 6, margin: '8px 0' }}>
+        <Select
+          aria-label="Launch line"
+          size="xs"
+          data={s.undesigned.map((l) => ({ value: String(l.product_id), label: l.name }))}
+          value={line}
+          onChange={setLine}
+        />
+        <NumberInput
+          aria-label="New payload kg"
+          size="xs"
+          w={110}
+          value={payload}
+          onChange={(x) => setPayload(Number(x) || 0)}
+        />
+        <Select
+          aria-label="New reuse"
+          size="xs"
+          w={160}
+          data={Object.entries(LEVEL).map(([value, label]) => ({ value, label }))}
+          value={reuse}
+          onChange={(x) => setReuse(x ?? 'expendable')}
+        />
+        <Button
+          size="compact-sm"
+          data-testid="design-vehicle"
+          disabled={set.isPending || !line}
+          onClick={() =>
+            set.mutate({ productId: Number(line), body: { payload_kg: payload, reuse } })
+          }
+        >
+          Design vehicle
+        </Button>
+      </div>
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={
+          line
+            ? {
+                kind: 'launch_vehicle',
+                product_id: Number(line),
+                size: 1,
+                region: 'north_america',
+                payload_kg: payload,
+                reuse,
+              }
+            : null
         }
-      >
-        Design vehicle
-      </Button>
+        testId="launch-scale"
+      />
       {set.error && <Alert color="red">{String(set.error.message)}</Alert>}
     </div>
   );
@@ -416,102 +435,125 @@ function PlanConstellation({ saveId, s }: { saveId: string; s: Space }) {
       </EmptyState>
     );
   return (
-    <div data-testid="plan-constellation" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-      <TextInput
-        aria-label="Constellation name"
-        size="xs"
-        placeholder="Name"
-        value={name}
-        onChange={(e) => setName(e.currentTarget.value)}
-      />
-      <Select
-        aria-label="Kind"
-        size="xs"
-        w={160}
-        data={[
-          { value: 'broadband', label: 'Broadband' },
-          { value: 'eo', label: 'Earth observation' },
-        ]}
-        value={kind}
-        onChange={(x) => {
-          setKind(x ?? 'broadband');
-          setProduct(null);
-        }}
-      />
-      <Select
-        aria-label="Broadband line"
-        size="xs"
-        data={lines.map((l) => ({ value: String(l.product_id), label: l.name }))}
-        value={product}
-        onChange={setProduct}
-      />
-      <NumberInput
-        aria-label="Shells"
-        size="xs"
-        w={70}
-        value={shells}
-        onChange={(x) => setShells(Number(x) || 1)}
-      />
-      <NumberInput
-        aria-label="Satellite kg"
-        size="xs"
-        w={90}
-        value={mass}
-        onChange={(x) => setMass(Number(x) || 0)}
-      />
-      <NumberInput
-        aria-label="Life months"
-        size="xs"
-        w={90}
-        value={life}
-        onChange={(x) => setLife(Number(x) || 0)}
-      />
-      <NumberInput
-        aria-label="Built a month"
-        size="xs"
-        w={90}
-        value={build}
-        onChange={(x) => setBuild(Number(x) || 0)}
-      />
-      <NumberInput
-        aria-label="Launches a month"
-        size="xs"
-        w={90}
-        value={launches}
-        onChange={(x) => setLaunches(Number(x) || 0)}
-      />
-      <Select
-        aria-label="Vehicle"
-        size="xs"
-        data={[
-          { value: '', label: 'Bought launches' },
-          ...s.vehicles.map((v) => ({ value: String(v.product_id), label: v.name })),
-        ]}
-        value={vehicle ?? ''}
-        onChange={(x) => setVehicle(x || null)}
-      />
-      <Checkbox label="D2D" checked={d2d} onChange={(e) => setD2d(e.currentTarget.checked)} />
-      <Button
-        size="compact-sm"
-        disabled={plan.isPending || !product || !name}
-        onClick={() =>
-          plan.mutate({
-            name,
-            kind,
-            product_id: Number(product),
-            shells,
-            mass_kg: mass,
-            life_months: life,
-            build_per_month: build,
-            launches_per_month: launches,
-            vehicle_product_id: vehicle ? Number(vehicle) : null,
-            d2d,
-            insured: true,
-          })
+    <div data-testid="plan-constellation">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <TextInput
+          aria-label="Constellation name"
+          size="xs"
+          placeholder="Name"
+          value={name}
+          onChange={(e) => setName(e.currentTarget.value)}
+        />
+        <Select
+          aria-label="Kind"
+          size="xs"
+          w={160}
+          data={[
+            { value: 'broadband', label: 'Broadband' },
+            { value: 'eo', label: 'Earth observation' },
+          ]}
+          value={kind}
+          onChange={(x) => {
+            setKind(x ?? 'broadband');
+            setProduct(null);
+          }}
+        />
+        <Select
+          aria-label="Broadband line"
+          size="xs"
+          data={lines.map((l) => ({ value: String(l.product_id), label: l.name }))}
+          value={product}
+          onChange={setProduct}
+        />
+        <NumberInput
+          aria-label="Shells"
+          size="xs"
+          w={70}
+          value={shells}
+          onChange={(x) => setShells(Number(x) || 1)}
+        />
+        <NumberInput
+          aria-label="Satellite kg"
+          size="xs"
+          w={90}
+          value={mass}
+          onChange={(x) => setMass(Number(x) || 0)}
+        />
+        <NumberInput
+          aria-label="Life months"
+          size="xs"
+          w={90}
+          value={life}
+          onChange={(x) => setLife(Number(x) || 0)}
+        />
+        <NumberInput
+          aria-label="Built a month"
+          size="xs"
+          w={90}
+          value={build}
+          onChange={(x) => setBuild(Number(x) || 0)}
+        />
+        <NumberInput
+          aria-label="Launches a month"
+          size="xs"
+          w={90}
+          value={launches}
+          onChange={(x) => setLaunches(Number(x) || 0)}
+        />
+        <Select
+          aria-label="Vehicle"
+          size="xs"
+          data={[
+            { value: '', label: 'Bought launches' },
+            ...s.vehicles.map((v) => ({ value: String(v.product_id), label: v.name })),
+          ]}
+          value={vehicle ?? ''}
+          onChange={(x) => setVehicle(x || null)}
+        />
+        <Checkbox label="D2D" checked={d2d} onChange={(e) => setD2d(e.currentTarget.checked)} />
+        <Button
+          size="compact-sm"
+          disabled={plan.isPending || !product || !name}
+          onClick={() =>
+            plan.mutate({
+              name,
+              kind,
+              product_id: Number(product),
+              shells,
+              mass_kg: mass,
+              life_months: life,
+              build_per_month: build,
+              launches_per_month: launches,
+              vehicle_product_id: vehicle ? Number(vehicle) : null,
+              d2d,
+              insured: true,
+            })
+          }
+        >
+          Plan constellation
+        </Button>
+      </div>
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={
+          product
+            ? {
+                kind: 'constellation',
+                constellation_kind: kind,
+                product_id: Number(product),
+                shells,
+                mass_kg: mass,
+                life_months: life,
+                build_per_month: build,
+                launches_per_month: launches,
+                vehicle_product_id: vehicle ? Number(vehicle) : null,
+                d2d,
+                insured: true,
+              }
+            : null
         }
-      >
-        Plan constellation
-      </Button>
+        testId="constellation-scale"
+      />
       {plan.error && <Alert color="red">{String(plan.error.message)}</Alert>}
     </div>
   );

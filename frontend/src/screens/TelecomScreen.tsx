@@ -11,6 +11,7 @@ import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { MoneyCell, NumberCell, PercentCell } from '../components/Cells';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
 import { Term } from '../components/Term';
@@ -20,8 +21,11 @@ import {
   useBuildCable,
   useBuildFibre,
   useBuildTowers,
+  useEndMvno,
+  useLeaseCitySpectrum,
   useReplaceRadios,
   useSetTelecomLine,
+  useStartMvno,
   useTelecom,
   type Auction,
   type Licence,
@@ -79,6 +83,12 @@ function TelecomBody({ saveId, t }: { saveId: string; t: Telecom }) {
       </Panel>
       <Panel title="Subscribers and coverage by region" testId="telecom-regions">
         <RegionTable t={t} />
+      </Panel>
+      <Panel title="Start small: sell on another operator's network" testId="telecom-mvno">
+        <MvnoPanel saveId={saveId} t={t} />
+      </Panel>
+      <Panel title="Start small: one city" testId="telecom-city">
+        <CityPanel saveId={saveId} t={t} />
       </Panel>
       <Panel title="Spectrum auctions" testId="telecom-auctions">
         <Auctions saveId={saveId} t={t} />
@@ -243,6 +253,152 @@ function Auctions({ saveId, t }: { saveId: string; t: Telecom }) {
   );
 }
 
+/** 72.3: a line on a host's network, no spectrum or towers. */
+function MvnoPanel({ saveId, t }: { saveId: string; t: Telecom }) {
+  const start = useStartMvno(saveId);
+  const end = useEndMvno(saveId);
+  const [region, setRegion] = useState<string | null>(t.mvnos[0]?.region ?? null);
+  const m = t.mvnos.find((x) => x.region === region) ?? t.mvnos[0];
+  const [host, setHost] = useState<string | null>(null);
+  if (!m)
+    return (
+      <EmptyState title="Nobody sells access" testId="telecom-mvno-empty">
+        An operator with a network must be there to host your line.
+      </EmptyState>
+    );
+  const hostId = m.hosts.find((x) => String(x.company_id) === host) ?? m.hosts[0];
+  const yours = t.mvnos.filter((x) => x.host);
+  return (
+    <>
+      {yours.length > 0 && (
+        <ul style={{ margin: '0 0 8px' }}>
+          {yours.map((x) => (
+            <li key={x.region} data-testid={`mvno-${x.region}`}>
+              {x.label}: on {x.host}&apos;s network since {x.since}, reaching{' '}
+              {formatPercent(x.coverage, 0)} of people at {formatMoney(x.wholesale_cents)} a line a
+              month{' '}
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                disabled={end.isPending}
+                onClick={() => end.mutate(x.region)}
+              >
+                End
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div style={{ display: 'flex', gap: 6, alignItems: 'end', flexWrap: 'wrap' }}>
+        <Select
+          allowDeselect={false}
+          label="Region"
+          size="xs"
+          data={t.mvnos.map((x) => ({ value: x.region, label: x.label }))}
+          value={m.region}
+          onChange={(v) => {
+            setRegion(v);
+            setHost(null);
+          }}
+          data-testid="mvno-region"
+        />
+        <Select
+          allowDeselect={false}
+          label="Host network"
+          size="xs"
+          data={m.hosts.map((x) => ({
+            value: String(x.company_id),
+            label: `${x.name} (${formatCount(x.subscribers)} customers)`,
+          }))}
+          value={hostId ? String(hostId.company_id) : null}
+          onChange={setHost}
+          data-testid="mvno-host"
+        />
+        <Button
+          size="compact-sm"
+          disabled={!hostId || !m.has_line || m.host !== null || start.isPending}
+          data-testid="mvno-start"
+          onClick={() => hostId && start.mutate({ region: m.region, hostId: hostId.company_id })}
+        >
+          Start an <Term term="telecom.mvno">MVNO</Term>
+        </Button>
+        <span className="tst-muted" style={{ fontSize: 13 }}>
+          {formatMoneyShort(m.setup_cents)} to start and {formatMoneyShort(m.monthly_cents)} a
+          month; the host charges {formatPercent(m.wholesale_share, 0)} of the usual price
+          {m.has_line ? '' : '. You need a mobile line first (make one from Products)'}
+        </span>
+      </div>
+      {hostId && m.host === null && (
+        <ScalePreviewPanel
+          saveId={saveId}
+          order={{ kind: 'mvno', region: m.region, host_id: hostId.company_id }}
+          testId="mvno-scale"
+        />
+      )}
+      {(start.error ?? end.error) && (
+        <Alert color="red">{String((start.error ?? end.error)?.message)}</Alert>
+      )}
+    </>
+  );
+}
+
+/** 72.4: spectrum leased over one city, and the towers that cover it. */
+function CityPanel({ saveId, t }: { saveId: string; t: Telecom }) {
+  const lease = useLeaseCitySpectrum(saveId);
+  const [city, setCity] = useState<string | null>(t.cities[0]?.city ?? null);
+  const [band, setBand] = useState<string | null>(null);
+  const c = t.cities.find((x) => x.city === city);
+  const b = c?.bands.find((x) => x.band === band) ?? c?.bands[0];
+  if (!c || !b) return <EmptyState title="No city to build in yet" testId="telecom-city-empty" />;
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'end', flexWrap: 'wrap' }}>
+        <Select
+          allowDeselect={false}
+          searchable
+          label="City"
+          size="xs"
+          data={t.cities.map((x) => ({
+            value: x.city,
+            label: `${x.label} (${x.region_label})`,
+          }))}
+          value={city}
+          onChange={setCity}
+          data-testid="city-pick"
+        />
+        <Select
+          allowDeselect={false}
+          label="Band"
+          size="xs"
+          data={c.bands.map((x) => ({ value: x.band, label: x.band }))}
+          value={b.band}
+          onChange={setBand}
+          data-testid="city-band"
+        />
+        <Button
+          size="compact-sm"
+          disabled={b.problem !== null || lease.isPending}
+          title={b.problem ?? undefined}
+          data-testid="city-lease"
+          onClick={() => lease.mutate({ city: c.city, band: b.band })}
+        >
+          Lease {formatCount(c.mhz)} MHz for {c.years} years ({formatMoneyShort(b.price_cents)})
+        </Button>
+        <span className="tst-muted" style={{ fontSize: 13 }}>
+          {b.problem ??
+            `${formatCount(b.sites)} sites in ${c.region_label} cover it: build them under Networks. ${formatCount(c.people)} customers live there`}
+        </span>
+      </div>
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={{ kind: 'city', city: c.city, band: b.band }}
+        testId="city-scale"
+      />
+      {lease.error && <Alert color="red">{String(lease.error.message)}</Alert>}
+    </>
+  );
+}
+
 function AuctionCard({ saveId, a }: { saveId: string; a: Auction }) {
   const bid = useBidSpectrum(saveId);
   const [blocks, setBlocks] = useState<number | string>(a.my_blocks || 1);
@@ -306,6 +462,18 @@ function AuctionCard({ saveId, a }: { saveId: string; a: Auction }) {
         </div>
       ) : (
         <div className="tst-muted">Spectrum here is assigned administratively.</div>
+      )}
+      {a.biddable && a.status !== 'closed' && Number(blocks) > 0 && (
+        <ScalePreviewPanel
+          saveId={saveId}
+          order={{
+            kind: 'spectrum',
+            auction_id: a.id,
+            blocks: Number(blocks),
+            limit_cents: Math.round(Number(limit) * 100),
+          }}
+          testId={`bid-scale-${a.id}`}
+        />
       )}
       {bid.error && <Alert color="red">{String(bid.error.message)}</Alert>}
     </div>
@@ -472,68 +640,83 @@ function BuildNetwork({ saveId, t }: { saveId: string; t: Telecom }) {
     vendor: vendor ?? '',
   };
   return (
-    <div style={{ display: 'flex', gap: 6, alignItems: 'end', flexWrap: 'wrap', marginTop: 8 }}>
-      <Select
-        allowDeselect={false}
-        label="Region"
-        size="xs"
-        data={regions}
-        value={region}
-        onChange={setRegion}
-        data-testid="build-region"
-      />
-      <Select
-        allowDeselect={false}
-        label="Generation"
-        size="xs"
-        data={gens}
-        value={gen}
-        onChange={setGen}
-        data-testid="build-generation"
-      />
-      <Select
-        allowDeselect={false}
-        label="Vendor"
-        size="xs"
-        data={vendors}
-        value={vendor}
-        onChange={setVendor}
-        data-testid="build-vendor"
-      />
-      <Select
-        allowDeselect={false}
-        label="Sites"
-        size="xs"
-        data={sizes}
-        value={size}
-        onChange={setSize}
-        data-testid="build-sites"
-      />
-      <Button
-        size="compact-sm"
-        disabled={!ready || towers.isPending}
-        data-testid="build-towers"
-        onClick={() => towers.mutate(body)}
-      >
-        Build towers
-      </Button>
-      <Button
-        size="compact-sm"
-        variant="default"
-        disabled={!ready || radios.isPending}
-        data-testid="add-radios"
-        onClick={() => radios.mutate(body)}
-      >
-        Add radios to your sites
-      </Button>
-      <span className="tst-muted" style={{ fontSize: 13 }}>
-        A site {formatMoneyShort(t.site_civil_cents)}
-        {radio !== undefined ? ` + radios ${formatMoneyShort(radio)}` : ''}
-      </span>
-      {(towers.error ?? radios.error) && (
-        <Alert color="red">{String((towers.error ?? radios.error)?.message)}</Alert>
+    <>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'end', flexWrap: 'wrap', marginTop: 8 }}>
+        <Select
+          allowDeselect={false}
+          label="Region"
+          size="xs"
+          data={regions}
+          value={region}
+          onChange={setRegion}
+          data-testid="build-region"
+        />
+        <Select
+          allowDeselect={false}
+          label="Generation"
+          size="xs"
+          data={gens}
+          value={gen}
+          onChange={setGen}
+          data-testid="build-generation"
+        />
+        <Select
+          allowDeselect={false}
+          label="Vendor"
+          size="xs"
+          data={vendors}
+          value={vendor}
+          onChange={setVendor}
+          data-testid="build-vendor"
+        />
+        <Select
+          allowDeselect={false}
+          label="Sites"
+          size="xs"
+          data={sizes}
+          value={size}
+          onChange={setSize}
+          data-testid="build-sites"
+        />
+        <Button
+          size="compact-sm"
+          disabled={!ready || towers.isPending}
+          data-testid="build-towers"
+          onClick={() => towers.mutate(body)}
+        >
+          Build towers
+        </Button>
+        <Button
+          size="compact-sm"
+          variant="default"
+          disabled={!ready || radios.isPending}
+          data-testid="add-radios"
+          onClick={() => radios.mutate(body)}
+        >
+          Add radios to your sites
+        </Button>
+        <span className="tst-muted" style={{ fontSize: 13 }}>
+          A site {formatMoneyShort(t.site_civil_cents)}
+          {radio !== undefined ? ` + radios ${formatMoneyShort(radio)}` : ''}
+        </span>
+        {(towers.error ?? radios.error) && (
+          <Alert color="red">{String((towers.error ?? radios.error)?.message)}</Alert>
+        )}
+      </div>
+      {ready && (
+        <ScalePreviewPanel
+          saveId={saveId}
+          order={{
+            kind: 'towers',
+            region: body.region,
+            size: body.sites,
+            generation: body.generation,
+            vendor: body.vendor,
+          }}
+          testId="towers-scale"
+        />
       )}
-    </div>
+    </>
   );
 }
 
@@ -593,6 +776,11 @@ function Fixed({ saveId, t }: { saveId: string; t: Telecom }) {
           Build fibre ({formatMoney(Math.round(t.fibre_home_cents))} a home)
         </Button>
       </div>
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={region && size ? { kind: 'fibre', region, size: Number(size) } : null}
+        testId="fibre-scale"
+      />
       <div style={{ display: 'flex', gap: 6, alignItems: 'end', flexWrap: 'wrap', marginTop: 6 }}>
         <TextInput
           label="Cable"
@@ -638,6 +826,15 @@ function Fixed({ saveId, t }: { saveId: string; t: Telecom }) {
           Lay a subsea cable ({formatMoneyShort(t.cable_km_cents)} a km)
         </Button>
       </div>
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={
+          region && to && cap && region !== to
+            ? { kind: 'cable', regions: [region, to], km: Number(km), size: Number(cap) }
+            : null
+        }
+        testId="cable-scale"
+      />
       {(fibre.error ?? cable.error) && (
         <Alert color="red">{String((fibre.error ?? cable.error)?.message)}</Alert>
       )}

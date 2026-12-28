@@ -12,6 +12,7 @@ import { OpenNegotiation } from '../components/NegotiationPanel';
 import { DataTable } from '../components/DataTable';
 import { Explain } from '../components/Explain';
 import { EmptyState, LoadError, Loading, Panel } from '../components/ScreenState';
+import { ScalePreviewPanel } from '../components/ScalePreview';
 import { ScreenPage } from '../components/ScreenPage';
 import { Term } from '../components/Term';
 import {
@@ -419,6 +420,10 @@ function BuildPlant({ saveId, p }: { saveId: string; p: Power }) {
           {!q.allowed && q.reason && <Alert color="warn">{q.reason}</Alert>}
         </div>
       )}
+      <ScalePreviewPanel
+        saveId={saveId}
+        order={{ kind: 'power_plant', what: kind, size: mw, region, on_site: siteId !== null }}
+      />
       {build.error && <Alert color="red">{String(build.error.message ?? build.error)}</Alert>}
     </div>
   );

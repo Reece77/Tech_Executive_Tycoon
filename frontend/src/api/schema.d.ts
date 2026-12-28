@@ -1554,7 +1554,7 @@ export interface paths {
         put?: never;
         /**
          * Take Loan
-         * @description Sign venture debt or a bank loan at once (energy 10); the money is in the bank now.
+         * @description Sign venture debt, a bank loan or a unit loan (energy 10); the money is in the bank now.
          */
         post: operations["takeLoan"];
         delete?: never;
@@ -6957,6 +6957,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{save_id}/telecom/mvno/{region}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Mvno
+         * @description M78 (72.3): sell your mobile lines on an operator's network in a region.
+         */
+        post: operations["startMvno"];
+        /** End Mvno */
+        delete: operations["endMvno"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/telecom/cities/{city}/spectrum": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lease City Spectrum
+         * @description M78 (72.4): lease a city's spectrum for a network there alone.
+         */
+        post: operations["leaseCitySpectrum"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/scale-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Scale
+         * @description The scale, time and cash an order needs, against what the company has.
+         */
+        post: operations["previewScale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/runway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Runway
+         * @description The company's runway beside the banks and subsidiaries it owns, and what they can do.
+         */
+        get: operations["getRunway"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/runway/dividend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unit Dividend
+         * @description A dividend from a bank, insurer or subsidiary, within its regulator's limits.
+         */
+        post: operations["unitDividend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/runway/bank-stake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sell Bank Stake
+         * @description Sell part of a bank to outside holders and keep control.
+         */
+        post: operations["sellBankStake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{save_id}/runway/sell": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sell Unit
+         * @description Sell a bank or a subsidiary outright; a loan secured on it is repaid from the price.
+         */
+        post: operations["sellUnit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{save_id}/finserv": {
         parameters: {
             query?: never;
@@ -9453,6 +9594,13 @@ export interface components {
             /** Duration */
             duration: number;
         };
+        /** BankStakeIn */
+        BankStakeIn: {
+            /** Bank Id */
+            bank_id: number;
+            /** Stake */
+            stake: number;
+        };
         /** BankStressOut */
         BankStressOut: {
             /** Month */
@@ -11114,6 +11262,36 @@ export interface components {
             /** Unread Inbox */
             unread_inbox: number;
         };
+        /** CityLeaseIn */
+        CityLeaseIn: {
+            /** Band */
+            band: string;
+        };
+        /**
+         * CityNetworkOut
+         * @description M78 (72.4): a network in one city.
+         */
+        CityNetworkOut: {
+            /** City */
+            city: string;
+            /** Label */
+            label: string;
+            /** Region */
+            region: string;
+            /** Region Label */
+            region_label: string;
+            /**
+             * People
+             * @description Mobile subscriptions in the city (game scale)
+             */
+            people: number;
+            /** Mhz */
+            mhz: number;
+            /** Years */
+            years: number;
+            /** Bands */
+            bands: components["schemas"]["CitySpectrumOut"][];
+        };
         /** CityOut */
         CityOut: {
             /** Key */
@@ -11153,6 +11331,23 @@ export interface components {
              * @description A senior software engineer's market rate there
              */
             example_rate_cents: number;
+        };
+        /** CitySpectrumOut */
+        CitySpectrumOut: {
+            /** Band */
+            band: string;
+            /** Price Cents */
+            price_cents: number;
+            /**
+             * Sites
+             * @description Sites that cover the whole city on this band
+             */
+            sites: number;
+            /**
+             * Problem
+             * @description Why it can't be leased, in words
+             */
+            problem: string | null;
         };
         /** ClearanceIn */
         ClearanceIn: {
@@ -14991,6 +15186,11 @@ export interface components {
              * @description A strict regulator (adds months to a charter)
              */
             strict: boolean;
+            /**
+             * Charter Deposits Cents
+             * @description Banks: deposits at which a charter earns more than a partner bank (72.5); none: never at today's margin
+             */
+            charter_deposits_cents?: number | null;
         };
         /** FinanceActionOut */
         FinanceActionOut: {
@@ -18471,7 +18671,7 @@ export interface components {
             id: number;
             /**
              * Instrument
-             * @description venture_debt or bank_loan
+             * @description venture_debt, bank_loan or unit_loan
              */
             instrument: string;
             /** Instrument Label */
@@ -20067,6 +20267,66 @@ export interface components {
              * @description A department, or null for the company root
              */
             parent_id: number | null;
+        };
+        /** MvnoHostOut */
+        MvnoHostOut: {
+            /** Company Id */
+            company_id: number;
+            /** Name */
+            name: string;
+            /** Subscribers */
+            subscribers: number;
+        };
+        /** MvnoIn */
+        MvnoIn: {
+            /** Host Id */
+            host_id: number;
+        };
+        /**
+         * MvnoOut
+         * @description M78 (72.3): selling mobile on a network owner's capacity in a region.
+         */
+        MvnoOut: {
+            /** Region */
+            region: string;
+            /** Label */
+            label: string;
+            /**
+             * Host
+             * @description Your host there, if you have an agreement
+             */
+            host: string | null;
+            /** Since */
+            since: string | null;
+            /**
+             * Hosts
+             * @description Operators that sell access, largest first
+             */
+            hosts: components["schemas"]["MvnoHostOut"][];
+            /**
+             * Wholesale Share
+             * @description Share of the usual price a host charges
+             */
+            wholesale_share: number;
+            /**
+             * Wholesale Cents
+             * @description A consumer line a month, wholly on the host
+             */
+            wholesale_cents: number;
+            /**
+             * Coverage
+             * @description People the host's network carries your lines to
+             */
+            coverage: number;
+            /** Setup Cents */
+            setup_cents: number;
+            /** Monthly Cents */
+            monthly_cents: number;
+            /**
+             * Has Line
+             * @description You have a mobile line to sell
+             */
+            has_line: boolean;
         };
         /** MyBidOut */
         MyBidOut: {
@@ -21689,6 +21949,75 @@ export interface components {
             yield_cut: number;
             /** Per Year */
             per_year: number;
+        };
+        /**
+         * OwnedUnitOut
+         * @description A bank, insurer or subsidiary the company owns, and what it can do for its owner now
+         *     (72.5).
+         */
+        OwnedUnitOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "bank" | "insurer" | "subsidiary";
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Profitable */
+            profitable: boolean;
+            /**
+             * Month Profit Cents
+             * @description Average of its last months
+             */
+            month_profit_cents: number;
+            /**
+             * Public Value Cents
+             * @description What the whole of it is worth from public numbers: a bank's books and profit, a subsidiary's displayed value range (28.1)
+             */
+            public_value_cents: number;
+            /**
+             * Share
+             * @description The part you hold, 0-1
+             */
+            share: number;
+            /**
+             * Dividend Cents
+             * @description The most that comes to you now
+             */
+            dividend_cents: number;
+            /**
+             * Dividend Paid Cents
+             * @description What it pays all its owners for that
+             */
+            dividend_paid_cents: number;
+            /**
+             * Dividend Approval
+             * @description The regulator's approval it takes, if any
+             */
+            dividend_approval: string | null;
+            /** Dividend Problem */
+            dividend_problem: string | null;
+            /**
+             * Stake Max
+             * @description The most more of it you can sell and keep control, 0-1
+             */
+            stake_max: number;
+            /**
+             * Stake Price Cents
+             * @description What that would bring
+             */
+            stake_price_cents: number;
+            /** Stake Problem */
+            stake_problem: string | null;
+            /**
+             * Sale Cents
+             * @description What selling all you hold brings, before a unit loan
+             */
+            sale_cents: number;
+            /** Sale Problem */
+            sale_problem: string | null;
         };
         /**
          * OwnershipEventOut
@@ -25230,6 +25559,11 @@ export interface components {
              * @description Population your network covers (0-1)
              */
             coverage: number;
+            /**
+             * Hosted Coverage
+             * @description M78 (72.3): more people your lines reach on an MVNO host's network (0-1)
+             */
+            hosted_coverage: number;
             /** Coverage By Generation */
             coverage_by_generation: {
                 [key: string]: number;
@@ -26579,6 +26913,45 @@ export interface components {
              */
             challenges?: string[];
         };
+        /** RunwayActionOut */
+        RunwayActionOut: {
+            runway: components["schemas"]["RunwayOut"];
+            energy: components["schemas"]["EnergyOut"];
+            /** Unread Inbox */
+            unread_inbox: number;
+        };
+        /**
+         * RunwayOut
+         * @description The company's runway beside the businesses it owns, and its options.
+         */
+        RunwayOut: {
+            /** Cash Cents */
+            cash_cents: number;
+            /**
+             * Months
+             * @description Months of cash at today's burn; none: not burning
+             */
+            months: number | null;
+            /**
+             * Warned Months
+             * @description Warnings standing, by their months
+             */
+            warned_months: number[];
+            /** Units */
+            units: components["schemas"]["OwnedUnitOut"][];
+            /**
+             * Loan Max Cents
+             * @description What a loan against them would add now
+             */
+            loan_max_cents: number;
+            /** Loan Problem */
+            loan_problem: string | null;
+            /**
+             * Energy
+             * @description Founder energy each option takes
+             */
+            energy: number;
+        };
         /** RxAssetOut */
         RxAssetOut: {
             /** Id */
@@ -27402,6 +27775,213 @@ export interface components {
             /** Error */
             error?: string | null;
         };
+        /**
+         * ScalePreviewIn
+         * @description A capital-heavy order as its screen has it; each kind reads its own fields.
+         */
+        ScalePreviewIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "spectrum" | "towers" | "radios" | "city" | "mvno" | "fibre" | "cable" | "partner_bank" | "charter" | "fab" | "refinery" | "power_plant" | "cell_plant" | "vehicle_plant" | "assembly" | "data_centre" | "depot" | "drug_plant" | "programme" | "launch_vehicle" | "constellation";
+            /** Region */
+            region?: string | null;
+            /**
+             * Regions
+             * @default []
+             */
+            regions?: string[];
+            /** City */
+            city?: string | null;
+            /** Country */
+            country?: string | null;
+            /**
+             * Size
+             * @description In the order's own unit
+             * @default 0
+             */
+            size?: number;
+            /** Auction Id */
+            auction_id?: number | null;
+            /**
+             * Blocks
+             * @default 0
+             */
+            blocks?: number;
+            /**
+             * Limit Cents
+             * @default 0
+             */
+            limit_cents?: number;
+            /** Host Id */
+            host_id?: number | null;
+            /** Band */
+            band?: string | null;
+            /** Generation */
+            generation?: string | null;
+            /** Vendor */
+            vendor?: string | null;
+            /**
+             * Km
+             * @default 0
+             */
+            km?: number;
+            /**
+             * What
+             * @description A node, recipe, plant type, chemistry, product category, plant kind or indication
+             */
+            what?: string | null;
+            /**
+             * Duv
+             * @default false
+             */
+            duv?: boolean;
+            /**
+             * Own Tools
+             * @default false
+             */
+            own_tools?: boolean;
+            /**
+             * Prepay
+             * @default false
+             */
+            prepay?: boolean;
+            /**
+             * On Site
+             * @description A power plant behind a site's meter
+             * @default false
+             */
+            on_site?: boolean;
+            /**
+             * Modality
+             * @default small_molecule
+             */
+            modality?: string;
+            /**
+             * Ai
+             * @default false
+             */
+            ai?: boolean;
+            /** Programme Id */
+            programme_id?: number | null;
+            /** Product Id */
+            product_id?: number | null;
+            /**
+             * Payload Kg
+             * @default 0
+             */
+            payload_kg?: number;
+            /**
+             * Reuse
+             * @default expendable
+             */
+            reuse?: string;
+            /**
+             * Constellation Kind
+             * @default broadband
+             */
+            constellation_kind?: string;
+            /**
+             * Shells
+             * @default 1
+             */
+            shells?: number;
+            /**
+             * Mass Kg
+             * @default 0
+             */
+            mass_kg?: number;
+            /**
+             * Life Months
+             * @default 0
+             */
+            life_months?: number;
+            /**
+             * Build Per Month
+             * @default 0
+             */
+            build_per_month?: number;
+            /**
+             * Launches Per Month
+             * @default 0
+             */
+            launches_per_month?: number;
+            /** Vehicle Product Id */
+            vehicle_product_id?: number | null;
+            /**
+             * D2D
+             * @default false
+             */
+            d2d?: boolean;
+            /**
+             * Insured
+             * @default true
+             */
+            insured?: boolean;
+        };
+        /**
+         * ScalePreviewOut
+         * @description What an order would take, from public numbers at this month's prices: the scale that breaks
+         *     even, the months until it does, and the cash with its operating losses.
+         */
+        ScalePreviewOut: {
+            /** Title */
+            title: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "affordable" | "borrow" | "raise" | "beyond" | "loses" | "never";
+            /**
+             * Text
+             * @description The verdict in plain words
+             */
+            text: string;
+            /**
+             * Scale Text
+             * @description The scale that breaks even
+             */
+            scale_text: string;
+            /**
+             * Limit Text
+             * @description The most there is of it; none: nothing limits it
+             */
+            limit_text: string | null;
+            /**
+             * Expected Text
+             * @description What it would win at today's prices
+             */
+            expected_text: string | null;
+            /**
+             * Months
+             * @description Months until it pays its own way
+             */
+            months: number | null;
+            /** Capex Cents */
+            capex_cents: number;
+            /**
+             * Losses Cents
+             * @description Operating losses before it does
+             */
+            losses_cents: number;
+            /**
+             * Need Cents
+             * @description Cash in all
+             */
+            need_cents: number;
+            /** Cash Cents */
+            cash_cents: number;
+            /**
+             * Credit Cents
+             * @description What lenders would add now
+             */
+            credit_cents: number;
+            /** Assumptions */
+            assumptions: string[];
+            /** Smaller */
+            smaller: components["schemas"]["SmallerWayOut"][];
+        };
         /** ScaleupActionOut */
         ScaleupActionOut: {
             scaleup: components["schemas"]["ScaleupOut"];
@@ -27827,6 +28407,16 @@ export interface components {
             /** Shares */
             shares: number;
         };
+        /** SellUnitIn */
+        SellUnitIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "bank" | "insurer" | "subsidiary";
+            /** Id */
+            id: number;
+        };
         /** SellerOut */
         SellerOut: {
             /** Region */
@@ -28066,6 +28656,15 @@ export interface components {
             short_label: string;
             /** Group */
             group: string;
+        };
+        /** SmallerWayOut */
+        SmallerWayOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
         };
         /** SnapshotPointOut */
         SnapshotPointOut: {
@@ -29867,6 +30466,16 @@ export interface components {
             /** Operators */
             operators: components["schemas"]["OperatorOut"][];
             /**
+             * Mvnos
+             * @description M78 (72.3): a region each, where there is a host
+             */
+            mvnos: components["schemas"]["MvnoOut"][];
+            /**
+             * Cities
+             * @description M78 (72.4): cities a network can start in
+             */
+            cities: components["schemas"]["CityNetworkOut"][];
+            /**
              * Site Civil Cents
              * @description A new site's mast, power and backhaul now
              */
@@ -30759,6 +31368,21 @@ export interface components {
             robots_cents: number;
             /** Total Cents */
             total_cents: number;
+        };
+        /** UnitDividendIn */
+        UnitDividendIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "bank" | "insurer" | "subsidiary";
+            /** Id */
+            id: number;
+            /**
+             * Amount Cents
+             * @description What the unit pays all its owners
+             */
+            amount_cents: number;
         };
         /** UnitOfficeIn */
         UnitOfficeIn: {
@@ -54724,6 +55348,497 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TelecomActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    startMvno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                region: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MvnoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelecomActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    endMvno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                region: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelecomActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    leaseCitySpectrum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+                city: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CityLeaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelecomActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    previewScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScalePreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScalePreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    getRunway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunwayOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    unitDividend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitDividendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunwayActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    sellBankStake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankStakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunwayActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    sellUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                save_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellUnitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunwayActionOut"];
                 };
             };
             /** @description Bad Request */
