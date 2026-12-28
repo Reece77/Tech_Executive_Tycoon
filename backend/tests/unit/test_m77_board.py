@@ -121,7 +121,11 @@ def test_confidence_follows_progress(loaded: LoadedData) -> None:
     behind = with_year(state, year_of(growth_now=0.1, money_now=2.0, milestone="region", year=2009))
     points = b.board_room.expect.points
     assert by.expectation_points(met, 1, b) == sum(points.values())
-    assert by.expectation_points(behind, 1, b) == -sum(points.values())
+    # runway behind is 14.6's to judge: only the other two count here
+    assert by.expectation_points(behind, 1, b) == -(points["growth"] + points["milestone"])
+    thin = year_of(growth_now=0.1, milestone="region", year=2009)
+    thin = replace(thin, money_kind="margin", money_target=0.2, money_now=0.0)
+    assert by.expectation_points(with_year(state, thin), 1, b) == -sum(points.values())
     assert by.expectation_points(state, 1, b) == 0
 
 

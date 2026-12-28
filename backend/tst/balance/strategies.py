@@ -12,6 +12,7 @@ from collections.abc import Callable
 from typing import Final
 
 from tst.balance.game import PLAYER, Game
+from tst.balance.sensible import HOME_ONLY
 from tst.sim.actions import (
     AcceptBridge,
     AcceptTermSheet,
@@ -393,6 +394,7 @@ BLITZ_MARKETING = 0.40
 def blitzscale(game: Game, second: tuple[str, str, tuple[str, ...]] = SECOND_PRODUCT) -> None:
     """15 staff by month 12, then hires while runway is above 12 months; every round as soon
     as allowed (seed, A, B, C, D), largest amount; a second product at Series A."""
+    game.notes[HOME_ONLY] = 1  # M77 (71.3): it can agree not to open a region
     accept_bridges(game)
     fundraise(game, BLITZ_ROUNDS, pick="amount")
     ensure_product(game, 0)

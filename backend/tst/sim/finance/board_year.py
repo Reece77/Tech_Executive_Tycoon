@@ -151,13 +151,19 @@ def expectations(y: BoardYear, turn: int, balance: Balance) -> tuple[Expectation
 
 
 def expectation_points(state: GameState, company_id: int, balance: Balance) -> float:
-    """E (71.1): what the year's expectations add to the confidence target."""
+    """E (71.1): what the year's expectations add to the confidence target. Runway fallen
+    behind takes nothing off here: 14.6's runway term already does."""
     y = state.board_room.latest(company_id)
     if y is None:
         return 0.0
     points = balance.board_room.expect.points
     sign = {"met": 1.0, "close": 0.0, "open": 0.0, "behind": -1.0}
-    return sum(points[e.key] * sign[e.status] for e in expectations(y, state.turn, balance))
+    counted = [
+        e
+        for e in expectations(y, state.turn, balance)
+        if not (e.key == "money" and e.status == "behind" and y.money_kind == "runway")
+    ]
+    return sum(points[e.key] * sign[e.status] for e in counted)
 
 
 def furthest_behind(state: GameState, company_id: int, balance: Balance) -> Expectation | None:

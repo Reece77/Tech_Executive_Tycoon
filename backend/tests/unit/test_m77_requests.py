@@ -195,3 +195,21 @@ def test_a_mandate_and_a_budget(loaded: LoadedData) -> None:
     plain, _ = board_month(state, {1: 0}, b, loaded.game_data, RNG)
     agreed, _ = board_month(budget, {1: 0}, b, loaded.game_data, RNG)
     assert moved(plain, agreed) > 0
+
+
+def test_a_script_that_never_opens_regions_agrees_to_wait(loaded: LoadedData) -> None:
+    """A sensible player promises what costs nothing (tst.balance.sensible): blitzscale, which
+    never opens a region, accepts `delay_region`; a script that may open one does not."""
+    from tst.balance.game import Game
+    from tst.balance.sensible import HOME_ONLY, board_requests
+
+    status = {}
+    for home in (True, False):
+        state = asked(loaded, request(kind="delay_region"))
+        game = Game(loaded, state, {})
+        if home:
+            game.notes[HOME_ONLY] = 1
+        board_requests(game)
+        status[home] = game.state.board_room.requests[-1].status
+    assert status[True] in ("accepted", "kept")
+    assert status[False] in ("dropped", "refused")

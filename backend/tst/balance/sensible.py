@@ -21,7 +21,8 @@ a step the rules refuse (no energy, no cash) is simply not taken that month.
   Platforms screen the month it shows as removed: the answer `Game.turn` already gives the
   removal's critical event, without waiting for the event, which can queue behind other
   critical events for many months (M46's slot) while the app stays off the store.
-- **The board's requests (71.3, M77):** an independent director is welcomed; any other request
+- **The board's requests (71.3, M77):** an independent director is welcomed, and so is waiting
+  to open a region by a script that never opens one (it sets `HOME_ONLY`); any other request
   is argued once (`push_back`) and, if it stands, refused, as a script does not plan its year
   around it, so none is ever accepted and then missed.
 - **Allies (67.5):** no script makes a hostile bid or a poach search (the moves 67.5 scores as
@@ -58,6 +59,7 @@ NO_COMPLYING: Final = "no_complying"  # a `Game.notes` key: the step leaves stor
 # a `Game.notes` key: the step only renews contracts that fall due (M71r-A, review 12 R12-31:
 # 40.10's automated founder does nothing but approve proposals, so nobody's contract lapses)
 RENEWALS_ONLY: Final = "renewals_only"
+HOME_ONLY: Final = "home_only"  # a script that never opens a region: it can promise not to
 # the labels the player sees for a pair, best first; an untracked pair reads neutral, and a
 # hostile one is never paired (68.10's mentor bands: hostile hurts)
 LABEL_RANK: Final = ("close", "good", "neutral", "strained")
@@ -413,7 +415,7 @@ def board_requests(game: Game) -> None:
     if kind is None:
         return
     me = game.founder_id
-    if kind == "independent":
+    if kind == "independent" or (kind == "delay_region" and game.notes.get(HOME_ONLY)):
         game.act(AnswerBoardRequest(me, "accept"))
         return
     game.act(AnswerBoardRequest(me, "negotiate", "push_back"))

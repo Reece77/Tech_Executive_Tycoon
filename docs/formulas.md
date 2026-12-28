@@ -4977,7 +4977,7 @@ Each January, in phase 10, a board with voting directors sets three expectations
 **Confidence.** 14.6's target becomes `50 + growth + runway + patience + E`:
 
 - the growth term judges `g6` against the lower of the last round's expectation and the year's growth target, so a company that grows as its board asked is not marked down for being larger than at its last round;
-- `E` is the sum over the three expectations of `expect.points` (growth 3, money 1, milestone 2) x (+1 met, 0 close or open, -1 behind);
+- `E` is the sum over the three expectations of `expect.points` (growth 3, money 1, milestone 2) x (+1 met, 0 close or open, -1 behind); runway behind takes nothing off here, as 14.6's runway term already does;
 - in December every voting director moves once by `verdict_points` (2): up if every expectation was met, down if none was.
 
 ### 71.2 Decisions, lines and warnings
