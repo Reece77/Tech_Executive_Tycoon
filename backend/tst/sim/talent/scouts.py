@@ -148,27 +148,36 @@ def watch_month(
     return replace(report, attributes=attrs, months=report.months + 1)
 
 
-def report_range(person: Person, report: Report, key: str) -> tuple[int, int]:
-    """The range a report shows (69.3): §4's around the true value plus the bias."""
-    rec = report.record(key)
+def shown_hw(report: Report, key: str, balance: Balance) -> float:
+    """The half-width a report is read with (69.3, M75): the stored one, never below the
+    minimum, so a report never becomes exact. The stored one is left as it is."""
+    r = balance.talent.report
+    return max(report.record(key).hw, r.min_hw_pa if key == PA_KEY else r.min_hw_skill)
+
+
+def report_range(person: Person, report: Report, key: str, balance: Balance) -> tuple[int, int]:
+    """The range a report shows (69.3): §4's around the true value plus the bias, never exact."""
     if key == PA_KEY:
         centre, lo, hi = person.potential_ability + report.bias_pa, ABILITY_MIN, ABILITY_MAX
     else:
         centre, lo, hi = person.skills[key] + report.bias_skill, ATTR_MIN, ATTR_MAX
     centre = min(hi, max(lo, centre))
-    return displayed_range(centre, rec.hw, rec.offset, lo, hi)
+    return displayed_range(
+        centre, shown_hw(report, key, balance), report.record(key).offset, lo, hi
+    )
 
 
 def confidence(report: Report, balance: Balance) -> int:
-    """What the scout believes, in whole percent: 1 - hw_pa / a stranger's (never the bias)."""
-    hw = report.record(PA_KEY).hw
+    """What the scout believes, in whole percent: 1 - hw_pa / a stranger's (never the bias),
+    at the half-width shown, so it stays below 100 (M75)."""
+    hw = shown_hw(report, PA_KEY, balance)
     return round(PERCENT * max(0.0, 1 - hw / balance.reveal.initial_hw.pa))
 
 
 def recommendation(person: Person, report: Report, balance: Balance) -> str:
     """The report's one line (69.3), templated from its potential midpoint and confidence."""
     r = balance.talent.report
-    lo, hi = report_range(person, report, PA_KEY)
+    lo, hi = report_range(person, report, PA_KEY, balance)
     mid = (lo + hi) / 2
     if mid >= r.star:
         line = "A future star"
@@ -194,8 +203,8 @@ def content_where_they_are(
     return (lo + hi) / 2 >= balance.talent.report.content_loyalty
 
 
-def report_mid_pa(person: Person, report: Report) -> float:
-    lo, hi = report_range(person, report, PA_KEY)
+def report_mid_pa(person: Person, report: Report, balance: Balance) -> float:
+    lo, hi = report_range(person, report, PA_KEY, balance)
     return (lo + hi) / 2
 
 

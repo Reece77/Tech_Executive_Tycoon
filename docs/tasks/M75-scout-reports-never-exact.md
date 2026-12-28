@@ -61,8 +61,22 @@ Open `pt-talent`, have a good scout watch someone for two years, and confirm tha
 
 ## Decisions made
 
-(filled in by the session)
+1. **The brief's defaults are kept:** `min_hw_pa` 8 and `min_hw_skill` 1. Nothing needed tuning.
+2. **M70's targets 1 and 2, before and after** (`main` at `66e80c00`, m73-done; the T1 and T2 arms of `tst/balance/m70.py`). Every hire and every month is the same on all 40 seeds:
+
+   | Seeds | T1 lift, `main` | T1 lift, M75 | T2 wrong, `main` | T2 wrong, M75 |
+   | --- | --- | --- | --- | --- |
+   | 1-10 (judged) | +16.6% (28 hires) | +16.6% | 36.2% of 47 months | 36.2% |
+   | 11-40 | +14.2% (87 hires) | +14.2% | 24.1% of 141 months | 24.1% |
+
+   Why: the arms watch for six months at most. A weak scout's potential half-width is still far above 8 by then, and a good scout's passes below it only in the sixth month. Seeds 11-40 are under both targets on `main` too, at the readings M73 recorded beside its `talent.bias` keys (rule 3: not this milestone's).
+3. **`EXACT_HALF_WIDTH` moved** from `people/formulas.py` to `sim/scale.py`, because the balance schema needs it and `formulas.py` imports the schema. Same value, same rule.
+4. **The hidden-value harness** moves a report's bias and offset together so its shown range stays the same; it now divides by the half-width the report is read with (`shown_hw`), as the engine does. The check is not loosened.
+5. **M73 lowered `talent.bias.free_from` from 18 to 16** after this brief was written, so more scouts have no bias, and the leak this closes was wider than the brief says.
+6. **Help text:** no text said a report becomes exact. The confidence and report glossary entries now say it never reaches 100% and stays a range.
+7. **Manual check** (`pt-talent`, the judgement-16 scout, 29 months, seen on both screens): Kayla Thomas reads potential 136-153 at 88%, skills 2 or 3 wide.
+
 
 ## Follow-ups
 
-(filled in by the session)
+None.
