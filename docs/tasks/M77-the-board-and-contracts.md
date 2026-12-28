@@ -95,15 +95,23 @@
 13. **What the Board screen shows:** "They expect" is the growth confidence is judged by (the lower of the round's and the year's), so it never contradicts the year's target.
 14. **The year's expectations are worth less than first set (rule 2).** `board_room.expect.points` 4 / 3 / 3 -> 3 / 1 / 2. At 4 / 3 / 3, M51's T1 failed in nightly 52188707713: "the dynasty" was won on 9 of 10 seeds (band 3-8), because an heir's readiness reads the board's confidence. The money point is the smallest as §14.6 already scores the runway.
 15. **A defect found on the way:** a board's first look counted what the company already had, so a scenario's starting product met "a product launch this year". Only what happens after the board first sits now counts (`board_year._reached`).
-16. **Three earlier guards read on both sides, seeds 1-40** (rules 2 to 4; `main` at 66e80c00, this branch at 7376488f):
+16. **Earlier guards that miss on seeds 1-10, or came close, read on both sides over seeds 1-40** (rules 2 to 4). This branch at `bda38e5b` (the merged engine; nightly 52295904213); `main` at 6564050f, or 66e80c00 for M46, M14 and M51:
 
-    | Guard | Band | `main` 1-10 | M77 1-10 | `main` 11-40 | M77 11-40 | Ruling |
-    |---|---|---|---|---|---|---|
-    | M51 T1, "the dynasty" won | 3-8 of 10 | 4 | 6 | 9 of 30 | 18 of 30 | met after decision 14 |
-    | M46, listed company's lift | >= +5% | +8.2% | +3.8% | +2.6% | +2.8% | `main` misses on 30 seeds too (rule 3) |
-    | M14 28.9 T4, savings | 0.15-0.35 | 0.337 | 0.404 | 0.416 | 0.402 | `main` misses on 30 seeds too (rule 3) |
+    | Guard | Band | `main` 1-10 | M77 1-10 | `main` 11-40 | M77 11-40 | `main` 1-40 | M77 1-40 | Ruling |
+    |---|---|---|---|---|---|---|---|---|
+    | M10d.steady, staff lost to rivals a year | 0.5-1.5 | 0.558 | 0.446 | 0.479 | 0.528 | 0.558 | 0.528 | seed luck: each side misses one set, both meet it on 40 |
+    | M11.T2, research pays | >= 1.10x | 1.046x | 1.087x | 1.148x | 1.128x | 1.115x | 1.110x | seed luck (rule 4) |
+    | M13b.T5, first-mover lift | >= 7 of 10 seeds | 6 | 5 | 21 of 28 | 21 of 28 | 27 of 37 | 26 of 37 | `main` misses too (rule 3) |
+    | M14 28.9 T4, savings | 0.15-0.35 | 0.337 | 0.422 | 0.416 | 0.394 | 0.387 | 0.402 | `main` misses on 30 seeds too (rule 3) |
+    | M46, listed company's lift | >= +5% | +8.2% | +3.5% | +2.6% | +1.5% | +3.6% | +1.5% | `main` misses on 30 seeds too (rule 3) |
+    | 25.9 T4, late price multiple | 25-45 | 26.2 | 26.8 | 25.5 | 25.6 | 25.2 | 26.2 | met after decision 21 |
+    | 16.10 T1, events a month | 1.0-1.6 | 1.03 | 1.01 | 1.04 | 1.03 | 1.04 | 1.02 | met after decision 20 |
+    | M51 T1, "the dynasty" won | 3-8 of 10 | 4 | 5 | 9 of 30 | 10 of 30 | 13 | 15 | met after decisions 14 and 20 |
 
-    The dynasty is a real change, not luck: 24 of 40 wins against 13 of 40. It is inside its band, but the scenario is easier than it was. `main` meets the other two on seeds 1-10 only, so carrying them is a judgement, as M76's decision 15 was: over 30 seeds the branch is no worse on either. No band, bound or known-miss row changed. The nightly stays red on those two until the next balance milestone takes them.
+    - `main`'s own nightly at a0695a9e (52288807776, with M78) is red on M11.T2 (1.046x) and on M13b's test (T3, judged before T5).
+    - M46's readings are lower here on every set, so the pairs were tested: the lift is lower on 22 of 40 seeds, the median pair differs by 0.6 points, and a bootstrap puts the difference in medians between -7 and +3 points. On seeds 11-40 both sides reach +5% on 10 of 30. That is noise.
+    - `main` meets M10d, M14 T4 and M46 on seeds 1-10, so carrying them is a judgement, as M76's decision 15 was. No band, bound or known-miss row changed. The nightly stays red on M10d, M11, M13b, M14 and M46 until the next balance milestone takes them.
+    - The balance runner's research_heavy wins 6 of 10 (at most 6; `main` 5 at a0695a9e): met, at its limit.
 17. **Migration 0079.** M76 merged first with 0077 and M78 with 0078, so this milestone's migration was renumbered before it was ever applied outside this branch.
 18. **Two practice saves (rule 2, a script fix).** `pt-world` (M28) and `pt-boardroom` (M48) play one and seven years with nobody running a company that shrinks by 25% to 35% a year. Under §71 their boards ask for a CFO, get no answer and remove the founder (`pt-world` on `main` was already two of three months into removal). The tools keep directors at 40 or more in those months (`fixtures.calm_board`); the game's rule is unchanged. A scripted CFO was tried first and only just held (24.8 at the hand-over).
 19. **M13's guidance runs (rule 2, a script fix).** 25.9 target 3 plays a listed company that promises too much every quarter for three years, to read its misses and its share price. On `main` all ten such games fall to 20 to 22 confidence, under the removal line of 25, and recover before the third month; under §71 they run 2 to 5 points lower and seed 5's founder was removed (nightly 52240668527). The script now keeps that board from voting (`fixtures.no_removal`; confidence itself is untouched). The other 19 games read exactly the same, and the target and its bands are unchanged.
@@ -127,7 +135,8 @@
 
 ## Follow-ups
 
-- **Next balance milestone:** M46's listed lift and M14 T4 (decision 16), and whether "the dynasty" at about 60% wins is as hard as wanted.
+- **Next balance milestone:** M10d.steady, M11.T2, M13b.T5, M14 T4 and M46's listed lift (decision 16). Ten-seed readings of these move by more than their margins; seeds 1-40 would settle them.
+- **14.7's bridge is a knife edge:** a confidence of 40 decides whether a company that has run out of cash gets one, and `main`'s fast spenders sit at 40 to 42. Under §71, 2 of 40 blitzscale companies in 25.9's script miss it and go bankrupt (`main` 0).
 - Playtest 8, card 11: "Commit to the figure" in a board meeting still records nothing. A commitment could become a request the board holds the player to (71.3).
 - Clauses in a hire's or a poach's package, and a rival's own staff having release fees when the player poaches.
 - A second product is the only way a one-product company meets a "launch" year; a major release could count.
