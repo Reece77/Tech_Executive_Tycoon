@@ -748,13 +748,17 @@ def _creative(field: str) -> Callable[[Any, LoadedData], Any]:
 
 def _report_bias(keys: Callable[[str], bool], field: str) -> Callable[[Any, LoadedData], Any]:
     """A scout's bias flipped (or grown from zero), each of the report's ranges it moves held
-    by its offset (talent/scouts.py report_range: §4's range around the truth plus the bias)."""
+    by its offset (talent/scouts.py report_range: §4's range around the truth plus the bias, at
+    the half-width it is read with, M75's minimum included)."""
+    from tst.sim.talent.scouts import shown_hw
 
-    def move(report: Any, _loaded: LoadedData) -> Any:
+    def move(report: Any, loaded: LoadedData) -> Any:
         bias = getattr(report, field)
         d = -2 * bias if bias else 5.0
         attrs = tuple(
-            (k, replace(rec, offset=rec.offset + d / rec.hw) if keys(k) else rec)
+            (k, replace(rec, offset=rec.offset + d / shown_hw(report, k, loaded.balance)))
+            if keys(k)
+            else (k, rec)
             for k, rec in report.attributes
         )
         return replace(report, **{field: bias + d}, attributes=attrs)
@@ -1257,7 +1261,7 @@ def held(state: GameState, pid: int, moves: Callable[[str, float], float]) -> Ga
     and every observer's reveal offset moved by delta / hw so the range it shows is the same
     (formulas 4: low = true - hw (1 + offset), high = true + hw (1 - offset)). An attribute
     some observer knows exactly (hw below EXACT_HALF_WIDTH) is shown exactly, so it stays."""
-    from tst.sim.people.formulas import EXACT_HALF_WIDTH
+    from tst.sim.scale import EXACT_HALF_WIDTH
 
     person = state.person(pid)
     reveals = [r for r in state.reveals if r.person_id == pid]

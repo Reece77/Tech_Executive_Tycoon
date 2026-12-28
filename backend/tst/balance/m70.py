@@ -216,13 +216,15 @@ def _shown_pa(state: GameState, pid: int) -> float | None:
 # --- T1 and T2: scouting ------------------------------------------------------------------------
 
 
-def _reports(state: GameState, scout: int) -> dict[int, float]:
+def _reports(game: Game, scout: int) -> dict[int, float]:
     """Each person the scout has reported on and the report's potential midpoint (shown)."""
+    state, balance = game.state, game.loaded.balance
     out = {}
     for r in state.talent.reports:
         mine = r.scout_id == scout and r.company_id == PLAYER and r.months > 0
         if mine and state.talent.entry(PLAYER, r.person_id) is not None:
-            out[r.person_id] = _mid(sc.report_range(state.person(r.person_id), r, PA_KEY))
+            person = state.person(r.person_id)
+            out[r.person_id] = _mid(sc.report_range(person, r, PA_KEY, balance))
     return out
 
 
@@ -235,7 +237,7 @@ def _manage(game: Game, scout: int) -> None:
     for e in t.pool:
         if e.company_id == PLAYER and not e.shortlisted:
             game.act(Shortlist(founder, e.person_id))
-    reports = _reports(game.state, scout)
+    reports = _reports(game, scout)
     best = set(sorted(reports, key=lambda p: (-reports[p], p))[:PICKS])
     for e in game.state.talent.pool:
         if e.watcher_id != scout:
@@ -265,7 +267,7 @@ def _scouting(game: Game, judgement: float) -> tuple[list[int], list[bool]]:
     for month in range(WATCH):
         _manage(game, scout)
         game.turn()
-        reports = _reports(game.state, scout)
+        reports = _reports(game, scout)
         if month >= 1 and reports:
             top = max(reports, key=lambda p: (reports[p], -p))
             pool = [
@@ -274,7 +276,7 @@ def _scouting(game: Game, judgement: float) -> tuple[list[int], list[bool]]:
                 if e.company_id == PLAYER
             ]
             wrong.append(game.state.person(top).potential_ability < statistics.median(pool))
-    reports = _reports(game.state, scout)
+    reports = _reports(game, scout)
     picks = sorted(reports, key=lambda p: (-reports[p], p))[:PICKS]
     return picks, wrong
 

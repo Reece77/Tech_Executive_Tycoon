@@ -9,10 +9,10 @@ from hypothesis import strategies as st
 from tests.conftest import DATA_DIR
 from tst.loader import load_all
 from tst.sim.errors import UnknownKnowledgeActionError
-from tst.sim.people.formulas import EXACT_HALF_WIDTH, displayed_range
+from tst.sim.people.formulas import displayed_range
 from tst.sim.people.models import PA_KEY, RevealRecord, RevealState
 from tst.sim.people.reveal import ACTION_GROUPS, apply_knowledge_action
-from tst.sim.scale import ABILITY_MAX, ABILITY_MIN, ATTR_MAX, ATTR_MIN
+from tst.sim.scale import ABILITY_MAX, ABILITY_MIN, ATTR_MAX, ATTR_MIN, EXACT_HALF_WIDTH
 
 LOADED = load_all(DATA_DIR)
 BALANCE = LOADED.balance
