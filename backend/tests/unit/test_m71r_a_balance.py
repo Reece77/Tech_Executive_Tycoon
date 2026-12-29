@@ -109,10 +109,13 @@ def test_told_approaches_are_countered_for_seniors_and_executives_not_juniors(
     assert countered == [900, 901]
 
 
-def test_v5_t1_known_misses_cover_only_the_side_they_were_read_on() -> None:
-    """R12-45: |r - 1.15| let a "too low" row cover an overshoot of 1.45-1.59x."""
-    from tst.balance import v5
-    from tst.balance.known_misses import known_miss, verdict
+def test_v5_t1_known_misses_cover_only_the_side_they_were_read_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """R12-45: |r - 1.15| let a "too low" row cover an overshoot of 1.45-1.59x. M73's follow-up 2
+    closed the last V5.T1 row, so the test brings its own, with the bound that row had."""
+    from tst.balance import known_misses, v5
+    from tst.balance.known_misses import KnownMiss, verdict
 
     class R:
         target = "V5.T1.ev_integrator"
@@ -121,8 +124,9 @@ def test_v5_t1_known_misses_cover_only_the_side_they_were_read_on() -> None:
         def __init__(self, r: float) -> None:
             self.score = v5.t1_score(r)
 
-    bound = known_miss("V5.T1.ev_integrator")
-    assert bound is not None and bound.worse_than == pytest.approx(0.355)
+    assert verdict(R(0.80)) == "fail"  # no row
+    row = KnownMiss(target=R.target, owner="v8", worse_than=0.355, reason="a test's row")
+    monkeypatch.setattr(known_misses, "KNOWN_MISSES", (row,))
     assert verdict(R(0.80)) == "known"
     assert verdict(R(0.79)) == "fail"
     assert verdict(R(1.50)) == "fail"
