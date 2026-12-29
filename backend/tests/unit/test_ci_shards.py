@@ -254,6 +254,7 @@ def weekly_jobs() -> dict[str, int]:
             out[f"weekly play ({shard} {part})"] = int(jobs["play"]["timeout-minutes"])
     for part in jobs["judge"]["strategy"]["matrix"]["part"]:
         out[f"weekly ({part})"] = int(jobs["judge"]["timeout-minutes"])
+    out[jobs["pooled"]["name"]] = int(jobs["pooled"]["timeout-minutes"])
     return out
 
 

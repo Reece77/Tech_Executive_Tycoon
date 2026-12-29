@@ -1,6 +1,6 @@
 # Root tasks. Recipes avoid shell-specific syntax so they run under sh and cmd.exe.
 
-.PHONY: weekly-play weekly-v4-a weekly-v4-b weekly-v4-c weekly-v4-systems weekly-m43-a1 weekly-m43-a2 weekly-m43-b1 weekly-m43-b2 weekly-m43-c1 weekly-m43-c2 weekly-m43-d1 weekly-m43-d2 weekly-m43-d3 weekly-m43-d4 weekly-m43-t6 weekly-v6-strategies weekly-v6-s1-4 weekly-v6-s5-8 weekly-v6-s9-12 weekly-v6-s13-16 weekly-v6-s17-20 weekly-v1 weekly-v5 weekly-v6 weekly-v3-shocks weekly-v3-integration weekly-v3-long weekly-v6-integrator weekly-m37 weekly-m45 weekly-m52 weekly-m52-2100 weekly-m27b weekly-m78 check-timing timing-saves timing-save-2069 timing-save-2100 check check-fast playtest quickstart-saves check-ci-1 check-ci-2 check-ci-3 check-ci-4 check-ci-5 check-ci-6 check-ci-7 check-ci-8 check-ci-9 check-ci-10 check-ci-11 check-ci-12 balance nightly nightly-ci check-durations-ci test-durations check-backend check-backend-fast check-frontend check-api dev gen-api golden fmt e2e e2e-shard record-fixture weekly-v2-table m46-lift m46-board-trace
+.PHONY: weekly-play weekly-v4-a weekly-v4-b weekly-v4-c weekly-pooled weekly-v4-systems weekly-m43-a1 weekly-m43-a2 weekly-m43-b1 weekly-m43-b2 weekly-m43-c1 weekly-m43-c2 weekly-m43-d1 weekly-m43-d2 weekly-m43-d3 weekly-m43-d4 weekly-m43-t6 weekly-v6-strategies weekly-v6-s1-4 weekly-v6-s5-8 weekly-v6-s9-12 weekly-v6-s13-16 weekly-v6-s17-20 weekly-v1 weekly-v5 weekly-v6 weekly-v3-shocks weekly-v3-integration weekly-v3-long weekly-v6-integrator weekly-m37 weekly-m45 weekly-m52 weekly-m52-2100 weekly-m27b weekly-m78 check-timing timing-saves timing-save-2069 timing-save-2100 check check-fast playtest quickstart-saves check-ci-1 check-ci-2 check-ci-3 check-ci-4 check-ci-5 check-ci-6 check-ci-7 check-ci-8 check-ci-9 check-ci-10 check-ci-11 check-ci-12 balance nightly nightly-ci check-durations-ci test-durations check-backend check-backend-fast check-frontend check-api dev gen-api golden fmt e2e e2e-shard record-fixture weekly-v2-table m46-lift m46-board-trace
 
 check: check-backend check-api check-frontend check-timing
 
@@ -180,6 +180,10 @@ weekly-v4-b:
 	mkdir -p $(V4_OUT) && cd backend && TST_V4_SEEDS=11-20 $(call PLAYED,$(V4_OUT),v4,11-20,TST_V4_LOAD) TST_V4_SAVE=$(V4_OUT)/v4-11-20.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v4_balance.py
 weekly-v4-c:
 	mkdir -p $(V4_OUT) && cd backend && TST_V4_SEEDS=21-30 $(call PLAYED,$(V4_OUT),v4,21-30,TST_V4_LOAD) TST_V4_SAVE=$(V4_OUT)/v4-21-30.json uv run pytest -q -n 0 -s -m weekly tests/balance/test_v4_balance.py
+# V4.T1, V5.T1 and I3 on seeds 1-30 together (Reece, 2026-12-28), judged on the runs the shards
+# played: CI's play files, or the files the shards' own targets saved. It plays nothing itself.
+weekly-pooled:
+	cd backend && TST_V4_LOAD="$(or $(wildcard $(V4_OUT)/play-v4-*.json),$(wildcard $(V4_OUT)/v4-*.json))" TST_V5_LOAD="$(or $(wildcard $(V5_OUT)/play-v5-*.json),$(filter-out $(V5_OUT)/v5-dynasty-%,$(wildcard $(V5_OUT)/v5-*.json)))" uv run pytest -q -n 0 -s -m weekly tests/balance/test_pooled_balance.py
 weekly-v4-systems:
 	uv run --project backend python tools/m31_targets.py
 	uv run --project backend python tools/m32_targets.py

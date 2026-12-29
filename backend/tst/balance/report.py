@@ -24,6 +24,9 @@ from tst.loader import LoadedData, load_all
 from tst.sim.rivals.startups import is_entrant
 
 SEEDS: Final = tuple(range(1, 11))
+# V4.T1, V5.T1, I3 and M34's target 4 are judged on these seeds together (Reece, 2026-12-28): on
+# five or ten seeds they swing by more than their margins. Fewer seeds print without a verdict.
+POOLED_SEEDS: Final = tuple(range(1, 31))
 TURNS: Final = 120
 SCENARIO: Final = "ex_big_tech_founders"
 VALUE_WINDOW: Final = 12  # founder value is the mean of the last 12 month ends (109-120)

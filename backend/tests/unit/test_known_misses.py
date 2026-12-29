@@ -238,12 +238,9 @@ def test_m61_carried_rows() -> None:
     def row(target: str, score: float) -> str:
         return verdict(Row(target, "", "", "", False, score=score))
 
-    bounds = {
-        "V5.T1.ev_integrator": (0.355, "v8"),  # M71r-A (R12-45): M68's 0.80x (M61: 0.705x)
-    }
-    for target, (bound, owner) in bounds.items():
-        assert known_miss(target).owner == owner  # type: ignore[union-attr]
-        assert row(target, bound) == "known" and row(target, bound + 0.002) == "fail"
+    # M73 follow-up 2: closed (1.03x on seeds 1-30, weekly 52403618347), so a miss fails again
+    assert known_miss("V5.T1.ev_integrator") is None
+    assert row("V5.T1.ev_integrator", 0.26) == "fail"
     # M73: closed (0.94-1.05x over the six shards), so a miss of it fails again
     assert known_miss("V5.T1.space_and_defence") is None
     assert row("V5.T1.space_and_defence", 0.26) == "fail"

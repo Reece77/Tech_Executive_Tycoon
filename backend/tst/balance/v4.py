@@ -10,7 +10,8 @@ The four v4 scripts (tst.balance.strategies_v4) and their comparisons are played
   devices_regions, power_hyperscaler against cloud_steady (a steady cloud company without
   plants), litho_bet against full_integrator. compliant_platform's ratio to devices_regions
   prints for information. The trailing year's revenue ratio prints beside it (cloud revenue
-  swings month to month).
+  swings month to month). Judged on seeds 1-30 together (Reece, 2026-12-28;
+  tests/balance/test_pooled_balance.py); a ten-seed shard prints it without a verdict.
 - **T2, no strategy always wins:** no v4 strategy has the highest founder value at December 2039
   on more than 4 of 10 seeds, among M23b's seven compared strategies and the four v4 ones.
 - **T3, regulation bites platforms:** platform_owner has a duty or a fine (6970) by December
@@ -39,7 +40,7 @@ from pathlib import Path
 from typing import Final
 
 from tst.balance.game import PLAYER, Game, start_game
-from tst.balance.report import SCENARIO, Row
+from tst.balance.report import POOLED_SEEDS, SCENARIO, Row
 from tst.balance.strategies_v4 import V4, V4_ARMS
 from tst.balance.v3 import ALL as V3_ALL
 from tst.balance.v3 import COMPARED, DEVICES, INTEGRATOR, LONG_TURNS, loaded
@@ -217,6 +218,7 @@ def ratio(runs: Sequence[V4Run], top: str, base: str, year: bool = False) -> flo
 
 def t1_rows(runs: Sequence[V4Run]) -> list[Row]:
     rows = []
+    judged = {r.seed for r in runs} >= set(POOLED_SEEDS)
     for i, (top, base) in enumerate((*PAIRS, *INFO_PAIRS)):
         r = ratio(runs, top, base)
         y = ratio(runs, top, base, year=True)
@@ -227,8 +229,8 @@ def t1_rows(runs: Sequence[V4Run]) -> list[Row]:
                 f"V4.T1.{i + 1}",
                 f"{top} ARR / {base}, December 2039 (median; trailing year)",
                 "-" if r is None else f"{r:.2f}x ({'-' if y is None else f'{y:.2f}x'})",
-                "printed" if printed else "0.90-1.40x",
-                None if printed or not present else _in(r, ARR_RATIO),
+                "printed" if printed else "0.90-1.40x on seeds 1-30",
+                None if printed or not present or not judged else _in(r, ARR_RATIO),
                 score=None if r is None else abs(r - 1.15),
             )
         )

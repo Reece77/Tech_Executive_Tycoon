@@ -51,6 +51,8 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- Four targets judged on 30 seeds (Reece, 2026-12-28; M73's follow-up 2; no game code, data or band changed): V4.T1, V5.T1, I3 and M34's target 4 swung by more than their margins on five or ten seeds. Each is now judged once, on seeds 1-30 together (I3's 4 of 10 is 12 of 30); the shards print them without a verdict. New weekly job `weekly-pooled` reads the runs the shards already played, and I3 reads v4's, which are v3's games (all 80 of weekly 52115154585's match).
+  - **First reading (weekly 52403618347):** V4.T1 0.99x, 0.91x and 1.05x, V5.T1 0.98-1.09x and I3 9 of 30 pass. `V5.T1.ev_integrator` reads 1.03x, so its known-miss row is closed. M34 target 4 misses at 10% (30-60%); it has no known-miss row.
 - M78 honest scale (v8 round 4, lane C; `docs/tasks/M78-honest-scale.md`; migration `0078_m78`; formulas §72, §62.1 and §62.6 replaced where §72.1 says).
   - **The scale before the first dollar:** every capital-heavy order screen shows what breaks even, how long it takes, the cash it needs with its losses, how that compares with the company's cash and credit, and a plain verdict. It covers spectrum, towers, fibre, cables, charters, fabs, plants, data centres, launch vehicles, constellations and drug programmes, from public numbers only.
   - **Smaller ways in:** sell mobile on another operator's network (an MVNO), build a network in one city, or start with a partner bank, which the Bank screen now shows before a charter.

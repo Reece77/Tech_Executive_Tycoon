@@ -60,6 +60,8 @@ class KnownMiss:
 # M26.T2, M27.T1, M50.T2.rounds, M50b.T2.goal, M51.T1.ev_maker, M54.T5, M70.T2, E2.morale
 # and V5.T1.space_and_defence (docs/tasks/M73-v8-balance-pass-two.md, Decisions made). No bound
 # widened.
+# M73 follow-up 2 (Reece, 2026-12-28): V5.T1 is judged on seeds 1-30 together, and ev_integrator
+# reads 1.03x there (weekly 52403618347), so its row is closed.
 BALANCE: Final = "v8"
 KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
@@ -101,16 +103,6 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         reason="M73: litho_bet 3, 4 and 5 of 10 on seeds 1-10, 11-20 and 21-30 (weekly "
         "52115154585); main 1, 2 and 5 over its three shards (weekly 51868156763): it is "
         "full_integrator plus one programme, so the two finish close together",
-    ),
-    KnownMiss(
-        target="V5.T1.ev_integrator",  # formulas 49 T1: ev_integrator / full_integrator 0.9-1.4x
-        owner=BALANCE,  # M68: carried in v8 (M61: red on main too, carried by Reece's decision)
-        # score: 1.15 - ratio below 1.15, an overshoot never known (M71r-A, R12-45: signed);
-        # known at M68's reading, 0.80x as printed (0.795x: 0.355; M61's 0.705x before)
-        worse_than=0.355,
-        reason="M73: 0.84x on one shard (a1, seeds 1-5), 1.03-1.20x on the other five, 1.01x "
-        "over seeds 1-30 (weekly 52115154585); main 0.83-1.02x, 0.96x over seeds 1-30 "
-        "(weekly 51868156763): five-seed shards vary more than the band's margin",
     ),
     KnownMiss(
         target="M50.T2.failures",  # formulas 60.3 T2: short-runway startups fail >= 2x as often

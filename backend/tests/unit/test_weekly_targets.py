@@ -63,7 +63,10 @@ def _scheduled() -> set[str]:
     assert found, "weekly.yml's default parts list"
     judge = yaml.safe_load(text)["jobs"]["judge"]
     assert "inputs.parts" in judge["if"], "the judge runs on a scheduled (full) weekly"
-    return set(yaml.safe_load(found[1])) | set(judge["strategy"]["matrix"]["part"])
+    pooled = yaml.safe_load(text)["jobs"]["pooled"]  # seeds 1-30 together (Reece, 2026-12-28)
+    assert "inputs.parts" in pooled["if"] and "always()" in pooled["if"]
+    made = {s["run"].removeprefix("make ") for s in pooled["steps"] if "make " in s.get("run", "")}
+    return set(yaml.safe_load(found[1])) | set(judge["strategy"]["matrix"]["part"]) | made
 
 
 def unscheduled(files: set[str], targets: dict[str, str], scheduled: set[str]) -> list[str]:
