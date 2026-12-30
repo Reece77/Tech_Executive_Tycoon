@@ -3944,7 +3944,7 @@ Reece (2026-11-14): an optional **dynasty mode** continues the campaign past Dec
 ### 52.1 The mode and the end of the standard campaign
 
 - **New game setting:** Campaign length: standard (to December 2039, 360 turns) or dynasty (to December 2069, 720 turns). Existing saves can switch to dynasty at any time before their end (a one-off confirmation).
-- **At December 2039 in a standard game:** the **campaign summary** (Hall of Fame entry, legacy and dynasty scores, §32.6 and §45.7) and a choice: end, or continue in dynasty mode. A standard game that continues becomes dynasty from that turn.
+- **At December 2039 in a standard game:** the **campaign summary** (Hall of Fame entry, legacy and dynasty scores, §32.6 and §45.7) and a choice: end, or continue in dynasty mode. A standard game that continues becomes dynasty from that turn. A critical event still open never blocks the choice, here or after December 2069: it can no longer be answered, and a player who plays on answers it before the next month.
 - **At December 2069:** the final summary; the save stays open for browsing (read-only), with "continue in sandbox" (no score) as a later option (out of scope).
 
 ### 52.2 Data beyond its end: seeded continuations

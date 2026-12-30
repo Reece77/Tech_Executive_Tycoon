@@ -51,6 +51,7 @@ All notable changes to this project are recorded here. Golden snapshot regenerat
 
 ## Unreleased
 
+- Fixed: a campaign could get stuck at its end (Reece, 2026-12-30). With a critical event open after December 2039, the server refused to continue or end until the event was answered, and refused the answer because the campaign was over. The choice at the end now never waits for an event; a player who plays on answers it before the next month. The same trap after December 2069 (continue in sandbox) and after an exit (retire, found again) is gone too, and saves already stuck work again. The V6 timing tests, red in weekly 52403618347 for this, continue first and then answer.
 - Four targets judged on 30 seeds (Reece, 2026-12-28; M73's follow-up 2; no game code, data or band changed): V4.T1, V5.T1, I3 and M34's target 4 swung by more than their margins on five or ten seeds. Each is now judged once, on seeds 1-30 together (I3's 4 of 10 is 12 of 30); the shards print them without a verdict. New weekly job `weekly-pooled` reads the runs the shards already played, and I3 reads v4's, which are v3's games (all 80 of weekly 52115154585's match).
   - **First reading (weekly 52403618347):** V4.T1 0.99x, 0.91x and 1.05x, V5.T1 0.98-1.09x and I3 9 of 30 pass. `V5.T1.ev_integrator` reads 1.03x, so its known-miss row is closed. M34 target 4 misses at 10% (30-60%); it has no known-miss row.
 - M78 honest scale (v8 round 4, lane C; `docs/tasks/M78-honest-scale.md`; migration `0078_m78`; formulas §72, §62.1 and §62.6 replaced where §72.1 says).

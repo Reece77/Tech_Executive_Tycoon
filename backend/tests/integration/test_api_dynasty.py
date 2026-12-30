@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from tests.helpers import open_event
 from tests.integration.test_api_hiring import Client
 from tst.api.app import create_app
 from tst.config import Settings, get_settings
@@ -24,14 +25,16 @@ from tst.events.context import Kpis, build_prompt
 from tst.loader import LoadedData
 from tst.sim.calendar import format_turn
 from tst.sim.dynasty.lifetime import death_chance
-from tst.sim.errors import CampaignEndError
+from tst.sim.errors import CampaignEndError, CriticalEventOpenError
 from tst.sim.events.director import eligible_targets
 from tst.sim.events.models import GameEvent
+from tst.sim.modes.serial import EXIT, RETIRED, Retire
 from tst.sim.research import levels
 from tst.sim.rng import RngFactory
 from tst.sim.state import GameState
 
 JAN_2040 = 360
+JAN_2070 = 720
 
 
 @pytest.fixture
@@ -109,6 +112,76 @@ def test_continuing_at_the_end_plays_on(client: tuple[Client, Path], loaded: Loa
     shown = c.get("/api/saves/on/campaign")
     assert shown["dynasty_years"] and shown["eras"]  # 2040's eras' public windows
     assert all("-" in e["window_label"] for e in shown["eras"])
+
+
+def _with_critical(c: Client, save_dir: Path, name: str, loaded: LoadedData, turn: int) -> int:
+    """A standard game at `turn` with a critical event open. Returns the event's id."""
+    _new(c, name)
+    path = save_dir / f"{name}.tst.sqlite"
+    _edit(path, lambda s: replace(s, turn=turn))
+    return open_event(path, loaded, severity="critical")
+
+
+def test_a_critical_event_at_the_end_does_not_block_ending(
+    client: tuple[Client, Path], loaded: LoadedData
+) -> None:
+    """The answer is refused at the standard end, so the end's choice never waits for it."""
+    c, save_dir = client
+    event = _with_critical(c, save_dir, "stop", loaded, JAN_2040)
+    answer = f"/api/saves/stop/events/{event}/choose"
+    assert c.post(answer, {"choice": "A"}, 409)["code"] == "campaign_end"
+    out = c.post("/api/saves/stop/campaign/end")
+    assert out["campaign"]["game_state"] == "campaign_end"
+    assert _state(save_dir / "stop.tst.sqlite").save_meta.game_state == "campaign_end"
+
+
+def test_a_critical_event_at_the_end_is_answered_after_continuing(
+    client: tuple[Client, Path], loaded: LoadedData
+) -> None:
+    c, save_dir = client
+    event = _with_critical(c, save_dir, "go", loaded, JAN_2040)
+    path = save_dir / "go.tst.sqlite"
+    c.post("/api/saves/go/campaign/continue")
+    with pytest.raises(CriticalEventOpenError):  # playing on, the event still comes first
+        run_turn(path, loaded)
+    c.post(f"/api/saves/go/events/{event}/choose", {"choice": "A"})
+    run_turn(path, loaded)
+    assert _state(path).turn == JAN_2040 + 1
+
+
+def test_a_critical_event_does_not_block_retiring_after_an_exit(
+    client: tuple[Client, Path], loaded: LoadedData
+) -> None:
+    c, save_dir = client
+    _with_critical(c, save_dir, "sold", loaded, JAN_2040 - 1)
+    path = save_dir / "sold.tst.sqlite"
+    _edit(path, lambda s: s.evolve(save_meta=replace(s.save_meta, game_state=EXIT)))
+    founder = _state(path).founder_of(1)
+    assert founder is not None
+    repository.run_action(path, loaded, Retire(founder.id))
+    assert _state(path).save_meta.game_state == RETIRED
+
+
+def test_a_critical_event_before_the_end_still_comes_first(
+    client: tuple[Client, Path], loaded: LoadedData
+) -> None:
+    c, save_dir = client
+    _with_critical(c, save_dir, "early", loaded, JAN_2040 - 1)
+    assert c.post("/api/saves/early/campaign/continue", None, 409)["code"] == "read_only"
+
+
+def test_a_critical_event_does_not_block_a_sandbox_after_december_2069(
+    client: tuple[Client, Path], loaded: LoadedData
+) -> None:
+    c, save_dir = client
+    event = _with_critical(c, save_dir, "late", loaded, JAN_2070)
+    path = save_dir / "late.tst.sqlite"
+    _edit(path, lambda s: s.evolve(save_meta=replace(s.save_meta, game_state="dynasty_end")))
+    answer = f"/api/saves/late/events/{event}/choose"
+    assert c.post(answer, {"choice": "A"}, 409)["code"] == "game_over"
+    c.post("/api/saves/late/campaign/sandbox")
+    c.post(answer, {"choice": "A"})
+    assert _state(path).save_meta.game_state == "active"
 
 
 def _secrets(state: GameState, loaded: LoadedData) -> tuple[list[str], list[str]]:

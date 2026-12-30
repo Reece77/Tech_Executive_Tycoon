@@ -486,11 +486,20 @@ def critical_open(state: GameState) -> tuple[GameEvent, ...]:
     )
 
 
-def check_read_only(state: GameState, kind: str, event_id: int | None) -> None:
+def check_read_only(state: GameState, kind: str, event_id: int | None, balance: Balance) -> None:
     """Refuse an action while a critical event is open (M23r, Codex review 6 finding 4), except
     `choose_event` on one of the open critical events. `event_id`: the event a choose_event
-    answers (None for any other action)."""
+    answers (None for any other action).
+
+    Only while the event can be answered: once the game is over, or a standard campaign waits at
+    its end, `apply_action` refuses every answer and allows only the choice of what comes next
+    (52.1, 66.3, 28.6). Asking for the answer first would leave the save stuck. A player who
+    plays on still has the event to answer before anything else."""
+    from tst.sim.dynasty.mode import at_standard_end
     from tst.sim.errors import ReadOnlyError
+
+    if state.ended or at_standard_end(state, balance):
+        return
 
     critical = critical_open(state)
     if not critical:
