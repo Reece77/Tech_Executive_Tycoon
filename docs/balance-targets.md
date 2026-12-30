@@ -790,4 +790,6 @@ Four targets judged on seeds 1-30 (Reece, 2026-12-28; M73's follow-up 2). First 
 
 M34 target 4: seeds 1-10 alone read 5%, so the old measure misses too. Thirty seeds are still noisy: resampling them puts the cut between -43% and 40% (95%). On seeds 1-10 `defiant` had 19 of 32 EU cases dismissed and `careful` settled 23 of 29 at 40% of the fine; over all thirty seeds `defiant` paid nothing on 10 and `careful` paid something on every one.
 
-Red in the same weekly and not this change's: V4.T2 (litho_bet 6, 5 and 6 of 10 against the row's 5; M73 3, 4 and 5), V1 and V2.wins (research_heavy 6 of 10), V2 (1.48x), and the two V6 timing tests (a critical event open at December 2039 leaves a standard campaign stuck).
+Red in the same weekly and not this change's: V4.T2 (litho_bet 6, 5 and 6 of 10 against the row's 5; M73 3, 4 and 5), V1 and V2.wins (research_heavy 6 of 10), V2 (1.48x), and the two V6 timing tests (a critical event open at December 2039 leaves a standard campaign stuck; fixed 2026-12-30).
+
+Decided 2026-12-30 (Reece): M34 target 4 stays red, with no known-miss row, until the next balance milestone tunes it with V4.T2, V1, V2 and V2.wins. First key to try: `regulation.fines.settle_share` (0.4).

@@ -1176,7 +1176,7 @@ def apply_in_session(session: Session, data: LoadedData, action: Action) -> Acti
     state = load_current(session)
     # M23r (Codex review 6 finding 4): the server's read-only boundary, before anything runs
     answers = answered_event(action)
-    check_read_only(state, action.kind, answers)
+    check_read_only(state, action.kind, answers, data.balance)
     balances = current_balances(session, state.turn)
     seq = next_action_seq(session, state.turn)
     result = apply_action(
